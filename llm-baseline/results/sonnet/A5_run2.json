@@ -1,0 +1,47 @@
+{
+ "id": "A5",
+ "run": 2,
+ "model": "sonnet",
+ "seconds": 36.0,
+ "usage": 2185,
+ "output": {
+  "label": "other_automated",
+  "confidence": 0.6,
+  "automated": "yes",
+  "summary_ko": "모든 송금이 1e-07 ETH로 똑같고 받는 주소도 0xbCF1…a047 하나뿐입니다. 입금은 0x7415…9445에서만 오며, 입금 직후 2~6초 안에 같은 금액을 내보내는 경우가 많습니다. 반복 패턴이 뚜렷해 자동화 스크립트로 보입니다. 다만 목적(하트비트, 테스트, 더스트 전송 등)은 데이터로 확정하기 어렵습니다. 기록이 23건뿐이고 기간도 짧아 확신도는 낮췄습니다.",
+  "evidence": [
+   {
+    "claim_ko": "송금 16건이 모두 transfer이고 금액이 1e-07 ETH로 동일합니다(share_of_valued_out 1.0). 사람이 보낸 금액으로는 보기 어렵습니다.",
+    "kind": "feature",
+    "tx_hashes": [
+     "0xf4aa586831619222a59397a04c71b67a345b97998506315379a012f55a60edd1",
+     "0x54844cf633e36928127c0fd809852ef13ef0b2f65ec31b67e5f065f1ab92bfc5"
+    ]
+   },
+   {
+    "claim_ko": "송금 상대가 0xbCF1…a047 하나뿐이고 입금 상대도 0x7415…9445 하나뿐입니다(distinct_counterparties_out=1, in=1).",
+    "kind": "counterparty",
+    "tx_hashes": []
+   },
+   {
+    "claim_ko": "입금이 들어오면 2~6초 안에 1e-07 ETH를 내보내는 반응형 패턴이 반복됩니다.",
+    "kind": "transaction",
+    "tx_hashes": [
+     "0xb589eec4c7e03301e71ac67dd4b22159f7b9a01c7d04101ba5b06e2d88f92947",
+     "0x4c510cc2cc9ab8d0d7306ce056f9d2c2dbcfd0167d1da6aac410baf4395aa28a",
+     "0xd658bf43e40079ecd6369335ee90a98ab9d52dd90be25830d78b4cade395d066",
+     "0x5f522f6163e793de31001e1819d39f0d57bc153e0370d621629cfdf920662af7"
+    ]
+   },
+   {
+    "claim_ko": "송금 시간이 24시간에 고르게 퍼져 있고(hour_evenness_0to1=0.74) 간격이 불규칙합니다(중앙값 30852초). 입금 없이 나간 송금도 있어 단순 중계로 단정하기 어렵습니다.",
+    "kind": "feature",
+    "tx_hashes": [
+     "0x7afc49825c8eeba531d3179dbfab9e24c43d94eb18da024d7701d8d1f9a030df"
+    ]
+   }
+  ],
+  "alternative_label": "insufficient_evidence",
+  "what_would_change_mind_ko": "0xbCF1…a047이 거래소 입금 주소로 확인되거나 여러 주소로 퍼지는 더스트 전송이 나타나면 라벨을 바꿉니다. 사람이 직접 보낸 듯한 불규칙한 금액이나 다른 컨트랙트 호출이 나타나도 바꿉니다. 더 긴 이력이 있으면 판단이 더 정확해집니다."
+ }
+}

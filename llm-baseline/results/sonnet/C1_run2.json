@@ -1,0 +1,53 @@
+{
+ "id": "C1",
+ "run": 2,
+ "model": "sonnet",
+ "seconds": 38.2,
+ "usage": 2453,
+ "output": {
+  "label": "round_trip_volume_bot",
+  "confidence": 0.5,
+  "automated": "yes",
+  "summary_ko": "AugustusV6로 약 15.9 USDC와 약 0.0084 WETH를 반복해서 바꾸는 소액 스왑이 대부분이고, 실패 트랜잭션이 33건입니다. 금액이 거의 일정하고 간격이 짧아 자동화된 왕복(볼륨) 거래로 보입니다. 다만 8월 12일 16:30경 ETH, USDC, SIGN을 한꺼번에 빼낸 정황이 있어 탈취 가능성도 배제하지 못합니다. 데이터가 최근 약 50건뿐이라 확신도는 낮게 둡니다.",
+  "evidence": [
+   {
+    "claim_ko": "스왑 35건이 모두 AugustusV6로 향하고, 메서드는 swapExactAmountIn입니다. 실패 거래가 33건으로 많습니다.",
+    "kind": "feature",
+    "tx_hashes": []
+   },
+   {
+    "claim_ko": "약 15.9 USDC와 약 0.0084 WETH를 거의 같은 금액으로 오가는 스왑이 반복됩니다.",
+    "kind": "transaction",
+    "tx_hashes": [
+     "0x6dc5bfb7574c33dad4dc8040788f605fe70eeb359385f09f0883583c2183d2cf",
+     "0xcb97112b679d49f5daf3b4715586f2c31eb9ae18b10ef3242ee76e1c99b5cc66"
+    ]
+   },
+   {
+    "claim_ko": "같은 31 USDC to 31.0415 USDT 스왑이 2초 간격으로 3번 연속 성공했습니다. 봇 같은 패턴입니다.",
+    "kind": "transaction",
+    "tx_hashes": [
+     "0x0c9aa8b0232934c62cd93e33bbe37c8e7475be4363b87afec7aceaeeaf3f1bb5",
+     "0xdba3b39343c276ec50832db06d5e3cf169e5e40c1ba1751980af61db96186ddf",
+     "0xf02aa60ac475fca6660cd2b348135bcec34ba2a48002685e539822e31c0afe7d"
+    ]
+   },
+   {
+    "claim_ko": "출금 간격 중앙값이 124초이고 p10이 0초입니다. 거래가 8월 12일 부근에 몰려 있어 사람의 활동 패턴과 다릅니다.",
+    "kind": "feature",
+    "tx_hashes": []
+   },
+   {
+    "claim_ko": "16:30~16:33 사이에 ETH, USDC, SIGN을 연달아 내보냈고, 0xf111…8008과 ETH를 주고받았습니다. 정리(스윕) 또는 탈취 가능성이 있습니다.",
+    "kind": "counterparty",
+    "tx_hashes": [
+     "0xda15f7d3f5cdc653d33b1946bfe1ab2e492674b34e3f35405b213a5e61f3b10e",
+     "0x277af8b38046935822485c0bbdfac879fd7f7892f57499e7916ca5888ec1e39e",
+     "0xe344439217f43c9341bf25105c983191f20f14161d376d2d4418fc899e9bc8f8"
+    ]
+   }
+  ],
+  "alternative_label": "compromised_victim_wallet",
+  "what_would_change_mind_ko": "16:30경 인출 이후 스왑이 멈추고 0xf111…8008이 제3자 수거 주소로 확인되면 탈취된 지갑으로 봅니다. 전체 이력에서 왕복 스왑의 순수익이 뚜렷하면 차익거래 봇으로 바꿉니다."
+ }
+}

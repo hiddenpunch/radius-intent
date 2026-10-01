@@ -1,0 +1,53 @@
+{
+ "id": "A1",
+ "run": 2,
+ "model": "sonnet",
+ "seconds": 38.0,
+ "usage": 2192,
+ "output": {
+  "label": "other_automated",
+  "confidence": 0.62,
+  "automated": "yes",
+  "summary_ko": "24시간 고르게 활동하고(hour_evenness_0to1 0.99) 송신 간격 중앙값이 210초인 자동화 주소입니다. 0.05 ETH 단위로 애그리게이터를 통해 POKT를 반복 매수하고, POKT를 Wormhole로 브리지합니다. 매수 방향이 한쪽으로 치우쳐 있어 차익거래나 시장조성보다는 정액 매수와 브리지 자동화에 가깝습니다. 다만 거래 일부만 샘플로 보였고 브리지 목적지 정보가 없어 확신은 낮습니다.",
+  "evidence": [
+   {
+    "claim_ko": "활동 시간대가 거의 완전히 균등(hour_evenness_0to1 0.99)하고 송신 간격 중앙값 210초, p10 18초라 사람의 패턴과 맞지 않습니다.",
+    "kind": "feature",
+    "tx_hashes": []
+   },
+   {
+    "claim_ko": "가장 흔한 송금액이 0.05 ETH로 583건(유효 송금의 48%)이며, 같은 금액으로 POKT를 반복 매수합니다.",
+    "kind": "transaction",
+    "tx_hashes": [
+     "0x93ca05c3e403c3e15bdd8465ff6ee7beb56f2364a89788e5f525533739c7afed",
+     "0xd3b7510244c01763999c9e32acf9c39a930f5bc29df528479105c13902187321",
+     "0x20fa92eda2fb8b65d176b9a017d04773e4ecd8dc0e2b57943b8c748ba30fa9ae"
+    ]
+   },
+   {
+    "claim_ko": "주요 상대가 MetaAggregationRouterV2(837건)와 AugustusV6(778건)이고, 방식도 swap, swapExactAmountIn, approve 반복입니다.",
+    "kind": "counterparty",
+    "tx_hashes": []
+   },
+   {
+    "claim_ko": "모은 POKT를 Wormhole bridge 컨트랙트로 반복 전송합니다(bridge 306건).",
+    "kind": "transaction",
+    "tx_hashes": [
+     "0x7928a0965e063d96b17f61a748643137ea518e403c53d830e7ec632fd1d752b0",
+     "0xa0b9be532bf98912a8e71c6f51c3bae136b296124aff52c9ba5905dc4cdeb438",
+     "0x0383026fb55a7fe95cdd20df8dd0e37d21273356367f08a4d3d07e6bc3f85626"
+    ]
+   },
+   {
+    "claim_ko": "자금은 Binance 핫월렛에서 들어오고(in 62건), 일부 USDC를 외부로 송금합니다. 거래소 입금 후 운용하는 구조입니다.",
+    "kind": "transaction",
+    "tx_hashes": [
+     "0xa3a1d0d2cf040ff3aed92e0391f358411b44e016095463d51a174a115c4f14d8",
+     "0xa75dba1c10df7f03004d97954720454c893fdef374c8183866ffebfd0ff91d2a"
+    ]
+   }
+  ],
+  "alternative_label": "cross_chain_arbitrage_bot",
+  "what_would_change_mind_ko": "브리지 목적지 체인에서 매도나 되돌림이 짧은 주기로 반복되어 가격차 수익이 확인되면 cross_chain_arbitrage_bot으로 바꿉니다. 반대로 시간대가 실제로 치우치고 거래가 수동 패턴이면 human_user로 바꿉니다."
+ }
+}

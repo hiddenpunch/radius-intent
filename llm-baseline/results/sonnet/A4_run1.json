@@ -1,0 +1,56 @@
+{
+ "id": "A4",
+ "run": 1,
+ "model": "sonnet",
+ "seconds": 37.8,
+ "usage": 2419,
+ "output": {
+  "label": "exchange_deposit_relay",
+  "confidence": 0.72,
+  "automated": "yes",
+  "summary_ko": "이 주소는 `0xbCF1…a047`에서 ETH를 받으면 몇 분 안에 거의 같은 금액을 Binance 핫월렛(공개 태그)으로 보냅니다. 입금 중계 주소로 보입니다. 송금 시각 대부분이 초 단위 `:03`으로 끝나 스케줄러나 스크립트가 보냈을 가능성이 큽니다. USDC 출금도 여러 건 있지만 실제 수신처는 데이터에 없어서 이 부분은 확신이 낮습니다. 표본이 37건뿐이라 신뢰도를 낮췄습니다.",
+  "evidence": [
+   {
+    "claim_ko": "`0xbCF1…a047`에서 1 ETH를 받고 약 9분 뒤 같은 1 ETH를 Binance 핫월렛으로 보냈습니다.",
+    "kind": "transaction",
+    "tx_hashes": [
+     "0x33b3dc23674a4f20c8d5f9f6757a55376b902d78825cece12ce83fe70cb36dda",
+     "0x21a3eb5e9cd58c43f05a6d3b2eac7f9d95aab309327f6335d72b7b0b83977d80"
+    ]
+   },
+   {
+    "claim_ko": "0.275 ETH와 1.5 ETH도 받은 직후 같은 금액이 Binance로 나갔습니다. 같은 패턴이 반복됩니다.",
+    "kind": "transaction",
+    "tx_hashes": [
+     "0x88f39ea833162254c355926480a5868225f7d50e4962937e062aa60bcf79e017",
+     "0x366d056c3aeb0d4f5f1f6ebf4fe5347a0461566a3127470c36c32385a290fc3e",
+     "0xfaee4fc9443b8617d594850c43d30705e035c9d9d1c015a1443bcd24722edddc",
+     "0x4e4c1c0850f76e8c90e9a5941c86f5e5c7266a7259e44077b09fde10f754a82e"
+    ]
+   },
+   {
+    "claim_ko": "상위 상대방은 Binance 핫월렛(출금 10건)과 `0xbCF1…a047`(입금 10건)입니다. 상대방 수는 `distinct_counterparties_out` 2, `distinct_counterparties_in` 3으로 매우 좁습니다.",
+    "kind": "counterparty",
+    "tx_hashes": []
+   },
+   {
+    "claim_ko": "`outgoing_by_hour_kst`가 24시간에 퍼져 있고 `hour_evenness_0to1`은 0.83입니다. 사람의 생활 리듬과 맞지 않습니다. 출금 시각 다수가 `:03`초로 끝나 자동화 가능성이 있습니다.",
+    "kind": "feature",
+    "tx_hashes": [
+     "0x7b639220081237d93945d41d1fd5e6361dca6a6460ee8114f484db0e787f4862",
+     "0xae8e7755d27cc51cb5bb7c7b169da3b5c0e494e07a5dd60f2032fc1b647c41ba"
+    ]
+   },
+   {
+    "claim_ko": "USDC `transfer`가 15건 나갔고 금액은 300~3,537 USDC로 다양합니다. 수신처가 보이지 않아 용도는 불명확합니다.",
+    "kind": "transaction",
+    "tx_hashes": [
+     "0x7b639220081237d93945d41d1fd5e6361dca6a6460ee8114f484db0e787f4862",
+     "0x8105aad696e68345641c60083b4a3298f59c53a98d717e67a557a47ed5fb4ee2"
+    ]
+   }
+  ],
+  "alternative_label": "other_automated",
+  "what_would_change_mind_ko": "USDC 출금의 실제 수신처가 Binance와 무관한 여러 주소로 확인되거나, ETH 유입과 무관하게 움직이는 패턴이 드러나면 `other_automated`로 바꿉니다. 반대로 `0xbCF1…a047`이 같은 운영자의 주소로 확인되면 신뢰도를 높입니다."
+ }
+}

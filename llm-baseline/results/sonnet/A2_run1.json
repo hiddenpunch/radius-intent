@@ -1,0 +1,47 @@
+{
+ "id": "A2",
+ "run": 1,
+ "model": "sonnet",
+ "seconds": 30.5,
+ "usage": 1212,
+ "output": {
+  "label": "human_user",
+  "confidence": 0.8,
+  "automated": "no",
+  "summary_ko": "약 572일에 걸쳐 민팅, 클레임, 스테이킹, 브릿지(Relay), 스왑 등 다양한 앱을 사용하는 개인 사용자 패턴입니다. 활동은 KST 낮~밤 시간대에 몰려 있고 간격이 불규칙하며, 반복되는 봇형 전략이 보이지 않습니다. 데이터는 최근 200건 기준이라 일부 이력이 잘렸을 수 있습니다.",
+  "evidence": [
+   {
+    "claim_ko": "발신 간격이 불규칙합니다. 중앙값 약 3.8시간, p90 약 9.2일이며 KST 0~10시에는 활동이 거의 없어 사람의 생활 리듬과 맞습니다.",
+    "kind": "feature",
+    "tx_hashes": []
+   },
+   {
+    "claim_ko": "상호작용 상대가 76곳으로 다양합니다. NFT 민팅, 에어드랍 클레임, 베스팅, 스테이킹, 배지 민팅 등 airdrop·탐험형 사용 패턴입니다.",
+    "kind": "counterparty",
+    "tx_hashes": [
+     "0x2e26b6b269c1074a9ab12d9dda46de2da5a83fbfe0ba260155cc07206b4eb6c5",
+     "0xb15241fc453b45e9ab17e883f8aa2c8025f90a058b4580afd576f89ff062ee95",
+     "0x8ab9153002293bdeae2dbd9a839ac029529691b981e1b9a92a4231567e2024b9"
+    ]
+   },
+   {
+    "claim_ko": "Relay 브릿지 예치와 1inch 스왑을 소액으로 가끔 사용합니다. 반복 왕복이나 차익거래 구조는 없습니다.",
+    "kind": "transaction",
+    "tx_hashes": [
+     "0x67b8c458c5678277147b4bb98a43321f4c3c405d679c30f5c7ed1db71d6e4496",
+     "0x1b1ac2e4bddf47d232f62b0395d08eac422f1e18e5e9ab1e9e03f5d7c1754d2f",
+     "0xcfd764f37184ebfa5cf77f4f6843f8a522acea81a94c54c576bfad16b6b0b3c0"
+    ]
+   },
+   {
+    "claim_ko": "가장 흔한 금액이 0.0002 ETH(5회, 7%)뿐이라 고정 금액 반복이 약합니다. 입금은 17건으로 소수의 EOA에서 가끔 들어옵니다.",
+    "kind": "feature",
+    "tx_hashes": [
+     "0x61ef15fab545177b566f601c50dcd9f1689aacf380755f310daf79e7ceb27862"
+    ]
+   }
+  ],
+  "alternative_label": "other_automated",
+  "what_would_change_mind_ko": "짧은 간격으로 같은 패턴이 반복되거나 24시간 고르게 활동하는 증거, 또는 클레임·민팅이 스크립트로 일괄 처리된 증거가 나오면 자동화 쪽으로 판단을 바꿉니다."
+ }
+}

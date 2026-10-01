@@ -1,0 +1,309 @@
+{
+ "address": "0x27F85a583C8088E96dF72111FD23DCC154e00598",
+ "chain": "Base (8453)",
+ "data_window": "recent public explorer history (up to full history for one address, otherwise ~200 latest)",
+ "account_flags": null,
+ "features": {
+  "records": 23,
+  "outgoing": 16,
+  "incoming": 7,
+  "span_days": 21.7,
+  "first_seen_utc": "2026-09-02T02:18:09",
+  "last_seen_utc": "2026-09-23T20:01:51",
+  "outgoing_gap_seconds": {
+   "median": 30852.0,
+   "p10": 5104.0,
+   "p90": 390254.0
+  },
+  "outgoing_by_hour_kst": [
+   1,
+   0,
+   0,
+   0,
+   0,
+   1,
+   1,
+   0,
+   0,
+   2,
+   0,
+   1,
+   1,
+   2,
+   0,
+   1,
+   2,
+   0,
+   0,
+   0,
+   0,
+   0,
+   2,
+   2
+  ],
+  "hour_evenness_0to1": 0.74,
+  "distinct_counterparties_out": 1,
+  "distinct_counterparties_in": 1,
+  "top_methods_out": [
+   [
+    "transfer",
+    16
+   ]
+  ],
+  "most_common_eth_amount_out": {
+   "wei": "100000000000",
+   "eth": 1e-07,
+   "count": 16,
+   "share_of_valued_out": 1.0
+  },
+  "failed_txs": 0
+ },
+ "top_counterparties": [
+  {
+   "address": "0xbCF1D8f8e1B11a85C99d780Fc2ED2A42eDa7a047",
+   "label": "EOA 0xbCF1…a047",
+   "is_contract": false,
+   "out": 16,
+   "in": 0
+  },
+  {
+   "address": "0x7415f305E9A4Da984466d4d4741D1ad877FB9445",
+   "label": "EOA 0x7415…9445",
+   "is_contract": false,
+   "out": 0,
+   "in": 7
+  }
+ ],
+ "transactions_sample": [
+  {
+   "time_utc": "2026-09-02T02:18:09",
+   "direction": "out",
+   "method": "transfer",
+   "counterparty": "EOA 0xbCF1…a047",
+   "counterparty_address": "0xbCF1D8f8e1B11a85C99d780Fc2ED2A42eDa7a047",
+   "assets": "-1e-07 ETH",
+   "status": "ok",
+   "tx_hash": "0xf4aa586831619222a59397a04c71b67a345b97998506315379a012f55a60edd1"
+  },
+  {
+   "time_utc": "2026-09-02T04:06:47",
+   "direction": "in",
+   "method": "transfer",
+   "counterparty": "EOA 0x7415…9445",
+   "counterparty_address": "0x7415f305E9A4Da984466d4d4741D1ad877FB9445",
+   "assets": "+2.27652e-07 ETH",
+   "status": "ok",
+   "tx_hash": "0xb589eec4c7e03301e71ac67dd4b22159f7b9a01c7d04101ba5b06e2d88f92947"
+  },
+  {
+   "time_utc": "2026-09-02T04:06:51",
+   "direction": "out",
+   "method": "transfer",
+   "counterparty": "EOA 0xbCF1…a047",
+   "counterparty_address": "0xbCF1D8f8e1B11a85C99d780Fc2ED2A42eDa7a047",
+   "assets": "-1e-07 ETH",
+   "status": "ok",
+   "tx_hash": "0x4c510cc2cc9ab8d0d7306ce056f9d2c2dbcfd0167d1da6aac410baf4395aa28a"
+  },
+  {
+   "time_utc": "2026-09-03T00:58:21",
+   "direction": "out",
+   "method": "transfer",
+   "counterparty": "EOA 0xbCF1…a047",
+   "counterparty_address": "0xbCF1D8f8e1B11a85C99d780Fc2ED2A42eDa7a047",
+   "assets": "-1e-07 ETH",
+   "status": "ok",
+   "tx_hash": "0x54844cf633e36928127c0fd809852ef13ef0b2f65ec31b67e5f065f1ab92bfc5"
+  },
+  {
+   "time_utc": "2026-09-07T13:22:35",
+   "direction": "out",
+   "method": "transfer",
+   "counterparty": "EOA 0xbCF1…a047",
+   "counterparty_address": "0xbCF1D8f8e1B11a85C99d780Fc2ED2A42eDa7a047",
+   "assets": "-1e-07 ETH",
+   "status": "ok",
+   "tx_hash": "0x51b2034433bf13bb1279944dc380e3e48b8471f2847ceb8c6d62980cda5991ef"
+  },
+  {
+   "time_utc": "2026-09-07T21:56:45",
+   "direction": "in",
+   "method": "transfer",
+   "counterparty": "EOA 0x7415…9445",
+   "counterparty_address": "0x7415f305E9A4Da984466d4d4741D1ad877FB9445",
+   "assets": "+2.27958e-07 ETH",
+   "status": "ok",
+   "tx_hash": "0xd658bf43e40079ecd6369335ee90a98ab9d52dd90be25830d78b4cade395d066"
+  },
+  {
+   "time_utc": "2026-09-07T21:56:47",
+   "direction": "out",
+   "method": "transfer",
+   "counterparty": "EOA 0xbCF1…a047",
+   "counterparty_address": "0xbCF1D8f8e1B11a85C99d780Fc2ED2A42eDa7a047",
+   "assets": "-1e-07 ETH",
+   "status": "ok",
+   "tx_hash": "0x5f522f6163e793de31001e1819d39f0d57bc153e0370d621629cfdf920662af7"
+  },
+  {
+   "time_utc": "2026-09-08T00:46:51",
+   "direction": "out",
+   "method": "transfer",
+   "counterparty": "EOA 0xbCF1…a047",
+   "counterparty_address": "0xbCF1D8f8e1B11a85C99d780Fc2ED2A42eDa7a047",
+   "assets": "-1e-07 ETH",
+   "status": "ok",
+   "tx_hash": "0xe24224c0f7d3418074f6193e253449980824cf6edbe362413f460e2e664abff6"
+  },
+  {
+   "time_utc": "2026-09-08T04:53:33",
+   "direction": "in",
+   "method": "transfer",
+   "counterparty": "EOA 0x7415…9445",
+   "counterparty_address": "0x7415f305E9A4Da984466d4d4741D1ad877FB9445",
+   "assets": "+2.27659e-07 ETH",
+   "status": "ok",
+   "tx_hash": "0x4bd97f69d1e96dedd26b0ef6cd79d370c119dbd8f2556a5a5e632359bc376317"
+  },
+  {
+   "time_utc": "2026-09-08T04:53:35",
+   "direction": "out",
+   "method": "transfer",
+   "counterparty": "EOA 0xbCF1…a047",
+   "counterparty_address": "0xbCF1D8f8e1B11a85C99d780Fc2ED2A42eDa7a047",
+   "assets": "-1e-07 ETH",
+   "status": "ok",
+   "tx_hash": "0xa3ea36f57712eefc6f269e7dde213333fb615e889ff01a4bd40489dddb4817d7"
+  },
+  {
+   "time_utc": "2026-09-08T06:18:37",
+   "direction": "in",
+   "method": "transfer",
+   "counterparty": "EOA 0x7415…9445",
+   "counterparty_address": "0x7415f305E9A4Da984466d4d4741D1ad877FB9445",
+   "assets": "+2.27648e-07 ETH",
+   "status": "ok",
+   "tx_hash": "0xbd047c2faa85993fe9392135861eb43ba2fe8e5f5055c3494dc88ecc5efdb215"
+  },
+  {
+   "time_utc": "2026-09-08T06:18:39",
+   "direction": "out",
+   "method": "transfer",
+   "counterparty": "EOA 0xbCF1…a047",
+   "counterparty_address": "0xbCF1D8f8e1B11a85C99d780Fc2ED2A42eDa7a047",
+   "assets": "-1e-07 ETH",
+   "status": "ok",
+   "tx_hash": "0x2016fc821e81c883d88af8da2f056f54e6cefc361076688c7453e5f29c154fdc"
+  },
+  {
+   "time_utc": "2026-09-08T07:56:27",
+   "direction": "out",
+   "method": "transfer",
+   "counterparty": "EOA 0xbCF1…a047",
+   "counterparty_address": "0xbCF1D8f8e1B11a85C99d780Fc2ED2A42eDa7a047",
+   "assets": "-1e-07 ETH",
+   "status": "ok",
+   "tx_hash": "0x7d891a12d2e91942768505689b0b60acc508c4a469929fa345ed401abfc3e835"
+  },
+  {
+   "time_utc": "2026-09-08T14:19:33",
+   "direction": "in",
+   "method": "transfer",
+   "counterparty": "EOA 0x7415…9445",
+   "counterparty_address": "0x7415f305E9A4Da984466d4d4741D1ad877FB9445",
+   "assets": "+2.36757e-07 ETH",
+   "status": "ok",
+   "tx_hash": "0x8797bbd87e5765c65931adc31f41a46df2f944f0cfde7d92b3cf6ce82d6e0c70"
+  },
+  {
+   "time_utc": "2026-09-08T14:19:39",
+   "direction": "out",
+   "method": "transfer",
+   "counterparty": "EOA 0xbCF1…a047",
+   "counterparty_address": "0xbCF1D8f8e1B11a85C99d780Fc2ED2A42eDa7a047",
+   "assets": "-1e-07 ETH",
+   "status": "ok",
+   "tx_hash": "0x0c7e17f887367dc23ab3e2c3f16d29f6b2c3bc77d36dc66092a3bf60c659c239"
+  },
+  {
+   "time_utc": "2026-09-08T14:38:45",
+   "direction": "out",
+   "method": "transfer",
+   "counterparty": "EOA 0xbCF1…a047",
+   "counterparty_address": "0xbCF1D8f8e1B11a85C99d780Fc2ED2A42eDa7a047",
+   "assets": "-1e-07 ETH",
+   "status": "ok",
+   "tx_hash": "0xdb4e20ab744cbd35ac0aadde2ea4f9a5d69b7ba7cc6c09a851107e05ee4e15cf"
+  },
+  {
+   "time_utc": "2026-09-09T13:13:29",
+   "direction": "out",
+   "method": "transfer",
+   "counterparty": "EOA 0xbCF1…a047",
+   "counterparty_address": "0xbCF1D8f8e1B11a85C99d780Fc2ED2A42eDa7a047",
+   "assets": "-1e-07 ETH",
+   "status": "ok",
+   "tx_hash": "0xcc2d81d9fbd5e9436e941fd1f3d7cad83037085ce73643f3fcbfd29f0569a59b"
+  },
+  {
+   "time_utc": "2026-09-10T07:33:01",
+   "direction": "in",
+   "method": "transfer",
+   "counterparty": "EOA 0x7415…9445",
+   "counterparty_address": "0x7415f305E9A4Da984466d4d4741D1ad877FB9445",
+   "assets": "+2.27939e-07 ETH",
+   "status": "ok",
+   "tx_hash": "0xdef3b511a0fe2b70887c4baea5befd184f2afb06ff70b975d951e98621e61a97"
+  },
+  {
+   "time_utc": "2026-09-10T07:33:05",
+   "direction": "out",
+   "method": "transfer",
+   "counterparty": "EOA 0xbCF1…a047",
+   "counterparty_address": "0xbCF1D8f8e1B11a85C99d780Fc2ED2A42eDa7a047",
+   "assets": "-1e-07 ETH",
+   "status": "ok",
+   "tx_hash": "0x491a948ed5b83cfd593dc56732331c27711f571a17b30c27b7c52d1cf05b4912"
+  },
+  {
+   "time_utc": "2026-09-12T15:41:27",
+   "direction": "out",
+   "method": "transfer",
+   "counterparty": "EOA 0xbCF1…a047",
+   "counterparty_address": "0xbCF1D8f8e1B11a85C99d780Fc2ED2A42eDa7a047",
+   "assets": "-1e-07 ETH",
+   "status": "ok",
+   "tx_hash": "0xa008aeeae5c75e49be187a91f994e9fe5ba26fb191cc1539547d79e5c08a6b27"
+  },
+  {
+   "time_utc": "2026-09-14T03:53:09",
+   "direction": "in",
+   "method": "transfer",
+   "counterparty": "EOA 0x7415…9445",
+   "counterparty_address": "0x7415f305E9A4Da984466d4d4741D1ad877FB9445",
+   "assets": "+2.27534e-07 ETH",
+   "status": "ok",
+   "tx_hash": "0x46f5e9703d4aba051a757b38626e2896eec612836de2c1a74a2a05a946a3485e"
+  },
+  {
+   "time_utc": "2026-09-14T03:53:13",
+   "direction": "out",
+   "method": "transfer",
+   "counterparty": "EOA 0xbCF1…a047",
+   "counterparty_address": "0xbCF1D8f8e1B11a85C99d780Fc2ED2A42eDa7a047",
+   "assets": "-1e-07 ETH",
+   "status": "ok",
+   "tx_hash": "0x26f7da22c4110b720147aac5d7eae0f5e2aa19f0c52ecdeb34b09d5affaa30b9"
+  },
+  {
+   "time_utc": "2026-09-23T20:01:51",
+   "direction": "out",
+   "method": "transfer",
+   "counterparty": "EOA 0xbCF1…a047",
+   "counterparty_address": "0xbCF1D8f8e1B11a85C99d780Fc2ED2A42eDa7a047",
+   "assets": "-1e-07 ETH",
+   "status": "ok",
+   "tx_hash": "0x7afc49825c8eeba531d3179dbfab9e24c43d94eb18da024d7701d8d1f9a030df"
+  }
+ ]
+}

@@ -1,0 +1,54 @@
+{
+ "id": "A2",
+ "run": 2,
+ "model": "sonnet",
+ "seconds": 32.8,
+ "usage": 1436,
+ "output": {
+  "label": "human_user",
+  "confidence": 0.82,
+  "automated": "no",
+  "summary_ko": "약 572일에 걸쳐 민팅, 클레임, 스테이킹, 브릿지(Relay) 입금, USDC 전송 등 다양한 앱을 소소한 금액으로 사용하는 개인 사용자 패턴입니다. 활동이 KST 낮~밤 시간대에 몰려 있고 새벽에는 거의 없으며, 호출 간격도 불규칙합니다. 봇 특유의 반복 패턴은 보이지 않습니다.",
+  "evidence": [
+   {
+    "claim_ko": "새벽(KST 0~10시) 활동이 전혀 없고 12~15시, 19~23시에 집중됨. 수면 시간이 있는 사람의 패턴이며 hour_evenness 0.73.",
+    "kind": "feature",
+    "tx_hashes": []
+   },
+   {
+    "claim_ko": "다양한 dApp 상호작용: 에어드롭 claim, NFT mint, 배지 mint, unstake, listNFT 등 탐색적 행동. 반복되는 단일 전략이 없음.",
+    "kind": "transaction",
+    "tx_hashes": [
+     "0xe6a85fe31bc06f2bdb782e7dc6a6cad328a6da3a68541e350a582ea982ea4c49",
+     "0x8ab9153002293bdeae2dbd9a839ac029529691b981e1b9a92a4231567e2024b9",
+     "0xc2959829f961e1e9c3106df051cdbae5ef4205f19c935599d3c1636be746f7c4",
+     "0x67f5404c0470213d08fa308ef8d6dd7a9151e0bd202b523ac5ffa65d9b799b85"
+    ]
+   },
+   {
+    "claim_ko": "outgoing_gap_seconds 중앙값이 약 13557초(3.8시간), p90이 약 798000초(9일)로 간격이 불규칙하고 길어 고빈도 봇과 다름.",
+    "kind": "feature",
+    "tx_hashes": []
+   },
+   {
+    "claim_ko": "Relay 브릿지 입금(RelayDepository, RelayApprovalProxyV3)을 소액으로 가끔 사용. 지속적인 크로스체인 차익 패턴이 아니라 개인의 자산 이동으로 보임.",
+    "kind": "transaction",
+    "tx_hashes": [
+     "0x67b8c458c5678277147b4bb98a43321f4c3c405d679c30f5c7ed1db71d6e4496",
+     "0x1b1ac2e4bddf47d232f62b0395d08eac422f1e18e5e9ab1e9e03f5d7c1754d2f",
+     "0x32b79a7108cbcadc99f56402346d31f9f191539629027cd4c3e94b3645caffd6"
+    ]
+   },
+   {
+    "claim_ko": "소액 ETH 수신 후 가스·클레임에 사용하는 모습(가스 충전). 도난·피싱 흔적 없음. 실패 tx는 200건 중 3건뿐.",
+    "kind": "transaction",
+    "tx_hashes": [
+     "0xa9ef9af73d3c7d1a4f4a843ef8d980f143368fdd0cac5f30a25ac12b7088e9d8",
+     "0xb15241fc453b45e9ab17e883f8aa2c8025f90a058b4580afd576f89ff062ee95"
+    ]
+   }
+  ],
+  "alternative_label": "other_automated",
+  "what_would_change_mind_ko": "짧은 시간에 동일 패턴의 tx가 초 단위로 반복되거나, 24시간 균등 활동, 또는 여러 지갑에 걸친 자동 클레임 정황이 나오면 자동화(에어드롭 파밍 봇)로 바꿀 수 있습니다. 표본이 최근 약 200건뿐이라 확신은 제한적입니다."
+ }
+}

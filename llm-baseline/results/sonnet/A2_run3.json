@@ -1,0 +1,51 @@
+{
+ "id": "A2",
+ "run": 3,
+ "model": "sonnet",
+ "seconds": 29.4,
+ "usage": 1178,
+ "output": {
+  "label": "human_user",
+  "confidence": 0.8,
+  "automated": "no",
+  "summary_ko": "약 572일에 걸쳐 민팅, 클레임, 스테이킹, 브릿지(Relay), 스왑 등 다양한 용도로 쓰는 개인 사용자 지갑으로 보입니다. 거래 간격이 불규칙하고 활동 시간대가 한정되어 있어 사람이 직접 조작한 패턴입니다.",
+  "evidence": [
+   {
+    "claim_ko": "거래 간격 중앙값이 약 3.8시간(13557초), p90이 약 9일로 불규칙하며 고빈도 봇 패턴이 아닙니다.",
+    "kind": "feature",
+    "tx_hashes": []
+   },
+   {
+    "claim_ko": "활동이 KST 11~16시와 18~23시에 집중되고 0~10시에는 거래가 없어 사람의 생활 리듬과 맞습니다.",
+    "kind": "feature",
+    "tx_hashes": []
+   },
+   {
+    "claim_ko": "상호작용 대상이 다양합니다(상대 76곳). NFT 민팅, 에어드롭 클레임, 스테이킹, 리스팅, 체크인 등 사람이 하는 탐색형 활동입니다.",
+    "kind": "transaction",
+    "tx_hashes": [
+     "0x8ab9153002293bdeae2dbd9a839ac029529691b981e1b9a92a4231567e2024b9",
+     "0x2e26b6b269c1074a9ab12d9dda46de2da5a83fbfe0ba260155cc07206b4eb6c5",
+     "0x0b168e8d450974fa48b8305bf449765ac8b10d7135fef362d9e077c0fb004d77"
+    ]
+   },
+   {
+    "claim_ko": "Relay 입금/브릿지와 1inch 스왑을 가끔 쓰지만 소액이고 간격이 크며, 차익거래나 왕복 반복 패턴이 없습니다.",
+    "kind": "transaction",
+    "tx_hashes": [
+     "0x1b1ac2e4bddf47d232f62b0395d08eac422f1e18e5e9ab1e9e03f5d7c1754d2f",
+     "0xcfd764f37184ebfa5cf77f4f6843f8a522acea81a94c54c576bfad16b6b0b3c0"
+    ]
+   },
+   {
+    "claim_ko": "가장 흔한 금액 비중이 7%에 불과하고 입금도 소액 EOA 몇 곳뿐이라 릴레이나 탈취 구조가 아닙니다.",
+    "kind": "counterparty",
+    "tx_hashes": [
+     "0x1db6bccb316255c4833687dc395b7176321e84ff1265657a2ef344adff32f3f3"
+    ]
+   }
+  ],
+  "alternative_label": "other_automated",
+  "what_would_change_mind_ko": "짧은 간격으로 같은 패턴이 반복되거나 24시간 고르게 활동하는 기록이 나오면 자동화로 다시 판단합니다. 또 전체 이력이 아니라 최근 200건만 본 표본이라는 한계가 있습니다."
+ }
+}

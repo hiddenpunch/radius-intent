@@ -1,0 +1,56 @@
+{
+ "id": "C1",
+ "run": 3,
+ "model": "sonnet",
+ "seconds": 38.7,
+ "usage": 2253,
+ "output": {
+  "label": "compromised_victim_wallet",
+  "confidence": 0.4,
+  "automated": "yes",
+  "summary_ko": "EIP-7702 위임 계정이다. 8월 12일까지 AugustusV6로 약 16달러 규모 스왑이 반복됐고 실패 거래가 많았다. 이후 16:30~16:31 UTC에 ETH, USDC, SIGN이 몇 분 만에 한 EOA 쪽으로 빠져나갔다. 그 EOA는 5e-06 ETH를 가스용으로 보내기도 했다. 탈취 후 자산 스윕 패턴으로 보이지만 확정은 어렵다. 데이터는 최근 약 50건만이라 일반 스왑 봇일 가능성도 남아 있다.",
+  "evidence": [
+   {
+    "claim_ko": "EIP-7702 프록시 계정이다. 이런 계정은 위임 악용·탈취와 자주 연결된다.",
+    "kind": "feature",
+    "tx_hashes": []
+   },
+   {
+    "claim_ko": "0xf111…8008로 ETH 0.0430546을 보낸 직후 토큰 transfer가 연달아 실행됐다. 같은 EOA가 5e-06 ETH를 여러 번 보내 가스를 대줬다.",
+    "kind": "transaction",
+    "tx_hashes": [
+     "0xda15f7d3f5cdc653d33b1946bfe1ab2e492674b34e3f35405b213a5e61f3b10e",
+     "0x8421b11fa3e980f995a8121b52d7308881c1c4e09d3fab39fe4381a4e1d1d579",
+     "0x69166842ca5d971a719f512e71cd1673a87581fa5a654885843f3698694da3f0"
+    ]
+   },
+   {
+    "claim_ko": "16:30~16:31 UTC 1~2분 안에 USDC 12.2773과 SIGN 58,168.2 transfer가 성공했다. USDT·WETH 등 다른 토큰 transfer 시도는 실패했다. 모든 자산을 훑는 스윕 패턴이다.",
+    "kind": "transaction",
+    "tx_hashes": [
+     "0x277af8b38046935822485c0bbdfac879fd7f7892f57499e7916ca5888ec1e39e",
+     "0xe344439217f43c9341bf25105c983191f20f14161d376d2d4418fc899e9bc8f8",
+     "0xd002323e97121ebb7e24f4b57d41d6a4c1bb71c2fcbaa3e933eaa5716ce0e3ad"
+    ]
+   },
+   {
+    "claim_ko": "Pepeto, OpenAI, DAPPOS 등 출처 불명 토큰이 들어왔다. 스팸 에어드랍을 받는 피해 지갑에 흔한 모습이다.",
+    "kind": "counterparty",
+    "tx_hashes": [
+     "0x07b9b2275a4a7e81bc859f98cae27566bf503617d34cd324c1819d94ed8f8836",
+     "0x39e4240f6e598a8b9497f0507e48c30fb836ef73e949a3d8cc26175b10cdb416"
+    ]
+   },
+   {
+    "claim_ko": "swapExactAmountIn 35건과 실패 33건이 AugustusV6에 집중됐다. 약 16달러 USDC↔WETH 스왑이 반복됐고 중앙 간격은 124초다. 자동화 가능성은 높다.",
+    "kind": "feature",
+    "tx_hashes": [
+     "0x6dc5bfb7574c33dad4dc8040788f605fe70eeb359385f09f0883583c2183d2cf",
+     "0xcb97112b679d49f5daf3b4715586f2c31eb9ae18b10ef3242ee76e1c99b5cc66"
+    ]
+   }
+  ],
+  "alternative_label": "round_trip_volume_bot",
+  "what_would_change_mind_ko": "f111…8008이 소유자 본인의 지갑이라는 근거가 나오면 정상 자금 이동으로 본다. 스윕 이후에도 같은 스왑 패턴이 계속되면 볼륨 봇으로 바꾼다. 더 긴 거래 이력에서 정상 사용 흔적이 확인되면 마찬가지로 재검토한다."
+ }
+}

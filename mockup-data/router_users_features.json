@@ -1,0 +1,755 @@
+[
+ {
+  "addr": "0x6c77130b6b87cb2deaffbf697c59e1551985f83e",
+  "sent": 200,
+  "nonce": 6791,
+  "span_days": 0.1,
+  "gap_median_s": 32,
+  "hour_evenness": 0.41,
+  "peers": 1,
+  "contract_call_share": 1.0,
+  "methods": 2,
+  "top3_method_share": 1.0,
+  "top_methods": [
+   [
+    "swapExactTokensForETH",
+    105
+   ],
+   [
+    "swapExactETHForTokens",
+    95
+   ]
+  ],
+  "via": "Aerodrome"
+ },
+ {
+  "addr": "0xf09b59fc5c3a7f11c967ea1b5b8e30b737825c1b",
+  "sent": 200,
+  "nonce": 249409,
+  "span_days": 0.9,
+  "gap_median_s": 32,
+  "hour_evenness": 0.93,
+  "peers": 53,
+  "contract_call_share": 1.0,
+  "methods": 2,
+  "top3_method_share": 1.0,
+  "top_methods": [
+   [
+    "execute",
+    148
+   ],
+   [
+    "0x095ea7b3",
+    52
+   ]
+  ],
+  "via": "Uniswap UR v4"
+ },
+ {
+  "addr": "0xb05a130aa2df73699b36a452f57cada9dcb5ef48",
+  "sent": 200,
+  "nonce": 190375,
+  "span_days": 0.1,
+  "gap_median_s": 10,
+  "hour_evenness": 0.4,
+  "peers": 2,
+  "contract_call_share": 1.0,
+  "methods": 2,
+  "top3_method_share": 1.0,
+  "top_methods": [
+   [
+    "swap",
+    136
+   ],
+   [
+    "swapExactTokensForTokensSupportingFeeOnTransferTokens",
+    64
+   ]
+  ],
+  "via": "1inch v6"
+ },
+ {
+  "addr": "0x8a2af32e8e8ad9223aac23197478ed838158df8d",
+  "sent": 200,
+  "nonce": 53239,
+  "span_days": 0.3,
+  "gap_median_s": 20,
+  "hour_evenness": 0.6,
+  "peers": 3,
+  "contract_call_share": 1.0,
+  "methods": 3,
+  "top3_method_share": 1.0,
+  "top_methods": [
+   [
+    "execute",
+    178
+   ],
+   [
+    "0xa9059cbb",
+    14
+   ],
+   [
+    "transfer",
+    8
+   ]
+  ],
+  "via": "Uniswap UR v4"
+ },
+ {
+  "addr": "0x2b8cc63d9b290db9a432ecbbfbe9a22ab7bd9a26",
+  "sent": 200,
+  "nonce": 43978,
+  "span_days": 0.3,
+  "gap_median_s": 38,
+  "hour_evenness": 0.65,
+  "peers": 3,
+  "contract_call_share": 1.0,
+  "methods": 3,
+  "top3_method_share": 1.0,
+  "top_methods": [
+   [
+    "execute",
+    173
+   ],
+   [
+    "0xa9059cbb",
+    22
+   ],
+   [
+    "transfer",
+    5
+   ]
+  ],
+  "via": "Uniswap UR v4"
+ },
+ {
+  "addr": "0xa2cd1dd3145ffb49d06102458ec648fabdc0117a",
+  "sent": 53,
+  "nonce": 66,
+  "span_days": 1.5,
+  "gap_median_s": 1533,
+  "hour_evenness": 0.92,
+  "peers": 12,
+  "contract_call_share": 1.0,
+  "methods": 6,
+  "top3_method_share": 0.89,
+  "top_methods": [
+   [
+    "multicall",
+    31
+   ],
+   [
+    "approve",
+    9
+   ],
+   [
+    "execute",
+    7
+   ]
+  ],
+  "via": "Uniswap UR v4"
+ },
+ {
+  "addr": "0xf7758e169081dfe6768ee3dd3681a622d7681d5c",
+  "sent": 57,
+  "nonce": 76,
+  "span_days": 2.3,
+  "gap_median_s": 2032,
+  "hour_evenness": 0.95,
+  "peers": 13,
+  "contract_call_share": 1.0,
+  "methods": 5,
+  "top3_method_share": 0.96,
+  "top_methods": [
+   [
+    "multicall",
+    34
+   ],
+   [
+    "execute",
+    11
+   ],
+   [
+    "approve",
+    10
+   ]
+  ],
+  "via": "Uniswap UR v4"
+ },
+ {
+  "addr": "0x43307b536cfdec1dbe1d8f53b2e62e51716085ca",
+  "sent": 200,
+  "nonce": 30470,
+  "span_days": 0.7,
+  "gap_median_s": 56,
+  "hour_evenness": 0.78,
+  "peers": 3,
+  "contract_call_share": 1.0,
+  "methods": 3,
+  "top3_method_share": 1.0,
+  "top_methods": [
+   [
+    "execute",
+    163
+   ],
+   [
+    "0xa9059cbb",
+    20
+   ],
+   [
+    "transfer",
+    17
+   ]
+  ],
+  "via": "Uniswap UR v4"
+ },
+ {
+  "addr": "0x5ad23b36897e13753d40a7d790d096ea40582c36",
+  "sent": 199,
+  "nonce": 1215,
+  "span_days": 19.2,
+  "gap_median_s": 4755,
+  "hour_evenness": 0.98,
+  "peers": 1,
+  "contract_call_share": 1.0,
+  "methods": 2,
+  "top3_method_share": 1.0,
+  "top_methods": [
+   [
+    "swapExactTokensForETH",
+    101
+   ],
+   [
+    "swapExactETHForTokens",
+    98
+   ]
+  ],
+  "via": "Aerodrome"
+ },
+ {
+  "addr": "0x0f113d7ab18abc77883c5e856a93c8f0dddec4f1",
+  "sent": 87,
+  "nonce": 92,
+  "span_days": 630.3,
+  "gap_median_s": 743,
+  "hour_evenness": 0.8,
+  "peers": 11,
+  "contract_call_share": 0.99,
+  "methods": 4,
+  "top3_method_share": 0.94,
+  "top_methods": [
+   [
+    "swap",
+    50
+   ],
+   [
+    "transfer",
+    27
+   ],
+   [
+    "0x095ea7b3",
+    5
+   ]
+  ],
+  "via": "1inch v6"
+ },
+ {
+  "addr": "0x1cb35d2b5d891a7a8cdc0919a24487df60b5504b",
+  "sent": 3,
+  "nonce": 2,
+  "span_days": 0.0,
+  "gap_median_s": 747,
+  "hour_evenness": 0.2,
+  "peers": 1,
+  "contract_call_share": 1.0,
+  "methods": 1,
+  "top3_method_share": 1.0,
+  "top_methods": [
+   [
+    "execute",
+    3
+   ]
+  ],
+  "via": "Uniswap UR v4"
+ },
+ {
+  "addr": "0x4314689b987b41967e367a6eecc75593d75f6b9b",
+  "sent": 4,
+  "nonce": 4,
+  "span_days": 0.0,
+  "gap_median_s": 672,
+  "hour_evenness": 0.18,
+  "peers": 2,
+  "contract_call_share": 1.0,
+  "methods": 2,
+  "top3_method_share": 1.0,
+  "top_methods": [
+   [
+    "execute",
+    3
+   ],
+   [
+    "approve",
+    1
+   ]
+  ],
+  "via": "Uniswap UR v4"
+ },
+ {
+  "addr": "0xd0d08887e8a5b16049534a7f3fc1de92848f5bea",
+  "sent": 200,
+  "nonce": 6816571,
+  "span_days": 201.0,
+  "gap_median_s": 2,
+  "hour_evenness": 0.19,
+  "peers": 7,
+  "contract_call_share": 0.91,
+  "methods": 4,
+  "top3_method_share": 0.94,
+  "top_methods": [
+   [
+    "0x2213bc0b",
+    153
+   ],
+   [
+    "transfer",
+    22
+   ],
+   [
+    "swapExactAmountIn",
+    14
+   ]
+  ],
+  "via": "Paraswap"
+ },
+ {
+  "addr": "0x1ffd80657b36813ba731285c049926076c3d09f7",
+  "sent": 198,
+  "nonce": 1234,
+  "span_days": 23.5,
+  "gap_median_s": 6248,
+  "hour_evenness": 0.99,
+  "peers": 1,
+  "contract_call_share": 1.0,
+  "methods": 2,
+  "top3_method_share": 1.0,
+  "top_methods": [
+   [
+    "swapExactETHForTokens",
+    104
+   ],
+   [
+    "swapExactTokensForETH",
+    94
+   ]
+  ],
+  "via": "Aerodrome"
+ },
+ {
+  "addr": "0x84c47eb3757f739460d04e330389647828a8d980",
+  "sent": 200,
+  "nonce": 44090,
+  "span_days": 0.4,
+  "gap_median_s": 4,
+  "hour_evenness": 0.67,
+  "peers": 5,
+  "contract_call_share": 1.0,
+  "methods": 12,
+  "top3_method_share": 0.42,
+  "top_methods": [
+   [
+    "0xb6b55f25",
+    29
+   ],
+   [
+    "0x2e1a7d4d",
+    28
+   ],
+   [
+    "multicall",
+    27
+   ]
+  ],
+  "via": "Paraswap"
+ },
+ {
+  "addr": "0x76d0f8c1ce09797249d163792b2dc571b4f44c66",
+  "sent": 200,
+  "nonce": 710,
+  "span_days": 6.6,
+  "gap_median_s": 1650,
+  "hour_evenness": 0.97,
+  "peers": 3,
+  "contract_call_share": 1.0,
+  "methods": 2,
+  "top3_method_share": 1.0,
+  "top_methods": [
+   [
+    "swapExactTokensForTokens",
+    184
+   ],
+   [
+    "transfer",
+    16
+   ]
+  ],
+  "via": "Aerodrome"
+ },
+ {
+  "addr": "0xe3157fc487c8d17bc4e7dc09c8186df657f682e7",
+  "sent": 200,
+  "nonce": 354270,
+  "span_days": 0.1,
+  "gap_median_s": 4,
+  "hour_evenness": 0.34,
+  "peers": 1,
+  "contract_call_share": 1.0,
+  "methods": 1,
+  "top3_method_share": 1.0,
+  "top_methods": [
+   [
+    "swapExactTokensForTokens",
+    200
+   ]
+  ],
+  "via": "Aerodrome"
+ },
+ {
+  "addr": "0x71e0d075976d1a33e0aed9a185e088d1f641d8f9",
+  "sent": 195,
+  "nonce": 2256,
+  "span_days": 18.1,
+  "gap_median_s": 20,
+  "hour_evenness": 0.76,
+  "peers": 43,
+  "contract_call_share": 1.0,
+  "methods": 30,
+  "top3_method_share": 0.53,
+  "top_methods": [
+   [
+    "approve",
+    49
+   ],
+   [
+    "swap",
+    40
+   ],
+   [
+    "claimEverything",
+    15
+   ]
+  ],
+  "via": "1inch v6"
+ },
+ {
+  "addr": "0x22f061fbe9a4cfd1e4ae5755d9c56be30aa811f2",
+  "sent": 200,
+  "nonce": 3399,
+  "span_days": 5.0,
+  "gap_median_s": 10,
+  "hour_evenness": 0.88,
+  "peers": 4,
+  "contract_call_share": 1.0,
+  "methods": 7,
+  "top3_method_share": 0.55,
+  "top_methods": [
+   [
+    "supply",
+    43
+   ],
+   [
+    "mint",
+    33
+   ],
+   [
+    "multicall",
+    33
+   ]
+  ],
+  "via": "Uniswap UR v4"
+ },
+ {
+  "addr": "0x340539a3fa16808bff6502588e664f451acea70c",
+  "sent": 199,
+  "nonce": 623,
+  "span_days": 117.0,
+  "gap_median_s": 40,
+  "hour_evenness": 0.8,
+  "peers": 11,
+  "contract_call_share": 1.0,
+  "methods": 13,
+  "top3_method_share": 0.42,
+  "top_methods": [
+   [
+    "approve",
+    33
+   ],
+   [
+    "0x095ea7b3",
+    26
+   ],
+   [
+    "0x2213bc0b",
+    25
+   ]
+  ],
+  "via": "Aerodrome"
+ },
+ {
+  "addr": "0x6ee62fb521531b587e79262d759dec8ce4fef341",
+  "sent": 200,
+  "nonce": 71112,
+  "span_days": 3.9,
+  "gap_median_s": 56,
+  "hour_evenness": 0.85,
+  "peers": 12,
+  "contract_call_share": 1.0,
+  "methods": 12,
+  "top3_method_share": 0.9,
+  "top_methods": [
+   [
+    "execute",
+    95
+   ],
+   [
+    "swapUSDCtoL3",
+    60
+   ],
+   [
+    "swapL3toUSDC",
+    25
+   ]
+  ],
+  "via": "Uniswap UR v4"
+ },
+ {
+  "addr": "0xf852ba434744512ce55aa6f347577b65cc785a07",
+  "sent": 199,
+  "nonce": 853,
+  "span_days": 4.8,
+  "gap_median_s": 1471,
+  "hour_evenness": 0.99,
+  "peers": 3,
+  "contract_call_share": 1.0,
+  "methods": 2,
+  "top3_method_share": 1.0,
+  "top_methods": [
+   [
+    "swapExactTokensForTokens",
+    176
+   ],
+   [
+    "transfer",
+    23
+   ]
+  ],
+  "via": "Aerodrome"
+ },
+ {
+  "addr": "0x1dc89ab25ab5d8714fcf9ee4bd9c9a58debeb4d8",
+  "sent": 200,
+  "nonce": 221364,
+  "span_days": 1.3,
+  "gap_median_s": 6,
+  "hour_evenness": 0.87,
+  "peers": 8,
+  "contract_call_share": 1.0,
+  "methods": 3,
+  "top3_method_share": 1.0,
+  "top_methods": [
+   [
+    "exactInputSingle",
+    161
+   ],
+   [
+    "transfer",
+    27
+   ],
+   [
+    "swapExactTokensForTokens",
+    12
+   ]
+  ],
+  "via": "Aerodrome"
+ },
+ {
+  "addr": "0xb4482896ce017984bb768c6afbcb1acdfbeb9f1a",
+  "sent": 200,
+  "nonce": 5391,
+  "span_days": 25.0,
+  "gap_median_s": 7616,
+  "hour_evenness": 0.98,
+  "peers": 1,
+  "contract_call_share": 1.0,
+  "methods": 1,
+  "top3_method_share": 1.0,
+  "top_methods": [
+   [
+    "swapExactTokensForTokens",
+    200
+   ]
+  ],
+  "via": "Aerodrome"
+ },
+ {
+  "addr": "0x27183873c956645c9372ddf98c547d2af76d99e6",
+  "sent": 200,
+  "nonce": 5397,
+  "span_days": 0.4,
+  "gap_median_s": 62,
+  "hour_evenness": 0.64,
+  "peers": 1,
+  "contract_call_share": 1.0,
+  "methods": 1,
+  "top3_method_share": 1.0,
+  "top_methods": [
+   [
+    "execute",
+    200
+   ]
+  ],
+  "via": "Uniswap UR v4"
+ },
+ {
+  "addr": "0xa3965a874bec84561538949901f1c77a1dcdfebb",
+  "sent": 196,
+  "nonce": 609,
+  "span_days": 434.0,
+  "gap_median_s": 18,
+  "hour_evenness": 0.74,
+  "peers": 114,
+  "contract_call_share": 0.98,
+  "methods": 41,
+  "top3_method_share": 0.43,
+  "top_methods": [
+   [
+    "0xd505accf",
+    37
+   ],
+   [
+    "permit",
+    35
+   ],
+   [
+    "0xe981d54c",
+    12
+   ]
+  ],
+  "via": "Uniswap UR v4"
+ },
+ {
+  "addr": "0xa9231b80411c0e18d27edee7786692acd2138fdf",
+  "sent": 200,
+  "nonce": 141945,
+  "span_days": 0.5,
+  "gap_median_s": 40,
+  "hour_evenness": 0.8,
+  "peers": 1,
+  "contract_call_share": 1.0,
+  "methods": 1,
+  "top3_method_share": 1.0,
+  "top_methods": [
+   [
+    "swapExactTokensForTokens",
+    200
+   ]
+  ],
+  "via": "Aerodrome"
+ },
+ {
+  "addr": "0xf22cdb20645601f2a88e8cf33cd7aafdfa00f440",
+  "sent": 183,
+  "nonce": 231,
+  "span_days": 571.9,
+  "gap_median_s": 13557,
+  "hour_evenness": 0.73,
+  "peers": 76,
+  "contract_call_share": 0.93,
+  "methods": 44,
+  "top3_method_share": 0.46,
+  "top_methods": [
+   [
+    "transfer",
+    40
+   ],
+   [
+    "approve",
+    28
+   ],
+   [
+    "transferAndMulticall",
+    16
+   ]
+  ],
+  "via": "1inch v6"
+ },
+ {
+  "addr": "0x0eb6dc42f7378d257bb53a9c68f02f25bdf2ee35",
+  "sent": 200,
+  "nonce": 512,
+  "span_days": 81.7,
+  "gap_median_s": 8,
+  "hour_evenness": 0.26,
+  "peers": 5,
+  "contract_call_share": 0.85,
+  "methods": 5,
+  "top3_method_share": 0.97,
+  "top_methods": [
+   [
+    "mint",
+    134
+   ],
+   [
+    "transfer",
+    56
+   ],
+   [
+    "swap",
+    5
+   ]
+  ],
+  "via": "1inch v6"
+ },
+ {
+  "addr": "0x3cd48552f12f6c2d8dbe419106268119b70be5ce",
+  "sent": 4,
+  "nonce": 7,
+  "span_days": 0.0,
+  "gap_median_s": 8,
+  "hour_evenness": -0.0,
+  "peers": 3,
+  "contract_call_share": 0.75,
+  "methods": 2,
+  "top3_method_share": 1.0,
+  "top_methods": [
+   [
+    "transfer",
+    2
+   ],
+   [
+    "execute",
+    2
+   ]
+  ],
+  "via": "Uniswap UR v4"
+ },
+ {
+  "addr": "0xd73c3b012afe6d874e06aa73efb7b0643683afb0",
+  "sent": 196,
+  "nonce": 628,
+  "span_days": 31.9,
+  "gap_median_s": 7484,
+  "hour_evenness": 0.98,
+  "peers": 1,
+  "contract_call_share": 1.0,
+  "methods": 1,
+  "top3_method_share": 1.0,
+  "top_methods": [
+   [
+    "execute",
+    196
+   ]
+  ],
+  "via": "Uniswap UR v4"
+ }
+]

@@ -1,0 +1,1492 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Intent · Base 주소 행동 분석</title>
+<meta name="description" content="Base 주소의 거래 기록을 읽어 무엇을 하는 주소인지 근거와 함께 보여주는 분석 도구 (PoC).">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap">
+<style>
+:root {
+  --bg:#F4F3EF; --panel:#FFFFFF; --sunk:#F7F6F2; --ink:#111110; --ink2:#4A4944; --ink3:#8A8981; --line:#E4E2DA; --line2:#EEEDE7;
+  --eth:#3B6EF5; --usdc:#0F9D76; --pokt:#EC7428; --risk:#D0341E; --risk-bg:#FDEEEA; --ok:#1F8A5B; --ok-bg:#E6F2EA; --mark:#FFE14D; --hl:#FFF5C2;
+  --sans:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --top:56px;
+  color-scheme:light;
+}
+* { box-sizing:border-box; }
+html { -webkit-text-size-adjust:100%; }
+body { margin:0; background:var(--bg); color:var(--ink); font-family:var(--sans); font-size:14px; line-height:1.55; letter-spacing:-0.01em; -webkit-font-smoothing:antialiased; word-break:keep-all; overflow-wrap:break-word; }
+svg { display:block; max-width:100%; }
+a { color:inherit; }
+button { font:inherit; color:inherit; }
+b { font-weight:650; }
+.mono { font-family:var(--mono); letter-spacing:0; }
+.num { font-variant-numeric:tabular-nums; }
+.muted { color:var(--ink3); }
+[hidden] { display:none !important; }
+
+/* top bar */
+.top { position:sticky; top:0; z-index:40; height:calc(var(--top) + env(safe-area-inset-top,0px)); padding-top:env(safe-area-inset-top,0px); background:rgba(255,255,255,.92); -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px); border-bottom:1px solid var(--line); }
+.top .in { height:var(--top); display:flex; align-items:center; gap:16px; padding-inline:max(16px, env(safe-area-inset-left,0px)) 16px; }
+.logo { display:flex; align-items:center; gap:9px; font-weight:750; font-size:16px; letter-spacing:-0.03em; text-decoration:none; white-space:nowrap; }
+.logo .mk { width:22px; height:22px; border-radius:7px; background:var(--ink); display:grid; place-items:center; }
+.logo .mk i { width:8px; height:8px; border-radius:50%; background:var(--pokt); }
+.logo small { font-weight:500; color:var(--ink3); font-size:12px; margin-left:2px; letter-spacing:0; }
+.search { position:relative; flex:1; max-width:560px; }
+.search input { width:100%; height:38px; border:1px solid var(--line); background:var(--sunk); border-radius:10px; padding:0 12px 0 36px; font:inherit; font-size:13.5px; color:var(--ink); outline:none; transition:border-color .15s, background .15s; }
+.search input::placeholder { color:var(--ink3); }
+.search input:focus { border-color:var(--ink); background:#fff; }
+.search svg.ic { position:absolute; left:11px; top:11px; width:16px; height:16px; color:var(--ink3); }
+.sug { position:absolute; top:44px; left:0; right:0; background:#fff; border:1px solid var(--line); border-radius:12px; box-shadow:0 16px 40px -18px rgba(0,0,0,.35); padding:6px; z-index:50; }
+.sug .h { font-size:11.5px; color:var(--ink3); padding:6px 10px 4px; }
+.sug button { display:flex; width:100%; align-items:center; gap:10px; padding:8px 10px; border:0; background:none; border-radius:8px; cursor:pointer; text-align:left; }
+.sug button:hover, .sug button.on { background:var(--sunk); }
+.sug .t { flex:1; min-width:0; }
+.sug .t b { display:block; font-size:13.5px; font-weight:600; }
+.sug .t span { font-size:12px; color:var(--ink3); }
+.sug .msg { padding:10px; font-size:13px; color:var(--ink2); }
+.net { display:flex; align-items:center; gap:6px; font-size:12.5px; font-weight:600; padding:5px 10px; border:1px solid var(--line); border-radius:99px; white-space:nowrap; }
+.net i { width:8px; height:8px; border-radius:50%; background:#2151F5; }
+.stamp { font-size:12px; color:var(--ink3); white-space:nowrap; }
+
+/* layout */
+.shell { display:grid; grid-template-columns:248px minmax(0,1fr); min-height:calc(100vh - var(--top)); }
+.shell.nosb { grid-template-columns:minmax(0,1fr); }
+.shell.nosb .side { display:none; }
+.side { position:sticky; top:var(--top); height:calc(100vh - var(--top)); overflow:auto; border-right:1px solid var(--line); background:#FBFAF7; padding:14px 10px; }
+.side h6 { margin:14px 10px 6px; font-size:11.5px; font-weight:600; color:var(--ink3); letter-spacing:0; }
+.side h6:first-child { margin-top:2px; }
+.side a { display:flex; align-items:center; gap:10px; padding:8px 10px; border-radius:10px; text-decoration:none; }
+.side a:hover { background:var(--line2); }
+.side a.on { background:#fff; box-shadow:0 0 0 1px var(--line), 0 2px 6px -4px rgba(0,0,0,.2); }
+.side .t { min-width:0; flex:1; }
+.side .t b { display:block; font-size:13px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.side .t span { display:block; font-size:11.5px; color:var(--ink3); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.side .foot { margin:18px 10px 0; padding-top:14px; border-top:1px solid var(--line); font-size:11.5px; color:var(--ink3); line-height:1.6; }
+.main { min-width:0; padding:24px clamp(16px,3vw,32px) 64px; }
+.idi { border-radius:8px; flex:none; }
+.dotic { width:32px; height:32px; border-radius:8px; display:grid; place-items:center; background:var(--ink); color:#fff; font-size:13px; flex:none; }
+
+/* tags & chips */
+.tag { display:inline-flex; align-items:center; gap:5px; font-size:12px; font-weight:650; padding:3px 10px; border-radius:99px; background:var(--ink); color:#fff; white-space:nowrap; }
+.tag.risk { background:var(--risk); }
+.tag.human { background:#fff; color:var(--ink); box-shadow:inset 0 0 0 1px var(--ink); }
+.tag.sm { font-size:11px; padding:1px 8px; }
+.chip { display:inline-flex; align-items:center; gap:4px; font-size:12px; padding:3px 10px; border-radius:99px; background:var(--line2); color:var(--ink2); white-space:nowrap; }
+.chip b { color:var(--ink); }
+.flag { display:inline-block; font-size:11px; font-weight:600; padding:1px 7px; border-radius:6px; background:var(--line2); color:var(--ink2); white-space:nowrap; }
+.flag.r { background:var(--risk-bg); color:var(--risk); }
+.flag.o { background:#FDEBDD; color:#A84A0B; }
+.flag.k { background:var(--ink); color:#fff; }
+
+/* address header */
+.ahead { display:flex; flex-wrap:wrap; gap:16px 24px; align-items:flex-start; justify-content:space-between; }
+.aid { display:flex; gap:14px; align-items:center; min-width:0; }
+.aid .idi { width:48px; height:48px; border-radius:12px; }
+.aid h1 { margin:0; font-size:22px; letter-spacing:-0.03em; font-weight:720; display:flex; flex-wrap:wrap; align-items:center; gap:8px 10px; }
+.aid .sub { display:flex; flex-wrap:wrap; align-items:center; gap:4px 10px; font-size:12.5px; color:var(--ink3); margin-top:3px; }
+.aid .sub .mono { color:var(--ink2); font-size:12px; word-break:break-all; }
+.iconbtn { border:1px solid var(--line); background:#fff; border-radius:7px; padding:2px 7px; font-size:11.5px; cursor:pointer; color:var(--ink2); text-decoration:none; }
+.iconbtn:hover { border-color:var(--ink3); }
+.kpis { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); margin-top:20px; background:var(--panel); border:1px solid var(--line); border-radius:14px; }
+.kpi { padding:14px 16px; min-width:0; }
+.kpi + .kpi { border-left:1px solid var(--line2); }
+.kpi span { display:block; font-size:12px; color:var(--ink3); }
+.kpi b { display:block; font-size:20px; font-weight:700; letter-spacing:-0.03em; font-variant-numeric:tabular-nums; margin-top:2px; white-space:nowrap; }
+.kpi b small { font-size:12px; font-weight:600; margin-left:2px; color:var(--ink2); }
+
+/* panels */
+.cols { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.15fr); gap:16px; align-items:start; }
+.cols.half { grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
+.cols.wide { grid-template-columns:minmax(0,2fr) minmax(0,1fr); }
+.stack { display:grid; gap:16px; min-width:0; }
+.pn { background:var(--panel); border:1px solid var(--line); border-radius:14px; min-width:0; }
+.pn-h { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px 12px; padding:14px 18px 0; }
+.pn-h h3 { margin:0; font-size:14.5px; font-weight:680; letter-spacing:-0.02em; }
+.pn-h p { margin:0; font-size:12px; color:var(--ink3); }
+.pn-b { padding:14px 18px 18px; }
+.note { font-size:12.5px; color:var(--ink3); margin:12px 0 0; }
+.note b { color:var(--ink); }
+
+.k-rule { background:#E8EEFF; color:#2447B8; } .k-feat { background:var(--ok-bg); color:#1B6B47; } .k-check { background:#F3EEE6; color:#6E5A37; } .k-note { background:var(--risk-bg); color:var(--risk); }
+.llm { background:var(--sunk); border-radius:12px; padding:14px 16px; margin-top:14px; }
+.llm .h { display:flex; justify-content:space-between; gap:8px; font-size:12px; color:var(--ink3); margin-bottom:6px; }
+.llm .h .todo { border:1px dashed var(--ink3); border-radius:99px; padding:0 8px; font-size:11px; }
+.llm p { margin:0; font-size:14px; line-height:1.75; color:var(--ink2); }
+.llm p b { color:var(--ink); box-shadow:inset 0 -0.38em var(--mark); }
+
+/* rules table */
+.rules { width:100%; border-collapse:collapse; }
+.rules td { padding:10px 0; border-top:1px solid var(--line2); vertical-align:top; font-size:13px; }
+.rules tr:first-child td { border-top:0; }
+.rules td:first-child { width:22px; padding-top:12px; }
+.rules .st { width:10px; height:10px; border-radius:50%; background:var(--line); display:block; }
+.rules .st.on { background:var(--ink); }
+.rules .st.on.risk { background:var(--risk); }
+.rules .nm { font-weight:600; }
+.rules .th { font-size:11.5px; color:var(--ink3); }
+.rules td.val { text-align:right; font-variant-numeric:tabular-nums; color:var(--ink2); padding-left:12px; }
+.rules tr.hit td.val { color:var(--ink); font-weight:600; }
+.rules tr { cursor:pointer; }
+.rules tr:hover td { background:var(--sunk); }
+
+/* investigation pages */
+.ent-k { font-size:12px; font-weight:650; color:var(--ink3); margin-bottom:8px; }
+.aid h1.mono { font-family:var(--mono); font-size:20px; letter-spacing:-0.02em; }
+.af { display:flex; flex-wrap:wrap; gap:6px 18px; margin-top:12px; font-size:13px; color:var(--ink2); }
+.af b { color:var(--ink); font-variant-numeric:tabular-nums; }
+.sec { margin-top:32px; }
+.ev2 { list-style:none; margin:0; padding:0; display:grid; gap:8px; }
+.ev2 > li { background:var(--panel); border:1px solid var(--line); border-radius:12px; min-width:0; }
+.ev2 > li.has > .evh { cursor:pointer; }
+.ev2 > li.has:hover { border-color:#CFCDC4; }
+.ev2 > li.open { border-color:var(--ink); }
+.evh { display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:10px; align-items:start; padding:12px 14px; font-size:14px; }
+.evh .k { font-size:10.5px; font-weight:700; padding:2px 6px; border-radius:5px; margin-top:1px; white-space:nowrap; }
+.evh .src { display:block; font-size:11.5px; color:var(--ink3); margin-top:2px; }
+.evh .tg { font-size:12px; font-weight:600; color:var(--ink3); white-space:nowrap; padding-top:1px; }
+.evh .tg::before { content:"＋ "; }
+.ev2 > li.open .tg::before { content:"－ "; }
+.viz { border-top:1px solid var(--line2); padding:14px; }
+.viz:empty { display:none; }
+.det-h b { font-size:14px; }
+.rules-d { margin-top:10px; background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:10px 14px; }
+.rules-d summary { cursor:pointer; font-size:13px; font-weight:600; color:var(--ink2); }
+.rules-d .rules tr { cursor:default; }
+.parties { display:grid; grid-template-columns:repeat(auto-fill, minmax(280px,1fr)); gap:10px; }
+.party { display:flex; align-items:center; gap:12px; padding:12px 14px; background:var(--panel); border:1px solid var(--line); border-radius:12px; text-decoration:none; min-width:0; }
+.party:hover { border-color:var(--ink3); }
+.party > div { flex:1; min-width:0; }
+.party .pr { display:block; font-size:11.5px; color:var(--ink3); }
+.party b { font-size:14px; }
+.party .go { font-size:12px; color:var(--ink3); white-space:nowrap; }
+.flow1 { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+.flow1 .fp { padding:10px 14px; border:1px solid var(--line); border-radius:10px; font-weight:650; font-size:14px; display:flex; flex-direction:column; }
+.flow1 .fp .mono { font-size:11.5px; color:var(--ink3); font-weight:400; }
+.flow1 .fa { flex:1; min-width:160px; display:flex; flex-direction:column; align-items:center; gap:4px; }
+.flow1 .fa span { font-size:13px; font-weight:600; background:var(--sunk); border-radius:99px; padding:2px 10px; font-variant-numeric:tabular-nums; }
+.flow1 .fa i { font-style:normal; color:var(--ink3); font-size:18px; }
+.steps .what a { color:inherit; text-decoration:none; }
+.steps .what a:hover { text-decoration:underline; }
+.tbl a.what { color:inherit; text-decoration:none; }
+.tbl a.what:hover { text-decoration:underline; }
+.search.big { max-width:680px; margin-top:18px; }
+.search.big input { height:48px; font-size:15px; background:#fff; border-radius:12px; padding-left:42px; }
+.search.big svg.ic { left:14px; top:16px; }
+.search.big .sug { top:54px; }
+.tag.pending { background:var(--panel); color:var(--ink2); box-shadow:inset 0 0 0 1px var(--ink3); }
+.llmline { display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 10px; margin-top:12px; padding:10px 14px; background:var(--panel); border:1px dashed var(--line); border-radius:10px; font-size:13.5px; }
+.llmline .lk { font-size:11.5px; font-weight:650; color:var(--ink3); }
+.llmline details { flex-basis:100%; }
+.llmline summary { cursor:pointer; font-size:12.5px; color:var(--ink3); }
+.llmline p { margin:6px 0 0; color:var(--ink2); line-height:1.6; }
+.live-wait { display:flex; gap:14px; align-items:center; padding:20px; margin-top:18px; }
+.live-wait p { margin:4px 0 0; font-size:13px; }
+.spin { width:22px; height:22px; border-radius:50%; border:3px solid var(--line); border-top-color:var(--ink); animation:spin 0.9s linear infinite; flex:none; }
+@keyframes spin { to { transform:rotate(360deg); } }
+.ev2 .src a { color:inherit; }
+.sec-h { display:flex; align-items:baseline; gap:10px; margin-bottom:12px; }
+.sec-h h2 { margin:0; font-size:16px; letter-spacing:-0.02em; font-weight:700; }
+.sec-h .meta { font-size:12.5px; color:var(--ink3); font-variant-numeric:tabular-nums; }
+.summ { margin:14px 0 0; font-size:15px; line-height:1.6; color:var(--ink2); max-width:60em; }
+.txline { margin-top:16px; font-size:22px; font-weight:720; letter-spacing:-0.03em; }
+.aid h1 { display:flex; flex-wrap:wrap; align-items:center; gap:8px 10px; }
+/* charts */
+.chart svg text { font-family:var(--sans); }
+.legend { display:flex; flex-wrap:wrap; gap:4px 14px; font-size:12px; color:var(--ink3); align-items:center; }
+.legend .sw { display:inline-block; width:10px; height:10px; border-radius:2px; vertical-align:-1px; margin-right:5px; }
+.rrow { cursor:pointer; }
+.rrow .bg { fill:transparent; transition:fill .15s; }
+.rrow:hover .bg { fill:var(--line2); }
+.rrow.sel .bg { fill:var(--hl); }
+.raster:focus { outline:none; }
+.raster:focus-visible { outline:2px solid var(--ink); outline-offset:4px; border-radius:6px; }
+
+/* steps */
+.steps { list-style:none; margin:0; padding:0; position:relative; }
+.steps::before { content:""; position:absolute; left:13px; top:14px; bottom:14px; width:2px; background:var(--line); }
+.step { display:grid; grid-template-columns:28px 1fr; gap:12px; padding:8px 0; position:relative; }
+.step .pin { width:28px; height:28px; border-radius:50%; display:grid; place-items:center; background:#fff; border:2px solid var(--line); font-size:12px; z-index:1; }
+.step.in .pin { border-color:var(--ink3); }
+.step.buy .pin { border-color:var(--pokt); color:var(--pokt); }
+.step.br .pin { border-color:var(--ink); background:var(--ink); color:#fff; }
+.step .when { font-family:var(--mono); font-size:11.5px; color:var(--ink3); }
+.step .when b { color:var(--ink); font-weight:600; margin-right:6px; }
+.step .what { font-size:14px; font-weight:600; letter-spacing:-0.02em; }
+.step .who { font-size:12.5px; color:var(--ink2); }
+.step .who a { color:var(--ink3); text-decoration:none; }
+.step.ex { background:linear-gradient(90deg, var(--hl), rgba(255,245,194,0)); border-radius:10px; margin-inline:-8px; padding-inline:8px; }
+
+/* segmented */
+.empty { padding:36px 18px; text-align:center; color:var(--ink3); font-size:13.5px; }
+.empty b { display:block; color:var(--ink); font-size:15px; margin-bottom:4px; }
+
+/* tx table */
+.filters { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:12px; }
+.filters .grp { display:inline-flex; border:1px solid var(--line); border-radius:9px; overflow:hidden; background:#fff; }
+.filters .grp button { border:0; background:none; padding:6px 12px; font-size:12.5px; font-weight:600; color:var(--ink3); cursor:pointer; }
+.filters .grp button + button { border-left:1px solid var(--line); }
+.filters .grp button.on { background:var(--ink); color:#fff; }
+.filters label { display:inline-flex; align-items:center; gap:6px; font-size:12.5px; color:var(--ink2); cursor:pointer; }
+.filters .cnt { margin-left:auto; font-size:12px; color:var(--ink3); }
+.tbl { width:100%; border-collapse:collapse; }
+.tbl th { position:sticky; top:var(--top); background:#FBFAF7; z-index:1; text-align:left; font-size:11.5px; font-weight:600; color:var(--ink3); padding:8px 12px; border-bottom:1px solid var(--line); white-space:nowrap; }
+.tbl td { padding:9px 12px; border-bottom:1px solid var(--line2); font-size:13px; vertical-align:middle; }
+.tbl tr.row { cursor:pointer; }
+.tbl tr.row:hover td { background:var(--sunk); }
+.tbl tr.row.ex td { background:var(--hl); }
+.tbl tr.day td { background:#FBFAF7; font-size:11.5px; font-weight:600; color:var(--ink3); padding:6px 12px; }
+.tbl .tm { font-family:var(--mono); font-size:12px; color:var(--ink2); white-space:nowrap; }
+.tbl .dir { font-size:11px; font-weight:700; padding:1px 6px; border-radius:5px; }
+.tbl .dir.o { background:#FDEBDD; color:#A84A0B; } .tbl .dir.i { background:#E4F4EC; color:#1B6B47; }
+.tbl .what { font-weight:600; }
+.tbl .who { color:var(--ink2); max-width:220px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.tbl .fl { display:flex; gap:4px; flex-wrap:wrap; }
+.tbl tr.fail .what { color:var(--ink3); text-decoration:line-through; }
+.more { display:block; width:100%; margin-top:12px; padding:10px; border:1px dashed var(--line); background:none; border-radius:10px; font-size:13px; color:var(--ink2); cursor:pointer; }
+.more:hover { border-color:var(--ink3); }
+
+.btn { display:inline-flex; align-items:center; gap:6px; height:36px; padding:0 14px; border-radius:9px; border:1px solid var(--ink); background:var(--ink); color:#fff; font-size:13px; font-weight:650; text-decoration:none; cursor:pointer; white-space:nowrap; }
+.btn.ghost { background:#fff; color:var(--ink); border-color:var(--line); }
+.btn:hover { opacity:.9; }
+
+/* sankey */
+.sankey { position:relative; }
+.sankey svg { position:absolute; inset:0; overflow:visible; }
+.sk-card { position:absolute; display:flex; flex-direction:column; justify-content:center; padding:8px 12px; border:1px solid var(--line); border-radius:11px; background:#fff; box-shadow:0 6px 16px -12px rgba(0,0,0,.3); line-height:1.3; }
+.sk-card b { font-size:13px; font-weight:680; letter-spacing:-0.02em; }
+.sk-card span { font-size:11.5px; color:var(--ink2); font-variant-numeric:tabular-nums; margin-top:2px; }
+.sk-card.w { background:var(--ink); color:#fff; border-color:var(--ink); }
+.sk-card.w span { color:#BDBCB4; }
+.sk-card.hl { box-shadow:0 0 0 3px var(--mark); }
+.sankey.narrow .sk-card { padding:7px 10px; }
+.rib { fill:none; opacity:.8; }
+.rib.eth { stroke:var(--eth); } .rib.usdc { stroke:var(--usdc); } .rib.pokt { stroke:var(--pokt); }
+.flowdash { fill:none; stroke:#fff; stroke-opacity:.55; stroke-dasharray:2 14; stroke-linecap:round; animation:dash 1.2s linear infinite; }
+@keyframes dash { to { stroke-dashoffset:-16; } }
+
+
+/* compare */
+.cmp { width:100%; border-collapse:collapse; min-width:860px; }
+.cmp th { text-align:left; font-size:11.5px; font-weight:600; color:var(--ink3); padding:10px 12px; border-bottom:1px solid var(--line); white-space:nowrap; }
+.cmp td { padding:12px; border-bottom:1px solid var(--line2); font-size:13px; vertical-align:middle; }
+.cmp tr:last-child td { border-bottom:0; }
+.cmp td.c { text-align:center; }
+.cmp .dot { display:inline-block; width:10px; height:10px; border-radius:50%; background:var(--line2); box-shadow:inset 0 0 0 1px var(--line); }
+.cmp .dot.on { background:var(--ink); box-shadow:none; }
+.cmp .dot.on.risk { background:var(--risk); }
+.cmp a.cell { text-decoration:none; display:inline-flex; align-items:center; gap:6px; }
+.cmp .v { font-size:11.5px; color:var(--ink2); font-variant-numeric:tabular-nums; }
+.cmp .who { display:flex; align-items:center; gap:10px; text-decoration:none; }
+.cmp .who b { display:block; font-size:13px; } .cmp .who span { font-size:11.5px; color:var(--ink3); font-family:var(--mono); }
+.xscroll { overflow-x:auto; -webkit-overflow-scrolling:touch; }
+.xscroll .tbl th { position:static; }
+.twin .addr { border:1px solid var(--line); border-radius:10px; padding:10px 12px; margin-top:8px; }
+.twin .addr .lb { display:flex; justify-content:space-between; gap:8px; font-size:12px; color:var(--ink3); }
+.twin .addr .lb b { color:var(--ink); } .twin .addr .lb b.r { color:var(--risk); }
+.twin .addr .mono { display:block; font-size:12.5px; word-break:break-all; color:var(--ink3); margin-top:3px; }
+.twin .addr em { font-style:normal; color:var(--ink); background:var(--mark); border-radius:3px; padding:0 1px; }
+
+.tip { position:fixed; z-index:80; pointer-events:none; background:var(--ink); color:#fff; font-size:12px; line-height:1.5; padding:6px 9px; border-radius:7px; white-space:pre-line; max-width:260px; box-shadow:0 8px 24px -10px rgba(0,0,0,.5); font-variant-numeric:tabular-nums; }
+.toast { position:fixed; left:50%; bottom:calc(24px + env(safe-area-inset-bottom,0px)); transform:translateX(-50%); background:var(--ink); color:#fff; font-size:13px; padding:8px 14px; border-radius:99px; z-index:90; }
+
+/* graph */
+.gwrap { position:relative; background:#fff; border:1px solid var(--line); border-radius:14px; overflow:hidden; }
+.gwrap.full { position:fixed; inset:0; z-index:70; border-radius:0; border:0; display:flex; flex-direction:column; padding-top:env(safe-area-inset-top,0px); }
+.gbody { display:grid; grid-template-columns:minmax(0,1fr) 310px; height:clamp(480px, 70vh, 700px); }
+.gwrap.full .gbody { flex:1; height:auto; min-height:0; }
+.gcanvas { position:relative; height:100%; min-width:0; background:#FCFBF8 radial-gradient(circle, #E4E2DA 1px, transparent 1.3px) 0 0/22px 22px; overflow:hidden; }
+.gcanvas > svg { width:100%; height:100%; display:block; cursor:grab; touch-action:none; }
+.gcanvas > svg:active { cursor:grabbing; }
+.gtools { position:absolute; top:12px; left:12px; right:12px; display:flex; flex-wrap:wrap; gap:6px; z-index:2; pointer-events:none; }
+.gtools > * { pointer-events:auto; }
+.gtools .grp { display:inline-flex; background:#fff; border:1px solid var(--line); border-radius:9px; overflow:hidden; box-shadow:0 4px 12px -8px rgba(0,0,0,.3); }
+.gtools .grp button { border:0; background:none; padding:6px 10px; font-size:12px; font-weight:600; color:var(--ink2); cursor:pointer; display:inline-flex; align-items:center; gap:5px; white-space:nowrap; }
+.gtools .grp button + button { border-left:1px solid var(--line); }
+.gtools .grp button.on { background:var(--ink); color:#fff; }
+.gtools .grp button i { width:8px; height:8px; border-radius:50%; }
+.gzoom { position:absolute; left:12px; bottom:12px; display:flex; flex-direction:column; background:#fff; border:1px solid var(--line); border-radius:9px; overflow:hidden; z-index:2; }
+.gzoom button { width:32px; height:30px; border:0; background:none; cursor:pointer; font-size:15px; color:var(--ink2); }
+.gzoom button + button { border-top:1px solid var(--line); }
+.gzoom button:hover { background:var(--sunk); }
+.gp-row i, .gk i { display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:5px; flex:none; }
+.gwrap.onto .gcanvas { background:#F6F7F9 radial-gradient(circle, #DCE0E5 1px, transparent 1.3px) 0 0/20px 20px; }
+.onode { cursor:pointer; transition:opacity .2s; }
+.onode .card { fill:#fff; stroke:#D3D8DE; stroke-width:1; filter:drop-shadow(0 1px 1px rgba(17,20,24,.07)) drop-shadow(0 3px 8px rgba(17,20,24,.06)); }
+.onode .stk { fill:#fff; stroke:#D3D8DE; }
+.onode.focus .card { stroke:#1C2127; stroke-width:2; }
+.onode .card.ghead { fill:#EDEFF2; stroke:#D3D8DE; filter:none; }
+.onode:hover .card { stroke:#8F99A8; }
+.onode.sel .card { stroke:#2D72D2; stroke-width:2.5; }
+.onode .t1 { font-size:12.5px; font-weight:650; fill:#1C2127; }
+.onode .t1.big { font-size:15px; }
+.onode .t1.mono { font-family:var(--mono); font-size:12px; }
+.onode.focus .t1.mono { font-size:14px; }
+.onode .t2 { font-size:11px; fill:#5F6B7C; }
+.onode .t2.vd { fill:#1C2127; font-weight:600; }
+.onode .t2.risk { fill:#CD4246; }
+.onode .t2.n { font-variant-numeric:tabular-nums; }
+.onode.dim { opacity:.18; }
+.onode.late { opacity:.28; }
+.oe { fill:none; transition:opacity .2s; }
+.oe.dim { opacity:.12; }
+.oe.late { opacity:.18; stroke-dasharray:3 4; }
+.ol { pointer-events:none; }
+.ol rect { fill:#fff; stroke:#D3D8DE; }
+.ol text { font-size:11px; font-weight:600; fill:#404854; font-variant-numeric:tabular-nums; }
+.ol.hot text { fill:#1C2127; }
+.ol.dim { opacity:.12; }
+.oico { display:inline-grid; place-items:center; border-radius:7px; flex:none; }
+.oh { display:flex; gap:10px; align-items:center; }
+.oh b { font-size:14px; }
+.otype { font-size:11px; color:var(--ink3); }
+.okv { display:grid; grid-template-columns:82px minmax(0,1fr); gap:7px 10px; margin:14px 0 0; font-size:12.5px; }
+.okv dt { color:var(--ink3); }
+.okv dd { margin:0; word-break:break-all; }
+.otypes { display:grid; gap:6px; }
+.otypes div { display:flex; align-items:center; gap:8px; font-size:12.5px; }
+.otypes span { flex:1; }
+.otypes span.oico, .gp-row span.oico { flex:none; }
+.otypes b { font-variant-numeric:tabular-nums; }
+.gpanel { border-left:1px solid var(--line); overflow:auto; padding:14px; font-size:13px; background:#fff; }
+.gp-ev { margin:10px 0 0; padding-left:16px; display:grid; gap:4px; color:var(--ink2); font-size:12.5px; }
+.gp-more { display:inline-block; margin-top:6px; font-size:12px; color:var(--ink3); text-decoration:none; }
+.gp-more:hover { color:var(--ink); }
+.gp-sec { font-size:11.5px; font-weight:600; color:var(--ink3); margin:16px 0 6px; }
+.gp-kinds { display:flex; flex-wrap:wrap; gap:4px 10px; font-size:12px; color:var(--ink2); }
+.gp-row { display:flex; width:100%; align-items:center; gap:4px; padding:6px; border:0; background:none; border-radius:7px; cursor:pointer; text-align:left; font-size:12.5px; }
+.gp-row:hover { background:var(--sunk); }
+.gp-row span { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.gp-row b { font-variant-numeric:tabular-nums; font-size:12px; color:var(--ink2); }
+.gp-note { font-size:11.5px; color:var(--ink3); margin:12px 0 0; }
+.gp-back { border:0; background:none; padding:0; font-size:12px; color:var(--ink3); cursor:pointer; margin-bottom:10px; }
+.gp-addr { font-size:11.5px; word-break:break-all; color:var(--ink2); margin-top:8px; }
+.gp-addr em { font-style:normal; background:var(--mark); color:var(--ink); border-radius:2px; }
+.gp-warn { margin-top:10px; padding:8px 10px; background:var(--risk-bg); border-radius:8px; font-size:12px; color:var(--risk); }
+.gp-stats { display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:12px; }
+.gp-stats div { background:var(--sunk); border-radius:8px; padding:7px 9px; }
+.gp-stats span { display:block; font-size:11px; color:var(--ink3); }
+.gp-stats b { font-size:13.5px; font-variant-numeric:tabular-nums; }
+.gp-evs { display:grid; gap:2px; }
+.gp-ev1 { display:grid; grid-template-columns:auto 1fr; gap:8px; border:0; background:none; text-align:left; padding:5px 6px; border-radius:6px; cursor:pointer; font-size:12px; }
+.gp-ev1:hover { background:var(--sunk); }
+.gp-ev1 .mono { font-size:11px; color:var(--ink3); }
+.gp-ev1.ex { background:var(--hl); }
+.gtime { display:flex; align-items:center; gap:12px; padding:10px 14px; border-top:1px solid var(--line); background:#fff; }
+.gplay { width:34px; height:34px; border-radius:50%; border:0; background:var(--ink); color:#fff; cursor:pointer; font-size:12px; flex:none; }
+.gtrack { position:relative; flex:1; height:36px; min-width:0; }
+.gtrack svg { position:absolute; inset:0; }
+.gtrack input { position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:pointer; }
+.gdate { font-size:12px; color:var(--ink2); min-width:112px; text-align:right; }
+@media (max-width: 860px) {
+  .gbody { grid-template-columns:minmax(0,1fr); height:auto; }
+  .gcanvas { height:540px; }
+  .gpanel { border-left:0; border-top:1px solid var(--line); }
+  .gwrap.full .gcanvas { height:auto; flex:1; }
+  .gwrap.full .gbody { grid-template-rows:1fr auto; }
+  .gwrap.full .gpanel { max-height:35vh; }
+  .gdate { min-width:0; }
+}
+
+@media (prefers-reduced-motion: reduce) { .flowdash { display:none; } }
+
+@media (max-width: 1100px) {
+  .cols, .cols.half, .cols.wide { grid-template-columns:minmax(0,1fr); }
+  .kpis { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .kpi:nth-child(4) { border-left:0; }
+  .kpi:nth-child(n+4) { border-top:1px solid var(--line2); }
+}
+@media (max-width: 860px) {
+  .shell { grid-template-columns:minmax(0,1fr); }
+  .side { position:static; height:auto; border-right:0; border-bottom:1px solid var(--line); display:flex; gap:6px; overflow-x:auto; padding:10px 12px; scrollbar-width:none; }
+  .side::-webkit-scrollbar { display:none; }
+  .side h6, .side .foot { display:none; }
+  .side a { flex:none; padding:6px 10px 6px 6px; background:#fff; box-shadow:0 0 0 1px var(--line); }
+  .side a.on { box-shadow:0 0 0 1.5px var(--ink); }
+  .side .idi, .side .dotic { width:26px; height:26px; }
+  .side .t span { display:none; }
+  .shell.nosb .side { display:none; }
+  .net, .stamp, .logo small { display:none; }
+  .tbl .who, .tbl th.who { display:none; }
+}
+@media (max-width: 560px) {
+  .top .in { gap:10px; }
+  .logo span.w { display:none; }
+  .kpis { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .kpi:nth-child(n) { border-left:0; border-top:1px solid var(--line2); }
+  .kpi:nth-child(-n+2) { border-top:0; }
+  .kpi:nth-child(even) { border-left:1px solid var(--line2); }
+  .kpi:nth-child(5) { grid-column:1 / -1; }
+  .aid h1 { font-size:19px; }
+  .aid { align-items:flex-start; gap:12px; }
+  .aid .idi, .aid > .dotic { width:36px !important; height:36px !important; border-radius:10px; }
+  .tbl td, .tbl th { padding-inline:8px; }
+  .tbl .fl { display:none; }
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="in">
+    <a class="logo" href="#/"><span class="mk"><i></i></span><span class="w">Intent</span><small>주소 행동 분석</small></a>
+    <div class="search" id="top-search"></div>
+    <span class="net"><i></i>Base</span>
+    <span class="stamp" id="stamp"></span>
+  </div>
+</header>
+<div class="shell" id="shell">
+  <nav class="side" id="side" aria-label="분석한 주소"></nav>
+  <main class="main" id="main"></main>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script>
+/*__RULES__*/
+const D = __DATA__;
+
+/* ── helpers ── */
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+const short = a => a ? a.slice(0, 6) + '…' + a.slice(-4) : '';
+const nf = (v, d = 0) => Number(v).toLocaleString('ko-KR', { minimumFractionDigits: d, maximumFractionDigits: d });
+const amt = v => v >= 1000 ? nf(v, 0) : v >= 1 ? nf(v, 2) : v >= 0.001 ? Number(v).toLocaleString('ko-KR', { maximumFractionDigits: 4 }) : v > 0 ? Number(v.toPrecision(2)).toFixed(Math.max(0, -Math.floor(Math.log10(v)) + 1)).replace(/0+$/, '') : '0';
+const dur = s => s < 90 ? `${Math.round(s)}초` : s < 5400 ? `${+(s / 60).toFixed(1)}분` : s < 172800 ? `${+(s / 3600).toFixed(1)}시간` : `${+(s / 86400).toFixed(1)}일`;
+const mmss = s => { s = Math.round(s); const m = Math.floor(s / 60), r = s % 60; return m ? `${m}분 ${r}초` : `${r}초`; };
+const pct = v => Math.round(v * 100) + '%';
+const kst = t => new Date(new Date(t + 'Z').getTime() + 9 * 3600e3).toISOString();
+const tms = r => new Date(r.t + 'Z').getTime();
+const scanTx = h => `https://basescan.org/tx/${h}`, scanAddr = a => `https://basescan.org/address/${a}`;
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const SVGNS = 'http://www.w3.org/2000/svg';
+const el = (tag, attrs = {}, parent) => { const n = document.createElementNS(SVGNS, tag); for (const k in attrs) n.setAttribute(k, attrs[k]); if (parent) parent.appendChild(n); return n; };
+const WD = ['일', '월', '화', '수', '목', '금', '토'];
+const icTx = '<svg viewBox="0 0 24 24" width="60%" height="60%" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h13l-3.5-3.5M20 16H7l3.5 3.5"/></svg>';
+const icGrid = '<svg viewBox="0 0 24 24" width="60%" height="60%" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 10h16M4 15h16M10 4v16"/></svg>';
+const icSearch = '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>';
+
+function identicon(addr, size = 32) {
+  const h = addr.toLowerCase().slice(2), hue = parseInt(h.slice(0, 4), 16) % 360;
+  let cells = '';
+  for (let y = 0; y < 5; y++) for (let x = 0; x < 3; x++) {
+    if (parseInt(h[4 + y * 3 + x], 16) % 2) { cells += `<rect x="${x}" y="${y}" width="1" height="1"/>`; if (x < 2) cells += `<rect x="${4 - x}" y="${y}" width="1" height="1"/>`; }
+  }
+  return `<svg class="idi" viewBox="-1 -1 7 7" width="${size}" height="${size}" style="background:hsl(${hue} 55% 94%)" aria-hidden="true"><g fill="hsl(${hue} 50% 42%)">${cells}</g></svg>`;
+}
+
+const NAMES = { 'AugustusV6':'Paraswap', 'MetaAggregationRouterV2':'KyberSwap', 'AggregationRouterV6':'1inch', 'SpokePoolPeriphery':'Across 브리지', 'UniversalRouter':'Uniswap', 'RelayDepository':'Relay 브리지', 'RelayApprovalProxyV3':'Relay 브리지', 'USD Coin':'USDC 컨트랙트', 'Router':'Aerodrome 라우터', 'OdosRouterV2':'Odos', 'LZMultiCall':'LayerZero', 'TokenMessenger':'Circle CCTP', 'MessageTransmitter':'Circle CCTP', 'GasZipV2':'GasZip 브리지', 'UniswapV2Router02':'Uniswap V2 라우터' };
+const ADDR_NAMES = {
+  '0x3304e22ddaa22bcdc5fca2269b418046ae7b566a':'바이낸스 핫월렛(라벨)', '0x6c49e1ecfbe1ab0184ddf5f2200b58827293940f':'Wormhole 브리지',
+  '0xbcf1d8f8e1b11a85c99d780fc2ed2a42eda7a047':'예시 지갑', '0x27f82210689e5edbdb66344daba90dbe82366598':'거래소 중계 지갑',
+  '0x27f85a583c8088e96df72111fd23dcc154e00598':'위장 주소',
+  '0xf70da97812cb96acdf810712aa562db8dfa3dbef':'Relay 솔버(라벨)', '0xd1a551420ec2205caf27df1af358b30f6beb3240':'보조 지갑',
+  '0x628ca62ada2762d37716309e8f40f301e5b5d9f1':'봇 2호', '0x03cb514f1a17a8de8a39be36c9317618c6448b56':'Gate.io 입금 주소', '0x764a726d9ced0433a8d7643335919deb03a9a935':'POKT 토큰' };
+const peerName = (a, nm) => ADDR_NAMES[(a || '').toLowerCase()] || NAMES[nm] || (nm && !/Proxy$/.test(nm) ? nm : '') || short(a);
+const METHOD_KO = { transfer: '전송', approve: '승인', bridge: '브리지', deposit: '입금', withdraw: '출금', mint: '발행', claim: '수령', multicall: '묶음 호출', execute: '실행', call: '호출' };
+
+/* ── data ── */
+D.profiles.forEach(p => {
+  p.rows = p.events.map(([t, out, m, wei, peer, pn, tok, ok, h, pc]) => { const k = kst(t); return { t, k, day: k.slice(0, 10), time: k.slice(11, 19), out: !!out, m, wei: BigInt(wei), peer, pn, tok, ok: !!ok, h, pc: !!pc }; }).sort((a, b) => a.t < b.t ? -1 : 1);
+  p.R = detectRules(p.rows);
+  if (p.override) p.R.verdict = p.override;
+  p.hrs = new Array(24).fill(0); p.rows.forEach(r => { if (r.out) p.hrs[+r.k.slice(11, 13)]++; });
+  p.bridgeOut = p.rows.filter(r => r.out && isBridge(r.m, r.pn)).length;
+  p.days = new Set(p.rows.map(r => r.day)).size;
+  p.ruleOf = new Map();
+  for (const k of ['cycle', 'roundtrip', 'fixed', 'relay', 'lookalike']) for (const r of p.R[k].members) { if (!p.ruleOf.has(r.h)) p.ruleOf.set(r.h, new Set()); p.ruleOf.get(r.h).add(k); }
+  p.byH = new Map(p.rows.map(r => [r.h, r]));
+});
+const P = Object.fromEntries(D.profiles.map(p => [p.id, p]));
+P.bot.origin = 'Radius 측이 준 예시 주소';
+const T = D.tx;
+const Lg = i => T.legs.find(l => l.log_index === i);
+const poktOut = Lg(284).amt;
+[[271, '풀 A · WETH/POKT'], [275, '풀 B · WETH/USDC'], [278, '풀 C · USDC/POKT'], [281, '풀 D · Uniswap V3']].forEach(([i, nm]) => { ADDR_NAMES[Lg(i).from.toLowerCase()] = nm; });
+const byAddr = a => D.profiles.find(p => p.addr.toLowerCase() === (a || '').toLowerCase());
+const exCycle = P.bot.R.cycle.cycles.findIndex(c => c.members.some(m => m.h === T.hash));
+
+const RULES = {
+  cycle:     { nm: '입금→매수→반출 사이클', sh: '사이클', th: '30분 안에 입금→매수→브리지, 3회 이상', val: R => `${R.cycle.n}회` },
+  roundtrip: { nm: '왕복 스왑', sh: '왕복', th: '스왑 30회+ · 매수/매도 균형 35%+ · 전환 50%+', val: R => R.roundtrip.buys + R.roundtrip.sells ? `매수 ${R.roundtrip.buys} · 매도 ${R.roundtrip.sells} · 전환 ${pct(R.roundtrip.switchRate)}` : '스왑 없음' },
+  fixed:     { nm: '같은 금액 반복', sh: '같은 금액', th: '같은 금액 5회+ · 금액 있는 발신의 40%+', val: R => R.fixed.wei ? `${amt(Number(R.fixed.wei) / 1e18)} ETH × ${R.fixed.n} (${pct(R.fixed.share)})` : '–' },
+  relay:     { nm: '받아서 넘기기', sh: '넘기기', th: '받고 72시간 안에 다른 곳으로, 3회+ · 보내는 곳 3곳 이하', val: R => `${R.relay.n}회 · 보내는 곳 ${R.relay.peers}곳` },
+  lookalike: { nm: '위장 주소 접촉', sh: '위장 접촉', th: '진짜 상대와 앞 4·끝 3자리가 같은 주소가 보낸 거래', val: R => R.lookalike.n ? `${R.lookalike.n}건 · 주소 ${R.lookalike.from.length}개` : '없음' },
+  allday:    { nm: '24시간 가동', sh: '24시간', th: '시간대 균등도 0.9+ · 7일+ · 발신 50+', val: R => `균등도 ${R.allday.even.toFixed(2)} · ${nf(R.allday.spanD, 0)}일` },
+};
+const RK = Object.keys(RULES);
+const verdictTag = (p, sm) => `<span class="tag${sm ? ' sm' : ''}${p.override ? ' pending' : p.id === 'poison' ? ' risk' : p.id === 'human' ? ' human' : ''}">${p.id === 'poison' ? '⚠ ' : ''}${esc(p.R.verdict)}</span>`;
+
+function action(r) {
+  const got = r.tok.find(x => x[0] === '+'), sent = r.tok.find(x => x[0] === '-'), e = Number(r.wei) / 1e18;
+  if (r.out) {
+    if (isBridge(r.m, r.pn)) return `브리지 반출 ${sent ? amt(sent[2]) + ' ' + sent[1] : e ? amt(e) + ' ETH' : ''}`.trim();
+    if (got && (e > 0 || sent)) return `${e > 0 ? amt(e) + ' ETH' : amt(sent[2]) + ' ' + sent[1]} → ${amt(got[2])} ${got[1]}`;
+    if (sent && /swap|TokensForETH/i.test(r.m)) return `${amt(sent[2])} ${sent[1]} 매도`;
+    if (/TokensForETH/i.test(r.m)) return '토큰 → ETH 매도';
+    if (e > 0) return `${amt(e)} ETH 보냄`;
+    if (sent) return `${amt(sent[2])} ${sent[1]} 보냄`;
+    return METHOD_KO[r.m] || (/^0x/.test(r.m) ? '컨트랙트 호출' : r.m);
+  }
+  if (e > 0) return `${amt(e)} ETH 받음`;
+  if (got) return `${amt(got[2])} ${got[1]} 받음`;
+  return '금액 없는 수신';
+}
+
+/* ── tooltip ── */
+const tip = document.createElement('div'); tip.className = 'tip'; tip.hidden = true; document.body.appendChild(tip);
+document.addEventListener('pointermove', e => { const t = e.target.closest && e.target.closest('[data-tip]'); if (!t) { tip.hidden = true; return; } tip.textContent = t.dataset.tip; tip.hidden = false; const r = tip.getBoundingClientRect(); let L = e.clientX + 14, Tp = e.clientY + 16; if (L + r.width > innerWidth - 8) L = e.clientX - r.width - 14; if (Tp + r.height > innerHeight - 8) Tp = e.clientY - r.height - 14; tip.style.left = Math.max(8, L) + 'px'; tip.style.top = Math.max(8, Tp) + 'px'; });
+addEventListener('scroll', () => { tip.hidden = true; }, { passive: true });
+function toast(msg) { const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 1800); }
+
+/* ── search ── */
+const SAMPLES = [
+  { kind: 'tx', href: `#/tx/${T.hash}`, t: '예시 거래', s: short(T.hash), d: `${amt(T.value_eth)} ETH → ${nf(poktOut)} POKT 스왑` },
+  ...D.profiles.map(p => ({ kind: 'addr', id: p.id, href: `#/a/${p.id}`, t: p.name, s: short(p.addr), d: p.R.verdict })),
+];
+function mountSearch(host, big) {
+  host.innerHTML = `${icSearch}<input type="search" placeholder="주소 또는 거래 해시 (0x…)" aria-label="주소 또는 거래 해시 검색" autocomplete="off" spellcheck="false"><div class="sug" hidden></div>`;
+  const inp = $('input', host), sug = $('.sug', host);
+  let idx = -1;
+  const items = () => $$('button', sug);
+  const open = (msg) => {
+    const q = inp.value.trim().toLowerCase();
+    const list = SAMPLES.filter(s => !q || s.s.toLowerCase().includes(q.slice(0, 6)) || (s.kind === 'addr' ? P[s.id].addr.toLowerCase() : T.hash).startsWith(q) || s.t.includes(inp.value.trim()));
+    sug.innerHTML = (msg ? `<div class="msg">${msg}</div>` : '') + `<div class="h">분석해 둔 예시</div>` + (list.length ? list : SAMPLES).map(s => `<button type="button" data-href="${s.href}">${s.kind === 'tx' ? `<span class="dotic">${icTx}</span>` : identicon(P[s.id].addr, 32)}<span class="t"><b>${esc(s.t)}</b><span>${esc(s.d)} · <span class="mono">${esc(s.s)}</span></span></span></button>`).join('');
+    sug.hidden = false; idx = -1;
+    items().forEach(b => b.addEventListener('mousedown', e => { e.preventDefault(); go(b.dataset.href); }));
+  };
+  const go = href => { sug.hidden = true; inp.value = ''; inp.blur(); location.hash = href.slice(1); };
+  inp.addEventListener('focus', () => open());
+  inp.addEventListener('input', () => open());
+  inp.addEventListener('blur', () => setTimeout(() => { sug.hidden = true; }, 120));
+  inp.addEventListener('keydown', e => {
+    const bs = items();
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); idx = (idx + (e.key === 'ArrowDown' ? 1 : -1) + bs.length) % bs.length; bs.forEach((b, i) => b.classList.toggle('on', i === idx)); }
+    else if (e.key === 'Escape') { sug.hidden = true; inp.blur(); }
+    else if (e.key === 'Enter') {
+      e.preventDefault();
+      if (idx >= 0 && bs[idx]) return go(bs[idx].dataset.href);
+      const q = inp.value.trim().toLowerCase();
+      const p = D.profiles.find(p => p.addr.toLowerCase() === q);
+      if (p) return go(`#/a/${p.id}`);
+      if (q === T.hash.toLowerCase()) return go(`#/tx/${T.hash}`);
+      if (/^0x[0-9a-f]{64}$/.test(q) && txLookup(q).p) return go(`#/tx/${q}`);
+      if (/^0x[0-9a-f]{40}$/.test(q) || /^0x[0-9a-f]{64}$/.test(q)) return go(`#/live/${q}`);
+      else open('0x로 시작하는 주소(42자) 또는 거래 해시(66자)를 넣어 주세요.');
+    }
+  });
+}
+mountSearch($('#top-search'));
+$('#stamp').textContent = `측정 ${D.measuredAt} · PoC`;
+
+/* ── 눈여겨볼 거래 ── */
+const NOTABLE = (() => {
+  const bc = P.bot.R.cycle.cycles[exCycle];
+  const list = [
+    { h: T.hash, why: '예시 거래 · 토큰 흐름까지 디코드' },
+    { h: bc.bridge.h, why: `같은 사이클의 브리지 반출` },
+    { h: P.poison.R.fixed.members[0]?.h, why: '위장 주소가 보낸 먼지 금액' },
+    { h: P.relay.rows.find(r => r.out && /바이낸스/.test(ADDR_NAMES[r.peer.toLowerCase()] || ''))?.h, why: '중계 지갑이 거래소로 넘김' },
+    { h: P.roundtrip.R.roundtrip.members[P.roundtrip.R.roundtrip.members.length - 1]?.h, why: '왕복 스왑 중 하나' },
+  ].filter(x => x.h);
+  return list.map(x => ({ ...x, ...txLookup(x.h) }));
+})();
+function txLookup(h) {
+  const hits = D.profiles.map(p => ({ p, r: p.byH.get(h) })).filter(x => x.r);
+  if (!hits.length) return {};
+  const x = hits.find(x => x.r.out) || hits[0];
+  return { p: x.p, r: x.r, hits };
+}
+
+/* ── sidebar ── */
+function renderSide(active) {
+  $('#side').innerHTML = `<a href="#/" class="${active === 'home' ? 'on' : ''}"><span class="dotic" style="background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)"><svg viewBox="0 0 24 24" width="60%" height="60%" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/></svg></span><span class="t"><b>홈</b><span>주소·거래 조사</span></span></a>
+  <h6>주소</h6>${D.profiles.map(p => `<a href="#/a/${p.id}" class="${active === p.id ? 'on' : ''}">${identicon(p.addr, 32)}<span class="t"><b>${esc(p.R.verdict)}</b><span class="mono">${short(p.addr)}</span></span></a>`).join('')}
+  <h6>거래</h6>${NOTABLE.map(x => `<a href="#/tx/${x.h}" class="${active === x.h ? 'on' : ''}"><span class="dotic">${icTx}</span><span class="t"><b>${esc(action(x.r))}</b><span class="mono">${short(x.h)}</span></span></a>`).join('')}
+  <div class="foot">실제 Base 메인넷 데이터 (${D.measuredAt} 수집). 판정은 규칙 기반 시범이고, 라벨은 공개 정보로 추정한 것입니다. <a href="#/compare">주소 유형 비교 →</a></div>`;
+}
+
+/* ── router ── */
+const st = { cyc: exCycle, txDir: 'all', txHit: false, txLimit: 100 };
+function route() {
+  const parts = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean);
+  if (route.keepScroll && parts[0] === 'live' && parts[1] && parts[1].toLowerCase() === renderLive.cur && liveTimer) { route.keepScroll = false; return; }
+  if (curGraph) curGraph.destroy();
+  if (parts[0] === 'a' && P[parts[1]]) { renderSide(parts[1]); renderAddr(P[parts[1]], parts[2] === 'why' ? parts[3] : null); }
+  else if (parts[0] === 'tx' && parts[1]) { renderSide(parts[1]); renderTxPage(parts[1]); }
+  else if (parts[0] === 'compare') { renderSide('compare'); renderCompare(); }
+  else if (parts[0] === 'live' && parts[1]) { renderSide(''); renderLive(parts[1].toLowerCase()); }
+  else { renderSide('home'); renderHome(); }
+  $('#top-search').style.visibility = parts.length ? '' : 'hidden';
+  if (!route.keepScroll) scrollTo(0, 0);
+  route.keepScroll = false;
+}
+addEventListener('hashchange', route);
+const secHead = (t, meta) => `<div class="sec-h"><h2>${t}</h2>${meta ? `<span class="meta">${meta}</span>` : ''}</div>`;
+
+/* ── home ── */
+function renderHome() {
+  document.title = 'Intent · Base 주소·거래 조사';
+  $('#main').innerHTML = `<div class="home2">
+    <div class="search big" id="home-search"></div>
+  </div>
+  <div class="cols half" style="margin-top:22px">
+    <section class="pn" style="overflow:hidden"><div class="pn-h" style="padding-bottom:10px"><h3>분석한 주소</h3><p>${D.profiles.length}곳</p></div>
+      <table class="tbl"><tbody>${D.profiles.map(p => `<tr class="row" data-href="#/a/${p.id}"><td style="width:40px">${identicon(p.addr, 28)}</td><td><span class="mono" style="font-size:12.5px">${short(p.addr)}</span><br><span class="muted" style="font-size:12px">${esc(p.origin)}</span></td><td style="text-align:right">${verdictTag(p, 1)}</td></tr>`).join('')}</tbody></table></section>
+    <section class="pn" style="overflow:hidden"><div class="pn-h" style="padding-bottom:10px"><h3>거래</h3><p>전체 ${nf(D.profiles.reduce((s, p) => s + p.rows.length, 0))}건 중 일부</p></div>
+      <table class="tbl"><tbody>${NOTABLE.map(x => `<tr class="row" data-href="#/tx/${x.h}"><td style="width:40px"><span class="dotic" style="width:28px;height:28px">${icTx}</span></td><td><b style="font-size:13px">${esc(action(x.r))}</b><br><span class="muted" style="font-size:12px">${esc(x.why)} · <span class="mono">${short(x.h)}</span></span></td><td class="tm" style="text-align:right">${x.r.day.slice(2).replace(/-/g, '.')}</td></tr>`).join('')}</tbody></table></section>
+  </div>
+  <section style="margin-top:22px">${secHead('연결 그래프', '공통 상대와 주소 간 거래')}<div id="graph"></div></section>`;
+  $$('#main tr.row[data-href]').forEach(tr => tr.addEventListener('click', () => { location.hash = tr.dataset.href.slice(1); }));
+  mountSearch($('#home-search'));
+  GraphView($('#graph'), D.profiles.filter(p => !p.override));
+}
+
+/* ── address ── */
+const SUMMARY = {
+  c1: p => 'EIP-7702로 권한을 위임한 주소다. 8/12에 몇 분 사이 USDT 4,956.66과 남은 ETH를 0xf111…8008로 전부 보냈다. 제보가 검증되지 않아 판정은 보류한다.',
+  c2: p => '0x14c3…9041의 자금을 받아 모았다가 9/14 크로스체인 라우터로 다른 체인에 내보냈다. 제보가 검증되지 않아 판정은 보류한다.',
+  bot: p => `바이낸스에서 ETH가 들어오면 1분 안에 POKT를 나눠 사고, 몇 분 뒤 브리지로 다른 체인에 내보낸다. 이 사이클이 ${p.R.cycle.n}번 반복된다.`,
+  human: p => `상대 ${p.f.peers}곳, 기능 ${p.f.methods}가지를 불규칙하게 쓰고 새벽에는 멈춘다. 반복되는 자동화 패턴이 없다.`,
+  roundtrip: p => `라우터 한 곳에서 CHEESE를 ${p.R.roundtrip.buys}번 사고 ${p.R.roundtrip.sells}번 파는 일을 24시간 번갈아 한다.`,
+  relay: p => `예시 지갑에게 받은 USDC·ETH를 72시간 안에 바이낸스 쪽으로 넘긴다 (${p.R.relay.n}회).`,
+  poison: p => `진짜 거래 상대를 흉내 낸 주소다. 0.0000001 ETH를 ${p.R.fixed.n}번 보내 상대의 거래 내역에 섞여 든다.`,
+};
+function evidence(p) {
+  const R = p.R, out = [];
+  if (R.cycle.hit) out.push({ k: 'rule', rule: 'cycle', t: `입금 → 매수 → 브리지 반출 사이클 <b>${R.cycle.n}회</b> · 입금 후 첫 매수까지 중앙값 <b>${Math.round(R.cycle.delay / 1000)}초</b>` });
+  if (R.roundtrip.hit) out.push({ k: 'rule', rule: 'roundtrip', t: `매수 <b>${R.roundtrip.buys}회</b>와 매도 <b>${R.roundtrip.sells}회</b>를 번갈아 함 (방향 전환 ${pct(R.roundtrip.switchRate)})` });
+  if (R.fixed.hit) out.push({ k: 'rule', rule: 'fixed', t: `같은 금액 <b>${amt(Number(R.fixed.wei) / 1e18)} ETH</b>를 <b>${nf(R.fixed.n)}번</b> 보냄 (금액 있는 발신의 ${pct(R.fixed.share)})` });
+  if (R.relay.hit) out.push({ k: 'rule', rule: 'relay', t: `받은 뒤 72시간 안에 다른 곳으로 넘김 <b>${R.relay.n}회</b> · 보내는 곳 <b>${R.relay.peers}곳</b>` });
+  if (R.allday.hit) out.push({ k: 'rule', rule: 'allday', t: `${nf(R.allday.spanD, 0)}일 동안 24시간 고르게 발신 (균등도 <b>${R.allday.even.toFixed(2)}</b>)` });
+  if (p.id === 'bot') out.push({ k: 'feat', t: `발신 ${nf(p.f.sent)}건 중 <b>${nf(p.bridgeOut)}건</b>이 브리지 반출` });
+  if (p.id === 'human') {
+    out.push({ k: 'feat', t: `거래 상대 <b>${nf(p.f.peers)}곳</b>, 쓴 기능 <b>${p.f.methods}가지</b> · 상위 3개 기능 비중 ${pct(p.f.top3_method_share)}` });
+    out.push({ k: 'feat', rule: 'allday', t: `새벽 0–7시 발신 <b>${p.hrs.slice(0, 7).reduce((a, b) => a + b, 0)}건</b> · 발신 간격 중앙값 ${dur(p.f.gap_median_s)}` });
+  }
+  if (p.id === 'poison') out.push({ k: 'feat', t: `받는 곳이 <b>${nf(p.f.peers)}곳</b>뿐 · 가스비를 다른 주소가 조금씩 채워 줌` });
+  (p.extra || []).forEach(x => out.push({ k: 'check', t: esc(x.text), src: x.src }));
+  if (R.lookalike.hit && p.id !== 'poison') out.push({ k: 'note', rule: 'lookalike', t: `위장 주소 <b>${R.lookalike.from.length}곳</b>이 <b>${R.lookalike.n}번</b> 접촉 · 이 주소가 노려지고 있다는 신호` });
+  if (!out.some(e => e.k === 'rule')) out.unshift({ k: 'rule', t: '걸린 규칙이 없음 · 반복되는 자동화 패턴이 보이지 않음' });
+  return out;
+}
+const KIND = { rule: '규칙', feat: '특징', check: '확인', note: '참고' };
+function fill(p) {
+  const v = { sent: nf(p.f.sent), span: nf(p.f.span_days, 0), bridge: nf(p.bridgeOut), cycles: nf(p.R.cycle.n), buys: nf(p.R.roundtrip.buys), sells: nf(p.R.roundtrip.sells), fixedN: nf(p.R.fixed.n), relayN: nf(p.R.relay.n), gap: dur(p.f.gap_median_s), peers: nf(p.f.peers), methods: nf(p.f.methods), top3: pct(p.f.top3_method_share) };
+  return esc(p.explain).replace(/\{(\w+)\}/g, (_, k) => v[k] != null ? `<b class="num">${v[k]}</b>` : _);
+}
+
+function renderAddr(p, openRule) {
+  document.title = `${short(p.addr)} · ${p.R.verdict} · Intent`;
+  const R = p.R, ev = evidence(p);
+  const open = openRule || (ev.find(e => e.rule) || {}).rule;
+  $('#main').innerHTML = `
+  <div class="ent-k">주소</div>
+  <div class="aid">${identicon(p.addr, 44)}<div>
+    <h1><span class="mono">${short(p.addr)}</span> ${verdictTag(p)}</h1>
+    <div class="sub"><span class="mono">${p.addr}</span><button class="iconbtn" id="copy">복사</button><a class="iconbtn" href="${scanAddr(p.addr)}" target="_blank" rel="noopener">Basescan ↗</a></div>
+  </div></div>
+  <p class="summ">${esc(SUMMARY[p.id](p))}</p>
+  ${D.llm && D.llm[p.id] ? `<div class="llmline"><span class="lk">LLM 기준선 · 학습 전</span><b>${esc(D.llm[p.id].label)}</b><span class="muted">3회 중 ${D.llm[p.id].stable.split('/')[0]}회 같은 답 · 확신 ${D.llm[p.id].conf}</span><details><summary>LLM 설명 보기</summary><p>${esc(D.llm[p.id].summary)}</p></details></div>` : ''}
+  <div class="af"><span>Nonce <b>${p.nonce != null ? nf(p.nonce) : '–'}</b></span><span>거래 <b>${nf(p.rows.length)}건</b></span><span>기간 <b>${nf(p.f.span_days, 0)}일</b></span><span>상대 <b>${nf(p.f.peers)}곳</b></span><span>출처 <b>${esc(p.origin)}</b></span><span>범위 <b>${esc(p.window)}</b></span></div>
+
+  <section class="sec" id="s-why">${secHead('판정 근거', `${ev.length}개`)}
+    <ol class="ev2">${ev.map((e, i) => `<li class="${e.rule ? 'has' : ''}${e.rule && e.rule === open ? ' open' : ''}" data-rule="${e.rule || ''}"><div class="evh"><span class="k k-${e.k}">${KIND[e.k]}</span><span class="t">${e.t}${e.src ? `<span class="src">${esc(e.src)}</span>` : ''}</span>${e.rule ? '<span class="tg">상세</span>' : ''}</div><div class="viz"></div></li>`).join('')}</ol>
+    <div class="llm"><div class="h"><span>요약</span><span class="todo">LLM 생성 예정</span></div><p>${fill(p)}</p></div>
+    <details class="rules-d"><summary>규칙별 결과 보기</summary><table class="rules">${RK.map(k => `<tr class="${R[k].hit ? 'hit' : ''}"><td><span class="st${R[k].hit ? ' on' + (p.id === 'poison' && k === 'fixed' ? ' risk' : '') : ''}"></span></td><td><span class="nm">${RULES[k].nm}</span><br><span class="th">${RULES[k].th}</span></td><td class="val">${RULES[k].val(R)}</td></tr>`).join('')}</table></details>
+  </section>
+
+  <section class="sec" id="s-rel">${secHead('연결된 주소', `${nf(p.f.peers)}곳`)}<div id="graph"></div></section>
+
+  <section class="sec" id="s-hist">${secHead('활동 기록', `${p.rows[0].day} – ${p.rows[p.rows.length - 1].day}`)}
+    <div class="cols half">
+      <section class="pn"><div class="pn-h"><h3>활동</h3><p id="act-sub"></p></div><div class="pn-b"><div class="chart" id="act"></div><div class="legend" style="margin-top:10px"><span><span class="sw" style="background:#5680EF"></span>거래 수</span>${R.cycle.n ? '<span><span class="sw" style="background:var(--pokt);border-radius:50%"></span>사이클</span>' : ''}${p.id === 'bot' ? '<span><span class="sw" style="background:var(--mark)"></span>예시 거래가 있는 날</span>' : ''}</div></div></section>
+      <section class="pn"><div class="pn-h"><h3>시간대별 발신</h3><p>KST · 회색 = 새벽 0–7시</p></div><div class="pn-b"><div class="chart" id="hrs"></div><p class="note">새벽 발신 비율 <b>${pct(p.hrs.slice(0, 7).reduce((a, b) => a + b, 0) / (p.hrs.reduce((a, b) => a + b, 0) || 1))}</b> · 균등도 <b>${R.allday.even.toFixed(2)}</b></p></div></section>
+    </div>
+    <div id="txs" style="margin-top:16px"></div>
+  </section>`;
+  $('#copy').addEventListener('click', () => { navigator.clipboard?.writeText(p.addr).then(() => toast('주소를 복사했습니다'), () => toast('복사하지 못했습니다')); });
+  $$('.ev2 > li.has > .evh').forEach(h => h.addEventListener('click', () => {
+    const li = h.parentElement, was = li.classList.contains('open');
+    $$('.ev2 > li.open').forEach(x => { x.classList.remove('open'); $('.viz', x).innerHTML = ''; });
+    if (!was) { li.classList.add('open'); patternViz(p, li.dataset.rule, $('.viz', li)); }
+  }));
+  const first = $('.ev2 > li.open'); if (first) patternViz(p, first.dataset.rule, $('.viz', first));
+  GraphView($('#graph'), [p], { focus: p });
+  drawActivity(p); drawHours(p, $('#hrs'), 110);
+  renderTxList(p, $('#txs'));
+  if (openRule && first) setTimeout(() => scrollTo({ top: first.getBoundingClientRect().top + scrollY - 80 }), 0);
+}
+
+function drawActivity(p) {
+  const box = $('#act'); if (!box) return; box.innerHTML = '';
+  const rows = p.rows, d0 = new Date(rows[0].day + 'T00:00:00Z'), d1 = new Date(rows[rows.length - 1].day + 'T00:00:00Z');
+  const nDays = Math.round((d1 - d0) / 864e5) + 1, weekly = nDays > 200, binDays = weekly ? 7 : 1, nb = Math.ceil(nDays / binDays);
+  const bins = Array.from({ length: nb }, (_, i) => ({ n: 0, cyc: 0, ex: false, d: new Date(d0.getTime() + i * binDays * 864e5).toISOString().slice(0, 10) }));
+  const bi = day => Math.floor(Math.round((new Date(day + 'T00:00:00Z') - d0) / 864e5) / binDays);
+  rows.forEach(r => { bins[bi(r.day)].n++; if (r.h === T.hash) bins[bi(r.day)].ex = true; });
+  p.R.cycle.cycles.forEach(c => bins[bi(c.start.day)].cyc++);
+  $('#act-sub').textContent = `${weekly ? '주별' : '날짜별'} 거래 수`;
+  const W = Math.max(260, box.clientWidth), H = 150, L = 28, B = 20, Tp = 12, bw = (W - L) / nb;
+  const mx = Math.max(...bins.map(b => b.n)), niceMax = Math.ceil(mx / 10) * 10 || 1;
+  const svg = el('svg', { width: W, height: H, viewBox: `0 0 ${W} ${H}` }, box);
+  [0, 0.5, 1].forEach(f => { const y = Tp + (1 - f) * (H - Tp - B); el('line', { x1: L, x2: W, y1: y, y2: y, stroke: f ? '#EEEDE7' : '#CFCDC4' }, svg); el('text', { x: L - 6, y: y + 3.5, 'font-size': 10, fill: '#8A8981', 'text-anchor': 'end' }, svg).textContent = Math.round(niceMax * f); });
+  let lastM = '';
+  bins.forEach((b, i) => {
+    const x = L + i * bw, h = b.n / niceMax * (H - Tp - B), y = H - B - h;
+    if (b.ex) el('rect', { x: x - 1, y: Tp, width: bw + 2, height: H - Tp - B, fill: '#FFE14D', opacity: .55 }, svg);
+    el('rect', { x: x + Math.min(1, bw * 0.15), y, width: Math.max(1, bw - Math.min(2, bw * 0.3)), height: h, fill: b.n > mx * 0.6 ? '#2F5AD8' : '#5680EF', rx: Math.min(2, bw / 3) }, svg);
+    if (b.cyc) el('circle', { cx: x + bw / 2, cy: Math.max(Tp + 3, y - 5), r: 2.6, fill: '#EC7428' }, svg);
+    el('rect', { x, y: Tp, width: bw, height: H - Tp - B, fill: 'transparent', 'data-tip': `${weekly ? b.d + ' 주' : b.d + ' (' + WD[new Date(b.d + 'T00:00:00Z').getUTCDay()] + ')'}\n거래 ${b.n}건${b.cyc ? `\n사이클 ${b.cyc}번` : ''}${b.ex ? '\n예시 거래가 있는 날' : ''}` }, svg);
+    const m = b.d.slice(0, 7);
+    if (m !== lastM) { lastM = m; if (x < W - 24) el('text', { x, y: H - 5, 'font-size': 10, fill: '#8A8981', class: 'mlab' }, svg).textContent = `${b.d.slice(2, 4)}.${b.d.slice(5, 7)}`; }
+  });
+  let lx = -99; $$('text.mlab', svg).forEach(t => { const x = +t.getAttribute('x'); if (x - lx < 34) t.remove(); else lx = x; });
+}
+
+function drawHours(p, box, H = 100) {
+  if (!box) return; box.innerHTML = '';
+  const tot = p.hrs.reduce((a, b) => a + b, 0) || 1, share = p.hrs.map(c => c / tot);
+  const W = Math.max(240, box.clientWidth), B = 16, bw = W / 24, max = Math.max(0.1, ...share);
+  const svg = el('svg', { width: W, height: H + B, viewBox: `0 0 ${W} ${H + B}` }, box);
+  el('rect', { x: 0, y: 0, width: bw * 7, height: H, fill: '#F2F0EA' }, svg);
+  el('line', { x1: 0, x2: W, y1: H + .5, y2: H + .5, stroke: '#CFCDC4' }, svg);
+  share.forEach((s, h) => {
+    const bh = s ? Math.max(2, s / max * (H - 8)) : 0;
+    el('rect', { x: h * bw + 1.5, y: H - bh, width: Math.max(1, bw - 3), height: bh, rx: 2, fill: '#111110' }, svg);
+    el('rect', { x: h * bw, y: 0, width: bw, height: H, fill: 'transparent', 'data-tip': `${String(h).padStart(2, '0')}시 · ${p.hrs[h]}건 (${(s * 100).toFixed(1)}%)` }, svg);
+    if (h % 6 === 0) el('text', { x: h * bw + 2, y: H + 12, 'font-size': 10, fill: '#8A8981' }, svg).textContent = `${String(h).padStart(2, '0')}시`;
+  });
+}
+
+/* 근거 하나를 그림으로 */
+function patternViz(p, rule, box) {
+  const R = p.R;
+  const memberTable = (rows, cap = 12) => rows.length ? `<div class="xscroll" style="margin-top:14px"><table class="tbl"><thead><tr><th>시간 (KST)</th><th>방향</th><th>내용</th><th class="who">상대</th></tr></thead><tbody>${rows.slice(0, cap).map(r => `<tr class="row${r.h === T.hash ? ' ex' : ''}" data-h="${r.h}"><td class="tm">${r.day.slice(2).replace(/-/g, '.')} ${r.time.slice(0, 5)}</td><td><span class="dir ${r.out ? 'o' : 'i'}">${r.out ? '발신' : '수신'}</span></td><td class="what">${esc(action(r))}</td><td class="who">${r.out ? '→' : '←'} ${esc(peerName(r.peer, r.pn))}</td></tr>`).join('')}</tbody></table></div>${rows.length > cap ? `<p class="note">${nf(rows.length)}건 중 최근 ${cap}건</p>` : ''}` : '';
+  if (rule === 'cycle' && R.cycle.n) {
+    box.innerHTML = `<div class="cols half">
+      <div><div class="legend" style="margin-bottom:10px"><span><span class="sw" style="background:#fff;border:2px solid var(--ink3);border-radius:50%"></span>입금</span><span><span class="sw" style="background:var(--pokt);width:3px"></span>매수</span><span><span class="sw" style="background:var(--ink);transform:rotate(45deg) scale(.8)"></span>브리지 반출</span></div><div class="raster" id="raster" tabindex="0" aria-label="사이클 목록, 위아래 화살표로 선택"></div></div>
+      <div><div class="det-h"><b id="det-h"></b> <span id="det-p"></span></div><div style="display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px" id="det-sum"></div><ol class="steps" id="det"></ol><p class="note" id="det-note"></p></div>
+    </div>`;
+    if (st.cyc >= R.cycle.n || p.id !== 'bot') st.cyc = p.id === 'bot' ? exCycle : 0;
+    drawRaster(p); renderCycle(p);
+    $('#raster').addEventListener('keydown', e => { if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); selCycle(p, st.cyc + (e.key === 'ArrowDown' ? 1 : -1)); } });
+    return;
+  }
+  let body = '';
+  if (rule === 'roundtrip') {
+    const sw = R.roundtrip.members;
+    body = `<div class="legend" style="margin-bottom:8px"><span><span class="sw" style="background:var(--pokt)"></span>매수</span><span><span class="sw" style="background:var(--ink)"></span>매도</span><span>시간순</span></div><div style="display:flex;flex-wrap:wrap;gap:3px">${sw.map(r => `<span data-tip="${r.day} ${r.time.slice(0, 5)}\n${esc(action(r))}" style="width:12px;height:12px;border-radius:2px;background:${isBuyRow(r) ? 'var(--pokt)' : 'var(--ink)'}"></span>`).join('')}</div>` + memberTable(sw.slice().reverse());
+  } else if (rule === 'fixed') {
+    const cnt = new Map(); p.rows.filter(r => r.out && r.wei > 0n).forEach(r => cnt.set(String(r.wei), (cnt.get(String(r.wei)) || 0) + 1));
+    const top = [...cnt].sort((a, b) => b[1] - a[1]).slice(0, 6), mx = top[0][1];
+    body = `<p class="note" style="margin:0 0 10px">금액별 발신 횟수 · 전체 ${nf(R.fixed.of)}건</p><div style="display:grid;gap:6px">${top.map(([w, c], i) => `<div style="display:grid;grid-template-columns:120px minmax(0,1fr) 60px;gap:10px;align-items:center;font-size:13px"><span class="mono" style="font-size:12px">${amt(Number(w) / 1e18)} ETH</span><span style="height:14px;border-radius:3px;background:${i === 0 ? (p.id === 'poison' ? 'var(--risk)' : 'var(--ink)') : '#CFCDC4'};width:${Math.max(2, c / mx * 100)}%"></span><span class="num" style="text-align:right">${nf(c)}회</span></div>`).join('')}</div>` + memberTable(R.fixed.members.slice().reverse());
+  } else if (rule === 'relay') {
+    const m = R.relay.members, pairs = []; for (let i = 0; i < m.length; i += 2) pairs.push([m[i], m[i + 1]]);
+    body = `<div class="xscroll"><table class="tbl"><thead><tr><th>받음</th><th>걸린 시간</th><th>넘김</th></tr></thead><tbody>${pairs.slice(0, 12).map(([a, b]) => `<tr><td><span class="tm">${a.day.slice(5).replace('-', '.')} ${a.time.slice(0, 5)}</span><br><a class="what" href="#/tx/${a.h}">${esc(action(a))}</a><br><span class="muted">← ${esc(peerName(a.peer, a.pn))}</span></td><td class="num">${dur((tms(b) - tms(a)) / 1000)}</td><td><span class="tm">${b.day.slice(5).replace('-', '.')} ${b.time.slice(0, 5)}</span><br><a class="what" href="#/tx/${b.h}">${esc(action(b))}</a><br><span class="muted">→ ${esc(peerName(b.peer, b.pn))}</span></td></tr>`).join('')}</tbody></table></div>`;
+  } else if (rule === 'lookalike') {
+    const genuine = [...new Set(p.rows.filter(r => r.out).map(r => r.peer.toLowerCase()))];
+    const hl = s => s ? `<em>${s.slice(0, 6)}</em>${s.slice(6, -3)}<em>${s.slice(-3)}</em>` : '';
+    const cnt = new Map(); R.lookalike.members.forEach(r => cnt.set(r.peer, (cnt.get(r.peer) || 0) + 1));
+    const list = [...cnt].sort((a, b) => b[1] - a[1]).slice(0, 6);
+    body = `<p class="note" style="margin:0 0 10px">실제 상대와 앞 4자리·끝 3자리가 같은 주소</p><div class="twin" style="display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(280px,1fr))">${list.map(([a, c]) => { const g = genuine.find(x => lookalike(a, x)) || ''; return `<div class="addr"><div class="lb"><b>진짜 · ${esc(peerName(g, ''))}</b><span></span></div><span class="mono">${hl(g)}</span><div class="lb" style="margin-top:8px"><b class="r">위장 · ${c}번 접촉</b></div><span class="mono">${hl(a)}</span></div>`; }).join('')}</div>` + memberTable(R.lookalike.members.slice().reverse(), 8);
+  } else if (rule === 'allday') {
+    body = `<div class="chart" id="hrs-big"></div>`;
+  }
+  box.innerHTML = body;
+  if (rule === 'allday') drawHours(p, $('#hrs-big', box), 120);
+  bindRows(box);
+}
+const isBuyRow = r => r.out && r.ok && (/ETHForTokens/i.test(r.m) || (/swap/i.test(r.m) && r.tok.some(x => x[0] === '+') && (r.wei > 0n || r.tok.some(x => x[0] === '-'))));
+
+function drawRaster(p) {
+  const box = $('#raster'); if (!box) return; box.innerHTML = '';
+  const cyc = p.R.cycle.cycles, W = Math.max(260, box.clientWidth), rh = 13, L = 46, Tp = 18, Rm = 6;
+  const maxS = Math.max(...cyc.map(c => c.dur / 1000)), XM = Math.min(1800, Math.ceil(maxS / 300) * 300);
+  const X = s => L + Math.min(s, XM) / XM * (W - L - Rm), H = Tp + cyc.length * rh + 2;
+  const svg = el('svg', { width: W, height: H, viewBox: `0 0 ${W} ${H}` }, box);
+  for (let m = 0; m <= XM / 60; m += 5) { el('line', { x1: X(m * 60), x2: X(m * 60), y1: Tp - 4, y2: H, stroke: '#EEEDE7' }, svg); el('text', { x: X(m * 60), y: 10, 'font-size': 10, fill: '#8A8981', 'text-anchor': !m ? 'start' : m * 60 >= XM ? 'end' : 'middle' }, svg).textContent = m ? `+${m}분` : '입금'; }
+  cyc.forEach((c, i) => {
+    const y = Tp + i * rh, t0 = tms(c.start), off = r => (tms(r) - t0) / 1000;
+    const g = el('g', { class: 'rrow' + (i === st.cyc ? ' sel' : ''), 'data-i': i, 'data-tip': `#${i + 1} · ${c.start.day} ${c.start.time.slice(0, 5)}\n입금 ${amt(Number(c.start.wei) / 1e18)} ETH → 매수 ${c.buys.length}번 → ${mmss(c.dur / 1000)} 뒤 반출` }, svg);
+    el('rect', { class: 'bg', x: 0, y, width: W, height: rh, rx: 3 }, g);
+    const isEx = p.id === 'bot' && i === exCycle;
+    el('text', { x: 3, y: y + rh - 3.5, 'font-size': 9.5, fill: isEx ? '#111110' : '#8A8981', 'font-weight': isEx ? 700 : 400, 'font-family': 'JetBrains Mono, monospace' }, g).textContent = c.start.day.slice(5).replace('-', '.');
+    el('line', { x1: X(0), x2: X(c.dur / 1000), y1: y + rh / 2, y2: y + rh / 2, stroke: '#D9D7CF' }, g);
+    el('circle', { cx: X(0), cy: y + rh / 2, r: 3.2, fill: '#fff', stroke: '#8A8981', 'stroke-width': 1.5 }, g);
+    c.buys.forEach(b => el('rect', { x: X(off(b)) - 1.25, y: y + 2, width: 2.5, height: rh - 4, rx: 1, fill: '#EC7428' }, g));
+    const bx = X(off(c.bridge)), by = y + rh / 2;
+    el('path', { d: `M${bx},${by - 4.2} L${bx + 4.2},${by} L${bx},${by + 4.2} L${bx - 4.2},${by} Z`, fill: '#111110' }, g);
+    g.addEventListener('click', () => selCycle(p, i));
+  });
+}
+function selCycle(p, i) { st.cyc = Math.max(0, Math.min(p.R.cycle.n - 1, i)); $$('#raster .rrow').forEach(g => g.classList.toggle('sel', +g.dataset.i === st.cyc)); renderCycle(p); }
+const stepsHtml = (c, curH) => {
+  const t0 = tms(c.start);
+  return c.members.map(r => {
+    const off = (tms(r) - t0) / 1000, kind = r === c.start ? 'in' : r === c.bridge ? 'br' : 'buy', cur = r.h === curH;
+    return `<li class="step ${kind}${cur ? ' ex' : ''}"><span class="pin">${kind === 'in' ? '↘' : kind === 'buy' ? '＋' : '↗'}</span><div><div class="when"><b>${off ? '+' + mmss(off) : '0초'}</b>${r.time} KST</div><div class="what"><a href="#/tx/${r.h}">${esc(kind === 'in' ? action(r).replace('받음', '입금') : kind === 'br' ? action(r) : action(r) + ' 매수')}</a> ${cur ? '<span class="flag k">이 거래</span>' : r.h === T.hash ? '<span class="flag">예시 거래</span>' : ''}</div><div class="who">${r.out ? '→' : '←'} ${esc(peerName(r.peer, r.pn))}${kind === 'br' ? ' · 다른 체인으로' : ''}</div></div></li>`;
+  }).join('');
+};
+function renderCycle(p) {
+  const c = p.R.cycle.cycles[st.cyc], isEx = p.id === 'bot' && st.cyc === exCycle;
+  $('#det-h').textContent = `사이클 #${st.cyc + 1} · ${+c.start.day.slice(5, 7)}월 ${+c.start.day.slice(8)}일 ${c.start.time.slice(0, 5)}`;
+  $('#det-p').innerHTML = isEx ? '<span class="flag k">예시 거래가 든 사이클</span>' : '';
+  const bought = c.buys.reduce((s, b) => s + ((b.tok.find(x => x[0] === '+') || [])[2] || 0), 0);
+  const sentOut = (c.bridge.tok.find(x => x[0] === '-') || [])[2] || 0;
+  $('#det-sum').innerHTML = `<span class="chip">첫 매수까지 <b>${mmss(c.delay / 1000)}</b></span><span class="chip">매수 <b>${c.buys.length}번</b> · ${nf(bought)} POKT</span><span class="chip">반출까지 <b>${mmss(c.dur / 1000)}</b></span>`;
+  $('#det').innerHTML = stepsHtml(c, null);
+  $('#det-note').innerHTML = sentOut > bought * 1.05 ? `반출한 POKT(<b>${nf(sentOut)}</b>)가 이번 사이클에 산 양(<b>${nf(bought)}</b>)보다 많습니다. 앞 사이클에서 사 둔 물량까지 모아 내보냅니다.` : '';
+}
+
+/* 거래 목록 */
+function txRowHtml(p, r, cur) {
+  const rs = p.ruleOf.get(r.h), fl = [];
+  if (rs) rs.forEach(k => { if (p.R[k].hit || k === 'lookalike') fl.push(`<span class="flag${k === 'lookalike' ? ' r' : k === 'cycle' ? ' o' : ''}">${k === 'lookalike' ? '위장 주소' : RULES[k].sh}</span>`); });
+  if (r.h === T.hash) fl.unshift('<span class="flag k">예시 거래</span>');
+  if (!r.ok) fl.push('<span class="flag">실패</span>');
+  return `<tr class="row${cur ? ' ex' : ''}${r.ok ? '' : ' fail'}" data-h="${r.h}"><td class="tm">${r.time.slice(0, 5)}</td><td><span class="dir ${r.out ? 'o' : 'i'}">${r.out ? '발신' : '수신'}</span></td><td class="what">${esc(action(r))}</td><td class="who">${r.out ? '→' : '←'} ${esc(peerName(r.peer, r.pn))}</td><td><span class="fl">${fl.join('')}</span></td></tr>`;
+}
+function renderTxList(p, box) {
+  const rows = p.rows.slice().reverse().filter(r => (st.txDir === 'all' || (st.txDir === 'out') === r.out) && (!st.txHit || p.ruleOf.has(r.h)));
+  const shown = rows.slice(0, st.txLimit);
+  let html = '', lastDay = '';
+  for (const r of shown) {
+    if (r.day !== lastDay) { lastDay = r.day; html += `<tr class="day"><td colspan="5">${r.day} (${WD[new Date(r.day + 'T00:00:00Z').getUTCDay()]})</td></tr>`; }
+    html += txRowHtml(p, r, false);
+  }
+  box.innerHTML = `<section class="pn" style="overflow:hidden"><div class="pn-h" style="padding-bottom:12px"><h3>거래 내역</h3><div class="filters" style="margin:0">
+    <div class="grp">${[['all', '전체'], ['out', '발신'], ['in', '수신']].map(([k, l]) => `<button data-dir="${k}" class="${st.txDir === k ? 'on' : ''}">${l}</button>`).join('')}</div>
+    <label><input type="checkbox" data-hit ${st.txHit ? 'checked' : ''}> 규칙 해당만</label><span class="cnt">${nf(rows.length)}건</span></div></div>
+  <div class="xscroll"><table class="tbl"><thead><tr><th>시간</th><th>방향</th><th>내용</th><th class="who">상대</th><th>표시</th></tr></thead><tbody>${html || '<tr><td colspan="5" class="empty">조건에 맞는 거래가 없습니다</td></tr>'}</tbody></table></div></section>
+  ${rows.length > shown.length ? `<button class="more">${nf(rows.length - shown.length)}건 더 보기</button>` : ''}`;
+  $$('[data-dir]', box).forEach(b => b.addEventListener('click', () => { st.txDir = b.dataset.dir; st.txLimit = 100; renderTxList(p, box); }));
+  $('[data-hit]', box).addEventListener('change', e => { st.txHit = e.target.checked; st.txLimit = 100; renderTxList(p, box); });
+  $('.more', box)?.addEventListener('click', () => { st.txLimit += 300; renderTxList(p, box); });
+  bindRows(box);
+}
+function bindRows(root) { $$('tr.row[data-h]', root).forEach(tr => tr.addEventListener('click', () => { location.hash = '/tx/' + tr.dataset.h; })); }
+function openTx(p, h) { location.hash = '/tx/' + h; }
+
+/* ── 거래 페이지 ── */
+const SK = {
+  N: {
+    W:  { t: '예시 지갑', s: `${amt(T.value_eth)} ETH 보냄`, col: 0, w: 1 },
+    X:  { t: 'Paraswap', s: '주문을 풀 4곳으로 나눔', col: 1 },
+    A:  { ts: '풀 A', t: '풀 A · WETH→POKT', s: `${amt(Lg(272).amt)} WETH → ${nf(Lg(271).amt)} POKT`, col: 2 },
+    B:  { ts: '풀 B', t: '풀 B · WETH→USDC', s: `${amt(Lg(276).amt)} WETH → ${nf(Lg(275).amt, 2)} USDC`, col: 2 },
+    C:  { ts: '풀 C', t: '풀 C · USDC→POKT', s: `${nf(Lg(279).amt, 2)} USDC → ${nf(Lg(278).amt)} POKT`, col: 3 },
+    D:  { ts: '풀 D · Uniswap V3', t: '풀 D · Uniswap V3', s: `${nf(Lg(282).amt, 2)} USDC → ${nf(Lg(281).amt)} POKT`, col: 3 },
+    W2: { t: '예시 지갑', s: `${nf(poktOut)} POKT 받음`, col: 4, w: 1, hl: 1 },
+  },
+  E: [
+    ['W', 'X', T.value_eth, 'eth'], ['X', 'A', Lg(272).amt, 'eth'], ['X', 'B', Lg(276).amt, 'eth'],
+    ['B', 'C', Lg(276).amt * Lg(279).amt / Lg(275).amt, 'usdc'], ['B', 'D', Lg(276).amt * Lg(282).amt / Lg(275).amt, 'usdc'],
+    ['A', 'W2', Lg(271).amt / poktOut * T.value_eth, 'pokt'], ['C', 'W2', Lg(278).amt / poktOut * T.value_eth, 'pokt'], ['D', 'W2', Lg(281).amt / poktOut * T.value_eth, 'pokt'],
+  ],
+};
+function drawSankey() {
+  const box = $('#sankey'); if (!box) return;
+  const W = box.clientWidth, horiz = W >= 860;
+  box.innerHTML = '';
+  const px = 36 / T.value_eth, pos = {}; let H, chH = 58;
+  if (horiz) {
+    const cw = Math.min(190, (W - 4 * 36) / 5); H = 400; const step = (W - cw) / 4; if (cw < 170) chH = 68;
+    const cy = { W: 200, X: 200, A: 58, B: 262, C: 196, D: 336, W2: 200 };
+    for (const k in SK.N) pos[k] = { x: cw / 2 + SK.N[k].col * step, y: cy[k], w: cw };
+  } else {
+    const narrow = W < 520; chH = narrow ? 76 : 60; const rs = chH + (narrow ? 44 : 52); H = chH + 4 * rs + 4;
+    const big = Math.min(240, W - 16), two = Math.min(230, (W - 8) / 2 - 4);
+    pos.W = { x: W / 2, y: chH / 2, w: big }; pos.X = { x: W / 2, y: chH / 2 + rs, w: big };
+    pos.A = { x: 4 + (W - 8) * 0.25, y: chH / 2 + rs * 2, w: two }; pos.B = { x: 4 + (W - 8) * 0.75, y: chH / 2 + rs * 2, w: two };
+    const laneX = pos.A.x - two / 2 + 14, rl = laneX + 14, rw = W - 4 - rl, cw3 = Math.min(230, (rw - 8) / 2);
+    pos.lane = laneX;
+    pos.C = { x: rl + rw * 0.25, y: chH / 2 + rs * 3, w: cw3 }; pos.D = { x: rl + rw * 0.75, y: chH / 2 + rs * 3, w: cw3 };
+    if (pos.C.x - cw3 / 2 < rl) { pos.C.x = rl + cw3 / 2; pos.D.x = W - 4 - cw3 / 2; }
+    pos.W2 = { x: W / 2, y: chH / 2 + rs * 4, w: big };
+    box.classList.toggle('narrow', narrow);
+  }
+  box.style.height = H + 'px';
+  const svg = el('svg', { width: W, height: H, viewBox: `0 0 ${W} ${H}` }, box);
+  const outOff = {}, inOff = {}, tot = (k, dir) => SK.E.filter(e => e[dir] === k).reduce((s, e) => s + e[2] * px, 0);
+  SK.E.forEach(([a, b, v, c], i) => {
+    const th = Math.max(2, v * px), A = pos[a], B = pos[b];
+    outOff[a] = outOff[a] ?? -tot(a, 0) / 2; inOff[b] = inOff[b] ?? -tot(b, 1) / 2;
+    const so = outOff[a] + th / 2, to = inOff[b] + th / 2; outOff[a] += th; inOff[b] += th;
+    let d;
+    if (horiz) { const x1 = A.x + A.w / 2, y1 = A.y + so, x2 = B.x - B.w / 2, y2 = B.y + to, mx = (x1 + x2) / 2; d = `M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}`; }
+    else if (a === 'A' && b === 'W2') { const lx = pos.lane, y1 = A.y + chH / 2, x2 = B.x + to, y2 = B.y - chH / 2, yl = pos.C.y + chH / 2 - 6; d = `M${lx},${y1} L${lx},${yl} C${lx},${(yl + y2) / 2 + 6} ${x2},${(yl + y2) / 2 - 6} ${x2},${y2}`; }
+    else { const x1 = A.x + so, y1 = A.y + chH / 2, x2 = B.x + to, y2 = B.y - chH / 2, my = (y1 + y2) / 2; d = `M${x1},${y1} C${x1},${my} ${x2},${my} ${x2},${y2}`; }
+    el('path', { d, class: `rib ${c}`, 'stroke-width': th }, svg);
+    if (!reduce) { const f = el('path', { d, class: 'flowdash', 'stroke-width': Math.min(3, th * .5) }, svg); f.style.animationDelay = (i * -0.13) + 's'; }
+  });
+  for (const k in SK.N) {
+    const n = SK.N[k], q = pos[k], d = document.createElement('div');
+    d.className = 'sk-card' + (n.w ? ' w' : '') + (n.hl ? ' hl' : '');
+    d.style.cssText = `left:${q.x - q.w / 2}px;top:${q.y - chH / 2}px;width:${q.w}px;height:${chH}px`;
+    d.innerHTML = `<b>${esc(horiz || W >= 520 ? n.t : (n.ts || n.t))}</b><span>${esc(n.s)}</span>`;
+    box.appendChild(d);
+  }
+}
+
+/* 이 거래가 주소 기록 안에서 무엇이었나 */
+function txRole(p, r) {
+  const ci = p.R.cycle.cycles.findIndex(c => c.members.includes(r));
+  if (ci >= 0) {
+    const c = p.R.cycle.cycles[ci], step = r === c.start ? '입금' : r === c.bridge ? '브리지 반출' : `매수 ${c.buys.indexOf(r) + 1}/${c.buys.length}`;
+    return { ci, text: `사이클 #${ci + 1} · ${step} — 입금 → 매수 → 브리지 반출 패턴, 이 주소에서 ${p.R.cycle.n}회` };
+  }
+  const rs = p.ruleOf.get(r.h) || new Set();
+  if (rs.has('lookalike')) { const g = p.rows.filter(x => x.out).map(x => x.peer).find(a => lookalike(r.peer, a)); return { text: `위장 주소 수신 · ${g ? peerName(g, '') + ' (' + short(g) + ') 흉내' : ''}` }; }
+  if (p.id === 'poison' && rs.has('fixed')) return { text: `주소 위장 · 먼지 금액 ${amt(Number(p.R.fixed.wei) / 1e18)} ETH 전송, 같은 거래 ${p.R.fixed.n}회` };
+  if (rs.has('fixed') && p.R.fixed.hit) return { text: `같은 금액 반복 · ${amt(Number(p.R.fixed.wei) / 1e18)} ETH, ${p.R.fixed.n}회 중 하나` };
+  if (rs.has('roundtrip') && p.R.roundtrip.hit) return { text: `왕복 스왑 · ${isBuyRow(r) ? '매수' : '매도'}` };
+  if (rs.has('relay') && p.R.relay.hit) return { text: '받아서 넘기기 · 72시간 안에 다른 곳으로' };
+  return { text: '해당 규칙 없음' };
+}
+function partyCard(addr, pn, pc, role) {
+  const q = byAddr(addr);
+  if (q) return `<a class="party" href="#/a/${q.id}">${identicon(q.addr, 36)}<div><span class="pr">${role}</span><b class="mono">${short(q.addr)}</b><div>${verdictTag(q, 1)}</div></div><span class="go">열기 →</span></a>`;
+  const kind = ontoKind(addr, pn, pc, false);
+  return `<a class="party" href="${scanAddr(addr)}" target="_blank" rel="noopener"><span class="oico" style="width:36px;height:36px;background:${OT[kind].c}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICON[OT[kind].ic]}</svg></span><div><span class="pr">${role}</span><b>${esc(peerName(addr, pn))}</b><div class="muted mono" style="font-size:11.5px">${short(addr)} · ${OT[kind].ko}</div></div><span class="go">Basescan ↗</span></a>`;
+}
+function renderTxPage(h) {
+  const L = txLookup(h);
+  if (!L.p) { $('#main').innerHTML = `<div class="empty" style="padding:80px 0"><b>이 PoC에 없는 거래입니다</b>분석한 주소 다섯 곳의 거래만 조사할 수 있습니다.<div style="margin-top:14px"><a class="btn ghost" href="#/">홈으로</a></div></div>`; return; }
+  const { p, r } = L, isEx = h === T.hash;
+  document.title = `거래 ${short(h)} · Intent`;
+  const from = r.out ? p.addr : r.peer, to = r.out ? r.peer : p.addr;
+  const role = txRole(p, r);
+  const idx = p.rows.indexOf(r), near = p.rows.slice(Math.max(0, idx - 5), idx + 6);
+  const expected = isEx ? +T.swapData[4] / 1e6 : 0, ethUsd = Lg(275).amt / Lg(276).amt;
+  const fromName = byAddr(from) ? short(from) : peerName(from, r.out ? '' : r.pn), toName = byAddr(to) ? short(to) : peerName(to, r.out ? r.pn : '');
+  $('#main').innerHTML = `
+  <div class="ent-k">거래</div>
+  <div class="aid"><span class="dotic" style="width:44px;height:44px;border-radius:11px">${icTx}</span><div>
+    <h1><span class="mono">${short(h)}</span> <span class="tag ${r.ok ? 'human' : 'risk'} sm">${r.ok ? '성공' : '실패'}</span></h1>
+    <div class="sub"><span class="mono">${h}</span><a class="iconbtn" href="${scanTx(h)}" target="_blank" rel="noopener">Basescan ↗</a></div>
+  </div></div>
+  <div class="txline">${esc(action(r))}</div>
+  <div class="af"><span>From <b>${esc(fromName)}</b></span><span>To <b>${esc(toName)}</b></span><span>시간 <b>${r.day} ${r.time} KST</b></span><span>메서드 <b class="mono">${esc(r.m)}</b></span></div>
+  <p class="summ">${esc(role.text)}</p>
+
+  <section class="sec" id="s-what">${secHead('토큰 흐름', isEx ? `이동 ${T.legs.length}건` : '')}
+    ${isEx ? `<div class="kpis" style="margin-top:0">
+      <div class="kpi"><span>보냄</span><b>${amt(T.value_eth)}<small>ETH</small></b></div><div class="kpi"><span>받음</span><b>${nf(poktOut)}<small>POKT</small></b></div>
+      <div class="kpi"><span>나뉜 풀</span><b>4<small>곳</small></b></div><div class="kpi"><span>견적 대비</span><b>${(poktOut / expected * 100).toFixed(2)}<small>%</small></b></div><div class="kpi"><span>수수료</span><b>$${(T.fee_eth * ethUsd).toFixed(3)}</b></div></div>
+      <section class="pn" style="margin-top:12px"><div class="pn-b"><div class="sankey" id="sankey"></div><div class="legend" style="margin-top:12px"><span><span class="sw" style="background:var(--eth)"></span>ETH · WETH</span><span><span class="sw" style="background:var(--usdc)"></span>USDC</span><span><span class="sw" style="background:var(--pokt)"></span>POKT</span></div></div></section>`
+    : `<section class="pn"><div class="pn-b"><div class="flow1"><div class="fp">${esc(fromName)}<span class="mono">${short(from)}</span></div><div class="fa">${[Number(r.wei) > 0 ? `${amt(Number(r.wei) / 1e18)} ETH` : '', ...r.tok.map(x => `${x[0] === '+' ? '받음' : '보냄'} ${amt(x[2])} ${x[1]}`)].filter(Boolean).map(s => `<span>${esc(s)}</span>`).join('') || '<span>금액 없음</span>'}<i>→</i></div><div class="fp">${esc(toName)}<span class="mono">${short(to)}</span></div></div>
+      <p class="note">풀 단위 흐름은 예시 거래만 디코드됨</p></div></section>`}
+  </section>
+
+  <section class="sec" id="s-who">${secHead('참여 주소')}
+    <div class="parties">${partyCard(from, r.out ? '' : r.pn, r.out ? 0 : r.pc, '보낸 주소')}${partyCard(to, r.out ? r.pn : '', r.out ? r.pc : 0, '받은 주소')}${isEx ? [...new Set([271, 275, 278, 281].map(i => Lg(i).from))].map(a => partyCard(a, T.legs.find(l => l.from === a).from_name || 'Pool', 1, '거쳐 간 풀')).join('') : ''}</div>
+  </section>
+
+  <section class="sec" id="s-ctx">${secHead('관련 거래')}
+    <div class="cols half">
+      ${role.ci != null ? `<section class="pn"><div class="pn-h"><h3>사이클 #${role.ci + 1}</h3><p>${p.R.cycle.n}개 중</p></div><div class="pn-b"><ol class="steps">${stepsHtml(p.R.cycle.cycles[role.ci], h)}</ol></div></section>` : ''}
+      <section class="pn" style="overflow:hidden"><div class="pn-h" style="padding-bottom:10px"><h3>같은 주소의 전후 거래</h3><p><a href="#/a/${p.id}">전체 보기</a></p></div>
+        <div class="xscroll"><table class="tbl"><tbody>${near.map(x => txRowHtml(p, x, x === r).replace('<td class="tm">', `<td class="tm">${x.day.slice(5).replace('-', '.')} `)).join('')}</tbody></table></div></section>
+    </div>
+  </section>`;
+  bindRows($('#s-ctx'));
+  drawSankey();
+}
+
+/* ── 실시간 분석 (서버 /api) ── */
+let liveTimer = 0;
+function renderLive(v) {
+  clearInterval(liveTimer);
+  renderLive.cur = v;
+  const isAddr = v.length === 42;
+  document.title = `${short(v)} · 실시간 분석 · Intent`;
+  $('#main').innerHTML = `
+  <div class="ent-k">${isAddr ? '주소' : '거래'} · 실시간 분석</div>
+  <div class="aid">${isAddr ? identicon(v, 44) : `<span class="dotic" style="width:44px;height:44px;border-radius:11px">${icTx}</span>`}<div>
+    <h1><span class="mono">${short(v)}</span> <span class="tag pending" id="lv-tag">분석 중</span></h1>
+    <div class="sub"><span class="mono">${v}</span><a class="iconbtn" href="${isAddr ? scanAddr(v) : scanTx(v)}" target="_blank" rel="noopener">Basescan ↗</a></div>
+  </div></div>
+  <div id="live"><section class="pn live-wait"><div class="spin"></div><div><b id="lv-step">분석 요청 중</b><p class="muted" id="lv-sec">보통 40~80초 걸립니다</p></div></section></div>`;
+  const t0 = Date.now(), here = location.hash;
+  let job = null, misses = 0;
+  const alive = () => location.hash === here;
+  const fail = msg => { clearInterval(liveTimer); liveTimer = 0; if (!alive()) return; $('#lv-tag').textContent = '분석 실패'; $('#live').innerHTML = `<section class="pn live-wait"><div><b>${esc(msg)}</b><p class="muted">잠시 뒤 다시 시도해 주세요. 이미 끝난 분석이면 저장된 결과가 바로 나옵니다.</p><p style="margin:10px 0 0"><button class="btn ghost" id="lv-retry">다시 시도</button></p></div></section>`; $('#lv-retry').addEventListener('click', () => renderLive(v)); };
+  const done = (res, cached) => { clearInterval(liveTimer); liveTimer = 0; if (!alive()) return; res.kind === 'address' ? showLiveAddr(res, cached) : showLiveTx(res, cached); };
+  const start = (tries = 0) => fetch('/api/analyze', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ value: v }) })
+    .then(r => r.json()).then(d => {
+      if (d.status === 'done') return done(d.result, d.cached);
+      if (!d.job) return fail(d.error || '분석을 시작하지 못했습니다');
+      job = d.job; misses = 0;
+    }).catch(() => tries < 3 ? setTimeout(() => start(tries + 1), 2000) : fail('분석 서버에 연결하지 못했습니다'));
+  start();
+  liveTimer = setInterval(() => {
+    if (!alive()) { clearInterval(liveTimer); liveTimer = 0; return; }
+    const sec = Math.round((Date.now() - t0) / 1000), e1 = $('#lv-sec');
+    if (e1) e1.textContent = `${sec}초 경과 · 보통 40~80초 걸립니다`;
+    if (sec > 300) return fail('분석이 5분 넘게 끝나지 않았습니다');
+    if (!job) return;
+    fetch('/api/job/' + job).then(r => r.json()).then(j => {
+      misses = 0;
+      if (j.status === 'done') done(j.result, false);
+      else if (j.status === 'error') j.error === '작업을 찾지 못했습니다' ? (job = null, start()) : fail(j.error);
+      else if (j.step && $('#lv-step')) $('#lv-step').textContent = j.step;
+    }).catch(() => { if (++misses >= 3) { job = null; misses = 0; start(); } });
+  }, 2500);
+}
+const md = x => esc(x).replace(/`([^`]+)`/g, '<span class="mono">$1</span>');
+const liveFoot = (cached, extra) => `<p class="note" style="margin-top:14px">${extra} · LLM 판정은 학습 전 기준선 (Claude Sonnet)${cached ? ' · 저장된 결과' : ''}</p>`;
+function quotaLine() { fetch('/api/quota').then(r => r.json()).then(q => { const e = $('#lv-quota'); if (e) e.textContent = `실시간 분석 ${q.used}/${q.limit}회 사용`; }).catch(() => {}); }
+function showLiveAddr(res, cached) {
+  const L = res.llm, f = res.features, R = res.rules;
+  $('#lv-tag').textContent = L.label_ko; $('#lv-tag').className = 'tag';
+  $('#live').innerHTML = `
+  <p class="summ">${md(L.summary_ko)}</p>
+  <div class="af"><span>규칙 판정 <b>${esc(R.verdict)}</b></span><span>LLM 확신 <b>${L.confidence}</b></span><span>다른 후보 <b>${esc(L.alt_ko)}</b></span><span>기록 <b>${nf(res.records)}건</b></span><span>기간 <b>${res.window[0].slice(0, 10)} – ${res.window[1].slice(0, 10)}</b></span>${res.flags && res.flags.proxy_type ? `<span>계정 <b>${esc(res.flags.proxy_type)}</b></span>` : ''}</div>
+  <section class="sec">${secHead('판정 근거', `${L.evidence.length}개`)}
+    <ol class="ev2">${L.evidence.map(e => `<li><div class="evh"><span class="k k-${e.kind === 'transaction' ? 'check' : e.kind === 'counterparty' ? 'feat' : 'rule'}">${{ feature: '특징', counterparty: '상대', transaction: '거래' }[e.kind]}</span><span class="t">${md(e.claim_ko)}${e.tx_hashes.length ? `<span class="src">${e.tx_hashes.slice(0, 4).map(h => `<a href="#/live/${h}">${short(h)}</a>`).join(' · ')}</span>` : ''}</span><span></span></div></li>`).join('')}</ol>
+    <div class="llm"><div class="h"><span>판정이 바뀔 조건</span></div><p>${md(L.what_would_change_mind_ko)}</p></div>
+  </section>
+  <section class="sec">${secHead('활동 요약')}
+    <div class="kpis" style="margin-top:0"><div class="kpi"><span>발신</span><b>${nf(f.outgoing)}<small>건</small></b></div><div class="kpi"><span>수신</span><b>${nf(f.incoming)}<small>건</small></b></div><div class="kpi"><span>발신 간격 중앙값</span><b>${f.outgoing_gap_seconds.median != null ? dur(f.outgoing_gap_seconds.median) : '–'}</b></div><div class="kpi"><span>시간대 균등도</span><b>${f.hour_evenness_0to1}</b></div><div class="kpi"><span>보낸 상대</span><b>${nf(f.distinct_counterparties_out)}<small>곳</small></b></div></div>
+    <section class="pn" style="margin-top:12px;overflow:hidden"><div class="pn-h" style="padding-bottom:10px"><h3>자주 오간 상대</h3><p id="lv-quota"></p></div>
+      <div class="xscroll"><table class="tbl"><thead><tr><th>상대</th><th class="who">주소</th><th style="text-align:right">보냄</th><th style="text-align:right">받음</th></tr></thead><tbody>${res.counterparties.map(c => `<tr class="row" data-href="#/live/${c.address.toLowerCase()}"><td class="what">${esc(c.label)}</td><td class="who mono" style="font-size:12px">${short(c.address)}</td><td class="num" style="text-align:right">${c.out}</td><td class="num" style="text-align:right">${c.in}</td></tr>`).join('')}</tbody></table></div></section>
+    ${liveFoot(cached, `공개 탐색기 최근 ${nf(res.records)}건 기준, 전체 이력 아님`)}
+  </section>`;
+  $$('#live tr.row[data-href]').forEach(tr => tr.addEventListener('click', () => { location.hash = tr.dataset.href.slice(1); }));
+  quotaLine();
+}
+function showLiveTx(res, cached) {
+  const L = res.llm, t = res.tx;
+  $('#lv-tag').textContent = L.type_ko; $('#lv-tag').className = 'tag';
+  $('#live').innerHTML = `
+  <p class="summ" style="font-size:16px;color:var(--ink)">${md(L.summary_ko)}</p>
+  <div class="af"><span>From <b><a href="#/live/${t.from.address.toLowerCase()}">${esc(t.from.label === 'EOA' ? short(t.from.address) : t.from.label)}</a></b></span><span>To <b>${esc(t.to.label === 'EOA' ? short(t.to.address) : t.to.label)}</b></span><span>시간 <b>${esc((t.timestamp_utc || '').slice(0, 19).replace('T', ' '))} UTC</b></span><span>메서드 <b class="mono">${esc(t.method || '-')}</b></span><span>상태 <b>${esc(t.status || '-')}</b></span><span>LLM 확신 <b>${L.confidence}</b></span></div>
+  <section class="sec">${secHead('흐름')}<ol class="steps">${L.flow_ko.map((s2, i) => `<li class="step buy"><span class="pin">${i + 1}</span><div><div class="what">${md(s2)}</div></div></li>`).join('')}</ol></section>
+  <section class="sec">${secHead('보낸 주소 맥락')}<p class="summ" style="margin-top:0">${md(L.sender_context_ko)}</p><p style="margin:10px 0 0"><a class="btn ghost" href="#/live/${t.from.address.toLowerCase()}">보낸 주소 분석하기</a></p></section>
+  <section class="sec">${secHead('근거', `${L.evidence.length}개`)}<ol class="ev2">${L.evidence.map(e => `<li><div class="evh"><span class="k k-rule">근거</span><span class="t">${md(e.claim_ko)}</span><span></span></div></li>`).join('')}</ol></section>
+  ${res.transfers.length ? `<section class="sec">${secHead('토큰 이동', `${res.transfers.length}건`)}<section class="pn" style="overflow:hidden"><div class="xscroll"><table class="tbl"><thead><tr><th>보낸 곳</th><th>받은 곳</th><th style="text-align:right">수량</th></tr></thead><tbody>${res.transfers.map(x => `<tr><td>${esc(x.from.label === 'EOA' ? short(x.from.address) : x.from.label)}</td><td>${esc(x.to.label === 'EOA' ? short(x.to.address) : x.to.label)}</td><td class="num" style="text-align:right">${amt(x.amount)} ${esc(x.token || '')}</td></tr>`).join('')}</tbody></table></div></section></section>` : ''}
+  <p class="note" id="lv-quota"></p>${liveFoot(cached, '공개 탐색기 기준')}`;
+  quotaLine();
+}
+
+/* ── compare ── */
+function renderCompare() {
+  document.title = '주소 비교 · Intent';
+  const a = P.relay.addr, b = P.poison.addr, hl = s => `<em>${s.slice(0, 6)}</em>${s.slice(6, -3)}<em>${s.slice(-3)}</em>`;
+  $('#main').innerHTML = `<div class="ahead"><div class="aid"><span class="dotic" style="width:48px;height:48px;border-radius:12px;font-size:20px;background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)">${icGrid}</span><div><h1>주소 비교</h1><div class="sub">분석한 주소 ${D.profiles.length}개에 같은 규칙 여섯 개를 돌린 결과 · 칸을 누르면 그 패턴으로 이동</div></div></div></div>
+  <section class="pn" style="margin-top:20px"><div class="xscroll"><table class="cmp"><thead><tr><th>주소</th><th>판정</th>${RK.map(k => `<th style="text-align:center">${RULES[k].sh}</th>`).join('')}<th>발신</th><th>기간</th><th>상대</th><th>간격</th></tr></thead><tbody>
+  ${D.profiles.map(p => `<tr><td><a class="who" href="#/a/${p.id}">${identicon(p.addr, 32)}<div><b>${esc(p.name)}</b><span>${short(p.addr)}</span></div></a></td><td>${verdictTag(p, 1)}</td>${RK.map(k => `<td class="c"><a class="cell" href="#/a/${p.id}/why/${k}" data-tip="${esc(RULES[k].nm)}\n${esc(RULES[k].val(p.R))}"><span class="dot${p.R[k].hit ? ' on' + (p.id === 'poison' && k === 'fixed' ? ' risk' : '') : ''}"></span></a></td>`).join('')}<td class="num">${nf(p.f.sent)}</td><td class="num">${nf(p.f.span_days, 0)}일</td><td class="num">${nf(p.f.peers)}곳</td><td class="num">${dur(p.f.gap_median_s)}</td></tr>`).join('')}
+  </tbody></table></div></section>
+  <div class="cols half" style="margin-top:16px">
+    <section class="pn twin"><div class="pn-h"><h3>글자가 거의 같은 두 주소</h3><p>진짜 상대와 위장 주소</p></div><div class="pn-b">
+      <div class="addr"><div class="lb"><b>거래소 중계 지갑</b><span>예시 지갑이 실제로 보내는 곳</span></div><span class="mono">${hl(a)}</span></div>
+      <div class="addr"><div class="lb"><b class="r">주소 위장 공격</b><span>먼지 금액을 뿌리는 곳</span></div><span class="mono">${hl(b)}</span></div>
+      <p class="note">간격, 상대 수, 경로 반복만 보면 둘은 비슷하게 나옵니다. 가르는 건 <b>금액 패턴</b>(같은 먼지 금액 반복)과 <b>흉내 낸 상대</b>입니다.</p>
+    </div></section>
+    <section class="pn"><div class="pn-h"><h3>규칙에 하나도 안 걸린 주소</h3><p>그것도 정보</p></div><div class="pn-b">
+      <p style="margin:0;color:var(--ink2)">사람 행동에 가까운 지갑은 반복 규칙에 걸리지 않습니다. 상대 주소가 ${nf(P.human.f.peers)}곳, 쓴 기능이 ${P.human.f.methods}가지로 가장 다양하고, 새벽 0–7시에는 한 건도 보내지 않았습니다. 반복이 없다는 것 자체가 판정 근거가 됩니다.</p>
+      <div class="chart" id="hrs-h" style="margin-top:12px"></div>
+    </div></section>
+  </div>`;
+  drawHours(P.human, $('#hrs-h'), 70);
+}
+
+/* ── 관계 그래프 (온톨로지 뷰) ── */
+const OT = {
+  profile: { c: '#1C2127', ko: '분석한 지갑', ic: 'wallet' },
+  cex:     { c: '#2D72D2', ko: '거래소', ic: 'cex' },
+  bridge:  { c: '#C87619', ko: '브리지', ic: 'bridge' },
+  dex:     { c: '#7961DB', ko: 'DEX · 컨트랙트', ic: 'dex' },
+  token:   { c: '#238C2C', ko: '토큰', ic: 'token' },
+  eoa:     { c: '#738091', ko: '일반 지갑', ic: 'eoa' },
+  poison:  { c: '#CD4246', ko: '위장 주소', ic: 'poison' },
+};
+const ICON = {
+  wallet: '<path d="M4 7h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zM4 7l10-3v3M15.5 13h1.5"/>',
+  cex: '<path d="M3 9.5 12 4l9 5.5M5.5 10v7.5M10 10v7.5M14 10v7.5M18.5 10v7.5M3.5 20h17"/>',
+  bridge: '<path d="M2 17h20M4 17c0-5 3.6-8 8-8s8 3 8 8M8 17v-4.5M16 17v-4.5"/>',
+  dex: '<path d="M4 8.5h14l-3.5-3.5M20 15.5H6l3.5 3.5"/>',
+  token: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/>',
+  eoa: '<circle cx="12" cy="8" r="3.8"/><path d="M4.5 20.5c0-4 3.4-6 7.5-6s7.5 2 7.5 6"/>',
+  poison: '<path d="M12 3.5 21.5 20h-19zM12 10v4.5M12 17.3v.2"/>',
+  group: '<rect x="4" y="4" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1"/>',
+};
+const RCOL = { cycle: '#D9822B', lookalike: '#CD4246', relay: '#2D72D2', fixed: '#7961DB', roundtrip: '#238C2C', allday: '#5F6B7C' };
+let curGraph = null;
+
+function ontoKind(addr, pn, pc, isPoison) {
+  const a = addr.toLowerCase(), nm = ADDR_NAMES[a] || '', pnm = NAMES[pn] || pn || '';
+  if (byAddr(a)) return 'profile';
+  if (isPoison) return 'poison';
+  if (/바이낸스|Gate|거래소/.test(nm)) return 'cex';
+  if (/브리지|Bridge|Wormhole|CCTP|LayerZero|GasZip/.test(nm + ' ' + pnm) || isBridge('', pn)) return 'bridge';
+  if (/토큰|USD Coin|USDC 컨트랙트|Wrapped Ether|Token|WETH/i.test(nm + ' ' + pnm)) return 'token';
+  if (pc || pn) return 'dex';
+  return 'eoa';
+}
+
+/* 각 분석 지갑의 상대를 객체로 모은다 */
+function counterparties(p) {
+  const m = new Map(), poison = new Set(p.R.lookalike.from.map(a => a.toLowerCase()));
+  for (const r of p.rows) {
+    const id = r.peer.toLowerCase(); let o = m.get(id);
+    if (!o) { o = { id, addr: r.peer, pn: r.pn, pc: r.pc, evs: [], rules: new Set() }; m.set(id, o); }
+    o.evs.push(r);
+    const rs = p.ruleOf.get(r.h); if (rs) rs.forEach(k => { if (p.R[k].hit) o.rules.add(k); });
+  }
+  for (const o of m.values()) {
+    o.kind = ontoKind(o.addr, o.pn, o.pc, poison.has(o.id));
+    o.title = o.kind === 'profile' ? byAddr(o.id).name : peerName(o.addr, o.pn);
+    if (o.kind === 'poison') { const g = p.rows.find(r => r.out && lookalike(o.addr, r.peer)); if (g) o.title = `${peerName(g.peer, g.pn)} 흉내`; }
+    o.n = o.evs.length; o.first = tms(o.evs[0]);
+  }
+  return [...m.values()];
+}
+
+function GraphView(host, profs, opts = {}) {
+  if (curGraph) curGraph.destroy();
+  const focusP = opts.focus || null;
+  const expanded = new Set();
+  const st2 = { hl: '', sel: null, tCur: Infinity, playing: false };
+
+  const allEvs = [];
+  profs.forEach(p => p.rows.forEach(r => allEvs.push({ ms: tms(r), r, p })));
+  allEvs.sort((a, b) => a.ms - b.ms);
+  const tMin = allEvs[0].ms, tMax = allEvs[allEvs.length - 1].ms; st2.tCur = tMax;
+  const cps = new Map(profs.map(p => [p.id, counterparties(p)]));
+
+  host.innerHTML = `<div class="gwrap onto"><div class="gbody">
+    <div class="gcanvas"><svg aria-label="관계 그래프"></svg>
+      <div class="gtools">
+        <div class="grp" role="group" aria-label="패턴 강조"><button data-hl="" class="on">전체</button>${RK.filter(k => k !== 'allday' && profs.some(p => p.R[k].hit)).map(k => `<button data-hl="${k}"><i style="background:${RCOL[k]}"></i>${RULES[k].sh}</button>`).join('')}</div>
+      </div>
+      <div class="gzoom"><button data-z="in" aria-label="확대">+</button><button data-z="out" aria-label="축소">−</button><button data-z="fit" aria-label="전체 보기">⤢</button><button data-z="full" aria-label="크게 보기">⛶</button></div>
+    </div>
+    <aside class="gpanel"></aside></div>
+    <div class="gtime"><button class="gplay" aria-label="재생">▶</button><div class="gtrack"><svg class="ghist"></svg><input type="range" min="0" max="1000" value="1000" aria-label="시점"></div><span class="gdate mono"></span></div>
+  </div>`;
+  const wrap = $('.gwrap', host), canvas = $('.gcanvas', host), panel = $('.gpanel', host), range = $('input[type=range]', host), dateEl = $('.gdate', host), playBtn = $('.gplay', host);
+
+  const svg = d3.select($('svg', canvas));
+  const defs = svg.append('defs');
+  const marker = col => { const id = 'oa' + col.slice(1); if (!defs.select('#' + id).size()) defs.append('marker').attr('id', id).attr('viewBox', '0 -5 10 10').attr('refX', 9).attr('refY', 0).attr('markerWidth', 8).attr('markerHeight', 8).attr('markerUnits', 'userSpaceOnUse').attr('orient', 'auto').append('path').attr('d', 'M0,-4.5L9,0L0,4.5').attr('fill', col); return `url(#${id})`; };
+  const root = svg.append('g'), gE = root.append('g'), gL = root.append('g'), gP = root.append('g'), gN = root.append('g');
+  const zoom = d3.zoom().scaleExtent([0.3, 3]).on('zoom', e => root.attr('transform', e.transform));
+  svg.call(zoom).on('dblclick.zoom', null);
+
+  let items = [], edges = [];
+  const CW = 212, CH = 50, GAP = 12;
+
+  /* 한 지갑 중심: 왼쪽 = 주로 보내오는 상대, 오른쪽 = 주로 받아 가는 상대 */
+  function layoutFocus() {
+    const p = focusP, objs = cps.get(p.id);
+    const narrow = canvas.clientWidth < 600;
+    const center = { id: 'P:' + p.id, kind: 'profile', prof: p, objs: [], title: short(p.addr), sub: p.R.verdict, x: 0, y: 0, w: 244, h: 66, focus: true };
+    items = [center]; edges = [];
+    const side = o => { const out = o.evs.filter(r => r.out).length; return out >= o.n - out ? 'R' : 'L'; };
+    const ORDER = { L: ['cex', 'profile', 'poison', 'eoa', 'dex', 'token', 'bridge'], R: ['dex', 'bridge', 'token', 'cex', 'profile', 'eoa', 'poison'] };
+    for (const S of ['L', 'R']) {
+      const col = [];
+      for (const kind of ORDER[S]) {
+        const list = objs.filter(o => o.kind === kind && side(o) === S).sort((a, b) => b.n - a.n);
+        if (!list.length) continue;
+        const key = S + ':' + kind, open = expanded.has(key);
+        let solo, rest;
+        if (kind === 'profile' || kind === 'cex' || list.length <= 2) { solo = list; rest = []; }
+        else if (open) { solo = []; rest = list; }
+        else { solo = kind === 'poison' || kind === 'eoa' ? [] : list.filter(o => o.n >= 30).slice(0, 2); rest = list.filter(o => !solo.includes(o)); if (rest.length === 1) { solo = solo.concat(rest); rest = []; } }
+        solo.forEach(o => col.push({ id: 'O:' + o.id, kind, obj: o, objs: [o], title: o.title, sub: `${OT[kind].ko} · ${short(o.addr)}` }));
+        if (rest.length) {
+          if (open) {
+            col.push({ id: 'G:' + key + ':open', kind, group: true, open: true, key, objs: rest, title: `${OT[kind].ko} ${rest.length}곳`, sub: '－ 접기', noEdge: true });
+            rest.slice(0, 10).forEach(o => col.push({ id: 'O:' + o.id, kind, obj: o, objs: [o], title: o.title, sub: short(o.addr), member: true }));
+            if (rest.length > 10) col.push({ id: 'M:' + key, kind, more: true, objs: rest.slice(10), title: `외 ${rest.length - 10}곳`, sub: '', member: true, noEdge: true });
+          } else col.push({ id: 'G:' + key, kind, group: true, key, objs: rest, title: `${OT[kind].ko} ${rest.length}곳`, sub: '＋ 펼치기' });
+        }
+      }
+      if (narrow) {
+        const rows = Math.ceil(col.length / 2), sign = S === 'L' ? -1 : 1;
+        col.forEach((it, i) => {
+          it.w = CW - 22; it.h = it.member ? 38 : CH;
+          const r = Math.floor(i / 2), c = i % 2, rr = S === 'L' ? rows - 1 - r : r;
+          it.x = (c ? 1 : -1) * (it.w / 2 + 8); it.y = sign * (center.h / 2 + 90 + rr * (CH + GAP) + CH / 2); it.side = S; it.noLabel = rr > 0; items.push(it);
+          if (!it.noEdge) edges.push({ id: 'E:' + it.id, a: S === 'L' ? it : center, b: S === 'L' ? center : it, item: it, prof: p });
+        });
+        continue;
+      }
+      const tot = col.reduce((s, it) => s + (it.member ? 38 : CH) + GAP, -GAP);
+      let y = -tot / 2;
+      col.forEach(it => {
+        it.w = it.member ? CW - 16 : CW; it.h = it.member ? 38 : CH;
+        it.x = (S === 'L' ? -1 : 1) * (it.member ? 406 : 398); it.y = y + it.h / 2; y += it.h + GAP; it.side = S; items.push(it);
+        if (!it.noEdge) edges.push({ id: 'E:' + it.id, a: S === 'L' ? it : center, b: S === 'L' ? center : it, item: it, prof: p });
+      });
+    }
+  }
+
+  /* 전체: 분석 지갑들, 둘 이상이 함께 쓰는 상대, 지갑끼리 직접 오간 거래 */
+  function layoutGlobal() {
+    const POS = { human: [-620, 0], bot: [0, 0], relay: [620, 0], poison: [0, 300], roundtrip: [620, 300], c1: [-640, 330], c2: [-340, 330] };
+    items = []; edges = [];
+    const pItem = {};
+    profs.forEach(p => { const it = { id: 'P:' + p.id, kind: 'profile', prof: p, objs: [], title: short(p.addr), sub: p.R.verdict, x: POS[p.id][0], y: POS[p.id][1], w: 236, h: 66 }; pItem[p.id] = it; items.push(it); });
+    const shared = new Map();
+    profs.forEach(p => cps.get(p.id).forEach(o => { if (o.kind === 'profile') return; let s = shared.get(o.id); if (!s) { s = { o, by: [] }; shared.set(o.id, s); } s.by.push({ p, o }); }));
+    const groups = new Map();
+    [...shared.values()].filter(s => s.by.length >= 2).sort((a, b) => b.by.reduce((t, x) => t + x.o.n, 0) - a.by.reduce((t, x) => t + x.o.n, 0)).forEach(s => {
+      const key = s.by.map(x => x.p.id).sort().join('+'); if (!groups.has(key)) groups.set(key, []); groups.get(key).push(s);
+    });
+    const top = [];
+    for (const [key, list] of groups) {
+      const ps = key.split('+'), shown = list.slice(0, 6);
+      if (ps.length === 2) {
+        const cx = (POS[ps[0]][0] + POS[ps[1]][0]) / 2, cy = (POS[ps[0]][1] + POS[ps[1]][1]) / 2, tot = shown.length * (CH + GAP) - GAP;
+        shown.forEach((s, i) => place(s, cx, cy - tot / 2 + i * (CH + GAP) + CH / 2));
+      } else top.push(...shown);
+    }
+    top.forEach((s, i) => place(s, (i - (top.length - 1) / 2) * (CW + 24), -230));
+    function place(s, x, y) {
+      const it = { id: 'O:' + s.o.id, kind: s.o.kind, obj: s.o, objs: s.by.map(x => x.o), title: s.o.title, sub: `${OT[s.o.kind].ko} · 지갑 ${s.by.length}곳이 사용`, x, y, w: CW, h: CH, shared: s.by };
+      items.push(it);
+      s.by.forEach(x => { const out = x.o.evs.filter(r => r.out).length, toObj = out >= x.o.n - out; edges.push({ id: `E:${x.p.id}:${it.id}`, a: toObj ? pItem[x.p.id] : it, b: toObj ? it : pItem[x.p.id], item: it, prof: x.p, objs: [x.o] }); });
+    }
+    profs.forEach(p => cps.get(p.id).forEach(o => {
+      const q = byAddr(o.id); if (!q || !pItem[q.id] || q.id === p.id) return;
+      const out = o.evs.filter(r => r.out).length; if (out < o.n - out) return;
+      edges.push({ id: `E:${p.id}>${q.id}`, a: pItem[p.id], b: pItem[q.id], item: pItem[q.id], prof: p, objs: [o], bend: Math.abs(pItem[p.id].y - pItem[q.id].y) < 10 ? 190 : 0 });
+    }));
+    profs.forEach(p => { pItem[p.id].sub2 = `상대 ${cps.get(p.id).length}곳 · 거래 ${nf(p.rows.length)}건`; });
+  }
+
+  const edgePath = (a, b, bend) => {
+    const dx = b.x - a.x, dy = b.y - a.y;
+    if (bend) { const x1 = a.x + a.w * 0.25, y1 = a.y + a.h / 2, x2 = b.x - b.w * 0.25, y2 = b.y + b.h / 2 + 3, cy = Math.max(y1, y2) + bend; return { d: `M${x1},${y1} C${x1},${cy} ${x2},${cy} ${x2},${y2}`, mx: (x1 + x2) / 2, my: y1 + bend * 0.75 }; }
+    if (Math.abs(dx) > (a.w + b.w) / 2 + 20) {
+      const s = Math.sign(dx), x1 = a.x + s * a.w / 2, x2 = b.x - s * (b.w / 2 + 3), xm = (x1 + x2) / 2;
+      const t = a.focus ? 0.8 : b.focus ? 0.2 : 0.5, u = 1 - t, bx = u * u * u * x1 + 3 * u * u * t * xm + 3 * u * t * t * xm + t * t * t * x2, by = u * u * u * a.y + 3 * u * u * t * a.y + 3 * u * t * t * b.y + t * t * t * b.y;
+      return { d: `M${x1},${a.y} C${xm},${a.y} ${xm},${b.y} ${x2},${b.y}`, mx: bx, my: by };
+    }
+    const s = Math.sign(dy) || 1, y1 = a.y + s * a.h / 2, y2 = b.y - s * (b.h / 2 + 3), ym = (y1 + y2) / 2;
+    const lp = a.focus ? { mx: b.x, my: y2 - s * 16 } : b.focus ? { mx: a.x, my: y1 + s * 16 } : { mx: (a.x + b.x) / 2, my: ym };
+    return { d: `M${a.x},${y1} C${a.x},${ym} ${b.x},${ym} ${b.x},${y2}`, ...lp };
+  };
+  const evsOfEdge = E => (E.objs || E.item.objs).flatMap(o => o.evs).filter(r => tms(r) <= st2.tCur);
+  const edgeLabel = E => {
+    const ev = evsOfEdge(E); if (!ev.length || E.item.noLabel) return '';
+    if (st2.hl) { const k = ev.filter(r => E.prof.ruleOf.get(r.h)?.has(st2.hl)).length; return k ? `${RULES[st2.hl].sh} ${nf(k)}` : ''; }
+    const out = ev.filter(r => r.out).length, inn = ev.length - out;
+    const fromProf = E.a.prof === E.prof && !E.a.obj;
+    const main = fromProf ? out : inn, back = fromProf ? inn : out;
+    return back ? `${nf(main)}건 · 반대 ${nf(back)}` : `${nf(main)}건`;
+  };
+  const edgeHot = E => !!st2.hl && (E.objs || E.item.objs).some(o => o.rules.has(st2.hl));
+  const itemFirst = it => it.obj || (it.objs && it.objs.length) ? Math.min(...(it.objs.length ? it.objs : [it.obj]).map(o => o.first)) : -Infinity;
+
+  function render(animate) {
+    const T0 = reduce || !animate ? 0 : 420;
+    const ns = gN.selectAll('g.onode').data(items, d => d.id);
+    ns.exit().transition().duration(T0 / 2).style('opacity', 0).remove();
+    const ne = ns.enter().append('g').attr('class', d => 'onode' + (d.focus ? ' focus' : '') + (d.member ? ' mem' : '')).attr('transform', d => `translate(${d.x},${d.y})`).style('opacity', 0);
+    ne.each(function (d) {
+      const g = d3.select(this), w = d.w, h = d.h, col = OT[d.kind].c;
+      if (d.group && !d.open) { g.append('rect').attr('class', 'stk').attr('x', -w / 2 + 6).attr('y', -h / 2 - 6).attr('width', w).attr('height', h).attr('rx', 8); g.append('rect').attr('class', 'stk').attr('x', -w / 2 + 3).attr('y', -h / 2 - 3).attr('width', w).attr('height', h).attr('rx', 8); }
+      g.append('rect').attr('class', 'card' + (d.group && d.open ? ' ghead' : '')).attr('x', -w / 2).attr('y', -h / 2).attr('width', w).attr('height', h).attr('rx', 8);
+      const isz = d.member ? 22 : d.focus ? 40 : 32;
+      g.append('rect').attr('x', -w / 2 + 9).attr('y', -isz / 2).attr('width', isz).attr('height', isz).attr('rx', 6).attr('fill', d.more ? '#ABB3BF' : col);
+      g.append('g').attr('transform', `translate(${-w / 2 + 9 + isz * 0.18},${-isz / 2 + isz * 0.18}) scale(${isz * 0.64 / 24})`).attr('fill', 'none').attr('stroke', '#fff').attr('stroke-width', 2).attr('stroke-linecap', 'round').attr('stroke-linejoin', 'round').html(ICON[d.group || d.more ? 'group' : OT[d.kind].ic]);
+      const tx = -w / 2 + 9 + isz + 10, maxc = d.member ? 15 : d.focus ? 22 : 17;
+      const clip = s => s.length > maxc ? s.slice(0, maxc - 1) + '…' : s;
+      g.append('text').attr('class', 't1' + (d.focus ? ' big' : '') + (d.kind === 'profile' && !d.obj ? ' mono' : '')).attr('x', tx).attr('y', d.member ? 4 : (d.sub2 ? -9 : -3)).text(clip(d.title));
+      if (!d.member) g.append('text').attr('class', 't2' + (d.kind === 'profile' && !d.obj ? ' vd' : '') + (d.prof && d.prof.id === 'poison' ? ' risk' : '')).attr('x', tx).attr('y', d.sub2 ? 7 : 13).text(clip(d.sub));
+      if (d.sub2) g.append('text').attr('class', 't2').attr('x', tx).attr('y', 22).text(d.sub2);
+      if (d.member && d.obj) g.append('text').attr('class', 't2 n').attr('x', w / 2 - 10).attr('y', 4).attr('text-anchor', 'end').text(nf(d.obj.n));
+    });
+    const all = ne.merge(ns);
+    if (T0) all.transition().duration(T0).attr('transform', d => `translate(${d.x},${d.y})`).style('opacity', 1).on('end', function () { d3.select(this).style('opacity', null); });
+    else all.attr('transform', d => `translate(${d.x},${d.y})`).style('opacity', null);
+    all.on('click', (e, d) => { e.stopPropagation(); onItem(d); })
+      .on('dblclick', (e, d) => { e.stopPropagation(); if (d.prof && !d.obj && d.prof !== focusP) location.hash = `/a/${d.prof.id}`; })
+      .attr('data-tip', d => d.group ? `${d.title} · 눌러서 ${d.open ? '접기' : '펼치기'}` : d.prof && !d.obj ? `${d.prof.name}${d.prof !== focusP ? '\n두 번 누르면 이 지갑 중심으로' : ''}` : `${d.title}\n${OT[d.kind].ko} · 거래 ${d.obj ? nf(d.obj.n) : ''}건`);
+    all.call(d3.drag().on('drag', function (e, d) { d.x += e.dx; d.y += e.dy; d3.select(this).attr('transform', `translate(${d.x},${d.y})`); drawEdges(); }));
+    drawEdges(T0);
+    paint();
+  }
+  function drawEdges(T0 = 0) {
+    edges.forEach(d => { d.geo = edgePath(d.a, d.b, d.bend); });
+    const es = gE.selectAll('path').data(edges, d => d.id);
+    es.exit().remove();
+    const all = es.enter().append('path').attr('class', 'oe').attr('d', d => d.geo.d).merge(es);
+    (T0 ? all.transition().duration(T0) : all).attr('d', d => d.geo.d);
+    const ls = gL.selectAll('g').data(edges, d => d.id);
+    ls.exit().remove();
+    const le = ls.enter().append('g').attr('class', 'ol').attr('transform', d => `translate(${d.geo.mx},${d.geo.my})`);
+    le.append('rect').attr('rx', 9).attr('height', 18).attr('y', -9);
+    le.append('text').attr('y', 4).attr('text-anchor', 'middle');
+    const lall = le.merge(ls);
+    (T0 ? lall.transition().duration(T0) : lall).attr('transform', d => `translate(${d.geo.mx},${d.geo.my})`);
+    labelText();
+  }
+  function labelText() {
+    gL.selectAll('g').each(function (d) {
+      const t = edgeLabel(d), g = d3.select(this);
+      g.style('display', t ? null : 'none'); g.select('text').text(t);
+      const w = [...t].reduce((s, ch) => s + (/[가-힣]/.test(ch) ? 11 : 6.6), 0) + 14; g.select('rect').attr('x', -w / 2).attr('width', w);
+    });
+  }
+  function paint() {
+    const sel = st2.sel, near = new Set();
+    if (sel) { near.add(sel.id); edges.forEach(E => { if (E.a === sel || E.b === sel) { near.add(E.a.id); near.add(E.b.id); } }); }
+    const hot = new Set(); if (st2.hl) edges.forEach(E => { if (edgeHot(E)) { hot.add(E.id); hot.add(E.a.id); hot.add(E.b.id); } });
+    const col = E => edgeHot(E) ? RCOL[st2.hl] : '#8F99A8';
+    gE.selectAll('path').attr('stroke', col).attr('marker-end', E => marker(col(E)))
+      .attr('stroke-width', E => Math.min(4.5, 1.2 + Math.log10(evsOfEdge(E).length + 1) * 1.3))
+      .classed('dim', E => (sel && !(E.a === sel || E.b === sel)) || (st2.hl && !hot.has(E.id)))
+      .classed('late', E => !evsOfEdge(E).length);
+    gL.selectAll('g').classed('dim', E => (sel && !(E.a === sel || E.b === sel)) || (st2.hl && !hot.has(E.id))).classed('hot', E => edgeHot(E));
+    gN.selectAll('g.onode').classed('sel', d => d === sel).classed('dim', d => (sel && !near.has(d.id)) || (st2.hl && !hot.has(d.id) && !d.focus)).classed('late', d => itemFirst(d) > st2.tCur);
+  }
+
+  /* 패널: 선택한 객체의 속성과 거래 */
+  const kv = rows => `<dl class="okv">${rows.filter(Boolean).map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>`;
+  const icoBox = (kind, grp, s = 36) => `<span class="oico" style="width:${s}px;height:${s}px;background:${OT[kind].c}"><svg viewBox="0 0 24 24" width="${s * 0.62}" height="${s * 0.62}" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICON[grp ? 'group' : OT[kind].ic]}</svg></span>`;
+  function panelDefault() {
+    if (focusP) {
+      const p = focusP, objs = cps.get(p.id), ev = evidence(p).filter(e => e.k === 'rule').slice(0, 3);
+      const byK = {}; objs.forEach(o => { byK[o.kind] = (byK[o.kind] || 0) + 1; });
+      panel.innerHTML = `<div class="oh">${icoBox('profile')}<div><div class="otype">분석한 지갑</div><b class="mono">${short(p.addr)}</b></div></div>
+
+        <div class="gp-sec">연결된 주소 ${objs.length}곳</div>
+        <div class="otypes">${Object.keys(OT).filter(k => byK[k]).map(k => `<div>${icoBox(k, false, 22)}<span>${OT[k].ko}</span><b>${byK[k]}</b></div>`).join('')}</div>
+`;
+    } else {
+      panel.innerHTML = `<div class="gp-sec" style="margin-top:0">분석한 주소 ${profs.length}곳</div>
+
+        ${profs.map(p => `<a class="gp-row" href="#/a/${p.id}">${identicon(p.addr, 22)}<span>${esc(p.R.verdict)}</span><b class="mono" style="font-weight:500">${short(p.addr)}</b></a>`).join('')}`;
+    }
+  }
+  function panelItem(it) {
+    if (it.prof && !it.obj) {
+      const p = it.prof;
+      panel.innerHTML = `<button class="gp-back">← 전체</button><div class="oh">${icoBox('profile')}<div><div class="otype">분석한 지갑</div><b class="mono">${short(p.addr)}</b></div></div><div style="margin-top:10px">${verdictTag(p)}</div>
+        ${kv([['주소', `<span class="mono">${p.addr}</span>`], ['분석한 거래', `${nf(p.rows.length)}건`], ['상대', `${cps.get(p.id).length}곳`], ['기간', `${p.rows[0].day} ~ ${p.rows[p.rows.length - 1].day}`], ['걸린 규칙', RK.filter(k => p.R[k].hit).map(k => RULES[k].sh).join(', ') || '없음']])}
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:12px">${p !== focusP ? `<a class="btn" href="#/a/${p.id}">이 지갑 중심으로</a>` : ''}<a class="btn ghost" href="#/a/${p.id}">주소 조사</a></div>`;
+    } else if (it.group || it.more) {
+      const list = it.objs.slice().sort((a, b) => b.n - a.n);
+      panel.innerHTML = `<button class="gp-back">← 전체</button><div class="oh">${icoBox(it.kind, true)}<div><div class="otype">묶음 · ${OT[it.kind].ko}</div><b>${list.length}곳 · 거래 ${nf(list.reduce((s, o) => s + o.n, 0))}건</b></div></div>
+        ${it.key ? `<button class="btn ghost" style="margin-top:12px" data-tg>${it.open ? '그래프에서 접기' : '그래프에 펼치기'}</button>` : ''}
+        ${it.kind === 'poison' ? `<div class="gp-warn">실제 상대와 앞 4자리·끝 3자리가 같은 주소</div>` : ''}
+        <div class="gp-sec">구성 객체</div>${list.slice(0, 60).map(o => `<button class="gp-row" data-o="${o.id}">${icoBox(o.kind, false, 20)}<span>${esc(o.title)}</span><b>${nf(o.n)}</b></button>`).join('')}`;
+      $('[data-tg]', panel)?.addEventListener('click', () => toggleGroup(it.key));
+      $$('[data-o]', panel).forEach(b => b.addEventListener('click', () => {
+        if (it.key && !expanded.has(it.key)) toggleGroup(it.key, true);
+        const t = items.find(x => x.obj && x.obj.id === b.dataset.o);
+        if (t) select(t); else panelObj(it.objs.find(o => o.id === b.dataset.o));
+      }));
+    } else panelObj(it.obj, it);
+    $('.gp-back', panel)?.addEventListener('click', () => select(null));
+  }
+  function panelObj(o, it) {
+    const p = focusP || (it && it.shared ? it.shared[0].p : profs[0]);
+    const ev = (it ? it.objs.flatMap(x => x.evs) : o.evs).filter(r => tms(r) <= st2.tCur).sort((a, b) => a.t < b.t ? 1 : -1);
+    const out = ev.filter(r => r.out).length, eth = ev.reduce((s, r) => s + Number(r.wei) / 1e18, 0);
+    const genuine = o.kind === 'poison' ? cps.get(p.id).find(x => x.kind !== 'poison' && lookalike(o.addr, x.addr)) : null;
+    const hl2 = s => `<em>${s.slice(0, 6)}</em>${s.slice(6, -3)}<em>${s.slice(-3)}</em>`;
+    panel.innerHTML = `<button class="gp-back">← 전체</button>
+      <div class="oh">${icoBox(o.kind)}<div><div class="otype">${OT[o.kind].ko}</div><b>${esc(o.title)}</b></div></div>
+      ${genuine ? `<div class="gp-warn">진짜 상대 <b>${esc(genuine.title)}</b>를 흉내 냅니다<div class="mono gp-addr">${hl2(genuine.addr)}</div><div class="mono gp-addr">${hl2(o.addr)}</div></div>` : ''}
+      ${kv([['주소', `<span class="mono">${o.addr}</span>`], it && it.shared ? ['쓰는 지갑', it.shared.map(x => short(x.p.addr)).join(', ')] : null, ['보냄', `${nf(out)}건`], ['받음', `${nf(ev.length - out)}건`], eth ? ['ETH', `${amt(eth)} ETH`] : null, ['기간', ev.length ? `${ev[ev.length - 1].day} ~ ${ev[0].day}` : '–'], o.rules.size ? ['패턴', [...o.rules].map(k => `<span class="flag${k === 'lookalike' ? ' r' : ''}">${RULES[k].sh}</span>`).join(' ')] : null])}
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">${byAddr(o.id) ? `<a class="btn" href="#/a/${byAddr(o.id).id}">이 지갑 중심으로</a>` : ''}<a class="btn ghost" href="${scanAddr(o.addr)}" target="_blank" rel="noopener">Basescan ↗</a></div>
+      <div class="gp-sec">거래 ${nf(ev.length)}건${ev.length > 40 ? ' · 최근 40건' : ''}</div>
+      <div class="gp-evs">${ev.slice(0, 40).map((r, i) => `<button class="gp-ev1${r.h === T.hash ? ' ex' : ''}" data-i="${i}"><span class="mono">${r.day.slice(2).replace(/-/g, '.')} ${r.time.slice(0, 5)}</span><span>${r.out ? '→' : '←'} ${esc(action(r))}</span></button>`).join('')}</div>`;
+    const list = ev.slice(0, 40);
+    $$('.gp-ev1', panel).forEach(b => b.addEventListener('click', () => { const r = list[+b.dataset.i]; openTx(D.profiles.find(q => q.byH.get(r.h) === r) || p, r.h); }));
+    $('.gp-back', panel).addEventListener('click', () => select(null));
+  }
+  function select(it) { st2.sel = it; paint(); if (it) panelItem(it); else panelDefault(); }
+  function onItem(d) { if (d.group) { toggleGroup(d.key); return; } select(st2.sel === d ? null : d); }
+  function toggleGroup(key, quiet) {
+    if (expanded.has(key) && !quiet) expanded.delete(key); else expanded.add(key);
+    layout(); render(true); fit(420);
+    const g = items.find(x => x.key === key && x.group); if (!quiet) select(g || null);
+  }
+  svg.on('click', () => { if (st2.sel) select(null); });
+
+  $$('[data-hl]', host).forEach(b => b.addEventListener('click', () => { st2.hl = b.dataset.hl; $$('[data-hl]', host).forEach(x => x.classList.toggle('on', x === b)); labelText(); paint(); }));
+  function fit(dur = 0) {
+    const W = canvas.clientWidth, H = canvas.clientHeight; if (!items.length || !W) return;
+    const x0 = Math.min(...items.map(i => i.x - i.w / 2)) - 24, x1 = Math.max(...items.map(i => i.x + i.w / 2)) + 24, y0 = Math.min(...items.map(i => i.y - i.h / 2)) - 24, y1 = Math.max(...items.map(i => i.y + i.h / 2)) + 24;
+    let k = Math.min(1.1, W / (x1 - x0), (H - 56) / (y1 - y0)), cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+    if (!focusP && W < 600) { k = Math.max(k, 0.55); const b = items.find(i => i.prof && i.prof.id === 'bot'); if (b) { cx = b.x; cy = b.y; } }
+    const t = d3.zoomIdentity.translate(W / 2 - k * cx, (H + 44) / 2 - k * cy).scale(k);
+    (dur && !reduce ? svg.transition().duration(dur) : svg).call(zoom.transform, t);
+  }
+  $$('[data-z]', host).forEach(b => b.addEventListener('click', () => {
+    const z = b.dataset.z;
+    if (z === 'in') svg.transition().call(zoom.scaleBy, 1.3);
+    else if (z === 'out') svg.transition().call(zoom.scaleBy, 1 / 1.3);
+    else if (z === 'fit') fit(400);
+    else { wrap.classList.toggle('full'); document.body.style.overflow = wrap.classList.contains('full') ? 'hidden' : ''; drawHist(); fit(); }
+  }));
+
+  /* 시간 */
+  const bins = 120, hist = new Array(bins).fill(0);
+  allEvs.forEach(e => { hist[Math.min(bins - 1, Math.floor((e.ms - tMin) / (tMax - tMin + 1) * bins))]++; });
+  function drawHist() {
+    const hs = d3.select($('.ghist', host)), w = $('.gtrack', host).clientWidth, h = 34, mx = Math.max(...hist), cur = (Math.min(st2.tCur, tMax) - tMin) / (tMax - tMin) * w;
+    hs.attr('width', w).attr('height', h).selectAll('*').remove();
+    hist.forEach((c, i) => { const bh = c ? Math.max(2, c / mx * h) : 0; hs.append('rect').attr('x', i * w / bins).attr('y', h - bh).attr('width', Math.max(1, w / bins - 1)).attr('height', bh).attr('fill', i * w / bins <= cur ? '#5F6B7C' : '#DCE0E5'); });
+    hs.append('line').attr('x1', cur).attr('x2', cur).attr('y1', 0).attr('y2', h).attr('stroke', '#2D72D2').attr('stroke-width', 2);
+  }
+  const fmtT = ms => kst(new Date(ms).toISOString().slice(0, 19)).slice(0, 16).replace('T', ' ');
+  function setT(ms) { st2.tCur = ms; range.value = Math.round((ms - tMin) / (tMax - tMin) * 1000); dateEl.textContent = ms >= tMax ? '전체 기간' : fmtT(ms); drawHist(); labelText(); paint(); }
+  range.addEventListener('input', () => { stop(); setT(tMin + (tMax - tMin) * range.value / 1000); if (st2.sel) panelItem(st2.sel); });
+  const edgeOf = new Map();
+  const reindex = () => { edgeOf.clear(); edges.forEach(E => (E.objs || E.item.objs).forEach(o => edgeOf.set(E.prof.id + '|' + o.id, E))); };
+  let raf = 0, last = 0; const DUR = 24000, win = (tMax - tMin) / 60;
+  function frame(now) {
+    if (!st2.playing) return;
+    const dt = last ? Math.min(100, now - last) : 16; last = now;
+    const t = Math.min(tMax, st2.tCur + (tMax - tMin) * dt / DUR); setT(t); pulses(t);
+    if (t >= tMax) { stop(); gP.selectAll('*').remove(); return; }
+    raf = requestAnimationFrame(frame);
+  }
+  function pulses(t) {
+    const pts = [], els = new Map(); gE.selectAll('path').each(function (d) { els.set(d, this); });
+    for (let i = allEvs.length - 1; i >= 0 && pts.length < 120; i--) {
+      const e = allEvs[i]; if (e.ms > t) continue; if (e.ms < t - win) break;
+      const E = edgeOf.get(e.p.id + '|' + e.r.peer.toLowerCase()); if (!E) continue;
+      const el3 = els.get(E); if (!el3) continue;
+      const len = el3.getTotalLength(), f = Math.min(1, (t - e.ms) / win);
+      const startsAtWallet = E.a.prof === e.p && !E.a.obj;
+      const pt = el3.getPointAtLength(len * (e.r.out === startsAtWallet ? f : 1 - f));
+      pts.push({ k: e.r.h + E.id, x: pt.x, y: pt.y, c: st2.hl && e.p.ruleOf.get(e.r.h)?.has(st2.hl) ? RCOL[st2.hl] : '#2D72D2' });
+    }
+    gP.selectAll('circle').data(pts, d => d.k).join('circle').attr('r', 3.5).attr('cx', d => d.x).attr('cy', d => d.y).attr('fill', d => d.c).attr('stroke', '#fff').attr('stroke-width', 1.2);
+  }
+  function play() { if (st2.tCur >= tMax) setT(tMin); st2.playing = true; last = 0; playBtn.textContent = '❚❚'; playBtn.setAttribute('aria-label', '일시정지'); raf = requestAnimationFrame(frame); }
+  function stop() { st2.playing = false; cancelAnimationFrame(raf); playBtn.textContent = '▶'; playBtn.setAttribute('aria-label', '재생'); }
+  playBtn.addEventListener('click', () => st2.playing ? stop() : play());
+
+  const layout = () => { focusP ? layoutFocus() : layoutGlobal(); reindex(); };
+  layout(); render(false); setT(tMax); panelDefault(); fit();
+  const onKey = e => { if (e.key === 'Escape' && wrap.classList.contains('full')) { wrap.classList.remove('full'); document.body.style.overflow = ''; drawHist(); fit(); } };
+  addEventListener('keydown', onKey);
+  curGraph = { destroy() { stop(); removeEventListener('keydown', onKey); document.body.style.overflow = ''; curGraph = null; } };
+  return curGraph;
+}
+
+/* ── boot ── */
+let lastW = innerWidth;
+addEventListener('resize', () => { clearTimeout(route.rz); route.rz = setTimeout(() => { if (Math.abs(innerWidth - lastW) < 8) return; lastW = innerWidth; route.keepScroll = true; route(); }, 150); });
+route();
+if (document.fonts) document.fonts.ready.then(() => { route.keepScroll = true; route(); });
+</script>
+</body>
+</html>

@@ -1,0 +1,56 @@
+{
+ "id": "A1",
+ "run": 1,
+ "model": "sonnet",
+ "seconds": 38.0,
+ "usage": 2354,
+ "output": {
+  "label": "other_automated",
+  "confidence": 0.7,
+  "automated": "yes",
+  "summary_ko": "이 주소는 24시간 고르게 활동하고(`hour_evenness_0to1` 0.99), 0.05 ETH를 고정 금액으로 반복해서 POKT로 바꿉니다. 주로 애그리게이터(`AugustusV6`, `MetaAggregationRouterV2`)를 쓰고, 모은 POKT를 Wormhole로 브릿지합니다. 사람이 하기 어려운 수면 공백 없는 활동과 반복 매수·적립 패턴이라 자동화로 봅니다. 다만 차익거래나 시장조성 증거는 없고 단방향 매수와 브릿지가 중심이라 `other_automated`로 분류합니다. 거래 일부 표본만 본 것이라 확신은 중간입니다.",
+  "evidence": [
+   {
+    "claim_ko": "시간대별 활동이 매우 고르고(`hour_evenness_0to1` 0.99) 송신 간격 중앙값이 210초라 사람보다 자동화에 가깝습니다.",
+    "kind": "feature",
+    "tx_hashes": []
+   },
+   {
+    "claim_ko": "0.05 ETH 송금이 583건으로 전체 ETH 송금의 48%입니다. 고정 금액을 반복하는 패턴입니다.",
+    "kind": "feature",
+    "tx_hashes": []
+   },
+   {
+    "claim_ko": "0.05 ETH로 POKT를 사는 스왑이 여러 달에 걸쳐 같은 형태로 반복됩니다.",
+    "kind": "transaction",
+    "tx_hashes": [
+     "0x93ca05c3e403c3e15bdd8465ff6ee7beb56f2364a89788e5f525533739c7afed",
+     "0xd3b7510244c01763999c9e32acf9c39a930f5bc29df528479105c13902187321",
+     "0x70df4ae2916176e361da8880e6a0585ed152217c9a9e89f548229dfe190c6e36"
+    ]
+   },
+   {
+    "claim_ko": "상대 주소 대부분이 스왑 라우터와 브릿지 컨트랙트입니다(`MetaAggregationRouterV2` 837건, `AugustusV6` 778건, Wormhole 305건).",
+    "kind": "counterparty",
+    "tx_hashes": []
+   },
+   {
+    "claim_ko": "모은 POKT를 Wormhole `bridge`로 대량 이동합니다. 크로스체인 차익이 아니라 단방향 이동으로 보입니다.",
+    "kind": "transaction",
+    "tx_hashes": [
+     "0xa0b9be532bf98912a8e71c6f51c3bae136b296124aff52c9ba5905dc4cdeb438",
+     "0x0383026fb55a7fe95cdd20df8dd0e37d21273356367f08a4d3d07e6bc3f85626"
+    ]
+   },
+   {
+    "claim_ko": "Binance 핫월렛에서 입금을 받은 뒤 다시 매수를 이어갑니다. 자금은 사람이 대는 구조일 수 있습니다.",
+    "kind": "transaction",
+    "tx_hashes": [
+     "0xa3a1d0d2cf040ff3aed92e0391f358411b44e016095463d51a174a115c4f14d8"
+    ]
+   }
+  ],
+  "alternative_label": "human_user",
+  "what_would_change_mind_ko": "같은 시점에 두 체인이나 두 DEX에서 가격 차이를 노린 매수·매도 쌍이 확인되면 차익거래 봇으로 바꿉니다. 반대로 활동이 불규칙하고 금액이 제각각이며 수동 조작 흔적이 보이면 `human_user`로 바꿉니다. 이 자료는 거래 일부 표본이라 전체 이력을 보면 판단이 달라질 수 있습니다."
+ }
+}

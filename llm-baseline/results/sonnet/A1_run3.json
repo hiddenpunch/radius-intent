@@ -1,0 +1,50 @@
+{
+ "id": "A1",
+ "run": 3,
+ "model": "sonnet",
+ "seconds": 35.1,
+ "usage": 2063,
+ "output": {
+  "label": "other_automated",
+  "confidence": 0.55,
+  "automated": "yes",
+  "summary_ko": "24시간 고르게 활동하고 발신 간격 중앙값이 210초라서 자동화 주소로 보인다. 0.05 ETH 고정 금액으로 애그리게이터를 통해 POKT를 반복 매수하고, POKT를 Wormhole로 브리징한다. 바이낸스에서 ETH를 받아 자금을 보충한다. 차익거래 특유의 왕복 거래나 같은 블록 내 수익 구조는 보이지 않아 정형화된 매수·브리징 자동화로 분류한다. 데이터가 일부 샘플이라 확신은 중간 수준이다.",
+  "evidence": [
+   {
+    "claim_ko": "시간대별 발신이 거의 균등(hour_evenness_0to1 0.99)하고 발신 간격 중앙값 210초, p10 18초로 사람 패턴과 맞지 않는다.",
+    "kind": "feature",
+    "tx_hashes": []
+   },
+   {
+    "claim_ko": "0.05 ETH 고정 금액 발신이 583건(valued out의 48%)이며, 이 금액으로 POKT를 반복 매수한다.",
+    "kind": "transaction",
+    "tx_hashes": [
+     "0x93ca05c3e403c3e15bdd8465ff6ee7beb56f2364a89788e5f525533739c7afed",
+     "0xd3b7510244c01763999c9e32acf9c39a930f5bc29df528479105c13902187321"
+    ]
+   },
+   {
+    "claim_ko": "주요 상대방이 MetaAggregationRouterV2(837건), AugustusV6(778건) 등 DEX 애그리게이터이고 swap 869건, swapExactAmountIn 775건이다.",
+    "kind": "counterparty",
+    "tx_hashes": []
+   },
+   {
+    "claim_ko": "매수한 POKT를 Wormhole 브리지로 반복 전송한다(bridge 306건).",
+    "kind": "transaction",
+    "tx_hashes": [
+     "0x7928a0965e063d96b17f61a748643137ea518e403c53d830e7ec632fd1d752b0",
+     "0xa0b9be532bf98912a8e71c6f51c3bae136b296124aff52c9ba5905dc4cdeb438"
+    ]
+   },
+   {
+    "claim_ko": "바이낸스 핫월렛에서 62회 입금을 받아 자금을 보충한다.",
+    "kind": "counterparty",
+    "tx_hashes": [
+     "0xa3a1d0d2cf040ff3aed92e0391f358411b44e016095463d51a174a115c4f14d8"
+    ]
+   }
+  ],
+  "alternative_label": "cross_chain_arbitrage_bot",
+  "what_would_change_mind_ko": "브리징 전후로 같은 자산이 체인 간 가격차를 노리고 짝을 이뤄 거래된 증거가 나오면 크로스체인 차익거래 봇으로 바꾼다. 반대로 시간대 편중과 수동적인 금액 변화가 확인되면 사람 사용자로 본다."
+ }
+}

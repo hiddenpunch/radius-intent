@@ -1,0 +1,41 @@
+{
+ "id": "A3",
+ "run": 3,
+ "model": "sonnet",
+ "seconds": 34.9,
+ "usage": 2214,
+ "output": {
+  "label": "round_trip_volume_bot",
+  "confidence": 0.6,
+  "automated": "yes",
+  "summary_ko": "19일 동안 단일 라우터 하나에만 ETH→토큰, 토큰→ETH 스왑을 거의 같은 횟수(97회/102회)로 반복한다. 금액은 약 0.0002~0.0007 ETH로 작고, 24시간에 고르게 분포해 자동화 패턴으로 보인다. 다만 같은 토큰을 왕복하는지는 데이터로 확인되지 않아 확신은 중간 수준이다.",
+  "evidence": [
+   {
+    "claim_ko": "상대방이 라우터 컨트랙트 하나뿐이다. distinct_counterparties_out=1, 199건 전부 같은 라우터로 나갔다.",
+    "kind": "counterparty",
+    "tx_hashes": []
+   },
+   {
+    "claim_ko": "매수(swapExactETHForTokens 97회)와 매도(swapExactTokensForETH 102회)가 거의 균형을 이루는 왕복 구조다.",
+    "kind": "feature",
+    "tx_hashes": []
+   },
+   {
+    "claim_ko": "시간대 분포가 매우 고르다(hour_evenness_0to1=0.98). 새벽에도 꾸준히 거래해 사람 활동 패턴과 다르다.",
+    "kind": "feature",
+    "tx_hashes": []
+   },
+   {
+    "claim_ko": "매수 금액이 0.0002~0.0007 ETH로 작고 반복적이다. 매수 뒤에 매도가 이어진다.",
+    "kind": "transaction",
+    "tx_hashes": [
+     "0x5e6930561b7ec5678e5bac3658f72d4d0443686801c85d4e17676e30ec1c6960",
+     "0xbd5641a5e0757ba72df1355025e441b1cf5f52f944dc40953509beead5e5c7b5",
+     "0x4e66333949b1bf150db750785617d2e41e8c70ad7820ac4f3e2133165c18cc07"
+    ]
+   }
+  ],
+  "alternative_label": "other_automated",
+  "what_would_change_mind_ko": "거래한 토큰이 매번 다르고 한쪽 방향으로만 쌓이면 사람의 소액 트레이딩이나 다른 자동화 봇으로 본다. 반대로 같은 토큰을 매수 직후 매도하는 것이 확인되면 왕복 거래량 봇이라는 확신이 커진다."
+ }
+}

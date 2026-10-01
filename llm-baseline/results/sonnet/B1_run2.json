@@ -1,0 +1,56 @@
+{
+ "id": "B1",
+ "run": 2,
+ "model": "sonnet",
+ "seconds": 41.8,
+ "usage": 2834,
+ "output": {
+  "label": "human_user",
+  "confidence": 0.6,
+  "automated": "no",
+  "summary_ko": "사람이 직접 쓰는 지갑으로 보입니다. 애그리게이터로 POKT와 ETH를 스왑하고 Wormhole, Across로 브릿지합니다. 간격이 불규칙하고 금액이 둥급니다. 들어온 거래 상당수는 주소 포이즈닝 시도입니다. 비슷하게 만든 `0xD1A5…3240` 주소에서 가짜 USDC·WETH와 0 POKT 전송이 반복됩니다. 이 지갑이 비슷한 주소 `0x27F82210…6598`로 ETH를 두 번 보낸 정황도 있어 포이즈닝 피해 가능성이 있습니다. 다만 키 탈취 증거는 없고 데이터가 약 7일치뿐이라 신뢰도를 낮췄습니다.",
+  "evidence": [
+   {
+    "claim_ko": "스왑이 불규칙한 시각에 둥근 금액(30,000·20,000·25,000 POKT)으로 이뤄집니다. 출금 간격 중앙값은 403초, p90은 35480초로 편차가 큽니다.",
+    "kind": "feature",
+    "tx_hashes": [
+     "0x17fc78dfa7188b9efbe35abe757aa26b89d589ee770f04adde8f10061343a2a1",
+     "0x2eb08b956adbf9596d3dee4b221882167181a53c4ff8a33e425dfe3e2c63b7f5"
+    ]
+   },
+   {
+    "claim_ko": "Wormhole 브릿지로 150,000·100,000 POKT를 보내고 SpokePoolPeriphery로 0.17 ETH를 보냈습니다. 수동 자산 이동 패턴입니다.",
+    "kind": "transaction",
+    "tx_hashes": [
+     "0xc821483dc2673d743e3062a14d670ed0f03c1c7aaa9b024e0caa1966f4f14df8",
+     "0xf76f36b0f45d782335a50334320f18a3a1b9c79fa2107c9178e8bf987eba8f37",
+     "0x1cdf1c3b4c1ae9cdbe8bee501da3a85887e489ea727a2e667a85d81b74c509aa"
+    ]
+   },
+   {
+    "claim_ko": "유사 주소 `0xD1A5…3240`가 변조된 USDC 이름으로 -199.964 표기 전송과 0 POKT 전송을 반복해 보냈습니다. 주소 포이즈닝 수법입니다.",
+    "kind": "counterparty",
+    "tx_hashes": [
+     "0xaa849493ba9b8ff3f742e459176b40264110fc1cd0590a63b815ae74f947be6f",
+     "0xca155235af23467082e278c95d050bc4a9076e9efe8c8e89b0f8d009dadfe19f",
+     "0xbf63a27f0d7c8fab51484604c000d3bb04baf4f5d79dc0430819980bfff89267"
+    ]
+   },
+   {
+    "claim_ko": "`0x27F82210…6598`로 0.5 ETH와 0.464 ETH를 직접 보냈습니다. 같은 앞뒤 글자의 유사 주소들이 가짜 ETH를 보낸 직후라 포이즈닝에 속은 송금일 수 있습니다.",
+    "kind": "transaction",
+    "tx_hashes": [
+     "0x41cd76994411235f6db287064fd0f3eac62cdeedf2f6dd1ccf9c27db9962878f",
+     "0xe2ec2d42f5b1079a7c8fc889da82b2ab3e9c2f0b63396987cdd7317e4b660dd5"
+    ]
+   },
+   {
+    "claim_ko": "출금 상대가 7곳뿐입니다. 주로 MetaAggregationRouterV2(28건)와 AugustusV6(3건)를 쓰는 일반 사용자 패턴이고, 실패 거래도 3건 있습니다.",
+    "kind": "feature",
+    "tx_hashes": []
+   }
+  ],
+  "alternative_label": "compromised_victim_wallet",
+  "what_would_change_mind_ko": "승인하지 않은 대량 유출이나 출금 후 잔액 소진이 확인되면 탈취 피해 지갑으로 바꾸겠습니다. 스왑이 고정된 간격과 규칙으로 장기간 반복되면 봇으로 보겠습니다. 더 긴 기간의 이력이 필요합니다."
+ }
+}

@@ -1,0 +1,56 @@
+{
+ "id": "C2",
+ "run": 2,
+ "model": "sonnet",
+ "seconds": 39.3,
+ "usage": 2372,
+ "output": {
+  "label": "human_user",
+  "confidence": 0.5,
+  "automated": "unclear",
+  "summary_ko": "에어드롭을 받은 뒤 토큰을 스왑·브릿지하는 개인 사용자로 보입니다. 9개씩 들어오는 스팸성 토큰과 여러 지갑에서 온 소액 ETH를 받았습니다. 출금은 approve, 스왑, 브릿지로 수동 조작에 가깝습니다. 다만 기록이 최근 약 50건뿐이라 확신하기 어렵습니다.",
+  "evidence": [
+   {
+    "claim_ko": "incoming 69건, outgoing 25건입니다. 수신 상대가 44곳으로 많고, 9개씩 들어오는 스팸성 토큰 에어드롭이 여러 번 있습니다.",
+    "kind": "feature",
+    "tx_hashes": [
+     "0x5eb2b606ce3bc362fabfbe3c0aa5c8b4c92f608a309b04f06df83f39fe2d3a58",
+     "0x1cdb7d844e3075d2754e3cfe9058ddaffa9734e2b6b1bfa89d3efc74feffa52b"
+    ]
+   },
+   {
+    "claim_ko": "5e-06 ETH를 컨트랙트 0xEfbB…56F7에 보내면 곧바로 ZORA가 여러 번 들어옵니다. 클레임/배포 형태의 상호작용입니다.",
+    "kind": "transaction",
+    "tx_hashes": [
+     "0x11c90326431f492a34f751c0869451ebeea2e6348636559e2257ed6b193a3f37",
+     "0x29205fe44f6b3b520ef4c81621c85f39d2cf6c6673fd8be4570e8d3b2b2fc22d"
+    ]
+   },
+   {
+    "claim_ko": "받은 ZORA를 approve한 뒤 MetaRouterGateway로 보내고, 이어서 OnchainGateway에서 스왑합니다. 에어드롭을 수령해 현금화하는 사람의 흐름과 맞습니다.",
+    "kind": "transaction",
+    "tx_hashes": [
+     "0x235c0c651bf085e1a57f22b3e7097d62f98e5890bdfdf9006c4566a9ad78946c",
+     "0x74421e2fdab7e7f781cd37875378e640787d9fde289a3f5a157e6ff1bba8066d",
+     "0x5fb0c06b80bf886ebf15f27670c84662ff941636d7cfb646fd6d035d7a593717"
+    ]
+   },
+   {
+    "claim_ko": "outgoing_gap_seconds 중앙값은 38초이고 p90은 57916초입니다. 짧은 작업이 몰려 있고 그 사이 공백이 깁니다. 시간대 분포(hour_evenness 0.68)도 일정한 봇 패턴은 아닙니다.",
+    "kind": "feature",
+    "tx_hashes": []
+   },
+   {
+    "claim_ko": "2026-09-14에 ETH 약 0.046을 받은 뒤 WETH 출금, approve, 0.142 ETH metaRoute 브릿지를 이어서 수행했습니다. 일회성 자금 이동입니다.",
+    "kind": "transaction",
+    "tx_hashes": [
+     "0x96fac45f07426eceb5e6b3c937e6afdbee02a808d0d53a9cb1d489c8a662e5f2",
+     "0x34c8c369e80b4ff5c1bc9fc5e467361e55d70b872fe990287f9ceb37f24e72d1",
+     "0xdef19b194846a2c72db918cb84b52d7ece4e26efd0f3db272f4d922757a9a962"
+    ]
+   }
+  ],
+  "alternative_label": "other_automated",
+  "what_would_change_mind_ko": "더 긴 기록에서 주기가 일정한 대량 거래나 같은 패턴의 반복 호출이 확인되면 자동화 봇으로 바꿀 수 있습니다. 입금 출처가 도난 자금 흐름이나 거래소 중계로 드러나도 라벨이 달라질 수 있습니다."
+ }
+}

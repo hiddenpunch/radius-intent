@@ -1,0 +1,56 @@
+{
+ "id": "B1",
+ "run": 1,
+ "model": "sonnet",
+ "seconds": 44.7,
+ "usage": 3065,
+ "output": {
+  "label": "human_user",
+  "confidence": 0.55,
+  "automated": "no",
+  "summary_ko": "POKT 토큰을 애그리게이터로 스왑하고 Wormhole·Across로 브릿지하는 개인 사용자로 보입니다. 금액이 제각각이고 간격이 불규칙합니다. 들어오는 거래 대부분은 유사 주소와 가짜 토큰 심볼을 쓰는 주소 오염(address poisoning) 스팸입니다. 이 주소는 공격자가 아니라 표적입니다. 유사 주소로 ETH를 두 번 보낸 기록이 있어 피해 가능성도 있습니다. 데이터가 7일치뿐이라 확신은 낮습니다.",
+  "evidence": [
+   {
+    "claim_ko": "스왑 금액이 30,000, 20,000, 12,853 POKT처럼 제각각입니다. 9월 27일 14시대에 수동으로 쪼개 파는 모습입니다. 아웃고잉 간격도 불규칙합니다(median 403초, p10 52초, p90 35480초).",
+    "kind": "transaction",
+    "tx_hashes": [
+     "0x17fc78dfa7188b9efbe35abe757aa26b89d589ee770f04adde8f10061343a2a1",
+     "0x2eb08b956adbf9596d3dee4b221882167181a53c4ff8a33e425dfe3e2c63b7f5",
+     "0xc31d4918d09033b4407772d2af6bd4e5c309aee5fd489556b619166c04d5c5b5"
+    ]
+   },
+   {
+    "claim_ko": "Wormhole 브릿지와 Across SpokePoolPeriphery 입금을 각각 몇 번 썼습니다(bridge 2회, depositNative 2회). 차익거래 봇의 반복 패턴이 아니라 자산 이동으로 보입니다.",
+    "kind": "transaction",
+    "tx_hashes": [
+     "0xc821483dc2673d743e3062a14d670ed0f03c1c7aaa9b024e0caa1966f4f14df8",
+     "0x1cdf1c3b4c1ae9cdbe8bee501da3a85887e489ea727a2e667a85d81b74c509aa"
+    ]
+   },
+   {
+    "claim_ko": "들어오는 거래에 -199.964 USDC, -0 POKT, -0.5 ETH 같은 가짜 심볼 전송이 반복됩니다. 상대 주소는 0xd1a5…3240, 0x27F8…6598처럼 앞뒤가 비슷한 주소입니다. 전형적인 주소 오염 수법입니다.",
+    "kind": "counterparty",
+    "tx_hashes": [
+     "0xaa849493ba9b8ff3f742e459176b40264110fc1cd0590a63b815ae74f947be6f",
+     "0x3ffaab46b9a51698882640f37b755746babbd5878b26825a49e0a8a41136443b",
+     "0xca155235af23467082e278c95d050bc4a9076e9efe8c8e89b0f8d009dadfe19f"
+    ]
+   },
+   {
+    "claim_ko": "유사 주소 0x27F82210689e5EDBdb66344daBA90dbe82366598로 ETH를 두 번 보냈습니다(0.5 ETH, 0.464 ETH). 오염된 주소로 보낸 피해일 수 있지만 의도된 송금일 수도 있어 단정하지 않습니다.",
+    "kind": "transaction",
+    "tx_hashes": [
+     "0x41cd76994411235f6db287064fd0f3eac62cdeedf2f6dd1ccf9c27db9962878f",
+     "0xe2ec2d42f5b1079a7c8fc889da82b2ab3e9c2f0b63396987cdd7317e4b660dd5"
+    ]
+   },
+   {
+    "claim_ko": "시간대 분포가 비교적 고르지 않고(hour_evenness_0to1 0.72) 아웃고잉이 45건뿐입니다. 상대 컨트랙트도 7곳이라 봇보다는 사람 행동에 가깝습니다.",
+    "kind": "feature",
+    "tx_hashes": []
+   }
+  ],
+  "alternative_label": "compromised_victim_wallet",
+  "what_would_change_mind_ko": "0x27F82210…6598이 사용자가 원래 알던 주소가 아니라 오염 주소였다고 확인되면 compromised_victim_wallet으로 바꿉니다. 더 긴 기간에서 일정한 주기로 같은 경로를 반복하는 패턴이 나오면 자동화 쪽으로 다시 판단합니다."
+ }
+}

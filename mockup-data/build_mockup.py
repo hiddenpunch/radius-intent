@@ -1,0 +1,100 @@
+"""실측 데이터를 목업 HTML에 끼워 넣는다."""
+import json, urllib.request, sys
+
+def rpc_nonce(a):
+    body = json.dumps({"jsonrpc":"2.0","id":1,"method":"eth_getTransactionCount","params":[a,"latest"]}).encode()
+    for u in ("https://base-rpc.publicnode.com","https://mainnet.base.org"):
+        try:
+            r = urllib.request.urlopen(urllib.request.Request(u, body, {"content-type":"application/json","User-Agent":"curl/8"}), timeout=20)
+            return int(json.load(r)["result"], 16)
+        except Exception: pass
+    return None
+
+known = {r["addr"].lower(): r for r in json.load(open("known_addresses.json")) if r.get("sent",0) >= 3}
+users = {r["addr"].lower(): r for r in json.load(open("router_users_features.json"))}
+relay = json.load(open("real_relay_features.json"))
+feat = {**known, **users, relay["addr"].lower(): relay}
+ev = json.load(open("events.json"))
+tx = json.load(open("example_tx.json"))
+
+P = [
+ dict(id="bot", addr="0xbCF1D8f8e1B11a85C99d780Fc2ED2A42eDa7a047", name="아비트라지 봇",
+      verdict="체인 간 아비트라지 봇", tone="neutral", origin="담당자님 예시 주소", window="9/16까지 전체", defaultDay="2026-09-08", focus="09:44",
+      explain="바이낸스에서 ETH가 들어오면 1분 안에 매수가 시작된다. POKT를 0.05~0.15 ETH씩 나눠 사고, 몇 분 뒤 브리지로 다른 체인에 내보낸다. {span}일 동안 발신 {sent}건이 24시간 고르게 이어졌고, 그중 {bridge}건이 브리지 반출이다. 입금 → 매수 → 반출로 이어지는 사이클만 {cycles}번 잡힌다. Base 안의 체결가는 시세와 1% 이내로 같아 이익은 브리지 건너편에서 나는 것으로 보인다. 체인 간 가격 차이를 노리는 아비트라지 봇으로 판단된다.",
+      extra=[{'text': 'Base 체결가가 시세와 1% 이내로 같아, 이익은 브리지 건너편에서 난다', 'src': '케이스 스터디 실측'},
+             {'text': '9/23 KyberSwap에서 POKT 5만 개를 0.0092달러에 팔고 0.0087~0.0089달러에 되사, USDC 변화 없이 POKT 1,661개 증가', 'src': 'Radius 샘플 (9/23~9/30)'},
+             {'text': 'POKT 15만·10만 개를 POKT 공식 브리지로 이더리움(chainId 1)에 반출', 'src': 'Radius 샘플 (9/23~9/30)'}]),
+ dict(id="human", addr="0xf22cdb20645601f2a88e8cf33cd7aafdfa00f440", name="사람 행동에 가까운 지갑",
+      verdict="사람 행동에 가까움", tone="neutral", origin="최근 라우터 호출자 31명 중 하나", window="최근 200건",
+      explain="{span}일 동안 {sent}건을 {gap} 간격으로 드문드문 보냈다. 상대가 {peers}곳, 쓴 기능이 {methods}가지로 매번 다른 일을 한다. USDC 송금과 승인, Uniswap·1inch 스왑, Relay 브리지, Zora 같은 서비스를 오간다. 상위 3개 기능이 전체의 {top3}에 그쳐 반복되는 경로가 없다. 자동화된 전략보다 사람이 직접 쓰는 지갑에 가깝다.",
+      extra=[{'text': 'Uniswap·1inch·Relay·Zora 등 쓰는 서비스가 계속 바뀐다', 'src': '거래 내역 확인'}]),
+ dict(id="roundtrip", addr="0x5ad23b36897e13753d40a7d790d096ea40582c36", name="왕복 스왑 봇",
+      verdict="왕복 스왑 봇", tone="neutral", origin="최근 라우터 호출자 31명 중 하나", window="최근 200건",
+      explain="{span}일 동안 {sent}건을 약 {gap} 간격으로, 24시간 내내 보냈다. 상대는 라우터 한 곳뿐이고 쓰는 기능은 'ETH로 CHEESE 사기'와 'CHEESE를 ETH로 팔기' 두 가지다. 매수 {buys}회, 매도 {sells}회를 거의 번갈아 한다. 한 번에 넣는 돈이 0.0002~0.001 ETH로 이익을 노리기엔 너무 작다. 거래량이나 활동 기록을 쌓는 목적의 봇으로 보인다.",
+      extra=[{'text': '거래 토큰은 CHEESE, 한 번에 0.0002~0.001 ETH로 이익을 노리기엔 너무 작다', 'src': '거래 내역 확인'}]),
+ dict(id="relay", addr="0x27f82210689e5edbdb66344daba90dbe82366598", name="거래소 중계 지갑",
+      verdict="거래소 중계 지갑", tone="neutral", origin="예시 주소가 직접 돈을 보낸 상대", window="최근 200건",
+      explain="{span}일 동안 {sent}건을 하루에 한 번꼴로 가끔 보낸다. 예시 지갑에서 USDC와 ETH를 받아 두었다가, 바이낸스 핫월렛 라벨이 붙은 주소로 ETH를 10번(합계 4.83 ETH), USDC를 15번 내보냈다. 받은 것을 한두 곳으로만 넘기는 모양이라, 아비트라지 봇의 수익을 거래소로 옮기는 중계 지갑으로 보인다.",
+      extra=[{'text': '예시 지갑이 직접 서명해 USDC 19회, ETH 9회를 보낸 진짜 상대다', 'src': '예시 지갑 거래 내역'}, {'text': 'ETH 10회, 합계 4.83 ETH를 바이낸스 핫월렛 라벨 주소로 보냈다', 'src': '거래 내역 확인'}]),
+ dict(id="poison", addr="0x27F85a583C8088E96dF72111FD23DCC154e00598", name="주소 위장 공격",
+      verdict="주소 위장 공격", tone="risk", origin="예시 주소의 거래 내역에 섞여 들어온 주소", window="최근 200건",
+      explain="예시 지갑 한 곳에만 {fixedN}번 보냈고, 금액은 매번 정확히 0.0000001 ETH다. 자기 가스비는 다른 주소가 딱 필요한 만큼씩 채워 준다. 이 주소는 예시 지갑의 진짜 거래 상대(0x27f8…6598)와 앞 네 자리·끝 세 자리가 같다. 먼지 금액을 보내 피해자 거래 내역에 섞여 들어가, 나중에 주소를 복사할 때 가짜를 집게 만드는 주소 위장 공격으로 판단된다. 간격·상대 수·경로 반복만 보면 거래소 중계 지갑과 비슷하게 나온다. 둘을 가르는 것은 금액 패턴과 흉내 낸 상대다.",
+      extra=[{'text': '진짜 거래 상대인 거래소 중계 지갑 0x27f8…6598과 앞 4자리·끝 3자리가 같다', 'src': '예시 지갑 거래 내역'}, {'text': '가스비를 0x7415…9445가 매번 약 0.00000023 ETH씩 채워 준다', 'src': '거래 내역 확인'}]),
+]
+for p in P:
+    f = feat[p["addr"].lower()]
+    p["f"] = {k: f[k] for k in ("sent","span_days","gap_median_s","hour_evenness","peers","methods","top3_method_share")}
+    p["nonce"] = rpc_nonce(p["addr"])
+    e = ev[p["addr"].lower()]
+    p["events"] = [[x["t"], 1 if x["dir"]=="out" else 0, x["m"], x["wei"], x["peer"], x["peer_name"] or "",
+                    x["tok"], 1 if x["ok"] else 0, x["h"], 1 if x.get("peer_contract") else 0] for x in e]
+
+# Radius 샘플의 도난 제보 주소 (미검증) · 판정 보류로 표시
+import importlib.util, math, statistics, collections, pathlib
+spec = importlib.util.spec_from_file_location("bp", pathlib.Path(__file__).resolve().parent.parent / "llm-baseline" / "build_packs.py")
+bp = importlib.util.module_from_spec(spec); spec.loader.exec_module(bp)
+inv_path = bp.PKG / "base-investigation/sample.json"  # Radius 샘플 (레포에는 없음)
+inv = json.load(open(inv_path)) if inv_path.exists() else None
+def feat_rows(rows):
+    out = [r for r in rows if r["out"]]
+    sec = sorted(bp.ts(r["t"]).timestamp() for r in out)
+    gaps = [b - a for a, b in zip(sec, sec[1:])]
+    hrs = collections.Counter(bp.ts(r["t"]).astimezone(bp.KST).hour for r in out); n = len(out)
+    meth = collections.Counter(r["m"] or "(none)" for r in out)
+    allsec = [bp.ts(r["t"]).timestamp() for r in rows]
+    return {"sent": n, "span_days": (max(allsec) - min(allsec)) / 86400, "gap_median_s": statistics.median(gaps) if gaps else 0,
+            "hour_evenness": -sum(c / n * math.log(c / n) for c in hrs.values()) / math.log(24) if n else 0,
+            "peers": len({r["peer"].lower() for r in out}), "methods": len(meth),
+            "top3_method_share": sum(c for _, c in meth.most_common(3)) / n if n else 0}
+EXTRA = {"c1": [{"text": "계정이 EIP-7702로 다른 코드에 위임돼 있다 (proxy_type: eip7702)", "src": "Radius 샘플 · 계정 정보"},
+                {"text": "8/12 16:31 USDT 4,956.66, 17:44 남은 ETH를 0xf111…8008로 전송", "src": "Radius 샘플 · 상세 거래"}],
+         "c2": [{"text": "8/12 0x14c3…9041에게서 USDT 4,956.66과 ETH 수령", "src": "Radius 샘플 · 상세 거래"},
+                {"text": "9/14 크로스체인 라우터(metaRoute)로 0.142 ETH 반출", "src": "Radius 샘플 · 상세 거래"}]}
+for pid, addr, name, explain in [] if inv is None else [
+    ("c1", "0x14c348ac49ca085d36cf8258bd7d9aeb7b4c9041", "도난 제보 주소 A",
+     "EIP-7702로 다른 코드에 권한을 위임한 주소다. AugustusV6로 소액 스왑을 0~2초 간격으로 반복하다가, 8/12 16:30쯤 몇 분 안에 USDT 4,956.66과 남은 ETH를 전부 0xf111…8008로 보냈다. 키 탈취 뒤 자산을 쓸어 간 모양과 맞지만, 제보가 검증되지 않았고 이력도 최근 약 50건만 있어 판정은 보류한다."),
+    ("c2", "0xf111122404b8c2fc01dff89c65d3104fbb608008", "도난 제보 주소 B",
+     "0x14c3…9041에서 8/12에 USDT 4,956.66과 ETH를 받았고, 9/14에 크로스체인 라우터(metaRoute)로 0.142 ETH를 내보냈다. 여러 주소에서 스팸성 토큰과 소액 ETH도 받는다. 자금이 모였다가 다른 체인으로 빠진 지점이지만 제보가 검증되지 않아 판정은 보류한다."),
+]:
+    rows = bp.rows_from_sample(inv, addr)
+    P.append(dict(id=pid, addr=addr, name=name, verdict="판정 보류", override="조사 중 · 판정 보류", tone="neutral",
+                  origin="Radius 샘플 · 도난 제보 (미검증)", window="최근 약 50건", explain=explain, extra=EXTRA[pid],
+                  f=feat_rows(rows), nonce=rpc_nonce(addr),
+                  events=[[r["t"], 1 if r["out"] else 0, r["m"], r["wei"], r["peer"], r["pn"], r["tok"], 1 if r["ok"] else 0, r["h"], 1 if r["pc"] else 0] for r in rows]))
+
+# LLM 기준선 결과 (llm-baseline/evaluate.py 출력)
+llm = {}
+ev_path = pathlib.Path(__file__).resolve().parent.parent / "llm-baseline" / "eval_sonnet.json"
+if ev_path.exists():
+    sys.path.insert(0, str(ev_path.parent)); from run_llm import LABELS
+    idmap = {"A1": "bot", "A2": "human", "A3": "roundtrip", "A4": "relay", "A5": "poison", "C1": "c1", "C2": "c2"}
+    for r in json.load(open(ev_path)):
+        if r["id"] in idmap:
+            llm[idmap[r["id"]]] = {"label": LABELS[r["llm"]], "stable": r["stable"], "conf": r["conf"], "summary": r["summary"]}
+data = {"measuredAt": "2026-09-27", "tx": tx, "profiles": P, "llm": llm}
+tpl = open(sys.argv[2] if len(sys.argv) > 2 else "mockup_template_v2.html", encoding="utf-8").read()
+tpl = tpl.replace("/*__RULES__*/", open("rules.js", encoding="utf-8").read())
+out = tpl.replace("__DATA__", json.dumps(data, ensure_ascii=False, separators=(",",":")).replace("</", "<\\/"))
+dst = sys.argv[1]
+open(dst, "w", encoding="utf-8").write(out)
+print("written", dst, len(out)//1024, "KB", " nonces:", [(p["id"], p["nonce"]) for p in P])

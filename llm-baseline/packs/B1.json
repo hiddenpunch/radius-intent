@@ -1,0 +1,799 @@
+{
+ "address": "0xbcf1d8f8e1b11a85c99d780fc2ed2a42eda7a047",
+ "chain": "Base (8453)",
+ "data_window": "2026-09-23 ~ 2026-09-30 UTC only",
+ "account_flags": {
+  "is_contract": false,
+  "proxy_type": null,
+  "public_tags": [],
+  "is_scam_flag": false
+ },
+ "features": {
+  "records": 103,
+  "outgoing": 45,
+  "incoming": 58,
+  "span_days": 6.7,
+  "first_seen_utc": "2026-09-23T01:17:19",
+  "last_seen_utc": "2026-09-29T18:39:01",
+  "outgoing_gap_seconds": {
+   "median": 403.0,
+   "p10": 52.0,
+   "p90": 35480.0
+  },
+  "outgoing_by_hour_kst": [
+   0,
+   0,
+   1,
+   2,
+   2,
+   2,
+   0,
+   0,
+   0,
+   0,
+   1,
+   0,
+   1,
+   1,
+   4,
+   4,
+   1,
+   0,
+   1,
+   1,
+   2,
+   2,
+   4,
+   16
+  ],
+  "hour_evenness_0to1": 0.72,
+  "distinct_counterparties_out": 7,
+  "distinct_counterparties_in": 26,
+  "top_methods_out": [
+   [
+    "swap",
+    28
+   ],
+   [
+    "transfer",
+    7
+   ],
+   [
+    "swapExactAmountIn",
+    3
+   ],
+   [
+    "bridge",
+    2
+   ],
+   [
+    "depositNative",
+    2
+   ],
+   [
+    "(none)",
+    2
+   ],
+   [
+    "withdraw",
+    1
+   ]
+  ],
+  "most_common_eth_amount_out": {
+   "wei": "50000000000000000",
+   "eth": 0.05,
+   "count": 3,
+   "share_of_valued_out": 0.3
+  },
+  "failed_txs": 3
+ },
+ "top_counterparties": [
+  {
+   "address": "0x6131B5fae19EA4f9D964eAc0408E4408b66337b5",
+   "label": "MetaAggregationRouterV2 (contract)",
+   "is_contract": true,
+   "out": 28,
+   "in": 0
+  },
+  {
+   "address": "0xD1A54359d908A447cBa8E995981D1d81A85B3240",
+   "label": "EOA 0xD1A5…3240",
+   "is_contract": false,
+   "out": 0,
+   "in": 13
+  },
+  {
+   "address": "0x27F85a583C8088E96dF72111FD23DCC154e00598",
+   "label": "contract 0x27F8…0598",
+   "is_contract": true,
+   "out": 0,
+   "in": 8
+  },
+  {
+   "address": "0x764A726d9ceD0433A8D7643335919dEb03a9a935",
+   "label": "TransparentUpgradeableProxy (contract)",
+   "is_contract": true,
+   "out": 7,
+   "in": 0
+  },
+  {
+   "address": "0x0000000000000000000000000000000000000000",
+   "label": "contract 0x0000…0000",
+   "is_contract": true,
+   "out": 0,
+   "in": 5
+  },
+  {
+   "address": "0xd1a539042C1c5c1c41eB44ABBEB36F15786D3240",
+   "label": "EOA 0xd1a5…3240",
+   "is_contract": false,
+   "out": 0,
+   "in": 5
+  },
+  {
+   "address": "0xd1a51f2565F9b3dd18E903d4b7B40f755DbD3240",
+   "label": "EOA 0xd1a5…3240",
+   "is_contract": false,
+   "out": 0,
+   "in": 4
+  },
+  {
+   "address": "0x6A000F20005980200259B80c5102003040001068",
+   "label": "AugustusV6 (contract)",
+   "is_contract": true,
+   "out": 3,
+   "in": 0
+  },
+  {
+   "address": "0x27365c43f751De56105Ab6a629E055f26A77f19b",
+   "label": "EOA 0x2736…f19b",
+   "is_contract": false,
+   "out": 0,
+   "in": 3
+  },
+  {
+   "address": "0x6c49e1eCfbe1Ab0184DdF5F2200b58827293940f",
+   "label": "Wormhole bridge contract",
+   "is_contract": true,
+   "out": 2,
+   "in": 0
+  },
+  {
+   "address": "0x97CCDBea4632140639aD5eA9b944aa034eb15fD4",
+   "label": "SpokePoolPeriphery (contract)",
+   "is_contract": true,
+   "out": 2,
+   "in": 0
+  },
+  {
+   "address": "0x27F82210689e5EDBdb66344daBA90dbe82366598",
+   "label": "EOA 0x27F8…6598",
+   "is_contract": false,
+   "out": 2,
+   "in": 0
+  },
+  {
+   "address": "0x1E2ae93366a9662c884c11A0933eecE8aC6a6A93",
+   "label": "EOA 0x1E2a…6A93",
+   "is_contract": false,
+   "out": 0,
+   "in": 1
+  },
+  {
+   "address": "0xe2eA366104E91d305633dDA2251c36d9535f4586",
+   "label": "EOA 0xe2eA…4586",
+   "is_contract": false,
+   "out": 0,
+   "in": 1
+  },
+  {
+   "address": "0xEC9F952C083A6139f0661Cb2e66C202eEC1C2521",
+   "label": "EOA 0xEC9F…2521",
+   "is_contract": false,
+   "out": 0,
+   "in": 1
+  }
+ ],
+ "transactions_sample": [
+  {
+   "time_utc": "2026-09-23T01:17:19",
+   "direction": "in",
+   "method": "0xacb4df25",
+   "counterparty": "EOA 0x1E2a…6A93",
+   "counterparty_address": "0x1E2ae93366a9662c884c11A0933eecE8aC6a6A93",
+   "assets": "+100 BSTONK",
+   "status": "ok",
+   "tx_hash": "0x3798f58aea8c2b523c55295408474e22fee15aa858c54fae6deb36f45b1a1bc1"
+  },
+  {
+   "time_utc": "2026-09-23T03:59:39",
+   "direction": "in",
+   "method": "0xa9059cbb",
+   "counterparty": "EOA 0xd1a5…3240",
+   "counterparty_address": "0xd1a51f2565F9b3dd18E903d4b7B40f755DbD3240",
+   "assets": "-199.964 U឵S឵Dꓚ",
+   "status": "ok",
+   "tx_hash": "0x6070d52593bbc4e63787ebab74f3c982525403a30853bdfef357a503031bd6a3"
+  },
+  {
+   "time_utc": "2026-09-23T05:22:53",
+   "direction": "out",
+   "method": "swap",
+   "counterparty": "MetaAggregationRouterV2 (contract)",
+   "counterparty_address": "0x6131B5fae19EA4f9D964eAc0408E4408b66337b5",
+   "assets": "+16,453.3 POKT, -150 USDC",
+   "status": "ok",
+   "tx_hash": "0xa727b6528d149f46b239fb115046a96f3b787d043830cca253b40761f8507c89"
+  },
+  {
+   "time_utc": "2026-09-23T06:32:31",
+   "direction": "out",
+   "method": "swap",
+   "counterparty": "MetaAggregationRouterV2 (contract)",
+   "counterparty_address": "0x6131B5fae19EA4f9D964eAc0408E4408b66337b5",
+   "assets": "+37,912 POKT, -349.8 USDC",
+   "status": "ok",
+   "tx_hash": "0xc850c84f3159ecdff686f5c45553bfaddb960a9398af37283b79f58a385aafb7"
+  },
+  {
+   "time_utc": "2026-09-23T06:37:29",
+   "direction": "out",
+   "method": "swap",
+   "counterparty": "MetaAggregationRouterV2 (contract)",
+   "counterparty_address": "0x6131B5fae19EA4f9D964eAc0408E4408b66337b5",
+   "assets": "+275.889 USDC, -30,000 POKT",
+   "status": "ok",
+   "tx_hash": "0x0a6585b4ad478cd3ab45e8027db32648a37b18f84c63c4415cf1bdbab34e5f76"
+  },
+  {
+   "time_utc": "2026-09-23T14:18:01",
+   "direction": "out",
+   "method": "swap",
+   "counterparty": "MetaAggregationRouterV2 (contract)",
+   "counterparty_address": "0x6131B5fae19EA4f9D964eAc0408E4408b66337b5",
+   "assets": "+20,120.7 POKT, -179.8 USDC",
+   "status": "ok",
+   "tx_hash": "0xa5295f31651e3d077e54bd64bb3cb899161e57606db3d1df35e74900c1720568"
+  },
+  {
+   "time_utc": "2026-09-23T16:31:07",
+   "direction": "in",
+   "method": "0x12514bba",
+   "counterparty": "EOA 0xD1A5…3240",
+   "counterparty_address": "0xD1A54359d908A447cBa8E995981D1d81A85B3240",
+   "assets": "-199.964 ÚSDС",
+   "status": "ok",
+   "tx_hash": "0xaa849493ba9b8ff3f742e459176b40264110fc1cd0590a63b815ae74f947be6f"
+  },
+  {
+   "time_utc": "2026-09-23T17:10:11",
+   "direction": "in",
+   "method": "0x12514bba",
+   "counterparty": "EOA 0xD1A5…3240",
+   "counterparty_address": "0xD1A54359d908A447cBa8E995981D1d81A85B3240",
+   "assets": "-0 POKT",
+   "status": "ok",
+   "tx_hash": "0xca155235af23467082e278c95d050bc4a9076e9efe8c8e89b0f8d009dadfe19f"
+  },
+  {
+   "time_utc": "2026-09-23T17:16:25",
+   "direction": "in",
+   "method": "0x12514bba",
+   "counterparty": "EOA 0xD1A5…3240",
+   "counterparty_address": "0xD1A54359d908A447cBa8E995981D1d81A85B3240",
+   "assets": "-0 USDC",
+   "status": "ok",
+   "tx_hash": "0x78b0324fb42b8a4c7134384f30f559260e3a6a366fa3d95ed4bfb9473d2a69cb"
+  },
+  {
+   "time_utc": "2026-09-23T19:29:55",
+   "direction": "out",
+   "method": "swap",
+   "counterparty": "MetaAggregationRouterV2 (contract)",
+   "counterparty_address": "0x6131B5fae19EA4f9D964eAc0408E4408b66337b5",
+   "assets": "-0.034 ETH; +10,437.3 POKT",
+   "status": "ok",
+   "tx_hash": "0x2c2ae039ab0c9efa49851a6673fef0d66c55ce3a390d0292f6f9d8e2e578d6e3"
+  },
+  {
+   "time_utc": "2026-09-23T20:01:05",
+   "direction": "out",
+   "method": "swapExactAmountIn",
+   "counterparty": "AugustusV6 (contract)",
+   "counterparty_address": "0x6A000F20005980200259B80c5102003040001068",
+   "assets": "-0.05 ETH; +15,463 POKT",
+   "status": "ok",
+   "tx_hash": "0x18f201801054540466b064c19ab97c30ed2f443321ce66d216c611317d3a9394"
+  },
+  {
+   "time_utc": "2026-09-23T20:01:15",
+   "direction": "in",
+   "method": "0xa9059cbb",
+   "counterparty": "contract 0x27F8…0598",
+   "counterparty_address": "0x27F85a583C8088E96dF72111FD23DCC154e00598",
+   "assets": "-0.11 E឵Τ឵H",
+   "status": "ok",
+   "tx_hash": "0x2a215ec445b8b8aace3a5b2ab550b496a8f539f8088461a4352ce5591822d696"
+  },
+  {
+   "time_utc": "2026-09-23T20:07:35",
+   "direction": "out",
+   "method": "bridge",
+   "counterparty": "Wormhole bridge contract",
+   "counterparty_address": "0x6c49e1eCfbe1Ab0184DdF5F2200b58827293940f",
+   "assets": "-150,000 POKT",
+   "status": "ok",
+   "tx_hash": "0xc821483dc2673d743e3062a14d670ed0f03c1c7aaa9b024e0caa1966f4f14df8"
+  },
+  {
+   "time_utc": "2026-09-23T20:36:41",
+   "direction": "in",
+   "method": "0xa9059cbb",
+   "counterparty": "contract 0x27F8…0598",
+   "counterparty_address": "0x27F85a583C8088E96dF72111FD23DCC154e00598",
+   "assets": "-0.11 E឵Τ឵H",
+   "status": "ok",
+   "tx_hash": "0xc89be6177edffa377d188ee363a416d3bf61fdb1019c318bfff1f79cdce71ae9"
+  },
+  {
+   "time_utc": "2026-09-24T05:58:55",
+   "direction": "out",
+   "method": "swapExactAmountIn",
+   "counterparty": "AugustusV6 (contract)",
+   "counterparty_address": "0x6A000F20005980200259B80c5102003040001068",
+   "assets": "-0.05 ETH; +15,328.5 POKT",
+   "status": "ok",
+   "tx_hash": "0x08da6c49c88c148b947b46279b6cd81ac9a15fa3e296655c6b4e6652819e9db5"
+  },
+  {
+   "time_utc": "2026-09-24T09:51:57",
+   "direction": "out",
+   "method": "swap",
+   "counterparty": "MetaAggregationRouterV2 (contract)",
+   "counterparty_address": "0x6131B5fae19EA4f9D964eAc0408E4408b66337b5",
+   "assets": "-0.1 ETH; +30,542.2 POKT",
+   "status": "ok",
+   "tx_hash": "0xba0abe5e0fb8467437e54dae762b997c2914b8b133c628170b549450ff00e6b1"
+  },
+  {
+   "time_utc": "2026-09-24T11:51:55",
+   "direction": "out",
+   "method": "bridge",
+   "counterparty": "Wormhole bridge contract",
+   "counterparty_address": "0x6c49e1eCfbe1Ab0184DdF5F2200b58827293940f",
+   "assets": "-100,000 POKT",
+   "status": "ok",
+   "tx_hash": "0xf76f36b0f45d782335a50334320f18a3a1b9c79fa2107c9178e8bf987eba8f37"
+  },
+  {
+   "time_utc": "2026-09-24T14:51:53",
+   "direction": "out",
+   "method": "swapExactAmountIn",
+   "counterparty": "AugustusV6 (contract)",
+   "counterparty_address": "0x6A000F20005980200259B80c5102003040001068",
+   "assets": "-0.05 ETH; +14,912.3 POKT",
+   "status": "ok",
+   "tx_hash": "0x384bbb2c1ad7881b8d9615db25df71f95febfc1634f76671443fae4620a971c9"
+  },
+  {
+   "time_utc": "2026-09-24T14:53:39",
+   "direction": "out",
+   "method": "swap",
+   "counterparty": "MetaAggregationRouterV2 (contract)",
+   "counterparty_address": "0x6131B5fae19EA4f9D964eAc0408E4408b66337b5",
+   "assets": "-15,110 POKT",
+   "status": "ok",
+   "tx_hash": "0x4e7dbea195696a1b15696526be737cb1dd49e1f161b399e1b612125487035c7d"
+  },
+  {
+   "time_utc": "2026-09-24T16:59:17",
+   "direction": "in",
+   "method": "0x12514bba",
+   "counterparty": "EOA 0xD1A5…3240",
+   "counterparty_address": "0xD1A54359d908A447cBa8E995981D1d81A85B3240",
+   "assets": "-199.964 ÚSDС",
+   "status": "ok",
+   "tx_hash": "0xe7729ba4beb669e98f239a2e25dd28d20c2ea4b8a2b2ff3e06d37fba80058f45"
+  },
+  {
+   "time_utc": "2026-09-24T18:26:47",
+   "direction": "out",
+   "method": "swap",
+   "counterparty": "MetaAggregationRouterV2 (contract)",
+   "counterparty_address": "0x6131B5fae19EA4f9D964eAc0408E4408b66337b5",
+   "assets": "-14,980 POKT",
+   "status": "ok",
+   "tx_hash": "0xa7c5f1b28024c60098018223607388961b01bfed5ce07e21cbbfca9e7d6dbd8d"
+  },
+  {
+   "time_utc": "2026-09-24T22:37:29",
+   "direction": "in",
+   "method": "0xc73a2d60",
+   "counterparty": "contract 0xc828…6420",
+   "counterparty_address": "0xc828b9F48Fb3C9C81516031e2E42E00B528f6420",
+   "assets": "+3 KUPO",
+   "status": "ok",
+   "tx_hash": "0xf35cea9e4fdaf742432e8512b4c06627649648a3dbbd05241e677869855d95d7"
+  },
+  {
+   "time_utc": "2026-09-25T14:11:47",
+   "direction": "in",
+   "method": "0xc73a2d60",
+   "counterparty": "EOA 0x46C2…4473",
+   "counterparty_address": "0x46C28062f2177089c93315eDB99ac9F38aC94473",
+   "assets": "+4 USWR",
+   "status": "ok",
+   "tx_hash": "0x15b58d579369b13e0684974cce649240c5dc78cf5db4ebfe306a69465b9ce6e9"
+  },
+  {
+   "time_utc": "2026-09-25T14:24:43",
+   "direction": "in",
+   "method": "0xc73a2d60",
+   "counterparty": "EOA 0x332d…54df",
+   "counterparty_address": "0x332d995033E4dAd22ef9C7d1ef2b4650837c54df",
+   "assets": "+4 MSPEED",
+   "status": "ok",
+   "tx_hash": "0xe608095996bd2e934666fa5880a87d04cc0b78411640d1bf00c35f309af553be"
+  },
+  {
+   "time_utc": "2026-09-25T22:20:45",
+   "direction": "in",
+   "method": "0xb1521cf6",
+   "counterparty": "EOA 0x2736…f19b",
+   "counterparty_address": "0x27365c43f751De56105Ab6a629E055f26A77f19b",
+   "assets": "+25 $SXR",
+   "status": "ok",
+   "tx_hash": "0xc51896c471083272fdf633855d25000334c5bac2597bb269d40d1a668a697791"
+  },
+  {
+   "time_utc": "2026-09-26T01:28:23",
+   "direction": "in",
+   "method": "0xc73a2d60",
+   "counterparty": "EOA 0x2640…42F1",
+   "counterparty_address": "0x26405ba8e87A31FdA4EA0D7ebe166D14dFC442F1",
+   "assets": "+10 USMS",
+   "status": "ok",
+   "tx_hash": "0x54715491f9b3b1e8486a6261772cc3409915a35e9775c6245d112dd345de60ac"
+  },
+  {
+   "time_utc": "2026-09-26T12:37:19",
+   "direction": "out",
+   "method": "depositNative",
+   "counterparty": "SpokePoolPeriphery (contract)",
+   "counterparty_address": "0x97CCDBea4632140639aD5eA9b944aa034eb15fD4",
+   "assets": "-0.17 ETH",
+   "status": "ok",
+   "tx_hash": "0x1cdf1c3b4c1ae9cdbe8bee501da3a85887e489ea727a2e667a85d81b74c509aa"
+  },
+  {
+   "time_utc": "2026-09-27T13:24:33",
+   "direction": "out",
+   "method": "swap",
+   "counterparty": "MetaAggregationRouterV2 (contract)",
+   "counterparty_address": "0x6131B5fae19EA4f9D964eAc0408E4408b66337b5",
+   "assets": "-30,000 POKT",
+   "status": "ok",
+   "tx_hash": "0x17fc78dfa7188b9efbe35abe757aa26b89d589ee770f04adde8f10061343a2a1"
+  },
+  {
+   "time_utc": "2026-09-27T13:28:11",
+   "direction": "out",
+   "method": "swap",
+   "counterparty": "MetaAggregationRouterV2 (contract)",
+   "counterparty_address": "0x6131B5fae19EA4f9D964eAc0408E4408b66337b5",
+   "assets": "-20,000 POKT",
+   "status": "ok",
+   "tx_hash": "0x2eb08b956adbf9596d3dee4b221882167181a53c4ff8a33e425dfe3e2c63b7f5"
+  },
+  {
+   "time_utc": "2026-09-27T13:29:03",
+   "direction": "out",
+   "method": "swap",
+   "counterparty": "MetaAggregationRouterV2 (contract)",
+   "counterparty_address": "0x6131B5fae19EA4f9D964eAc0408E4408b66337b5",
+   "assets": "-12,853 POKT",
+   "status": "ok",
+   "tx_hash": "0xc31d4918d09033b4407772d2af6bd4e5c309aee5fd489556b619166c04d5c5b5"
+  },
+  {
+   "time_utc": "2026-09-27T14:21:17",
+   "direction": "out",
+   "method": "swap",
+   "counterparty": "MetaAggregationRouterV2 (contract)",
+   "counterparty_address": "0x6131B5fae19EA4f9D964eAc0408E4408b66337b5",
+   "assets": "no value",
+   "status": "failed",
+   "tx_hash": "0xa2d68b22be599eea5b92ccc5ee321c03ec27abd1c8b2cc0543c1d3c2642cffe8"
+  },
+  {
+   "time_utc": "2026-09-27T14:23:47",
+   "direction": "out",
+   "method": "swap",
+   "counterparty": "MetaAggregationRouterV2 (contract)",
+   "counterparty_address": "0x6131B5fae19EA4f9D964eAc0408E4408b66337b5",
+   "assets": "-25,000 POKT",
+   "status": "ok",
+   "tx_hash": "0x4d4e51af84ee6825963c5330fb63b1b3aebc1f644ee6706f3016324549412178"
+  },
+  {
+   "time_utc": "2026-09-27T14:26:29",
+   "direction": "out",
+   "method": "swap",
+   "counterparty": "MetaAggregationRouterV2 (contract)",
+   "counterparty_address": "0x6131B5fae19EA4f9D964eAc0408E4408b66337b5",
+   "assets": "-8,651 POKT",
+   "status": "ok",
+   "tx_hash": "0x45638c1126ea7965c93f0d6b541783d1c4e762e5cb0d29e1a2797aff077f5168"
+  },
+  {
+   "time_utc": "2026-09-27T14:37:43",
+   "direction": "out",
+   "method": "swap",
+   "counterparty": "MetaAggregationRouterV2 (contract)",
+   "counterparty_address": "0x6131B5fae19EA4f9D964eAc0408E4408b66337b5",
+   "assets": "-10,000 POKT",
+   "status": "ok",
+   "tx_hash": "0x432f9ee2be6860f465a05eb66488af193bf344cd075374219e7dc3b4a7498afb"
+  },
+  {
+   "time_utc": "2026-09-27T14:39:35",
+   "direction": "out",
+   "method": "swap",
+   "counterparty": "MetaAggregationRouterV2 (contract)",
+   "counterparty_address": "0x6131B5fae19EA4f9D964eAc0408E4408b66337b5",
+   "assets": "-5,000 POKT",
+   "status": "ok",
+   "tx_hash": "0x57684287cbfd26dede408a02eff13ef060da23454e40f90fa966c86257087a95"
+  },
+  {
+   "time_utc": "2026-09-27T14:41:57",
+   "direction": "out",
+   "method": "transfer",
+   "counterparty": "TransparentUpgradeableProxy (contract)",
+   "counterparty_address": "0x764A726d9ceD0433A8D7643335919dEb03a9a935",
+   "assets": "-10,000 POKT",
+   "status": "ok",
+   "tx_hash": "0x44b3d5fe1c0314f5606f0ca2e83f7c95fd92a565e4467717ded6c6abfc292d8c"
+  },
+  {
+   "time_utc": "2026-09-27T14:44:39",
+   "direction": "out",
+   "method": "swap",
+   "counterparty": "MetaAggregationRouterV2 (contract)",
+   "counterparty_address": "0x6131B5fae19EA4f9D964eAc0408E4408b66337b5",
+   "assets": "-11,349 POKT",
+   "status": "ok",
+   "tx_hash": "0x0f5551299528b55ea63ffc30d312fb4d16987c41f43456012344abedd7b6196f"
+  },
+  {
+   "time_utc": "2026-09-27T15:00:11",
+   "direction": "in",
+   "method": "0xa60eb4c8",
+   "counterparty": "contract 0x0000…0000",
+   "counterparty_address": "0x0000000000000000000000000000000000000000",
+   "assets": "+50,716.5 POKT",
+   "status": "ok",
+   "tx_hash": "0x9ce58f7cee70a28d2f6416103b85e447f636ad7a27366334ec1c373744eeffd1"
+  },
+  {
+   "time_utc": "2026-09-27T23:37:03",
+   "direction": "in",
+   "method": "0xa9059cbb",
+   "counterparty": "EOA 0xd1a5…3240",
+   "counterparty_address": "0xd1a51f2565F9b3dd18E903d4b7B40f755DbD3240",
+   "assets": "-199.964 U឵S឵Dꓚ",
+   "status": "ok",
+   "tx_hash": "0xc7a650d17489951976272b9bc771ced51bb89ad25c01f3cfb0d7a31531b689e4"
+  },
+  {
+   "time_utc": "2026-09-27T23:41:25",
+   "direction": "in",
+   "method": "0x12514bba",
+   "counterparty": "EOA 0xD1A5…3240",
+   "counterparty_address": "0xD1A54359d908A447cBa8E995981D1d81A85B3240",
+   "assets": "-199.964 ÚSDС",
+   "status": "ok",
+   "tx_hash": "0x1fba02353be0b4205767a0a5e4445c34ec707413a5000b513198e3fb0d738195"
+  },
+  {
+   "time_utc": "2026-09-28T03:00:19",
+   "direction": "out",
+   "method": "transfer",
+   "counterparty": "TransparentUpgradeableProxy (contract)",
+   "counterparty_address": "0x764A726d9ceD0433A8D7643335919dEb03a9a935",
+   "assets": "-30,716.5 POKT",
+   "status": "ok",
+   "tx_hash": "0xf8ebb094ef19daf757957cd9d3ada16f35cba3a8ae0380a7c971f8d990dd8eee"
+  },
+  {
+   "time_utc": "2026-09-28T03:51:09",
+   "direction": "in",
+   "method": "0xc73a2d60",
+   "counterparty": "EOA 0x9BD6…f55f",
+   "counterparty_address": "0x9BD66A26C90742c75fD57525aD36064892a8f55f",
+   "assets": "+10 AnthropicAI",
+   "status": "ok",
+   "tx_hash": "0x02dd5c7ebe5e77ddd1b84d7d84490782fb01ac486a19b3c66b3a0fd07e453d4e"
+  },
+  {
+   "time_utc": "2026-09-28T04:30:41",
+   "direction": "in",
+   "method": "0xa9059cbb",
+   "counterparty": "EOA 0xd1a5…3240",
+   "counterparty_address": "0xd1a539042C1c5c1c41eB44ABBEB36F15786D3240",
+   "assets": "-0 POKT",
+   "status": "ok",
+   "tx_hash": "0xbf63a27f0d7c8fab51484604c000d3bb04baf4f5d79dc0430819980bfff89267"
+  },
+  {
+   "time_utc": "2026-09-28T06:08:39",
+   "direction": "out",
+   "method": "(none)",
+   "counterparty": "EOA 0x27F8…6598",
+   "counterparty_address": "0x27F82210689e5EDBdb66344daBA90dbe82366598",
+   "assets": "-0.5 ETH",
+   "status": "ok",
+   "tx_hash": "0x41cd76994411235f6db287064fd0f3eac62cdeedf2f6dd1ccf9c27db9962878f"
+  },
+  {
+   "time_utc": "2026-09-28T06:10:35",
+   "direction": "in",
+   "method": "0x7111a994",
+   "counterparty": "EOA 0x27f8…6598",
+   "counterparty_address": "0x27f8ae5a84054D484e004F813eda7d91D6d66598",
+   "assets": "-0.5 EṬH",
+   "status": "ok",
+   "tx_hash": "0x3ffaab46b9a51698882640f37b755746babbd5878b26825a49e0a8a41136443b"
+  },
+  {
+   "time_utc": "2026-09-28T06:36:05",
+   "direction": "in",
+   "method": "0xa9059cbb",
+   "counterparty": "contract 0x27F8…0598",
+   "counterparty_address": "0x27F85a583C8088E96dF72111FD23DCC154e00598",
+   "assets": "-0.5 E឵Τ឵H",
+   "status": "ok",
+   "tx_hash": "0xc28e4e0b23bf67870470ca350c58861c844f72e9155c790c47d4cd984c654e04"
+  },
+  {
+   "time_utc": "2026-09-28T07:16:31",
+   "direction": "out",
+   "method": "transfer",
+   "counterparty": "TransparentUpgradeableProxy (contract)",
+   "counterparty_address": "0x764A726d9ceD0433A8D7643335919dEb03a9a935",
+   "assets": "-50,000 POKT",
+   "status": "ok",
+   "tx_hash": "0xf32adb34f3f733dece48135b19257daff6db023a0b8de17de654a1bbd1ea324f"
+  },
+  {
+   "time_utc": "2026-09-28T13:23:55",
+   "direction": "in",
+   "method": "0xa60eb4c8",
+   "counterparty": "contract 0x0000…0000",
+   "counterparty_address": "0x0000000000000000000000000000000000000000",
+   "assets": "+200,000 POKT",
+   "status": "ok",
+   "tx_hash": "0x3b973b58200fa4cad3c76071fa76b46a3ff70696d37e06f472bb13b1d77b4538"
+  },
+  {
+   "time_utc": "2026-09-28T14:51:13",
+   "direction": "in",
+   "method": "0xa9059cbb",
+   "counterparty": "EOA 0xd1a5…3240",
+   "counterparty_address": "0xd1a539042C1c5c1c41eB44ABBEB36F15786D3240",
+   "assets": "-0 POKT",
+   "status": "ok",
+   "tx_hash": "0xac4e7539e129e292bd357d61ecee9e33ba957983df4d5ad98755adfa777ec354"
+  },
+  {
+   "time_utc": "2026-09-28T17:26:15",
+   "direction": "in",
+   "method": "0xa9059cbb",
+   "counterparty": "EOA 0xd1a5…3240",
+   "counterparty_address": "0xd1a539042C1c5c1c41eB44ABBEB36F15786D3240",
+   "assets": "-0 POKT",
+   "status": "ok",
+   "tx_hash": "0x87fbf328dab57e7ebd4eb41fc143eac492930b6e0b91fae3b8d3c87329560fc8"
+  },
+  {
+   "time_utc": "2026-09-28T23:46:45",
+   "direction": "in",
+   "method": "0xa9059cbb",
+   "counterparty": "EOA 0xd1a5…3240",
+   "counterparty_address": "0xd1a51f2565F9b3dd18E903d4b7B40f755DbD3240",
+   "assets": "-199.964 U឵S឵Dꓚ",
+   "status": "ok",
+   "tx_hash": "0x723ffd8175d757589aed13e4100239798fcfb53954172d52f2fde948e75eb786"
+  },
+  {
+   "time_utc": "2026-09-29T05:19:11",
+   "direction": "in",
+   "method": "0xa9059cbb",
+   "counterparty": "EOA 0xd1a5…3240",
+   "counterparty_address": "0xd1a551420Ec2205cAF27df1Af358B30f6Beb3240",
+   "assets": "+0.3788 WETH",
+   "status": "ok",
+   "tx_hash": "0xa4c7c060048a2bc8dbbb866e70d83c1f1c241303373251fe9aef13f1b9679726"
+  },
+  {
+   "time_utc": "2026-09-29T05:20:43",
+   "direction": "out",
+   "method": "(none)",
+   "counterparty": "EOA 0x27F8…6598",
+   "counterparty_address": "0x27F82210689e5EDBdb66344daBA90dbe82366598",
+   "assets": "-0.464 ETH",
+   "status": "ok",
+   "tx_hash": "0xe2ec2d42f5b1079a7c8fc889da82b2ab3e9c2f0b63396987cdd7317e4b660dd5"
+  },
+  {
+   "time_utc": "2026-09-29T05:21:03",
+   "direction": "in",
+   "method": "0xa9059cbb",
+   "counterparty": "EOA 0xd1a5…3240",
+   "counterparty_address": "0xd1a539042C1c5c1c41eB44ABBEB36F15786D3240",
+   "assets": "-0 POKT",
+   "status": "ok",
+   "tx_hash": "0x497dd1081d054c16decfab3fa593d46d2164e99cb517de89bdc6e8cb01fffb07"
+  },
+  {
+   "time_utc": "2026-09-29T05:41:27",
+   "direction": "in",
+   "method": "0x7111a994",
+   "counterparty": "EOA 0xd1A5…3240",
+   "counterparty_address": "0xd1A56778847a5db42aA0Dc4A0Fd07667c5bB3240",
+   "assets": "+0.3788 WẸTH",
+   "status": "ok",
+   "tx_hash": "0xec65bbc27e3900184740f1b8cdfee6cd03daafe230235df9083deedbee6a5b78"
+  },
+  {
+   "time_utc": "2026-09-29T06:08:53",
+   "direction": "in",
+   "method": "0xa9059cbb",
+   "counterparty": "EOA 0x27F8…6598",
+   "counterparty_address": "0x27F89cA5fD8cc0524660678B32174F1D7D136598",
+   "assets": "-0.5 E឵Τ឵H",
+   "status": "ok",
+   "tx_hash": "0x3fe9a1f4c6402ae5a2c571552b828d890dd864eca92eb99daab63c9fd13ff41d"
+  },
+  {
+   "time_utc": "2026-09-29T16:37:21",
+   "direction": "in",
+   "method": "0x12514bba",
+   "counterparty": "EOA 0xD1A5…3240",
+   "counterparty_address": "0xD1A54359d908A447cBa8E995981D1d81A85B3240",
+   "assets": "-199.964 ÚSDС",
+   "status": "ok",
+   "tx_hash": "0x2a7aa51ea18f2f68a94b308c1f0dba5d4d7c97e5a86991a20d16f06610576b12"
+  },
+  {
+   "time_utc": "2026-09-29T17:43:21",
+   "direction": "in",
+   "method": "0x12514bba",
+   "counterparty": "EOA 0xD1A5…3240",
+   "counterparty_address": "0xD1A54359d908A447cBa8E995981D1d81A85B3240",
+   "assets": "-0 POKT",
+   "status": "ok",
+   "tx_hash": "0xb1cbc20015bb88531dd54a6bcceccbfc58f19e2a4922faa31c0b0986af5bee8d"
+  },
+  {
+   "time_utc": "2026-09-29T18:11:59",
+   "direction": "in",
+   "method": "0x12514bba",
+   "counterparty": "EOA 0xD1A5…3240",
+   "counterparty_address": "0xD1A54359d908A447cBa8E995981D1d81A85B3240",
+   "assets": "-0 POKT",
+   "status": "ok",
+   "tx_hash": "0xdc01412258c189de52d2eb7009f80ac390371b2892ab8ec1fedd17656632e22f"
+  },
+  {
+   "time_utc": "2026-09-29T18:22:27",
+   "direction": "in",
+   "method": "0x12514bba",
+   "counterparty": "EOA 0xD1A5…3240",
+   "counterparty_address": "0xD1A54359d908A447cBa8E995981D1d81A85B3240",
+   "assets": "-0 POKT",
+   "status": "ok",
+   "tx_hash": "0x1dd3536eed5598f5340c3bcc190b49c25cfca4f9e7a208359985bdc425aaad2f"
+  }
+ ]
+}

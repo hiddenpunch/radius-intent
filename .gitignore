@@ -1,0 +1,17 @@
+# 이 폴더에는 연구 자료가 섞여 있어서, 서비스에 필요한 것만 골라 넣는다.
+/*
+!/.gitignore
+!/README.md
+!/mockup-data/
+!/llm-baseline/
+!/site-server/
+!/site/
+!/deploy-radius.sh
+!/deploy-radius-api.sh
+
+# 실행 중 생기는 것
+__pycache__/
+.DS_Store
+/site-server/state/
+/llm-baseline/rows_*.json
+/mockup-data/dist/

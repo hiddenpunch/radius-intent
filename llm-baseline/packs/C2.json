@@ -1,0 +1,791 @@
+{
+ "address": "0xf111122404b8c2fc01dff89c65d3104fbb608008",
+ "chain": "Base (8453)",
+ "data_window": "latest ~50 transactions and ~50 token transfers only (truncated history)",
+ "account_flags": {
+  "is_contract": false,
+  "proxy_type": null,
+  "public_tags": [],
+  "is_scam_flag": false
+ },
+ "features": {
+  "records": 94,
+  "outgoing": 25,
+  "incoming": 69,
+  "span_days": 13.4,
+  "first_seen_utc": "2026-09-07T12:43:19",
+  "last_seen_utc": "2026-09-20T21:54:25",
+  "outgoing_gap_seconds": {
+   "median": 38.0,
+   "p10": 6.0,
+   "p90": 57916.0
+  },
+  "outgoing_by_hour_kst": [
+   4,
+   4,
+   1,
+   6,
+   1,
+   3,
+   1,
+   0,
+   2,
+   1,
+   0,
+   0,
+   0,
+   0,
+   1,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   1,
+   0,
+   0
+  ],
+  "hour_evenness_0to1": 0.68,
+  "distinct_counterparties_out": 12,
+  "distinct_counterparties_in": 44,
+  "top_methods_out": [
+   [
+    "(none)",
+    10
+   ],
+   [
+    "approve",
+    7
+   ],
+   [
+    "metaRoute",
+    4
+   ],
+   [
+    "onswap",
+    3
+   ],
+   [
+    "withdraw",
+    1
+   ]
+  ],
+  "most_common_eth_amount_out": {
+   "wei": "5000000000000",
+   "eth": 5e-06,
+   "count": 6,
+   "share_of_valued_out": 0.55
+  },
+  "failed_txs": 0
+ },
+ "top_counterparties": [
+  {
+   "address": "0xEfbBc3fa829aF506Bc7AfE1a0C31B3c7419456F7",
+   "label": "contract 0xEfbB…56F7",
+   "is_contract": true,
+   "out": 3,
+   "in": 19
+  },
+  {
+   "address": "0x0000000000000000000000000000000000000000",
+   "label": "contract 0x0000…0000",
+   "is_contract": true,
+   "out": 4,
+   "in": 0
+  },
+  {
+   "address": "0xa18348e793E77239EC68CAa51b74c5Cdc82c8a9d",
+   "label": "MetaRouterGateway (contract)",
+   "is_contract": true,
+   "out": 4,
+   "in": 0
+  },
+  {
+   "address": "0x3688055B0C9aDE5aE1b4145f6C746e6193067a6E",
+   "label": "contract 0x3688…7a6E",
+   "is_contract": true,
+   "out": 1,
+   "in": 2
+  },
+  {
+   "address": "0x291A42bDFFe3754eb3C8B69b4D232Fa1d4a46608",
+   "label": "OnchainGateway (contract)",
+   "is_contract": true,
+   "out": 3,
+   "in": 0
+  },
+  {
+   "address": "0x1111111111166b7FE7bd91427724B487980aFc69",
+   "label": "Zora (contract)",
+   "is_contract": true,
+   "out": 3,
+   "in": 0
+  },
+  {
+   "address": "0xC1080e58486168Da85F2c94d78fed902897d734f",
+   "label": "OnchainExecutorDontApprove (contract)",
+   "is_contract": true,
+   "out": 0,
+   "in": 2
+  },
+  {
+   "address": "0xBA9440b8bde0e97bB0FF93da1B69a7EB99441cd3",
+   "label": "EOA 0xBA94…1cd3",
+   "is_contract": false,
+   "out": 0,
+   "in": 2
+  },
+  {
+   "address": "0x18398aA1dFdA63F30529c46E90ac41c1E75F7Ecf",
+   "label": "EOA 0x1839…7Ecf",
+   "is_contract": false,
+   "out": 1,
+   "in": 1
+  },
+  {
+   "address": "0x39C8f221541f44762D6E4f9Cf8E678BE2FFf02B9",
+   "label": "EOA 0x39C8…02B9",
+   "is_contract": false,
+   "out": 0,
+   "in": 2
+  },
+  {
+   "address": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+   "label": "USD Coin (contract)",
+   "is_contract": true,
+   "out": 2,
+   "in": 0
+  },
+  {
+   "address": "0x239d90DED1578dCe220FD69Cd014ce730E79951c",
+   "label": "Watt2Trade (contract)",
+   "is_contract": true,
+   "out": 0,
+   "in": 2
+  },
+  {
+   "address": "0xfa2344834a3c7489D5F3C68341bc3e4e7295F931",
+   "label": "contract 0xfa23…F931",
+   "is_contract": true,
+   "out": 1,
+   "in": 1
+  },
+  {
+   "address": "0x510B7bD66f53d0b9B735250edf1E6e2562a66A18",
+   "label": "Aegis AI (contract)",
+   "is_contract": true,
+   "out": 0,
+   "in": 2
+  },
+  {
+   "address": "0xA5b170E0DE568aF856867dd542F70F91E94e74aF",
+   "label": "EOA 0xA5b1…74aF",
+   "is_contract": false,
+   "out": 0,
+   "in": 2
+  }
+ ],
+ "transactions_sample": [
+  {
+   "time_utc": "2026-09-07T12:43:19",
+   "direction": "in",
+   "method": "0x983bc41b",
+   "counterparty": "LemonJet (contract)",
+   "counterparty_address": "0x92Bf08c2f107d3A5d7e31D705E634c34a9Dc3391",
+   "assets": "+9 LJT",
+   "status": "ok",
+   "tx_hash": "0x5eb2b606ce3bc362fabfbe3c0aa5c8b4c92f608a309b04f06df83f39fe2d3a58"
+  },
+  {
+   "time_utc": "2026-09-07T14:55:39",
+   "direction": "in",
+   "method": "0xa9059cbb",
+   "counterparty": "EOA 0x3163…D8cf",
+   "counterparty_address": "0x31636cEd54171e15BA711869E858C0a12824D8cf",
+   "assets": "+69.5223 USDC",
+   "status": "ok",
+   "tx_hash": "0x6a916d674c81584d732fead1e26cc82206f96ee2adf8f546e53bef46a36d9540"
+  },
+  {
+   "time_utc": "2026-09-08T06:29:29",
+   "direction": "in",
+   "method": "0x84d61c97",
+   "counterparty": "MetaRouter (contract)",
+   "counterparty_address": "0x691df9C4561d95a4a726313089c8536dd682b946",
+   "assets": "+2,992.74 USDBC",
+   "status": "ok",
+   "tx_hash": "0x43f56a34b332e6d16ed46bce3ca2ff50adb44fc8d596bfb013c92ee21eb5569a"
+  },
+  {
+   "time_utc": "2026-09-08T06:33:47",
+   "direction": "in",
+   "method": "0x21c69a19",
+   "counterparty": "OnchainExecutorDontApprove (contract)",
+   "counterparty_address": "0xC1080e58486168Da85F2c94d78fed902897d734f",
+   "assets": "-2,992.74 USDBC",
+   "status": "ok",
+   "tx_hash": "0x1390806301e4552b34d2145e8faea2d61eeaedbfbea948d34022583f91596a1d"
+  },
+  {
+   "time_utc": "2026-09-08T14:53:51",
+   "direction": "in",
+   "method": "0xa9059cbb",
+   "counterparty": "EOA 0x8859…823D",
+   "counterparty_address": "0x8859210b3E23a625E907Ff6A33f49E18997f823D",
+   "assets": "+1.71391 USDC",
+   "status": "ok",
+   "tx_hash": "0xd1149d9155441d9360515aa428b1ff23ba9b9ab6b456d911b4dc7db8786af172"
+  },
+  {
+   "time_utc": "2026-09-08T14:54:13",
+   "direction": "in",
+   "method": "0xa9059cbb",
+   "counterparty": "EOA 0xFf36…61dc",
+   "counterparty_address": "0xFf3623ff4041CFafdD2D5F6073a694a5F8EE61dc",
+   "assets": "+1 USDC",
+   "status": "ok",
+   "tx_hash": "0xf8af3471afc96bc9fe7435a19595d3652356a0e6aab52ad3cb730db5a4cee729"
+  },
+  {
+   "time_utc": "2026-09-08T14:55:25",
+   "direction": "in",
+   "method": "0xa9059cbb",
+   "counterparty": "EOA 0xD207…446e",
+   "counterparty_address": "0xD20732116F9b815D5Ed61dB5824CeCdb3c06446e",
+   "assets": "+1 MAVIA",
+   "status": "ok",
+   "tx_hash": "0x7edc85844a66cea8a76380a5a4e7c13964004dc059d79a357212304a15230086"
+  },
+  {
+   "time_utc": "2026-09-08T14:55:35",
+   "direction": "in",
+   "method": "0xa9059cbb",
+   "counterparty": "EOA 0xB888…99d4",
+   "counterparty_address": "0xB88877efb7c1b0ffA30e0723Bd6baD458c1299d4",
+   "assets": "+2.20723 USDC",
+   "status": "ok",
+   "tx_hash": "0xf81b96bdd5cd9ebd1225698d4517c68e65110326fc2144b35df050f4a4b71e21"
+  },
+  {
+   "time_utc": "2026-09-08T16:13:29",
+   "direction": "in",
+   "method": "(none)",
+   "counterparty": "EOA 0xa65E…a4dA",
+   "counterparty_address": "0xa65E26Bd34a103408AcEd4EA6E87052A77Fda4dA",
+   "assets": "+8.94034e-05 ETH",
+   "status": "ok",
+   "tx_hash": "0x24f3332be202816654f8177bd85ff1e5d82d50eae988f6e3516d6fe4a552f5a9"
+  },
+  {
+   "time_utc": "2026-09-08T16:13:39",
+   "direction": "in",
+   "method": "(none)",
+   "counterparty": "EOA 0xAa97…53CB",
+   "counterparty_address": "0xAa9736BD0750947Bc7593a1BDb94A21db04753CB",
+   "assets": "+0.00020462 ETH",
+   "status": "ok",
+   "tx_hash": "0x657e193951805e2d100c7a0d98564aad03a11e8c7ab81829e85fc773b9cd27c1"
+  },
+  {
+   "time_utc": "2026-09-08T16:13:55",
+   "direction": "in",
+   "method": "(none)",
+   "counterparty": "EOA 0xb0d1…3A5F",
+   "counterparty_address": "0xb0d133a568992e7F53f94D5E1f2d733b80Ee3A5F",
+   "assets": "+8.95856e-05 ETH",
+   "status": "ok",
+   "tx_hash": "0x8cebc72978a268001e426c69bc1ca3ddc7ddaa74436886ca5e0642f26b29f082"
+  },
+  {
+   "time_utc": "2026-09-08T16:14:11",
+   "direction": "in",
+   "method": "(none)",
+   "counterparty": "contract 0xB7aA…Ec25",
+   "counterparty_address": "0xB7aAB834135A717d70bcf9C8e0F158Ca8D56Ec25",
+   "assets": "+0.000489597 ETH",
+   "status": "ok",
+   "tx_hash": "0x270785c1ac6ac20e06e532f7939bc9b4b2d9502dc70b8881279457fc2fa08191"
+  },
+  {
+   "time_utc": "2026-09-08T16:14:19",
+   "direction": "in",
+   "method": "(none)",
+   "counterparty": "EOA 0xBA94…1cd3",
+   "counterparty_address": "0xBA9440b8bde0e97bB0FF93da1B69a7EB99441cd3",
+   "assets": "+0.000489154 ETH",
+   "status": "ok",
+   "tx_hash": "0xabbf51dd046885bafac04c2f6494674c99c2aa3ab033a4f9bd6541f09ff49da6"
+  },
+  {
+   "time_utc": "2026-09-08T16:14:59",
+   "direction": "in",
+   "method": "(none)",
+   "counterparty": "EOA 0xCB95…05ED",
+   "counterparty_address": "0xCB95eE674BD2492d75f0512A87565287495B05ED",
+   "assets": "+0.000126371 ETH",
+   "status": "ok",
+   "tx_hash": "0xeb6350a7718511659e2dc743f715495c1b8bea856de75862b42433d6bbebeb7c"
+  },
+  {
+   "time_utc": "2026-09-08T16:15:15",
+   "direction": "in",
+   "method": "(none)",
+   "counterparty": "EOA 0xD248…a1Cb",
+   "counterparty_address": "0xD2484e0C0317349ed4c6eC6A02d4843D4a69a1Cb",
+   "assets": "+1.19317e-05 ETH",
+   "status": "ok",
+   "tx_hash": "0x4116118708adc61b28761a404c0945bd0f8f87ee8e57597233786ff05dd042c9"
+  },
+  {
+   "time_utc": "2026-09-08T16:16:09",
+   "direction": "in",
+   "method": "(none)",
+   "counterparty": "EOA 0xE95A…e083",
+   "counterparty_address": "0xE95A3be6fb259bb6127330331D370077F5eCe083",
+   "assets": "+3.88228e-05 ETH",
+   "status": "ok",
+   "tx_hash": "0xa0bf7fe8fdb1803456bed35c92dc321658d5036adaf820a4711c9fb7ed5e4e21"
+  },
+  {
+   "time_utc": "2026-09-08T16:16:47",
+   "direction": "in",
+   "method": "(none)",
+   "counterparty": "contract 0xF935…D077",
+   "counterparty_address": "0xF935431d8118997019D6C5b81E6702de5f6fD077",
+   "assets": "+0.000489683 ETH",
+   "status": "ok",
+   "tx_hash": "0x2528fefb1d35dbb061339b1441b506d1e6d20e09836f4727878393da11ee9dd1"
+  },
+  {
+   "time_utc": "2026-09-08T16:16:53",
+   "direction": "in",
+   "method": "(none)",
+   "counterparty": "EOA 0xFC0C…2f18",
+   "counterparty_address": "0xFC0C9B643A392D32cdFeed890E63F3b8D0Ba2f18",
+   "assets": "+9.30048e-06 ETH",
+   "status": "ok",
+   "tx_hash": "0x1edb04052e94817d7c8024cd33de6814955479a5a77faa248b808d36d140f454"
+  },
+  {
+   "time_utc": "2026-09-08T19:41:07",
+   "direction": "out",
+   "method": "(none)",
+   "counterparty": "contract 0x3688…7a6E",
+   "counterparty_address": "0x3688055B0C9aDE5aE1b4145f6C746e6193067a6E",
+   "assets": "-5e-06 ETH",
+   "status": "ok",
+   "tx_hash": "0x8bcba1edc70b2a0fc37880759eb19a872ebb3da1b2a27d75894bf18540a4eb54"
+  },
+  {
+   "time_utc": "2026-09-08T19:41:17",
+   "direction": "in",
+   "method": "0xa9059cbb",
+   "counterparty": "contract 0x3688…7a6E",
+   "counterparty_address": "0x3688055B0C9aDE5aE1b4145f6C746e6193067a6E",
+   "assets": "+0.962423 USDT",
+   "status": "ok",
+   "tx_hash": "0x53cfe583c378387f2e10be44b93130e4e9329223e8b12ee32e783d8297bc8eaa"
+  },
+  {
+   "time_utc": "2026-09-08T21:49:59",
+   "direction": "in",
+   "method": "0xa9059cbb",
+   "counterparty": "EOA 0x1839…7Ecf",
+   "counterparty_address": "0x18398aA1dFdA63F30529c46E90ac41c1E75F7Ecf",
+   "assets": "+0.2 USDC",
+   "status": "ok",
+   "tx_hash": "0x1fd478ad0bae2f34a09f962180ccfd056de9f0b7f5df2acd0d01d255780dd4e1"
+  },
+  {
+   "time_utc": "2026-09-08T21:57:43",
+   "direction": "in",
+   "method": "0xa9059cbb",
+   "counterparty": "EOA 0xD482…2546",
+   "counterparty_address": "0xD4820f96C734F04C2aa4bC928a3B09d2546b2546",
+   "assets": "+0.492181 USDC",
+   "status": "ok",
+   "tx_hash": "0x74b953a4735cbe85ffd07011eaf0937f1d894985bab7e744d371c26e589a1d22"
+  },
+  {
+   "time_utc": "2026-09-09T02:29:27",
+   "direction": "in",
+   "method": "(none)",
+   "counterparty": "EOA 0x39C8…02B9",
+   "counterparty_address": "0x39C8f221541f44762D6E4f9Cf8E678BE2FFf02B9",
+   "assets": "+0.000489764 ETH",
+   "status": "ok",
+   "tx_hash": "0x266dae7c9da08bfd1e19d41181be7e15ccb9d3ef80b0236d1302d8b526d56889"
+  },
+  {
+   "time_utc": "2026-09-09T20:20:53",
+   "direction": "out",
+   "method": "approve",
+   "counterparty": "Heroes of Mavia (contract)",
+   "counterparty_address": "0x24fcFC492C1393274B6bcd568ac9e225BEc93584",
+   "assets": "no value",
+   "status": "ok",
+   "tx_hash": "0xbb27655e365f880c71b550d9c175f3b85b02fc31ad457e86029c8c63af9c182a"
+  },
+  {
+   "time_utc": "2026-09-09T20:21:03",
+   "direction": "out",
+   "method": "onswap",
+   "counterparty": "OnchainGateway (contract)",
+   "counterparty_address": "0x291A42bDFFe3754eb3C8B69b4D232Fa1d4a46608",
+   "assets": "-0.0003 ETH; -1 MAVIA",
+   "status": "ok",
+   "tx_hash": "0xa6aab7c2445f77628966a709aa9fa4de27d3556557cd6176f42466d466998074"
+  },
+  {
+   "time_utc": "2026-09-10T03:52:51",
+   "direction": "in",
+   "method": "(none)",
+   "counterparty": "contract 0x7471…0F54",
+   "counterparty_address": "0x747192c17E5eEBFC35D7b5DC1D33CF1e6ad30F54",
+   "assets": "+0.00184874 ETH",
+   "status": "ok",
+   "tx_hash": "0x93d735d0334da3d0b480e43b94c39e002ef821d536d2df69e505adf4e5c54be6"
+  },
+  {
+   "time_utc": "2026-09-10T05:48:49",
+   "direction": "out",
+   "method": "(none)",
+   "counterparty": "contract 0x0000…0000",
+   "counterparty_address": "0x0000000000000000000000000000000000000000",
+   "assets": "no value",
+   "status": "ok",
+   "tx_hash": "0x4c85fede405c18b85b53b1848bdcad53b83014b756d3bdb8bb9a83f61f4943bc"
+  },
+  {
+   "time_utc": "2026-09-10T12:49:29",
+   "direction": "in",
+   "method": "0x983bc41b",
+   "counterparty": "Salesforce Tokenized bStocks (contract)",
+   "counterparty_address": "0x8914F9f07D79c5b85d503908d99efb2404348Ed8",
+   "assets": "+9 CRMB",
+   "status": "ok",
+   "tx_hash": "0x1cdb7d844e3075d2754e3cfe9058ddaffa9734e2b6b1bfa89d3efc74feffa52b"
+  },
+  {
+   "time_utc": "2026-09-10T23:02:43",
+   "direction": "out",
+   "method": "(none)",
+   "counterparty": "contract 0x0000…0000",
+   "counterparty_address": "0x0000000000000000000000000000000000000000",
+   "assets": "no value",
+   "status": "ok",
+   "tx_hash": "0x0bc92830d17b4c514bd045aa09a5e1502a3f9099d4cd3c4171814efc5585b7ea"
+  },
+  {
+   "time_utc": "2026-09-10T23:02:47",
+   "direction": "in",
+   "method": "0xa9059cbb",
+   "counterparty": "contract 0xfa23…F931",
+   "counterparty_address": "0xfa2344834a3c7489D5F3C68341bc3e4e7295F931",
+   "assets": "+1.84027 USDC",
+   "status": "ok",
+   "tx_hash": "0x764adfad43dbc7cc245e40e2308935b1e97613adcda6eeff9f47911a7a9972c1"
+  },
+  {
+   "time_utc": "2026-09-11T00:38:09",
+   "direction": "in",
+   "method": "0x983bc41b",
+   "counterparty": "Aegis AI (contract)",
+   "counterparty_address": "0x510B7bD66f53d0b9B735250edf1E6e2562a66A18",
+   "assets": "+9 AGAI",
+   "status": "ok",
+   "tx_hash": "0x56392ac282dd15b8bccaad3b846d2700b4d36241e0adf720d9581ab2b7c2dbf0"
+  },
+  {
+   "time_utc": "2026-09-11T00:38:57",
+   "direction": "in",
+   "method": "0x983bc41b",
+   "counterparty": "Watt2Trade (contract)",
+   "counterparty_address": "0x239d90DED1578dCe220FD69Cd014ce730E79951c",
+   "assets": "+9 WATTOIN",
+   "status": "ok",
+   "tx_hash": "0x665ed1da855c859d6019176826bf9237852e91489195fb1a699ab57e2e24f9eb"
+  },
+  {
+   "time_utc": "2026-09-11T14:32:09",
+   "direction": "in",
+   "method": "(none)",
+   "counterparty": "EOA 0xA5b1…74aF",
+   "counterparty_address": "0xA5b170E0DE568aF856867dd542F70F91E94e74aF",
+   "assets": "+0.000398718 ETH",
+   "status": "ok",
+   "tx_hash": "0x7888a9f1ed5ee915272cec94113db921ae2fc1a9a21ddc61177ef36cea4a4adb"
+  },
+  {
+   "time_utc": "2026-09-11T16:43:17",
+   "direction": "out",
+   "method": "(none)",
+   "counterparty": "contract 0x0000…0000",
+   "counterparty_address": "0x0000000000000000000000000000000000000000",
+   "assets": "no value",
+   "status": "ok",
+   "tx_hash": "0x6445f8f6e55c3b0093bf8229e8726f64c8d2aa540f5f677a9f83e27d875e11e3"
+  },
+  {
+   "time_utc": "2026-09-11T16:43:23",
+   "direction": "out",
+   "method": "(none)",
+   "counterparty": "contract 0xEfbB…56F7",
+   "counterparty_address": "0xEfbBc3fa829aF506Bc7AfE1a0C31B3c7419456F7",
+   "assets": "-5e-06 ETH",
+   "status": "ok",
+   "tx_hash": "0x11c90326431f492a34f751c0869451ebeea2e6348636559e2257ed6b193a3f37"
+  },
+  {
+   "time_utc": "2026-09-11T16:43:23",
+   "direction": "in",
+   "method": "0xa9059cbb",
+   "counterparty": "contract 0xEfbB…56F7",
+   "counterparty_address": "0xEfbBc3fa829aF506Bc7AfE1a0C31B3c7419456F7",
+   "assets": "+318.726 ZORA",
+   "status": "ok",
+   "tx_hash": "0x29205fe44f6b3b520ef4c81621c85f39d2cf6c6673fd8be4570e8d3b2b2fc22d"
+  },
+  {
+   "time_utc": "2026-09-11T16:43:59",
+   "direction": "in",
+   "method": "0xa9059cbb",
+   "counterparty": "contract 0xEfbB…56F7",
+   "counterparty_address": "0xEfbBc3fa829aF506Bc7AfE1a0C31B3c7419456F7",
+   "assets": "+424.849 ZORA",
+   "status": "ok",
+   "tx_hash": "0x29a7e9f51850cff7704636244ade4f3928f288bd105db1931ed27ca3a739c696"
+  },
+  {
+   "time_utc": "2026-09-11T16:44:05",
+   "direction": "in",
+   "method": "0x983bc41b",
+   "counterparty": "Paimon Polymarket SPV Token (contract)",
+   "counterparty_address": "0xBd3d2347d599a766b3511ccD14D0a6352E4DfF8F",
+   "assets": "+9 PPOLY",
+   "status": "ok",
+   "tx_hash": "0x032cf85283835285a8d42dea4aee2a3cdec36f3534cbe3c9c168b52aa98ee26b"
+  },
+  {
+   "time_utc": "2026-09-11T16:44:11",
+   "direction": "out",
+   "method": "(none)",
+   "counterparty": "contract 0xEfbB…56F7",
+   "counterparty_address": "0xEfbBc3fa829aF506Bc7AfE1a0C31B3c7419456F7",
+   "assets": "-5e-06 ETH",
+   "status": "ok",
+   "tx_hash": "0xbbd2c9155624da34c049b709699f4d66b9e06784242b95fc3f90bcfeceec7484"
+  },
+  {
+   "time_utc": "2026-09-11T16:44:15",
+   "direction": "in",
+   "method": "0xa9059cbb",
+   "counterparty": "contract 0xEfbB…56F7",
+   "counterparty_address": "0xEfbBc3fa829aF506Bc7AfE1a0C31B3c7419456F7",
+   "assets": "+310.985 ZORA",
+   "status": "ok",
+   "tx_hash": "0xe071d16e61c64d1ef6eda30ba981891d44fa0f7b37bebc62dd1559543ee2c223"
+  },
+  {
+   "time_utc": "2026-09-11T16:44:19",
+   "direction": "in",
+   "method": "0xa9059cbb",
+   "counterparty": "contract 0xEfbB…56F7",
+   "counterparty_address": "0xEfbBc3fa829aF506Bc7AfE1a0C31B3c7419456F7",
+   "assets": "+313.44 ZORA",
+   "status": "ok",
+   "tx_hash": "0xe3471301063f66827880b2b1769aa346f75a899383fb89e61024446b895d5976"
+  },
+  {
+   "time_utc": "2026-09-11T16:44:21",
+   "direction": "in",
+   "method": "0xa9059cbb",
+   "counterparty": "contract 0xEfbB…56F7",
+   "counterparty_address": "0xEfbBc3fa829aF506Bc7AfE1a0C31B3c7419456F7",
+   "assets": "+759.55 ZORA",
+   "status": "ok",
+   "tx_hash": "0x72d1cd722f514eac0acd935a53079ecf9296a31f3db24b3f1b551f9d122c3bf7"
+  },
+  {
+   "time_utc": "2026-09-11T16:44:21",
+   "direction": "in",
+   "method": "0xa9059cbb",
+   "counterparty": "contract 0xEfbB…56F7",
+   "counterparty_address": "0xEfbBc3fa829aF506Bc7AfE1a0C31B3c7419456F7",
+   "assets": "+313.44 ZORA",
+   "status": "ok",
+   "tx_hash": "0xa6e34713538fca5c4a906520e52e0aaba9f3d8ee75c7abce38198370408e228b"
+  },
+  {
+   "time_utc": "2026-09-11T16:44:25",
+   "direction": "out",
+   "method": "(none)",
+   "counterparty": "contract 0xEfbB…56F7",
+   "counterparty_address": "0xEfbBc3fa829aF506Bc7AfE1a0C31B3c7419456F7",
+   "assets": "-5e-06 ETH",
+   "status": "ok",
+   "tx_hash": "0xbcddac26c4fcd50474b8e642b7c9d5b9c891b7c483c37fe00e53ae75e3309a40"
+  },
+  {
+   "time_utc": "2026-09-11T16:44:25",
+   "direction": "in",
+   "method": "0xa9059cbb",
+   "counterparty": "contract 0xEfbB…56F7",
+   "counterparty_address": "0xEfbBc3fa829aF506Bc7AfE1a0C31B3c7419456F7",
+   "assets": "+385.547 ZORA",
+   "status": "ok",
+   "tx_hash": "0xaa0f62b88016ca921ef376cfeff08837de73c2b28f8a2445eb35a05c9cd73de5"
+  },
+  {
+   "time_utc": "2026-09-11T16:44:29",
+   "direction": "in",
+   "method": "0xa9059cbb",
+   "counterparty": "contract 0xEfbB…56F7",
+   "counterparty_address": "0xEfbBc3fa829aF506Bc7AfE1a0C31B3c7419456F7",
+   "assets": "+105.25 ZORA",
+   "status": "ok",
+   "tx_hash": "0x00e2b381828d5bada496ca445f15c06a2100a0acb658ea7dd60771f5500bbf1b"
+  },
+  {
+   "time_utc": "2026-09-11T16:44:45",
+   "direction": "in",
+   "method": "0xa9059cbb",
+   "counterparty": "contract 0xEfbB…56F7",
+   "counterparty_address": "0xEfbBc3fa829aF506Bc7AfE1a0C31B3c7419456F7",
+   "assets": "+32.261 ZORA",
+   "status": "ok",
+   "tx_hash": "0x22bb915fd00e4c97af8ce0ab6a667b3a160c5e8744031d53f79f96b0adfe1768"
+  },
+  {
+   "time_utc": "2026-09-11T16:44:45",
+   "direction": "in",
+   "method": "0xa9059cbb",
+   "counterparty": "contract 0xEfbB…56F7",
+   "counterparty_address": "0xEfbBc3fa829aF506Bc7AfE1a0C31B3c7419456F7",
+   "assets": "+32.261 ZORA",
+   "status": "ok",
+   "tx_hash": "0x4685ae9cf9bcca2ff7da95a32e50e376f5dcea1aa6c7cad0316826bf06980f94"
+  },
+  {
+   "time_utc": "2026-09-11T17:59:35",
+   "direction": "out",
+   "method": "approve",
+   "counterparty": "Zora (contract)",
+   "counterparty_address": "0x1111111111166b7FE7bd91427724B487980aFc69",
+   "assets": "no value",
+   "status": "ok",
+   "tx_hash": "0x235c0c651bf085e1a57f22b3e7097d62f98e5890bdfdf9006c4566a9ad78946c"
+  },
+  {
+   "time_utc": "2026-09-11T18:00:19",
+   "direction": "out",
+   "method": "approve",
+   "counterparty": "Zora (contract)",
+   "counterparty_address": "0x1111111111166b7FE7bd91427724B487980aFc69",
+   "assets": "no value",
+   "status": "ok",
+   "tx_hash": "0x82736506b67d5ab15d0820942779d6b6996d969e2569c785bfabdcda66bdf521"
+  },
+  {
+   "time_utc": "2026-09-11T18:01:15",
+   "direction": "out",
+   "method": "approve",
+   "counterparty": "Zora (contract)",
+   "counterparty_address": "0x1111111111166b7FE7bd91427724B487980aFc69",
+   "assets": "no value",
+   "status": "ok",
+   "tx_hash": "0xebb2698d7c568a3609677f805cc81e5d15f8939d7af52c0dcec24518caa98d88"
+  },
+  {
+   "time_utc": "2026-09-11T18:01:43",
+   "direction": "out",
+   "method": "metaRoute",
+   "counterparty": "MetaRouterGateway (contract)",
+   "counterparty_address": "0xa18348e793E77239EC68CAa51b74c5Cdc82c8a9d",
+   "assets": "-18,734 ZORA",
+   "status": "ok",
+   "tx_hash": "0x74421e2fdab7e7f781cd37875378e640787d9fde289a3f5a157e6ff1bba8066d"
+  },
+  {
+   "time_utc": "2026-09-11T18:02:11",
+   "direction": "out",
+   "method": "onswap",
+   "counterparty": "OnchainGateway (contract)",
+   "counterparty_address": "0x291A42bDFFe3754eb3C8B69b4D232Fa1d4a46608",
+   "assets": "-0.0003 ETH; -9.6406 USDC",
+   "status": "ok",
+   "tx_hash": "0x5fb0c06b80bf886ebf15f27670c84662ff941636d7cfb646fd6d035d7a593717"
+  },
+  {
+   "time_utc": "2026-09-14T15:24:09",
+   "direction": "in",
+   "method": "(none)",
+   "counterparty": "EOA 0x2bB2…FBd1",
+   "counterparty_address": "0x2bB27B73c602643F42471D4751Fe4fC4EeBEFBd1",
+   "assets": "+0.0319098 ETH",
+   "status": "ok",
+   "tx_hash": "0x96fac45f07426eceb5e6b3c937e6afdbee02a808d0d53a9cb1d489c8a662e5f2"
+  },
+  {
+   "time_utc": "2026-09-14T15:25:01",
+   "direction": "in",
+   "method": "(none)",
+   "counterparty": "EOA 0xCC4b…7a1A",
+   "counterparty_address": "0xCC4bc7882D5ec4a3716e589aB3d816b61Ae47a1A",
+   "assets": "+0.0143254 ETH",
+   "status": "ok",
+   "tx_hash": "0x355d8e12471a775c40e9b0680e05e9e5d3d2ee37e4765454e5c4a1272d41ab0a"
+  },
+  {
+   "time_utc": "2026-09-14T15:30:17",
+   "direction": "out",
+   "method": "withdraw",
+   "counterparty": "Wrapped Ether (contract)",
+   "counterparty_address": "0x4200000000000000000000000000000000000006",
+   "assets": "-0.00114221 WETH",
+   "status": "ok",
+   "tx_hash": "0x34c8c369e80b4ff5c1bc9fc5e467361e55d70b872fe990287f9ceb37f24e72d1"
+  },
+  {
+   "time_utc": "2026-09-14T15:30:25",
+   "direction": "out",
+   "method": "approve",
+   "counterparty": "L2 Standard Bridged USDT (Base) (contract)",
+   "counterparty_address": "0xfde4C96c8593536E31F229EA8f37b2ADa2699bb2",
+   "assets": "no value",
+   "status": "ok",
+   "tx_hash": "0xcbcc3a7b6f34e33f26bf30abf86c8cedf20cc8d1d1652ad433f6e1b8d9453a1c"
+  },
+  {
+   "time_utc": "2026-09-14T15:31:27",
+   "direction": "out",
+   "method": "metaRoute",
+   "counterparty": "MetaRouterGateway (contract)",
+   "counterparty_address": "0xa18348e793E77239EC68CAa51b74c5Cdc82c8a9d",
+   "assets": "-0.142 ETH",
+   "status": "ok",
+   "tx_hash": "0xdef19b194846a2c72db918cb84b52d7ece4e26efd0f3db272f4d922757a9a962"
+  },
+  {
+   "time_utc": "2026-09-14T15:33:41",
+   "direction": "in",
+   "method": "0x983bc41b",
+   "counterparty": "Aegis AI (contract)",
+   "counterparty_address": "0x510B7bD66f53d0b9B735250edf1E6e2562a66A18",
+   "assets": "+9 AGAI",
+   "status": "ok",
+   "tx_hash": "0x53a9c4206cc5692534567a044ae4fc818f538b98e60c08358782461652ad4a2a"
+  },
+  {
+   "time_utc": "2026-09-20T21:54:25",
+   "direction": "in",
+   "method": "0xb03bc66b",
+   "counterparty": "EOA 0x0ba8…41d8",
+   "counterparty_address": "0x0ba81E94785c3A1080c574b6b78D3cCC701741d8",
+   "assets": "-0 revoke",
+   "status": "ok",
+   "tx_hash": "0x58d932435bdb8512fa9be9d4720d316e1d0b06778f68a7dc7beb0860fafcaf35"
+  }
+ ]
+}

@@ -1,0 +1,45 @@
+{
+ "id": "A5",
+ "run": 1,
+ "model": "sonnet",
+ "seconds": 34.4,
+ "usage": 2045,
+ "output": {
+  "label": "other_automated",
+  "confidence": 0.55,
+  "automated": "yes",
+  "summary_ko": "송금 16건이 전부 같은 금액(1e-07 ETH)이고 수신자도 EOA 한 곳뿐입니다. 입금 7건은 다른 EOA 한 곳에서만 오고, 입금 직후 2~6초 안에 송금이 나가는 경우가 많습니다. 사람이 하기엔 기계적이라 자동화 스크립트로 보입니다. 다만 금액이 극소액이고 거래가 23건뿐이라 목적(핑/테스트/중계)을 확정하기 어렵습니다.",
+  "evidence": [
+   {
+    "claim_ko": "송금 16건 모두 1e-07 ETH로 동일하고 수신자는 EOA 한 곳(0xbCF1…a047)뿐입니다.",
+    "kind": "feature",
+    "tx_hashes": []
+   },
+   {
+    "claim_ko": "입금은 EOA 0x7415…9445 한 곳에서만 오며 금액은 약 2.27e-07 ETH로 거의 일정합니다.",
+    "kind": "counterparty",
+    "tx_hashes": [
+     "0xb589eec4c7e03301e71ac67dd4b22159f7b9a01c7d04101ba5b06e2d88f92947",
+     "0xd658bf43e40079ecd6369335ee90a98ab9d52dd90be25830d78b4cade395d066"
+    ]
+   },
+   {
+    "claim_ko": "입금 후 2~6초 만에 1e-07 ETH 송금이 나가 입금에 반응하는 자동 처리로 보입니다.",
+    "kind": "transaction",
+    "tx_hashes": [
+     "0xd658bf43e40079ecd6369335ee90a98ab9d52dd90be25830d78b4cade395d066",
+     "0x5f522f6163e793de31001e1819d39f0d57bc153e0370d621629cfdf920662af7",
+     "0x46f5e9703d4aba051a757b38626e2896eec612836de2c1a74a2a05a946a3485e",
+     "0x26f7da22c4110b720147aac5d7eae0f5e2aa19f0c52ecdeb34b09d5affaa30b9"
+    ]
+   },
+   {
+    "claim_ko": "전체 거래는 23건, 기간 21.7일로 짧습니다. 시간대 분포(hour_evenness 0.74)와 간격(중앙값 30852초)은 불규칙해 일정 주기 봇과는 다릅니다.",
+    "kind": "feature",
+    "tx_hashes": []
+   }
+  ],
+  "alternative_label": "insufficient_evidence",
+  "what_would_change_mind_ko": "두 상대 EOA의 정체나 이력이 확인되어 같은 주체로 밝혀지거나, 더 긴 이력에서 스왑·DEX 호출이 나오면 라벨을 바꿀 수 있습니다. 수신 EOA가 거래소 입금 주소로 확인되면 exchange_deposit_relay로 바꿀 수 있습니다."
+ }
+}

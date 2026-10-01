@@ -1,0 +1,776 @@
+{
+ "address": "0x14c348ac49ca085d36cf8258bd7d9aeb7b4c9041",
+ "chain": "Base (8453)",
+ "data_window": "latest ~50 transactions and ~50 token transfers only (truncated history)",
+ "account_flags": {
+  "is_contract": true,
+  "proxy_type": "eip7702",
+  "public_tags": [],
+  "is_scam_flag": false
+ },
+ "features": {
+  "records": 71,
+  "outgoing": 46,
+  "incoming": 25,
+  "span_days": 16.0,
+  "first_seen_utc": "2026-08-09T13:44:21",
+  "last_seen_utc": "2026-08-25T14:44:05",
+  "outgoing_gap_seconds": {
+   "median": 124.0,
+   "p10": 0.0,
+   "p90": 1144.0
+  },
+  "outgoing_by_hour_kst": [
+   11,
+   13,
+   1,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   7,
+   7,
+   7
+  ],
+  "hour_evenness_0to1": 0.52,
+  "distinct_counterparties_out": 6,
+  "distinct_counterparties_in": 10,
+  "top_methods_out": [
+   [
+    "swapExactAmountIn",
+    35
+   ],
+   [
+    "transfer",
+    8
+   ],
+   [
+    "(none)",
+    3
+   ]
+  ],
+  "most_common_eth_amount_out": {
+   "wei": "43054649039943078",
+   "eth": 0.04305464903994308,
+   "count": 1,
+   "share_of_valued_out": 0.33
+  },
+  "failed_txs": 33
+ },
+ "top_counterparties": [
+  {
+   "address": "0x6A000F20005980200259B80c5102003040001068",
+   "label": "AugustusV6 (contract)",
+   "is_contract": true,
+   "out": 35,
+   "in": 13
+  },
+  {
+   "address": "0xf111122404b8C2FC01dfF89C65D3104fbb608008",
+   "label": "EOA 0xf111…8008",
+   "is_contract": false,
+   "out": 3,
+   "in": 3
+  },
+  {
+   "address": "0xA9672270F064505b842C9c782fc8E05AFa36Cc68",
+   "label": "EOA 0xA967…Cc68",
+   "is_contract": false,
+   "out": 0,
+   "in": 2
+  },
+  {
+   "address": "0x4200000000000000000000000000000000000006",
+   "label": "Wrapped Ether (contract)",
+   "is_contract": true,
+   "out": 2,
+   "in": 0
+  },
+  {
+   "address": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+   "label": "USD Coin (contract)",
+   "is_contract": true,
+   "out": 2,
+   "in": 0
+  },
+  {
+   "address": "0xfde4C96c8593536E31F229EA8f37b2ADa2699bb2",
+   "label": "L2 Standard Bridged USDT (Base) (contract)",
+   "is_contract": true,
+   "out": 2,
+   "in": 0
+  },
+  {
+   "address": "0x868FCEd65edBF0056c4163515dD840e9f287A4c3",
+   "label": "SignOFT (contract)",
+   "is_contract": true,
+   "out": 2,
+   "in": 0
+  },
+  {
+   "address": "0xbBF6a762f5DB17eCC3bD4A028e3cB6ecBBe42563",
+   "label": "EOA 0xbBF6…2563",
+   "is_contract": false,
+   "out": 0,
+   "in": 1
+  },
+  {
+   "address": "0x27740c050e3764a2CEe00317B7AC68a52d11AB5F",
+   "label": "Pepeto (contract)",
+   "is_contract": true,
+   "out": 0,
+   "in": 1
+  },
+  {
+   "address": "0xd77cD3531c306204069684F48Af23F1213FE0165",
+   "label": "OpenAI (contract)",
+   "is_contract": true,
+   "out": 0,
+   "in": 1
+  },
+  {
+   "address": "0x2ecB1Bd2dF1055aE8598f4b88f076e3926238796",
+   "label": "Multipli (contract)",
+   "is_contract": true,
+   "out": 0,
+   "in": 1
+  },
+  {
+   "address": "0xDEb18E7b78fFD555d5e94EBE110E1FF2d778bD8b",
+   "label": "DAPPOS (contract)",
+   "is_contract": true,
+   "out": 0,
+   "in": 1
+  },
+  {
+   "address": "0xb0d315A17c2A17dFBA0c67D53Ed91a247242dDc2",
+   "label": "contract 0xb0d3…dDc2",
+   "is_contract": true,
+   "out": 0,
+   "in": 1
+  },
+  {
+   "address": "0x0c8b9d0a7e5Bd2E66270aD02FF1E4EFa6BADface",
+   "label": "contract 0x0c8b…face",
+   "is_contract": true,
+   "out": 0,
+   "in": 1
+  }
+ ],
+ "transactions_sample": [
+  {
+   "time_utc": "2026-08-09T13:44:21",
+   "direction": "in",
+   "method": "0xe34a5d4d",
+   "counterparty": "EOA 0xbBF6…2563",
+   "counterparty_address": "0xbBF6a762f5DB17eCC3bD4A028e3cB6ecBBe42563",
+   "assets": "+1 USGF",
+   "status": "ok",
+   "tx_hash": "0x3df922ee635820a29a00a7bf78e15e20ac27486b6a243e252bc16c129aec08c6"
+  },
+  {
+   "time_utc": "2026-08-09T13:49:23",
+   "direction": "in",
+   "method": "0x025ff12f",
+   "counterparty": "EOA 0xA967…Cc68",
+   "counterparty_address": "0xA9672270F064505b842C9c782fc8E05AFa36Cc68",
+   "assets": "+15,000 VLTX",
+   "status": "ok",
+   "tx_hash": "0x3d285ed012ee4c34524e1d78d2a1d8779dffc4680383adc6bb15a3353b4b1a0f"
+  },
+  {
+   "time_utc": "2026-08-10T18:05:05",
+   "direction": "in",
+   "method": "0xe3ead59e",
+   "counterparty": "AugustusV6 (contract)",
+   "counterparty_address": "0x6A000F20005980200259B80c5102003040001068",
+   "assets": "+0.00847929 WETH, -15.8762 USDC",
+   "status": "ok",
+   "tx_hash": "0x21cb1e15aefac3c3883a1310cd4dafde1580726e1740e68d1c0f5473c3601688"
+  },
+  {
+   "time_utc": "2026-08-10T19:26:01",
+   "direction": "in",
+   "method": "0xe3ead59e",
+   "counterparty": "AugustusV6 (contract)",
+   "counterparty_address": "0x6A000F20005980200259B80c5102003040001068",
+   "assets": "+0.00847546 WETH, -15.9229 USDC",
+   "status": "ok",
+   "tx_hash": "0x3cb142e101879c520c11f29cbcdab3ec5b1d66aa5164ac6fae7bb9a517ccc314"
+  },
+  {
+   "time_utc": "2026-08-10T20:10:07",
+   "direction": "in",
+   "method": "0x983bc41b",
+   "counterparty": "Pepeto (contract)",
+   "counterparty_address": "0x27740c050e3764a2CEe00317B7AC68a52d11AB5F",
+   "assets": "+9 PEPETO",
+   "status": "ok",
+   "tx_hash": "0x07b9b2275a4a7e81bc859f98cae27566bf503617d34cd324c1819d94ed8f8836"
+  },
+  {
+   "time_utc": "2026-08-11T06:25:41",
+   "direction": "in",
+   "method": "0x729ad39e",
+   "counterparty": "OpenAI (contract)",
+   "counterparty_address": "0xd77cD3531c306204069684F48Af23F1213FE0165",
+   "assets": "+9 OpenAI",
+   "status": "ok",
+   "tx_hash": "0x39e4240f6e598a8b9497f0507e48c30fb836ef73e949a3d8cc26175b10cdb416"
+  },
+  {
+   "time_utc": "2026-08-11T11:49:39",
+   "direction": "in",
+   "method": "0xe3ead59e",
+   "counterparty": "AugustusV6 (contract)",
+   "counterparty_address": "0x6A000F20005980200259B80c5102003040001068",
+   "assets": "+0.00837562 WETH, -15.8447 USDC",
+   "status": "ok",
+   "tx_hash": "0x47bac67b279e55e2ff5628c378f923a527ef3422fe886e96d831732438c7f917"
+  },
+  {
+   "time_utc": "2026-08-11T12:04:13",
+   "direction": "in",
+   "method": "0xe3ead59e",
+   "counterparty": "AugustusV6 (contract)",
+   "counterparty_address": "0x6A000F20005980200259B80c5102003040001068",
+   "assets": "+0.00836646 WETH, -15.8513 USDC",
+   "status": "ok",
+   "tx_hash": "0x1447ec594fa9825fec1fd857a07ffa611f3f63bd3bb10b169ac5ee2f1b0b154a"
+  },
+  {
+   "time_utc": "2026-08-11T12:11:29",
+   "direction": "in",
+   "method": "0xe3ead59e",
+   "counterparty": "AugustusV6 (contract)",
+   "counterparty_address": "0x6A000F20005980200259B80c5102003040001068",
+   "assets": "+0.00837176 WETH, -15.8676 USDC",
+   "status": "ok",
+   "tx_hash": "0xf5d7a83e08194b756e0fbccffee4e5dd4bc23dc798ddbfce1adff508bf6b8456"
+  },
+  {
+   "time_utc": "2026-08-11T14:22:09",
+   "direction": "in",
+   "method": "0xe3ead59e",
+   "counterparty": "AugustusV6 (contract)",
+   "counterparty_address": "0x6A000F20005980200259B80c5102003040001068",
+   "assets": "+0.00836994 WETH, -15.7738 USDC",
+   "status": "ok",
+   "tx_hash": "0x5f8f9c6bef4d0aa3c72f46541183549d5e7c982e792b8fb6fb05697776085c3e"
+  },
+  {
+   "time_utc": "2026-08-11T14:25:07",
+   "direction": "in",
+   "method": "0xe3ead59e",
+   "counterparty": "AugustusV6 (contract)",
+   "counterparty_address": "0x6A000F20005980200259B80c5102003040001068",
+   "assets": "+15.9805 USDT, -0.0085 WETH",
+   "status": "ok",
+   "tx_hash": "0x21619b9dad6cee42d59970262ae34e68983d0657605e485b6314fab6b9ea4abf"
+  },
+  {
+   "time_utc": "2026-08-11T15:36:15",
+   "direction": "in",
+   "method": "0xe3ead59e",
+   "counterparty": "AugustusV6 (contract)",
+   "counterparty_address": "0x6A000F20005980200259B80c5102003040001068",
+   "assets": "+0.00849309 WETH, -15.8568 USDC",
+   "status": "ok",
+   "tx_hash": "0x525541f22df89c57018ae1ab72aba37dec83baae307a54dc6ed991b398e6b5e8"
+  },
+  {
+   "time_utc": "2026-08-11T15:41:35",
+   "direction": "in",
+   "method": "0xe3ead59e",
+   "counterparty": "AugustusV6 (contract)",
+   "counterparty_address": "0x6A000F20005980200259B80c5102003040001068",
+   "assets": "+0.0085778 WETH, -15.94 USDC",
+   "status": "ok",
+   "tx_hash": "0x2ed604cb8e335280a165885793b52a8a8db27b250cdcc25cff5a219bf2dab83e"
+  },
+  {
+   "time_utc": "2026-08-11T18:35:47",
+   "direction": "in",
+   "method": "0xe3ead59e",
+   "counterparty": "AugustusV6 (contract)",
+   "counterparty_address": "0x6A000F20005980200259B80c5102003040001068",
+   "assets": "+0.00848365 WETH, -15.8407 USDT",
+   "status": "ok",
+   "tx_hash": "0x2adff4e5197e0851795c4880c07c73ee2803503ec015f97878be05b67bc6282e"
+  },
+  {
+   "time_utc": "2026-08-11T18:38:31",
+   "direction": "in",
+   "method": "0x983bc41b",
+   "counterparty": "DAPPOS (contract)",
+   "counterparty_address": "0xDEb18E7b78fFD555d5e94EBE110E1FF2d778bD8b",
+   "assets": "+69 DOS",
+   "status": "ok",
+   "tx_hash": "0x2c386da250c2c89e88029c6355dedddd77dfb6154b59cddecaf4ddc195eee861"
+  },
+  {
+   "time_utc": "2026-08-12T05:54:03",
+   "direction": "in",
+   "method": "0xe3ead59e",
+   "counterparty": "AugustusV6 (contract)",
+   "counterparty_address": "0x6A000F20005980200259B80c5102003040001068",
+   "assets": "+0.00838466 WETH, -15.853 USDC",
+   "status": "ok",
+   "tx_hash": "0x87cd9179084a60d4aba7aee78d944ceef3e3ff9c3dd1ac2c9cd9443cbb55338c"
+  },
+  {
+   "time_utc": "2026-08-12T10:02:31",
+   "direction": "in",
+   "method": "0xe3ead59e",
+   "counterparty": "AugustusV6 (contract)",
+   "counterparty_address": "0x6A000F20005980200259B80c5102003040001068",
+   "assets": "+0.008291 WETH, -15.8336 USDC",
+   "status": "ok",
+   "tx_hash": "0x048f1143657ccaec1481180a99b0d7c9d4e4f9b60add3f9a34fab5f77b66bd84"
+  },
+  {
+   "time_utc": "2026-08-12T12:30:13",
+   "direction": "out",
+   "method": "swapExactAmountIn",
+   "counterparty": "AugustusV6 (contract)",
+   "counterparty_address": "0x6A000F20005980200259B80c5102003040001068",
+   "assets": "no value",
+   "status": "failed",
+   "tx_hash": "0x65a6e7ae95d1c7ee6005dc1f5f4912ceea1f45a9a9703ac1697a34a78085e5e6"
+  },
+  {
+   "time_utc": "2026-08-12T12:30:17",
+   "direction": "out",
+   "method": "swapExactAmountIn",
+   "counterparty": "AugustusV6 (contract)",
+   "counterparty_address": "0x6A000F20005980200259B80c5102003040001068",
+   "assets": "no value",
+   "status": "failed",
+   "tx_hash": "0xe280cbb156e0fc1fcbb7ae5a11edaa2ab733db21bf6e259d78738ceba1c78794"
+  },
+  {
+   "time_utc": "2026-08-12T12:30:17",
+   "direction": "out",
+   "method": "swapExactAmountIn",
+   "counterparty": "AugustusV6 (contract)",
+   "counterparty_address": "0x6A000F20005980200259B80c5102003040001068",
+   "assets": "no value",
+   "status": "failed",
+   "tx_hash": "0x552d75fc9256bf9011049256276ba692a8e50ca13f717e74d78bd8cec3fb7921"
+  },
+  {
+   "time_utc": "2026-08-12T12:40:41",
+   "direction": "out",
+   "method": "swapExactAmountIn",
+   "counterparty": "AugustusV6 (contract)",
+   "counterparty_address": "0x6A000F20005980200259B80c5102003040001068",
+   "assets": "no value",
+   "status": "failed",
+   "tx_hash": "0xdca9ce2798fb728413372dc8eb441d83cf490e4df5569a179e0d9b77f99d1bf3"
+  },
+  {
+   "time_utc": "2026-08-12T12:41:31",
+   "direction": "out",
+   "method": "swapExactAmountIn",
+   "counterparty": "AugustusV6 (contract)",
+   "counterparty_address": "0x6A000F20005980200259B80c5102003040001068",
+   "assets": "no value",
+   "status": "failed",
+   "tx_hash": "0x3d85b9bbc7e05025bbf41c440d32667ca7a25b0ebfad5a4ef6ef6015d49312c1"
+  },
+  {
+   "time_utc": "2026-08-12T12:54:29",
+   "direction": "out",
+   "method": "swapExactAmountIn",
+   "counterparty": "AugustusV6 (contract)",
+   "counterparty_address": "0x6A000F20005980200259B80c5102003040001068",
+   "assets": "no value",
+   "status": "failed",
+   "tx_hash": "0x1e9893b1747642003ef443e85090ea24807d11dbe7f7046bd9d623f99b43c8d9"
+  },
+  {
+   "time_utc": "2026-08-12T13:02:55",
+   "direction": "out",
+   "method": "swapExactAmountIn",
+   "counterparty": "AugustusV6 (contract)",
+   "counterparty_address": "0x6A000F20005980200259B80c5102003040001068",
+   "assets": "no value",
+   "status": "failed",
+   "tx_hash": "0x0f5b8ae3bdcc78d110b449fdf356e0d2c22922a876b1ba570b7b5c3f25291523"
+  },
+  {
+   "time_utc": "2026-08-12T13:04:23",
+   "direction": "out",
+   "method": "swapExactAmountIn",
+   "counterparty": "AugustusV6 (contract)",
+   "counterparty_address": "0x6A000F20005980200259B80c5102003040001068",
+   "assets": "no value",
+   "status": "failed",
+   "tx_hash": "0x610096b7dccf22fe5a78bb116969e1e125a10aaca2e4650d2eff7c37c877f0e8"
+  },
+  {
+   "time_utc": "2026-08-12T13:04:25",
+   "direction": "out",
+   "method": "swapExactAmountIn",
+   "counterparty": "AugustusV6 (contract)",
+   "counterparty_address": "0x6A000F20005980200259B80c5102003040001068",
+   "assets": "no value",
+   "status": "failed",
+   "tx_hash": "0x45b42cc5e94f9b3aa10404cc563826cc42e0ba095142d25e3bd80f6d27bdf4e8"
+  },
+  {
+   "time_utc": "2026-08-12T13:06:31",
+   "direction": "out",
+   "method": "swapExactAmountIn",
+   "counterparty": "AugustusV6 (contract)",
+   "counterparty_address": "0x6A000F20005980200259B80c5102003040001068",
+   "assets": "no value",
+   "status": "failed",
+   "tx_hash": "0x8399be92093e8bbc6f282ba9154a1fcb6ca90001aa33221bac768fc44ec8d623"
+  },
+  {
+   "time_utc": "2026-08-12T13:20:39",
+   "direction": "out",
+   "method": "swapExactAmountIn",
+   "counterparty": "AugustusV6 (contract)",
+   "counterparty_address": "0x6A000F20005980200259B80c5102003040001068",
+   "assets": "no value",
+   "status": "failed",
+   "tx_hash": "0x97adc1677fb7294175b9c67bdef9700a25100a6171f6ddddb75b0cdcc7aa7e11"
+  },
+  {
+   "time_utc": "2026-08-12T13:32:23",
+   "direction": "out",
+   "method": "swapExactAmountIn",
+   "counterparty": "AugustusV6 (contract)",
+   "counterparty_address": "0x6A000F20005980200259B80c5102003040001068",
+   "assets": "no value",
+   "status": "failed",
+   "tx_hash": "0x0e32af3ba48e49f0cb15aff650fca283603195b335038b203b8a1b8a69a80b89"
+  },
+  {
+   "time_utc": "2026-08-12T13:57:43",
+   "direction": "in",
+   "method": "0xc73a2d60",
+   "counterparty": "contract 0xb0d3…dDc2",
+   "counterparty_address": "0xb0d315A17c2A17dFBA0c67D53Ed91a247242dDc2",
+   "assets": "+25 $MS",
+   "status": "ok",
+   "tx_hash": "0x7d5562a4271cea772428e4a3c8fd9d4133b5fad47e89d11ca9476d37ccde3db7"
+  },
+  {
+   "time_utc": "2026-08-12T14:02:27",
+   "direction": "out",
+   "method": "swapExactAmountIn",
+   "counterparty": "AugustusV6 (contract)",
+   "counterparty_address": "0x6A000F20005980200259B80c5102003040001068",
+   "assets": "no value",
+   "status": "failed",
+   "tx_hash": "0x79c60ca548a1421915cb04a29d6a3ed7367b13afa9bbfb76f21365a8bab5ca35"
+  },
+  {
+   "time_utc": "2026-08-12T14:05:07",
+   "direction": "out",
+   "method": "swapExactAmountIn",
+   "counterparty": "AugustusV6 (contract)",
+   "counterparty_address": "0x6A000F20005980200259B80c5102003040001068",
+   "assets": "+15.9005 USDT, -0.0084 WETH",
+   "status": "ok",
+   "tx_hash": "0x6dc5bfb7574c33dad4dc8040788f605fe70eeb359385f09f0883583c2183d2cf"
+  },
+  {
+   "time_utc": "2026-08-12T14:12:09",
+   "direction": "out",
+   "method": "swapExactAmountIn",
+   "counterparty": "AugustusV6 (contract)",
+   "counterparty_address": "0x6A000F20005980200259B80c5102003040001068",
+   "assets": "+0.0084 WETH, -15.9548 USDC",
+   "status": "ok",
+   "tx_hash": "0xcb97112b679d49f5daf3b4715586f2c31eb9ae18b10ef3242ee76e1c99b5cc66"
+  },
+  {
+   "time_utc": "2026-08-12T14:31:13",
+   "direction": "out",
+   "method": "swapExactAmountIn",
+   "counterparty": "AugustusV6 (contract)",
+   "counterparty_address": "0x6A000F20005980200259B80c5102003040001068",
+   "assets": "no value",
+   "status": "failed",
+   "tx_hash": "0xde47724d227c7cb65f574f48872d4dfddca1074efcb6814c900f377cd620b991"
+  },
+  {
+   "time_utc": "2026-08-12T14:31:15",
+   "direction": "out",
+   "method": "swapExactAmountIn",
+   "counterparty": "AugustusV6 (contract)",
+   "counterparty_address": "0x6A000F20005980200259B80c5102003040001068",
+   "assets": "no value",
+   "status": "failed",
+   "tx_hash": "0xd6d5e791c224509092dfa338403e3b1b4da11e84af06b0a0af06d3023500b2a7"
+  },
+  {
+   "time_utc": "2026-08-12T14:31:17",
+   "direction": "out",
+   "method": "swapExactAmountIn",
+   "counterparty": "AugustusV6 (contract)",
+   "counterparty_address": "0x6A000F20005980200259B80c5102003040001068",
+   "assets": "no value",
+   "status": "failed",
+   "tx_hash": "0xc959398f412cd62d5decf167665591f81e773f8a0647d0d34c2b6135a250b1b3"
+  },
+  {
+   "time_utc": "2026-08-12T15:02:37",
+   "direction": "out",
+   "method": "swapExactAmountIn",
+   "counterparty": "AugustusV6 (contract)",
+   "counterparty_address": "0x6A000F20005980200259B80c5102003040001068",
+   "assets": "+31.0415 USDT, -31 USDC",
+   "status": "ok",
+   "tx_hash": "0x0c9aa8b0232934c62cd93e33bbe37c8e7475be4363b87afec7aceaeeaf3f1bb5"
+  },
+  {
+   "time_utc": "2026-08-12T15:02:39",
+   "direction": "out",
+   "method": "swapExactAmountIn",
+   "counterparty": "AugustusV6 (contract)",
+   "counterparty_address": "0x6A000F20005980200259B80c5102003040001068",
+   "assets": "+31.0415 USDT, -31 USDC",
+   "status": "ok",
+   "tx_hash": "0xdba3b39343c276ec50832db06d5e3cf169e5e40c1ba1751980af61db96186ddf"
+  },
+  {
+   "time_utc": "2026-08-12T15:02:41",
+   "direction": "out",
+   "method": "swapExactAmountIn",
+   "counterparty": "AugustusV6 (contract)",
+   "counterparty_address": "0x6A000F20005980200259B80c5102003040001068",
+   "assets": "+31.0415 USDT, -31 USDC",
+   "status": "ok",
+   "tx_hash": "0xf02aa60ac475fca6660cd2b348135bcec34ba2a48002685e539822e31c0afe7d"
+  },
+  {
+   "time_utc": "2026-08-12T15:42:51",
+   "direction": "out",
+   "method": "swapExactAmountIn",
+   "counterparty": "AugustusV6 (contract)",
+   "counterparty_address": "0x6A000F20005980200259B80c5102003040001068",
+   "assets": "no value",
+   "status": "failed",
+   "tx_hash": "0xdc5301fc1772b180e599912552f02edf60942506b4c02ab7bb9ca290f8dda2b4"
+  },
+  {
+   "time_utc": "2026-08-12T15:45:05",
+   "direction": "out",
+   "method": "swapExactAmountIn",
+   "counterparty": "AugustusV6 (contract)",
+   "counterparty_address": "0x6A000F20005980200259B80c5102003040001068",
+   "assets": "no value",
+   "status": "failed",
+   "tx_hash": "0x2ec04fbcd924ba8195ef132ab2f545d4dcf8343845b414ada4f935fd6362242e"
+  },
+  {
+   "time_utc": "2026-08-12T15:54:07",
+   "direction": "out",
+   "method": "swapExactAmountIn",
+   "counterparty": "AugustusV6 (contract)",
+   "counterparty_address": "0x6A000F20005980200259B80c5102003040001068",
+   "assets": "no value",
+   "status": "failed",
+   "tx_hash": "0xc4aaedb18083edf508f1335d04e02f3b434f4e3f20f76f8494cfb809521cc693"
+  },
+  {
+   "time_utc": "2026-08-12T15:54:11",
+   "direction": "out",
+   "method": "swapExactAmountIn",
+   "counterparty": "AugustusV6 (contract)",
+   "counterparty_address": "0x6A000F20005980200259B80c5102003040001068",
+   "assets": "no value",
+   "status": "failed",
+   "tx_hash": "0x6f995aebdb15912ada7d6d758e21dcb72299d5f88baa14954eeca358be1f42ae"
+  },
+  {
+   "time_utc": "2026-08-12T15:54:15",
+   "direction": "out",
+   "method": "swapExactAmountIn",
+   "counterparty": "AugustusV6 (contract)",
+   "counterparty_address": "0x6A000F20005980200259B80c5102003040001068",
+   "assets": "no value",
+   "status": "failed",
+   "tx_hash": "0x26331bdd6be7a999e432255d8ee8d4c26a15fecec4e2e027850ac5d6ac150797"
+  },
+  {
+   "time_utc": "2026-08-12T15:56:35",
+   "direction": "out",
+   "method": "swapExactAmountIn",
+   "counterparty": "AugustusV6 (contract)",
+   "counterparty_address": "0x6A000F20005980200259B80c5102003040001068",
+   "assets": "no value",
+   "status": "failed",
+   "tx_hash": "0x0dc42d02be17dfcb1d8e3e4040ea8be2549717258a43eafb6d53830187688759"
+  },
+  {
+   "time_utc": "2026-08-12T16:04:17",
+   "direction": "out",
+   "method": "swapExactAmountIn",
+   "counterparty": "AugustusV6 (contract)",
+   "counterparty_address": "0x6A000F20005980200259B80c5102003040001068",
+   "assets": "no value",
+   "status": "failed",
+   "tx_hash": "0x0df9b1f99c1fa419069667ed9a4367522e8b27966e13bb5fba62463fbee8c987"
+  },
+  {
+   "time_utc": "2026-08-12T16:18:23",
+   "direction": "out",
+   "method": "swapExactAmountIn",
+   "counterparty": "AugustusV6 (contract)",
+   "counterparty_address": "0x6A000F20005980200259B80c5102003040001068",
+   "assets": "no value",
+   "status": "failed",
+   "tx_hash": "0xdbce81345f2a8866190e5bdbf3746b7fe622e493215839940d9a24d06150cc87"
+  },
+  {
+   "time_utc": "2026-08-12T16:23:49",
+   "direction": "out",
+   "method": "swapExactAmountIn",
+   "counterparty": "AugustusV6 (contract)",
+   "counterparty_address": "0x6A000F20005980200259B80c5102003040001068",
+   "assets": "no value",
+   "status": "failed",
+   "tx_hash": "0x97b75beab6e01876c6646ce2225e4ec96c990d38ee638c0e1684c30a3c62c16f"
+  },
+  {
+   "time_utc": "2026-08-12T16:30:41",
+   "direction": "out",
+   "method": "(none)",
+   "counterparty": "EOA 0xf111…8008",
+   "counterparty_address": "0xf111122404b8C2FC01dfF89C65D3104fbb608008",
+   "assets": "-0.0430546 ETH",
+   "status": "ok",
+   "tx_hash": "0xda15f7d3f5cdc653d33b1946bfe1ab2e492674b34e3f35405b213a5e61f3b10e"
+  },
+  {
+   "time_utc": "2026-08-12T16:30:43",
+   "direction": "out",
+   "method": "transfer",
+   "counterparty": "Wrapped Ether (contract)",
+   "counterparty_address": "0x4200000000000000000000000000000000000006",
+   "assets": "no value",
+   "status": "failed",
+   "tx_hash": "0x871c76630fcf166c79117ec50b25c18374ae4fc0e1a5906e09af4accfdb8c499"
+  },
+  {
+   "time_utc": "2026-08-12T16:30:43",
+   "direction": "in",
+   "method": "(none)",
+   "counterparty": "EOA 0xf111…8008",
+   "counterparty_address": "0xf111122404b8C2FC01dfF89C65D3104fbb608008",
+   "assets": "+5e-06 ETH",
+   "status": "ok",
+   "tx_hash": "0x8421b11fa3e980f995a8121b52d7308881c1c4e09d3fab39fe4381a4e1d1d579"
+  },
+  {
+   "time_utc": "2026-08-12T16:30:59",
+   "direction": "out",
+   "method": "transfer",
+   "counterparty": "USD Coin (contract)",
+   "counterparty_address": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+   "assets": "-12.2773 USDC",
+   "status": "ok",
+   "tx_hash": "0x277af8b38046935822485c0bbdfac879fd7f7892f57499e7916ca5888ec1e39e"
+  },
+  {
+   "time_utc": "2026-08-12T16:31:01",
+   "direction": "out",
+   "method": "transfer",
+   "counterparty": "USD Coin (contract)",
+   "counterparty_address": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+   "assets": "no value",
+   "status": "failed",
+   "tx_hash": "0xb5bc3d8998f08f36d84272d79ffabd4e6fafc3e7be6b515068305f9183ec4824"
+  },
+  {
+   "time_utc": "2026-08-12T16:31:19",
+   "direction": "out",
+   "method": "transfer",
+   "counterparty": "L2 Standard Bridged USDT (Base) (contract)",
+   "counterparty_address": "0xfde4C96c8593536E31F229EA8f37b2ADa2699bb2",
+   "assets": "no value",
+   "status": "failed",
+   "tx_hash": "0xd002323e97121ebb7e24f4b57d41d6a4c1bb71c2fcbaa3e933eaa5716ce0e3ad"
+  },
+  {
+   "time_utc": "2026-08-12T16:31:19",
+   "direction": "out",
+   "method": "transfer",
+   "counterparty": "SignOFT (contract)",
+   "counterparty_address": "0x868FCEd65edBF0056c4163515dD840e9f287A4c3",
+   "assets": "no value",
+   "status": "failed",
+   "tx_hash": "0xb6a832f43138f21d67676c61e5207cd8c78c9f4abe4fe20baf556036b1e20c2a"
+  },
+  {
+   "time_utc": "2026-08-12T16:31:19",
+   "direction": "out",
+   "method": "transfer",
+   "counterparty": "SignOFT (contract)",
+   "counterparty_address": "0x868FCEd65edBF0056c4163515dD840e9f287A4c3",
+   "assets": "-58,168.2 SIGN",
+   "status": "ok",
+   "tx_hash": "0xe344439217f43c9341bf25105c983191f20f14161d376d2d4418fc899e9bc8f8"
+  },
+  {
+   "time_utc": "2026-08-12T16:31:27",
+   "direction": "in",
+   "method": "(none)",
+   "counterparty": "EOA 0xf111…8008",
+   "counterparty_address": "0xf111122404b8C2FC01dfF89C65D3104fbb608008",
+   "assets": "+5e-06 ETH",
+   "status": "ok",
+   "tx_hash": "0x69166842ca5d971a719f512e71cd1673a87581fa5a654885843f3698694da3f0"
+  },
+  {
+   "time_utc": "2026-08-12T16:32:19",
+   "direction": "in",
+   "method": "(none)",
+   "counterparty": "EOA 0xf111…8008",
+   "counterparty_address": "0xf111122404b8C2FC01dfF89C65D3104fbb608008",
+   "assets": "+5e-06 ETH",
+   "status": "ok",
+   "tx_hash": "0x8b36e34d1d26800f55e0856a780ecc79a6b2b1f5c03426f66967c740fe11f8b1"
+  },
+  {
+   "time_utc": "2026-08-12T16:33:23",
+   "direction": "out",
+   "method": "(none)",
+   "counterparty": "EOA 0xf111…8008",
+   "counterparty_address": "0xf111122404b8C2FC01dfF89C65D3104fbb608008",
+   "assets": "-0.000411987 ETH",
+   "status": "ok",
+   "tx_hash": "0xf8e7c78fde9a98f71b13ebfc602720445118fd5b69439837ce15ba91160c1cf2"
+  },
+  {
+   "time_utc": "2026-08-12T17:44:37",
+   "direction": "out",
+   "method": "(none)",
+   "counterparty": "EOA 0xf111…8008",
+   "counterparty_address": "0xf111122404b8C2FC01dfF89C65D3104fbb608008",
+   "assets": "-8.97469e-05 ETH",
+   "status": "ok",
+   "tx_hash": "0xb1c03cceba91b951830ca8f9b87e0d81d5bfc77d8e2d01ae368ac1520e67ac3a"
+  }
+ ]
+}

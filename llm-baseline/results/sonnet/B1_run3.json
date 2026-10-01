@@ -1,0 +1,55 @@
+{
+ "id": "B1",
+ "run": 3,
+ "model": "sonnet",
+ "seconds": 38.2,
+ "usage": 2455,
+ "output": {
+  "label": "human_user",
+  "confidence": 0.62,
+  "automated": "no",
+  "summary_ko": "POKT와 ETH를 애그리게이터로 스왑하고 브리지하는 개인 사용자로 보입니다. 스왑 금액이 제각각이고 활동이 특정 시간대에 몰립니다. 들어오는 거래 상당수는 주소 중독(address poisoning) 공격이 보낸 가짜 USDC·ETH와 유사 주소입니다. 이 주소는 공격자가 아니라 표적입니다. 데이터가 약 7일뿐이라 확신은 중간 수준입니다.",
+  "evidence": [
+   {
+    "claim_ko": "스왑 금액이 30,000, 20,000, 12,853, 25,000, 8,651 POKT 등으로 제각각이고 한 시간대에 몰려 있어 수동 매매 성향입니다. 같은 방식의 반복 주기는 보이지 않습니다.",
+    "kind": "transaction",
+    "tx_hashes": [
+     "0x17fc78dfa7188b9efbe35abe757aa26b89d589ee770f04adde8f10061343a2a1",
+     "0x2eb08b956adbf9596d3dee4b221882167181a53c4ff8a33e425dfe3e2c63b7f5",
+     "0xc31d4918d09033b4407772d2af6bd4e5c309aee5fd489556b619166c04d5c5b5"
+    ]
+   },
+   {
+    "claim_ko": "Wormhole 브리지와 SpokePoolPeriphery로 POKT·ETH를 옮겼습니다. 일회성 브리지 사용은 개인 사용자와 맞습니다.",
+    "kind": "transaction",
+    "tx_hashes": [
+     "0xc821483dc2673d743e3062a14d670ed0f03c1c7aaa9b024e0caa1966f4f14df8",
+     "0x1cdf1c3b4c1ae9cdbe8bee501da3a85887e489ea727a2e667a85d81b74c509aa"
+    ]
+   },
+   {
+    "claim_ko": "들어온 거래에 -199.964 USDC 같은 가짜 토큰 이름(특수문자 혼용), 0 POKT 전송, 앞뒤가 같은 유사 주소 0xd1a5…3240이 반복됩니다. 전형적인 주소 중독 수법이며 이 주소가 표적입니다.",
+    "kind": "counterparty",
+    "tx_hashes": [
+     "0x6070d52593bbc4e63787ebab74f3c982525403a30853bdfef357a503031bd6a3",
+     "0xaa849493ba9b8ff3f742e459176b40264110fc1cd0590a63b815ae74f947be6f",
+     "0xca155235af23467082e278c95d050bc4a9076e9efe8c8e89b0f8d009dadfe19f"
+    ]
+   },
+   {
+    "claim_ko": "outgoing_by_hour_kst에서 23시에 16건이 몰리고 나머지는 흩어져 있습니다. hour_evenness_0to1은 0.72입니다. 완전한 24시간 가동형 봇과는 다릅니다.",
+    "kind": "feature",
+    "tx_hashes": []
+   },
+   {
+    "claim_ko": "outgoing_gap_seconds의 중앙값은 403초이고 p90은 35480초입니다. 몰아서 거래하다 오래 쉬는 사람의 패턴이며, 실패한 거래도 3건 있습니다.",
+    "kind": "feature",
+    "tx_hashes": [
+     "0xa2d68b22be599eea5b92ccc5ee321c03ec27abd1c8b2cc0543c1d3c2642cffe8"
+    ]
+   }
+  ],
+  "alternative_label": "compromised_victim_wallet",
+  "what_would_change_mind_ko": "더 긴 기간에서 일정한 간격과 같은 금액이 반복되거나 스왑 후 같은 자산이 되돌아오는 패턴이 확인되면 봇으로 바꿉니다. 승인 없이 자산이 한꺼번에 빠져나간 기록이 있으면 탈취 피해 지갑으로 바꿉니다."
+ }
+}

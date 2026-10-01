@@ -1,0 +1,18 @@
+{
+ "addr": "0x27f82210689e5edbdb66344daba90dbe82366598",
+ "sent": 25,
+ "nonce": 24,
+ "span_days": 101.7,
+ "gap_median_s": 95400,
+ "hour_evenness": 0.83,
+ "peers": 2,
+ "contract_call_share": 0.6,
+ "methods": 1,
+ "top3_method_share": 1.0,
+ "top_methods": [
+  [
+   "transfer",
+   25
+  ]
+ ]
+}

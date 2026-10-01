@@ -1,0 +1,798 @@
+{
+ "address": "0xbCF1D8f8e1B11a85C99d780Fc2ED2A42eDa7a047",
+ "chain": "Base (8453)",
+ "data_window": "recent public explorer history (up to full history for one address, otherwise ~200 latest)",
+ "account_flags": null,
+ "features": {
+  "records": 3166,
+  "outgoing": 2940,
+  "incoming": 226,
+  "span_days": 181.0,
+  "first_seen_utc": "2026-03-18T20:02:17",
+  "last_seen_utc": "2026-09-15T18:56:27",
+  "outgoing_gap_seconds": {
+   "median": 210.0,
+   "p10": 18.0,
+   "p90": 14388.0
+  },
+  "outgoing_by_hour_kst": [
+   120,
+   125,
+   102,
+   87,
+   146,
+   77,
+   71,
+   86,
+   128,
+   182,
+   199,
+   116,
+   150,
+   161,
+   134,
+   92,
+   115,
+   125,
+   101,
+   132,
+   106,
+   115,
+   147,
+   123
+  ],
+  "hour_evenness_0to1": 0.99,
+  "distinct_counterparties_out": 38,
+  "distinct_counterparties_in": 58,
+  "top_methods_out": [
+   [
+    "swap",
+    869
+   ],
+   [
+    "swapExactAmountIn",
+    775
+   ],
+   [
+    "approve",
+    523
+   ],
+   [
+    "bridge",
+    306
+   ],
+   [
+    "execute",
+    193
+   ],
+   [
+    "depositNative",
+    88
+   ],
+   [
+    "transfer",
+    83
+   ],
+   [
+    "receiveMessage",
+    29
+   ]
+  ],
+  "most_common_eth_amount_out": {
+   "wei": "50000000000000000",
+   "eth": 0.05,
+   "count": 583,
+   "share_of_valued_out": 0.48
+  },
+  "failed_txs": 91
+ },
+ "top_counterparties": [
+  {
+   "address": "0x6131B5fae19EA4f9D964eAc0408E4408b66337b5",
+   "label": "MetaAggregationRouterV2 (contract)",
+   "is_contract": true,
+   "out": 837,
+   "in": 0
+  },
+  {
+   "address": "0x6A000F20005980200259B80c5102003040001068",
+   "label": "AugustusV6 (contract)",
+   "is_contract": true,
+   "out": 778,
+   "in": 0
+  },
+  {
+   "address": "0x6c49e1eCfbe1Ab0184DdF5F2200b58827293940f",
+   "label": "Wormhole bridge contract",
+   "is_contract": true,
+   "out": 305,
+   "in": 0
+  },
+  {
+   "address": "0x764A726d9ceD0433A8D7643335919dEb03a9a935",
+   "label": "TransparentUpgradeableProxy (contract)",
+   "is_contract": true,
+   "out": 282,
+   "in": 0
+  },
+  {
+   "address": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+   "label": "USD Coin (contract)",
+   "is_contract": true,
+   "out": 230,
+   "in": 0
+  },
+  {
+   "address": "0xC5b6786D7B64767D775877b0B6A319AD946B11B5",
+   "label": "UniversalRouter (contract)",
+   "is_contract": true,
+   "out": 69,
+   "in": 0
+  },
+  {
+   "address": "0x3304E22DDaa22bCdC5fCa2269b418046aE7b566A",
+   "label": "Binance hot wallet (public tag)",
+   "is_contract": false,
+   "out": 0,
+   "in": 62
+  },
+  {
+   "address": "0xcAF22ce31298CF2BF1D152862F80216478ad7c67",
+   "label": "UniversalRouter (contract)",
+   "is_contract": true,
+   "out": 60,
+   "in": 0
+  },
+  {
+   "address": "0x10D8b8DaA26d307489803e10477De69C0492B610",
+   "label": "SpokePoolPeriphery (contract)",
+   "is_contract": true,
+   "out": 47,
+   "in": 0
+  },
+  {
+   "address": "0x6Df1c91424F79E40E33B1A48F0687B666bE71075",
+   "label": "UniversalRouter (contract)",
+   "is_contract": true,
+   "out": 38,
+   "in": 0
+  },
+  {
+   "address": "0x111111125421cA6dc452d289314280a0f8842A65",
+   "label": "AggregationRouterV6 (contract)",
+   "is_contract": true,
+   "out": 32,
+   "in": 0
+  },
+  {
+   "address": "0x97CCDBea4632140639aD5eA9b944aa034eb15fD4",
+   "label": "SpokePoolPeriphery (contract)",
+   "is_contract": true,
+   "out": 29,
+   "in": 0
+  },
+  {
+   "address": "0x4200000000000000000000000000000000000006",
+   "label": "Wrapped Ether (contract)",
+   "is_contract": true,
+   "out": 28,
+   "in": 0
+  },
+  {
+   "address": "0x827922686190790b37229fd06084350E74485b72",
+   "label": "NonfungiblePositionManager (contract)",
+   "is_contract": true,
+   "out": 28,
+   "in": 0
+  },
+  {
+   "address": "0xac485391EB2d7D88253a7F1eF18C37f4242D1A24",
+   "label": "Lisk (contract)",
+   "is_contract": true,
+   "out": 26,
+   "in": 0
+  }
+ ],
+ "transactions_sample": [
+  {
+   "time_utc": "2026-03-18T20:02:17",
+   "direction": "in",
+   "method": "transfer",
+   "counterparty": "EOA 0x831d…Ed19",
+   "counterparty_address": "0x831d1d4dA9D7dff91cb22D3c6e5F1AD0C32CEd19",
+   "assets": "+0.125208 ETH",
+   "status": "ok",
+   "tx_hash": "0xf543a929f72b3d55660ca2f992ff3a2fd9fc48b9f520c3c880721a1f78077755"
+  },
+  {
+   "time_utc": "2026-03-21T19:16:23",
+   "direction": "out",
+   "method": "bridge",
+   "counterparty": "Wormhole bridge contract",
+   "counterparty_address": "0x6c49e1eCfbe1Ab0184DdF5F2200b58827293940f",
+   "assets": "-2.59241e-05 ETH; -150,000 POKT",
+   "status": "ok",
+   "tx_hash": "0x9fe81192cc0c59800f405e09011477535ffc628f5aadf6a607ebde55bbad4708"
+  },
+  {
+   "time_utc": "2026-03-22T11:54:25",
+   "direction": "out",
+   "method": "swapExactAmountIn",
+   "counterparty": "AugustusV6 (contract)",
+   "counterparty_address": "0x6A000F20005980200259B80c5102003040001068",
+   "assets": "+7,343.49 POKT, -100 USDC",
+   "status": "ok",
+   "tx_hash": "0x65ddf1e2eb22bd7fdf4102d1371b489f0f25f868be8c633fc6f276a599a691ee"
+  },
+  {
+   "time_utc": "2026-03-25T05:19:49",
+   "direction": "out",
+   "method": "swapExactAmountIn",
+   "counterparty": "AugustusV6 (contract)",
+   "counterparty_address": "0x6A000F20005980200259B80c5102003040001068",
+   "assets": "+301.836 LSK, -39 USDC",
+   "status": "ok",
+   "tx_hash": "0x30f62a04b271c167e5b74064196572ade5fc40805e95e0fcd7adb5019ca5b2fe"
+  },
+  {
+   "time_utc": "2026-03-30T14:22:57",
+   "direction": "out",
+   "method": "approve",
+   "counterparty": "USD Coin (contract)",
+   "counterparty_address": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+   "assets": "no value",
+   "status": "ok",
+   "tx_hash": "0xe92f9cead356b4612cc3e12c241f2add5dc476d915446c5ff6711ce2c8df0c6d"
+  },
+  {
+   "time_utc": "2026-04-02T12:20:35",
+   "direction": "out",
+   "method": "withdraw",
+   "counterparty": "Wrapped Ether (contract)",
+   "counterparty_address": "0x4200000000000000000000000000000000000006",
+   "assets": "-0.086348 WETH",
+   "status": "ok",
+   "tx_hash": "0x2e0fc8fa0f4435dd2b1443813402f9f41635ab901e7e8a54d8f086696c0556b0"
+  },
+  {
+   "time_utc": "2026-04-05T16:39:19",
+   "direction": "out",
+   "method": "execute",
+   "counterparty": "UniversalRouter (contract)",
+   "counterparty_address": "0x6Df1c91424F79E40E33B1A48F0687B666bE71075",
+   "assets": "-500 LSK, +0.030086 WETH",
+   "status": "ok",
+   "tx_hash": "0xa9e6ccba345e9b1bada14d04375b3fb311e6cd363bcf7eeebfa4b196458eae53"
+  },
+  {
+   "time_utc": "2026-04-11T20:58:13",
+   "direction": "out",
+   "method": "swapExactAmountIn",
+   "counterparty": "AugustusV6 (contract)",
+   "counterparty_address": "0x6A000F20005980200259B80c5102003040001068",
+   "assets": "+3,918.23 POKT, -50 USDC",
+   "status": "ok",
+   "tx_hash": "0x098a4f5636dc411131acb70407f4c2b9acadf1ffcc564c9e0af141750b8180b4"
+  },
+  {
+   "time_utc": "2026-04-17T02:34:53",
+   "direction": "out",
+   "method": "approve",
+   "counterparty": "TransparentUpgradeableProxy (contract)",
+   "counterparty_address": "0x764A726d9ceD0433A8D7643335919dEb03a9a935",
+   "assets": "no value",
+   "status": "ok",
+   "tx_hash": "0x028f1a9c5f9153d377305c517a812e78c6d54cd52a7376e2a3db9de5d9507a13"
+  },
+  {
+   "time_utc": "2026-04-22T04:52:59",
+   "direction": "out",
+   "method": "execute",
+   "counterparty": "UniversalRouter (contract)",
+   "counterparty_address": "0xC5b6786D7B64767D775877b0B6A319AD946B11B5",
+   "assets": "-0.05 ETH; +9,894.92 POKT",
+   "status": "ok",
+   "tx_hash": "0xc3faf4bdf321478bf6d92a08ecba7822a6197cfc1591ce8e38589c40cf6e6574"
+  },
+  {
+   "time_utc": "2026-04-26T05:03:19",
+   "direction": "out",
+   "method": "depositNative",
+   "counterparty": "SpokePoolPeriphery (contract)",
+   "counterparty_address": "0x10D8b8DaA26d307489803e10477De69C0492B610",
+   "assets": "-0.05 ETH",
+   "status": "ok",
+   "tx_hash": "0xb445dab4a09a04c5c6b5467e21c2d6e9ac37e236eb8bfcfc6397d95f9cdc6dd1"
+  },
+  {
+   "time_utc": "2026-04-29T09:54:31",
+   "direction": "out",
+   "method": "execute",
+   "counterparty": "UniversalRouter (contract)",
+   "counterparty_address": "0xC5b6786D7B64767D775877b0B6A319AD946B11B5",
+   "assets": "-5,000 POKT",
+   "status": "ok",
+   "tx_hash": "0x5e9e18d49477df6f835e8a14d8e4745787dd5dc5645bb018ce21a7a3c807b116"
+  },
+  {
+   "time_utc": "2026-05-01T12:52:29",
+   "direction": "out",
+   "method": "approve",
+   "counterparty": "Wrapped Ether (contract)",
+   "counterparty_address": "0x4200000000000000000000000000000000000006",
+   "assets": "no value",
+   "status": "ok",
+   "tx_hash": "0xa00f27b5180119066a862940ff30ed5754c3e1ab663e9c820f4db1a7003d01d0"
+  },
+  {
+   "time_utc": "2026-05-05T03:08:29",
+   "direction": "in",
+   "method": "transfer",
+   "counterparty": "EOA 0x628C…a9F1",
+   "counterparty_address": "0x628CeF059f245AaD76115b33C2A739821f89a9F1",
+   "assets": "+1.6e-08 ETH",
+   "status": "ok",
+   "tx_hash": "0x95431e7bab06789f29e93ff9cb4d991a30549ff5bba249b08d4b0a1d0f5841e2"
+  },
+  {
+   "time_utc": "2026-05-07T08:37:19",
+   "direction": "out",
+   "method": "swapExactAmountIn",
+   "counterparty": "AugustusV6 (contract)",
+   "counterparty_address": "0x6A000F20005980200259B80c5102003040001068",
+   "assets": "-0.05 ETH; +10,133.2 POKT",
+   "status": "ok",
+   "tx_hash": "0x93ca05c3e403c3e15bdd8465ff6ee7beb56f2364a89788e5f525533739c7afed"
+  },
+  {
+   "time_utc": "2026-05-09T13:37:27",
+   "direction": "out",
+   "method": "approve",
+   "counterparty": "TransparentUpgradeableProxy (contract)",
+   "counterparty_address": "0x764A726d9ceD0433A8D7643335919dEb03a9a935",
+   "assets": "no value",
+   "status": "ok",
+   "tx_hash": "0x437368b3e206fb775ad66759e122f2dd230b5b1a788389e9ed4bd71407ea0b22"
+  },
+  {
+   "time_utc": "2026-05-13T01:22:17",
+   "direction": "out",
+   "method": "approve",
+   "counterparty": "Wrapped Ether (contract)",
+   "counterparty_address": "0x4200000000000000000000000000000000000006",
+   "assets": "no value",
+   "status": "ok",
+   "tx_hash": "0x8ca103d6b4cd0730eb0370115718dbcdffedf449dda9c628451ad0a929bba9ea"
+  },
+  {
+   "time_utc": "2026-05-17T01:20:43",
+   "direction": "out",
+   "method": "approve",
+   "counterparty": "USD Coin (contract)",
+   "counterparty_address": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+   "assets": "no value",
+   "status": "ok",
+   "tx_hash": "0x63abafe43c4a516c00d6a204894834d3c958155075d198322892c63e656368b1"
+  },
+  {
+   "time_utc": "2026-05-20T15:44:35",
+   "direction": "out",
+   "method": "approve",
+   "counterparty": "USD Coin (contract)",
+   "counterparty_address": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+   "assets": "no value",
+   "status": "ok",
+   "tx_hash": "0x3aee1c6457b2e9db7fdb446400de83912bd602138fb8f0e1229cca176f0f0ff0"
+  },
+  {
+   "time_utc": "2026-05-23T02:13:09",
+   "direction": "out",
+   "method": "approve",
+   "counterparty": "USD Coin (contract)",
+   "counterparty_address": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+   "assets": "no value",
+   "status": "ok",
+   "tx_hash": "0xe46170bff8a542697bbf32ad15c78a13690224d0e49bb3812b22ebd9fd4b80bf"
+  },
+  {
+   "time_utc": "2026-05-30T04:24:07",
+   "direction": "out",
+   "method": "execute",
+   "counterparty": "LZMultiCall (contract)",
+   "counterparty_address": "0x7e07A9148E9149e430C6412b79A675028595Ff1f",
+   "assets": "-218.913 USDC",
+   "status": "ok",
+   "tx_hash": "0xe81fa5e86419f8cc9939498d77f7937c0eb849a4e913c1eec208b9c2551659d7"
+  },
+  {
+   "time_utc": "2026-06-06T13:57:49",
+   "direction": "out",
+   "method": "approve",
+   "counterparty": "USD Coin (contract)",
+   "counterparty_address": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+   "assets": "no value",
+   "status": "ok",
+   "tx_hash": "0xb5535a228c5daf017d920365fbf1dd3141ec9836afe6b467df9a266a7d49fe21"
+  },
+  {
+   "time_utc": "2026-06-10T15:20:25",
+   "direction": "out",
+   "method": "approve",
+   "counterparty": "TransparentUpgradeableProxy (contract)",
+   "counterparty_address": "0x764A726d9ceD0433A8D7643335919dEb03a9a935",
+   "assets": "no value",
+   "status": "ok",
+   "tx_hash": "0xdcfe130b0cd2c383a1308e419f7e1543c4eca7d13ab895bd548b8d1c28060385"
+  },
+  {
+   "time_utc": "2026-06-13T15:48:57",
+   "direction": "out",
+   "method": "bridge",
+   "counterparty": "Wormhole bridge contract",
+   "counterparty_address": "0x6c49e1eCfbe1Ab0184DdF5F2200b58827293940f",
+   "assets": "-18,737 POKT",
+   "status": "ok",
+   "tx_hash": "0x7928a0965e063d96b17f61a748643137ea518e403c53d830e7ec632fd1d752b0"
+  },
+  {
+   "time_utc": "2026-06-15T12:55:19",
+   "direction": "out",
+   "method": "swap",
+   "counterparty": "MetaAggregationRouterV2 (contract)",
+   "counterparty_address": "0x6131B5fae19EA4f9D964eAc0408E4408b66337b5",
+   "assets": "-0.0476512 ETH; +10,010.1 POKT",
+   "status": "ok",
+   "tx_hash": "0x0079df0706360121eeb6f2417bcedcc22a8f48f69e6d6763d46de4e3be137566"
+  },
+  {
+   "time_utc": "2026-06-20T12:16:09",
+   "direction": "out",
+   "method": "execute",
+   "counterparty": "UniversalRouter (contract)",
+   "counterparty_address": "0xcAF22ce31298CF2BF1D152862F80216478ad7c67",
+   "assets": "-0.05 ETH; +11,046.6 POKT",
+   "status": "ok",
+   "tx_hash": "0xcb9aff118d77bb4a1aed5dbb01b7d2fab8cc4c82346e5fab20441a710dd84e8b"
+  },
+  {
+   "time_utc": "2026-06-26T12:13:19",
+   "direction": "out",
+   "method": "swapExactAmountIn",
+   "counterparty": "AugustusV6 (contract)",
+   "counterparty_address": "0x6A000F20005980200259B80c5102003040001068",
+   "assets": "-0.05 ETH; +10,384.6 POKT",
+   "status": "ok",
+   "tx_hash": "0xd3b7510244c01763999c9e32acf9c39a930f5bc29df528479105c13902187321"
+  },
+  {
+   "time_utc": "2026-06-28T10:07:25",
+   "direction": "out",
+   "method": "swapExactAmountIn",
+   "counterparty": "AugustusV6 (contract)",
+   "counterparty_address": "0x6A000F20005980200259B80c5102003040001068",
+   "assets": "-0.05 ETH; +9,338.69 POKT",
+   "status": "ok",
+   "tx_hash": "0x20fa92eda2fb8b65d176b9a017d04773e4ecd8dc0e2b57943b8c748ba30fa9ae"
+  },
+  {
+   "time_utc": "2026-07-03T07:10:45",
+   "direction": "out",
+   "method": "approve",
+   "counterparty": "TransparentUpgradeableProxy (contract)",
+   "counterparty_address": "0x764A726d9ceD0433A8D7643335919dEb03a9a935",
+   "assets": "no value",
+   "status": "ok",
+   "tx_hash": "0x660ceb368085d6748d3842d8909e3b3d8154f87a4b7eaaf8518db67cc5ef2651"
+  },
+  {
+   "time_utc": "2026-07-08T05:40:39",
+   "direction": "out",
+   "method": "bridge",
+   "counterparty": "Wormhole bridge contract",
+   "counterparty_address": "0x6c49e1eCfbe1Ab0184DdF5F2200b58827293940f",
+   "assets": "-49,402.7 POKT",
+   "status": "ok",
+   "tx_hash": "0xa0b9be532bf98912a8e71c6f51c3bae136b296124aff52c9ba5905dc4cdeb438"
+  },
+  {
+   "time_utc": "2026-07-11T19:44:09",
+   "direction": "out",
+   "method": "approve",
+   "counterparty": "TransparentUpgradeableProxy (contract)",
+   "counterparty_address": "0x764A726d9ceD0433A8D7643335919dEb03a9a935",
+   "assets": "no value",
+   "status": "ok",
+   "tx_hash": "0x66f463bacbb46358adef522ff7138f8f7d8b77469658e8970229f4cc4a6b4ae6"
+  },
+  {
+   "time_utc": "2026-07-15T23:28:33",
+   "direction": "out",
+   "method": "swapExactAmountIn",
+   "counterparty": "AugustusV6 (contract)",
+   "counterparty_address": "0x6A000F20005980200259B80c5102003040001068",
+   "assets": "-0.05 ETH; +12,612.7 POKT",
+   "status": "ok",
+   "tx_hash": "0xd1cdb683e1f84042ede321ea31b0bcb59d4a9efab4ef4e5f1d628e67a79b3396"
+  },
+  {
+   "time_utc": "2026-07-17T00:14:37",
+   "direction": "out",
+   "method": "swapExactAmountIn",
+   "counterparty": "AugustusV6 (contract)",
+   "counterparty_address": "0x6A000F20005980200259B80c5102003040001068",
+   "assets": "-0.05 ETH; +12,150.5 POKT",
+   "status": "ok",
+   "tx_hash": "0x2a25a39c448ec1a555acb66adf1edbd0583c72cc79e314db51682d8303fd8ce9"
+  },
+  {
+   "time_utc": "2026-07-18T06:40:29",
+   "direction": "out",
+   "method": "swap",
+   "counterparty": "MetaAggregationRouterV2 (contract)",
+   "counterparty_address": "0x6131B5fae19EA4f9D964eAc0408E4408b66337b5",
+   "assets": "-0.05 ETH; +11,507.9 POKT",
+   "status": "ok",
+   "tx_hash": "0xca97a9764d672ef9d1ca94b39e2758a7fd267171b6971aabf40c1af8d1cef643"
+  },
+  {
+   "time_utc": "2026-07-20T04:55:27",
+   "direction": "out",
+   "method": "bridge",
+   "counterparty": "Wormhole bridge contract",
+   "counterparty_address": "0x6c49e1eCfbe1Ab0184DdF5F2200b58827293940f",
+   "assets": "-72,258.5 POKT",
+   "status": "ok",
+   "tx_hash": "0x0383026fb55a7fe95cdd20df8dd0e37d21273356367f08a4d3d07e6bc3f85626"
+  },
+  {
+   "time_utc": "2026-07-21T03:51:59",
+   "direction": "out",
+   "method": "swap",
+   "counterparty": "MetaAggregationRouterV2 (contract)",
+   "counterparty_address": "0x6131B5fae19EA4f9D964eAc0408E4408b66337b5",
+   "assets": "+13,257.5 POKT, -100 USDC",
+   "status": "ok",
+   "tx_hash": "0x4a6531c0f8f57af07268d2d7b4f2e6a817823c88885b6915ef77a66a5466b262"
+  },
+  {
+   "time_utc": "2026-07-21T18:02:59",
+   "direction": "out",
+   "method": "swapExactAmountIn",
+   "counterparty": "AugustusV6 (contract)",
+   "counterparty_address": "0x6A000F20005980200259B80c5102003040001068",
+   "assets": "-0.05 ETH; +12,358.6 POKT",
+   "status": "ok",
+   "tx_hash": "0x103e975c32026799595c88be0c83efe0842a86d2a657d60b537043b7d934ce7b"
+  },
+  {
+   "time_utc": "2026-07-21T23:51:03",
+   "direction": "out",
+   "method": "swap",
+   "counterparty": "MetaAggregationRouterV2 (contract)",
+   "counterparty_address": "0x6131B5fae19EA4f9D964eAc0408E4408b66337b5",
+   "assets": "-0.1 ETH; +25,776.3 POKT",
+   "status": "ok",
+   "tx_hash": "0xaa1b4dae16a250399dbc947352a819cecbc1b7c81e5ed5eebc789b50e1f7e303"
+  },
+  {
+   "time_utc": "2026-07-23T12:36:23",
+   "direction": "out",
+   "method": "swap",
+   "counterparty": "MetaAggregationRouterV2 (contract)",
+   "counterparty_address": "0x6131B5fae19EA4f9D964eAc0408E4408b66337b5",
+   "assets": "-0.05 ETH; +12,870.1 POKT",
+   "status": "ok",
+   "tx_hash": "0x25b3d491e02e54865f66666b3ebaca11750e7f3b86e9c19ffe3d323b495a9f17"
+  },
+  {
+   "time_utc": "2026-07-28T00:08:51",
+   "direction": "out",
+   "method": "approve",
+   "counterparty": "USD Coin (contract)",
+   "counterparty_address": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+   "assets": "no value",
+   "status": "ok",
+   "tx_hash": "0x44fd6c833c874c03fc7aa98d999b2da4fe4bd2552f32e7f5669e7e8a8e9e6ad7"
+  },
+  {
+   "time_utc": "2026-07-30T13:52:09",
+   "direction": "out",
+   "method": "swapExactAmountIn",
+   "counterparty": "AugustusV6 (contract)",
+   "counterparty_address": "0x6A000F20005980200259B80c5102003040001068",
+   "assets": "-0.1 ETH",
+   "status": "failed",
+   "tx_hash": "0x1918a430521fe8c365e8e3753488c11fd050698b73d27b00265a981681d9000e"
+  },
+  {
+   "time_utc": "2026-08-04T20:24:39",
+   "direction": "out",
+   "method": "swapExactAmountIn",
+   "counterparty": "AugustusV6 (contract)",
+   "counterparty_address": "0x6A000F20005980200259B80c5102003040001068",
+   "assets": "+170.863 USDC, -25,000 POKT",
+   "status": "ok",
+   "tx_hash": "0x9e4a711042cb6b53b3c3993dc75707b8570cf8c4c322f7400a40467e1c8c34c4"
+  },
+  {
+   "time_utc": "2026-08-13T16:28:51",
+   "direction": "out",
+   "method": "swap",
+   "counterparty": "MetaAggregationRouterV2 (contract)",
+   "counterparty_address": "0x6131B5fae19EA4f9D964eAc0408E4408b66337b5",
+   "assets": "-0.1 ETH; +28,168.3 POKT",
+   "status": "ok",
+   "tx_hash": "0x66fc71a7787f0dfc20e460a8a9f8119cd33e5fac204fb98b2be2c7a228a84eed"
+  },
+  {
+   "time_utc": "2026-08-15T07:46:19",
+   "direction": "out",
+   "method": "swapExactAmountIn",
+   "counterparty": "AugustusV6 (contract)",
+   "counterparty_address": "0x6A000F20005980200259B80c5102003040001068",
+   "assets": "-0.05 ETH; +14,224.2 POKT",
+   "status": "ok",
+   "tx_hash": "0x17644c9f3c669f97cecee4b6cfe55d92d3807c927654b6869ca3667d8018566d"
+  },
+  {
+   "time_utc": "2026-08-17T10:10:03",
+   "direction": "out",
+   "method": "swap",
+   "counterparty": "MetaAggregationRouterV2 (contract)",
+   "counterparty_address": "0x6131B5fae19EA4f9D964eAc0408E4408b66337b5",
+   "assets": "-0.1 ETH; +27,631.8 POKT",
+   "status": "ok",
+   "tx_hash": "0xe8cf68238ae63caf48fcc6eb834716de08283746d1c26fa83f18774951adcf3a"
+  },
+  {
+   "time_utc": "2026-08-19T01:29:21",
+   "direction": "out",
+   "method": "swapExactAmountIn",
+   "counterparty": "AugustusV6 (contract)",
+   "counterparty_address": "0x6A000F20005980200259B80c5102003040001068",
+   "assets": "+137.057 USDC, -20,000 POKT",
+   "status": "ok",
+   "tx_hash": "0x0b88bd795d4cc36aca3bd02ece7ee76cf053f7c4817b2edc87503ff4778e70f7"
+  },
+  {
+   "time_utc": "2026-08-19T20:55:57",
+   "direction": "out",
+   "method": "transfer",
+   "counterparty": "USD Coin (contract)",
+   "counterparty_address": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+   "assets": "-932.224 USDC",
+   "status": "ok",
+   "tx_hash": "0xa75dba1c10df7f03004d97954720454c893fdef374c8183866ffebfd0ff91d2a"
+  },
+  {
+   "time_utc": "2026-08-20T20:54:03",
+   "direction": "out",
+   "method": "approve",
+   "counterparty": "USD Coin (contract)",
+   "counterparty_address": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+   "assets": "no value",
+   "status": "ok",
+   "tx_hash": "0x8ca853576a763286cf26ace274941d9234e47126ceb6829f6a0b5af6e9a1cce2"
+  },
+  {
+   "time_utc": "2026-08-21T13:38:19",
+   "direction": "out",
+   "method": "swap",
+   "counterparty": "MetaAggregationRouterV2 (contract)",
+   "counterparty_address": "0x6131B5fae19EA4f9D964eAc0408E4408b66337b5",
+   "assets": "-0.05 ETH",
+   "status": "failed",
+   "tx_hash": "0x34c61004364003702871c42d946f26e022a91729ec1f6992e3a47d92bba28a30"
+  },
+  {
+   "time_utc": "2026-08-22T04:21:05",
+   "direction": "out",
+   "method": "swap",
+   "counterparty": "MetaAggregationRouterV2 (contract)",
+   "counterparty_address": "0x6131B5fae19EA4f9D964eAc0408E4408b66337b5",
+   "assets": "no value",
+   "status": "failed",
+   "tx_hash": "0x62794d7e483b0c76c71c39f75729532e48b73cb17007a78352fe58c88e9d77e2"
+  },
+  {
+   "time_utc": "2026-08-23T08:31:09",
+   "direction": "out",
+   "method": "swap",
+   "counterparty": "MetaAggregationRouterV2 (contract)",
+   "counterparty_address": "0x6131B5fae19EA4f9D964eAc0408E4408b66337b5",
+   "assets": "+20,149.9 POKT, -149 USDC",
+   "status": "ok",
+   "tx_hash": "0x0d819cd9084a3c55ba178fd62781a87b72faa95417cd3d06b40bc6a6c9aebbd9"
+  },
+  {
+   "time_utc": "2026-08-27T01:11:41",
+   "direction": "out",
+   "method": "swap",
+   "counterparty": "MetaAggregationRouterV2 (contract)",
+   "counterparty_address": "0x6131B5fae19EA4f9D964eAc0408E4408b66337b5",
+   "assets": "+10,056.1 POKT, -71.9 USDC",
+   "status": "ok",
+   "tx_hash": "0xea277030c5dcb8a976c3ede6879076bf5844b03c7d49080165de02cc866b4335"
+  },
+  {
+   "time_utc": "2026-08-31T04:20:19",
+   "direction": "out",
+   "method": "swap",
+   "counterparty": "MetaAggregationRouterV2 (contract)",
+   "counterparty_address": "0x6131B5fae19EA4f9D964eAc0408E4408b66337b5",
+   "assets": "-0.05 ETH; +16,764 POKT",
+   "status": "ok",
+   "tx_hash": "0x75d51476e29b62315354579c2c1ff3f70b8c80119b63b7632bd8b69f3a86dd8d"
+  },
+  {
+   "time_utc": "2026-08-31T14:41:41",
+   "direction": "out",
+   "method": "swapExactAmountIn",
+   "counterparty": "AugustusV6 (contract)",
+   "counterparty_address": "0x6A000F20005980200259B80c5102003040001068",
+   "assets": "-0.05 ETH; +17,030.5 POKT",
+   "status": "ok",
+   "tx_hash": "0x70df4ae2916176e361da8880e6a0585ed152217c9a9e89f548229dfe190c6e36"
+  },
+  {
+   "time_utc": "2026-09-01T15:52:23",
+   "direction": "out",
+   "method": "swap",
+   "counterparty": "MetaAggregationRouterV2 (contract)",
+   "counterparty_address": "0x6131B5fae19EA4f9D964eAc0408E4408b66337b5",
+   "assets": "-0.0298 ETH; +10,026.8 POKT",
+   "status": "ok",
+   "tx_hash": "0x848a76d2fc34ba90fc43d53e6ed1fe836d97625f97ff76a08262431bb4692ce6"
+  },
+  {
+   "time_utc": "2026-09-03T02:28:35",
+   "direction": "out",
+   "method": "swapExactAmountIn",
+   "counterparty": "AugustusV6 (contract)",
+   "counterparty_address": "0x6A000F20005980200259B80c5102003040001068",
+   "assets": "-0.0334 ETH; +10,078.7 POKT",
+   "status": "ok",
+   "tx_hash": "0x832d2f6673c9eae8d298cd9c55a522598f684bd3be91a2799e70f17864f0d6b6"
+  },
+  {
+   "time_utc": "2026-09-08T01:04:53",
+   "direction": "out",
+   "method": "swapExactAmountIn",
+   "counterparty": "AugustusV6 (contract)",
+   "counterparty_address": "0x6A000F20005980200259B80c5102003040001068",
+   "assets": "-0.05 ETH; +16,163 POKT",
+   "status": "ok",
+   "tx_hash": "0xc695fdf1de825a165eecea86ff6390a42fff2943fc241d2d3844c302a82445b0"
+  },
+  {
+   "time_utc": "2026-09-08T13:19:51",
+   "direction": "out",
+   "method": "swapExactAmountIn",
+   "counterparty": "AugustusV6 (contract)",
+   "counterparty_address": "0x6A000F20005980200259B80c5102003040001068",
+   "assets": "-0.08 ETH; +24,349.1 POKT",
+   "status": "ok",
+   "tx_hash": "0x449b5d84e8675edddcd362945bf9766d7fb558137fd14612aa663a2614b2c5cd"
+  },
+  {
+   "time_utc": "2026-09-10T07:31:21",
+   "direction": "in",
+   "method": "transfer",
+   "counterparty": "Binance hot wallet (public tag)",
+   "counterparty_address": "0x3304E22DDaa22bCdC5fCa2269b418046aE7b566A",
+   "assets": "+1.99995 ETH",
+   "status": "ok",
+   "tx_hash": "0xa3a1d0d2cf040ff3aed92e0391f358411b44e016095463d51a174a115c4f14d8"
+  },
+  {
+   "time_utc": "2026-09-13T07:21:57",
+   "direction": "out",
+   "method": "transfer",
+   "counterparty": "USD Coin (contract)",
+   "counterparty_address": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+   "assets": "-779.556 USDC",
+   "status": "ok",
+   "tx_hash": "0x3ad3db33c4a503c9d0ff464acacbc8a340140cd6151d847a4434f7d3fc867c2c"
+  }
+ ]
+}

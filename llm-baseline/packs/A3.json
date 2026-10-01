@@ -1,0 +1,683 @@
+{
+ "address": "0x5ad23b36897e13753d40a7d790d096ea40582c36",
+ "chain": "Base (8453)",
+ "data_window": "recent public explorer history (up to full history for one address, otherwise ~200 latest)",
+ "account_flags": null,
+ "features": {
+  "records": 200,
+  "outgoing": 199,
+  "incoming": 1,
+  "span_days": 19.1,
+  "first_seen_utc": "2026-09-07T15:05:17",
+  "last_seen_utc": "2026-09-26T16:39:03",
+  "outgoing_gap_seconds": {
+   "median": 4697.0,
+   "p10": 1042.0,
+   "p90": 18600.0
+  },
+  "outgoing_by_hour_kst": [
+   5,
+   11,
+   9,
+   2,
+   6,
+   10,
+   10,
+   10,
+   9,
+   8,
+   9,
+   10,
+   7,
+   11,
+   11,
+   8,
+   10,
+   10,
+   4,
+   6,
+   3,
+   9,
+   7,
+   14
+  ],
+  "hour_evenness_0to1": 0.98,
+  "distinct_counterparties_out": 1,
+  "distinct_counterparties_in": 1,
+  "top_methods_out": [
+   [
+    "swapExactTokensForETH",
+    102
+   ],
+   [
+    "swapExactETHForTokens",
+    97
+   ]
+  ],
+  "most_common_eth_amount_out": {
+   "wei": "853810000000000",
+   "eth": 0.00085381,
+   "count": 1,
+   "share_of_valued_out": 0.01
+  },
+  "failed_txs": 0
+ },
+ "top_counterparties": [
+  {
+   "address": "0xcF77a3Ba9A5CA399B7c97c74d54e5b1Beb874E43",
+   "label": "Router (contract)",
+   "is_contract": true,
+   "out": 199,
+   "in": 0
+  },
+  {
+   "address": "0xdb00C43CE325Db1aDeD5E1812a56d253E9626E3f",
+   "label": "EOA 0xdb00…6E3f",
+   "is_contract": false,
+   "out": 0,
+   "in": 1
+  }
+ ],
+ "transactions_sample": [
+  {
+   "time_utc": "2026-09-07T15:05:17",
+   "direction": "out",
+   "method": "swapExactTokensForETH",
+   "counterparty": "Router (contract)",
+   "counterparty_address": "0xcF77a3Ba9A5CA399B7c97c74d54e5b1Beb874E43",
+   "assets": "no value",
+   "status": "ok",
+   "tx_hash": "0x68dfb9bca0d6845482303699a794997a774e26695a0eddd9e1c46acef7163bb0"
+  },
+  {
+   "time_utc": "2026-09-07T22:32:29",
+   "direction": "out",
+   "method": "swapExactETHForTokens",
+   "counterparty": "Router (contract)",
+   "counterparty_address": "0xcF77a3Ba9A5CA399B7c97c74d54e5b1Beb874E43",
+   "assets": "-0.00032463 ETH",
+   "status": "ok",
+   "tx_hash": "0x5e6930561b7ec5678e5bac3658f72d4d0443686801c85d4e17676e30ec1c6960"
+  },
+  {
+   "time_utc": "2026-09-08T08:52:27",
+   "direction": "out",
+   "method": "swapExactTokensForETH",
+   "counterparty": "Router (contract)",
+   "counterparty_address": "0xcF77a3Ba9A5CA399B7c97c74d54e5b1Beb874E43",
+   "assets": "no value",
+   "status": "ok",
+   "tx_hash": "0xbd5641a5e0757ba72df1355025e441b1cf5f52f944dc40953509beead5e5c7b5"
+  },
+  {
+   "time_utc": "2026-09-08T16:14:33",
+   "direction": "out",
+   "method": "swapExactTokensForETH",
+   "counterparty": "Router (contract)",
+   "counterparty_address": "0xcF77a3Ba9A5CA399B7c97c74d54e5b1Beb874E43",
+   "assets": "no value",
+   "status": "ok",
+   "tx_hash": "0x2a68c48ac848ba3ef54a17eb24766373c0ab99ce2f53b2aac2181aa77880cc47"
+  },
+  {
+   "time_utc": "2026-09-09T00:46:11",
+   "direction": "out",
+   "method": "swapExactETHForTokens",
+   "counterparty": "Router (contract)",
+   "counterparty_address": "0xcF77a3Ba9A5CA399B7c97c74d54e5b1Beb874E43",
+   "assets": "-0.0003713 ETH",
+   "status": "ok",
+   "tx_hash": "0x4e66333949b1bf150db750785617d2e41e8c70ad7820ac4f3e2133165c18cc07"
+  },
+  {
+   "time_utc": "2026-09-09T07:20:23",
+   "direction": "out",
+   "method": "swapExactETHForTokens",
+   "counterparty": "Router (contract)",
+   "counterparty_address": "0xcF77a3Ba9A5CA399B7c97c74d54e5b1Beb874E43",
+   "assets": "-0.00063033 ETH",
+   "status": "ok",
+   "tx_hash": "0xf32d5bbcc10311b5efc4c2b202b1f99376c7635366ff2a6f1cad7f6eb63a0fc5"
+  },
+  {
+   "time_utc": "2026-09-09T18:21:37",
+   "direction": "out",
+   "method": "swapExactETHForTokens",
+   "counterparty": "Router (contract)",
+   "counterparty_address": "0xcF77a3Ba9A5CA399B7c97c74d54e5b1Beb874E43",
+   "assets": "-0.00061489 ETH",
+   "status": "ok",
+   "tx_hash": "0x0afc1ae47d970d28020a37235f1ed83f789c083c5c1e557f805ca28ab33680a9"
+  },
+  {
+   "time_utc": "2026-09-10T02:58:39",
+   "direction": "out",
+   "method": "swapExactETHForTokens",
+   "counterparty": "Router (contract)",
+   "counterparty_address": "0xcF77a3Ba9A5CA399B7c97c74d54e5b1Beb874E43",
+   "assets": "-0.00054511 ETH",
+   "status": "ok",
+   "tx_hash": "0x939e568113fd80d7e8cd99de1284149cdddeeacd572cfc6477795fcd6e68ce2a"
+  },
+  {
+   "time_utc": "2026-09-10T04:07:33",
+   "direction": "out",
+   "method": "swapExactTokensForETH",
+   "counterparty": "Router (contract)",
+   "counterparty_address": "0xcF77a3Ba9A5CA399B7c97c74d54e5b1Beb874E43",
+   "assets": "no value",
+   "status": "ok",
+   "tx_hash": "0xbecc1282ae39f101bd5976cb1002219261d75b6725a486ac284e702dc942aad7"
+  },
+  {
+   "time_utc": "2026-09-11T05:15:03",
+   "direction": "out",
+   "method": "swapExactTokensForETH",
+   "counterparty": "Router (contract)",
+   "counterparty_address": "0xcF77a3Ba9A5CA399B7c97c74d54e5b1Beb874E43",
+   "assets": "no value",
+   "status": "ok",
+   "tx_hash": "0x7e42cb8d380da638c47b77a09c67ddd7c0f65d1867ebf4151a27f56b078a0584"
+  },
+  {
+   "time_utc": "2026-09-11T15:47:45",
+   "direction": "out",
+   "method": "swapExactTokensForETH",
+   "counterparty": "Router (contract)",
+   "counterparty_address": "0xcF77a3Ba9A5CA399B7c97c74d54e5b1Beb874E43",
+   "assets": "no value",
+   "status": "ok",
+   "tx_hash": "0xc96369fbf0a1cd0ea40dcd394f22b864069ddb0b8031064e4256ae998fa331e6"
+  },
+  {
+   "time_utc": "2026-09-11T19:39:23",
+   "direction": "out",
+   "method": "swapExactTokensForETH",
+   "counterparty": "Router (contract)",
+   "counterparty_address": "0xcF77a3Ba9A5CA399B7c97c74d54e5b1Beb874E43",
+   "assets": "no value",
+   "status": "ok",
+   "tx_hash": "0x0e478dedb94c9064ba79801800af59db303e4e225e5cb6f4412bd7a05d636460"
+  },
+  {
+   "time_utc": "2026-09-12T01:10:35",
+   "direction": "out",
+   "method": "swapExactTokensForETH",
+   "counterparty": "Router (contract)",
+   "counterparty_address": "0xcF77a3Ba9A5CA399B7c97c74d54e5b1Beb874E43",
+   "assets": "no value",
+   "status": "ok",
+   "tx_hash": "0xee3cc607cfdc2628ceb4f3a24af9c91ca1b548b098a125289cc0df94e8de6ba7"
+  },
+  {
+   "time_utc": "2026-09-12T05:31:37",
+   "direction": "out",
+   "method": "swapExactETHForTokens",
+   "counterparty": "Router (contract)",
+   "counterparty_address": "0xcF77a3Ba9A5CA399B7c97c74d54e5b1Beb874E43",
+   "assets": "-0.000326087 ETH",
+   "status": "ok",
+   "tx_hash": "0xd21634a6a05f101fd39bd0056a8eecb3ed144c8f43c359404d6b4511ff678444"
+  },
+  {
+   "time_utc": "2026-09-12T13:39:11",
+   "direction": "out",
+   "method": "swapExactTokensForETH",
+   "counterparty": "Router (contract)",
+   "counterparty_address": "0xcF77a3Ba9A5CA399B7c97c74d54e5b1Beb874E43",
+   "assets": "no value",
+   "status": "ok",
+   "tx_hash": "0xeb1da52f8f24c9da362db46d479fd2f67641eb41962bcded8ea3f331b261c454"
+  },
+  {
+   "time_utc": "2026-09-12T20:16:07",
+   "direction": "out",
+   "method": "swapExactETHForTokens",
+   "counterparty": "Router (contract)",
+   "counterparty_address": "0xcF77a3Ba9A5CA399B7c97c74d54e5b1Beb874E43",
+   "assets": "-0.00057799 ETH",
+   "status": "ok",
+   "tx_hash": "0x5ee63d22ea8fde34c0c2359ae97fade2c24495a39bf7000d2129fd2a173ef9b0"
+  },
+  {
+   "time_utc": "2026-09-13T05:37:45",
+   "direction": "out",
+   "method": "swapExactETHForTokens",
+   "counterparty": "Router (contract)",
+   "counterparty_address": "0xcF77a3Ba9A5CA399B7c97c74d54e5b1Beb874E43",
+   "assets": "-0.000504062 ETH",
+   "status": "ok",
+   "tx_hash": "0x1464649d4a88b20d60e254c5bcac1618d4937aa84c0eacf2486c1074f1d6147c"
+  },
+  {
+   "time_utc": "2026-09-13T09:49:35",
+   "direction": "out",
+   "method": "swapExactTokensForETH",
+   "counterparty": "Router (contract)",
+   "counterparty_address": "0xcF77a3Ba9A5CA399B7c97c74d54e5b1Beb874E43",
+   "assets": "no value",
+   "status": "ok",
+   "tx_hash": "0xcc71985b5297a7df629864a720e3c478e4b70a43d824e4a1b4f182c82204dec7"
+  },
+  {
+   "time_utc": "2026-09-13T14:26:01",
+   "direction": "out",
+   "method": "swapExactTokensForETH",
+   "counterparty": "Router (contract)",
+   "counterparty_address": "0xcF77a3Ba9A5CA399B7c97c74d54e5b1Beb874E43",
+   "assets": "no value",
+   "status": "ok",
+   "tx_hash": "0xb20e4b1c3873adec4a1b01eb784a5500394970a6fe9674b2913c7e5904724b8d"
+  },
+  {
+   "time_utc": "2026-09-13T16:08:15",
+   "direction": "out",
+   "method": "swapExactTokensForETH",
+   "counterparty": "Router (contract)",
+   "counterparty_address": "0xcF77a3Ba9A5CA399B7c97c74d54e5b1Beb874E43",
+   "assets": "no value",
+   "status": "ok",
+   "tx_hash": "0x887bd40133123feba6531fe63e9aabaa886c1170b4464308821b98d4f5c03a25"
+  },
+  {
+   "time_utc": "2026-09-13T20:02:23",
+   "direction": "out",
+   "method": "swapExactETHForTokens",
+   "counterparty": "Router (contract)",
+   "counterparty_address": "0xcF77a3Ba9A5CA399B7c97c74d54e5b1Beb874E43",
+   "assets": "-0.000302191 ETH",
+   "status": "ok",
+   "tx_hash": "0x2be651734e4a50cee43803cf2f89fe7f3cc799563bfcda5896509caff9add2b9"
+  },
+  {
+   "time_utc": "2026-09-13T22:15:33",
+   "direction": "out",
+   "method": "swapExactETHForTokens",
+   "counterparty": "Router (contract)",
+   "counterparty_address": "0xcF77a3Ba9A5CA399B7c97c74d54e5b1Beb874E43",
+   "assets": "-0.00032674 ETH",
+   "status": "ok",
+   "tx_hash": "0x3edc90a29cdddb304fe85d6ea0ad7ef11c267a83b1a47097864c7fb7c4b2973b"
+  },
+  {
+   "time_utc": "2026-09-14T05:05:21",
+   "direction": "out",
+   "method": "swapExactTokensForETH",
+   "counterparty": "Router (contract)",
+   "counterparty_address": "0xcF77a3Ba9A5CA399B7c97c74d54e5b1Beb874E43",
+   "assets": "no value",
+   "status": "ok",
+   "tx_hash": "0xc064d2be9cec05889aff0c3ae5d7dded73124a437bafa446d81b107f023c2e6d"
+  },
+  {
+   "time_utc": "2026-09-14T08:35:23",
+   "direction": "out",
+   "method": "swapExactETHForTokens",
+   "counterparty": "Router (contract)",
+   "counterparty_address": "0xcF77a3Ba9A5CA399B7c97c74d54e5b1Beb874E43",
+   "assets": "-0.00037054 ETH",
+   "status": "ok",
+   "tx_hash": "0x6e6011a0352e91947435041d1bd3c66579c59b662397673770d2501915d8c50b"
+  },
+  {
+   "time_utc": "2026-09-14T17:28:27",
+   "direction": "out",
+   "method": "swapExactETHForTokens",
+   "counterparty": "Router (contract)",
+   "counterparty_address": "0xcF77a3Ba9A5CA399B7c97c74d54e5b1Beb874E43",
+   "assets": "-0.000440971 ETH",
+   "status": "ok",
+   "tx_hash": "0x5ac3bb3496f7c876656b6764dd80a94e71da02654c71e5813470b0aa21f99028"
+  },
+  {
+   "time_utc": "2026-09-14T22:08:25",
+   "direction": "out",
+   "method": "swapExactETHForTokens",
+   "counterparty": "Router (contract)",
+   "counterparty_address": "0xcF77a3Ba9A5CA399B7c97c74d54e5b1Beb874E43",
+   "assets": "-0.000704107 ETH",
+   "status": "ok",
+   "tx_hash": "0xf763e1016bca21845ec6e9e2fdbe878a26d4ca61c389f43840680e8d90ba9aa9"
+  },
+  {
+   "time_utc": "2026-09-15T00:47:11",
+   "direction": "out",
+   "method": "swapExactTokensForETH",
+   "counterparty": "Router (contract)",
+   "counterparty_address": "0xcF77a3Ba9A5CA399B7c97c74d54e5b1Beb874E43",
+   "assets": "no value",
+   "status": "ok",
+   "tx_hash": "0xb798a45e97f053e57311c77af09b64be189d230d417c8b176b8d42c0c5b9e2e5"
+  },
+  {
+   "time_utc": "2026-09-15T09:14:31",
+   "direction": "out",
+   "method": "swapExactETHForTokens",
+   "counterparty": "Router (contract)",
+   "counterparty_address": "0xcF77a3Ba9A5CA399B7c97c74d54e5b1Beb874E43",
+   "assets": "-0.00060681 ETH",
+   "status": "ok",
+   "tx_hash": "0x8edb787ddf3a296cd9708f93950eada7f00eb4a39135424a4fec9fd05150cde0"
+  },
+  {
+   "time_utc": "2026-09-15T14:08:47",
+   "direction": "out",
+   "method": "swapExactETHForTokens",
+   "counterparty": "Router (contract)",
+   "counterparty_address": "0xcF77a3Ba9A5CA399B7c97c74d54e5b1Beb874E43",
+   "assets": "-0.00052515 ETH",
+   "status": "ok",
+   "tx_hash": "0x5bc09991987bd3d19daa058a306104e060ba1cdd49cbb6f00c4dbb36e46ac484"
+  },
+  {
+   "time_utc": "2026-09-15T20:55:19",
+   "direction": "out",
+   "method": "swapExactTokensForETH",
+   "counterparty": "Router (contract)",
+   "counterparty_address": "0xcF77a3Ba9A5CA399B7c97c74d54e5b1Beb874E43",
+   "assets": "no value",
+   "status": "ok",
+   "tx_hash": "0x823d5f2783f1210b74411e2eaf209fe017f726512e6c6a9efdaa5a65dd2ea427"
+  },
+  {
+   "time_utc": "2026-09-16T01:01:13",
+   "direction": "out",
+   "method": "swapExactTokensForETH",
+   "counterparty": "Router (contract)",
+   "counterparty_address": "0xcF77a3Ba9A5CA399B7c97c74d54e5b1Beb874E43",
+   "assets": "no value",
+   "status": "ok",
+   "tx_hash": "0x746b8c5e19d2224519bbb6710bcb803b3d2c8957bc1dd644866541851bbdde56"
+  },
+  {
+   "time_utc": "2026-09-16T04:43:03",
+   "direction": "out",
+   "method": "swapExactETHForTokens",
+   "counterparty": "Router (contract)",
+   "counterparty_address": "0xcF77a3Ba9A5CA399B7c97c74d54e5b1Beb874E43",
+   "assets": "-0.00027096 ETH",
+   "status": "ok",
+   "tx_hash": "0x06bee9f4a3b8c0136cce200ae5995f5eceb348e7e5623de4db1c74ae544de49b"
+  },
+  {
+   "time_utc": "2026-09-16T13:18:19",
+   "direction": "out",
+   "method": "swapExactETHForTokens",
+   "counterparty": "Router (contract)",
+   "counterparty_address": "0xcF77a3Ba9A5CA399B7c97c74d54e5b1Beb874E43",
+   "assets": "-0.00024165 ETH",
+   "status": "ok",
+   "tx_hash": "0x5f0426c0ebb92ba407f7896a50d44bd346bf7b71d9d4be81f1e510a914811d0c"
+  },
+  {
+   "time_utc": "2026-09-16T23:31:23",
+   "direction": "out",
+   "method": "swapExactETHForTokens",
+   "counterparty": "Router (contract)",
+   "counterparty_address": "0xcF77a3Ba9A5CA399B7c97c74d54e5b1Beb874E43",
+   "assets": "-0.00023687 ETH",
+   "status": "ok",
+   "tx_hash": "0x87e2b918be1872d4e01c414e41242156b9ea57f83c137a7b29755bf6aa07282a"
+  },
+  {
+   "time_utc": "2026-09-17T05:36:51",
+   "direction": "out",
+   "method": "swapExactETHForTokens",
+   "counterparty": "Router (contract)",
+   "counterparty_address": "0xcF77a3Ba9A5CA399B7c97c74d54e5b1Beb874E43",
+   "assets": "-0.000251777 ETH",
+   "status": "ok",
+   "tx_hash": "0xa2fc4e05c5132d66cee6526f084c9b12aea39ccc98f6a1233a74537998a51583"
+  },
+  {
+   "time_utc": "2026-09-17T13:14:17",
+   "direction": "out",
+   "method": "swapExactTokensForETH",
+   "counterparty": "Router (contract)",
+   "counterparty_address": "0xcF77a3Ba9A5CA399B7c97c74d54e5b1Beb874E43",
+   "assets": "no value",
+   "status": "ok",
+   "tx_hash": "0x13c896f2ca87856ee0de102d7f763f39dbddab067697734af2bf6ba5b57b61a5"
+  },
+  {
+   "time_utc": "2026-09-18T04:23:27",
+   "direction": "out",
+   "method": "swapExactTokensForETH",
+   "counterparty": "Router (contract)",
+   "counterparty_address": "0xcF77a3Ba9A5CA399B7c97c74d54e5b1Beb874E43",
+   "assets": "no value",
+   "status": "ok",
+   "tx_hash": "0x8ae6462f04642c6f3bf82e55d5ca4078526070fda760976b0256c48b5dae0ba1"
+  },
+  {
+   "time_utc": "2026-09-18T10:26:15",
+   "direction": "out",
+   "method": "swapExactTokensForETH",
+   "counterparty": "Router (contract)",
+   "counterparty_address": "0xcF77a3Ba9A5CA399B7c97c74d54e5b1Beb874E43",
+   "assets": "no value",
+   "status": "ok",
+   "tx_hash": "0x9ae1774f593f3c24afafb10875c8f3b97cd13f7d33ac8ef8f6d8d4a3aa2c1d1f"
+  },
+  {
+   "time_utc": "2026-09-18T19:05:43",
+   "direction": "out",
+   "method": "swapExactTokensForETH",
+   "counterparty": "Router (contract)",
+   "counterparty_address": "0xcF77a3Ba9A5CA399B7c97c74d54e5b1Beb874E43",
+   "assets": "no value",
+   "status": "ok",
+   "tx_hash": "0x381e0183f24d75dfd95a8b7ccaea79a6adf287ce508adb4e7949b8b30efa7d4e"
+  },
+  {
+   "time_utc": "2026-09-19T03:16:53",
+   "direction": "out",
+   "method": "swapExactTokensForETH",
+   "counterparty": "Router (contract)",
+   "counterparty_address": "0xcF77a3Ba9A5CA399B7c97c74d54e5b1Beb874E43",
+   "assets": "no value",
+   "status": "ok",
+   "tx_hash": "0x1d25e495539cf53763b153be9d044aff8026bf258bd8b788f1b6bb0bd509c6b5"
+  },
+  {
+   "time_utc": "2026-09-19T07:08:45",
+   "direction": "out",
+   "method": "swapExactTokensForETH",
+   "counterparty": "Router (contract)",
+   "counterparty_address": "0xcF77a3Ba9A5CA399B7c97c74d54e5b1Beb874E43",
+   "assets": "no value",
+   "status": "ok",
+   "tx_hash": "0x1359113b341f8c4ddc39560e1093a1246adab8f55784bc77712101c7f378544d"
+  },
+  {
+   "time_utc": "2026-09-19T13:18:41",
+   "direction": "out",
+   "method": "swapExactETHForTokens",
+   "counterparty": "Router (contract)",
+   "counterparty_address": "0xcF77a3Ba9A5CA399B7c97c74d54e5b1Beb874E43",
+   "assets": "-0.000422189 ETH",
+   "status": "ok",
+   "tx_hash": "0x65877f9e18fa4f0efa6cf19f763e20ca5fafbce32df4bfe5772441aa7d106ed4"
+  },
+  {
+   "time_utc": "2026-09-21T02:23:59",
+   "direction": "out",
+   "method": "swapExactTokensForETH",
+   "counterparty": "Router (contract)",
+   "counterparty_address": "0xcF77a3Ba9A5CA399B7c97c74d54e5b1Beb874E43",
+   "assets": "no value",
+   "status": "ok",
+   "tx_hash": "0x6b0ee03d29bb6668559450f9008edf5175708a7dde8189ce9d4623fe6a9b7cb7"
+  },
+  {
+   "time_utc": "2026-09-21T07:45:09",
+   "direction": "out",
+   "method": "swapExactETHForTokens",
+   "counterparty": "Router (contract)",
+   "counterparty_address": "0xcF77a3Ba9A5CA399B7c97c74d54e5b1Beb874E43",
+   "assets": "-0.000655836 ETH",
+   "status": "ok",
+   "tx_hash": "0x3644eae59c2f81ed398a0248a75e93337f9de39fbb470c120898b56ffabb549b"
+  },
+  {
+   "time_utc": "2026-09-21T13:06:45",
+   "direction": "out",
+   "method": "swapExactETHForTokens",
+   "counterparty": "Router (contract)",
+   "counterparty_address": "0xcF77a3Ba9A5CA399B7c97c74d54e5b1Beb874E43",
+   "assets": "-0.000279837 ETH",
+   "status": "ok",
+   "tx_hash": "0xb4e7d8e4db3ab35827673c3a16bbe9b1ed6ab79cd016e4ac93fcdfbeea5e36da"
+  },
+  {
+   "time_utc": "2026-09-21T23:43:15",
+   "direction": "out",
+   "method": "swapExactETHForTokens",
+   "counterparty": "Router (contract)",
+   "counterparty_address": "0xcF77a3Ba9A5CA399B7c97c74d54e5b1Beb874E43",
+   "assets": "-0.000288138 ETH",
+   "status": "ok",
+   "tx_hash": "0x87b55d85d0705b250ce877f08dab09b2a36e76c8355d6e96f93910ca1fd7d03d"
+  },
+  {
+   "time_utc": "2026-09-22T08:16:23",
+   "direction": "out",
+   "method": "swapExactTokensForETH",
+   "counterparty": "Router (contract)",
+   "counterparty_address": "0xcF77a3Ba9A5CA399B7c97c74d54e5b1Beb874E43",
+   "assets": "no value",
+   "status": "ok",
+   "tx_hash": "0xa9e7ed61ed46293dc29085b6541923ee5df7c374ad92e2d81d5f0fc1ca58c8b9"
+  },
+  {
+   "time_utc": "2026-09-22T12:31:37",
+   "direction": "out",
+   "method": "swapExactTokensForETH",
+   "counterparty": "Router (contract)",
+   "counterparty_address": "0xcF77a3Ba9A5CA399B7c97c74d54e5b1Beb874E43",
+   "assets": "no value",
+   "status": "ok",
+   "tx_hash": "0xec581fe7ad084241df1d6e7e9b74b86b61a6fa1bc241dbcd745a2b9eab18e9db"
+  },
+  {
+   "time_utc": "2026-09-22T17:06:19",
+   "direction": "out",
+   "method": "swapExactTokensForETH",
+   "counterparty": "Router (contract)",
+   "counterparty_address": "0xcF77a3Ba9A5CA399B7c97c74d54e5b1Beb874E43",
+   "assets": "no value",
+   "status": "ok",
+   "tx_hash": "0xe83282ba449f9fbad94c5b64d060b1b04d7f491ba62cc92d143fb6f6e68f950d"
+  },
+  {
+   "time_utc": "2026-09-22T20:09:21",
+   "direction": "out",
+   "method": "swapExactTokensForETH",
+   "counterparty": "Router (contract)",
+   "counterparty_address": "0xcF77a3Ba9A5CA399B7c97c74d54e5b1Beb874E43",
+   "assets": "no value",
+   "status": "ok",
+   "tx_hash": "0x528a6338a0996253eefd2c9d0eed705d999787d2040fb74b9448a01c982d29c9"
+  },
+  {
+   "time_utc": "2026-09-22T22:04:27",
+   "direction": "out",
+   "method": "swapExactTokensForETH",
+   "counterparty": "Router (contract)",
+   "counterparty_address": "0xcF77a3Ba9A5CA399B7c97c74d54e5b1Beb874E43",
+   "assets": "no value",
+   "status": "ok",
+   "tx_hash": "0x0bcb09775fd05b47e8d055ad783c3329048e9a7d67db814ec186237f334f3c41"
+  },
+  {
+   "time_utc": "2026-09-23T04:37:39",
+   "direction": "out",
+   "method": "swapExactETHForTokens",
+   "counterparty": "Router (contract)",
+   "counterparty_address": "0xcF77a3Ba9A5CA399B7c97c74d54e5b1Beb874E43",
+   "assets": "-0.000533348 ETH",
+   "status": "ok",
+   "tx_hash": "0x29cfdb5dae25d87ba39d0a53fc16522a2aff74fc0d641a617b777af89b85caad"
+  },
+  {
+   "time_utc": "2026-09-23T21:21:41",
+   "direction": "out",
+   "method": "swapExactTokensForETH",
+   "counterparty": "Router (contract)",
+   "counterparty_address": "0xcF77a3Ba9A5CA399B7c97c74d54e5b1Beb874E43",
+   "assets": "no value",
+   "status": "ok",
+   "tx_hash": "0xea72e3403ab2fe316f8418a45f65329ba49886cb43a90fc92f9b7076a039ccc2"
+  },
+  {
+   "time_utc": "2026-09-24T02:35:25",
+   "direction": "out",
+   "method": "swapExactETHForTokens",
+   "counterparty": "Router (contract)",
+   "counterparty_address": "0xcF77a3Ba9A5CA399B7c97c74d54e5b1Beb874E43",
+   "assets": "-0.00062367 ETH",
+   "status": "ok",
+   "tx_hash": "0x0f94ae80401453f030c5a9af0512ac23077d0c91ea11719bcfe3d60850db0ca1"
+  },
+  {
+   "time_utc": "2026-09-24T10:52:17",
+   "direction": "out",
+   "method": "swapExactETHForTokens",
+   "counterparty": "Router (contract)",
+   "counterparty_address": "0xcF77a3Ba9A5CA399B7c97c74d54e5b1Beb874E43",
+   "assets": "-0.00034058 ETH",
+   "status": "ok",
+   "tx_hash": "0x1abaf064865c1a6be55c537b3d456580355b0ae3dd9afb80d7d1b7dc3fe1f0e5"
+  },
+  {
+   "time_utc": "2026-09-25T03:50:47",
+   "direction": "out",
+   "method": "swapExactETHForTokens",
+   "counterparty": "Router (contract)",
+   "counterparty_address": "0xcF77a3Ba9A5CA399B7c97c74d54e5b1Beb874E43",
+   "assets": "-0.00037997 ETH",
+   "status": "ok",
+   "tx_hash": "0xa7a47f1865b878eba8a03001e9ad2363eebb4ff68bb4ea4fe8c1045d38cab608"
+  },
+  {
+   "time_utc": "2026-09-25T06:22:27",
+   "direction": "out",
+   "method": "swapExactTokensForETH",
+   "counterparty": "Router (contract)",
+   "counterparty_address": "0xcF77a3Ba9A5CA399B7c97c74d54e5b1Beb874E43",
+   "assets": "no value",
+   "status": "ok",
+   "tx_hash": "0x549ce1fb2759be96eeb66b9d039ce18fd53aee72968da0edfcd507f83cfbac7e"
+  },
+  {
+   "time_utc": "2026-09-25T23:12:45",
+   "direction": "out",
+   "method": "swapExactETHForTokens",
+   "counterparty": "Router (contract)",
+   "counterparty_address": "0xcF77a3Ba9A5CA399B7c97c74d54e5b1Beb874E43",
+   "assets": "-0.000323701 ETH",
+   "status": "ok",
+   "tx_hash": "0xf3e3f7b336b801fca267a131da5ceb4dd31148b0c2c885544354104aa97272f1"
+  },
+  {
+   "time_utc": "2026-09-26T00:00:17",
+   "direction": "out",
+   "method": "swapExactTokensForETH",
+   "counterparty": "Router (contract)",
+   "counterparty_address": "0xcF77a3Ba9A5CA399B7c97c74d54e5b1Beb874E43",
+   "assets": "no value",
+   "status": "ok",
+   "tx_hash": "0x95ad2ba56314635d815ffea1c6c3892e8f07a41a4efb96ef939bc5df7ff2c404"
+  },
+  {
+   "time_utc": "2026-09-26T04:03:15",
+   "direction": "out",
+   "method": "swapExactTokensForETH",
+   "counterparty": "Router (contract)",
+   "counterparty_address": "0xcF77a3Ba9A5CA399B7c97c74d54e5b1Beb874E43",
+   "assets": "no value",
+   "status": "ok",
+   "tx_hash": "0x237838e4e501d0bc39dfc7522f23d9112553d8d1d048181f0ed665fcb7a00991"
+  }
+ ]
+}

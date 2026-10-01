@@ -1,0 +1,470 @@
+{
+ "address": "0x27f82210689e5edbdb66344daba90dbe82366598",
+ "chain": "Base (8453)",
+ "data_window": "recent public explorer history (up to full history for one address, otherwise ~200 latest)",
+ "account_flags": null,
+ "features": {
+  "records": 37,
+  "outgoing": 25,
+  "incoming": 12,
+  "span_days": 101.7,
+  "first_seen_utc": "2026-06-11T02:32:23",
+  "last_seen_utc": "2026-09-20T18:40:03",
+  "outgoing_gap_seconds": {
+   "median": 95400.0,
+   "p10": 102.0,
+   "p90": 1170000.0
+  },
+  "outgoing_by_hour_kst": [
+   2,
+   0,
+   1,
+   3,
+   2,
+   0,
+   1,
+   2,
+   1,
+   0,
+   0,
+   4,
+   1,
+   1,
+   1,
+   0,
+   1,
+   2,
+   0,
+   0,
+   0,
+   1,
+   1,
+   1
+  ],
+  "hour_evenness_0to1": 0.83,
+  "distinct_counterparties_out": 2,
+  "distinct_counterparties_in": 3,
+  "top_methods_out": [
+   [
+    "transfer",
+    25
+   ]
+  ],
+  "most_common_eth_amount_out": {
+   "wei": "99813218089352746",
+   "eth": 0.09981321808935276,
+   "count": 1,
+   "share_of_valued_out": 0.1
+  },
+  "failed_txs": 0
+ },
+ "top_counterparties": [
+  {
+   "address": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+   "label": "USD Coin (contract)",
+   "is_contract": true,
+   "out": 15,
+   "in": 0
+  },
+  {
+   "address": "0x3304E22DDaa22bCdC5fCa2269b418046aE7b566A",
+   "label": "Binance hot wallet (public tag)",
+   "is_contract": false,
+   "out": 10,
+   "in": 0
+  },
+  {
+   "address": "0xbCF1D8f8e1B11a85C99d780Fc2ED2A42eDa7a047",
+   "label": "EOA 0xbCF1…a047",
+   "is_contract": false,
+   "out": 0,
+   "in": 10
+  },
+  {
+   "address": "0x49025251BfdD6a2f6123Fe48c4fc0120Ef5325f8",
+   "label": "EOA 0x4902…25f8",
+   "is_contract": false,
+   "out": 0,
+   "in": 1
+  },
+  {
+   "address": "0x33046354f9da883E3c0ce10d6F43C2C1f2aF566a",
+   "label": "EOA 0x3304…566a",
+   "is_contract": false,
+   "out": 0,
+   "in": 1
+  }
+ ],
+ "transactions_sample": [
+  {
+   "time_utc": "2026-06-11T02:32:23",
+   "direction": "in",
+   "method": "transfer",
+   "counterparty": "EOA 0x4902…25f8",
+   "counterparty_address": "0x49025251BfdD6a2f6123Fe48c4fc0120Ef5325f8",
+   "assets": "+0.0999132 ETH",
+   "status": "ok",
+   "tx_hash": "0xd848ad74da0bf60f4a6a98ba426a6855cca454002f0e0fd5a69bf4949d001baa"
+  },
+  {
+   "time_utc": "2026-06-11T02:40:03",
+   "direction": "out",
+   "method": "transfer",
+   "counterparty": "Binance hot wallet (public tag)",
+   "counterparty_address": "0x3304E22DDaa22bCdC5fCa2269b418046aE7b566A",
+   "assets": "-0.0998132 ETH",
+   "status": "ok",
+   "tx_hash": "0x823a483f9502faf072ff7c85b86dcff05fbd4abc0a7503c4066f33cd08916c01"
+  },
+  {
+   "time_utc": "2026-06-11T02:41:09",
+   "direction": "out",
+   "method": "transfer",
+   "counterparty": "USD Coin (contract)",
+   "counterparty_address": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+   "assets": "-499.8 USDC",
+   "status": "ok",
+   "tx_hash": "0x4a8b9901f96ee2ec521e0de5a2369ae3661f98c912549398c03586761740b14f"
+  },
+  {
+   "time_utc": "2026-07-02T13:31:35",
+   "direction": "in",
+   "method": "transfer",
+   "counterparty": "EOA 0xbCF1…a047",
+   "counterparty_address": "0xbCF1D8f8e1B11a85C99d780Fc2ED2A42eDa7a047",
+   "assets": "+1 ETH",
+   "status": "ok",
+   "tx_hash": "0x33b3dc23674a4f20c8d5f9f6757a55376b902d78825cece12ce83fe70cb36dda"
+  },
+  {
+   "time_utc": "2026-07-02T13:40:03",
+   "direction": "out",
+   "method": "transfer",
+   "counterparty": "Binance hot wallet (public tag)",
+   "counterparty_address": "0x3304E22DDaa22bCdC5fCa2269b418046aE7b566A",
+   "assets": "-1 ETH",
+   "status": "ok",
+   "tx_hash": "0x21a3eb5e9cd58c43f05a6d3b2eac7f9d95aab309327f6335d72b7b0b83977d80"
+  },
+  {
+   "time_utc": "2026-07-03T04:53:31",
+   "direction": "in",
+   "method": "transfer",
+   "counterparty": "EOA 0xbCF1…a047",
+   "counterparty_address": "0xbCF1D8f8e1B11a85C99d780Fc2ED2A42eDa7a047",
+   "assets": "+0.275 ETH",
+   "status": "ok",
+   "tx_hash": "0x88f39ea833162254c355926480a5868225f7d50e4962937e062aa60bcf79e017"
+  },
+  {
+   "time_utc": "2026-07-03T05:00:03",
+   "direction": "out",
+   "method": "transfer",
+   "counterparty": "Binance hot wallet (public tag)",
+   "counterparty_address": "0x3304E22DDaa22bCdC5fCa2269b418046aE7b566A",
+   "assets": "-0.275 ETH",
+   "status": "ok",
+   "tx_hash": "0x366d056c3aeb0d4f5f1f6ebf4fe5347a0461566a3127470c36c32385a290fc3e"
+  },
+  {
+   "time_utc": "2026-07-04T20:52:01",
+   "direction": "in",
+   "method": "transfer",
+   "counterparty": "EOA 0xbCF1…a047",
+   "counterparty_address": "0xbCF1D8f8e1B11a85C99d780Fc2ED2A42eDa7a047",
+   "assets": "+0.45 ETH",
+   "status": "ok",
+   "tx_hash": "0x162f656fe13931d190e124b5ef986eb4b123652df9ba9764e8b3485f4c5990bd"
+  },
+  {
+   "time_utc": "2026-07-04T21:00:03",
+   "direction": "out",
+   "method": "transfer",
+   "counterparty": "Binance hot wallet (public tag)",
+   "counterparty_address": "0x3304E22DDaa22bCdC5fCa2269b418046aE7b566A",
+   "assets": "-0.45 ETH",
+   "status": "ok",
+   "tx_hash": "0xbc5fbdca7d6d4c9a256d980a9cc58c6513fb08626c804e6832305401435d4963"
+  },
+  {
+   "time_utc": "2026-07-06T17:03:37",
+   "direction": "in",
+   "method": "transfer",
+   "counterparty": "EOA 0xbCF1…a047",
+   "counterparty_address": "0xbCF1D8f8e1B11a85C99d780Fc2ED2A42eDa7a047",
+   "assets": "+0.13 ETH",
+   "status": "ok",
+   "tx_hash": "0x410c4931ee3e83199d29350af093a6beb83400529a65c9aae6485a141ff1cdf6"
+  },
+  {
+   "time_utc": "2026-07-06T17:10:03",
+   "direction": "out",
+   "method": "transfer",
+   "counterparty": "Binance hot wallet (public tag)",
+   "counterparty_address": "0x3304E22DDaa22bCdC5fCa2269b418046aE7b566A",
+   "assets": "-0.13 ETH",
+   "status": "ok",
+   "tx_hash": "0x989bada7d33c4063de9ac371732df5b5d5be6ac515929340a59460a313221626"
+  },
+  {
+   "time_utc": "2026-07-07T14:28:17",
+   "direction": "in",
+   "method": "transfer",
+   "counterparty": "EOA 0xbCF1…a047",
+   "counterparty_address": "0xbCF1D8f8e1B11a85C99d780Fc2ED2A42eDa7a047",
+   "assets": "+0.5 ETH",
+   "status": "ok",
+   "tx_hash": "0x7dbf6a1496242e4855648152bbdb174f282dfcb6061e191927e6097431d3f278"
+  },
+  {
+   "time_utc": "2026-07-07T14:30:03",
+   "direction": "out",
+   "method": "transfer",
+   "counterparty": "Binance hot wallet (public tag)",
+   "counterparty_address": "0x3304E22DDaa22bCdC5fCa2269b418046aE7b566A",
+   "assets": "-0.5 ETH",
+   "status": "ok",
+   "tx_hash": "0x054da770208e89f90049e2724766fd804ba985228e76a3871173398688cf6e0c"
+  },
+  {
+   "time_utc": "2026-07-11T18:43:31",
+   "direction": "in",
+   "method": "transfer",
+   "counterparty": "EOA 0xbCF1…a047",
+   "counterparty_address": "0xbCF1D8f8e1B11a85C99d780Fc2ED2A42eDa7a047",
+   "assets": "+0.001 ETH",
+   "status": "ok",
+   "tx_hash": "0x761d688bc21e043d656738320e2950f566e235a9f9c4acf2001ed989b37f7ca6"
+  },
+  {
+   "time_utc": "2026-07-11T18:48:15",
+   "direction": "in",
+   "method": "transfer",
+   "counterparty": "EOA 0xbCF1…a047",
+   "counterparty_address": "0xbCF1D8f8e1B11a85C99d780Fc2ED2A42eDa7a047",
+   "assets": "+0.269 ETH",
+   "status": "ok",
+   "tx_hash": "0x8688e41e74991a318276a1715a45bf20ada6f92b9f61e703f06cbc20f193f651"
+  },
+  {
+   "time_utc": "2026-07-11T18:50:03",
+   "direction": "out",
+   "method": "transfer",
+   "counterparty": "Binance hot wallet (public tag)",
+   "counterparty_address": "0x3304E22DDaa22bCdC5fCa2269b418046aE7b566A",
+   "assets": "-0.27 ETH",
+   "status": "ok",
+   "tx_hash": "0xc3f3e0cdb763b6f569613211121726a3c17a7a87f4babfa3360dc3368bc4e96b"
+  },
+  {
+   "time_utc": "2026-07-11T18:50:23",
+   "direction": "in",
+   "method": "call",
+   "counterparty": "EOA 0x3304…566a",
+   "counterparty_address": "0x33046354f9da883E3c0ce10d6F43C2C1f2aF566a",
+   "assets": "no value",
+   "status": "ok",
+   "tx_hash": "0xacc53d23655ef0d0c26b9ed9be21b57769af77c7bc1f3d62c6f2240675488d40"
+  },
+  {
+   "time_utc": "2026-07-11T18:51:17",
+   "direction": "out",
+   "method": "transfer",
+   "counterparty": "USD Coin (contract)",
+   "counterparty_address": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+   "assets": "-164.396 USDC",
+   "status": "ok",
+   "tx_hash": "0x24029918858f3283d1cc32960cb4a74c0f1c8a75a0d543becdde6d5aa1a529f1"
+  },
+  {
+   "time_utc": "2026-07-11T19:30:03",
+   "direction": "out",
+   "method": "transfer",
+   "counterparty": "USD Coin (contract)",
+   "counterparty_address": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+   "assets": "-324.755 USDC",
+   "status": "ok",
+   "tx_hash": "0xab9a124fd6ef5573d2690ec39e19613ea3c1b3b1c491174a7035837f495c80e2"
+  },
+  {
+   "time_utc": "2026-07-28T08:50:03",
+   "direction": "out",
+   "method": "transfer",
+   "counterparty": "USD Coin (contract)",
+   "counterparty_address": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+   "assets": "-1,130.53 USDC",
+   "status": "ok",
+   "tx_hash": "0x66f949319f3f1a264de6c17c5dedb4a8f77d02d96aba86b03571b5e5930f5c36"
+  },
+  {
+   "time_utc": "2026-07-29T12:30:03",
+   "direction": "out",
+   "method": "transfer",
+   "counterparty": "USD Coin (contract)",
+   "counterparty_address": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+   "assets": "-1,579.21 USDC",
+   "status": "ok",
+   "tx_hash": "0x8a1183036c6759dcbe9323ef11b874483520a89ae2d547f2de4b8c320f2d6488"
+  },
+  {
+   "time_utc": "2026-08-05T19:30:03",
+   "direction": "out",
+   "method": "transfer",
+   "counterparty": "USD Coin (contract)",
+   "counterparty_address": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+   "assets": "-1,042.52 USDC",
+   "status": "ok",
+   "tx_hash": "0xfa3aaf1ea2ad23d3871439b80a9311330c3e356f68b2637628a74bef3db12f3c"
+  },
+  {
+   "time_utc": "2026-08-19T08:30:03",
+   "direction": "out",
+   "method": "transfer",
+   "counterparty": "USD Coin (contract)",
+   "counterparty_address": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+   "assets": "-3,537.91 USDC",
+   "status": "ok",
+   "tx_hash": "0x7b639220081237d93945d41d1fd5e6361dca6a6460ee8114f484db0e787f4862"
+  },
+  {
+   "time_utc": "2026-08-26T23:00:03",
+   "direction": "out",
+   "method": "transfer",
+   "counterparty": "USD Coin (contract)",
+   "counterparty_address": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+   "assets": "-1,500 USDC",
+   "status": "ok",
+   "tx_hash": "0xae8e7755d27cc51cb5bb7c7b169da3b5c0e494e07a5dd60f2032fc1b647c41ba"
+  },
+  {
+   "time_utc": "2026-08-27T02:30:03",
+   "direction": "out",
+   "method": "transfer",
+   "counterparty": "USD Coin (contract)",
+   "counterparty_address": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+   "assets": "-300 USDC",
+   "status": "ok",
+   "tx_hash": "0xa1ee52ee620bc2d9bc98d91d51c053d41573e4789ccfb796be7f53c89daa854f"
+  },
+  {
+   "time_utc": "2026-08-28T03:50:03",
+   "direction": "out",
+   "method": "transfer",
+   "counterparty": "USD Coin (contract)",
+   "counterparty_address": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+   "assets": "-3,000 USDC",
+   "status": "ok",
+   "tx_hash": "0x8105aad696e68345641c60083b4a3298f59c53a98d717e67a557a47ed5fb4ee2"
+  },
+  {
+   "time_utc": "2026-08-28T22:32:55",
+   "direction": "out",
+   "method": "transfer",
+   "counterparty": "USD Coin (contract)",
+   "counterparty_address": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+   "assets": "-153.848 USDC",
+   "status": "ok",
+   "tx_hash": "0x244c14a5e6ddda0bd400d384787b4c17cffdfc82566ad88888f1c6617e60c96d"
+  },
+  {
+   "time_utc": "2026-08-28T22:35:05",
+   "direction": "in",
+   "method": "transfer",
+   "counterparty": "EOA 0xbCF1…a047",
+   "counterparty_address": "0xbCF1D8f8e1B11a85C99d780Fc2ED2A42eDa7a047",
+   "assets": "+0.5 ETH",
+   "status": "ok",
+   "tx_hash": "0x2164fe5e6266f60c78ae1aa07798d112e1c1c09d9304e6317de12227204d2c22"
+  },
+  {
+   "time_utc": "2026-08-28T22:42:49",
+   "direction": "out",
+   "method": "transfer",
+   "counterparty": "Binance hot wallet (public tag)",
+   "counterparty_address": "0x3304E22DDaa22bCdC5fCa2269b418046aE7b566A",
+   "assets": "-0.499998 ETH",
+   "status": "ok",
+   "tx_hash": "0x7e470184cf55f56e5b5e709e9ad6d2e8cbd7a5499a325670f6d4d66fc7fbe084"
+  },
+  {
+   "time_utc": "2026-08-29T02:30:03",
+   "direction": "out",
+   "method": "transfer",
+   "counterparty": "USD Coin (contract)",
+   "counterparty_address": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+   "assets": "-500 USDC",
+   "status": "ok",
+   "tx_hash": "0xbfa31cfa13865ce3b7db38fb72de6d9390f012e93ac74efe4c6ee5b810c597bb"
+  },
+  {
+   "time_utc": "2026-08-29T07:20:03",
+   "direction": "out",
+   "method": "transfer",
+   "counterparty": "USD Coin (contract)",
+   "counterparty_address": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+   "assets": "-3,261.19 USDC",
+   "status": "ok",
+   "tx_hash": "0xed92d99c5acc7a53bc243daed7516cc7c6fdc8fe5c2d3d0bdfabb84d22d08165"
+  },
+  {
+   "time_utc": "2026-09-06T04:40:03",
+   "direction": "out",
+   "method": "transfer",
+   "counterparty": "USD Coin (contract)",
+   "counterparty_address": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+   "assets": "-1,637.71 USDC",
+   "status": "ok",
+   "tx_hash": "0x2f5b5a1b8cfce9e3a2cc371cd088ffde0b30900925b307eeb75697ea81bacd81"
+  },
+  {
+   "time_utc": "2026-09-12T15:24:29",
+   "direction": "in",
+   "method": "transfer",
+   "counterparty": "EOA 0xbCF1…a047",
+   "counterparty_address": "0xbCF1D8f8e1B11a85C99d780Fc2ED2A42eDa7a047",
+   "assets": "+1.5 ETH",
+   "status": "ok",
+   "tx_hash": "0xfaee4fc9443b8617d594850c43d30705e035c9d9d1c015a1443bcd24722edddc"
+  },
+  {
+   "time_utc": "2026-09-12T15:30:03",
+   "direction": "out",
+   "method": "transfer",
+   "counterparty": "Binance hot wallet (public tag)",
+   "counterparty_address": "0x3304E22DDaa22bCdC5fCa2269b418046aE7b566A",
+   "assets": "-1.5 ETH",
+   "status": "ok",
+   "tx_hash": "0x4e4c1c0850f76e8c90e9a5941c86f5e5c7266a7259e44077b09fde10f754a82e"
+  },
+  {
+   "time_utc": "2026-09-12T15:31:45",
+   "direction": "out",
+   "method": "transfer",
+   "counterparty": "USD Coin (contract)",
+   "counterparty_address": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+   "assets": "-621.546 USDC",
+   "status": "ok",
+   "tx_hash": "0x5e19992b519ae1b11a967f29b4a56bada25378fe7f532268a3cfeecb1dce9ad2"
+  },
+  {
+   "time_utc": "2026-09-20T18:31:29",
+   "direction": "in",
+   "method": "transfer",
+   "counterparty": "EOA 0xbCF1…a047",
+   "counterparty_address": "0xbCF1D8f8e1B11a85C99d780Fc2ED2A42eDa7a047",
+   "assets": "+0.11 ETH",
+   "status": "ok",
+   "tx_hash": "0xe34418895c73cfe4801e0c8c6ae943261efad3fed4c8d57036fc3b3c98cd85a2"
+  },
+  {
+   "time_utc": "2026-09-20T18:40:03",
+   "direction": "out",
+   "method": "transfer",
+   "counterparty": "Binance hot wallet (public tag)",
+   "counterparty_address": "0x3304E22DDaa22bCdC5fCa2269b418046aE7b566A",
+   "assets": "-0.11 ETH",
+   "status": "ok",
+   "tx_hash": "0xd2355b0d22b77f601624bb95c7e7267cfc269085e3b496cd9be28747fd5816bd"
+  }
+ ]
+}

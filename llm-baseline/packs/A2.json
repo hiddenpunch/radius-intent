@@ -1,0 +1,798 @@
+{
+ "address": "0xf22cdb20645601f2a88e8cf33cd7aafdfa00f440",
+ "chain": "Base (8453)",
+ "data_window": "recent public explorer history (up to full history for one address, otherwise ~200 latest)",
+ "account_flags": null,
+ "features": {
+  "records": 200,
+  "outgoing": 183,
+  "incoming": 17,
+  "span_days": 571.9,
+  "first_seen_utc": "2025-03-03T14:11:15",
+  "last_seen_utc": "2026-09-26T10:53:23",
+  "outgoing_gap_seconds": {
+   "median": 13557.0,
+   "p10": 16.0,
+   "p90": 797984.0
+  },
+  "outgoing_by_hour_kst": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   2,
+   20,
+   27,
+   27,
+   20,
+   4,
+   0,
+   4,
+   14,
+   13,
+   23,
+   15,
+   14
+  ],
+  "hour_evenness_0to1": 0.73,
+  "distinct_counterparties_out": 76,
+  "distinct_counterparties_in": 8,
+  "top_methods_out": [
+   [
+    "transfer",
+    37
+   ],
+   [
+    "approve",
+    28
+   ],
+   [
+    "transferAndMulticall",
+    16
+   ],
+   [
+    "claim",
+    10
+   ],
+   [
+    "depositNative",
+    9
+   ],
+   [
+    "mint",
+    9
+   ],
+   [
+    "multicall",
+    5
+   ],
+   [
+    "depositErc20",
+    5
+   ]
+  ],
+  "most_common_eth_amount_out": {
+   "wei": "200000000000000",
+   "eth": 0.0002,
+   "count": 5,
+   "share_of_valued_out": 0.07
+  },
+  "failed_txs": 3
+ },
+ "top_counterparties": [
+  {
+   "address": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+   "label": "USD Coin (contract)",
+   "is_contract": true,
+   "out": 39,
+   "in": 0
+  },
+  {
+   "address": "0x4cD00E387622C35bDDB9b4c962C136462338BC31",
+   "label": "RelayDepository (contract)",
+   "is_contract": true,
+   "out": 14,
+   "in": 0
+  },
+  {
+   "address": "0xCcC88a9d1B4ED6b0EABA998850414b24f1c315bE",
+   "label": "RelayApprovalProxyV3 (contract)",
+   "is_contract": true,
+   "out": 7,
+   "in": 0
+  },
+  {
+   "address": "0xC6DCCce07C0F759E227f258Caa23F54cc89Cdd58",
+   "label": "EOA 0xC6DC…dd58",
+   "is_contract": false,
+   "out": 3,
+   "in": 3
+  },
+  {
+   "address": "0xf70da97812CB96acDF810712Aa562db8dfA3dbEF",
+   "label": "EOA 0xf70d…dbEF",
+   "is_contract": false,
+   "out": 0,
+   "in": 6
+  },
+  {
+   "address": "0xBBbfD134E9b44BfB5123898BA36b01dE7ab93d98",
+   "label": "ApprovalProxy (contract)",
+   "is_contract": true,
+   "out": 6,
+   "in": 0
+  },
+  {
+   "address": "0x9aF8C0dac726CcEE2BFd6c0f3E21f320d42398AC",
+   "label": "TokenStaking (contract)",
+   "is_contract": true,
+   "out": 5,
+   "in": 0
+  },
+  {
+   "address": "0xF5042e6ffaC5a625D4E7848e0b01373D8eB9e222",
+   "label": "RelayRouter (contract)",
+   "is_contract": true,
+   "out": 5,
+   "in": 0
+  },
+  {
+   "address": "0x01c23e1df78de9660Fa961fff29e3Eb50E80e137",
+   "label": "TransparentUpgradeableProxy (contract)",
+   "is_contract": true,
+   "out": 5,
+   "in": 0
+  },
+  {
+   "address": "0xC5DA4EbD021B54CfA244FDFa740F208aCDfAD6db",
+   "label": "Doodled (contract)",
+   "is_contract": true,
+   "out": 4,
+   "in": 0
+  },
+  {
+   "address": "0x111111125421cA6dc452d289314280a0f8842A65",
+   "label": "AggregationRouterV6 (contract)",
+   "is_contract": true,
+   "out": 4,
+   "in": 0
+  },
+  {
+   "address": "0xAd11F733E401E16C72033c5DECAf05dcC0e1BEB8",
+   "label": "TokenVesting (contract)",
+   "is_contract": true,
+   "out": 4,
+   "in": 0
+  },
+  {
+   "address": "0x752C5a95d202972E124390F30a50154409d3c858",
+   "label": "ERC20FixedSupply (contract)",
+   "is_contract": true,
+   "out": 4,
+   "in": 0
+  },
+  {
+   "address": "0xaaaaaaae92Cc1cEeF79a038017889fDd26D23D4d",
+   "label": "ApprovalProxy (contract)",
+   "is_contract": true,
+   "out": 3,
+   "in": 0
+  },
+  {
+   "address": "0x4e3ae00E8323558fA5Cac04b152238924AA31B60",
+   "label": "EOA 0x4e3a…1B60",
+   "is_contract": false,
+   "out": 0,
+   "in": 3
+  }
+ ],
+ "transactions_sample": [
+  {
+   "time_utc": "2025-03-03T14:11:15",
+   "direction": "out",
+   "method": "0x095ea7b3",
+   "counterparty": "Zora Kingdom (contract)",
+   "counterparty_address": "0x984a4f33B9407e21DA5792173f9e0bCe68315112",
+   "assets": "no value",
+   "status": "ok",
+   "tx_hash": "0x1008345f28bf8a37d70f147f7802a71bcc4b476cdf34eba41f8987e9417268f0"
+  },
+  {
+   "time_utc": "2025-03-08T13:01:13",
+   "direction": "out",
+   "method": "0xc957180f",
+   "counterparty": "Doodled (contract)",
+   "counterparty_address": "0xC5DA4EbD021B54CfA244FDFa740F208aCDfAD6db",
+   "assets": "-0.0002 ETH",
+   "status": "ok",
+   "tx_hash": "0xf90d286c24d2047a76322941c13fed4bffa34a7f8e5139bb88665a2e389fea5d"
+  },
+  {
+   "time_utc": "2025-03-08T13:56:43",
+   "direction": "out",
+   "method": "0xc957180f",
+   "counterparty": "Doodled (contract)",
+   "counterparty_address": "0xC5DA4EbD021B54CfA244FDFa740F208aCDfAD6db",
+   "assets": "-0.0001 ETH",
+   "status": "ok",
+   "tx_hash": "0xdbb88f78561171642a949002ea699f6ecef4aa481b343f199b771fb2073a15ed"
+  },
+  {
+   "time_utc": "2025-03-17T11:07:27",
+   "direction": "out",
+   "method": "0x6a627842",
+   "counterparty": "ERC1967Proxy (contract)",
+   "counterparty_address": "0x4D7F5d48079b662501E85491df128C159276b1EE",
+   "assets": "-0.000496641 ETH",
+   "status": "ok",
+   "tx_hash": "0xe32d1ce58ed5f5d0eedf35649b87679da0ffff14adb78a12f502f648b9f7d06d"
+  },
+  {
+   "time_utc": "2025-04-05T04:29:31",
+   "direction": "out",
+   "method": "swap",
+   "counterparty": "AggregationRouterV6 (contract)",
+   "counterparty_address": "0x111111125421cA6dc452d289314280a0f8842A65",
+   "assets": "-0.0059 ETH",
+   "status": "ok",
+   "tx_hash": "0x821791ac406d7f812f423ac91fce16d76170970c0680fa073a881847feb5715a"
+  },
+  {
+   "time_utc": "2025-04-09T03:11:49",
+   "direction": "out",
+   "method": "claimAndStakeTokens",
+   "counterparty": "TokenVesting (contract)",
+   "counterparty_address": "0xAd11F733E401E16C72033c5DECAf05dcC0e1BEB8",
+   "assets": "no value",
+   "status": "ok",
+   "tx_hash": "0xeb8a54fc551b911aa5a8caa43642bf5db18a9d14c04e9704db0d6f6b8163d325"
+  },
+  {
+   "time_utc": "2025-04-13T10:05:01",
+   "direction": "out",
+   "method": "depositAtom",
+   "counterparty": "TransparentUpgradeableProxy (contract)",
+   "counterparty_address": "0x430BbF52503Bd4801E51182f4cB9f8F534225DE5",
+   "assets": "-2.5e-05 ETH",
+   "status": "ok",
+   "tx_hash": "0x2f79aab530d9088ccba842298797e21415c70871fde1ad47f9cb3820a7684ddd"
+  },
+  {
+   "time_utc": "2025-04-23T05:24:13",
+   "direction": "out",
+   "method": "register",
+   "counterparty": "ERC1967Proxy (contract)",
+   "counterparty_address": "0x2b3224D080452276a76690341e5Cfa81A945a985",
+   "assets": "no value",
+   "status": "ok",
+   "tx_hash": "0x0f9025a5ed9e6a5e672a64bb449ae593259e5d5225b50590262f0bf006a7c60a"
+  },
+  {
+   "time_utc": "2025-05-04T03:04:59",
+   "direction": "out",
+   "method": "mintBadge",
+   "counterparty": "SoulboundBadge (contract)",
+   "counterparty_address": "0xE2Cf9CD0751F42C782Bd1CDff2FC17346c4ada19",
+   "assets": "no value",
+   "status": "ok",
+   "tx_hash": "0xe6a85fe31bc06f2bdb782e7dc6a6cad328a6da3a68541e350a582ea982ea4c49"
+  },
+  {
+   "time_utc": "2025-05-20T06:19:31",
+   "direction": "out",
+   "method": "0x0da5ea73",
+   "counterparty": "contract 0x9438…E107",
+   "counterparty_address": "0x9438b892e292EbF8eCB6ceeB3Ecbb2B0D46AE107",
+   "assets": "-5.4e-05 ETH",
+   "status": "ok",
+   "tx_hash": "0xb608a0bc1e86c829733dbcdcb5879425e588170739f00418f560a715d05493d9"
+  },
+  {
+   "time_utc": "2025-05-20T06:39:23",
+   "direction": "out",
+   "method": "transfer",
+   "counterparty": "USD Coin (contract)",
+   "counterparty_address": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+   "assets": "no value",
+   "status": "ok",
+   "tx_hash": "0x7e1f740c052325a0b5856c5d68fff3341b129f901c6e89ea788ebc5151b14e6b"
+  },
+  {
+   "time_utc": "2025-06-04T11:30:05",
+   "direction": "in",
+   "method": "transfer",
+   "counterparty": "EOA 0xf70d…dbEF",
+   "counterparty_address": "0xf70da97812CB96acDF810712Aa562db8dfA3dbEF",
+   "assets": "+0.00199 ETH",
+   "status": "ok",
+   "tx_hash": "0x1db6bccb316255c4833687dc395b7176321e84ff1265657a2ef344adff32f3f3"
+  },
+  {
+   "time_utc": "2025-06-06T11:59:47",
+   "direction": "out",
+   "method": "0xd29b5f90",
+   "counterparty": "RelayReceiver (contract)",
+   "counterparty_address": "0xa5F565650890fBA1824Ee0F21EbBbF660a179934",
+   "assets": "-0.0022 ETH",
+   "status": "ok",
+   "tx_hash": "0xc0e5711e1309006fa520d93e4b7f728a0b6a443e45b1986da529ea80f4c9c567"
+  },
+  {
+   "time_utc": "2025-06-09T14:21:13",
+   "direction": "out",
+   "method": "0x57bc3d78",
+   "counterparty": "Shmiggle Pass (contract)",
+   "counterparty_address": "0xd559CcCEF096d5877ECA353aa2141F84E6487B5C",
+   "assets": "-0.0009 ETH",
+   "status": "ok",
+   "tx_hash": "0x818c30f2a2c326b3c33a4d5ee877bbebc01bca66b0e1c696dcc54b7bd92bd0dc"
+  },
+  {
+   "time_utc": "2025-06-25T03:32:53",
+   "direction": "out",
+   "method": "approve",
+   "counterparty": "USD Coin (contract)",
+   "counterparty_address": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+   "assets": "no value",
+   "status": "ok",
+   "tx_hash": "0x1e5d370277b3e34751ff691d3dd1982d22ba9ace3a8e1958458ad2f17dd3365b"
+  },
+  {
+   "time_utc": "2025-07-03T05:40:19",
+   "direction": "out",
+   "method": "transferAndMulticall",
+   "counterparty": "ApprovalProxy (contract)",
+   "counterparty_address": "0xBBbfD134E9b44BfB5123898BA36b01dE7ab93d98",
+   "assets": "-1.67402e-05 ETH",
+   "status": "ok",
+   "tx_hash": "0xed358e6b27469a80999d913ad8e9ee4179220cbf0f0264ecbce7d366914b6689"
+  },
+  {
+   "time_utc": "2025-07-03T06:55:05",
+   "direction": "in",
+   "method": "transfer",
+   "counterparty": "EOA 0x4e3a…1B60",
+   "counterparty_address": "0x4e3ae00E8323558fA5Cac04b152238924AA31B60",
+   "assets": "+0.00874 ETH",
+   "status": "ok",
+   "tx_hash": "0x61ef15fab545177b566f601c50dcd9f1689aacf380755f310daf79e7ceb27862"
+  },
+  {
+   "time_utc": "2025-07-03T06:59:01",
+   "direction": "out",
+   "method": "transferAndMulticall",
+   "counterparty": "ApprovalProxy (contract)",
+   "counterparty_address": "0xBBbfD134E9b44BfB5123898BA36b01dE7ab93d98",
+   "assets": "-8.17008e-05 ETH",
+   "status": "ok",
+   "tx_hash": "0x666f324750cb5f86628b1420ef278ee9631b0030ee7cd4a43096281a70d92e49"
+  },
+  {
+   "time_utc": "2025-07-08T10:12:35",
+   "direction": "out",
+   "method": "transferAndMulticall",
+   "counterparty": "ApprovalProxy (contract)",
+   "counterparty_address": "0xBBbfD134E9b44BfB5123898BA36b01dE7ab93d98",
+   "assets": "-8.66062e-05 ETH",
+   "status": "ok",
+   "tx_hash": "0xc18ee11b47223d12dc61afb6d9de7fcbeaf3cb8a6f31747301ebd8f84d04aed4"
+  },
+  {
+   "time_utc": "2025-07-15T06:45:23",
+   "direction": "out",
+   "method": "approve",
+   "counterparty": "USD Coin (contract)",
+   "counterparty_address": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+   "assets": "no value",
+   "status": "ok",
+   "tx_hash": "0x9aead31c1b42797811972b73e6f32c9ca174d70b6484ebd5262c15e8589b95f6"
+  },
+  {
+   "time_utc": "2025-07-17T05:31:21",
+   "direction": "out",
+   "method": "transfer",
+   "counterparty": "USD Coin (contract)",
+   "counterparty_address": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+   "assets": "no value",
+   "status": "ok",
+   "tx_hash": "0x45b7dee54042b9eeb2c9841e6a0c46d3fe7fa5fad906c48c4bbaae1270d59aca"
+  },
+  {
+   "time_utc": "2025-08-06T06:47:23",
+   "direction": "out",
+   "method": "transfer",
+   "counterparty": "Towns (contract)",
+   "counterparty_address": "0x00000000A22C618fd6b4D7E9A335C4B96B189a38",
+   "assets": "no value",
+   "status": "ok",
+   "tx_hash": "0x53005127edb2cb47028a52be5d2491ad14977e695d135a6ea4dee840e888a304"
+  },
+  {
+   "time_utc": "2025-08-15T04:43:37",
+   "direction": "out",
+   "method": "verifyAndAttest",
+   "counterparty": "ERC1967Proxy (contract)",
+   "counterparty_address": "0x16db23c4b99bbC9A6Bf55dF7a787C9AEFD261185",
+   "assets": "-0.000647754 ETH",
+   "status": "ok",
+   "tx_hash": "0x5e87df4c589f77f95ec552a2c18312a828912cf3544cb8edcd1d9fb1bb6a79c7"
+  },
+  {
+   "time_utc": "2025-08-16T13:47:03",
+   "direction": "out",
+   "method": "depositNative",
+   "counterparty": "RelayDepository (contract)",
+   "counterparty_address": "0x4cD00E387622C35bDDB9b4c962C136462338BC31",
+   "assets": "-0.00059 ETH",
+   "status": "ok",
+   "tx_hash": "0x67b8c458c5678277147b4bb98a43321f4c3c405d679c30f5c7ed1db71d6e4496"
+  },
+  {
+   "time_utc": "2025-08-18T12:04:43",
+   "direction": "out",
+   "method": "call",
+   "counterparty": "kiaan",
+   "counterparty_address": "0xF341DCBF87852a36Fcd97161F266ee7e60925B4A",
+   "assets": "no value",
+   "status": "ok",
+   "tx_hash": "0xb4b57022b0ea78d47db482d78da3fa223968340349e5ec32734e75d295845043"
+  },
+  {
+   "time_utc": "2025-09-05T13:34:43",
+   "direction": "out",
+   "method": "mint",
+   "counterparty": "MegaBadge (contract)",
+   "counterparty_address": "0x3E8abAd8ec0925F818e9e0D73Cb2D23f3064f711",
+   "assets": "-0.0002 ETH",
+   "status": "ok",
+   "tx_hash": "0x8ab9153002293bdeae2dbd9a839ac029529691b981e1b9a92a4231567e2024b9"
+  },
+  {
+   "time_utc": "2025-09-10T04:51:25",
+   "direction": "out",
+   "method": "mint",
+   "counterparty": "MegaBadge (contract)",
+   "counterparty_address": "0x3E8abAd8ec0925F818e9e0D73Cb2D23f3064f711",
+   "assets": "-0.0002 ETH",
+   "status": "ok",
+   "tx_hash": "0xb5a6da8e8cff28e8e7b7b248a38184768d7bedf8dac7c5de314e805a398b0b6b"
+  },
+  {
+   "time_utc": "2025-10-02T13:10:33",
+   "direction": "out",
+   "method": "transfer",
+   "counterparty": "EOA 0x5a1c…dc0d",
+   "counterparty_address": "0x5a1cbD2780fe08C089778B5D172f874943cDdc0d",
+   "assets": "-0.0002 ETH",
+   "status": "ok",
+   "tx_hash": "0x978dbf41f013a39b923b8953de9b2c1b779f68949a5d208d3ee63655aef07309"
+  },
+  {
+   "time_utc": "2025-10-05T05:24:49",
+   "direction": "out",
+   "method": "transfer",
+   "counterparty": "USD Coin (contract)",
+   "counterparty_address": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+   "assets": "no value",
+   "status": "ok",
+   "tx_hash": "0xd68420df94fdd52b2b75d698272d106959054979120650c3085131946aa86d93"
+  },
+  {
+   "time_utc": "2025-10-05T13:13:39",
+   "direction": "out",
+   "method": "approve",
+   "counterparty": "USD Coin (contract)",
+   "counterparty_address": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+   "assets": "no value",
+   "status": "ok",
+   "tx_hash": "0x06764234c59974e5129e339dbfdc0fa359d7413ca1ad55f8bf3cf4c4014dd171"
+  },
+  {
+   "time_utc": "2025-10-26T14:28:27",
+   "direction": "in",
+   "method": "transfer",
+   "counterparty": "EOA 0xf70d…dbEF",
+   "counterparty_address": "0xf70da97812CB96acDF810712Aa562db8dfA3dbEF",
+   "assets": "+0.000242949 ETH",
+   "status": "ok",
+   "tx_hash": "0xfd012937c510905819958d0eba2cda62f3e5bc4fede308b1ae5f92139c5ebe7f"
+  },
+  {
+   "time_utc": "2025-11-01T05:31:43",
+   "direction": "out",
+   "method": "approve",
+   "counterparty": "ERC1967Proxy (contract)",
+   "counterparty_address": "0x1f16e03C1a5908818F47f6EE7bB16690b40D0671",
+   "assets": "no value",
+   "status": "ok",
+   "tx_hash": "0x0d94af31fb2375fd07e05241964dbef5685028c414364d341bec01e585e4a835"
+  },
+  {
+   "time_utc": "2025-11-01T14:07:37",
+   "direction": "out",
+   "method": "lock",
+   "counterparty": "ERC1967Proxy (contract)",
+   "counterparty_address": "0xf2c4c439799E1eD9115F0552c065E23569d8230B",
+   "assets": "no value",
+   "status": "ok",
+   "tx_hash": "0xab5ca533a6e9468a839f6bf4a9225f891875efcd9f41e3d5257678bd5e1cef27"
+  },
+  {
+   "time_utc": "2025-11-10T11:23:55",
+   "direction": "out",
+   "method": "transfer",
+   "counterparty": "EOA 0xa945…99b2",
+   "counterparty_address": "0xa945B28CD3daE83A86b8088D02aC3fCc31f599b2",
+   "assets": "-0.0014 ETH",
+   "status": "ok",
+   "tx_hash": "0xace45ed582fb06dcad10afcfcc094edcbc902d8f5e6973c18a0f02f08ef1973d"
+  },
+  {
+   "time_utc": "2025-11-19T10:28:23",
+   "direction": "out",
+   "method": "approve",
+   "counterparty": "USD Coin (contract)",
+   "counterparty_address": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+   "assets": "no value",
+   "status": "ok",
+   "tx_hash": "0x58a530276afe0c8136c6a156839d55b77640dcf9b3d112266f2d802f0298afaa"
+  },
+  {
+   "time_utc": "2025-11-20T04:52:53",
+   "direction": "out",
+   "method": "checkIn",
+   "counterparty": "contract 0x2663…13b6",
+   "counterparty_address": "0x26637c9fDbD5Ecdd76a9E21Db7ea533e1B0713b6",
+   "assets": "no value",
+   "status": "ok",
+   "tx_hash": "0x0b168e8d450974fa48b8305bf449765ac8b10d7135fef362d9e077c0fb004d77"
+  },
+  {
+   "time_utc": "2025-11-23T03:55:35",
+   "direction": "out",
+   "method": "transferAndMulticall",
+   "counterparty": "RelayApprovalProxyV3 (contract)",
+   "counterparty_address": "0xCcC88a9d1B4ED6b0EABA998850414b24f1c315bE",
+   "assets": "-2.17838 USDC",
+   "status": "ok",
+   "tx_hash": "0x32b79a7108cbcadc99f56402346d31f9f191539629027cd4c3e94b3645caffd6"
+  },
+  {
+   "time_utc": "2025-12-04T07:38:01",
+   "direction": "out",
+   "method": "depositErc20",
+   "counterparty": "RelayDepository (contract)",
+   "counterparty_address": "0x4cD00E387622C35bDDB9b4c962C136462338BC31",
+   "assets": "-2 USDC",
+   "status": "ok",
+   "tx_hash": "0x1b1ac2e4bddf47d232f62b0395d08eac422f1e18e5e9ab1e9e03f5d7c1754d2f"
+  },
+  {
+   "time_utc": "2025-12-13T13:21:31",
+   "direction": "out",
+   "method": "claimAndStakeTokens",
+   "counterparty": "TokenVesting (contract)",
+   "counterparty_address": "0xAd11F733E401E16C72033c5DECAf05dcC0e1BEB8",
+   "assets": "no value",
+   "status": "ok",
+   "tx_hash": "0x0b343722d5eb53bb99aa498793aa3dbfdaaa76015f7129a07c35d535d57f7325"
+  },
+  {
+   "time_utc": "2025-12-30T09:27:09",
+   "direction": "out",
+   "method": "depositNative",
+   "counterparty": "RelayDepository (contract)",
+   "counterparty_address": "0x4cD00E387622C35bDDB9b4c962C136462338BC31",
+   "assets": "-0.000238665 ETH",
+   "status": "ok",
+   "tx_hash": "0xd6c4cbe074161c247eca1ffae4f6893b25fcdbb6de39705a7a73d0d2c5f771d1"
+  },
+  {
+   "time_utc": "2025-12-31T03:27:27",
+   "direction": "out",
+   "method": "approve",
+   "counterparty": "USD Coin (contract)",
+   "counterparty_address": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+   "assets": "no value",
+   "status": "ok",
+   "tx_hash": "0x88b6327327fc6d7b27b0b58f6019a9d39f15b9c62a0c5ad68f5adfc6f53564b1"
+  },
+  {
+   "time_utc": "2025-12-31T03:37:33",
+   "direction": "out",
+   "method": "approve",
+   "counterparty": "Token (contract)",
+   "counterparty_address": "0x696F9436B67233384889472Cd7cD58A6fB5DF4f1",
+   "assets": "no value",
+   "status": "ok",
+   "tx_hash": "0x1989b6505016fa832195857eb3ee6fbd77f96a2f1f03afe04706c2c957983e3a"
+  },
+  {
+   "time_utc": "2025-12-31T03:59:47",
+   "direction": "out",
+   "method": "transfer",
+   "counterparty": "USD Coin (contract)",
+   "counterparty_address": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+   "assets": "-5 USDC",
+   "status": "ok",
+   "tx_hash": "0x56d930cc90dede483c51023f1ff82b0990ad8bd4eacc287e8c53aceaed17faf3"
+  },
+  {
+   "time_utc": "2025-12-31T04:07:17",
+   "direction": "out",
+   "method": "transfer",
+   "counterparty": "USD Coin (contract)",
+   "counterparty_address": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+   "assets": "-20.0277 USDC",
+   "status": "ok",
+   "tx_hash": "0x8812e4d8eae2c211ae0913d62284e2df3be8d9f0385c4d5836bfbccf68e2cb5c"
+  },
+  {
+   "time_utc": "2026-01-07T04:16:15",
+   "direction": "out",
+   "method": "mint",
+   "counterparty": "TransparentUpgradeableProxy (contract)",
+   "counterparty_address": "0x01c23e1df78de9660Fa961fff29e3Eb50E80e137",
+   "assets": "no value",
+   "status": "ok",
+   "tx_hash": "0x6e61b305b7e9bf1a16873d5eeee48045c691f33d8544b1e4b72134f8f5fca4ff"
+  },
+  {
+   "time_utc": "2026-01-18T12:49:35",
+   "direction": "out",
+   "method": "transfer",
+   "counterparty": "EOA 0x9FCb…eE78",
+   "counterparty_address": "0x9FCb355B85AF40c33c8b45AAe933ede14134eE78",
+   "assets": "-1e-05 ETH",
+   "status": "ok",
+   "tx_hash": "0x05214485b676c439511c3b6ec789e1a6c0edb6b164433c7efcf533703f60d3ab"
+  },
+  {
+   "time_utc": "2026-01-23T05:34:03",
+   "direction": "out",
+   "method": "listNFT",
+   "counterparty": "ERC1967Proxy (contract)",
+   "counterparty_address": "0x160F10843389773986F44Db9B64e318c50b7fC7F",
+   "assets": "no value",
+   "status": "ok",
+   "tx_hash": "0xc2959829f961e1e9c3106df051cdbae5ef4205f19c935599d3c1636be746f7c4"
+  },
+  {
+   "time_utc": "2026-02-19T09:32:55",
+   "direction": "out",
+   "method": "transfer",
+   "counterparty": "USD Coin (contract)",
+   "counterparty_address": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+   "assets": "-12.9157 USDC",
+   "status": "ok",
+   "tx_hash": "0xc4a7941fd5af8d5d930d834241e6de8cd92f3c28853c1e1e65baee21277a10d6"
+  },
+  {
+   "time_utc": "2026-03-24T12:11:39",
+   "direction": "out",
+   "method": "claim",
+   "counterparty": "NamsoClaim (contract)",
+   "counterparty_address": "0x118378990B0f94964277BBd7C16A371B4dE1E84e",
+   "assets": "no value",
+   "status": "ok",
+   "tx_hash": "0x2e26b6b269c1074a9ab12d9dda46de2da5a83fbfe0ba260155cc07206b4eb6c5"
+  },
+  {
+   "time_utc": "2026-04-09T12:17:43",
+   "direction": "in",
+   "method": "transfer",
+   "counterparty": "EOA 0x9B6b…b764",
+   "counterparty_address": "0x9B6b5F1a61b1113241a1480d0FD030F5Ad1fb764",
+   "assets": "+0.000249729 ETH",
+   "status": "ok",
+   "tx_hash": "0xa9ef9af73d3c7d1a4f4a843ef8d980f143368fdd0cac5f30a25ac12b7088e9d8"
+  },
+  {
+   "time_utc": "2026-04-09T12:30:53",
+   "direction": "out",
+   "method": "claim",
+   "counterparty": "AirdropAndVesting (contract)",
+   "counterparty_address": "0x06821F0A313871eBDCD5B2D4A56f2b7dB8853B00",
+   "assets": "-0.000457417 ETH",
+   "status": "ok",
+   "tx_hash": "0xb15241fc453b45e9ab17e883f8aa2c8025f90a058b4580afd576f89ff062ee95"
+  },
+  {
+   "time_utc": "2026-05-09T11:17:11",
+   "direction": "out",
+   "method": "claim",
+   "counterparty": "VestingRescue (contract)",
+   "counterparty_address": "0xaD6C87E99547c7C2F610088dfC7d6d2C8BCa74Ff",
+   "assets": "no value",
+   "status": "ok",
+   "tx_hash": "0x8de29a4191b19f653b51140f60908aedf7fb44f33b9ddc97a4a697c0508c7195"
+  },
+  {
+   "time_utc": "2026-06-09T02:33:15",
+   "direction": "out",
+   "method": "transfer",
+   "counterparty": "ERC20FixedSupply (contract)",
+   "counterparty_address": "0x752C5a95d202972E124390F30a50154409d3c858",
+   "assets": "no value",
+   "status": "ok",
+   "tx_hash": "0xcbb0e9d31613dc9e9da2afcecd1eda1e62efd5a6bfeb2026b7059a0504a44baf"
+  },
+  {
+   "time_utc": "2026-07-09T05:38:13",
+   "direction": "out",
+   "method": "claim",
+   "counterparty": "VestingRescue (contract)",
+   "counterparty_address": "0xaD6C87E99547c7C2F610088dfC7d6d2C8BCa74Ff",
+   "assets": "no value",
+   "status": "ok",
+   "tx_hash": "0xa3b2c043364a470c6288b2fb9db80f1b13fb56a3726f7b231ef93c07482f1905"
+  },
+  {
+   "time_utc": "2026-08-21T05:54:29",
+   "direction": "out",
+   "method": "transfer",
+   "counterparty": "EOA 0xC6DC…dd58",
+   "counterparty_address": "0xC6DCCce07C0F759E227f258Caa23F54cc89Cdd58",
+   "assets": "-0.000194506 ETH",
+   "status": "ok",
+   "tx_hash": "0xc03ea7f716cd68952c9820cab88e7ca545b23558bf0f6512cf153e47d4f1d2f0"
+  },
+  {
+   "time_utc": "2026-08-21T06:04:15",
+   "direction": "out",
+   "method": "swap",
+   "counterparty": "AggregationRouterV6 (contract)",
+   "counterparty_address": "0x111111125421cA6dc452d289314280a0f8842A65",
+   "assets": "+4.85047 USDC",
+   "status": "ok",
+   "tx_hash": "0xcfd764f37184ebfa5cf77f4f6843f8a522acea81a94c54c576bfad16b6b0b3c0"
+  },
+  {
+   "time_utc": "2026-08-22T04:06:19",
+   "direction": "out",
+   "method": "unstake",
+   "counterparty": "TokenStaking (contract)",
+   "counterparty_address": "0x9aF8C0dac726CcEE2BFd6c0f3E21f320d42398AC",
+   "assets": "no value",
+   "status": "ok",
+   "tx_hash": "0x67f5404c0470213d08fa308ef8d6dd7a9151e0bd202b523ac5ffa65d9b799b85"
+  },
+  {
+   "time_utc": "2026-08-25T14:19:43",
+   "direction": "out",
+   "method": "approve",
+   "counterparty": "LingoToken (contract)",
+   "counterparty_address": "0xfb42Da273158B0F642F59F2Ba7cc1d5457481677",
+   "assets": "no value",
+   "status": "ok",
+   "tx_hash": "0x222b8bae63856acdb832ca927d4bb09594799764941afac2deb05828f69caa2c"
+  },
+  {
+   "time_utc": "2026-08-27T10:09:27",
+   "direction": "out",
+   "method": "approve",
+   "counterparty": "LingoToken (contract)",
+   "counterparty_address": "0xfb42Da273158B0F642F59F2Ba7cc1d5457481677",
+   "assets": "no value",
+   "status": "ok",
+   "tx_hash": "0xb3db8e50e0165750312fe402b114dab18bede03530188c6540e508071155508b"
+  },
+  {
+   "time_utc": "2026-09-07T10:15:41",
+   "direction": "out",
+   "method": "approve",
+   "counterparty": "USD Coin (contract)",
+   "counterparty_address": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+   "assets": "no value",
+   "status": "ok",
+   "tx_hash": "0x5b9e7efdfe471408e80e0ae9134392a4855b0f0ce94ed70dbeb0ce8911c87ce6"
+  }
+ ]
+}

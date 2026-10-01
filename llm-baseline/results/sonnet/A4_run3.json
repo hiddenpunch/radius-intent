@@ -1,0 +1,56 @@
+{
+ "id": "A4",
+ "run": 3,
+ "model": "sonnet",
+ "seconds": 35.5,
+ "usage": 2013,
+ "output": {
+  "label": "exchange_deposit_relay",
+  "confidence": 0.8,
+  "automated": "yes",
+  "summary_ko": "0xbCF1…a047에서 ETH를 받으면 몇 분 안에 거의 같은 금액을 Binance 핫월렛으로 보냅니다. USDC도 15건 내보냈습니다. 거래소 입금용 중계 주소로 보입니다. 전송 시각 대부분이 초 단위 03으로 끝나 자동화 가능성이 높습니다. 다만 기록이 37건뿐이라 확신은 제한적입니다.",
+  "evidence": [
+   {
+    "claim_ko": "받은 ETH를 몇 분 안에 같은 금액으로 Binance 핫월렛에 전송합니다. 예: 1 ETH 수신 후 9분 만에 1 ETH 전송.",
+    "kind": "transaction",
+    "tx_hashes": [
+     "0x33b3dc23674a4f20c8d5f9f6757a55376b902d78825cece12ce83fe70cb36dda",
+     "0x21a3eb5e9cd58c43f05a6d3b2eac7f9d95aab309327f6335d72b7b0b83977d80"
+    ]
+   },
+   {
+    "claim_ko": "1.5 ETH와 0.11 ETH도 같은 패턴으로 수신 직후 Binance로 전달했습니다.",
+    "kind": "transaction",
+    "tx_hashes": [
+     "0xfaee4fc9443b8617d594850c43d30705e035c9d9d1c015a1443bcd24722edddc",
+     "0x4e4c1c0850f76e8c90e9a5941c86f5e5c7266a7259e44077b09fde10f754a82e",
+     "0xe34418895c73cfe4801e0c8c6ae943261efad3fed4c8d57036fc3b3c98cd85a2",
+     "0xd2355b0d22b77f601624bb95c7e7267cfc269085e3b496cd9be28747fd5816bd"
+    ]
+   },
+   {
+    "claim_ko": "상대방이 단순합니다. 송신 상대는 Binance 핫월렛(10건 out)과 USDC 컨트랙트(15건 out)뿐이고, ETH 수신은 주로 0xbCF1…a047(10건 in)에서 옵니다. distinct_counterparties_out은 2입니다.",
+    "kind": "counterparty",
+    "tx_hashes": []
+   },
+   {
+    "claim_ko": "전송 방식은 transfer 25건이 전부이고 실패는 0건입니다. 송금 시각이 :30:03, :40:03, :50:03처럼 초 단위 03으로 반복되어 스케줄러 사용이 의심됩니다.",
+    "kind": "feature",
+    "tx_hashes": [
+     "0xab9a124fd6ef5573d2690ec39e19613ea3c1b3b1c491174a7035837f495c80e2",
+     "0x66f949319f3f1a264de6c17c5dedb4a8f77d02d96aba86b03571b5e5930f5c36"
+    ]
+   },
+   {
+    "claim_ko": "USDC 송금은 수백~수천 달러 규모이며 불규칙한 간격으로 이어집니다. 수신 USDC 기록은 없어 USDC 쪽 역할은 불확실합니다.",
+    "kind": "transaction",
+    "tx_hashes": [
+     "0x8105aad696e68345641c60083b4a3298f59c53a98d717e67a557a47ed5fb4ee2",
+     "0x7b639220081237d93945d41d1fd5e6361dca6a6460ee8114f484db0e787f4862"
+    ]
+   }
+  ],
+  "alternative_label": "other_automated",
+  "what_would_change_mind_ko": "USDC 전송의 실제 수신처가 Binance 외의 다른 주소들로 밝혀지거나, 0xbCF1…a047 이 이 주소의 소유자 본인으로 확인되면 판단이 달라질 수 있습니다. 사람이 수동으로 보낸 정황이 나와도 마찬가지입니다. 전체 이력이 더 확보되면 결론이 달라질 수 있습니다."
+ }
+}

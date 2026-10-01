@@ -1,0 +1,167 @@
+[
+ {
+  "addr": "0x6c77130b6b87cb2deaffbf697c59e1551985f83e",
+  "via": "Aerodrome",
+  "hits": 5
+ },
+ {
+  "addr": "0xf09b59fc5c3a7f11c967ea1b5b8e30b737825c1b",
+  "via": "Uniswap UR v4",
+  "hits": 5
+ },
+ {
+  "addr": "0xb05a130aa2df73699b36a452f57cada9dcb5ef48",
+  "via": "1inch v6",
+  "hits": 4
+ },
+ {
+  "addr": "0x8a2af32e8e8ad9223aac23197478ed838158df8d",
+  "via": "Uniswap UR v4",
+  "hits": 2
+ },
+ {
+  "addr": "0x2b8cc63d9b290db9a432ecbbfbe9a22ab7bd9a26",
+  "via": "Uniswap UR v4",
+  "hits": 2
+ },
+ {
+  "addr": "0xa2cd1dd3145ffb49d06102458ec648fabdc0117a",
+  "via": "Uniswap UR v4",
+  "hits": 1
+ },
+ {
+  "addr": "0xf7758e169081dfe6768ee3dd3681a622d7681d5c",
+  "via": "Uniswap UR v4",
+  "hits": 1
+ },
+ {
+  "addr": "0x43307b536cfdec1dbe1d8f53b2e62e51716085ca",
+  "via": "Uniswap UR v4",
+  "hits": 1
+ },
+ {
+  "addr": "0x5ad23b36897e13753d40a7d790d096ea40582c36",
+  "via": "Aerodrome",
+  "hits": 1
+ },
+ {
+  "addr": "0x0f113d7ab18abc77883c5e856a93c8f0dddec4f1",
+  "via": "1inch v6",
+  "hits": 1
+ },
+ {
+  "addr": "0x1cb35d2b5d891a7a8cdc0919a24487df60b5504b",
+  "via": "Uniswap UR v4",
+  "hits": 1
+ },
+ {
+  "addr": "0x4314689b987b41967e367a6eecc75593d75f6b9b",
+  "via": "Uniswap UR v4",
+  "hits": 1
+ },
+ {
+  "addr": "0xd0d08887e8a5b16049534a7f3fc1de92848f5bea",
+  "via": "Paraswap",
+  "hits": 1
+ },
+ {
+  "addr": "0x976c8b40ef6f6875db54bf97421eb8a420f84512",
+  "via": "1inch v6",
+  "hits": 1
+ },
+ {
+  "addr": "0x1ffd80657b36813ba731285c049926076c3d09f7",
+  "via": "Aerodrome",
+  "hits": 1
+ },
+ {
+  "addr": "0x84c47eb3757f739460d04e330389647828a8d980",
+  "via": "Paraswap",
+  "hits": 1
+ },
+ {
+  "addr": "0x76d0f8c1ce09797249d163792b2dc571b4f44c66",
+  "via": "Aerodrome",
+  "hits": 1
+ },
+ {
+  "addr": "0xe3157fc487c8d17bc4e7dc09c8186df657f682e7",
+  "via": "Aerodrome",
+  "hits": 1
+ },
+ {
+  "addr": "0x71e0d075976d1a33e0aed9a185e088d1f641d8f9",
+  "via": "1inch v6",
+  "hits": 1
+ },
+ {
+  "addr": "0x22f061fbe9a4cfd1e4ae5755d9c56be30aa811f2",
+  "via": "Uniswap UR v4",
+  "hits": 1
+ },
+ {
+  "addr": "0x340539a3fa16808bff6502588e664f451acea70c",
+  "via": "Aerodrome",
+  "hits": 1
+ },
+ {
+  "addr": "0x6ee62fb521531b587e79262d759dec8ce4fef341",
+  "via": "Uniswap UR v4",
+  "hits": 1
+ },
+ {
+  "addr": "0xf852ba434744512ce55aa6f347577b65cc785a07",
+  "via": "Aerodrome",
+  "hits": 1
+ },
+ {
+  "addr": "0x1dc89ab25ab5d8714fcf9ee4bd9c9a58debeb4d8",
+  "via": "Aerodrome",
+  "hits": 1
+ },
+ {
+  "addr": "0xb4482896ce017984bb768c6afbcb1acdfbeb9f1a",
+  "via": "Aerodrome",
+  "hits": 1
+ },
+ {
+  "addr": "0x27183873c956645c9372ddf98c547d2af76d99e6",
+  "via": "Uniswap UR v4",
+  "hits": 1
+ },
+ {
+  "addr": "0xa3965a874bec84561538949901f1c77a1dcdfebb",
+  "via": "Uniswap UR v4",
+  "hits": 1
+ },
+ {
+  "addr": "0xa9231b80411c0e18d27edee7786692acd2138fdf",
+  "via": "Aerodrome",
+  "hits": 1
+ },
+ {
+  "addr": "0xf22cdb20645601f2a88e8cf33cd7aafdfa00f440",
+  "via": "1inch v6",
+  "hits": 1
+ },
+ {
+  "addr": "0x0eb6dc42f7378d257bb53a9c68f02f25bdf2ee35",
+  "via": "1inch v6",
+  "hits": 1
+ },
+ {
+  "addr": "0x3cd48552f12f6c2d8dbe419106268119b70be5ce",
+  "via": "Uniswap UR v4",
+  "hits": 1
+ },
+ {
+  "addr": "0xd73c3b012afe6d874e06aa73efb7b0643683afb0",
+  "via": "Uniswap UR v4",
+  "hits": 1
+ },
+ {
+  "addr": "0xb859f86857f8414e73fddf883297149e5baf18bc",
+  "via": "1inch v6",
+  "hits": 1
+ }
+]

@@ -1,0 +1,113 @@
+{
+ "hash": "0x1da88166bb5c9cba53ff9a94928138a9300570352890190e130f61773110a720",
+ "block": 51019499,
+ "timestamp": "2026-09-08T00:45:45.000000Z",
+ "from": "0xbCF1D8f8e1B11a85C99d780Fc2ED2A42eDa7a047",
+ "to": "0x6A000F20005980200259B80c5102003040001068",
+ "to_name": "AugustusV6",
+ "method": "swapExactAmountIn",
+ "value_eth": 0.05,
+ "gas_used": "703335",
+ "fee_eth": 4.224114666754e-06,
+ "swapData": [
+  "0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE",
+  "0x764A726d9ceD0433A8D7643335919dEb03a9a935",
+  "50000000000000000",
+  "16311175810",
+  "16327503314",
+  "0x98be29198987415eac849464435f9823000000000000000000000000030a7ee1",
+  "0x0000000000000000000000000000000000000000"
+ ],
+ "legs": [
+  {
+   "sym": "WETH",
+   "amt": 0.05,
+   "from": "0x0000000000000000000000000000000000000000",
+   "from_name": null,
+   "to": "0x082738D007001080A00099A000004f3006152085",
+   "to_name": null,
+   "log_index": 270
+  },
+  {
+   "sym": "POKT",
+   "amt": 2286.221111,
+   "from": "0x32bb4aD5Fed77f7Abf97d1435f8D6aaae59aA64e",
+   "from_name": null,
+   "to": "0x6A000F20005980200259B80c5102003040001068",
+   "to_name": "AugustusV6",
+   "log_index": 271
+  },
+  {
+   "sym": "WETH",
+   "amt": 0.007,
+   "from": "0x082738D007001080A00099A000004f3006152085",
+   "from_name": null,
+   "to": "0x32bb4aD5Fed77f7Abf97d1435f8D6aaae59aA64e",
+   "to_name": null,
+   "log_index": 272
+  },
+  {
+   "sym": "USDC",
+   "amt": 107.08249,
+   "from": "0x501568a7c6d9257deD9506008De044565C68FD60",
+   "from_name": null,
+   "to": "0x082738D007001080A00099A000004f3006152085",
+   "to_name": null,
+   "log_index": 275
+  },
+  {
+   "sym": "WETH",
+   "amt": 0.043,
+   "from": "0x082738D007001080A00099A000004f3006152085",
+   "from_name": null,
+   "to": "0x501568a7c6d9257deD9506008De044565C68FD60",
+   "to_name": null,
+   "log_index": 276
+  },
+  {
+   "sym": "POKT",
+   "amt": 8816.622815,
+   "from": "0x4b80E523e5d37F9caE533E3d2ABBcd11a0D5960B",
+   "from_name": null,
+   "to": "0x6A000F20005980200259B80c5102003040001068",
+   "to_name": "AugustusV6",
+   "log_index": 278
+  },
+  {
+   "sym": "USDC",
+   "amt": 67.237095,
+   "from": "0x082738D007001080A00099A000004f3006152085",
+   "from_name": null,
+   "to": "0x4b80E523e5d37F9caE533E3d2ABBcd11a0D5960B",
+   "to_name": null,
+   "log_index": 279
+  },
+  {
+   "sym": "POKT",
+   "amt": 5224.58702,
+   "from": "0x6b259D6f3FcD0f870E7751a564e0A4e5A37018Fd",
+   "from_name": "UniswapV3Pool",
+   "to": "0x6A000F20005980200259B80c5102003040001068",
+   "to_name": "AugustusV6",
+   "log_index": 281
+  },
+  {
+   "sym": "USDC",
+   "amt": 39.845394,
+   "from": "0x082738D007001080A00099A000004f3006152085",
+   "from_name": null,
+   "to": "0x6b259D6f3FcD0f870E7751a564e0A4e5A37018Fd",
+   "to_name": "UniswapV3Pool",
+   "log_index": 282
+  },
+  {
+   "sym": "POKT",
+   "amt": 16327.430946,
+   "from": "0x6A000F20005980200259B80c5102003040001068",
+   "from_name": "AugustusV6",
+   "to": "0xbCF1D8f8e1B11a85C99d780Fc2ED2A42eDa7a047",
+   "to_name": null,
+   "log_index": 284
+  }
+ ]
+}

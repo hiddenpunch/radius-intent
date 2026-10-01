@@ -1,0 +1,93 @@
+[
+ {
+  "addr": "0xbCF1D8f8e1B11a85C99d780Fc2ED2A42eDa7a047",
+  "sent": 2940,
+  "nonce": 3021,
+  "span_days": 179.3,
+  "gap_median_s": 210,
+  "hour_evenness": 0.99,
+  "peers": 38,
+  "contract_call_share": 0.99,
+  "methods": 20,
+  "top3_method_share": 0.74,
+  "top_methods": [
+   [
+    "swap",
+    869
+   ],
+   [
+    "swapExactAmountIn",
+    775
+   ],
+   [
+    "approve",
+    523
+   ]
+  ],
+  "label": "아비트라지 봇 (담당자 예시)",
+  "window": "전체 이력"
+ },
+ {
+  "addr": "0x27F85a583C8088E96dF72111FD23DCC154e00598",
+  "sent": 16,
+  "nonce": 16,
+  "span_days": 21.7,
+  "gap_median_s": 30852,
+  "hour_evenness": 0.74,
+  "peers": 1,
+  "contract_call_share": 0.0,
+  "methods": 1,
+  "top3_method_share": 1.0,
+  "top_methods": [
+   [
+    "transfer",
+    16
+   ]
+  ],
+  "label": "거래소 중계 지갑 (같은 운영자)",
+  "window": "최근 최대 200건",
+  "is_contract": true
+ },
+ {
+  "addr": "0x628Ce0B40571EBE7e7B5DA3Bfff0Ca4b21d5D9F1",
+  "label": "봇 2호 (같은 운영자)",
+  "sent": 0,
+  "is_contract": false,
+  "note": "발신 거래 3건 미만 또는 조회 실패"
+ },
+ {
+  "addr": "0xd1a51f2565F9b3dd18E903d4b7B40f755DbD3240",
+  "label": "보조 지갑 (같은 운영자)",
+  "sent": 0,
+  "is_contract": false,
+  "note": "발신 거래 3건 미만 또는 조회 실패"
+ },
+ {
+  "addr": "0x03cb5cF5cB3B88a6f0aa64D5096e9F0b330e8B56",
+  "label": "Gate.io 입금 주소",
+  "sent": 0,
+  "is_contract": true,
+  "note": "발신 거래 3건 미만 또는 조회 실패"
+ },
+ {
+  "addr": "0x4337007aB182EbE9cDB0BC4B96734c32176d44cc",
+  "sent": 200,
+  "nonce": 625585,
+  "span_days": 201.0,
+  "gap_median_s": 38,
+  "hour_evenness": 0.5,
+  "peers": 3,
+  "contract_call_share": 1.0,
+  "methods": 1,
+  "top3_method_share": 1.0,
+  "top_methods": [
+   [
+    "handleOps",
+    200
+   ]
+  ],
+  "label": "ERC-4337 번들러",
+  "window": "최근 최대 200건",
+  "is_contract": false
+ }
+]

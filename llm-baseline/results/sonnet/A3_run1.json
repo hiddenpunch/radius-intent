@@ -1,0 +1,46 @@
+{
+ "id": "A3",
+ "run": 1,
+ "model": "sonnet",
+ "seconds": 28.3,
+ "usage": 1308,
+ "output": {
+  "label": "other_automated",
+  "confidence": 0.6,
+  "automated": "yes",
+  "summary_ko": "이 주소는 19일 동안 라우터 하나(`0xcF77a3Ba9A5CA399B7c97c74d54e5b1Beb874E43`)에만 `swapExactETHForTokens`와 `swapExactTokensForETH`를 거의 같은 횟수(97회, 102회)로 반복 호출했다. 금액은 0.0002~0.0007 ETH 정도로 작다. 활동 시간대가 24시간에 고르게 퍼져 있어(`hour_evenness_0to1` 0.98) 자동화 가능성이 높다. 다만 간격이 불규칙하고(중앙값 약 78분) 차익거래나 시장조성 증거가 없어서, 소액 매수·매도를 반복하는 자동 거래 봇으로 본다.",
+  "evidence": [
+   {
+    "claim_ko": "상대 주소가 라우터 컨트랙트 하나뿐이고 발신 199건이 모두 여기로 갔다. `distinct_counterparties_out`은 1이다.",
+    "kind": "counterparty",
+    "tx_hashes": []
+   },
+   {
+    "claim_ko": "ETH를 토큰으로 바꾸는 호출 97회와 토큰을 ETH로 바꾸는 호출 102회가 거의 같아 왕복 매매 패턴으로 보인다.",
+    "kind": "feature",
+    "tx_hashes": []
+   },
+   {
+    "claim_ko": "시간대 분포가 매우 고르다(`hour_evenness_0to1` 0.98). 새벽 시간대에도 꾸준히 거래해 사람보다 봇에 가깝다.",
+    "kind": "feature",
+    "tx_hashes": []
+   },
+   {
+    "claim_ko": "매수 금액이 0.00024~0.0007 ETH 범위로 작고 매번 조금씩 다르다. 소액 반복 매매 패턴이다.",
+    "kind": "transaction",
+    "tx_hashes": [
+     "0x5e6930561b7ec5678e5bac3658f72d4d0443686801c85d4e17676e30ec1c6960",
+     "0xf763e1016bca21845ec6e9e2fdbe878a26d4ca61c389f43840680e8d90ba9aa9",
+     "0x87e2b918be1872d4e01c414e41242156b9ea57f83c137a7b29755bf6aa07282a"
+    ]
+   },
+   {
+    "claim_ko": "발신 간격 중앙값이 4697초이고 p10~p90은 1042~18600초로 불규칙하다. 초단위 차익거래 봇의 특징과 다르다. 실패한 거래는 0건이다.",
+    "kind": "feature",
+    "tx_hashes": []
+   }
+  ],
+  "alternative_label": "round_trip_volume_bot",
+  "what_would_change_mind_ko": "매수와 매도가 같은 토큰으로 짝지어지고 금액이 거의 상쇄된다면 `round_trip_volume_bot`으로 바꾼다. 여러 DEX 사이의 가격 차이를 노린 거래가 확인되면 `dex_arbitrage_or_market_making_bot`으로 바꾼다. 토큰 종류와 매도 금액 데이터는 없고 표본도 최근 200건뿐이다. 간격이 길고 불규칙한 점이나 사람이 정해진 일정으로 거래하는 정황이 나오면 `human_user`로 바꾼다."
+ }
+}

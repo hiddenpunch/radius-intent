@@ -1,0 +1,274 @@
+"""radius.hiddenpunch.top 서버: 정적 페이지 + 실시간 LLM 분석 API.
+
+- GET  /...                     site/ 정적 파일
+- GET  /api/quota               LLM 사용량 {used, limit}
+- POST /api/analyze             {"value": "0x주소 또는 거래 해시"} -> {"job": id} (캐시 있으면 바로 결과)
+- GET  /api/job/<id>            {"status": "running"|"done"|"error", "result"|"error"}
+
+LLM 호출은 전체 LIMIT 회로 제한하고(파일에 누적 기록), 한 번에 하나씩만 돌린다.
+같은 주소·거래는 캐시를 돌려줘서 횟수를 쓰지 않는다.
+"""
+import json, os, re, sys, time, uuid, threading, pathlib, urllib.request, urllib.parse, urllib.error
+from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
+
+ROOT = pathlib.Path(__file__).resolve().parent
+SITE = ROOT.parent / "site"
+BASELINE = ROOT.parent / "llm-baseline"
+STATE = ROOT / "state"
+STATE.mkdir(exist_ok=True)
+LIMIT = int(os.environ.get("LLM_LIMIT", "100"))
+PORT = int(os.environ.get("PORT", "8791"))
+os.environ["PATH"] = "/opt/homebrew/bin:" + str(pathlib.Path.home() / ".local/bin") + ":" + os.environ.get("PATH", "/usr/bin:/bin")
+
+sys.path.insert(0, str(BASELINE))
+import build_packs as bp  # noqa: E402
+import run_llm  # noqa: E402
+
+BS = "https://base.blockscout.com/api/v2"
+LOCK = threading.Lock()        # 사용량 파일 보호
+LLM_LOCK = threading.Lock()    # LLM 은 한 번에 하나
+JOBS = {}
+
+
+def bs_get(path, params=None):
+    u = BS + path + ("?" + urllib.parse.urlencode(params) if params else "")
+    for i in range(5):
+        try:
+            req = urllib.request.Request(u, headers={"User-Agent": "curl/8", "Accept": "application/json"})
+            return json.load(urllib.request.urlopen(req, timeout=30))
+        except urllib.error.HTTPError as e:
+            if e.code == 404:
+                return None
+            time.sleep(1.5 * (i + 1))
+        except Exception:
+            time.sleep(1.5 * (i + 1))
+    raise RuntimeError("Blockscout 응답 없음: " + path)
+
+
+def bs_pages(path, pages=4, min_days=None):
+    """페이지를 따라가며 모은다. min_days 를 주면 그 기간을 채우면 멈춘다 (바쁜 주소용)."""
+    items, params = [], None
+    for _ in range(pages):
+        d = bs_get(path, params)
+        if not d:
+            break
+        items += d.get("items", [])
+        params = d.get("next_page_params")
+        if not params:
+            break
+        if min_days and items:
+            ts = [i.get("timestamp") for i in items if i.get("timestamp")]
+            if ts and (bp.ts(max(ts)) - bp.ts(min(ts))).days >= min_days:
+                break
+        time.sleep(0.2)
+    return items, params is None
+
+
+# ── 사용량 ──
+def usage():
+    f = STATE / "usage.json"
+    return json.load(open(f)) if f.exists() else {"used": 0, "log": []}
+
+
+def take_quota(what):
+    with LOCK:
+        u = usage()
+        if u["used"] >= LIMIT:
+            return False
+        u["used"] += 1
+        u["log"].append({"at": time.strftime("%Y-%m-%dT%H:%M:%S"), "what": what})
+        json.dump(u, open(STATE / "usage.json", "w"), ensure_ascii=False, indent=1)
+        return True
+
+
+def cache_get(key):
+    f = STATE / f"cache_{key}.json"
+    return json.load(open(f)) if f.exists() else None
+
+
+def cache_put(key, val):
+    json.dump(val, open(STATE / f"cache_{key}.json", "w"), ensure_ascii=False)
+
+
+# ── 주소 분석 ──
+def analyze_address(addr, step=lambda s: None):
+    from concurrent.futures import ThreadPoolExecutor
+    step("탐색기에서 기록 수집 중")
+    with ThreadPoolExecutor(3) as ex:
+        f_snap = ex.submit(bs_get, f"/addresses/{addr}")
+        f_tx = ex.submit(bs_pages, f"/addresses/{addr}/transactions", 8, 30)
+        f_tt = ex.submit(bs_pages, f"/addresses/{addr}/token-transfers", 4, 30)
+        snap = f_snap.result() or {}
+        hist = [{"address": addr, "kind": "transactions", "items": f_tx.result()[0], "complete": f_tx.result()[1]},
+                {"address": addr, "kind": "token-transfers", "items": f_tt.result()[0], "complete": f_tt.result()[1]}]
+    sample = {"history": hist, "profiles": [{"address": addr, "snapshot": snap}]}
+    rows = bp.rows_from_sample(sample, addr)
+    if not rows:
+        raise ValueError("이 주소의 거래 기록이 없습니다")
+    pack = {
+        "address": addr, "chain": "Base (8453)",
+        "data_window": f"latest ~{len(rows)} records from the public explorer (not full history)",
+        "account_flags": bp.snapshot_flags(sample, addr),
+        "features": bp.features(rows),
+        "top_counterparties": bp.counterparties(rows),
+        "transactions_sample": bp.sample_txs(rows),
+    }
+    rules = bp.rule_results(rows, "live_" + addr[2:10])
+    span_days = pack["features"]["span_days"]
+    if span_days < 7:  # 규칙은 며칠 이상의 기록을 전제로 만든 것이라 짧으면 판정하지 않는다
+        rules["raw_verdict"], rules["verdict"] = rules["verdict"], f"판정 보류 (기록 {span_days}일치)"
+    step(f"LLM 분석 중 (기록 {len(rows)}건, {span_days}일치)")
+    if not take_quota("address " + addr):
+        raise PermissionError("LLM 분석 가능 횟수를 모두 썼습니다")
+    with LLM_LOCK:
+        out, meta = run_llm.ask(json.dumps(pack, ensure_ascii=False), "sonnet")
+    return {"kind": "address", "address": addr, "records": len(rows), "window": [rows[0]["t"], rows[-1]["t"]],
+            "features": pack["features"], "counterparties": pack["top_counterparties"][:8],
+            "flags": pack["account_flags"], "rules": rules,
+            "llm": {**out, "label_ko": run_llm.LABELS[out["label"]], "alt_ko": run_llm.LABELS[out["alternative_label"]]},
+            "seconds": meta["seconds"]}
+
+
+# ── 거래 분석 ──
+TX_TYPES = {"swap": "스왑", "multi_hop_swap": "여러 풀을 거친 스왑", "bridge_out": "브리지 반출", "bridge_in": "브리지 수령",
+            "transfer": "단순 전송", "approval": "승인", "dust_or_poisoning": "먼지·위장 전송", "liquidity": "유동성 공급·회수",
+            "contract_interaction": "기타 컨트랙트 호출", "failed": "실패한 거래", "unclear": "판단 보류"}
+TX_SYSTEM = """You are an on-chain transaction analyst for the Base chain.
+You receive one transaction (decoded call, token transfers, internal calls) plus a short summary of the sender's recent activity.
+Explain what this transaction did and what it likely means for the sender, using ONLY the given data.
+- tx_type: pick one from the allowed list.
+- Every evidence item must cite concrete values from the data (amounts, addresses, method names).
+- Write summary_ko, flow_ko, sender_context_ko and claim_ko in plain short Korean.
+Allowed tx_type: """ + ", ".join(TX_TYPES)
+TX_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "tx_type": {"type": "string", "enum": list(TX_TYPES)},
+        "summary_ko": {"type": "string"},
+        "flow_ko": {"type": "array", "items": {"type": "string"}, "maxItems": 8},
+        "sender_context_ko": {"type": "string"},
+        "evidence": {"type": "array", "minItems": 1, "maxItems": 5, "items": {
+            "type": "object", "properties": {"claim_ko": {"type": "string"}}, "required": ["claim_ko"], "additionalProperties": False}},
+        "confidence": {"type": "number", "minimum": 0, "maximum": 1},
+    },
+    "required": ["tx_type", "summary_ko", "flow_ko", "sender_context_ko", "evidence", "confidence"],
+    "additionalProperties": False,
+}
+
+
+def name_of(x):
+    x = x or {}
+    h = (x.get("hash") or "")
+    return {"address": h, "label": bp.PUBLIC_NAMES.get(h.lower()) or x.get("name") or ("contract" if x.get("is_contract") else "EOA"),
+            "is_contract": bool(x.get("is_contract")), "proxy_type": x.get("proxy_type")}
+
+
+def analyze_tx(h, step=lambda s: None):
+    step("탐색기에서 거래 수집 중")
+    tx = bs_get(f"/transactions/{h}")
+    if not tx:
+        raise ValueError("Base에서 이 거래를 찾지 못했습니다")
+    tts, _ = bs_pages(f"/transactions/{h}/token-transfers", pages=2)
+    itx, _ = bs_pages(f"/transactions/{h}/internal-transactions", pages=1)
+    sender = (tx.get("from") or {}).get("hash", "")
+    recent, _ = bs_pages(f"/addresses/{sender}/transactions", pages=1)
+    rows = bp.rows_from_sample({"history": [{"address": sender, "kind": "transactions", "items": recent}]}, sender) if recent else []
+    dec = tx.get("decoded_input") or {}
+    pack = {
+        "tx_hash": h, "status": tx.get("status"), "timestamp_utc": tx.get("timestamp"),
+        "from": name_of(tx.get("from")), "to": name_of(tx.get("to")),
+        "value_eth": int(tx.get("value") or 0) / 1e18, "fee_wei": (tx.get("fee") or {}).get("value"),
+        "method": tx.get("method"), "decoded_call": dec.get("method_call"),
+        "decoded_params": [{"name": p.get("name"), "type": p.get("type"), "value": str(p.get("value"))[:200]} for p in (dec.get("parameters") or [])][:12],
+        "token_transfers": [{"from": name_of(t.get("from")), "to": name_of(t.get("to")), "token": (t.get("token") or {}).get("symbol"),
+                             "amount": int((t.get("total") or {}).get("value") or 0) / 10 ** int((t.get("total") or {}).get("decimals") or 18)}
+                            for t in tts[:40]],
+        "internal_calls": [{"type": i.get("type"), "from": name_of(i.get("from")), "to": name_of(i.get("to")),
+                            "value_eth": int(i.get("value") or 0) / 1e18, "success": i.get("success")} for i in itx[:30]],
+        "sender_recent_activity": bp.features(rows) if rows else None,
+    }
+    step("LLM 분석 중")
+    if not take_quota("tx " + h):
+        raise PermissionError("LLM 분석 가능 횟수를 모두 썼습니다")
+    import subprocess, tempfile
+    with LLM_LOCK, tempfile.TemporaryDirectory() as d:
+        t0 = time.time()
+        p = subprocess.run([run_llm.CLAUDE, "-p", "Transaction data:\n" + json.dumps(pack, ensure_ascii=False), "--model", "sonnet",
+                            "--output-format", "json", "--system-prompt", TX_SYSTEM, "--json-schema", json.dumps(TX_SCHEMA),
+                            "--tools", "", "--strict-mcp-config", "--no-session-persistence"],
+                           capture_output=True, text=True, cwd=d, timeout=600)
+    res = json.loads(p.stdout)
+    out = res.get("structured_output") or json.loads(res["result"])
+    return {"kind": "tx", "hash": h, "tx": {k: pack[k] for k in ("status", "timestamp_utc", "from", "to", "value_eth", "method", "decoded_call")},
+            "transfers": pack["token_transfers"][:20], "sender_features": pack["sender_recent_activity"],
+            "llm": {**out, "type_ko": TX_TYPES[out["tx_type"]]}, "seconds": round(time.time() - t0, 1)}
+
+
+def run_job(jid, value):
+    def step(s):
+        JOBS[jid]["step"] = s
+    try:
+        res = analyze_address(value, step) if len(value) == 42 else analyze_tx(value, step)
+        cache_put(value, res)
+        JOBS[jid] = {"status": "done", "result": res, "value": value}
+    except PermissionError as e:
+        JOBS[jid] = {"status": "error", "error": str(e), "quota": True}
+    except Exception as e:
+        JOBS[jid] = {"status": "error", "error": str(e)[:300]}
+
+
+class Handler(SimpleHTTPRequestHandler):
+    def __init__(self, *a, **k):
+        super().__init__(*a, directory=str(SITE), **k)
+
+    def log_message(self, fmt, *args):
+        pass
+
+    def send_json(self, code, obj):
+        b = json.dumps(obj, ensure_ascii=False).encode()
+        self.send_response(code)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(b)))
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        self.wfile.write(b)
+
+    def do_GET(self):
+        if self.path == "/api/quota":
+            return self.send_json(200, {"used": usage()["used"], "limit": LIMIT})
+        m = re.match(r"^/api/job/([0-9a-f-]{36})$", self.path)
+        if m:
+            j = JOBS.get(m.group(1))
+            return self.send_json(200 if j else 404, j or {"status": "error", "error": "작업을 찾지 못했습니다"})
+        if self.path.startswith("/api/"):
+            return self.send_json(404, {"error": "not found"})
+        return super().do_GET()
+
+    def do_POST(self):
+        if self.path != "/api/analyze":
+            return self.send_json(404, {"error": "not found"})
+        try:
+            n = int(self.headers.get("Content-Length") or 0)
+            body = json.loads(self.rfile.read(min(n, 4096)) or b"{}")
+            v = (body.get("value") or "").strip().lower()
+        except Exception:
+            return self.send_json(400, {"error": "요청 형식이 잘못됐습니다"})
+        if not re.fullmatch(r"0x[0-9a-f]{40}|0x[0-9a-f]{64}", v):
+            return self.send_json(400, {"error": "0x로 시작하는 주소(42자) 또는 거래 해시(66자)를 넣어 주세요"})
+        c = cache_get(v)
+        if c:
+            return self.send_json(200, {"status": "done", "result": c, "cached": True})
+        if usage()["used"] >= LIMIT:
+            return self.send_json(429, {"status": "error", "error": "LLM 분석 가능 횟수를 모두 썼습니다", "quota": True})
+        for jid, j in list(JOBS.items()):  # 같은 값이 이미 돌고 있으면 그 작업을 돌려준다
+            if j.get("value") == v and j["status"] == "running":
+                return self.send_json(202, {"job": jid})
+        jid = str(uuid.uuid4())
+        JOBS[jid] = {"status": "running", "value": v, "started": time.time()}
+        threading.Thread(target=run_job, args=(jid, v), daemon=True).start()
+        return self.send_json(202, {"job": jid})
+
+
+if __name__ == "__main__":
+    print(f"serving {SITE} on 127.0.0.1:{PORT} · LLM limit {LIMIT}", flush=True)
+    ThreadingHTTPServer(("127.0.0.1", PORT), Handler).serve_forever()

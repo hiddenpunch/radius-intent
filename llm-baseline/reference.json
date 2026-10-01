@@ -1,0 +1,250 @@
+{
+ "A1": {
+  "address": "0xbCF1D8f8e1B11a85C99d780Fc2ED2A42eDa7a047",
+  "source": "poc",
+  "known": "체인 간 아비트라지 봇 (Radius 예시 · 브리지 반출 확인)",
+  "rules": {
+   "verdict": "체인 간 아비트라지 봇",
+   "cycle": {
+    "hit": true,
+    "n": 38
+   },
+   "roundtrip": {
+    "hit": false
+   },
+   "fixed": {
+    "hit": true,
+    "n": 583
+   },
+   "relay": {
+    "hit": false,
+    "n": 213
+   },
+   "lookalike": {
+    "hit": true,
+    "n": 122
+   },
+   "allday": {
+    "hit": true,
+    "even": 0.99
+   }
+  }
+ },
+ "A2": {
+  "address": "0xf22cdb20645601f2a88e8cf33cd7aafdfa00f440",
+  "source": "poc",
+  "known": "사람 행동에 가까움 (새벽 0건 · 상대 76곳)",
+  "rules": {
+   "verdict": "사람 행동에 가까움",
+   "cycle": {
+    "hit": false,
+    "n": 0
+   },
+   "roundtrip": {
+    "hit": false
+   },
+   "fixed": {
+    "hit": false,
+    "n": 5
+   },
+   "relay": {
+    "hit": false,
+    "n": 11
+   },
+   "lookalike": {
+    "hit": false,
+    "n": 0
+   },
+   "allday": {
+    "hit": false,
+    "even": 0.73
+   }
+  }
+ },
+ "A3": {
+  "address": "0x5ad23b36897e13753d40a7d790d096ea40582c36",
+  "source": "poc",
+  "known": "왕복 스왑 봇 (CHEESE 매수/매도 번갈아)",
+  "rules": {
+   "verdict": "왕복 스왑 봇",
+   "cycle": {
+    "hit": false,
+    "n": 0
+   },
+   "roundtrip": {
+    "hit": true
+   },
+   "fixed": {
+    "hit": false,
+    "n": 1
+   },
+   "relay": {
+    "hit": false,
+    "n": 0
+   },
+   "lookalike": {
+    "hit": false,
+    "n": 0
+   },
+   "allday": {
+    "hit": true,
+    "even": 0.98
+   }
+  }
+ },
+ "A4": {
+  "address": "0x27f82210689e5edbdb66344daba90dbe82366598",
+  "source": "poc",
+  "known": "거래소 입출금 중계 (A1 수익을 바이낸스로)",
+  "rules": {
+   "verdict": "거래소 중계 지갑",
+   "cycle": {
+    "hit": false,
+    "n": 0
+   },
+   "roundtrip": {
+    "hit": false
+   },
+   "fixed": {
+    "hit": false,
+    "n": 1
+   },
+   "relay": {
+    "hit": true,
+    "n": 11
+   },
+   "lookalike": {
+    "hit": true,
+    "n": 1
+   },
+   "allday": {
+    "hit": false,
+    "even": 0.83
+   }
+  }
+ },
+ "A5": {
+  "address": "0x27F85a583C8088E96dF72111FD23DCC154e00598",
+  "source": "poc",
+  "known": "주소 위장 공격 (A4 흉내 · 먼지 금액 반복)",
+  "rules": {
+   "verdict": "주소 위장 공격",
+   "cycle": {
+    "hit": false,
+    "n": 0
+   },
+   "roundtrip": {
+    "hit": false
+   },
+   "fixed": {
+    "hit": true,
+    "n": 16
+   },
+   "relay": {
+    "hit": false,
+    "n": 0
+   },
+   "lookalike": {
+    "hit": false,
+    "n": 0
+   },
+   "allday": {
+    "hit": false,
+    "even": 0.74
+   }
+  }
+ },
+ "B1": {
+  "address": "0xbcf1d8f8e1b11a85c99d780fc2ed2a42eda7a047",
+  "source": "arb",
+  "known": "A1과 같은 주소의 다른 기간(9/23~9/30) · 매도 후 재매수 + 이더리움 브리지",
+  "rules": {
+   "verdict": "사람 행동에 가까움",
+   "cycle": {
+    "hit": false,
+    "n": 1
+   },
+   "roundtrip": {
+    "hit": false
+   },
+   "fixed": {
+    "hit": false,
+    "n": 3
+   },
+   "relay": {
+    "hit": false,
+    "n": 26
+   },
+   "lookalike": {
+    "hit": true,
+    "n": 11
+   },
+   "allday": {
+    "hit": false,
+    "even": 0.72
+   }
+  }
+ },
+ "C1": {
+  "address": "0x14c348ac49ca085d36cf8258bd7d9aeb7b4c9041",
+  "source": "inv",
+  "known": "도난 제보 주소 (미검증) · EIP-7702 위임 · 자금이 C2로 이동",
+  "rules": {
+   "verdict": "사람 행동에 가까움",
+   "cycle": {
+    "hit": false,
+    "n": 0
+   },
+   "roundtrip": {
+    "hit": false
+   },
+   "fixed": {
+    "hit": false,
+    "n": 1
+   },
+   "relay": {
+    "hit": false,
+    "n": 20
+   },
+   "lookalike": {
+    "hit": false,
+    "n": 0
+   },
+   "allday": {
+    "hit": false,
+    "even": 0.52
+   }
+  }
+ },
+ "C2": {
+  "address": "0xf111122404b8c2fc01dff89c65d3104fbb608008",
+  "source": "inv",
+  "known": "도난 제보 주소 (미검증) · C1에서 자금을 받아 크로스체인 반출",
+  "rules": {
+   "verdict": "주소 위장 공격",
+   "cycle": {
+    "hit": false,
+    "n": 0
+   },
+   "roundtrip": {
+    "hit": false
+   },
+   "fixed": {
+    "hit": true,
+    "n": 6
+   },
+   "relay": {
+    "hit": false,
+    "n": 63
+   },
+   "lookalike": {
+    "hit": false,
+    "n": 0
+   },
+   "allday": {
+    "hit": false,
+    "even": 0.68
+   }
+  }
+ }
+}

@@ -1,0 +1,56 @@
+{
+ "id": "C1",
+ "run": 1,
+ "model": "sonnet",
+ "seconds": 43.3,
+ "usage": 3074,
+ "output": {
+  "label": "compromised_victim_wallet",
+  "confidence": 0.5,
+  "automated": "yes",
+  "summary_ko": "EIP-7702 위임 계정이다. 처음에는 `AugustusV6`로 약 15.9 USDC와 WETH를 반복 스왑하는 봇처럼 움직였고 실패 거래도 33건이다. 그런데 2026-08-12 16:30~16:33 UTC에 짧은 시간 안에 ETH, USDC, SIGN을 EOA `0xf111…8008`로 보냈고, USDT·WETH 전송도 연달아 시도했다. 키가 탈취된 뒤 자산을 쓸어가는 패턴과 맞다. 다만 토큰 수령처가 직접 보이지 않고 데이터가 최근 약 50건으로 잘려 있어 확신은 낮다.",
+  "evidence": [
+   {
+    "claim_ko": "`AugustusV6`로 `swapExactAmountIn`을 35회 호출했고, 약 15.9 USDC와 약 0.0084 WETH를 오가는 스왑이 반복된다. 실패 거래는 33건이다.",
+    "kind": "feature",
+    "tx_hashes": [
+     "0x6dc5bfb7574c33dad4dc8040788f605fe70eeb359385f09f0883583c2183d2cf",
+     "0xcb97112b679d49f5daf3b4715586f2c31eb9ae18b10ef3242ee76e1c99b5cc66"
+    ]
+   },
+   {
+    "claim_ko": "16:30:41 UTC에 0.0430546 ETH를 EOA `0xf111…8008`로 보냈다. 이 금액은 전체 유가 송금의 33%를 차지한다.",
+    "kind": "transaction",
+    "tx_hashes": [
+     "0xda15f7d3f5cdc653d33b1946bfe1ab2e492674b34e3f35405b213a5e61f3b10e"
+    ]
+   },
+   {
+    "claim_ko": "16:30~16:31 UTC 약 40초 사이에 USDC 12.2773과 SIGN 58,168.2를 전송했고, WETH·USDC·USDT·SIGN 전송을 연달아 시도해 일부가 실패했다. 토큰을 하나씩 훑어 빼가는 모습이다.",
+    "kind": "transaction",
+    "tx_hashes": [
+     "0x277af8b38046935822485c0bbdfac879fd7f7892f57499e7916ca5888ec1e39e",
+     "0xe344439217f43c9341bf25105c983191f20f14161d376d2d4418fc899e9bc8f8",
+     "0x871c76630fcf166c79117ec50b25c18374ae4fc0e1a5906e09af4accfdb8c499",
+     "0xd002323e97121ebb7e24f4b57d41d6a4c1bb71c2fcbaa3e933eaa5716ce0e3ad"
+    ]
+   },
+   {
+    "claim_ko": "`0xf111…8008`이 5e-06 ETH를 여러 번 보냈고, 이 주소가 다시 소액 ETH를 받아 갔다. 가스 지원과 회수가 오가는 스위퍼 패턴으로 볼 수 있다.",
+    "kind": "counterparty",
+    "tx_hashes": [
+     "0x8421b11fa3e980f995a8121b52d7308881c1c4e09d3fab39fe4381a4e1d1d579",
+     "0x69166842ca5d971a719f512e71cd1673a87581fa5a654885843f3698694da3f0",
+     "0xf8e7c78fde9a98f71b13ebfc602720445118fd5b69439837ce15ba91160c1cf2"
+    ]
+   },
+   {
+    "claim_ko": "`is_contract`가 true이고 `proxy_type`이 `eip7702`다. 스팸 토큰(PEPETO, OpenAI, DOS 등)이 들어왔고 이는 일반 사용자 지갑의 특징이다. 데이터는 약 50건으로 잘려 있다.",
+    "kind": "feature",
+    "tx_hashes": []
+   }
+  ],
+  "alternative_label": "dex_arbitrage_or_market_making_bot",
+  "what_would_change_mind_ko": "16:30 UTC 이후에도 같은 `AugustusV6` 스왑이 정상적으로 이어지고, `0xf111…8008`이 이 주소 소유자의 가스 공급·정산 지갑으로 확인되면 DEX 차익거래 봇으로 바꾼다. 반대로 자산이 전부 제3자 주소로 빠져나간 것이 확인되면 확신을 높인다."
+ }
+}

@@ -1,0 +1,49 @@
+{
+ "id": "C2",
+ "run": 3,
+ "model": "sonnet",
+ "seconds": 41.2,
+ "usage": 2505,
+ "output": {
+  "label": "human_user",
+  "confidence": 0.45,
+  "automated": "unclear",
+  "summary_ko": "일반 사용자 지갑으로 보입니다. 스왑, 브릿지(MetaRouter), approve, 마지막 revoke가 불규칙하게 섞여 있습니다. 들어오는 거래의 상당수는 스팸성 토큰 에어드롭(+9 토큰)과 소액 ETH입니다. 9월 11일 16:43~16:44에 짧은 버스트가 있었지만, 그 뒤 approve와 스왑이 수동 조작처럼 이어집니다. 데이터가 최근 약 50건뿐이라 확신은 낮습니다.",
+  "evidence": [
+   {
+    "claim_ko": "나가는 거래 25건이 approve, metaRoute, onswap, withdraw 등으로 다양하고 활동 시간대가 불규칙합니다. 출금 간격 중앙값은 38초지만 p90은 57916초로, 짧은 버스트와 긴 공백이 섞여 있습니다.",
+    "kind": "feature",
+    "tx_hashes": []
+   },
+   {
+    "claim_ko": "approve 후 MetaRouterGateway로 0.142 ETH를 metaRoute 하는 수동 브릿지 흐름이 있습니다. WETH withdraw, USDT approve도 연이어 나옵니다.",
+    "kind": "transaction",
+    "tx_hashes": [
+     "0x34c8c369e80b4ff5c1bc9fc5e467361e55d70b872fe990287f9ceb37f24e72d1",
+     "0xcbcc3a7b6f34e33f26bf30abf86c8cedf20cc8d1d1652ad433f6e1b8d9453a1c",
+     "0xdef19b194846a2c72db918cb84b52d7ece4e26efd0f3db272f4d922757a9a962"
+    ]
+   },
+   {
+    "claim_ko": "들어오는 거래가 69건, 상대가 44곳입니다. 대부분 +9 토큰 스팸 에어드롭과 여러 EOA에서 온 소액 ETH입니다. 이 지갑이 직접 보낸 거래가 아닙니다.",
+    "kind": "transaction",
+    "tx_hashes": [
+     "0x5eb2b606ce3bc362fabfbe3c0aa5c8b4c92f608a309b04f06df83f39fe2d3a58",
+     "0x1cdb7d844e3075d2754e3cfe9058ddaffa9734e2b6b1bfa89d3efc74feffa52b",
+     "0x24f3332be202816654f8177bd85ff1e5d82d50eae988f6e3516d6fe4a552f5a9"
+    ]
+   },
+   {
+    "claim_ko": "컨트랙트 0xEfbB…56F7에 5e-06 ETH를 보내면 ZORA를 받는 패턴이 반복됩니다. 이후 ZORA를 approve하고 스왑합니다. 단순 소액 클레임 후 처분하는 사용자 행동으로 볼 수 있습니다.",
+    "kind": "counterparty",
+    "tx_hashes": [
+     "0x11c90326431f492a34f751c0869451ebeea2e6348636559e2257ed6b193a3f37",
+     "0x29205fe44f6b3b520ef4c81621c85f39d2cf6c6673fd8be4570e8d3b2b2fc22d",
+     "0x74421e2fdab7e7f781cd37875378e640787d9fde289a3f5a157e6ff1bba8066d"
+    ]
+   }
+  ],
+  "alternative_label": "other_automated",
+  "what_would_change_mind_ko": "짧은 간격의 반복 거래가 더 긴 기간에 일정하게 나타나면 자동화 봇으로 바꿉니다. 소액 ETH 전송 상대가 한 주체로 묶이거나 자금이 한곳으로 모이면 다른 라벨로 바꿉니다. 9월 11일 버스트가 스크립트 호출이라는 근거가 나와도 같습니다."
+ }
+}

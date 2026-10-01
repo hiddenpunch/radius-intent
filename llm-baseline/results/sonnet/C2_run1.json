@@ -1,0 +1,55 @@
+{
+ "id": "C2",
+ "run": 1,
+ "model": "sonnet",
+ "seconds": 40.0,
+ "usage": 2644,
+ "output": {
+  "label": "human_user",
+  "confidence": 0.5,
+  "automated": "unclear",
+  "summary_ko": "일반 개인 지갑으로 보입니다. 스팸성 토큰 에어드롭과 소액 ETH를 여러 주소에서 받았습니다. 받은 ZORA를 승인한 뒤 MetaRouter로 브릿지하고 스왑했습니다. 지속적인 차익거래나 일정한 반복 패턴은 없고, 활동이 며칠에 한 번씩 몰려 있습니다. 다만 일부 구간은 몇 초 간격이라 스크립트 사용 가능성도 남습니다. 데이터가 최근 약 94건뿐이라 확신도는 낮습니다.",
+  "evidence": [
+   {
+    "claim_ko": "들어온 거래가 69건, 나간 거래가 25건입니다. 상대 주소 44곳에서 소액 ETH와 토큰을 받았고, 이는 에어드롭과 스팸 수신 성격입니다.",
+    "kind": "feature",
+    "tx_hashes": [
+     "0x5eb2b606ce3bc362fabfbe3c0aa5c8b4c92f608a309b04f06df83f39fe2d3a58",
+     "0x1cdb7d844e3075d2754e3cfe9058ddaffa9734e2b6b1bfa89d3efc74feffa52b"
+    ]
+   },
+   {
+    "claim_ko": "ZORA를 받은 뒤 Zora 컨트랙트에 approve를 3번 하고 MetaRouterGateway의 metaRoute로 18,734 ZORA를 보냈습니다. 이어서 onswap으로 USDC를 스왑했습니다. 수동 정리와 브릿지 흐름에 가깝습니다.",
+    "kind": "transaction",
+    "tx_hashes": [
+     "0x235c0c651bf085e1a57f22b3e7097d62f98e5890bdfdf9006c4566a9ad78946c",
+     "0x74421e2fdab7e7f781cd37875378e640787d9fde289a3f5a157e6ff1bba8066d",
+     "0x5fb0c06b80bf886ebf15f27670c84662ff941636d7cfb646fd6d035d7a593717"
+    ]
+   },
+   {
+    "claim_ko": "컨트랙트 0xEfbB…56F7에 5e-06 ETH를 보낼 때마다 ZORA가 바로 들어왔습니다. 16:43~16:44 사이에 몰려 있어 클레임이나 에어드롭 수령으로 보입니다. 수 초 간격이라 자동화 가능성은 남습니다.",
+    "kind": "transaction",
+    "tx_hashes": [
+     "0x11c90326431f492a34f751c0869451ebeea2e6348636559e2257ed6b193a3f37",
+     "0x29205fe44f6b3b520ef4c81621c85f39d2cf6c6673fd8be4570e8d3b2b2fc22d",
+     "0xbbd2c9155624da34c049b709699f4d66b9e06784242b95fc3f90bcfeceec7484"
+    ]
+   },
+   {
+    "claim_ko": "outgoing_gap_seconds의 median은 38초, p90은 57916초입니다. 짧은 집중 활동 뒤 긴 공백이 이어지는 패턴이라 상시 봇과는 다릅니다. span_days는 13.4일, hour_evenness_0to1은 0.68입니다.",
+    "kind": "feature",
+    "tx_hashes": []
+   },
+   {
+    "claim_ko": "차익거래나 왕복 거래, 거래소 입금 중계, 피싱 패턴이 없습니다. 마지막 기록은 외부 EOA가 보낸 revoke 성격의 0 가치 거래입니다.",
+    "kind": "transaction",
+    "tx_hashes": [
+     "0x58d932435bdb8512fa9be9d4720d316e1d0b06778f68a7dc7beb0860fafcaf35"
+    ]
+   }
+  ],
+  "alternative_label": "other_automated",
+  "what_would_change_mind_ko": "더 긴 이력에서 5e-06 ETH 호출과 토큰 수령이 일정한 주기로 반복되면 other_automated로 바꿉니다. 여러 DEX 사이에서 같은 블록 안의 왕복 거래가 확인되면 차익거래 봇으로 바꿉니다. 반대로 사람다운 활동 시간대가 더 확인되면 human_user 확신을 높입니다."
+ }
+}
