@@ -1,11 +1,12 @@
 #!/bin/bash
 # radius.hiddenpunch.top 상시 서버를 "정적 파일 + 실시간 LLM 분석" 서버로 바꾼다.
-# 터널·DNS 는 그대로 두고 127.0.0.1:8791 에서 도는 프로그램만 site-server/server.py 로 교체.
+# 터널·DNS 는 그대로 두고 127.0.0.1:8791 에서 도는 프로그램만 <운영 폴더>/site-server/server.py 로 교체.
+# 사용: bash deploy/server-install.sh [site-server 경로]
 # LLM 호출은 전체 100회 제한 (site-server/state/usage.json 에 누적).
 set -euo pipefail
 PLIST=~/Library/LaunchAgents/com.radius-poc.web.plist
 PY=/Users/gideok/.asdf/installs/python/3.13.7/bin/python3
-SRV=/Volumes/CRUCIAL/cts/research/site-server
+SRV="${1:-/Volumes/CRUCIAL/cts/radius-prod/site-server}"   # 운영 폴더의 site-server
 
 cat > "$PLIST" <<EOF
 <?xml version="1.0" encoding="UTF-8"?>
