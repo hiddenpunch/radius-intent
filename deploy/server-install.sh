@@ -30,6 +30,6 @@ plutil -lint "$PLIST"
 launchctl bootout gui/$(id -u)/com.radius-poc.web 2>/dev/null || true
 sleep 1
 launchctl bootstrap gui/$(id -u) "$PLIST"
-sleep 2
-curl -s http://127.0.0.1:8791/api/quota && echo
-curl -s -o /dev/null -w "site %{http_code}\n" https://radius.hiddenpunch.top/
+bash "$(dirname "$0")/health.sh"
+# 공개 주소는 참고용으로만 출력 (터널 쪽 문제는 이 스크립트 범위 밖)
+curl -s -o /dev/null -w "공개 주소 응답 %{http_code}\n" --max-time 10 https://radius.hiddenpunch.top/ || echo "공개 주소 확인 안 됨"
