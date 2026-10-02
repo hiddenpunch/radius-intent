@@ -92,7 +92,15 @@ if ev_path.exists():
         if r["id"] in idmap:
             llm[idmap[r["id"]]] = {"label": LABELS[r["llm"]], "stable": r["stable"], "conf": r["conf"], "summary": r["summary"]}
 data = {"measuredAt": "2026-09-27", "tx": tx, "profiles": P, "llm": llm}
-tpl = open(sys.argv[2] if len(sys.argv) > 2 else "mockup_template_v2.html", encoding="utf-8").read()
+def load_template(path):
+    """app/ 폴더면 shell.html + styles.css + js/*.js(이름순)를 합치고, 파일이면 그대로 읽는다."""
+    p = pathlib.Path(path)
+    if p.is_dir():
+        js = "".join(f.read_text(encoding="utf-8") for f in sorted((p / "js").glob("*.js")))
+        return (p / "shell.html").read_text(encoding="utf-8").replace("/*__CSS__*/", (p / "styles.css").read_text(encoding="utf-8"), 1).replace("/*__JS__*/", js, 1)
+    return p.read_text(encoding="utf-8")
+
+tpl = load_template(sys.argv[2] if len(sys.argv) > 2 else "app")
 tpl = tpl.replace("/*__RULES__*/", open("rules.js", encoding="utf-8").read())
 out = tpl.replace("__DATA__", json.dumps(data, ensure_ascii=False, separators=(",",":")).replace("</", "<\\/"))
 dst = sys.argv[1]

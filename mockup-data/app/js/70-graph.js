@@ -44,6 +44,7 @@ function counterparties(p) {
   for (const o of m.values()) {
     o.kind = ontoKind(o.addr, o.pn, o.pc, poison.has(o.id));
     o.title = o.kind === 'profile' ? byAddr(o.id).name : peerName(o.addr, o.pn);
+    if (o.kind === 'poison') { const g = p.rows.find(r => r.out && lookalike(o.addr, r.peer)); if (g) o.title = `${peerName(g.peer, g.pn)} 흉내`; }
     o.n = o.evs.length; o.first = tms(o.evs[0]);
   }
   return [...m.values()];
@@ -64,7 +65,7 @@ function GraphView(host, profs, opts = {}) {
   host.innerHTML = `<div class="gwrap onto"><div class="gbody">
     <div class="gcanvas"><svg aria-label="관계 그래프"></svg>
       <div class="gtools">
-        <div class="grp" role="group" aria-label="패턴 강조"><button data-hl="" class="on">패턴 강조 없음</button>${RK.filter(k => k !== 'allday' && profs.some(p => p.R[k].hit)).map(k => `<button data-hl="${k}"><i style="background:${RCOL[k]}"></i>${RULES[k].sh}</button>`).join('')}</div>
+        <div class="grp" role="group" aria-label="패턴 강조"><button data-hl="" class="on">전체</button>${RK.filter(k => k !== 'allday' && profs.some(p => p.R[k].hit)).map(k => `<button data-hl="${k}"><i style="background:${RCOL[k]}"></i>${RULES[k].sh}</button>`).join('')}</div>
       </div>
       <div class="gzoom"><button data-z="in" aria-label="확대">+</button><button data-z="out" aria-label="축소">−</button><button data-z="fit" aria-label="전체 보기">⤢</button><button data-z="full" aria-label="크게 보기">⛶</button></div>
     </div>
@@ -132,7 +133,7 @@ function GraphView(host, profs, opts = {}) {
 
   /* 전체: 분석 지갑들, 둘 이상이 함께 쓰는 상대, 지갑끼리 직접 오간 거래 */
   function layoutGlobal() {
-    const POS = { human: [-620, 0], bot: [0, 0], relay: [620, 0], poison: [0, 300], roundtrip: [620, 300] };
+    const POS = { human: [-620, 0], bot: [0, 0], relay: [620, 0], poison: [0, 300], roundtrip: [620, 300], c1: [-640, 330], c2: [-340, 330] };
     items = []; edges = [];
     const pItem = {};
     profs.forEach(p => { const it = { id: 'P:' + p.id, kind: 'profile', prof: p, objs: [], title: short(p.addr), sub: p.R.verdict, x: POS[p.id][0], y: POS[p.id][1], w: 236, h: 66 }; pItem[p.id] = it; items.push(it); });
@@ -211,7 +212,7 @@ function GraphView(host, profs, opts = {}) {
     if (T0) all.transition().duration(T0).attr('transform', d => `translate(${d.x},${d.y})`).style('opacity', 1).on('end', function () { d3.select(this).style('opacity', null); });
     else all.attr('transform', d => `translate(${d.x},${d.y})`).style('opacity', null);
     all.on('click', (e, d) => { e.stopPropagation(); onItem(d); })
-      .on('dblclick', (e, d) => { e.stopPropagation(); if (d.prof && !d.obj && d.prof !== focusP) location.hash = `/a/${d.prof.id}/graph`; })
+      .on('dblclick', (e, d) => { e.stopPropagation(); if (d.prof && !d.obj && d.prof !== focusP) location.hash = `/a/${d.prof.id}`; })
       .attr('data-tip', d => d.group ? `${d.title} · 눌러서 ${d.open ? '접기' : '펼치기'}` : d.prof && !d.obj ? `${d.prof.name}${d.prof !== focusP ? '\n두 번 누르면 이 지갑 중심으로' : ''}` : `${d.title}\n${OT[d.kind].ko} · 거래 ${d.obj ? nf(d.obj.n) : ''}건`);
     all.call(d3.drag().on('drag', function (e, d) { d.x += e.dx; d.y += e.dy; d3.select(this).attr('transform', `translate(${d.x},${d.y})`); drawEdges(); }));
     drawEdges(T0);
@@ -260,15 +261,14 @@ function GraphView(host, profs, opts = {}) {
       const p = focusP, objs = cps.get(p.id), ev = evidence(p).filter(e => e.k === 'rule').slice(0, 3);
       const byK = {}; objs.forEach(o => { byK[o.kind] = (byK[o.kind] || 0) + 1; });
       panel.innerHTML = `<div class="oh">${icoBox('profile')}<div><div class="otype">분석한 지갑</div><b class="mono">${short(p.addr)}</b></div></div>
-        <div style="margin-top:10px">${verdictTag(p)}</div>
-        <ul class="gp-ev">${ev.map(e => `<li>${e.t}</li>`).join('')}</ul><a class="gp-more" href="#/a/${p.id}/overview">근거 전체 보기 →</a>
-        <div class="gp-sec">연결된 객체 ${objs.length}개</div>
+
+        <div class="gp-sec">연결된 주소 ${objs.length}곳</div>
         <div class="otypes">${Object.keys(OT).filter(k => byK[k]).map(k => `<div>${icoBox(k, false, 22)}<span>${OT[k].ko}</span><b>${byK[k]}</b></div>`).join('')}</div>
-        <p class="gp-note">왼쪽은 주로 이 지갑에 보내는 상대, 오른쪽은 주로 받아 가는 상대입니다. 묶음을 누르면 펼쳐지고, 카드를 누르면 오간 거래를 봅니다.</p>`;
+`;
     } else {
-      panel.innerHTML = `<b style="font-size:14px">분석한 지갑 ${profs.length}개</b>
-        <p class="gp-note" style="margin-top:6px">둘 이상의 지갑이 함께 쓰는 상대와, 분석한 지갑끼리 직접 오간 거래만 그렸습니다. 지갑을 두 번 누르면 그 지갑 중심으로 봅니다.</p>
-        <div class="gp-sec">분석한 지갑</div>${profs.map(p => `<a class="gp-row" href="#/a/${p.id}/graph">${identicon(p.addr, 22)}<span>${esc(p.R.verdict)}</span><b class="mono" style="font-weight:500">${short(p.addr)}</b></a>`).join('')}`;
+      panel.innerHTML = `<div class="gp-sec" style="margin-top:0">분석한 주소 ${profs.length}곳</div>
+
+        ${profs.map(p => `<a class="gp-row" href="#/a/${p.id}">${identicon(p.addr, 22)}<span>${esc(p.R.verdict)}</span><b class="mono" style="font-weight:500">${short(p.addr)}</b></a>`).join('')}`;
     }
   }
   function panelItem(it) {
@@ -276,12 +276,12 @@ function GraphView(host, profs, opts = {}) {
       const p = it.prof;
       panel.innerHTML = `<button class="gp-back">← 전체</button><div class="oh">${icoBox('profile')}<div><div class="otype">분석한 지갑</div><b class="mono">${short(p.addr)}</b></div></div><div style="margin-top:10px">${verdictTag(p)}</div>
         ${kv([['주소', `<span class="mono">${p.addr}</span>`], ['분석한 거래', `${nf(p.rows.length)}건`], ['상대', `${cps.get(p.id).length}곳`], ['기간', `${p.rows[0].day} ~ ${p.rows[p.rows.length - 1].day}`], ['걸린 규칙', RK.filter(k => p.R[k].hit).map(k => RULES[k].sh).join(', ') || '없음']])}
-        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:12px">${p !== focusP ? `<a class="btn" href="#/a/${p.id}/graph">이 지갑 중심으로</a>` : ''}<a class="btn ghost" href="#/a/${p.id}/overview">분석 보기</a></div>`;
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:12px">${p !== focusP ? `<a class="btn" href="#/a/${p.id}">이 지갑 중심으로</a>` : ''}<a class="btn ghost" href="#/a/${p.id}">주소 조사</a></div>`;
     } else if (it.group || it.more) {
       const list = it.objs.slice().sort((a, b) => b.n - a.n);
       panel.innerHTML = `<button class="gp-back">← 전체</button><div class="oh">${icoBox(it.kind, true)}<div><div class="otype">묶음 · ${OT[it.kind].ko}</div><b>${list.length}곳 · 거래 ${nf(list.reduce((s, o) => s + o.n, 0))}건</b></div></div>
         ${it.key ? `<button class="btn ghost" style="margin-top:12px" data-tg>${it.open ? '그래프에서 접기' : '그래프에 펼치기'}</button>` : ''}
-        ${it.kind === 'poison' ? `<div class="gp-warn">진짜 거래 상대와 앞 4자리·끝 3자리가 같은 주소들입니다. 먼지 금액을 보내 거래 내역에 섞여 들어옵니다.</div>` : ''}
+        ${it.kind === 'poison' ? `<div class="gp-warn">실제 상대와 앞 4자리·끝 3자리가 같은 주소</div>` : ''}
         <div class="gp-sec">구성 객체</div>${list.slice(0, 60).map(o => `<button class="gp-row" data-o="${o.id}">${icoBox(o.kind, false, 20)}<span>${esc(o.title)}</span><b>${nf(o.n)}</b></button>`).join('')}`;
       $('[data-tg]', panel)?.addEventListener('click', () => toggleGroup(it.key));
       $$('[data-o]', panel).forEach(b => b.addEventListener('click', () => {
@@ -301,8 +301,8 @@ function GraphView(host, profs, opts = {}) {
     panel.innerHTML = `<button class="gp-back">← 전체</button>
       <div class="oh">${icoBox(o.kind)}<div><div class="otype">${OT[o.kind].ko}</div><b>${esc(o.title)}</b></div></div>
       ${genuine ? `<div class="gp-warn">진짜 상대 <b>${esc(genuine.title)}</b>를 흉내 냅니다<div class="mono gp-addr">${hl2(genuine.addr)}</div><div class="mono gp-addr">${hl2(o.addr)}</div></div>` : ''}
-      ${kv([['주소', `<span class="mono">${o.addr}</span>`], it && it.shared ? ['쓰는 지갑', it.shared.map(x => short(x.p.addr)).join(', ')] : null, ['지갑 → 객체', `${nf(out)}건`], ['객체 → 지갑', `${nf(ev.length - out)}건`], eth ? ['ETH', `${amt(eth)} ETH`] : null, ['기간', ev.length ? `${ev[ev.length - 1].day} ~ ${ev[0].day}` : '–'], o.rules.size ? ['패턴', [...o.rules].map(k => `<span class="flag${k === 'lookalike' ? ' r' : ''}">${RULES[k].sh}</span>`).join(' ')] : null])}
-      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">${byAddr(o.id) ? `<a class="btn" href="#/a/${byAddr(o.id).id}/graph">이 지갑 중심으로</a>` : ''}<a class="btn ghost" href="${scanAddr(o.addr)}" target="_blank" rel="noopener">Basescan ↗</a></div>
+      ${kv([['주소', `<span class="mono">${o.addr}</span>`], it && it.shared ? ['쓰는 지갑', it.shared.map(x => short(x.p.addr)).join(', ')] : null, ['보냄', `${nf(out)}건`], ['받음', `${nf(ev.length - out)}건`], eth ? ['ETH', `${amt(eth)} ETH`] : null, ['기간', ev.length ? `${ev[ev.length - 1].day} ~ ${ev[0].day}` : '–'], o.rules.size ? ['패턴', [...o.rules].map(k => `<span class="flag${k === 'lookalike' ? ' r' : ''}">${RULES[k].sh}</span>`).join(' ')] : null])}
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">${byAddr(o.id) ? `<a class="btn" href="#/a/${byAddr(o.id).id}">이 지갑 중심으로</a>` : ''}<a class="btn ghost" href="${scanAddr(o.addr)}" target="_blank" rel="noopener">Basescan ↗</a></div>
       <div class="gp-sec">거래 ${nf(ev.length)}건${ev.length > 40 ? ' · 최근 40건' : ''}</div>
       <div class="gp-evs">${ev.slice(0, 40).map((r, i) => `<button class="gp-ev1${r.h === T.hash ? ' ex' : ''}" data-i="${i}"><span class="mono">${r.day.slice(2).replace(/-/g, '.')} ${r.time.slice(0, 5)}</span><span>${r.out ? '→' : '←'} ${esc(action(r))}</span></button>`).join('')}</div>`;
     const list = ev.slice(0, 40);
@@ -381,3 +381,4 @@ function GraphView(host, profs, opts = {}) {
   curGraph = { destroy() { stop(); removeEventListener('keydown', onKey); document.body.style.overflow = ''; curGraph = null; } };
   return curGraph;
 }
+
