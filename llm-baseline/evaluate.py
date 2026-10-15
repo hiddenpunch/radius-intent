@@ -13,16 +13,16 @@ ROOT = pathlib.Path(__file__).resolve().parent
 MODEL = sys.argv[1] if len(sys.argv) > 1 else "sonnet"
 
 REF = {  # 참조 라벨 (허용 라벨 목록). None = 채점 제외
-    "A1": ["cross_chain_arbitrage_bot"],
+    "A1": None,  # 입금/매수/브리지는 대응 시장 차익거래의 정답 라벨이 아님
     "A2": ["human_user"],
     "A3": ["round_trip_volume_bot"],
     "A4": ["exchange_deposit_relay"],
     "A5": ["address_poisoning_attacker"],
-    "B1": ["cross_chain_arbitrage_bot", "dex_arbitrage_or_market_making_bot"],
+    "B1": None,  # 제공 자료에 strategyIntentVerified=false; 재고 증가만 확인
     "C1": None,
     "C2": None,
 }
-RULE2LABEL = {"체인 간 아비트라지 봇": "cross_chain_arbitrage_bot", "왕복 스왑 봇": "round_trip_volume_bot",
+RULE2LABEL = {"아비트라지 후보 (대응 시장 미검증)": "insufficient_evidence", "체인 간 아비트라지 봇": "cross_chain_arbitrage_bot", "왕복 스왑 봇": "round_trip_volume_bot",
               "거래소 중계 지갑": "exchange_deposit_relay", "주소 위장 공격": "address_poisoning_attacker",
               "사람 행동에 가까움": "human_user", "판정 보류": "insufficient_evidence"}
 

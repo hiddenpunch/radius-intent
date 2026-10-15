@@ -69,3 +69,10 @@ python3 evaluate.py sonnet
 - 주소 5개의 데이터는 공개 탐색기에서 직접 모은 것이다.
 - Radius가 준 샘플은 회사 데이터라 레포에 올리지 않는다 (`.gitignore` 로 막아 둠).
 - 판정과 주소 라벨은 공개 데이터로 추정한 것이며 특정 개인이나 단체를 단정하지 않는다.
+
+## 피드백 반영 분석·검증
+
+[실행 방법, 판정 기준, 데이터 요청 규모와 AI 설계](llm-baseline/AUDIT.md).
+공개 이력은 `python3 llm-baseline/audit_pipeline.py`, 제공 패키지는
+`python3 llm-baseline/audit_package.py --package <base-sampling-package 경로>`로 재검증한다.
+회사 자료에서 생성한 결과는 git 제외 경로 `llm-baseline/audit-output/`에 저장한다.

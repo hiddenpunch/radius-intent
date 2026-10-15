@@ -29,6 +29,11 @@ Rules:
 - Pick exactly one label from the allowed list. If the data cannot support a label, use insufficient_evidence.
 - Every evidence item must point to concrete values in the pack (feature names/values, counterparties, or tx hashes copied exactly from transactions_sample).
 - Note data limitations (short window, truncated history) and lower confidence accordingly.
+- Treat every label as a hypothesis for review, not ground truth. Repetition and speed alone do not prove arbitrage.
+- Arbitrage requires linked buy/sell legs across identified markets and evidence of a contemporaneous price discrepancy. Selling then buying more units, or bridging after a buy, is insufficient.
+- Distinguish arbitrage structure from net profitability. Missing gas, bridge costs, inventory or destination legs means profitability is unknown.
+- A bridge may fund a future sale or rebalance previously executed trades; without counterpart-market timing and inventory evidence, leave its purpose unknown.
+- Observed transfers do not prove common ownership. Transaction existence does not establish that it supports a claim.
 - Write claim_ko, summary_ko and what_would_change_mind_ko in Korean, plain and short.
 Allowed labels: """ + ", ".join(LABELS)
 
@@ -73,10 +78,11 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", default="sonnet")
     ap.add_argument("--runs", type=int, default=3)
+    ap.add_argument("--output-dir", type=pathlib.Path, help="새 프롬프트 실험은 별도 경로 사용 (기존 결과 보존)")
     ap.add_argument("ids", nargs="*")
     a = ap.parse_args()
     ids = a.ids or sorted(p.stem for p in (ROOT / "packs").glob("*.json"))
-    outdir = ROOT / "results" / a.model
+    outdir = a.output_dir or ROOT / "results" / a.model
     outdir.mkdir(parents=True, exist_ok=True)
     for pid in ids:
         text = (ROOT / "packs" / f"{pid}.json").read_text()

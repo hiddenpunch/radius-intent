@@ -16,7 +16,7 @@ function detectRules(rows) {
   const cycles = []; let until = 0;
   for (let i = 0; i < rows.length; i++) {
     const r = rows[i];
-    if (r.out || ms(r) < until || eth(r) < 0.05) continue;
+    if (!r.ok || r.out || ms(r) < until || eth(r) < 0.05) continue;
     const t0 = ms(r); const buys = []; let br = null;
     for (let j = i + 1; j < rows.length && ms(rows[j]) - t0 <= 30 * 60e3; j++) {
       const q = rows[j]; if (!q.out || !q.ok) continue;
@@ -68,7 +68,7 @@ function detectRules(rows) {
 
   // 규칙 판정 (시범)
   let verdict = '판정 보류';
-  if (R.cycle.hit) verdict = '체인 간 아비트라지 봇';
+  if (R.cycle.hit) verdict = '아비트라지 후보 (대응 시장 미검증)';
   else if (R.roundtrip.hit) verdict = '왕복 스왑 봇';
   else if (R.relay.hit) verdict = '거래소 중계 지갑';
   else if (R.fixed.hit && Number(R.fixed.wei) < 1e13) verdict = '주소 위장 공격';
