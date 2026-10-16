@@ -2,7 +2,7 @@
 
 사용: python3 run_llm.py [--model sonnet] [--runs 3] [ids...]
 """
-import json, pathlib, subprocess, sys, tempfile, time, argparse
+import json, pathlib, subprocess, sys, tempfile, time, argparse, functools, hashlib
 
 ROOT = pathlib.Path(__file__).resolve().parent
 CLAUDE = str(pathlib.Path.home() / ".local/bin/claude")
@@ -60,18 +60,82 @@ SCHEMA = {
 }
 
 
-def ask(pack_text, model):
+@functools.lru_cache(maxsize=1)
+def cli_help():
+    result = subprocess.run([CLAUDE, "--help"], capture_output=True, text=True, timeout=30)
+    if result.returncode:
+        raise RuntimeError("Claude CLI help failed: " + result.stderr.strip()[-1500:])
+    return result.stdout
+
+
+def validate_output(out):
+    def check(value, spec, path):
+        kind = spec.get("type")
+        if kind == "object":
+            if not isinstance(value, dict):
+                raise ValueError(f"{path}: expected object")
+            if set(spec.get("required", [])) - value.keys():
+                raise ValueError(f"{path}: missing required fields")
+            if spec.get("additionalProperties") is False and value.keys() - spec["properties"].keys():
+                raise ValueError(f"{path}: unexpected fields")
+            for key, item in value.items():
+                if key in spec["properties"]:
+                    check(item, spec["properties"][key], f"{path}.{key}")
+        elif kind == "array":
+            if not isinstance(value, list) or not spec.get("minItems", 0) <= len(value) <= spec.get("maxItems", float("inf")):
+                raise ValueError(f"{path}: invalid array")
+            for item in value:
+                check(item, spec["items"], path + "[]")
+        elif kind == "string" and not isinstance(value, str):
+            raise ValueError(f"{path}: expected string")
+        elif kind == "number":
+            if type(value) not in (int, float) or not spec.get("minimum", -float("inf")) <= value <= spec.get("maximum", float("inf")):
+                raise ValueError(f"{path}: invalid number")
+        if "enum" in spec and value not in spec["enum"]:
+            raise ValueError(f"{path}: invalid enum")
+    check(out, SCHEMA, "output")
+    return out
+
+
+def ask(pack_text, model, raw_path=None):
+    help_text = cli_help()
+    native_schema = "--json-schema" in help_text
+    system = SYSTEM if native_schema else SYSTEM + "\nReturn ONLY a JSON object, without Markdown or commentary, conforming to this schema:\n" + json.dumps(SCHEMA)
     with tempfile.TemporaryDirectory() as d:  # 프로젝트 CLAUDE.md 등이 섞이지 않게 빈 폴더에서 실행
         cmd = [CLAUDE, "-p", "Evidence pack:\n" + pack_text, "--model", model, "--output-format", "json",
-               "--system-prompt", SYSTEM, "--json-schema", json.dumps(SCHEMA), "--tools", "",
-               "--strict-mcp-config", "--no-session-persistence"]
+               "--system-prompt", system, "--strict-mcp-config"]
+        if "--tools " in help_text:
+            cmd += ["--tools", ""]
+        else:
+            cmd += ["--disallowedTools", "Task,Bash,Glob,Grep,LS,ExitPlanMode,Read,Edit,MultiEdit,Write,NotebookEdit,WebFetch,TodoWrite,WebSearch,BashOutput,KillShell,Skill,SlashCommand"]
+        if "--no-session-persistence" in help_text:
+            cmd += ["--no-session-persistence"]
+        if native_schema:
+            cmd += ["--json-schema", json.dumps(SCHEMA)]
         t0 = time.time()
         p = subprocess.run(cmd, capture_output=True, text=True, cwd=d, timeout=600)
+    if p.returncode:
+        raise RuntimeError(f"Claude CLI exited {p.returncode}: {p.stderr.strip()[-1500:]}")
+    if not p.stdout.strip():
+        raise RuntimeError("Claude CLI returned empty stdout: " + p.stderr.strip()[-1500:])
+    if raw_path is not None:
+        raw_path.parent.mkdir(parents=True, exist_ok=True)
+        raw_path.write_text(p.stdout)
     res = json.loads(p.stdout)
+    if res.get("is_error"):
+        raise RuntimeError("Claude reported an error: " + str(res.get("result", "unknown"))[:1500])
     out = res.get("structured_output")
     if out is None:
-        out = json.loads(res["result"])
-    return out, {"seconds": round(time.time() - t0, 1), "usage": res.get("usage", {}).get("output_tokens")}
+        payload = res["result"].strip()
+        if payload.startswith("```") and payload.endswith("```"):
+            payload = "\n".join(payload.splitlines()[1:-1])
+        out = json.loads(payload)
+    return validate_output(out), {"seconds": round(time.time() - t0, 1), "usage": res.get("usage", {}).get("output_tokens"),
+        "schema_mode": "native" if native_schema else "prompt_with_local_validation",
+        "session_persistence_disabled": "--no-session-persistence" in help_text,
+        "system_sha256": hashlib.sha256(system.encode()).hexdigest(),
+        "pack_sha256": hashlib.sha256(pack_text.encode()).hexdigest(),
+        "reported_models": list(res.get("modelUsage", {}))}
 
 
 if __name__ == "__main__":
@@ -91,8 +155,9 @@ if __name__ == "__main__":
             if f.exists():
                 continue
             try:
-                out, meta = ask(text, a.model)
+                out, meta = ask(text, a.model, outdir / "raw" / f"{pid}_run{i + 1}_{time.time_ns()}.json")
                 json.dump({"id": pid, "run": i + 1, "model": a.model, **meta, "output": out}, open(f, "w"), ensure_ascii=False, indent=1)
                 print(pid, i + 1, out["label"], out["confidence"], meta["seconds"], "s", flush=True)
             except Exception as e:
-                print(pid, i + 1, "ERROR", repr(e)[:300], flush=True)
+                print(pid, i + 1, "ERROR", str(e), flush=True)
+                sys.exit(1)  # 환경 오류를 숨긴 채 남은 호출을 반복하지 않는다.

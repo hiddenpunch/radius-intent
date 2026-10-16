@@ -92,3 +92,15 @@ python3 llm-baseline/run_llm.py --runs 3 --output-dir llm-baseline/audit-output/
 학습/검증/평가는 운영주체 그룹을 분리하고 시간순으로 나눈다. 같은 주체의 연결 주소·겹치는 구간·동일 거래가 분할을 넘지 않도록 한다. 전처리도 학습 데이터에서만 적합한다. 미래 비용/종결 정보를 사용한 회고 분석과 실시간 예측을 구분한다. 기준선 대비 class별 precision/recall, PR 지표, 보류율, 근거 지지율을 확인한다.
 
 현재 회사 표본에는 검증 행위 라벨이 없어 LightGBM을 학습하지 않았다. 주소 3개의 군집을 일반 패턴으로 해석하는 것도 보류한다. 우선 원문 검토와 목적지 대응 거래를 확보하고, 위 파일럿 규모로 늘린 뒤 군집/이상 후보의 검토 효율과 지도학습 학습곡선을 측정한다.
+
+## 재실행 비교 도구
+
+```bash
+python3 llm-baseline/run_llm.py --runs 3 --output-dir llm-baseline/audit-output/llm-v2-20261015 A1 B1 C1 C2
+python3 llm-baseline/compare_rerun.py llm-baseline/audit-output/llm-v2-20261015
+```
+
+비교 폴더의 `manifest.json`에는 대상 ID와 requested_runs_per_pack을 기록한다.
+실행기는 지원 CLI 옵션을 확인하며 구버전에서는 출력 스키마를 프롬프트에 전달하고 로컬에서 검증한다. 구버전에는 세션 저장 비활성화 옵션이 없을 수 있다. 원시 CLI 응답은 결과 폴더의 raw/에 보존한다. 오류 시 즉시 중단하며, 같은 명령을 재실행하면 저장된 결과를 건너뛴다. 형식 오류 후 재시도는 별도 기록해야 한다.
+
+`comparison.json`은 이전/새 라벨 분포와 3회 일관성을 비교하고, `claim_review_queue.json`은 새 인용 해시와 근거를 대조한다. `semantic_review.json`에 기록하는 assistant 검토는 독립 정답 라벨이 아니다. 과거 모델 버전이 고정되어 있지 않으면 프롬프트의 인과적 개선 효과로 해석하지 않는다.
