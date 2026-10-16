@@ -104,3 +104,45 @@ python3 llm-baseline/compare_rerun.py llm-baseline/audit-output/llm-v2-20261015
 실행기는 지원 CLI 옵션을 확인하며 구버전에서는 출력 스키마를 프롬프트에 전달하고 로컬에서 검증한다. 구버전에는 세션 저장 비활성화 옵션이 없을 수 있다. 원시 CLI 응답은 결과 폴더의 raw/에 보존한다. 오류 시 즉시 중단하며, 같은 명령을 재실행하면 저장된 결과를 건너뛴다. 형식 오류 후 재시도는 별도 기록해야 한다.
 
 `comparison.json`은 이전/새 라벨 분포와 3회 일관성을 비교하고, `claim_review_queue.json`은 새 인용 해시와 근거를 대조한다. `semantic_review.json`에 기록하는 assistant 검토는 독립 정답 라벨이 아니다. 과거 모델 버전이 고정되어 있지 않으면 프롬프트의 인과적 개선 효과로 해석하지 않는다.
+
+## LLM 판단 검증 단계 (evidence gate v1)
+
+```bash
+# API 호출 없이 기존 응답 12개 검사. 원래 응답은 변경하지 않는다.
+python3 llm-baseline/evidence_gate.py llm-baseline/audit-output/llm-v2-20261015
+
+# 선택한 자연어 주장을 검토자가 구조화한 경우 추가 대조
+python3 llm-baseline/evidence_gate.py llm-baseline/audit-output/llm-v2-20261015 \
+  --assertions llm-baseline/audit-output/llm-v2-20261015/review_assertions.json \
+  --out llm-baseline/audit-output/llm-v2-20261015/gated-reviewed
+
+python3 -m unittest discover -s llm-baseline -p 'test_*.py'
+```
+
+`evidence_gate.py`는 원시 라벨과 별도로 `decision.label`, `decision.status`를 만든다. 이후 표시나 자동 판단에는 이 decision을 사용한다. `output.label`과 LLM confidence는 원래 가설이며 검증된 결과가 아니다. 기존 사이트 서버에는 아직 이 검증기가 연결되지 않았다. 현재 적용 범위는 llm-baseline 실행·저장 결과·비교 도구다.
+
+검사 항목:
+
+- 입력 묶음 SHA-256 대조(저장 결과 일괄 검사), 인용 해시 형식/존재, 중복 거래의 모호성, 거래 주장에 인용 누락 여부.
+- 실패 거래를 인용했는지 기록한다. 실패 원인을 설명하는 올바른 인용도 있으므로 실패 해시라는 이유만으로 주장을 거짓 처리하지 않는다.
+- 명시적 구조화 주장에 대해서만 시간 순서, 특징값, 거래 status/method/direction/counterparty_address를 대조한다. 인용 배열의 나열 순서를 시간 순서 주장이라고 가정하지 않는다. 같은 타임스탬프는 블록 내 위치가 없어 순서 미검증이다.
+- 아비트라지·마켓메이킹·도난/탈취·사람/자동화 등의 라벨별 요구 근거를 출력한다. LLM 자신이 쓴 verified=true나 confidence는 증거로 인정하지 않는다.
+
+기존 근거 묶음은 샘플 거래/통계 중심이다. 대응 시장·브리지 도착·소유관계·비인가 출금·독립된 운영 방식 검증을 표현하는 증거 규격이 없다. **v1에서는 이 형식으로부터 역할 라벨을 확정하는 경로를 열지 않는다.** 그러므로 현재 12개 역할 판정은 모두 미검증이다. 이는 모두 오답이라는 판정도, 분류 성능 개선의 증명도 아니다. 원래 insufficient_evidence이고 검사 문제가 없으면 abstained로 기록한다. 순이익도 완전한 재고/비용 검증이 없어 null이다.
+
+구조화 주장의 예:
+
+```json
+{
+  "type": "feature_equals",
+  "tx_hashes": [],
+  "field": "outgoing",
+  "expected": "39"
+}
+```
+
+`feature_equals`의 expected는 JSON으로 해석되는 문자열이다. `time_order`에는 주장한 순서대로 tx_hashes를 넣는다. `tx_field_equals`는 해시 하나와 필드 및 문자열 값을 비교한다. 모든 거래 참조는 해당 evidence 항목의 인용 집합에 포함돼야 한다. 체크 통과는 입력 안의 해당 사실이 맞다는 뜻이며 자유 서술 전체나 역할 판정이 맞다는 뜻은 아니다.
+
+새 run_llm.py 실행은 evidence.checks를 선택적으로 요청하고 검증 결과를 validation에 함께 저장한다. 기존 응답은 checks가 없어 숫자·시간에 대한 자유 문장을 자동으로 해석할 수 없다. `--assertions`는 `{run_id: {evidence_index: [체크...]}}` 형식의 검토자 전사이며 출력에 reviewer_transcription으로 구분한다. 이번에 선택한 5개 전사 중 숫자 일치 2개, 시간 역전 2개와 거래 건수 불일치 1개를 재현했다. 전사 과정은 assistant가 수행했으며 독립 사람 라벨이 아니다.
+
+목적지/피해 등 실제 증거가 확보되면 별도의 출처·범위·검증 절차가 있는 증거 규격과 승인 조건을 구현해야 한다. 단순한 boolean 추가로 역할 제한을 해제하지 않는다.

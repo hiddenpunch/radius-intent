@@ -3,6 +3,7 @@
 사용: python3 run_llm.py [--model sonnet] [--runs 3] [ids...]
 """
 import json, pathlib, subprocess, sys, tempfile, time, argparse, functools, hashlib
+from evidence_gate import gate_output
 
 ROOT = pathlib.Path(__file__).resolve().parent
 CLAUDE = str(pathlib.Path.home() / ".local/bin/claude")
@@ -34,6 +35,7 @@ Rules:
 - Distinguish arbitrage structure from net profitability. Missing gas, bridge costs, inventory or destination legs means profitability is unknown.
 - A bridge may fund a future sale or rebalance previously executed trades; without counterpart-market timing and inventory evidence, leave its purpose unknown.
 - Observed transfers do not prove common ownership. Transaction existence does not establish that it supports a claim.
+- For checkable facts, add evidence.checks: time_order lists cited hashes in the claimed chronological order; feature_equals uses a dotted path inside features and expected as a JSON-encoded scalar string; tx_field_equals uses one cited hash, field status/method/direction/counterparty_address, and expected as the literal string. Set unused field/expected to empty strings. Checks must match the prose; omit checks for claims that cannot be represented. No check can certify wallet ownership, intent or strategy.
 - Write claim_ko, summary_ko and what_would_change_mind_ko in Korean, plain and short.
 Allowed labels: """ + ", ".join(LABELS)
 
@@ -50,6 +52,12 @@ SCHEMA = {
                 "claim_ko": {"type": "string"},
                 "kind": {"type": "string", "enum": ["feature", "counterparty", "transaction"]},
                 "tx_hashes": {"type": "array", "items": {"type": "string"}},
+                "checks": {"type": "array", "items": {
+                    "type": "object", "properties": {
+                        "type": {"type": "string", "enum": ["time_order", "feature_equals", "tx_field_equals"]},
+                        "tx_hashes": {"type": "array", "items": {"type": "string"}},
+                        "field": {"type": "string"}, "expected": {"type": "string"}},
+                    "required": ["type", "tx_hashes", "field", "expected"], "additionalProperties": False}},
             },
             "required": ["claim_ko", "kind", "tx_hashes"], "additionalProperties": False}},
         "alternative_label": {"type": "string", "enum": list(LABELS)},
@@ -156,8 +164,10 @@ if __name__ == "__main__":
                 continue
             try:
                 out, meta = ask(text, a.model, outdir / "raw" / f"{pid}_run{i + 1}_{time.time_ns()}.json")
-                json.dump({"id": pid, "run": i + 1, "model": a.model, **meta, "output": out}, open(f, "w"), ensure_ascii=False, indent=1)
-                print(pid, i + 1, out["label"], out["confidence"], meta["seconds"], "s", flush=True)
+                validation = gate_output(out, json.loads(text))
+                json.dump({"id": pid, "run": i + 1, "model": a.model, **meta,
+                           "output": out, "validation": validation}, open(f, "w"), ensure_ascii=False, indent=1)
+                print(pid, i + 1, "raw:", out["label"], "gated:", validation["decision"]["display_ko"], meta["seconds"], "s", flush=True)
             except Exception as e:
                 print(pid, i + 1, "ERROR", str(e), flush=True)
                 sys.exit(1)  # 환경 오류를 숨긴 채 남은 호출을 반복하지 않는다.
