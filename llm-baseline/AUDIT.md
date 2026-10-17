@@ -146,3 +146,35 @@ python3 -m unittest discover -s llm-baseline -p 'test_*.py'
 새 run_llm.py 실행은 evidence.checks를 선택적으로 요청하고 검증 결과를 validation에 함께 저장한다. 기존 응답은 checks가 없어 숫자·시간에 대한 자유 문장을 자동으로 해석할 수 없다. `--assertions`는 `{run_id: {evidence_index: [체크...]}}` 형식의 검토자 전사이며 출력에 reviewer_transcription으로 구분한다. 이번에 선택한 5개 전사 중 숫자 일치 2개, 시간 역전 2개와 거래 건수 불일치 1개를 재현했다. 전사 과정은 assistant가 수행했으며 독립 사람 라벨이 아니다.
 
 목적지/피해 등 실제 증거가 확보되면 별도의 출처·범위·검증 절차가 있는 증거 규격과 승인 조건을 구현해야 한다. 단순한 boolean 추가로 역할 제한을 해제하지 않는다.
+
+## 브리지 도착 추적 단계 (bridge trace v1)
+
+```bash
+# 공개 탐색기/브리지 API와 읽기 전용 RPC만 호출한다. 응답 원문은 저장 후 재사용한다.
+python3 llm-baseline/collect_bridge_evidence.py --package ../../data/base-sampling-package
+# 네트워크 호출 없이 저장된 근거만으로 출발-도착 연결을 검증한다.
+python3 llm-baseline/verify_bridge_evidence.py llm-baseline/audit-output/bridge-trace
+python3 -m unittest discover -s llm-baseline -p 'test_bridge_evidence.py'
+```
+
+수집(`collect_bridge_evidence.py`)과 검증(`verify_bridge_evidence.py`)을 분리했다. 수집기는 패키지의 `bridgeInitiations`에서 출발해 다음을 저장한다.
+
+- 지갑의 Ethereum 거래·토큰 이동·내부 거래 이력(Blockscout, 첫 브리지 하루 전까지 페이지 수집). `ethereum_history.json`의 `reached_start`/`exhausted`로 수집 범위를 기록한다.
+- Across: 출발 `FundsDeposited` 이벤트의 depositId로 Across 상태 API를 조회하고 fill 거래를 가져온다. Ethereum 도착은 탐색기 상세, Arbitrum 도착은 공개 RPC 영수증과 도착 블록 ±400,000 범위에서 지갑이 관련된 ERC20 Transfer 로그만 수집한다.
+- POKT xPOKT(Wormhole): 출발 `LogMessagePublished`의 sender/sequence로 Wormholescan을 조회한다. 금액·72시간 이내·0 주소 발행 조건으로 도착 **후보**만 찾고, 확정은 검증기가 VAA 바이트로 한다.
+- 모든 요청은 `responses/`에 원문 바이트, URL/요청 본문, HTTP 상태, 수집 시각, SHA-256과 함께 남고 `requests.json`에 목록화된다. RPC는 읽기 전용 메서드만 허용한다. 같은 명령을 재실행하면 저장된 200 응답을 재사용한다.
+
+검증기는 `verified_bridges.json`에 브리지별 개별 체크와 `confirmed`(모든 체크 통과)를 기록한다.
+
+- Across: 출발 거래 성공, 상태 API의 출발 해시·체인·depositId·filled 일치, 도착 거래 성공, 공식 SpokePool이 발생시킨 `FilledRelay`의 금액·토큰·depositor·recipient(갱신값 포함) 일치. Ethereum 도착은 SpokePool→수신자 내부 ETH 전송을 별도로 확인한다.
+- Wormhole: 출발·도착 거래 성공, 도착 거래가 Relayer 대상이고 출발이 Adapter 대상인지, VAA 본문의 emitter chain/emitter/sequence/payload 일치, Relayer `Delivery`(status 0), xPOKT 발행 `Transfer`, Adapter `BridgedIn` 이벤트 일치. 후보 중 정확히 하나만 통과해야 확정한다.
+- 32바이트 주소는 상위 12바이트가 0일 때만 EVM 주소로 줄인다. ABI 크기·이벤트 형식이 예상과 다르면 확정하지 않는다.
+- 확정된 경우 도착 지연과 도착 ±24시간의 지갑 서명 거래(토큰 이동량 포함)를 `surrounding_actions`로 함께 적는다. 이는 관찰 사실이며, 자금은 대체 가능하므로 도착 자금이 그 거래에 쓰였다는 인과는 증명하지 않는다.
+
+현재 결과(2026-10-17 수집): 4건 중 4건 확정. xPOKT→Ethereum 2건(지연 1,488초·1,240초), Across→Arbitrum 1건, Across→Ethereum 1건(내부 ETH 전송 확인). Arbitrum 도착은 프로토콜 표기 출력 자산(WETH)과 fill만 확인했고 수신자의 네이티브 수령은 독립 추적하지 않았다(`native_transfer_verified: null`). 이력 페이지는 시작 시점까지 도달했으나 전체 소진은 아니다.
+
+한계와 해석:
+
+- 확정은 수집한 공급자 응답(탐색기·브리지 API·공개 RPC) 범위의 사실이다. Wormhole 가디언 서명이나 합의 자체를 독립 재검증하지 않았다.
+- 각 결과의 `arbitrage`는 `unverified`, `bridge_purpose`는 `unknown`, `net_profit`은 null로 고정한다. 브리지 도착 확인만으로 아비트라지·소유관계·수익 라벨을 자동 승격하지 않는다. 전략 판단에 필요한 대응 시장 거래, 거래 전 재고, 동시점 시장가격, 전체 비용은 `missing_for_strategy`에 남긴다.
+- evidence gate v1의 역할 판정 제한은 그대로다. 이 결과를 판정 근거로 쓰려면 별도의 증거 규격과 승인 조건을 먼저 정의해야 한다.
