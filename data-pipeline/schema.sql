@@ -92,3 +92,15 @@ FROM cases c LEFT JOIN reviews r ON r.id=(
 );
 CREATE VIEW IF NOT EXISTS evaluated_cases AS
 SELECT * FROM review_queue WHERE review_status='reviewed' AND label IN ('positive','negative');
+
+CREATE TABLE IF NOT EXISTS case_assessments(
+  case_id TEXT NOT NULL REFERENCES cases(id),
+  version TEXT NOT NULL, assessed_at TEXT NOT NULL,
+  status TEXT NOT NULL CHECK(status IN ('evidence_supported','contradicted','additional_data_needed')),
+  report_json TEXT NOT NULL,
+  PRIMARY KEY(case_id,version)
+);
+CREATE VIEW IF NOT EXISTS case_progress AS
+SELECT q.*, COALESCE(a.status,'not_analyzed') AS analysis_status, a.report_json AS analysis_json
+FROM review_queue q LEFT JOIN case_assessments a ON a.case_id=q.id
+AND a.rowid=(SELECT MAX(rowid) FROM case_assessments WHERE case_id=q.id);

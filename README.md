@@ -164,3 +164,31 @@ sqlite3 data-pipeline/output/base-pilot/evidence.sqlite \
 수집 원문과 SQLite는 로컬 `output/`에 보관하고 git에서 제외한다.
 코드·스키마·테스트는 공유하며, 사이트 배포용 JSON과 회사 제공 자료는 별도 출처로 관리한다.
 이벤트 해석은 [Uniswap V3 공식 이벤트 정의](https://github.com/Uniswap/v3-core/blob/main/contracts/interfaces/pool/IUniswapV3PoolEvents.sol)를 참고했다.
+
+### Atomic 후보의 근거 검증
+
+```bash
+python3 data-pipeline/verify_atomic.py
+python3 data-pipeline/verify_atomic.py --offline
+```
+
+첫 4건 모두 성공한 거래, 풀 경계의 정확한 ERC20 이동 수량, 하나의 정산 주소,
+공식 팩토리의 풀 등록, 거래 직전 가격 차이와 매매 방향을 확인했다.
+결과 요약은 [atomic_verification_summary.json](data-pipeline/atomic_verification_summary.json),
+상세 근거와 같은 블록 주변 거래는 로컬 `output/base-pilot/atomic_assessments.json`에 있다.
+
+Uniswap은 토큰 쌍·수수료로, Aerodrome은 토큰 쌍·tick spacing으로 공식 팩토리에
+등록된 풀을 조회한다. 배포 주소는
+[Uniswap 공식 배포 목록](https://developers.uniswap.org/docs/protocols/v3/deployments/v3-base-deployments)과
+[Aerodrome 공식 배포 목록](https://github.com/aerodrome-finance/slipstream#deployments)을 따른다.
+가격은 대상 거래보다 앞선 같은 풀의 마지막 Swap에서 가져오고, 같은 블록에
+앞선 Swap이 없으면 이전 블록의 slot0를 사용한다. 대상 거래 이후 가격을 쓰지 않는다.
+표시되는 가격 차이는 거래 규모·수수료·가스비 차감 전 한계가격의 차이다.
+Aerodrome의 동적 수수료는 블록 종료 시점 조회값이므로 거래 직전 수수료로 간주하지 않는다.
+
+`case_assessments`에 자동 검증 결과를 저장하고, `case_progress`에서 분석 상태를 조회한다.
+현재 `evidence_supported`(구조 근거 확인) 4건과 `not_analyzed`(미분석) 31건이다.
+검사에 필요한 근거가 부족하면 `additional_data_needed`와 누락 항목을 남긴다.
+`evidence_supported`는 사람 검토 완료나 학습용 정답을 뜻하지 않는다.
+4건의 샌드위치·청산 여부, 실행 추적·네이티브 자금 흐름은 아직 확인하지 않았으며,
+`reviews`와 `evaluated_cases`는 계속 0건이다.
