@@ -76,3 +76,91 @@ python3 evaluate.py sonnet
 공개 이력은 `python3 llm-baseline/audit_pipeline.py`, 제공 패키지는
 `python3 llm-baseline/audit_package.py --package <base-sampling-package 경로>`로 재검증한다.
 회사 자료에서 생성한 결과는 git 제외 경로 `llm-baseline/audit-output/`에 저장한다.
+
+## 자체 공개 데이터 수집과 증거 DB
+
+`data-pipeline/pipeline.py`는 Python 표준 라이브러리만으로 공개 RPC를 읽고
+`data-pipeline/output/base-pilot/evidence.sqlite`에 분석용 데이터를 저장한다.
+첫 수집 결과는 [pilot_summary.json](data-pipeline/pilot_summary.json)에 기록했다.
+2026-10-20 18:14:49~18:19:47 KST의 Base 150개 블록에서 대상 Swap 로그 4,266개를
+확보했다. 검토 목록은 Atomic 후보 4건, 다중 스왑 비교 사례 20건,
+비교용 주소 10개, 문서의 체인 간 거래 쌍 1건으로 총 35건이다.
+이 중 확정 정답은 아직 0건이다.
+기존 `mockup-data/events.json`과 `known_addresses.json`도 출처 해시와 함께 가져온다.
+기존 주소 라벨은 `legacy_claims`의 미검토 주장으로 보존하며 정답으로 승격하지 않는다.
+반올림된 과거 토큰 수량에서 정확한 원시 수량을 역산하지 않는다.
+
+```bash
+# 최초 수집: Base 확정 블록 150개, 다중 스왑 검토 사례 최대 24개,
+# 비교용 주소 10개, 제공 문서의 Ethereum/Base 거래 쌍 원본
+python3 data-pipeline/pipeline.py collect --include-pair
+
+# 같은 명령은 저장된 manifest의 동일 구간을 재개한다.
+# 캐시만으로 재현: 네트워크 요청 없이 DB와 검토 목록 갱신
+python3 data-pipeline/pipeline.py collect --include-pair --offline
+
+# 새 구간은 별도 디렉터리로 수집한다. 생략 시 최신 finalized 블록에서 역산.
+python3 data-pipeline/pipeline.py collect --out data-pipeline/output/next-pilot \
+  --blocks 150 --max-cases 24 --controls 10 --seed 20261021
+
+python3 -m unittest discover -s data-pipeline -v
+```
+
+공개 RPC의 제한을 고려해 로그를 블록 하나씩 조회한다. 실패한 실행도 DB에 기록하고,
+성공한 응답은 재사용한다. 기본적으로 로그는 PublicNode, 영수증·풀 정보는
+Base 기본 RPC에서 읽는다. `--rpc`, `--detail-rpc`로 각각 다른 Base RPC를 지정할 수 있다.
+Ethereum RPC에서 영수증을 반환하지 않으면 Blockscout의 거래 필드와 페이지별 로그를
+사용한다. RPC 거래의 해시·블록·발신자·수신자·금액과 대조하고,
+정규화된 영수증 필드의 `receipt_source_id`는 실제 탐색기 응답을 가리킨다.
+원본 RPC 영수증을 확보한 것으로 표시하지 않는다.
+같은 출력 디렉터리의 수집 범위·표본 설정은 바꿀 수 없으며 새 디렉터리를 사용한다.
+
+| 파일 / 테이블 | 용도 |
+|---|---|
+| `manifest.json`, `runs` | 고정 블록 범위, 난수 시드, 수집 설정, 완료/실패 상태 |
+| `responses/`, `sources` | 원본 RPC 응답, 요청, 조회 시각, SHA-256 |
+| `blocks`, `transactions`, `logs` | 체인 ID, 블록 해시, 거래/로그 위치, 영수증 |
+| `token_transfers`, `swaps` | 계약 주소, 이동 상대, 반올림 없는 정수 수량(TEXT) |
+| `pool_metadata` | 해당 블록의 token0/token1 조회 근거. 공식 풀 인증과는 구별 |
+| `legacy_events`, `legacy_claims` | 기존 데이터와 기존 주장, 원본 파일 해시와 품질 한계 |
+| `cases`, `run_cases`, `reviews` | 검토 사례, 수집 실행과의 관계, 누적 검토 이력 |
+| `summary.json`, `review_queue.json` | 수집 집계와 사람이 확인할 근거·누락 항목 |
+| `review_template.json` | 검토 입력 양식. 작성 전 별도 파일로 복사 |
+
+후보 탐색은 V2/V3와 동일한 Swap 이벤트 형식에 한정된다. 같은 거래에서 토큰 경로가
+시작 자산으로 돌아오고 서로 다른 풀을 지나면 `atomic_candidate`, 그 외 다중 스왑은
+`multi_swap_comparison`으로 저장한다. 후자도 비아비트라지 정답은 아니다.
+경로 탐색은 로그 순서와 최대 4개 스왑에 한정되므로 콜백 안의 중첩 실행,
+복잡한 분할 경로, V4 등은 놓칠 수 있다. 이벤트와 token0/token1 인터페이스만으로
+공식 DEX 풀임을 보증하지 않으며, 팩토리 검증이 별도로 필요하다.
+
+검토 사례는 발신 주소와 최상위 호출 대상마다 최대 3개씩 뽑는다. 이 제한은
+표본 편중을 줄이기 위한 장치이며 독립 운영자 수를 뜻하지 않는다. 비교용 주소는
+구간 내 균등 간격의 5개 블록에서 시스템 입금 거래를 제외한 고유 발신자 중
+시드로 무작위 추출한다. 해당 블록의 거래 및 주소당 최대 3건의 영수증을 확보하며,
+사람 여부나 장기 행동을 판단할 전체 이력은 아직 아니다.
+
+**검토 후에만 정답으로 사용한다.** 생성되는 모든 사례의 초기 라벨은 `unknown`이다.
+거래 내 경로의 수량 차이는 지갑 수익과 다르며, 체결 후 풀 가격은 거래 직전 가격의
+증명이 아니다. 샌드위치·청산과의 구별, 거래 직전 시장 가격, 실제 자금 연결을
+확인한 사람이 기준 버전·검토자·근거 거래·판정 이유를 작성해야 한다.
+문서의 체인 간 거래 쌍도 원본 확보와 주장의 검증을 구분해 검토 대기로 둔다.
+
+```bash
+# review_template.json을 별도 reviews.json으로 복사해 실제 검토 결과 작성
+python3 data-pipeline/pipeline.py review --reviews /path/to/reviews.json
+
+# 검토 완료된 positive/negative만 평가에 사용
+sqlite3 data-pipeline/output/base-pilot/evidence.sqlite \
+  "SELECT kind,label,COUNT(*) FROM evaluated_cases GROUP BY kind,label;"
+```
+
+`positive` 검토는 `paired_trades`, `contemporaneous_price_gap`, `buy_low_sell_high`,
+`alternative_explanations_reviewed` 네 항목을 모두 명시적으로 확인해야 한다.
+근거 거래는 해당 사례에 속해야 하며, 검토 이력은 덮어쓰지 않는다.
+`unknown`으로 재검토하면 평가 대상에서 빠진다. 이 절차는 사람 검토의 기록을
+강제하는 것이며, 체크 표시 자체가 주장에 대한 독립적인 검증은 아니다.
+
+수집 원문과 SQLite는 로컬 `output/`에 보관하고 git에서 제외한다.
+코드·스키마·테스트는 공유하며, 사이트 배포용 JSON과 회사 제공 자료는 별도 출처로 관리한다.
+이벤트 해석은 [Uniswap V3 공식 이벤트 정의](https://github.com/Uniswap/v3-core/blob/main/contracts/interfaces/pool/IUniswapV3PoolEvents.sol)를 참고했다.

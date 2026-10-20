@@ -6,6 +6,11 @@
 !/llm-baseline/
 !/site-server/
 !/deploy/
+!/data-pipeline/
+/data-pipeline/output/
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
 
 # 빌드 결과 (deploy/build.sh 로 만든다)
 /site/
