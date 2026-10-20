@@ -7,4 +7,5 @@ git -C "$PROD" pull -q --ff-only
 bash "$PROD/deploy/build.sh" "$PROD"
 launchctl kickstart -k gui/$(id -u)/com.radius-poc.web   # server.py 변경 반영
 bash "$PROD/deploy/health.sh"
+git -C "$PROD" rev-parse HEAD > "$PROD/.last-deploy"   # auto-release.sh 가 이걸 보고 반영 여부를 정한다
 git -C "$PROD" log --oneline -1
