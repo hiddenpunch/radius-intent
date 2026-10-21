@@ -1,0 +1,538 @@
+{
+  "analyzed_cases": 35,
+  "not_analyzed": 0,
+  "progress": [
+    {
+      "kind": "atomic_candidate",
+      "analysis_status": "evidence_supported",
+      "cases": 4
+    },
+    {
+      "kind": "cross_chain_seed",
+      "analysis_status": "additional_data_needed",
+      "cases": 1
+    },
+    {
+      "kind": "multi_swap_comparison",
+      "analysis_status": "evidence_supported",
+      "cases": 20
+    },
+    {
+      "kind": "unlabeled_control",
+      "analysis_status": "additional_data_needed",
+      "cases": 10
+    }
+  ],
+  "conclusions": {
+    "atomic_structure_supported_with_strategy_screen": 4,
+    "cross_chain_pair_analyzed": 1,
+    "multi_hop_or_split_route": 16,
+    "split_swap_same_direction": 4,
+    "bounded_address_activity_analyzed": 10
+  },
+  "ground_truth_labels": 0,
+  "analysis_version": "all-cases-v1",
+  "scope_note": "Evidence analysis is not an independently reviewed ground-truth label. Comparison evidence_supported describes decoded topology only.",
+  "atomic": [
+    {
+      "tx_hash": "0x21805963904fb65635873a9c6bcd020f1aa850636d325b645fc723251b5298c9",
+      "sandwich_screen": {
+        "status": "checked_within_scope",
+        "matches": [],
+        "swaps_checked": 39,
+        "block_number": 52849206,
+        "source": {
+          "status": "available",
+          "source_id": "6e75fcd39ccf004f50551bbf33d78be76935e24e4eb028ddbc23ad30085be6a5:79585dbe2424a9de9a84316d2473fc6d1bdc8148e874ba144a8f85d7227c1446",
+          "endpoint": "https://base-rpc.publicnode.com"
+        },
+        "errors": [],
+        "scope": "same block, same sender, opposite direction on candidate pools with another sender in between",
+        "limitations": [
+          "different-wallet operators not linked",
+          "cross-block strategies not tested",
+          "pattern alone does not prove malicious intent"
+        ]
+      },
+      "event_screen": {
+        "liquidation_related_decoded_events": [],
+        "checked_event_signatures": [
+          "Aave LiquidationCall(address,address,address,uint256,uint256,address,bool)",
+          "Compound Comet AbsorbDebt(address,address,uint256,uint256)",
+          "Compound Comet AbsorbCollateral(address,address,address,uint256,uint256)",
+          "Compound Comet BuyCollateral(address,address,uint256,uint256)",
+          "Morpho Blue Liquidate(bytes32,address,address,uint256,uint256,uint256,uint256,uint256)"
+        ],
+        "known_liquidation_signature_matches": 0,
+        "receipt_only_transfer_swap_approval": false,
+        "additional_event_topics": [
+          {
+            "log_index": 299,
+            "emitter": "0x1180811cb440cafc90c5b6ce02c6f2096380e911",
+            "topic0": "0xf44f76a961397b81104563b8d0fa5dd30f18f52707808b35b7c1b32f568e4b87"
+          }
+        ],
+        "conclusion": "additional_events_require_identification",
+        "limitation": "No event match does not exclude uninstrumented liquidation or another protocol."
+      },
+      "execution_trace_status": "analyzed",
+      "trace_attempts": [
+        {
+          "status": "unavailable",
+          "request_key": "1c4c4a699f5c59bf9c7e266445f062c0448965b364395d0126d417386555c52f",
+          "error": "https://base.blockscout.com/api/v2/transactions/0x21805963904fb65635873a9c6bcd020f1aa850636d325b645fc723251b5298c9/raw-trace: HTTP Error 403: Forbidden",
+          "attempted_at": "2026-10-21T01:07:03.369691+00:00",
+          "endpoint": "https://base.blockscout.com/api/v2/transactions/0x21805963904fb65635873a9c6bcd020f1aa850636d325b645fc723251b5298c9/raw-trace"
+        },
+        {
+          "status": "unavailable",
+          "request_key": "43c34c0f3f1429ce91e912edab27233fbf5b41b46b344b0a158c7c586c8dac78",
+          "error": "{\"code\":-32601,\"message\":\"the method debug_traceTransaction does not exist/is not available\"}",
+          "attempted_at": "2026-10-21T01:07:03.507209+00:00",
+          "endpoint": "https://base-rpc.publicnode.com"
+        },
+        {
+          "status": "available",
+          "source_id": "22b4e069d083b00e6db49570d072a7828d2855daf6304895a63477d96134cc34:56140f35d7501519eb1a04ba3ffdcef97484853ec7a4cfd558ea522978f4e1d1",
+          "endpoint": "https://base.drpc.org"
+        }
+      ],
+      "remaining": [
+        "different_wallet_or_cross_block_sandwich_attribution",
+        "independent_review_for_evaluation_labels",
+        "additional receipt events require protocol interpretation"
+      ]
+    },
+    {
+      "tx_hash": "0x878a4e0fd7e1925867ab9ab3487b6654485846f5e7aafae12975d25783a0c9cd",
+      "sandwich_screen": {
+        "status": "checked_within_scope",
+        "matches": [],
+        "swaps_checked": 12,
+        "block_number": 52849292,
+        "source": {
+          "status": "available",
+          "source_id": "7827a372409555f1faa54996466bb79069a15036d9fe870ada5e1e1efe8a903e:3d541058f9540969eaa176cfd778f8268b8fad64632181c9c88052decfa34946",
+          "endpoint": "https://base-rpc.publicnode.com"
+        },
+        "errors": [],
+        "scope": "same block, same sender, opposite direction on candidate pools with another sender in between",
+        "limitations": [
+          "different-wallet operators not linked",
+          "cross-block strategies not tested",
+          "pattern alone does not prove malicious intent"
+        ]
+      },
+      "event_screen": {
+        "liquidation_related_decoded_events": [],
+        "checked_event_signatures": [
+          "Aave LiquidationCall(address,address,address,uint256,uint256,address,bool)",
+          "Compound Comet AbsorbDebt(address,address,uint256,uint256)",
+          "Compound Comet AbsorbCollateral(address,address,address,uint256,uint256)",
+          "Compound Comet BuyCollateral(address,address,uint256,uint256)",
+          "Morpho Blue Liquidate(bytes32,address,address,uint256,uint256,uint256,uint256,uint256)"
+        ],
+        "known_liquidation_signature_matches": 0,
+        "receipt_only_transfer_swap_approval": true,
+        "additional_event_topics": [],
+        "conclusion": "no_liquidation_event_in_basic_event_receipt",
+        "limitation": "No event match does not exclude uninstrumented liquidation or another protocol."
+      },
+      "execution_trace_status": "analyzed",
+      "trace_attempts": [
+        {
+          "status": "unavailable",
+          "request_key": "c2c3e8e39421010c4ffd0840ee525d0112980bf9727a2c1cb804bf525554a070",
+          "error": "https://base.blockscout.com/api/v2/transactions/0x878a4e0fd7e1925867ab9ab3487b6654485846f5e7aafae12975d25783a0c9cd/raw-trace: HTTP Error 403: Forbidden",
+          "attempted_at": "2026-10-21T01:07:05.078453+00:00",
+          "endpoint": "https://base.blockscout.com/api/v2/transactions/0x878a4e0fd7e1925867ab9ab3487b6654485846f5e7aafae12975d25783a0c9cd/raw-trace"
+        },
+        {
+          "status": "unavailable",
+          "request_key": "c3febaa5f70a1a19e90a35e66c32fb790f67d3c255844b9f0e3f85a4afd51a6c",
+          "error": "{\"code\":-32601,\"message\":\"the method debug_traceTransaction does not exist/is not available\"}",
+          "attempted_at": "2026-10-21T01:07:05.210483+00:00",
+          "endpoint": "https://base-rpc.publicnode.com"
+        },
+        {
+          "status": "available",
+          "source_id": "e5abe4ed2b1a663cb299ac37e0651e96a37098ef5dc35e120eef505066421403:4d14c1682bcb528d2cd4b111fc6ca3c9cef30671396cdd42e8c118bcbf6a508a",
+          "endpoint": "https://base.drpc.org"
+        }
+      ],
+      "remaining": [
+        "different_wallet_or_cross_block_sandwich_attribution",
+        "independent_review_for_evaluation_labels"
+      ]
+    },
+    {
+      "tx_hash": "0xea324fbe9014d515fb584ce161210540a89e04f99d3091663770de16d54e9c5f",
+      "sandwich_screen": {
+        "status": "checked_within_scope",
+        "matches": [],
+        "swaps_checked": 81,
+        "block_number": 52849208,
+        "source": {
+          "status": "available",
+          "source_id": "358cdcf235beccfe9af8549ec5a8a5f01699c3887119fa5468afbd19494211b9:8785d5886b70710f14ea32def751119c9bb15fd0675ce192989b2307018fd55e",
+          "endpoint": "https://base-rpc.publicnode.com"
+        },
+        "errors": [],
+        "scope": "same block, same sender, opposite direction on candidate pools with another sender in between",
+        "limitations": [
+          "different-wallet operators not linked",
+          "cross-block strategies not tested",
+          "pattern alone does not prove malicious intent"
+        ]
+      },
+      "event_screen": {
+        "liquidation_related_decoded_events": [],
+        "checked_event_signatures": [
+          "Aave LiquidationCall(address,address,address,uint256,uint256,address,bool)",
+          "Compound Comet AbsorbDebt(address,address,uint256,uint256)",
+          "Compound Comet AbsorbCollateral(address,address,address,uint256,uint256)",
+          "Compound Comet BuyCollateral(address,address,uint256,uint256)",
+          "Morpho Blue Liquidate(bytes32,address,address,uint256,uint256,uint256,uint256,uint256)"
+        ],
+        "known_liquidation_signature_matches": 0,
+        "receipt_only_transfer_swap_approval": false,
+        "additional_event_topics": [
+          {
+            "log_index": 826,
+            "emitter": "0x3736bbeb24fbb40c16311e4ee04ef80c8584cdeb",
+            "topic0": "0x4c7d21c76f14f3d68e0c64daa5508819216fd4543549c6094ef86c3e72848157"
+          }
+        ],
+        "conclusion": "additional_events_require_identification",
+        "limitation": "No event match does not exclude uninstrumented liquidation or another protocol."
+      },
+      "execution_trace_status": "provider_unavailable",
+      "trace_attempts": [
+        {
+          "status": "unavailable",
+          "request_key": "aeb39f2d6fd52ac109a0c8d8ea0fec49a03b010127ffed9e44fdd12811d3f2e3",
+          "error": "https://base.blockscout.com/api/v2/transactions/0xea324fbe9014d515fb584ce161210540a89e04f99d3091663770de16d54e9c5f/raw-trace: HTTP Error 403: Forbidden",
+          "attempted_at": "2026-10-21T01:07:05.506464+00:00",
+          "endpoint": "https://base.blockscout.com/api/v2/transactions/0xea324fbe9014d515fb584ce161210540a89e04f99d3091663770de16d54e9c5f/raw-trace"
+        },
+        {
+          "status": "unavailable",
+          "request_key": "491094b973bcb474086a04913ad54c45046fcd28d0b01e9ba0614062b8954a67",
+          "error": "{\"code\":-32601,\"message\":\"the method debug_traceTransaction does not exist/is not available\"}",
+          "attempted_at": "2026-10-21T01:07:05.642948+00:00",
+          "endpoint": "https://base-rpc.publicnode.com"
+        },
+        {
+          "status": "unavailable",
+          "request_key": "d7ebfafda6909c7ae1a4b990c8d7cd4d840f0353cda2ad1d96a5af7c4d3cba09",
+          "error": "https://base.drpc.org: HTTP Error 408: Request Timeout",
+          "attempted_at": "2026-10-21T01:13:08.600828+00:00",
+          "endpoint": "https://base.drpc.org"
+        },
+        {
+          "status": "unavailable",
+          "request_key": "dd34c0ed44dde4c3c7aa0940644f4865f596e49aea66c7470f8d95ddd901f9e8",
+          "error": "https://base.drpc.org: HTTP Error 408: Request Timeout",
+          "attempted_at": "2026-10-21T01:15:29.604990+00:00",
+          "endpoint": "https://base.drpc.org"
+        }
+      ],
+      "remaining": [
+        "different_wallet_or_cross_block_sandwich_attribution",
+        "independent_review_for_evaluation_labels",
+        "full trace unavailable from attempted public providers",
+        "additional receipt events require protocol interpretation"
+      ]
+    },
+    {
+      "tx_hash": "0xf9a04848499e516cc9b09fc01e1e9ef05d8f344f2a2421dccf7c9a9b0375284d",
+      "sandwich_screen": {
+        "status": "checked_within_scope",
+        "matches": [],
+        "swaps_checked": 13,
+        "block_number": 52849271,
+        "source": {
+          "status": "available",
+          "source_id": "eda4753d6613efac49f0e08772f80baffddab75f9d0054e98b5286472c59ca5d:23793ef0a2734edd8a65afa3740bb201cd477d62bd01cac07f2ed1b2ef6664a4",
+          "endpoint": "https://base-rpc.publicnode.com"
+        },
+        "errors": [],
+        "scope": "same block, same sender, opposite direction on candidate pools with another sender in between",
+        "limitations": [
+          "different-wallet operators not linked",
+          "cross-block strategies not tested",
+          "pattern alone does not prove malicious intent"
+        ]
+      },
+      "event_screen": {
+        "liquidation_related_decoded_events": [],
+        "checked_event_signatures": [
+          "Aave LiquidationCall(address,address,address,uint256,uint256,address,bool)",
+          "Compound Comet AbsorbDebt(address,address,uint256,uint256)",
+          "Compound Comet AbsorbCollateral(address,address,address,uint256,uint256)",
+          "Compound Comet BuyCollateral(address,address,uint256,uint256)",
+          "Morpho Blue Liquidate(bytes32,address,address,uint256,uint256,uint256,uint256,uint256)"
+        ],
+        "known_liquidation_signature_matches": 0,
+        "receipt_only_transfer_swap_approval": true,
+        "additional_event_topics": [],
+        "conclusion": "no_liquidation_event_in_basic_event_receipt",
+        "limitation": "No event match does not exclude uninstrumented liquidation or another protocol."
+      },
+      "execution_trace_status": "analyzed",
+      "trace_attempts": [
+        {
+          "status": "unavailable",
+          "request_key": "1d28d53c4ee3699422480407bf7457ad3d70bb6f9894516c802990a69b920726",
+          "error": "https://base.blockscout.com/api/v2/transactions/0xf9a04848499e516cc9b09fc01e1e9ef05d8f344f2a2421dccf7c9a9b0375284d/raw-trace: HTTP Error 403: Forbidden",
+          "attempted_at": "2026-10-21T01:07:09.711964+00:00",
+          "endpoint": "https://base.blockscout.com/api/v2/transactions/0xf9a04848499e516cc9b09fc01e1e9ef05d8f344f2a2421dccf7c9a9b0375284d/raw-trace"
+        },
+        {
+          "status": "unavailable",
+          "request_key": "7d33d4ad862f41acb4f1582b2d7971985fef53177ff903a3e9b8da2229a0efee",
+          "error": "{\"code\":-32601,\"message\":\"the method debug_traceTransaction does not exist/is not available\"}",
+          "attempted_at": "2026-10-21T01:07:09.842739+00:00",
+          "endpoint": "https://base-rpc.publicnode.com"
+        },
+        {
+          "status": "available",
+          "source_id": "263d396dd9f48f7eb3ffaaca7ba63e3bc4595205450a15336c3f490da19e9934:bcd09a38359378ea15c77b4753c8a7cceeacd9fa7d542cd22f05dbc3266bf143",
+          "endpoint": "https://base.drpc.org"
+        }
+      ],
+      "remaining": [
+        "different_wallet_or_cross_block_sandwich_attribution",
+        "independent_review_for_evaluation_labels"
+      ]
+    }
+  ],
+  "controls": [
+    {
+      "case_id": "8453:sample:e9c1fe310f5703ef6210:0x0f24989244d162c30b2bf0657ffc6ad5494deb16",
+      "features": {
+        "outgoing_transactions": 87,
+        "first_observed": "2026-10-20T09:14:49+00:00",
+        "last_observed": "2026-10-20T09:19:41+00:00",
+        "observed_span_days": 0.0033796296296296296,
+        "median_gap_seconds": 4.0,
+        "unique_targets": 1,
+        "methods": {
+          "0xfda0a43b": 87
+        },
+        "failed_transactions": 0,
+        "conclusion": "activity_sample_analyzed",
+        "human_or_bot": "not_established",
+        "non_arbitrage_label": "not_established"
+      },
+      "observation_basis": "direct_rpc_pilot_window"
+    },
+    {
+      "case_id": "8453:sample:e9c1fe310f5703ef6210:0x1d7f97d26ae2c01f9b01fc252b73cf0db3397e95",
+      "features": {
+        "outgoing_transactions": 191,
+        "first_observed": "2026-10-20T09:14:55+00:00",
+        "last_observed": "2026-10-20T09:19:47+00:00",
+        "observed_span_days": 0.0033796296296296296,
+        "median_gap_seconds": 0.0,
+        "unique_targets": 1,
+        "methods": {
+          "0x23b872dd": 73,
+          "0xa9059cbb": 118
+        },
+        "failed_transactions": 0,
+        "conclusion": "activity_sample_analyzed",
+        "human_or_bot": "not_established",
+        "non_arbitrage_label": "not_established"
+      },
+      "observation_basis": "direct_rpc_pilot_window"
+    },
+    {
+      "case_id": "8453:sample:e9c1fe310f5703ef6210:0x2837e93b4c6f5b1c62dabcdd12671b6ba551ef82",
+      "features": {
+        "outgoing_transactions": 3,
+        "first_observed": "2026-10-20T09:15:47+00:00",
+        "last_observed": "2026-10-20T09:18:47+00:00",
+        "observed_span_days": 0.0020833333333333333,
+        "median_gap_seconds": 90.0,
+        "unique_targets": 1,
+        "methods": {
+          "0x4302e56d": 3
+        },
+        "failed_transactions": 0,
+        "conclusion": "activity_sample_analyzed",
+        "human_or_bot": "not_established",
+        "non_arbitrage_label": "not_established"
+      },
+      "observation_basis": "direct_rpc_pilot_window"
+    },
+    {
+      "case_id": "8453:sample:e9c1fe310f5703ef6210:0x46b75072f97504876a1c3368e02687e181437f0b",
+      "features": {
+        "outgoing_transactions": 1,
+        "first_observed": "2026-10-20T09:19:47+00:00",
+        "last_observed": "2026-10-20T09:19:47+00:00",
+        "observed_span_days": 0,
+        "median_gap_seconds": null,
+        "unique_targets": 1,
+        "methods": {
+          "native_transfer": 1
+        },
+        "failed_transactions": 0,
+        "conclusion": "activity_sample_analyzed",
+        "human_or_bot": "not_established",
+        "non_arbitrage_label": "not_established"
+      },
+      "observation_basis": "direct_rpc_pilot_window"
+    },
+    {
+      "case_id": "8453:sample:e9c1fe310f5703ef6210:0x647678bc946d687493b925603bd45402c9007050",
+      "features": {
+        "outgoing_transactions": 5,
+        "first_observed": "2026-10-20T09:15:17+00:00",
+        "last_observed": "2026-10-20T09:19:29+00:00",
+        "observed_span_days": 0.002916666666666667,
+        "median_gap_seconds": 60.0,
+        "unique_targets": 1,
+        "methods": {
+          "0x00bbeac2": 5
+        },
+        "failed_transactions": 1,
+        "conclusion": "activity_sample_analyzed",
+        "human_or_bot": "not_established",
+        "non_arbitrage_label": "not_established"
+      },
+      "observation_basis": "direct_rpc_pilot_window"
+    },
+    {
+      "case_id": "8453:sample:e9c1fe310f5703ef6210:0x948073ddb01529662b107bb258bef34172cc7f85",
+      "features": {
+        "outgoing_transactions": 4,
+        "first_observed": "2026-10-20T09:14:53+00:00",
+        "last_observed": "2026-10-20T09:17:17+00:00",
+        "observed_span_days": 0.0016666666666666668,
+        "median_gap_seconds": 12.0,
+        "unique_targets": 2,
+        "methods": {
+          "0xa0712d68": 1,
+          "0xdb006a75": 2,
+          "0xac9650d8": 1
+        },
+        "failed_transactions": 0,
+        "conclusion": "activity_sample_analyzed",
+        "human_or_bot": "not_established",
+        "non_arbitrage_label": "not_established"
+      },
+      "observation_basis": "direct_rpc_pilot_window"
+    },
+    {
+      "case_id": "8453:sample:e9c1fe310f5703ef6210:0x96dcdec755aa8bdbe22278e631879e3addc1a24c",
+      "features": {
+        "outgoing_transactions": 150,
+        "first_observed": "2026-10-20T09:14:49+00:00",
+        "last_observed": "2026-10-20T09:19:47+00:00",
+        "observed_span_days": 0.003449074074074074,
+        "median_gap_seconds": 2.0,
+        "unique_targets": 1,
+        "methods": {
+          "0x8d6cc56d": 150
+        },
+        "failed_transactions": 0,
+        "conclusion": "activity_sample_analyzed",
+        "human_or_bot": "not_established",
+        "non_arbitrage_label": "not_established"
+      },
+      "observation_basis": "direct_rpc_pilot_window"
+    },
+    {
+      "case_id": "8453:sample:e9c1fe310f5703ef6210:0xd0d08887e8a5b16049534a7f3fc1de92848f5bea",
+      "features": {
+        "outgoing_transactions": 32,
+        "first_observed": "2026-10-20T09:14:55+00:00",
+        "last_observed": "2026-10-20T09:19:47+00:00",
+        "observed_span_days": 0.0033796296296296296,
+        "median_gap_seconds": 4.0,
+        "unique_targets": 5,
+        "methods": {
+          "0x2213bc0b": 22,
+          "native_transfer": 4,
+          "0xe21fd0e9": 4,
+          "0xa9059cbb": 1,
+          "0xe3ead59e": 1
+        },
+        "failed_transactions": 2,
+        "conclusion": "activity_sample_analyzed",
+        "human_or_bot": "not_established",
+        "non_arbitrage_label": "not_established"
+      },
+      "observation_basis": "direct_rpc_pilot_window"
+    },
+    {
+      "case_id": "8453:sample:e9c1fe310f5703ef6210:0xda85090a7ca902683af6f3093f581cb094be173b",
+      "features": {
+        "outgoing_transactions": 11,
+        "first_observed": "2026-10-20T09:14:59+00:00",
+        "last_observed": "2026-10-20T09:19:27+00:00",
+        "observed_span_days": 0.0031018518518518517,
+        "median_gap_seconds": 8.0,
+        "unique_targets": 1,
+        "methods": {
+          "0x09e384fb": 11
+        },
+        "failed_transactions": 0,
+        "conclusion": "activity_sample_analyzed",
+        "human_or_bot": "not_established",
+        "non_arbitrage_label": "not_established"
+      },
+      "observation_basis": "direct_rpc_pilot_window"
+    },
+    {
+      "case_id": "8453:sample:e9c1fe310f5703ef6210:0xe2a5dce3ad9d8c367d3e5f9a0b7f46e3e4ae92c4",
+      "features": {
+        "outgoing_transactions": 8,
+        "first_observed": "2026-10-20T09:17:43+00:00",
+        "last_observed": "2026-10-20T09:19:45+00:00",
+        "observed_span_days": 0.001412037037037037,
+        "median_gap_seconds": 14.0,
+        "unique_targets": 6,
+        "methods": {
+          "native_transfer": 5,
+          "0xa9059cbb": 3
+        },
+        "failed_transactions": 0,
+        "conclusion": "activity_sample_analyzed",
+        "human_or_bot": "not_established",
+        "non_arbitrage_label": "not_established"
+      },
+      "observation_basis": "direct_rpc_pilot_window"
+    }
+  ],
+  "control_frame": {
+    "start_block": 52849171,
+    "end_block": 52849320,
+    "blocks_scanned": 150,
+    "matched_transactions": 492,
+    "errors": [],
+    "complete": true,
+    "scope": "all transactions in original 150-block pilot window; not long-term history"
+  },
+  "cross_chain": {
+    "case_id": "cross_chain:0xddaace7d11713563d0b3ec40897a8715484b69a34ef546a0400fbb6f65b92dd9:0xf97bdad11ec2e641d928a7ff4223b96fba5f579674ec2be748ba0c3764c948fe",
+    "same_sender": true,
+    "time_delta_seconds": 16,
+    "token_contracts": {
+      "1": "0x67f4c72a50f8df6487720261e188f2abe83f57d7",
+      "8453": "0x764a726d9ced0433a8d7643335919deb03a9a935"
+    },
+    "bought_token_units": "15203.053142",
+    "sold_token_units": "15203",
+    "quantity_difference_units": "0.053142",
+    "execution_price_gap_bps": "178.1082084034190510097416562520555153588",
+    "price_basis": "actual ETH cash flows / observed quantities, conditional on token equivalence",
+    "remaining": [
+      "canonical relationship of WPOKT and Base POKT requires bridge/conversion proof",
+      "16-second-separated execution prices do not prove simultaneous pre-trade prices",
+      "same-operator strategy attribution"
+    ]
+  }
+}

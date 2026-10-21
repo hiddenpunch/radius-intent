@@ -187,8 +187,52 @@ Uniswap은 토큰 쌍·수수료로, Aerodrome은 토큰 쌍·tick spacing으로
 Aerodrome의 동적 수수료는 블록 종료 시점 조회값이므로 거래 직전 수수료로 간주하지 않는다.
 
 `case_assessments`에 자동 검증 결과를 저장하고, `case_progress`에서 분석 상태를 조회한다.
-현재 `evidence_supported`(구조 근거 확인) 4건과 `not_analyzed`(미분석) 31건이다.
 검사에 필요한 근거가 부족하면 `additional_data_needed`와 누락 항목을 남긴다.
 `evidence_supported`는 사람 검토 완료나 학습용 정답을 뜻하지 않는다.
-4건의 샌드위치·청산 여부, 실행 추적·네이티브 자금 흐름은 아직 확인하지 않았으며,
-`reviews`와 `evaluated_cases`는 계속 0건이다.
+`atomic_verification_summary.json`은 최초 4건 검증 시점의 기록이며,
+최신 진행 상태는 아래 전체 사례 분석 결과를 따른다.
+
+### 전체 35건 분석
+
+```bash
+python3 data-pipeline/analyze_cases.py
+python3 data-pipeline/analyze_cases.py --offline
+# 실패했던 제공자 요청도 다시 시도할 때
+python3 data-pipeline/analyze_cases.py --retry-unavailable
+python3 -m unittest discover -s data-pipeline -v
+```
+
+35건 모두 분석했으며 `not_analyzed`는 0건이다.
+요약은 [case_analysis_summary.json](data-pipeline/case_analysis_summary.json),
+원문 출처와 개별 결과는 로컬 `output/base-pilot/case_analysis.json`에 있다.
+
+| 구분 | 분석 결과 | 남은 증거 |
+| --- | --- | --- |
+| Atomic 4건 | 기존 구조 검증에 주변 거래·청산 이벤트 검사를 추가. 실행 추적 3건 확보 및 원본 거래 대조 | 1건의 추적은 제공자 HTTP 408. 다른 지갑·다른 블록을 이용한 샌드위치와 미해석 이벤트는 별도 확인 필요 |
+| 다중 스왑 비교 20건 | 해석한 토큰 경로에서 다단계·분할 경로 16건, 동일 방향 분할 매매 4건 | 미지원 프로토콜과 운영 의도는 확인되지 않아 비아비트라지 정답으로 사용하지 않음 |
+| 체인 간 1건 | 동일 발신자, 16초 간격, 실제 토큰 수량 및 네이티브 자금 흐름 확인 | 양쪽 토큰의 경제적 동등성·변환 관계와 동시점 가격 차이 |
+| 비교 주소 10개 | 원래 150개 블록 전체를 조회하여 발신 거래 492건의 빈도·호출 대상·메서드 분석 | 약 5분의 활동만으로 일반 사용자나 주소 전체의 비아비트라지 여부를 확정할 수 없음 |
+
+Atomic의 샌드위치 검사는 같은 블록·같은 풀에서 같은 발신자의 반대 방향 매매가
+다른 발신자의 같은 방향 매매를 감싸는 패턴에 한정되며 4건에서 해당 패턴은 없었다.
+청산 검사는 Aave LiquidationCall, Compound Comet AbsorbDebt/AbsorbCollateral/BuyCollateral,
+Morpho Blue Liquidate 이벤트 서명을 원본 로그에서 검사했고 해당 이벤트는 없었다.
+모든 청산 프로토콜과 연결 지갑을 배제했다는 뜻은 아니다.
+이벤트 정의는 [Aave](https://github.com/aave/aave-v3-core/blob/master/contracts/protocol/libraries/logic/LiquidationLogic.sol),
+[Compound](https://github.com/compound-finance/comet/blob/main/contracts/CometMainInterface.sol),
+[Morpho](https://github.com/morpho-org/morpho-blue/blob/main/src/libraries/EventsLib.sol)를 따른다.
+
+확보한 실행 추적은 실패한 호출의 하위 경로를 제외하고, DELEGATECALL의 value를
+별도 ETH 이동으로 중복 집계하지 않는다. 알려진 풀·토큰에서 구현체로 이어진
+DELEGATECALL도 별도로 기록한다. 제공자 오류는 `unavailable_requests`에 기록하여
+조회 실패와 실제로 결과가 없는 경우를 구분하며 오프라인에서도 재현한다.
+
+체인 간 사례의 매수량은 15,203.053142, 매도량은 15,203으로 완전히 같지 않았다.
+양쪽 토큰이 동등하다는 조건에서 실제 체결 단가 차이는 약 1.78108%이다.
+이는 16초 간격의 체결 결과이며 동시점 가격 차이나 비용 차감 후 수익의 증명이 아니다.
+비교 주소에는 약 5분 동안 150건, 191건을 보낸 주소도 있어 무작위 주소를
+일반 사용자 정답으로 간주하지 않는다.
+
+현재 `case_progress`는 구조·경로 근거 확인 24건, 분석 후 추가 증거 필요 11건이다.
+분석 수행 여부와 정답 라벨 확정을 구분하며 `reviews`와 `evaluated_cases`는 0건이다.
+회귀 테스트 23개와 전체 사례의 오프라인 재실행을 통과했다.

@@ -104,3 +104,8 @@ CREATE VIEW IF NOT EXISTS case_progress AS
 SELECT q.*, COALESCE(a.status,'not_analyzed') AS analysis_status, a.report_json AS analysis_json
 FROM review_queue q LEFT JOIN case_assessments a ON a.case_id=q.id
 AND a.rowid=(SELECT MAX(rowid) FROM case_assessments WHERE case_id=q.id);
+
+CREATE TABLE IF NOT EXISTS unavailable_requests(
+  request_key TEXT PRIMARY KEY, endpoint TEXT NOT NULL, request_json TEXT NOT NULL,
+  attempted_at TEXT NOT NULL, error TEXT NOT NULL
+);
