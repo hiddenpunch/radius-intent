@@ -115,8 +115,20 @@ python3 -m unittest discover -s data-pipeline -v
 ```
 
 공개 RPC의 제한을 고려해 로그를 블록 하나씩 조회한다. 실패한 실행도 DB에 기록하고,
-성공한 응답은 재사용한다. 기본적으로 로그는 PublicNode, 영수증·풀 정보는
-Base 기본 RPC에서 읽는다. `--rpc`, `--detail-rpc`로 각각 다른 Base RPC를 지정할 수 있다.
+성공한 응답은 재사용한다. `pipeline.py`의 `BASE_RPC`는 로그·거래 목록 조회용
+`--rpc`의 기본값(PublicNode)이다. 영수증·풀 정보는 별도 `--detail-rpc`의 기본값인
+`https://mainnet.base.org`에서 읽는다. 임시 스크립트 없이 다음처럼 실행할 수 있다.
+
+```bash
+python3 data-pipeline/pipeline.py collect --include-pair \
+  --rpc https://base-rpc.publicnode.com \
+  --detail-rpc https://mainnet.base.org
+```
+
+기존 출력 디렉터리의 `manifest.json`에는 두 RPC 주소가 기록되어 재실행 때 설정이
+일치해야 한다. 수집 RPC를 바꿔 새로 수집하려면 `--out`으로 새 디렉터리를 지정한다.
+API 키가 URL에 들어 있는 RPC는 현재 요청 메타데이터·manifest·오류에 URL이 저장되므로
+키 노출 방지 처리를 하기 전에는 이 옵션에 직접 넣지 않는다.
 Ethereum RPC에서 영수증을 반환하지 않으면 Blockscout의 거래 필드와 페이지별 로그를
 사용한다. RPC 거래의 해시·블록·발신자·수신자·금액과 대조하고,
 정규화된 영수증 필드의 `receipt_source_id`는 실제 탐색기 응답을 가리킨다.
