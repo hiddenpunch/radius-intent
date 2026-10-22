@@ -1,7 +1,7 @@
 """radius.hiddenpunch.top 서버: 정적 페이지 + 실시간 LLM 분석 API.
 
 - GET  /...                     site/ 정적 파일
-- GET  /api/quota               LLM 사용량 {used, limit}
+- GET  /api/quota               LLM 사용량 {used, limit, running} (running: 진행 중인 분석 수, 자동 배포가 확인)
 - POST /api/analyze             {"value": "0x주소 또는 거래 해시"} -> {"job": id} (캐시 있으면 바로 결과)
 - GET  /api/job/<id>            {"status": "running"|"done"|"error", "result"|"error"}
 
@@ -235,7 +235,8 @@ class Handler(SimpleHTTPRequestHandler):
 
     def do_GET(self):
         if self.path == "/api/quota":
-            return self.send_json(200, {"used": usage()["used"], "limit": LIMIT})
+            running = sum(1 for j in list(JOBS.values()) if j["status"] == "running")
+            return self.send_json(200, {"used": usage()["used"], "limit": LIMIT, "running": running})
         m = re.match(r"^/api/job/([0-9a-f-]{36})$", self.path)
         if m:
             j = JOBS.get(m.group(1))

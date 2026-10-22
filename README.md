@@ -49,6 +49,14 @@ bash deploy/release.sh       # PR 머지 후: main 받아서 빌드하고 서버
 
 `deploy/tunnel-setup.sh` 는 터널에 도메인을 붙이는 최초 설정, `deploy/server-install.sh` 는 상시 서버(launchd) 등록이다.
 
+**자동 반영:** `deploy/auto-release-install.sh` 를 한 번 실행해 두면 기덕 맥이 5분마다 `main` 을 확인하고, 바뀌었으면 `release.sh` 를 실행한다. 그래서 누구든 PR 을 `main` 에 머지하면 5분 안에 사이트에 반영된다.
+
+- 실시간 분석이 돌고 있으면 그 회차는 건너뛰고 다음 확인 때 반영한다.
+- 빌드나 서버 확인이 실패하면 다음 확인 때 다시 시도한다.
+- 로그: `~/Library/Logs/radius-autodeploy.log`
+- 끄기: `launchctl bootout gui/$(id -u)/com.radius-poc.autodeploy`
+- 기덕 맥이 꺼져 있으면 반영되지 않는다.
+
 ## 실시간 분석
 
 - 처음 보는 주소(42자)나 거래 해시(66자)를 넣으면 Blockscout에서 최근 기록을 모으고 규칙을 돌린 뒤 Claude Sonnet(`claude -p`)으로 판정한다. 40~80초.
