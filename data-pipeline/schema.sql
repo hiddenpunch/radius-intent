@@ -105,6 +105,17 @@ SELECT q.*, COALESCE(a.status,'not_analyzed') AS analysis_status, a.report_json 
 FROM review_queue q LEFT JOIN case_assessments a ON a.case_id=q.id
 AND a.rowid=(SELECT MAX(rowid) FROM case_assessments WHERE case_id=q.id);
 
+-- Pool state after state_block, i.e. the market as seen by any transaction in the next block.
+-- price is the mid, quote per one base token in human units; raw state stays in sources.
+-- Fees are in pips (1e-6) for buying or selling the base token, so ask = price/(1-fee).
+CREATE TABLE IF NOT EXISTS price_observations(
+  chain_id INTEGER NOT NULL, market TEXT NOT NULL, state_block INTEGER NOT NULL,
+  state_timestamp INTEGER NOT NULL, base_token TEXT NOT NULL, quote_token TEXT NOT NULL,
+  price TEXT NOT NULL, fee_buy_pips INTEGER NOT NULL, fee_sell_pips INTEGER NOT NULL,
+  method TEXT NOT NULL, source_id TEXT NOT NULL REFERENCES sources(id),
+  PRIMARY KEY(chain_id,market,state_block)
+);
+
 CREATE TABLE IF NOT EXISTS unavailable_requests(
   request_key TEXT PRIMARY KEY, endpoint TEXT NOT NULL, request_json TEXT NOT NULL,
   attempted_at TEXT NOT NULL, error TEXT NOT NULL

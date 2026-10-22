@@ -1,0 +1,166 @@
+[
+  {
+    "case_id": "cross_chain:0xddaace7d11713563d0b3ec40897a8715484b69a34ef546a0400fbb6f65b92dd9:0xf97bdad11ec2e641d928a7ff4223b96fba5f579674ec2be748ba0c3764c948fe",
+    "version": "prices-v1",
+    "asset": "POKT",
+    "equivalence": "assumed",
+    "equivalence_note": "WPOKT (Ethereum) and POKT (Base) are treated as the same economic asset; bridge or conversion proof is still pending.",
+    "times": [
+      1790426459,
+      1790426475
+    ],
+    "points": [
+      {
+        "chain_id": 1,
+        "market": "eth:wpokt-weth:univ2",
+        "state_block": 26061688,
+        "state_timestamp": 1790426447,
+        "base_token": "0x67f4c72a50f8df6487720261e188f2abe83f57d7",
+        "quote_token": "ETH",
+        "price": "0.000003237893595312369071367523670585219195853",
+        "fee_buy_pips": 3000,
+        "fee_sell_pips": 3000,
+        "method": "v2_getReserves; fee assumed 0.3%",
+        "source_id": "68d0971022dc6d90eabcb024e4ca686d9c9cfade8342efc5d023d539ee4a95b3:89a9974778c9a6d2e2c0e0ed79b29f776e1cc25de73f28a0a8461f1a0d7b362a",
+        "time": 1790426459,
+        "price_eth": "0.000003237893595312369071367523670585219195853",
+        "ask_eth": "0.000003247636504826849620228208295471634098147",
+        "bid_eth": "0.000003228179914526431964153421099573463538265"
+      },
+      {
+        "chain_id": 1,
+        "market": "eth:wpokt-usdt:univ4",
+        "state_block": 26061688,
+        "state_timestamp": 1790426447,
+        "base_token": "0x67f4c72a50f8df6487720261e188f2abe83f57d7",
+        "quote_token": "USDT",
+        "price": "0.007844771499694443520737119277016937277162",
+        "fee_buy_pips": 100900,
+        "fee_sell_pips": 100900,
+        "method": "v4_StateView.getSlot0",
+        "source_id": "76634e2c11d9d2f85fee997f8e16f1221074077bace5b268b9259a779f1184f9:1c7509b8e899ef479a47a7961c58c540b31846fde0ca55d9ba857f4009af18cf",
+        "conversion": {
+          "market": "eth:weth-usdt:univ3",
+          "eth_price": "2687.969319722111879382289455631285780293"
+        },
+        "time": 1790426459,
+        "price_eth": "0.000002918475089033178800678481995298425481840",
+        "ask_eth": "0.000003245996095020774997974065171058197621889",
+        "bid_eth": "0.000002624000952549731059690023161972814350723"
+      },
+      {
+        "chain_id": 8453,
+        "market": "base:weth-pokt:univ3",
+        "state_block": 51818555,
+        "state_timestamp": 1790426457,
+        "base_token": "0x764a726d9ced0433a8d7643335919deb03a9a935",
+        "quote_token": "ETH",
+        "price": "0.000003373742083013587693958696776479991908989",
+        "fee_buy_pips": 2000,
+        "fee_sell_pips": 2000,
+        "method": "v3_slot0+fee",
+        "source_id": "fd22a55121111ca987a38603909888e2cad58ae8f8a96a39f0e5078fa754135a:3db593afecbfa82cb1197046de7c3c2ac1dba93cfbadfd6924b8f3fd55c5c7fd",
+        "time": 1790426459,
+        "price_eth": "0.000003373742083013587693958696776479991908989",
+        "ask_eth": "0.000003380503089191971637233163102685362634258",
+        "bid_eth": "0.000003366994598847560518570779382927031925171"
+      },
+      {
+        "chain_id": 1,
+        "market": "eth:wpokt-weth:univ2",
+        "state_block": 26061690,
+        "state_timestamp": 1790426471,
+        "base_token": "0x67f4c72a50f8df6487720261e188f2abe83f57d7",
+        "quote_token": "ETH",
+        "price": "0.000003289380074754344554186213734839466833605",
+        "fee_buy_pips": 3000,
+        "fee_sell_pips": 3000,
+        "method": "v2_getReserves; fee assumed 0.3%",
+        "source_id": "63bcc3ab60f9d57bfb7efa63df98c13e1326bc22aebe3637450335b55a67522b:f9f184b3c3846d89b084cdb7ee45a5153f66f631119f9e2545c1ae4cfc3e1e29",
+        "time": 1790426475,
+        "price_eth": "0.000003289380074754344554186213734839466833605",
+        "ask_eth": "0.000003299277908479783905903925511373587596394",
+        "bid_eth": "0.000003279511934530081520523655093634948433104"
+      },
+      {
+        "chain_id": 1,
+        "market": "eth:wpokt-usdt:univ4",
+        "state_block": 26061690,
+        "state_timestamp": 1790426471,
+        "base_token": "0x67f4c72a50f8df6487720261e188f2abe83f57d7",
+        "quote_token": "USDT",
+        "price": "0.008049460396316660103088314895129776589991",
+        "fee_buy_pips": 100900,
+        "fee_sell_pips": 100900,
+        "method": "v4_StateView.getSlot0",
+        "source_id": "d0841ab30eae1f64a8cfeffcf8a05a39073136a1c88468ed40dba539948fe31b:4ab87a1408cb0ffaf385bb834823d6cba7d418b1a115401190feb044f046f0f0",
+        "conversion": {
+          "market": "eth:weth-usdt:univ3",
+          "eth_price": "2687.969319722111879382289455631285780293"
+        },
+        "time": 1790426475,
+        "price_eth": "0.000002994625101282343075418095286536254587680",
+        "ask_eth": "0.000003330691915562610472047709138623350670315",
+        "bid_eth": "0.000002692467428562954659108409472124746499783"
+      },
+      {
+        "chain_id": 8453,
+        "market": "base:weth-pokt:univ3",
+        "state_block": 51818563,
+        "state_timestamp": 1790426473,
+        "base_token": "0x764a726d9ced0433a8d7643335919deb03a9a935",
+        "quote_token": "ETH",
+        "price": "0.000003373742083013587693958696776479991908989",
+        "fee_buy_pips": 2000,
+        "fee_sell_pips": 2000,
+        "method": "v3_slot0+fee",
+        "source_id": "2b9c5ad391158ca2938e1373918a20b0e314f874a60a0deee000ce2a2b221be0:3db593afecbfa82cb1197046de7c3c2ac1dba93cfbadfd6924b8f3fd55c5c7fd",
+        "time": 1790426475,
+        "price_eth": "0.000003373742083013587693958696776479991908989",
+        "ask_eth": "0.000003380503089191971637233163102685362634258",
+        "bid_eth": "0.000003366994598847560518570779382927031925171"
+      }
+    ],
+    "cross_chain_gaps": [
+      {
+        "time": 1790426459,
+        "market_a": "eth:wpokt-weth:univ2",
+        "market_b": "base:weth-pokt:univ3",
+        "mid_gap_bps": "419.5582211160120640088891524675677666171",
+        "buy_a_sell_b_bps": "367.5229473597586997612287600401447331906",
+        "buy_b_sell_a_bps": "-450.5932124497743992676133738468953223500"
+      },
+      {
+        "time": 1790426459,
+        "market_a": "eth:wpokt-usdt:univ4",
+        "market_b": "base:weth-pokt:univ3",
+        "mid_gap_bps": "1559.948192435070574849983353776473766306",
+        "buy_a_sell_b_bps": "372.7623209787352099399247933136667081590",
+        "buy_b_sell_a_bps": "-2237.838915340451024504124376152070673228"
+      },
+      {
+        "time": 1790426475,
+        "market_a": "eth:wpokt-weth:univ2",
+        "market_b": "base:weth-pokt:univ3",
+        "mid_gap_bps": "256.4678034828292411074714007984425825140",
+        "buy_a_sell_b_bps": "205.2470032722359918773806886228551602569",
+        "buy_b_sell_a_bps": "-298.7459321802591085807726182154511290602"
+      },
+      {
+        "time": 1790426475,
+        "market_a": "eth:wpokt-usdt:univ4",
+        "market_b": "base:weth-pokt:univ3",
+        "mid_gap_bps": "1265.991464403678042199520832651456632674",
+        "buy_a_sell_b_bps": "108.9944197940562338861060022756508091202",
+        "buy_b_sell_a_bps": "-2035.305522508708717178113779819275035996"
+      }
+    ],
+    "definition": "price at t = pool state after the latest block with timestamp < t",
+    "limitations": [
+      "marginal price after LP fees; size impact is left to the execution component",
+      "USDT quotes are converted at the WETH/USDT mid; that hop's fee is not added",
+      "same-block transactions before the trade are not replayed",
+      "v4 currencies are not re-derived from the pool id on chain"
+    ]
+  }
+]

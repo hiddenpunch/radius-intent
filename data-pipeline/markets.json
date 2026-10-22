@@ -1,0 +1,66 @@
+{
+  "assets": {
+    "POKT": {
+      "tokens": {
+        "1": "0x67f4c72a50f8df6487720261e188f2abe83f57d7",
+        "8453": "0x764a726d9ced0433a8d7643335919deb03a9a935"
+      },
+      "equivalence": "assumed",
+      "equivalence_note": "WPOKT (Ethereum) and POKT (Base) are treated as the same economic asset; bridge or conversion proof is still pending."
+    }
+  },
+  "markets": [
+    {
+      "id": "eth:wpokt-weth:univ2",
+      "chain_id": 1,
+      "kind": "v2",
+      "address": "0xa7fd8ff8f4cada298286d3006ee8f9c11e2ff84e",
+      "token0": "0x67f4c72a50f8df6487720261e188f2abe83f57d7",
+      "token1": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+      "decimals0": 6,
+      "decimals1": 18,
+      "asset": "POKT",
+      "quote": "ETH",
+      "basis": "Sync/Swap at log 1088-1089 of the 9/26 buy transaction"
+    },
+    {
+      "id": "eth:wpokt-usdt:univ4",
+      "chain_id": 1,
+      "kind": "v4",
+      "pool_id": "0x6be1add06a5a8684db82b3de1bb1d15147b2d0238c70f2822b7cc0a6301d7314",
+      "token0": "0x67f4c72a50f8df6487720261e188f2abe83f57d7",
+      "token1": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+      "decimals0": 6,
+      "decimals1": 6,
+      "asset": "POKT",
+      "quote": "USDT",
+      "basis": "PoolManager Swap at log 1094 of the 9/26 buy; currencies inferred from adjacent transfers and address order"
+    },
+    {
+      "id": "eth:weth-usdt:univ3",
+      "chain_id": 1,
+      "kind": "v3",
+      "address": "0x11b815efb8f581194ae79006d24e0d814b7697f6",
+      "token0": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+      "token1": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+      "decimals0": 18,
+      "decimals1": 6,
+      "asset": "ETH",
+      "quote": "USDT",
+      "basis": "Conversion only: Uniswap V3 WETH/USDT 0.05% pool"
+    },
+    {
+      "id": "base:weth-pokt:univ3",
+      "chain_id": 8453,
+      "kind": "v3",
+      "address": "0x32bb4ad5fed77f7abf97d1435f8d6aaae59aa64e",
+      "token0": "0x4200000000000000000000000000000000000006",
+      "token1": "0x764a726d9ced0433a8d7643335919deb03a9a935",
+      "decimals0": 18,
+      "decimals1": 6,
+      "asset": "POKT",
+      "quote": "ETH",
+      "basis": "Swap at log 386 of the 9/26 Base sell transaction"
+    }
+  ]
+}

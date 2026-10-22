@@ -163,15 +163,30 @@ sqlite3 data-pipeline/output/base-pilot/evidence.sqlite \
   "SELECT kind,label,COUNT(*) FROM evaluated_cases GROUP BY kind,label;"
 ```
 
-`positive` 검토는 `paired_trades`, `contemporaneous_price_gap`, `buy_low_sell_high`,
+검토 기준은 [판정 기준 v2](data-pipeline/CRITERIA_v2.md)(`arbitrage-criteria-v2`)를 따른다.
+v2 검토는 유형(`episode_type`), 수익원 분해 값, 연결 근거 Tx를 함께 기록하고,
+`positive`는 `linkage_criteria_met`, `contemporaneous_price_gap`, `profit_from_price_gap`,
 `alternative_explanations_reviewed` 네 항목을 모두 명시적으로 확인해야 한다.
-근거 거래는 해당 사례에 속해야 하며, 검토 이력은 덮어쓰지 않는다.
+v1 검토 기록은 그대로 보존된다. 근거 거래는 해당 사례에 속해야 하며, 검토 이력은 덮어쓰지 않는다.
 `unknown`으로 재검토하면 평가 대상에서 빠진다. 이 절차는 사람 검토의 기록을
 강제하는 것이며, 체크 표시 자체가 주장에 대한 독립적인 검증은 아니다.
 
 수집 원문과 SQLite는 로컬 `output/`에 보관하고 git에서 제외한다.
 코드·스키마·테스트는 공유하며, 사이트 배포용 JSON과 회사 제공 자료는 별도 출처로 관리한다.
 이벤트 해석은 [Uniswap V3 공식 이벤트 정의](https://github.com/Uniswap/v3-core/blob/main/contracts/interfaces/pool/IUniswapV3PoolEvents.sol)를 참고했다.
+
+### 양 체인 시점별 가격 (수익원 분해 입력)
+
+```bash
+python3 data-pipeline/prices.py            # 체인 간 사례의 각 거래 시각에 양 체인 풀 가격 수집
+python3 data-pipeline/prices.py --offline  # 캐시만으로 재현
+```
+
+시각 t의 가격은 타임스탬프가 t보다 이른 마지막 블록 직후의 풀 상태이며, LP 수수료를 반영한
+매수·매도 한계가격을 함께 기록한다(`price_observations`). 대상 풀은
+[markets.json](data-pipeline/markets.json), 결과는
+[price_snapshot_summary.json](data-pipeline/price_snapshot_summary.json)에 있다.
+Ethereum 과거 상태는 `eth.drpc.org`, Base는 `mainnet.base.org`에서 읽는다.
 
 ### Atomic 후보의 근거 검증
 

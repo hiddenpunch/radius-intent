@@ -19,6 +19,23 @@ V2 = "0xd78ad95fa46c994b6551d0da85fc275fe613ce37657fb8d5e3d130840159d822"
 V3 = "0xc42079f94a6350d7e6235f29174924f928cc2ac818eb64fed8004e115fbcca67"
 TRANSFER = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
 VERSION = "atomic-discovery-v1"
+CRITERIA_V1, CRITERIA_V2 = "arbitrage-criteria-v1", "arbitrage-criteria-v2"
+EPISODE_TYPES = ("atomic_arb", "cross_chain_arb", "non_arb", "other_suspect", "unknown")
+# Which binary evaluation label each reviewed episode type may carry.
+TYPE_LABELS = dict(atomic_arb={"positive"}, cross_chain_arb={"positive"}, non_arb={"negative"},
+                   other_suspect={"negative", "unknown"}, unknown={"unknown"})
+V2_CHECKS = ("linkage_criteria_met", "contemporaneous_price_gap", "profit_from_price_gap",
+             "alternative_explanations_reviewed")
+PROFIT_FIELDS = ("price_gap_pnl", "time_pnl", "execution_pnl", "gas_cost",
+                 "holding_seconds", "net_position_change_ratio")
+LINK_ROLES = ("buy", "sell", "bridge")
+# v1 rows stay as they are; v2 fields are NULL for them.
+REVIEW_V2_COLUMNS = (
+    "episode_type TEXT CHECK(episode_type IN ('atomic_arb','cross_chain_arb','non_arb','other_suspect','unknown'))",
+    "price_gap_pnl REAL", "time_pnl REAL", "execution_pnl REAL", "gas_cost REAL", "pnl_unit TEXT",
+    "holding_seconds REAL", "net_position_change_ratio REAL",
+    "link_tx_json TEXT", "link_order TEXT CHECK(link_order IN ('buy_first','sell_first','same_tx'))",
+    "split_fills INTEGER", "quantity_match_ratio REAL")
 PAIR = [
     (1, ETH_RPC, "0xddaace7d11713563d0b3ec40897a8715484b69a34ef546a0400fbb6f65b92dd9"),
     (8453, BASE_RPC, "0xf97bdad11ec2e641d928a7ff4223b96fba5f579674ec2be748ba0c3764c948fe"),
@@ -61,6 +78,15 @@ class Store:
         self.db = sqlite3.connect(out / "evidence.sqlite")
         self.db.row_factory = sqlite3.Row
         self.db.executescript((ROOT / "schema.sql").read_text())
+        self.migrate()
+
+    def migrate(self):
+        columns = {row["name"] for row in self.db.execute("PRAGMA table_info(reviews)")}
+        with self.db:
+            for column in REVIEW_V2_COLUMNS:
+                if column.split()[0] not in columns:
+                    self.db.execute("ALTER TABLE reviews ADD COLUMN " + column)
+            self.db.execute("INSERT OR IGNORE INTO schema_version VALUES (2)")
 
     def source(self, meta):
         self.db.execute("INSERT OR IGNORE INTO sources VALUES (?,?,?,?,?,?)",
@@ -549,11 +575,68 @@ def export(store, summary=None):
     summary["confirmed_ground_truth"] = counts["evaluated_cases"]
     write_json(store.out / "summary.json", summary)
     write_json(store.out / "review_template.json", [
-        dict(case_id=c["id"], label="unknown", reviewer="", reviewed_at="", reason="",
-             evidence_tx_hashes=[], criteria_version="arbitrage-criteria-v1",
-             checks=dict(paired_trades=None, contemporaneous_price_gap=None,
-                         buy_low_sell_high=None, alternative_explanations_reviewed=None))
+        dict(case_id=c["id"], label="unknown", episode_type="unknown", reviewer="", reviewed_at="",
+             reason="", evidence_tx_hashes=[], criteria_version=CRITERIA_V2,
+             checks={k: None for k in V2_CHECKS},
+             profit=dict({k: None for k in PROFIT_FIELDS}, pnl_unit=None),
+             linkage=dict(transactions=[], order=None, split_fills=None, quantity_match_ratio=None))
         for c in queue if c["review_status"] == "unreviewed"])
+
+
+def number(value, name, minimum=None):
+    if isinstance(value, bool) or not isinstance(value, (int, float)) or value != value \
+            or value in (float("inf"), float("-inf")):
+        raise ValueError(f"{name} must be a finite number")
+    if minimum is not None and value < minimum:
+        raise ValueError(f"{name} must be at least {minimum}")
+    return value
+
+
+def review_v2(row, allowed):
+    """Validate v2 fields and return them as reviews columns. Thresholds are not enforced:
+    the reviewer's judgement is the reference the rule baseline is scored against."""
+    kind = row.get("episode_type")
+    if kind not in EPISODE_TYPES:
+        raise ValueError("v2 review requires a valid episode_type")
+    if row["label"] not in TYPE_LABELS[kind]:
+        raise ValueError(f"Label {row['label']} contradicts episode_type {kind}")
+    profit, linkage = row.get("profit") or {}, row.get("linkage") or {}
+    positive = row["label"] == "positive"
+    if positive and not all(row.get("checks", {}).get(k) is True for k in V2_CHECKS):
+        raise ValueError("Positive v2 labels require all four explicit review checks")
+    values = {}
+    for field in PROFIT_FIELDS:
+        if profit.get(field) is None:
+            if positive:
+                raise ValueError(f"Positive v2 labels require profit.{field}")
+            values[field] = None
+            continue
+        minimum = 0 if field in ("gas_cost", "holding_seconds") else None
+        values[field] = number(profit[field], field, minimum)
+    values["pnl_unit"] = profit.get("pnl_unit")
+    if positive and not (isinstance(values["pnl_unit"], str) and values["pnl_unit"].strip()):
+        raise ValueError("Positive v2 labels require profit.pnl_unit")
+    legs = linkage.get("transactions") or []
+    if positive and not legs:
+        raise ValueError("Positive v2 labels require linked transactions")
+    for leg in legs:
+        if leg.get("role") not in LINK_ROLES or leg.get("tx_hash") not in allowed:
+            raise ValueError("Linked transactions need a role and must belong to the case")
+    if positive and not {"buy", "sell"} <= {leg["role"] for leg in legs}:
+        raise ValueError("Positive v2 labels must link both a buy and a sell")
+    order = linkage.get("order")
+    if order not in (None, "buy_first", "sell_first", "same_tx") or (positive and order is None):
+        raise ValueError("linkage.order must be buy_first, sell_first or same_tx")
+    fills, ratio = linkage.get("split_fills"), linkage.get("quantity_match_ratio")
+    if fills is not None and (isinstance(fills, bool) or not isinstance(fills, int) or fills < 1):
+        raise ValueError("split_fills must be a positive integer")
+    if ratio is not None:
+        number(ratio, "quantity_match_ratio", 0)
+    if kind == "atomic_arb" and (order != "same_tx" or values["time_pnl"] not in (0, None)
+                                 or values["holding_seconds"] not in (0, None)):
+        raise ValueError("Atomic episodes settle in one transaction: same_tx, zero time_pnl and holding")
+    return dict(values, episode_type=kind, link_tx_json=encoded(legs) if legs else None,
+                link_order=order, split_fills=fills, quantity_match_ratio=ratio)
 
 
 def import_reviews(store, path):
@@ -581,21 +664,25 @@ def import_reviews(store, path):
             if not set(hashes) <= allowed:
                 raise ValueError("Review evidence must belong to the case")
             checks = row.get("checks", {})
-            if row["label"] == "positive" and not all(checks.get(k) is True for k in
-                    ("paired_trades", "contemporaneous_price_gap", "buy_low_sell_high",
-                     "alternative_explanations_reviewed")):
-                raise ValueError("Positive arbitrage labels require all four explicit review checks")
-            values = (row["case_id"], row["label"], row["reviewer"],
-                      row["reviewed_at"], row["reason"], encoded(dict(tx_hashes=hashes, checks=checks)),
-                      row["criteria_version"])
-            existing = store.db.execute("""SELECT 1 FROM reviews WHERE case_id=? AND label=?
-                AND reviewer=? AND reviewed_at=? AND reason=? AND evidence_json=? AND criteria_version=?""",
-                values).fetchone()
+            if row["criteria_version"] == CRITERIA_V2:
+                extra = review_v2(row, allowed)
+            else:
+                # v1 records are kept importable so earlier reviews remain reproducible.
+                if row["label"] == "positive" and not all(checks.get(k) is True for k in
+                        ("paired_trades", "contemporaneous_price_gap", "buy_low_sell_high",
+                         "alternative_explanations_reviewed")):
+                    raise ValueError("Positive arbitrage labels require all four explicit review checks")
+                extra = {}
+            values = dict(case_id=row["case_id"], label=row["label"], reviewer=row["reviewer"],
+                          reviewed_at=row["reviewed_at"], reason=row["reason"],
+                          evidence_json=encoded(dict(tx_hashes=hashes, checks=checks)),
+                          criteria_version=row["criteria_version"], **extra)
+            existing = store.db.execute("SELECT 1 FROM reviews WHERE " +
+                " AND ".join(f"{k} IS ?" for k in values), tuple(values.values())).fetchone()
             if existing:
                 continue
-            store.db.execute("""INSERT INTO reviews
-                (case_id,label,reviewer,reviewed_at,reason,evidence_json,criteria_version)
-                VALUES (?,?,?,?,?,?,?)""", values)
+            store.db.execute(f"INSERT INTO reviews ({','.join(values)}) VALUES ({','.join('?' * len(values))})",
+                             tuple(values.values()))
     export(store)
 
 

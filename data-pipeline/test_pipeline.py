@@ -135,6 +135,63 @@ class StoreTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.store.case("run", dict(self.case, evidence={"changed": True}))
 
+    def review_v2(self, **kwargs):
+        row = dict(case_id="case", label="positive", episode_type="atomic_arb", reviewer="tester",
+                   reviewed_at="2026-10-22T00:00:00Z", reason="fixture review",
+                   evidence_tx_hashes=[TX], criteria_version=p.CRITERIA_V2,
+                   checks={k: True for k in p.V2_CHECKS},
+                   profit=dict(price_gap_pnl=0.002, time_pnl=0, execution_pnl=-0.001, gas_cost=0.0001,
+                               holding_seconds=0, net_position_change_ratio=0, pnl_unit="ETH"),
+                   linkage=dict(transactions=[dict(tx_hash=TX, role="buy"), dict(tx_hash=TX, role="sell")],
+                                order="same_tx", split_fills=1, quantity_match_ratio=1.0))
+        row.update(kwargs)
+        path = Path(self.temp.name) / "review.json"
+        path.write_text(json.dumps([row]))
+        p.import_reviews(self.store, path)
+
+    def test_v2_review_records_type_profit_and_linkage(self):
+        self.review_v2()
+        self.review_v2()
+        row = self.store.db.execute("SELECT * FROM reviews").fetchone()
+        self.assertEqual(self.store.db.execute("SELECT COUNT(*) FROM reviews").fetchone()[0], 1)
+        self.assertEqual((row["episode_type"], row["link_order"], row["price_gap_pnl"]),
+                         ("atomic_arb", "same_tx", 0.002))
+        self.assertEqual(json.loads(row["link_tx_json"])[1]["role"], "sell")
+        self.assertEqual(self.store.db.execute("SELECT COUNT(*) FROM evaluated_cases").fetchone()[0], 1)
+
+    def test_v2_review_rejects_inconsistent_records(self):
+        bad = [dict(episode_type="non_arb"),  # label contradicts type
+               dict(episode_type="spoofing"),
+               dict(checks=dict(linkage_criteria_met=True)),
+               dict(profit=dict(price_gap_pnl=0.002, pnl_unit="ETH")),
+               dict(profit=dict(price_gap_pnl=0.002, time_pnl=1, execution_pnl=0, gas_cost=0,
+                                holding_seconds=0, net_position_change_ratio=0, pnl_unit="ETH")),
+               dict(linkage=dict(transactions=[dict(tx_hash=TX, role="buy")], order="same_tx")),
+               dict(linkage=dict(transactions=[dict(tx_hash=BLOCK, role="buy"), dict(tx_hash=TX, role="sell")],
+                                 order="same_tx")),
+               dict(linkage=dict(transactions=[dict(tx_hash=TX, role="buy"), dict(tx_hash=TX, role="sell")],
+                                 order="buy_first"))]
+        for change in bad:
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                self.review_v2(**change)
+        self.assertEqual(self.store.db.execute("SELECT COUNT(*) FROM reviews").fetchone()[0], 0)
+
+    def test_v2_negative_and_held_suspects_need_no_profit_fields(self):
+        self.review_v2(label="negative", episode_type="non_arb", checks={}, profit=None, linkage=None)
+        self.review_v2(label="unknown", episode_type="other_suspect", reason="sandwich-like, held",
+                       checks={}, profit=None, linkage=None)
+        types = [r[0] for r in self.store.db.execute("SELECT episode_type FROM reviews ORDER BY id")]
+        self.assertEqual(types, ["non_arb", "other_suspect"])
+
+    def test_migration_keeps_v1_reviews_and_is_idempotent(self):
+        self.review()
+        self.store.migrate()
+        reopened = p.Store(self.store.out)
+        row = reopened.db.execute("SELECT * FROM reviews").fetchone()
+        self.assertEqual((row["criteria_version"], row["episode_type"]), ("v1", None))
+        self.assertEqual(reopened.db.execute("SELECT MAX(version) FROM schema_version").fetchone()[0], 2)
+        reopened.db.close()
+
     def test_legacy_import_never_promotes_old_claims(self):
         self.store.legacy()
         counts = self.store.db.execute("SELECT COUNT(*) FROM legacy_events").fetchone()[0]
