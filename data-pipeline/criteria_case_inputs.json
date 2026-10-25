@@ -1,0 +1,2169 @@
+{
+  "schema_version": 1,
+  "reports": [
+    {
+      "case_id": "8453:transaction:0x21805963904fb65635873a9c6bcd020f1aa850636d325b645fc723251b5298c9",
+      "flow": {
+        "checks": [
+          {
+            "input_matches": true,
+            "log_index": 296,
+            "output_matches": true,
+            "pool": "0x2df380544b88adb3ad0a94100dcc45fd705aae2d"
+          },
+          {
+            "input_matches": true,
+            "log_index": 298,
+            "output_matches": true,
+            "pool": "0x1ef035205f94c7734827961c438474d089a334a0"
+          }
+        ],
+        "limitation": "ERC20 Transfer observations only; not storage balances, native flows or net profit",
+        "non_pool_token_deltas": {
+          "0x1180811cb440cafc90c5b6ce02c6f2096380e911": {
+            "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913": "280963"
+          }
+        },
+        "pool_boundaries_match": true,
+        "settlement_participants": [
+          "0x1180811cb440cafc90c5b6ce02c6f2096380e911"
+        ],
+        "single_settlement_account": true,
+        "token_transfer_log_indices": [
+          293,
+          294,
+          295,
+          297
+        ]
+      },
+      "pools": {
+        "0x1ef035205f94c7734827961c438474d089a334a0": {
+          "factory": "0xf8f2eb4940cfe7d13603dddd87f123820fc061ef",
+          "factory_get_pool": "0x1ef035205f94c7734827961c438474d089a334a0",
+          "fee": 100,
+          "fee_observation": "block_end_only_not_pre_transaction_dynamic_fee",
+          "identity_verified": true,
+          "official_factory": {
+            "protocol": "Aerodrome Slipstream",
+            "reference": "https://github.com/aerodrome-finance/slipstream#deployments"
+          },
+          "pool": "0x1ef035205f94c7734827961c438474d089a334a0",
+          "pre_transaction_sqrt_price_x96": 10878478788504295501840,
+          "price_anchor": {
+            "log_index": 196,
+            "tx_hash": "0xb66a0ca6d84717bfffa3b8c516eb7bba09947fc99a0378055e6b88d4fc9a7e8d"
+          },
+          "price_basis": "last_swap_before_target_transaction_in_same_block",
+          "sources": [
+            "b996dfc395fb596f1e87b1b1364795065b547aba884ff72e9b36f28b3dba6715:0b6f37a1d4a1a19b858a6bb91052f16b73a3fcfe2a1fde5987541fdf3df73494",
+            "a1941b8b31ee30e7df768982387ac1ba3f5568c17fe714b4e2698988b2e1cf41:dcca64d62b710de27a9720e20be06499915cef1346309a46765227e2faf343ff",
+            "f62b9d7248758ee9561cd950f6285c89831ce22037055234d083c907eb80e22e:b4ea1800a1a22ddb0e499588cc64235408f8352822d05f2a9f1bfb6ebfb73a75",
+            "ec37f237433ed40f56c1177844841f2ec0ab77738a08f23595206b38abc06f74:32d1f56a7d18c47b86731e8881739705f0c8d21d008de58bd765012df704e69b",
+            "b0275469a1109a9a5b2dfa0d462732e45829ccf1fa5a35781baea5df3096ab83:213f174b5726f817abb8b1abe0b672f18261bbc5a89db88e55e3191b1a09f4dd"
+          ],
+          "tick_spacing": 200,
+          "token0": "0x07b3d902783c3c12b077508c3b5c00113d1291d0",
+          "token1": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913"
+        },
+        "0x2df380544b88adb3ad0a94100dcc45fd705aae2d": {
+          "factory": "0x33128a8fc17869897dce68ed026d694621f6fdfd",
+          "factory_get_pool": "0x2df380544b88adb3ad0a94100dcc45fd705aae2d",
+          "fee": 100,
+          "fee_observation": "block_end_only_not_pre_transaction_dynamic_fee",
+          "identity_verified": true,
+          "official_factory": {
+            "protocol": "Uniswap V3",
+            "reference": "https://developers.uniswap.org/docs/protocols/v3/deployments/v3-base-deployments"
+          },
+          "pool": "0x2df380544b88adb3ad0a94100dcc45fd705aae2d",
+          "pre_transaction_sqrt_price_x96": 10892362500908676808704,
+          "price_anchor": {
+            "log_index": 292,
+            "tx_hash": "0x507d421e07c33ff9ef6086955a15c1391032ab17dc6f960c00d992a2aa0d540b"
+          },
+          "price_basis": "last_swap_before_target_transaction_in_same_block",
+          "sources": [
+            "14fc6d15148635033eb7b430b536491274f58e600f6552e59c5fad717dd3902f:e3980dd7b971967ee01d31d3b2c45a33c76bb377d8a9dfec557cb6d56f769cc6",
+            "4661bc56901a6cb4df4da63d51260f5f7265f297770f9e55b633875fefab08b9:dcca64d62b710de27a9720e20be06499915cef1346309a46765227e2faf343ff",
+            "a28f5efbcfd126ab38077cbeb88bdeb417d645eb53e35985b6391941d706ae27:358cb2ffdec46eb2e363886efd58577ab8bf9f9b7c95ee8b33c1cee3eb695dd1",
+            "b0275469a1109a9a5b2dfa0d462732e45829ccf1fa5a35781baea5df3096ab83:213f174b5726f817abb8b1abe0b672f18261bbc5a89db88e55e3191b1a09f4dd"
+          ],
+          "token0": "0x07b3d902783c3c12b077508c3b5c00113d1291d0",
+          "token1": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913"
+        }
+      },
+      "price": {
+        "buy_low_sell_high": true,
+        "limitation": "Marginal prices; excludes swap fees, trade size impact and gas. Token decimals cancel in the ratio.",
+        "pre_trade_marginal_gap_bps": "25.54138727080790365495607405748912890456"
+      },
+      "sandwich_screen": {
+        "status": "checked_within_scope",
+        "matches": [],
+        "swaps_checked": 39,
+        "block_number": 52849206,
+        "source": {
+          "status": "available",
+          "source_id": "6e75fcd39ccf004f50551bbf33d78be76935e24e4eb028ddbc23ad30085be6a5:79585dbe2424a9de9a84316d2473fc6d1bdc8148e874ba144a8f85d7227c1446",
+          "endpoint": "https://base-rpc.publicnode.com"
+        },
+        "errors": [],
+        "scope": "same block, same sender, opposite direction on candidate pools with another sender in between",
+        "limitations": [
+          "different-wallet operators not linked",
+          "cross-block strategies not tested",
+          "pattern alone does not prove malicious intent"
+        ]
+      },
+      "event_screen": {
+        "liquidation_related_decoded_events": [],
+        "checked_event_signatures": [
+          "Aave LiquidationCall(address,address,address,uint256,uint256,address,bool)",
+          "Compound Comet AbsorbDebt(address,address,uint256,uint256)",
+          "Compound Comet AbsorbCollateral(address,address,address,uint256,uint256)",
+          "Compound Comet BuyCollateral(address,address,uint256,uint256)",
+          "Morpho Blue Liquidate(bytes32,address,address,uint256,uint256,uint256,uint256,uint256)"
+        ],
+        "known_liquidation_signature_matches": 0,
+        "receipt_only_transfer_swap_approval": false,
+        "additional_event_topics": [
+          {
+            "log_index": 299,
+            "emitter": "0x1180811cb440cafc90c5b6ce02c6f2096380e911",
+            "topic0": "0xf44f76a961397b81104563b8d0fa5dd30f18f52707808b35b7c1b32f568e4b87"
+          }
+        ],
+        "conclusion": "additional_events_require_identification",
+        "limitation": "No event match does not exclude uninstrumented liquidation or another protocol."
+      },
+      "kind": "atomic_candidate"
+    },
+    {
+      "case_id": "8453:transaction:0x878a4e0fd7e1925867ab9ab3487b6654485846f5e7aafae12975d25783a0c9cd",
+      "flow": {
+        "checks": [
+          {
+            "input_matches": true,
+            "log_index": 489,
+            "output_matches": true,
+            "pool": "0x1ef035205f94c7734827961c438474d089a334a0"
+          },
+          {
+            "input_matches": true,
+            "log_index": 490,
+            "output_matches": true,
+            "pool": "0x2df380544b88adb3ad0a94100dcc45fd705aae2d"
+          }
+        ],
+        "limitation": "ERC20 Transfer observations only; not storage balances, native flows or net profit",
+        "non_pool_token_deltas": {
+          "0xdb3037e06f50aa0ed70514cf59f7f8c0fe471b0e": {
+            "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913": "9337"
+          }
+        },
+        "pool_boundaries_match": true,
+        "settlement_participants": [
+          "0xdb3037e06f50aa0ed70514cf59f7f8c0fe471b0e"
+        ],
+        "single_settlement_account": true,
+        "token_transfer_log_indices": [
+          486,
+          487,
+          488
+        ]
+      },
+      "pools": {
+        "0x1ef035205f94c7734827961c438474d089a334a0": {
+          "factory": "0xf8f2eb4940cfe7d13603dddd87f123820fc061ef",
+          "factory_get_pool": "0x1ef035205f94c7734827961c438474d089a334a0",
+          "fee": 3940,
+          "fee_observation": "block_end_only_not_pre_transaction_dynamic_fee",
+          "identity_verified": true,
+          "official_factory": {
+            "protocol": "Aerodrome Slipstream",
+            "reference": "https://github.com/aerodrome-finance/slipstream#deployments"
+          },
+          "pool": "0x1ef035205f94c7734827961c438474d089a334a0",
+          "pre_transaction_sqrt_price_x96": 10906789122179145018242,
+          "price_anchor": {
+            "block_number": 52849291
+          },
+          "price_basis": "previous_block_slot0_no_earlier_swap_in_collected_block",
+          "sources": [
+            "4505e733667e92ac0226d3e50075385407f41c1e0618b8a8c6e236ae599c153c:0b6f37a1d4a1a19b858a6bb91052f16b73a3fcfe2a1fde5987541fdf3df73494",
+            "082ff11a0def124f35c3e2bfa569fd45f99b3459394d4849f8a6ab8d2e1f938a:92af1f7e8d5b6d05ac2382aeb514e711ffc8a95bfaca8d43e75fb2face47e731",
+            "d6d86379e44807c6ac8179b8a3ef4478ce1da97104e88ce429ee3c6d366a7ce8:b4ea1800a1a22ddb0e499588cc64235408f8352822d05f2a9f1bfb6ebfb73a75",
+            "6c4cccd24b9791e1a244c6d4d9b7c17c440ba41a3bfc2e98149cbb570afb4a44:32d1f56a7d18c47b86731e8881739705f0c8d21d008de58bd765012df704e69b",
+            "c0edaec1cc96fdbe566eecc963d484d0cc012c8b4a6d8d6de33989e023c7649e:7818093a4f5e81f61561bd4afca4b34ccbbcbe72fb34f1233011cf337de091cb"
+          ],
+          "tick_spacing": 200,
+          "token0": "0x07b3d902783c3c12b077508c3b5c00113d1291d0",
+          "token1": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913"
+        },
+        "0x2df380544b88adb3ad0a94100dcc45fd705aae2d": {
+          "factory": "0x33128a8fc17869897dce68ed026d694621f6fdfd",
+          "factory_get_pool": "0x2df380544b88adb3ad0a94100dcc45fd705aae2d",
+          "fee": 100,
+          "fee_observation": "block_end_only_not_pre_transaction_dynamic_fee",
+          "identity_verified": true,
+          "official_factory": {
+            "protocol": "Uniswap V3",
+            "reference": "https://developers.uniswap.org/docs/protocols/v3/deployments/v3-base-deployments"
+          },
+          "pool": "0x2df380544b88adb3ad0a94100dcc45fd705aae2d",
+          "pre_transaction_sqrt_price_x96": 10929441683216462129477,
+          "price_anchor": {
+            "log_index": 421,
+            "tx_hash": "0x02848da5a389898ad408d4103b9d3e5375900ad3e1b42371ab5d63f60919dee2"
+          },
+          "price_basis": "last_swap_before_target_transaction_in_same_block",
+          "sources": [
+            "c3ad269e8ee5c3242610bec412000bd207564ca6c385dcff38eb294d1719be1a:e3980dd7b971967ee01d31d3b2c45a33c76bb377d8a9dfec557cb6d56f769cc6",
+            "f6767614583d9263c16a9c274c1e720801aa0aaed00b20d861ba117cd1d55116:dcca64d62b710de27a9720e20be06499915cef1346309a46765227e2faf343ff",
+            "19d2d4e6755cc23cef7a1bd7bd3d5b83b942f0f2b2c42a9b6e48e4f4137d09da:358cb2ffdec46eb2e363886efd58577ab8bf9f9b7c95ee8b33c1cee3eb695dd1",
+            "d1bb6b8ce1aea1be7beb49101d217e5f7d5865318d80cf583a34e0de1c8a55c0:2c678abcdb62194da5522bc9b974d73f12a00cee109ceba93aa625c8048b86d7"
+          ],
+          "token0": "0x07b3d902783c3c12b077508c3b5c00113d1291d0",
+          "token1": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913"
+        }
+      },
+      "price": {
+        "buy_low_sell_high": true,
+        "limitation": "Marginal prices; excludes swap fees, trade size impact and gas. Token decimals cancel in the ratio.",
+        "pre_trade_marginal_gap_bps": "41.58159582193851089971111834616136707991"
+      },
+      "sandwich_screen": {
+        "status": "checked_within_scope",
+        "matches": [],
+        "swaps_checked": 12,
+        "block_number": 52849292,
+        "source": {
+          "status": "available",
+          "source_id": "7827a372409555f1faa54996466bb79069a15036d9fe870ada5e1e1efe8a903e:3d541058f9540969eaa176cfd778f8268b8fad64632181c9c88052decfa34946",
+          "endpoint": "https://base-rpc.publicnode.com"
+        },
+        "errors": [],
+        "scope": "same block, same sender, opposite direction on candidate pools with another sender in between",
+        "limitations": [
+          "different-wallet operators not linked",
+          "cross-block strategies not tested",
+          "pattern alone does not prove malicious intent"
+        ]
+      },
+      "event_screen": {
+        "liquidation_related_decoded_events": [],
+        "checked_event_signatures": [
+          "Aave LiquidationCall(address,address,address,uint256,uint256,address,bool)",
+          "Compound Comet AbsorbDebt(address,address,uint256,uint256)",
+          "Compound Comet AbsorbCollateral(address,address,address,uint256,uint256)",
+          "Compound Comet BuyCollateral(address,address,uint256,uint256)",
+          "Morpho Blue Liquidate(bytes32,address,address,uint256,uint256,uint256,uint256,uint256)"
+        ],
+        "known_liquidation_signature_matches": 0,
+        "receipt_only_transfer_swap_approval": true,
+        "additional_event_topics": [],
+        "conclusion": "no_liquidation_event_in_basic_event_receipt",
+        "limitation": "No event match does not exclude uninstrumented liquidation or another protocol."
+      },
+      "kind": "atomic_candidate"
+    },
+    {
+      "case_id": "8453:transaction:0xea324fbe9014d515fb584ce161210540a89e04f99d3091663770de16d54e9c5f",
+      "flow": {
+        "checks": [
+          {
+            "input_matches": true,
+            "log_index": 823,
+            "output_matches": true,
+            "pool": "0x2df380544b88adb3ad0a94100dcc45fd705aae2d"
+          },
+          {
+            "input_matches": true,
+            "log_index": 825,
+            "output_matches": true,
+            "pool": "0x1ef035205f94c7734827961c438474d089a334a0"
+          }
+        ],
+        "limitation": "ERC20 Transfer observations only; not storage balances, native flows or net profit",
+        "non_pool_token_deltas": {
+          "0x3736bbeb24fbb40c16311e4ee04ef80c8584cdeb": {
+            "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913": "179298"
+          }
+        },
+        "pool_boundaries_match": true,
+        "settlement_participants": [
+          "0x3736bbeb24fbb40c16311e4ee04ef80c8584cdeb"
+        ],
+        "single_settlement_account": true,
+        "token_transfer_log_indices": [
+          820,
+          821,
+          822,
+          824
+        ]
+      },
+      "pools": {
+        "0x1ef035205f94c7734827961c438474d089a334a0": {
+          "factory": "0xf8f2eb4940cfe7d13603dddd87f123820fc061ef",
+          "factory_get_pool": "0x1ef035205f94c7734827961c438474d089a334a0",
+          "fee": 1180,
+          "fee_observation": "block_end_only_not_pre_transaction_dynamic_fee",
+          "identity_verified": true,
+          "official_factory": {
+            "protocol": "Aerodrome Slipstream",
+            "reference": "https://github.com/aerodrome-finance/slipstream#deployments"
+          },
+          "pool": "0x1ef035205f94c7734827961c438474d089a334a0",
+          "pre_transaction_sqrt_price_x96": 10888720034515587808585,
+          "price_anchor": {
+            "block_number": 52849207
+          },
+          "price_basis": "previous_block_slot0_no_earlier_swap_in_collected_block",
+          "sources": [
+            "f8d63b38c09633d34728ead55032c2603fd8ee059798cc25e25ad27850a18158:0b6f37a1d4a1a19b858a6bb91052f16b73a3fcfe2a1fde5987541fdf3df73494",
+            "28c3dc2dad57ee0a6be0683776ebcf9f8eb392fe0b3dcb7035bbf8b2a2416877:b1605a1a32c8e9ba133f4982fbf59bb54d25c99395b7a87281c5bacc446f275b",
+            "82b780c77c9c0be54116246a2917d5fb3066e20b0eb10f3e7a706781e1e91b79:b4ea1800a1a22ddb0e499588cc64235408f8352822d05f2a9f1bfb6ebfb73a75",
+            "d3634b3de7f847d9deedbabf61ff65c6cb985f4e6ee15947904d9bcfcc362754:32d1f56a7d18c47b86731e8881739705f0c8d21d008de58bd765012df704e69b",
+            "6ad4b9e473f72d2fb16fc610f7f1aeec6a5e8c31611e656394b452274c8b6020:415087051b8fcb60509708cced1acacec2e595a347b4090fe43122d287110295"
+          ],
+          "tick_spacing": 200,
+          "token0": "0x07b3d902783c3c12b077508c3b5c00113d1291d0",
+          "token1": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913"
+        },
+        "0x2df380544b88adb3ad0a94100dcc45fd705aae2d": {
+          "factory": "0x33128a8fc17869897dce68ed026d694621f6fdfd",
+          "factory_get_pool": "0x2df380544b88adb3ad0a94100dcc45fd705aae2d",
+          "fee": 100,
+          "fee_observation": "block_end_only_not_pre_transaction_dynamic_fee",
+          "identity_verified": true,
+          "official_factory": {
+            "protocol": "Uniswap V3",
+            "reference": "https://developers.uniswap.org/docs/protocols/v3/deployments/v3-base-deployments"
+          },
+          "pool": "0x2df380544b88adb3ad0a94100dcc45fd705aae2d",
+          "pre_transaction_sqrt_price_x96": 10896398678978105180160,
+          "price_anchor": {
+            "log_index": 817,
+            "tx_hash": "0xf839ee252f1aa4e05cd5c84f2c14f03f2904c9d903f37454dfaf3ec826dd019d"
+          },
+          "price_basis": "last_swap_before_target_transaction_in_same_block",
+          "sources": [
+            "adb291d3bb45a6e7746f6c459cb7abada41c304dfc8f6f9e1f0ea30cda9a9c88:e3980dd7b971967ee01d31d3b2c45a33c76bb377d8a9dfec557cb6d56f769cc6",
+            "63c34cab439bf5bd441ce0c8a72b3ab738c0fcbf4ced576e9e5aab37a8a79b40:dcca64d62b710de27a9720e20be06499915cef1346309a46765227e2faf343ff",
+            "2b9b5b6c16fe43e4a66d74e5a4e415a753e9f4bfafb6c617ac1cc3a6096476ec:358cb2ffdec46eb2e363886efd58577ab8bf9f9b7c95ee8b33c1cee3eb695dd1",
+            "bdb4b7b8e2e8c0c0a1e22bffcd2dc75948dbe0e6cba168485313e2335d5c579f:3f1f23b941905e32740fa49f64918ba616eead2d8bf0d5e92b7b20640f5935ff"
+          ],
+          "token0": "0x07b3d902783c3c12b077508c3b5c00113d1291d0",
+          "token1": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913"
+        }
+      },
+      "price": {
+        "buy_low_sell_high": true,
+        "limitation": "Marginal prices; excludes swap fees, trade size impact and gas. Token decimals cancel in the ratio.",
+        "pre_trade_marginal_gap_bps": "14.10882436076792179970987717575889666006"
+      },
+      "sandwich_screen": {
+        "status": "checked_within_scope",
+        "matches": [],
+        "swaps_checked": 81,
+        "block_number": 52849208,
+        "source": {
+          "status": "available",
+          "source_id": "358cdcf235beccfe9af8549ec5a8a5f01699c3887119fa5468afbd19494211b9:8785d5886b70710f14ea32def751119c9bb15fd0675ce192989b2307018fd55e",
+          "endpoint": "https://base-rpc.publicnode.com"
+        },
+        "errors": [],
+        "scope": "same block, same sender, opposite direction on candidate pools with another sender in between",
+        "limitations": [
+          "different-wallet operators not linked",
+          "cross-block strategies not tested",
+          "pattern alone does not prove malicious intent"
+        ]
+      },
+      "event_screen": {
+        "liquidation_related_decoded_events": [],
+        "checked_event_signatures": [
+          "Aave LiquidationCall(address,address,address,uint256,uint256,address,bool)",
+          "Compound Comet AbsorbDebt(address,address,uint256,uint256)",
+          "Compound Comet AbsorbCollateral(address,address,address,uint256,uint256)",
+          "Compound Comet BuyCollateral(address,address,uint256,uint256)",
+          "Morpho Blue Liquidate(bytes32,address,address,uint256,uint256,uint256,uint256,uint256)"
+        ],
+        "known_liquidation_signature_matches": 0,
+        "receipt_only_transfer_swap_approval": false,
+        "additional_event_topics": [
+          {
+            "log_index": 826,
+            "emitter": "0x3736bbeb24fbb40c16311e4ee04ef80c8584cdeb",
+            "topic0": "0x4c7d21c76f14f3d68e0c64daa5508819216fd4543549c6094ef86c3e72848157"
+          }
+        ],
+        "conclusion": "additional_events_require_identification",
+        "limitation": "No event match does not exclude uninstrumented liquidation or another protocol."
+      },
+      "kind": "atomic_candidate"
+    },
+    {
+      "case_id": "8453:transaction:0xf9a04848499e516cc9b09fc01e1e9ef05d8f344f2a2421dccf7c9a9b0375284d",
+      "flow": {
+        "checks": [
+          {
+            "input_matches": true,
+            "log_index": 328,
+            "output_matches": true,
+            "pool": "0x3c4384f3664b37a3cb5a5cb3452b4b4a3aa1256f"
+          },
+          {
+            "input_matches": true,
+            "log_index": 329,
+            "output_matches": true,
+            "pool": "0x5a7b4970b2610aee4776a6944d9f2171ee6060b0"
+          }
+        ],
+        "limitation": "ERC20 Transfer observations only; not storage balances, native flows or net profit",
+        "non_pool_token_deltas": {
+          "0x4d4454cfaaa011cc3a8c3527a4d59430860c70e6": {
+            "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913": "10315"
+          }
+        },
+        "pool_boundaries_match": true,
+        "settlement_participants": [
+          "0x4d4454cfaaa011cc3a8c3527a4d59430860c70e6"
+        ],
+        "single_settlement_account": true,
+        "token_transfer_log_indices": [
+          325,
+          326,
+          327
+        ]
+      },
+      "pools": {
+        "0x3c4384f3664b37a3cb5a5cb3452b4b4a3aa1256f": {
+          "factory": "0xf8f2eb4940cfe7d13603dddd87f123820fc061ef",
+          "factory_get_pool": "0x3c4384f3664b37a3cb5a5cb3452b4b4a3aa1256f",
+          "fee": 100,
+          "fee_observation": "block_end_only_not_pre_transaction_dynamic_fee",
+          "identity_verified": true,
+          "official_factory": {
+            "protocol": "Aerodrome Slipstream",
+            "reference": "https://github.com/aerodrome-finance/slipstream#deployments"
+          },
+          "pool": "0x3c4384f3664b37a3cb5a5cb3452b4b4a3aa1256f",
+          "pre_transaction_sqrt_price_x96": 748422061303203251520890470017018020,
+          "price_anchor": {
+            "log_index": 191,
+            "tx_hash": "0x4b64951afb345c62bfbf2a7fd67855b141b6ddd1d1b9487db7071c015f309f92"
+          },
+          "price_basis": "last_swap_before_target_transaction_in_same_block",
+          "sources": [
+            "ec45186b1778b8c52555e2af6642635223d423d7758f99340f199811ff4ceb81:0b6f37a1d4a1a19b858a6bb91052f16b73a3fcfe2a1fde5987541fdf3df73494",
+            "e714fea98e5d380cf83a63c2ea8742147511f7afac311b3b41f0e5fc0750cd81:dcca64d62b710de27a9720e20be06499915cef1346309a46765227e2faf343ff",
+            "4e91d1b87862bef0174c0bca9e274265934044635b5ad88f0c2f48a32dd09993:dcca64d62b710de27a9720e20be06499915cef1346309a46765227e2faf343ff",
+            "bb518199f6af921a19e97d0315267ae2bc0d22fd40753fff17dd210847ff2d7c:97b94ebba68dcad6a03ce92d692a4918164f83ce7404849557fd3cd5751b340c",
+            "e746d30c05c8cb43311a5aa682ae24cae93c1ac1ce14ec1e9aab427cf6c6e7b2:b2440e9d0c10c282868b05183a87d5cd8c3d7ff37ba986a1f2be934005d67b30"
+          ],
+          "tick_spacing": 100,
+          "token0": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+          "token1": "0x9126236476efba9ad8ab77855c60eb5bf37586eb"
+        },
+        "0x5a7b4970b2610aee4776a6944d9f2171ee6060b0": {
+          "factory": "0xade65c38cd4849adba595a4323a8c7ddfe89716a",
+          "factory_get_pool": "0x5a7b4970b2610aee4776a6944d9f2171ee6060b0",
+          "fee": 5050,
+          "fee_observation": "block_end_only_not_pre_transaction_dynamic_fee",
+          "identity_verified": true,
+          "official_factory": {
+            "protocol": "Aerodrome Slipstream",
+            "reference": "https://github.com/aerodrome-finance/slipstream#deployments"
+          },
+          "pool": "0x5a7b4970b2610aee4776a6944d9f2171ee6060b0",
+          "pre_transaction_sqrt_price_x96": 744613017886645358407232328159918742,
+          "price_anchor": {
+            "block_number": 52849270
+          },
+          "price_basis": "previous_block_slot0_no_earlier_swap_in_collected_block",
+          "sources": [
+            "9a38c395fc50a02045446f6efbe5586bad8e718848726c93f912b8df34cd3d1d:5c4827240b888167e7882d4626bd75b32966362ebaaacbf91cbf52e1834b7222",
+            "a11b8aaa85ce0afa8e584682f17334cbc5b48616b5971cd530602695f3fa8a3d:de1395fe6e61fe530803904a142a9ce6522dbdfe14e21f5cca381cbea806d385",
+            "2ccfc403ba9c5eebdafc674b48ec3f9639ce7cf190fa28ef70026bcc6c0ae9f0:087ddedb61b8c7702a038a998cb9f827f19cfaddbc2714361879742bc0ba8ded",
+            "9e33dea647e2000b514ae845f544b546a86c51340031f7bda2d3f15b097249fa:7a554ff87f8cae63bc92a8a7441d4e00c8faf2cf7e3d4a577647fe2b02c97123",
+            "6e53c8b203b026a684ef5082b7d6cf8b92b644766ed72a85e40b54c871c6e1c2:dad8ddb7314eb9672cb96e2a886460c9db6c52bdd2c4d91cab9050e9a6f6008e"
+          ],
+          "tick_spacing": 500,
+          "token0": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+          "token1": "0x9126236476efba9ad8ab77855c60eb5bf37586eb"
+        }
+      },
+      "price": {
+        "buy_low_sell_high": true,
+        "limitation": "Marginal prices; excludes swap fees, trade size impact and gas. Token decimals cancel in the ratio.",
+        "pre_trade_marginal_gap_bps": "102.5710226122778810262743140562318641388"
+      },
+      "sandwich_screen": {
+        "status": "checked_within_scope",
+        "matches": [],
+        "swaps_checked": 13,
+        "block_number": 52849271,
+        "source": {
+          "status": "available",
+          "source_id": "eda4753d6613efac49f0e08772f80baffddab75f9d0054e98b5286472c59ca5d:23793ef0a2734edd8a65afa3740bb201cd477d62bd01cac07f2ed1b2ef6664a4",
+          "endpoint": "https://base-rpc.publicnode.com"
+        },
+        "errors": [],
+        "scope": "same block, same sender, opposite direction on candidate pools with another sender in between",
+        "limitations": [
+          "different-wallet operators not linked",
+          "cross-block strategies not tested",
+          "pattern alone does not prove malicious intent"
+        ]
+      },
+      "event_screen": {
+        "liquidation_related_decoded_events": [],
+        "checked_event_signatures": [
+          "Aave LiquidationCall(address,address,address,uint256,uint256,address,bool)",
+          "Compound Comet AbsorbDebt(address,address,uint256,uint256)",
+          "Compound Comet AbsorbCollateral(address,address,address,uint256,uint256)",
+          "Compound Comet BuyCollateral(address,address,uint256,uint256)",
+          "Morpho Blue Liquidate(bytes32,address,address,uint256,uint256,uint256,uint256,uint256)"
+        ],
+        "known_liquidation_signature_matches": 0,
+        "receipt_only_transfer_swap_approval": true,
+        "additional_event_topics": [],
+        "conclusion": "no_liquidation_event_in_basic_event_receipt",
+        "limitation": "No event match does not exclude uninstrumented liquidation or another protocol."
+      },
+      "kind": "atomic_candidate"
+    },
+    {
+      "case_id": "cross_chain:0xddaace7d11713563d0b3ec40897a8715484b69a34ef546a0400fbb6f65b92dd9:0xf97bdad11ec2e641d928a7ff4223b96fba5f579674ec2be748ba0c3764c948fe",
+      "kind": "cross_chain_seed",
+      "transactions": [
+        {
+          "chain_id": 1,
+          "sender": "0xbcf1d8f8e1b11a85c99d780fc2ed2a42eda7a047",
+          "status": 1,
+          "timestamp": 1790426459,
+          "tx_hash": "0xddaace7d11713563d0b3ec40897a8715484b69a34ef546a0400fbb6f65b92dd9"
+        },
+        {
+          "chain_id": 8453,
+          "sender": "0xbcf1d8f8e1b11a85c99d780fc2ed2a42eda7a047",
+          "status": 1,
+          "timestamp": 1790426475,
+          "tx_hash": "0xf97bdad11ec2e641d928a7ff4223b96fba5f579674ec2be748ba0c3764c948fe"
+        }
+      ],
+      "native_transfers": {
+        "1": {
+          "top_level_value_raw": "50000000000000000",
+          "incoming_internal_wei": "0",
+          "internal_calls_complete": true,
+          "sources": [
+            {
+              "status": "available",
+              "source_id": "723425e11850b6b7d857672c52a6a6cde64e10d8eae30e83809fe72442d3f3ef:c2a79d65f8b5223b9a2387c025e165d205a199b37e20590c8267c6471fe4aa62",
+              "endpoint": "https://eth.blockscout.com/api/v2/transactions/0xddaace7d11713563d0b3ec40897a8715484b69a34ef546a0400fbb6f65b92dd9/internal-transactions"
+            }
+          ],
+          "error": null
+        },
+        "8453": {
+          "top_level_value_raw": "0",
+          "incoming_internal_wei": "50890363155042236",
+          "internal_calls_complete": true,
+          "sources": [
+            {
+              "status": "unavailable",
+              "request_key": "dd1c6b3ca292b645f93ba4903415151faf11a1cb14ff8e92161de322bdcdbb97",
+              "error": "https://base.blockscout.com/api/v2/transactions/0xf97bdad11ec2e641d928a7ff4223b96fba5f579674ec2be748ba0c3764c948fe/internal-transactions: HTTP Error 403: Forbidden",
+              "attempted_at": "2026-10-21T01:07:15.274629+00:00",
+              "endpoint": "https://base.blockscout.com/api/v2/transactions/0xf97bdad11ec2e641d928a7ff4223b96fba5f579674ec2be748ba0c3764c948fe/internal-transactions"
+            }
+          ],
+          "error": "https://base.blockscout.com/api/v2/transactions/0xf97bdad11ec2e641d928a7ff4223b96fba5f579674ec2be748ba0c3764c948fe/internal-transactions: HTTP Error 403: Forbidden",
+          "trace_fallback": {
+            "status": "analyzed",
+            "format": "callTracer",
+            "summary": {
+              "calls": [
+                {
+                  "path": [],
+                  "type": "CALL",
+                  "sender": "0xbcf1d8f8e1b11a85c99d780fc2ed2a42eda7a047",
+                  "recipient": "0x6131b5fae19ea4f9d964eac0408e4408b66337b5",
+                  "value_raw": "0",
+                  "selector": "0xe21fd0e9",
+                  "failed": false
+                },
+                {
+                  "path": [
+                    0
+                  ],
+                  "type": "CALL",
+                  "sender": "0x6131b5fae19ea4f9d964eac0408e4408b66337b5",
+                  "recipient": "0x764a726d9ced0433a8d7643335919deb03a9a935",
+                  "value_raw": "0",
+                  "selector": "0x23b872dd",
+                  "failed": false
+                },
+                {
+                  "path": [
+                    0,
+                    0
+                  ],
+                  "type": "DELEGATECALL",
+                  "sender": "0x764a726d9ced0433a8d7643335919deb03a9a935",
+                  "recipient": "0x0384e7a82b7a9cf1788a782fdccc775bfc8c8105",
+                  "value_raw": "0",
+                  "selector": "0x23b872dd",
+                  "failed": false
+                },
+                {
+                  "path": [
+                    1
+                  ],
+                  "type": "STATICCALL",
+                  "sender": "0x6131b5fae19ea4f9d964eac0408e4408b66337b5",
+                  "recipient": "0x764a726d9ced0433a8d7643335919deb03a9a935",
+                  "value_raw": "0",
+                  "selector": "0x70a08231",
+                  "failed": false
+                },
+                {
+                  "path": [
+                    1,
+                    0
+                  ],
+                  "type": "DELEGATECALL",
+                  "sender": "0x764a726d9ced0433a8d7643335919deb03a9a935",
+                  "recipient": "0x0384e7a82b7a9cf1788a782fdccc775bfc8c8105",
+                  "value_raw": "0",
+                  "selector": "0x70a08231",
+                  "failed": false
+                },
+                {
+                  "path": [
+                    2
+                  ],
+                  "type": "CALL",
+                  "sender": "0x6131b5fae19ea4f9d964eac0408e4408b66337b5",
+                  "recipient": "0x8f10b468b06c6fd214b65f87778827f7d113f996",
+                  "value_raw": "0",
+                  "selector": "0xd9c45357",
+                  "failed": false
+                },
+                {
+                  "path": [
+                    2,
+                    0
+                  ],
+                  "type": "DELEGATECALL",
+                  "sender": "0x8f10b468b06c6fd214b65f87778827f7d113f996",
+                  "recipient": "0x4f1423cce26c09fb31d96eafe702fc5e22421f6a",
+                  "value_raw": "0",
+                  "selector": "0xd9c45357",
+                  "failed": false
+                },
+                {
+                  "path": [
+                    2,
+                    0,
+                    0
+                  ],
+                  "type": "STATICCALL",
+                  "sender": "0x8f10b468b06c6fd214b65f87778827f7d113f996",
+                  "recipient": "0x0000000000000000000000000000000000000001",
+                  "value_raw": "0",
+                  "selector": "0x1643c8cf",
+                  "failed": false
+                },
+                {
+                  "path": [
+                    2,
+                    0,
+                    1
+                  ],
+                  "type": "STATICCALL",
+                  "sender": "0x8f10b468b06c6fd214b65f87778827f7d113f996",
+                  "recipient": "0x764a726d9ced0433a8d7643335919deb03a9a935",
+                  "value_raw": "0",
+                  "selector": "0x70a08231",
+                  "failed": false
+                },
+                {
+                  "path": [
+                    2,
+                    0,
+                    1,
+                    0
+                  ],
+                  "type": "DELEGATECALL",
+                  "sender": "0x764a726d9ced0433a8d7643335919deb03a9a935",
+                  "recipient": "0x0384e7a82b7a9cf1788a782fdccc775bfc8c8105",
+                  "value_raw": "0",
+                  "selector": "0x70a08231",
+                  "failed": false
+                },
+                {
+                  "path": [
+                    2,
+                    0,
+                    2
+                  ],
+                  "type": "DELEGATECALL",
+                  "sender": "0x8f10b468b06c6fd214b65f87778827f7d113f996",
+                  "recipient": "0x5455c918e405a2831fbff8595c0aae35ee3db9d1",
+                  "value_raw": "0",
+                  "selector": "0x3b9d6e09",
+                  "failed": false
+                },
+                {
+                  "path": [
+                    2,
+                    0,
+                    2,
+                    0
+                  ],
+                  "type": "CALL",
+                  "sender": "0x8f10b468b06c6fd214b65f87778827f7d113f996",
+                  "recipient": "0x32bb4ad5fed77f7abf97d1435f8d6aaae59aa64e",
+                  "value_raw": "0",
+                  "selector": "0x128acb08",
+                  "failed": false
+                },
+                {
+                  "path": [
+                    2,
+                    0,
+                    2,
+                    0,
+                    0
+                  ],
+                  "type": "DELEGATECALL",
+                  "sender": "0x32bb4ad5fed77f7abf97d1435f8d6aaae59aa64e",
+                  "recipient": "0xec8e5342b19977b4ef8892e02d8daecfa1315831",
+                  "value_raw": "0",
+                  "selector": "0x128acb08",
+                  "failed": false
+                },
+                {
+                  "path": [
+                    2,
+                    0,
+                    2,
+                    0,
+                    0,
+                    0
+                  ],
+                  "type": "STATICCALL",
+                  "sender": "0x32bb4ad5fed77f7abf97d1435f8d6aaae59aa64e",
+                  "recipient": "0x5e7bb104d84c7cb9b682aac2f3d509f5f406809a",
+                  "value_raw": "0",
+                  "selector": "0x35458dcc",
+                  "failed": false
+                },
+                {
+                  "path": [
+                    2,
+                    0,
+                    2,
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "type": "STATICCALL",
+                  "sender": "0x5e7bb104d84c7cb9b682aac2f3d509f5f406809a",
+                  "recipient": "0x090b2a6bb475c00e2256e2095a60887cd710803b",
+                  "value_raw": "0",
+                  "selector": "0xb88c9148",
+                  "failed": false
+                },
+                {
+                  "path": [
+                    2,
+                    0,
+                    2,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "type": "STATICCALL",
+                  "sender": "0x090b2a6bb475c00e2256e2095a60887cd710803b",
+                  "recipient": "0x32bb4ad5fed77f7abf97d1435f8d6aaae59aa64e",
+                  "value_raw": "0",
+                  "selector": "0x3850c7bd",
+                  "failed": false
+                },
+                {
+                  "path": [
+                    2,
+                    0,
+                    2,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "type": "DELEGATECALL",
+                  "sender": "0x32bb4ad5fed77f7abf97d1435f8d6aaae59aa64e",
+                  "recipient": "0xec8e5342b19977b4ef8892e02d8daecfa1315831",
+                  "value_raw": "0",
+                  "selector": "0x3850c7bd",
+                  "failed": false
+                },
+                {
+                  "path": [
+                    2,
+                    0,
+                    2,
+                    0,
+                    0,
+                    0,
+                    0,
+                    1
+                  ],
+                  "type": "STATICCALL",
+                  "sender": "0x090b2a6bb475c00e2256e2095a60887cd710803b",
+                  "recipient": "0x32bb4ad5fed77f7abf97d1435f8d6aaae59aa64e",
+                  "value_raw": "0",
+                  "selector": "0x883bdbfd",
+                  "failed": false
+                },
+                {
+                  "path": [
+                    2,
+                    0,
+                    2,
+                    0,
+                    0,
+                    0,
+                    0,
+                    1,
+                    0
+                  ],
+                  "type": "DELEGATECALL",
+                  "sender": "0x32bb4ad5fed77f7abf97d1435f8d6aaae59aa64e",
+                  "recipient": "0xec8e5342b19977b4ef8892e02d8daecfa1315831",
+                  "value_raw": "0",
+                  "selector": "0x883bdbfd",
+                  "failed": false
+                },
+                {
+                  "path": [
+                    2,
+                    0,
+                    2,
+                    0,
+                    0,
+                    1
+                  ],
+                  "type": "STATICCALL",
+                  "sender": "0x32bb4ad5fed77f7abf97d1435f8d6aaae59aa64e",
+                  "recipient": "0x5e7bb104d84c7cb9b682aac2f3d509f5f406809a",
+                  "value_raw": "0",
+                  "selector": "0x48cf7a43",
+                  "failed": false
+                },
+                {
+                  "path": [
+                    2,
+                    0,
+                    2,
+                    0,
+                    0,
+                    1,
+                    0
+                  ],
+                  "type": "STATICCALL",
+                  "sender": "0x5e7bb104d84c7cb9b682aac2f3d509f5f406809a",
+                  "recipient": "0x16613524e02ad97edfef371bc883f2f5d6c480a5",
+                  "value_raw": "0",
+                  "selector": "0xb9a09fd5",
+                  "failed": false
+                },
+                {
+                  "path": [
+                    2,
+                    0,
+                    2,
+                    0,
+                    0,
+                    1,
+                    1
+                  ],
+                  "type": "STATICCALL",
+                  "sender": "0x5e7bb104d84c7cb9b682aac2f3d509f5f406809a",
+                  "recipient": "0x16613524e02ad97edfef371bc883f2f5d6c480a5",
+                  "value_raw": "0",
+                  "selector": "0x1703e5f9",
+                  "failed": false
+                },
+                {
+                  "path": [
+                    2,
+                    0,
+                    2,
+                    0,
+                    0,
+                    1,
+                    2
+                  ],
+                  "type": "STATICCALL",
+                  "sender": "0x5e7bb104d84c7cb9b682aac2f3d509f5f406809a",
+                  "recipient": "0x0ad08370c76ff426f534bb2affd9b5555338ee68",
+                  "value_raw": "0",
+                  "selector": "0xb88c9148",
+                  "failed": false
+                },
+                {
+                  "path": [
+                    2,
+                    0,
+                    2,
+                    0,
+                    0,
+                    2
+                  ],
+                  "type": "CALL",
+                  "sender": "0x32bb4ad5fed77f7abf97d1435f8d6aaae59aa64e",
+                  "recipient": "0x4200000000000000000000000000000000000006",
+                  "value_raw": "0",
+                  "selector": "0xa9059cbb",
+                  "failed": false
+                },
+                {
+                  "path": [
+                    2,
+                    0,
+                    2,
+                    0,
+                    0,
+                    3
+                  ],
+                  "type": "STATICCALL",
+                  "sender": "0x32bb4ad5fed77f7abf97d1435f8d6aaae59aa64e",
+                  "recipient": "0x764a726d9ced0433a8d7643335919deb03a9a935",
+                  "value_raw": "0",
+                  "selector": "0x70a08231",
+                  "failed": false
+                },
+                {
+                  "path": [
+                    2,
+                    0,
+                    2,
+                    0,
+                    0,
+                    3,
+                    0
+                  ],
+                  "type": "DELEGATECALL",
+                  "sender": "0x764a726d9ced0433a8d7643335919deb03a9a935",
+                  "recipient": "0x0384e7a82b7a9cf1788a782fdccc775bfc8c8105",
+                  "value_raw": "0",
+                  "selector": "0x70a08231",
+                  "failed": false
+                },
+                {
+                  "path": [
+                    2,
+                    0,
+                    2,
+                    0,
+                    0,
+                    4
+                  ],
+                  "type": "CALL",
+                  "sender": "0x32bb4ad5fed77f7abf97d1435f8d6aaae59aa64e",
+                  "recipient": "0x8f10b468b06c6fd214b65f87778827f7d113f996",
+                  "value_raw": "0",
+                  "selector": "0xfa461e33",
+                  "failed": false
+                },
+                {
+                  "path": [
+                    2,
+                    0,
+                    2,
+                    0,
+                    0,
+                    4,
+                    0
+                  ],
+                  "type": "DELEGATECALL",
+                  "sender": "0x8f10b468b06c6fd214b65f87778827f7d113f996",
+                  "recipient": "0x4f1423cce26c09fb31d96eafe702fc5e22421f6a",
+                  "value_raw": "0",
+                  "selector": "0xfa461e33",
+                  "failed": false
+                },
+                {
+                  "path": [
+                    2,
+                    0,
+                    2,
+                    0,
+                    0,
+                    4,
+                    0,
+                    0
+                  ],
+                  "type": "DELEGATECALL",
+                  "sender": "0x8f10b468b06c6fd214b65f87778827f7d113f996",
+                  "recipient": "0x7b0e2e8300899b647d5ebc66f9d4fa3f16c54061",
+                  "value_raw": "0",
+                  "selector": "0x61f598cd",
+                  "failed": false
+                },
+                {
+                  "path": [
+                    2,
+                    0,
+                    2,
+                    0,
+                    0,
+                    4,
+                    0,
+                    0,
+                    0
+                  ],
+                  "type": "CALL",
+                  "sender": "0x8f10b468b06c6fd214b65f87778827f7d113f996",
+                  "recipient": "0x764a726d9ced0433a8d7643335919deb03a9a935",
+                  "value_raw": "0",
+                  "selector": "0xa9059cbb",
+                  "failed": false
+                },
+                {
+                  "path": [
+                    2,
+                    0,
+                    2,
+                    0,
+                    0,
+                    4,
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "type": "DELEGATECALL",
+                  "sender": "0x764a726d9ced0433a8d7643335919deb03a9a935",
+                  "recipient": "0x0384e7a82b7a9cf1788a782fdccc775bfc8c8105",
+                  "value_raw": "0",
+                  "selector": "0xa9059cbb",
+                  "failed": false
+                },
+                {
+                  "path": [
+                    2,
+                    0,
+                    2,
+                    0,
+                    0,
+                    5
+                  ],
+                  "type": "STATICCALL",
+                  "sender": "0x32bb4ad5fed77f7abf97d1435f8d6aaae59aa64e",
+                  "recipient": "0x764a726d9ced0433a8d7643335919deb03a9a935",
+                  "value_raw": "0",
+                  "selector": "0x70a08231",
+                  "failed": false
+                },
+                {
+                  "path": [
+                    2,
+                    0,
+                    2,
+                    0,
+                    0,
+                    5,
+                    0
+                  ],
+                  "type": "DELEGATECALL",
+                  "sender": "0x764a726d9ced0433a8d7643335919deb03a9a935",
+                  "recipient": "0x0384e7a82b7a9cf1788a782fdccc775bfc8c8105",
+                  "value_raw": "0",
+                  "selector": "0x70a08231",
+                  "failed": false
+                },
+                {
+                  "path": [
+                    2,
+                    0,
+                    3
+                  ],
+                  "type": "STATICCALL",
+                  "sender": "0x8f10b468b06c6fd214b65f87778827f7d113f996",
+                  "recipient": "0x764a726d9ced0433a8d7643335919deb03a9a935",
+                  "value_raw": "0",
+                  "selector": "0x70a08231",
+                  "failed": false
+                },
+                {
+                  "path": [
+                    2,
+                    0,
+                    3,
+                    0
+                  ],
+                  "type": "DELEGATECALL",
+                  "sender": "0x764a726d9ced0433a8d7643335919deb03a9a935",
+                  "recipient": "0x0384e7a82b7a9cf1788a782fdccc775bfc8c8105",
+                  "value_raw": "0",
+                  "selector": "0x70a08231",
+                  "failed": false
+                },
+                {
+                  "path": [
+                    2,
+                    0,
+                    4
+                  ],
+                  "type": "STATICCALL",
+                  "sender": "0x8f10b468b06c6fd214b65f87778827f7d113f996",
+                  "recipient": "0x4200000000000000000000000000000000000006",
+                  "value_raw": "0",
+                  "selector": "0x70a08231",
+                  "failed": false
+                },
+                {
+                  "path": [
+                    2,
+                    0,
+                    5
+                  ],
+                  "type": "CALL",
+                  "sender": "0x8f10b468b06c6fd214b65f87778827f7d113f996",
+                  "recipient": "0x4200000000000000000000000000000000000006",
+                  "value_raw": "0",
+                  "selector": "0x2e1a7d4d",
+                  "failed": false
+                },
+                {
+                  "path": [
+                    2,
+                    0,
+                    5,
+                    0
+                  ],
+                  "type": "CALL",
+                  "sender": "0x4200000000000000000000000000000000000006",
+                  "recipient": "0x8f10b468b06c6fd214b65f87778827f7d113f996",
+                  "value_raw": "50890363155042236",
+                  "selector": "0x",
+                  "failed": false
+                },
+                {
+                  "path": [
+                    2,
+                    0,
+                    6
+                  ],
+                  "type": "STATICCALL",
+                  "sender": "0x8f10b468b06c6fd214b65f87778827f7d113f996",
+                  "recipient": "0x4200000000000000000000000000000000000006",
+                  "value_raw": "0",
+                  "selector": "0x70a08231",
+                  "failed": false
+                },
+                {
+                  "path": [
+                    2,
+                    0,
+                    7
+                  ],
+                  "type": "CALL",
+                  "sender": "0x8f10b468b06c6fd214b65f87778827f7d113f996",
+                  "recipient": "0xbcf1d8f8e1b11a85c99d780fc2ed2a42eda7a047",
+                  "value_raw": "50890363155042236",
+                  "selector": "0x",
+                  "failed": false
+                }
+              ],
+              "call_count": 40,
+              "failed_calls": 0,
+              "native_transfers": [
+                {
+                  "path": [
+                    2,
+                    0,
+                    5,
+                    0
+                  ],
+                  "type": "CALL",
+                  "sender": "0x4200000000000000000000000000000000000006",
+                  "recipient": "0x8f10b468b06c6fd214b65f87778827f7d113f996",
+                  "value_raw": "50890363155042236",
+                  "selector": "0x",
+                  "failed": false
+                },
+                {
+                  "path": [
+                    2,
+                    0,
+                    7
+                  ],
+                  "type": "CALL",
+                  "sender": "0x8f10b468b06c6fd214b65f87778827f7d113f996",
+                  "recipient": "0xbcf1d8f8e1b11a85c99d780fc2ed2a42eda7a047",
+                  "value_raw": "50890363155042236",
+                  "selector": "0x",
+                  "failed": false
+                }
+              ],
+              "limitation": "Provider trace; excludes reverted subtrees and DELEGATECALL value duplication"
+            },
+            "attempts": [
+              {
+                "status": "unavailable",
+                "request_key": "f879daa3ecc627633e7c8035e5cd2ff503c53022e6ebdf14e8edbc54e32a6b20",
+                "error": "https://base.blockscout.com/api/v2/transactions/0xf97bdad11ec2e641d928a7ff4223b96fba5f579674ec2be748ba0c3764c948fe/raw-trace: HTTP Error 403: Forbidden",
+                "attempted_at": "2026-10-21T01:18:54.821232+00:00",
+                "endpoint": "https://base.blockscout.com/api/v2/transactions/0xf97bdad11ec2e641d928a7ff4223b96fba5f579674ec2be748ba0c3764c948fe/raw-trace"
+              },
+              {
+                "status": "unavailable",
+                "request_key": "60643d32be7309c2fc793e4afb3e83ee18a186e50c4a8e708c28d1939c0dfa96",
+                "error": "{\"code\":-32601,\"message\":\"the method debug_traceTransaction does not exist/is not available\"}",
+                "attempted_at": "2026-10-21T01:18:54.946585+00:00",
+                "endpoint": "https://base-rpc.publicnode.com"
+              },
+              {
+                "status": "available",
+                "source_id": "ac83c7682d203a382ecce05b33c1e3340b18287f16f5fca634e73ccaaa9f7d9d:7482a63665a45d325dcb51c700d581167cf62b23a8581c63c249a3886a5ef089",
+                "endpoint": "https://base.drpc.org"
+              }
+            ]
+          },
+          "basis": "successful_callTracer_transfers"
+        }
+      },
+      "same_sender": true,
+      "bought_token_units": "15203.053142",
+      "execution_price_gap_bps": "178.1082084034190510097416562520555153588"
+    },
+    {
+      "case_id": "8453:transaction:0x0bfc822b8afbd1c362629dab0f61ad3deb2d69f17e8d42ad71c2cdb8503e34ea",
+      "kind": "multi_swap_comparison",
+      "event_screen": {
+        "liquidation_related_decoded_events": [],
+        "checked_event_signatures": [
+          "Aave LiquidationCall(address,address,address,uint256,uint256,address,bool)",
+          "Compound Comet AbsorbDebt(address,address,uint256,uint256)",
+          "Compound Comet AbsorbCollateral(address,address,address,uint256,uint256)",
+          "Compound Comet BuyCollateral(address,address,uint256,uint256)",
+          "Morpho Blue Liquidate(bytes32,address,address,uint256,uint256,uint256,uint256,uint256)"
+        ],
+        "known_liquidation_signature_matches": 0,
+        "receipt_only_transfer_swap_approval": false,
+        "additional_event_topics": [
+          {
+            "log_index": 835,
+            "emitter": "0x1ae123eb77a73589209689dabb64723a7142adb9",
+            "topic0": "0x97c777cefca010c1fea42950a7680578ac24f7381c79ca87a31e41e4dd814889"
+          },
+          {
+            "log_index": 842,
+            "emitter": "0x1ae123eb77a73589209689dabb64723a7142adb9",
+            "topic0": "0x97c777cefca010c1fea42950a7680578ac24f7381c79ca87a31e41e4dd814889"
+          },
+          {
+            "log_index": 845,
+            "emitter": "0x72ab388e2e2f6facef59e3c3fa2c4e29011c2d38",
+            "topic0": "0x19b47279256b2a23a1665c810c8d55a1758940ee09377d4f8d26497a3577dc83"
+          },
+          {
+            "log_index": 848,
+            "emitter": "0xb775272e537cc670c65dc852908ad47015244eaf",
+            "topic0": "0x19b47279256b2a23a1665c810c8d55a1758940ee09377d4f8d26497a3577dc83"
+          }
+        ],
+        "conclusion": "additional_events_require_identification",
+        "limitation": "No event match does not exclude uninstrumented liquidation or another protocol."
+      }
+    },
+    {
+      "case_id": "8453:transaction:0x41bbc45aed07cc1a92d6b5d953f8b9de9c479da6d185e8de1f202701f3993d4a",
+      "kind": "multi_swap_comparison",
+      "event_screen": {
+        "liquidation_related_decoded_events": [],
+        "checked_event_signatures": [
+          "Aave LiquidationCall(address,address,address,uint256,uint256,address,bool)",
+          "Compound Comet AbsorbDebt(address,address,uint256,uint256)",
+          "Compound Comet AbsorbCollateral(address,address,address,uint256,uint256)",
+          "Compound Comet BuyCollateral(address,address,uint256,uint256)",
+          "Morpho Blue Liquidate(bytes32,address,address,uint256,uint256,uint256,uint256,uint256)"
+        ],
+        "known_liquidation_signature_matches": 0,
+        "receipt_only_transfer_swap_approval": false,
+        "additional_event_topics": [
+          {
+            "log_index": 354,
+            "emitter": "0xfe78a4cb08783632c3a2a3cab8b83830d3c5dda7",
+            "topic0": "0x09625cab8c2e814f2fecee9e0277000f0d6f2bfe16735bac4913f59136cde081"
+          },
+          {
+            "log_index": 355,
+            "emitter": "0x290e41f7b52dbd2dc1e3009fe19e6a824f296a42",
+            "topic0": "0x858ca532ad00ebb4d1c8c4fa77d87a5a8f4955e607f96bce1b600eed67d4c2b0"
+          },
+          {
+            "log_index": 359,
+            "emitter": "0xc2efa8c8320c10cadd94609412f40d772f70d23a",
+            "topic0": "0x300b4a9ac356114be2eaffe0f530cd615f14560df4b634adc11142d1358e8976"
+          }
+        ],
+        "conclusion": "additional_events_require_identification",
+        "limitation": "No event match does not exclude uninstrumented liquidation or another protocol."
+      }
+    }
+  ],
+  "transactions": [
+    {
+      "chain_id": 1,
+      "hash": "0xddaace7d11713563d0b3ec40897a8715484b69a34ef546a0400fbb6f65b92dd9",
+      "block_number": 26061689,
+      "block_hash": "0x4b97835dacc969b6d55631a409600426445fad03acf0d0b2b480b7ca89a47b4a",
+      "tx_index": 227,
+      "sender": "0xbcf1d8f8e1b11a85c99d780fc2ed2a42eda7a047",
+      "recipient": "0x6a000f20005980200259b80c5102003040001068",
+      "value_raw": "50000000000000000",
+      "status": 1,
+      "gas_used": "375950",
+      "gas_price_raw": "228347731",
+      "l1_fee_raw": null,
+      "source_id": "89ee5729fdbe1c0f48cb85e87ec96f6b431d3f2d17e7a719be942ce9ed0a73bc:53e46fe8ff648d2fd4cd6dca5d8868eb770ef9a5e0dd02a9c7a4e2191f404116",
+      "receipt_source_id": "4e94b83b80c62e163a2d7b423e8b06e0c10d53b079f2e6b67456a0a52aab4dae:61f212781665b457b3a00cd78e994f6a6f8237e988c9c76327a93f0e90c3f458",
+      "timestamp": 1790426459
+    },
+    {
+      "chain_id": 8453,
+      "hash": "0x0bfc822b8afbd1c362629dab0f61ad3deb2d69f17e8d42ad71c2cdb8503e34ea",
+      "block_number": 52849310,
+      "block_hash": "0x53501bffc92f0f033488468b40b1b5483aaa76fbadcf42baa17dc73103448a39",
+      "tx_index": 182,
+      "sender": "0x70d0e06f409056bbd897621a4ba143c4742cce54",
+      "recipient": "0x1ae123eb77a73589209689dabb64723a7142adb9",
+      "value_raw": "0",
+      "status": 1,
+      "gas_used": "479935",
+      "gas_price_raw": "5000000",
+      "l1_fee_raw": "1280961565",
+      "source_id": "a1321eefc48893e80ba14825df0dd4a0e82369449741c5eee7fd221816096606:b879345cd30cec1ed9ff044fbd13541d636e1fd5364dbb4f93d7408f71f4ec1c",
+      "receipt_source_id": "05990bdbf08e6a3344a442a36601eb59f7af16d98148230a7076cbe38812fb20:442bbda9e0369e33c912d46d1e1ad84c6750200c1bce9036ee93fae51e5acd29",
+      "timestamp": 1792487967
+    },
+    {
+      "chain_id": 8453,
+      "hash": "0x21805963904fb65635873a9c6bcd020f1aa850636d325b645fc723251b5298c9",
+      "block_number": 52849206,
+      "block_hash": "0xc9064ba8bd6bdf81402f41b3c2885c58bbde49e5d6b510c3433481ac7bca3806",
+      "tx_index": 72,
+      "sender": "0x88888888c60b294655d6d439d08953b23ddbe2d1",
+      "recipient": "0x1180811cb440cafc90c5b6ce02c6f2096380e911",
+      "value_raw": "0",
+      "status": 1,
+      "gas_used": "335230",
+      "gas_price_raw": "64995445",
+      "l1_fee_raw": "835553444",
+      "source_id": "f57226821b9e028defb15bdacb133e47dc34fc0f2d942c70cf6e4c05bca87550:40780010cb18dc61f34572a9f6628e31a335d3375ec6ef3cf09cb1e2c737a860",
+      "receipt_source_id": "852a69c91502be6d313fc02eeeb0a0d95f28a7b75d2c10aa459116d6d33c89d8:910a77b333ce4ce515f775a2bd66607fcdca398554c5fa2eee8c413d87b8d6e9",
+      "timestamp": 1792487759
+    },
+    {
+      "chain_id": 8453,
+      "hash": "0x41bbc45aed07cc1a92d6b5d953f8b9de9c479da6d185e8de1f202701f3993d4a",
+      "block_number": 52849273,
+      "block_hash": "0x0a4108e59c28051cc337c293d4c97ca52ff0a576e9a317a6f09920c3be994842",
+      "tx_index": 61,
+      "sender": "0x806c9d99aeaf106d143e44c30af6734a969d08b2",
+      "recipient": "0xc2efa8c8320c10cadd94609412f40d772f70d23a",
+      "value_raw": "0",
+      "status": 1,
+      "gas_used": "644354",
+      "gas_price_raw": "10000000",
+      "l1_fee_raw": "2604667793",
+      "source_id": "71b90c58719c210a061443455aa9957982a15c85739e1318a4ed61bd15a6ef5b:c3817837b49e757160cf4bb64b0de36fa3f1a45a62c574ab3a30de4f9d89a41f",
+      "receipt_source_id": "c6f9b7081eae9c057798ee1998188dfcdfcb3d343d80e4774c95f03c1c67570d:f886cf32ff69a69238d2523ffa079276e58b55a91e281ac35c00fcfbf223bd6f",
+      "timestamp": 1792487893
+    },
+    {
+      "chain_id": 8453,
+      "hash": "0x878a4e0fd7e1925867ab9ab3487b6654485846f5e7aafae12975d25783a0c9cd",
+      "block_number": 52849292,
+      "block_hash": "0x03cb9ffefa5e2492ec31f81ab917241361a381cbc994d068d35afd12c5a65de4",
+      "tx_index": 101,
+      "sender": "0x945ab5a2ee3b1738986893e5e5ab7de975d3ea9d",
+      "recipient": "0x86f2ba619db6fc7f6b40ca773a2b0a6ab14742dc",
+      "value_raw": "0",
+      "status": 1,
+      "gas_used": "317799",
+      "gas_price_raw": "5002152",
+      "l1_fee_raw": "610795397",
+      "source_id": "a8345ab1f9cae6b48963c2bfd44b6b4bc160f44eec661c6691ac323285d1d52c:05d6f2ae7e38fad4dcee00cab74cb787e3de8079568186e75e52cb8d8efd929d",
+      "receipt_source_id": "2154e01bec6d38b704809671ac24f6e40be4d49be23b9321a4da8af0bc58f272:17e17084e74dabae3c1a1bb93d966190a05a3513309e419e040ca41bdd7862fe",
+      "timestamp": 1792487931
+    },
+    {
+      "chain_id": 8453,
+      "hash": "0xea324fbe9014d515fb584ce161210540a89e04f99d3091663770de16d54e9c5f",
+      "block_number": 52849208,
+      "block_hash": "0xe068640393ca6b27c45990af9a614802dc82829e78936a3dab54eec1e5b12fe8",
+      "tx_index": 222,
+      "sender": "0xf68400eedc01968bd5149dda4cc5b1fcec47ed28",
+      "recipient": "0x3736bbeb24fbb40c16311e4ee04ef80c8584cdeb",
+      "value_raw": "0",
+      "status": 1,
+      "gas_used": "437914",
+      "gas_price_raw": "105500000",
+      "l1_fee_raw": "939955334",
+      "source_id": "9770c90431b9505888b8ad6dfce0aafb969d3c8168bd698da436497ad15e0f29:3ba62d7e57a6d6fd291fcca404e12184dc310e04fa716e7ad84461bacdf73d14",
+      "receipt_source_id": "249472484ddd871e54aff103a4758d4c8efa7bfe6c91c987c86d8143924f55ae:6226ad56d8cff575982b14fcc5f780a28e8271dfc79b9f46ca43f8e8d4d5632f",
+      "timestamp": 1792487763
+    },
+    {
+      "chain_id": 8453,
+      "hash": "0xf97bdad11ec2e641d928a7ff4223b96fba5f579674ec2be748ba0c3764c948fe",
+      "block_number": 51818564,
+      "block_hash": "0x31d244248b6a3a4abbc9558bc17670f31b60f50205dddd94f237d42c182d3b66",
+      "tx_index": 75,
+      "sender": "0xbcf1d8f8e1b11a85c99d780fc2ed2a42eda7a047",
+      "recipient": "0x6131b5fae19ea4f9d964eac0408e4408b66337b5",
+      "value_raw": "0",
+      "status": 1,
+      "gas_used": "297909",
+      "gas_price_raw": "6000000",
+      "l1_fee_raw": "5258721734",
+      "source_id": "8191dfb612835fc7ba91c4ba49db9e5281554617b571fbc1f4bf98e6f8392ecc:38792183ef9044f0a1ae1b1e87dd52cdda471e74bc9d167c29f628076b746a6a",
+      "receipt_source_id": "2cc1c90c5184671ca326f94ca6ccdbd2962372e780dba77cd95c97ef96be5893:5b2e67ca43cfe4f687891bd5214ac41acb580443a5fe8cf29e7995e67c5a9797",
+      "timestamp": 1790426475
+    },
+    {
+      "chain_id": 8453,
+      "hash": "0xf9a04848499e516cc9b09fc01e1e9ef05d8f344f2a2421dccf7c9a9b0375284d",
+      "block_number": 52849271,
+      "block_hash": "0xbdf39a134cb8eaf1c470bc6046ae5ceba9b742d389d4fb00de47012668393034",
+      "tx_index": 84,
+      "sender": "0x0cc716deb8317c54d02b5833c4a80108a5c1e587",
+      "recipient": "0x4d4454cfaaa011cc3a8c3527a4d59430860c70e6",
+      "value_raw": "0",
+      "status": 1,
+      "gas_used": "405279",
+      "gas_price_raw": "9424980",
+      "l1_fee_raw": "753932035",
+      "source_id": "614fa202f5148ce9961d9b14fcf3961cda39b63f74b8b9f21db3507da1c167d8:71a42493a6ce564f5da5b5765b8111517dd27792610f8f0fb87c799e6517bdb1",
+      "receipt_source_id": "e31064392df5e4d23520d8a05ea7e3326068cfe27aba3181b175166c4a05a8bb:977eceb3a1a53085858a46e727692db16036118fa5148628c54cc3fe68e437ce",
+      "timestamp": 1792487889
+    }
+  ],
+  "transfers": [
+    {
+      "chain_id": 1,
+      "tx_hash": "0xddaace7d11713563d0b3ec40897a8715484b69a34ef546a0400fbb6f65b92dd9",
+      "log_index": 1086,
+      "token": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+      "sender": "0x082738d007001080a00099a000004f3006152085",
+      "recipient": "0xa7fd8ff8f4cada298286d3006ee8f9c11e2ff84e",
+      "amount_raw": "8000000000000000"
+    },
+    {
+      "chain_id": 1,
+      "tx_hash": "0xddaace7d11713563d0b3ec40897a8715484b69a34ef546a0400fbb6f65b92dd9",
+      "log_index": 1087,
+      "token": "0x67f4c72a50f8df6487720261e188f2abe83f57d7",
+      "sender": "0xa7fd8ff8f4cada298286d3006ee8f9c11e2ff84e",
+      "recipient": "0x6a000f20005980200259b80c5102003040001068",
+      "amount_raw": "2434643890"
+    },
+    {
+      "chain_id": 1,
+      "tx_hash": "0xddaace7d11713563d0b3ec40897a8715484b69a34ef546a0400fbb6f65b92dd9",
+      "log_index": 1090,
+      "token": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+      "sender": "0x082738d007001080a00099a000004f3006152085",
+      "recipient": "0xe3d41d19564922c9952f692c5dd0563030f5f2ef",
+      "amount_raw": "42000000000000000"
+    },
+    {
+      "chain_id": 1,
+      "tx_hash": "0xddaace7d11713563d0b3ec40897a8715484b69a34ef546a0400fbb6f65b92dd9",
+      "log_index": 1091,
+      "token": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+      "sender": "0xe3d41d19564922c9952f692c5dd0563030f5f2ef",
+      "recipient": "0x082738d007001080a00099a000004f3006152085",
+      "amount_raw": "112850199"
+    },
+    {
+      "chain_id": 1,
+      "tx_hash": "0xddaace7d11713563d0b3ec40897a8715484b69a34ef546a0400fbb6f65b92dd9",
+      "log_index": 1093,
+      "token": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+      "sender": "0x082738d007001080a00099a000004f3006152085",
+      "recipient": "0x66a9893cc07d91d95644aedd05d03f95e1dba8af",
+      "amount_raw": "112850200"
+    },
+    {
+      "chain_id": 1,
+      "tx_hash": "0xddaace7d11713563d0b3ec40897a8715484b69a34ef546a0400fbb6f65b92dd9",
+      "log_index": 1095,
+      "token": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+      "sender": "0x66a9893cc07d91d95644aedd05d03f95e1dba8af",
+      "recipient": "0x000000000004444c5dc75cb358380d2e3de08a90",
+      "amount_raw": "112850200"
+    },
+    {
+      "chain_id": 1,
+      "tx_hash": "0xddaace7d11713563d0b3ec40897a8715484b69a34ef546a0400fbb6f65b92dd9",
+      "log_index": 1096,
+      "token": "0x67f4c72a50f8df6487720261e188f2abe83f57d7",
+      "sender": "0x000000000004444c5dc75cb358380d2e3de08a90",
+      "recipient": "0x6a000f20005980200259b80c5102003040001068",
+      "amount_raw": "12768409252"
+    },
+    {
+      "chain_id": 1,
+      "tx_hash": "0xddaace7d11713563d0b3ec40897a8715484b69a34ef546a0400fbb6f65b92dd9",
+      "log_index": 1097,
+      "token": "0x67f4c72a50f8df6487720261e188f2abe83f57d7",
+      "sender": "0x6a000f20005980200259b80c5102003040001068",
+      "recipient": "0xbcf1d8f8e1b11a85c99d780fc2ed2a42eda7a047",
+      "amount_raw": "15203053142"
+    },
+    {
+      "chain_id": 8453,
+      "tx_hash": "0x0bfc822b8afbd1c362629dab0f61ad3deb2d69f17e8d42ad71c2cdb8503e34ea",
+      "log_index": 836,
+      "token": "0x4200000000000000000000000000000000000006",
+      "sender": "0x4e392fbfe4d0557c82d2f97f02ec39daa31516dd",
+      "recipient": "0x1ae123eb77a73589209689dabb64723a7142adb9",
+      "amount_raw": "31646659714876967"
+    },
+    {
+      "chain_id": 8453,
+      "tx_hash": "0x0bfc822b8afbd1c362629dab0f61ad3deb2d69f17e8d42ad71c2cdb8503e34ea",
+      "log_index": 837,
+      "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "sender": "0x1ae123eb77a73589209689dabb64723a7142adb9",
+      "recipient": "0x4e392fbfe4d0557c82d2f97f02ec39daa31516dd",
+      "amount_raw": "75404734"
+    },
+    {
+      "chain_id": 8453,
+      "tx_hash": "0x0bfc822b8afbd1c362629dab0f61ad3deb2d69f17e8d42ad71c2cdb8503e34ea",
+      "log_index": 839,
+      "token": "0x4200000000000000000000000000000000000006",
+      "sender": "0xd0b53d9277642d899df5c87a3966a349a798f224",
+      "recipient": "0x1ae123eb77a73589209689dabb64723a7142adb9",
+      "amount_raw": "76171411645689828"
+    },
+    {
+      "chain_id": 8453,
+      "tx_hash": "0x0bfc822b8afbd1c362629dab0f61ad3deb2d69f17e8d42ad71c2cdb8503e34ea",
+      "log_index": 840,
+      "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "sender": "0x1ae123eb77a73589209689dabb64723a7142adb9",
+      "recipient": "0xd0b53d9277642d899df5c87a3966a349a798f224",
+      "amount_raw": "181504688"
+    },
+    {
+      "chain_id": 8453,
+      "tx_hash": "0x0bfc822b8afbd1c362629dab0f61ad3deb2d69f17e8d42ad71c2cdb8503e34ea",
+      "log_index": 843,
+      "token": "0x4200000000000000000000000000000000000006",
+      "sender": "0x72ab388e2e2f6facef59e3c3fa2c4e29011c2d38",
+      "recipient": "0x1ae123eb77a73589209689dabb64723a7142adb9",
+      "amount_raw": "59990953105139692"
+    },
+    {
+      "chain_id": 8453,
+      "tx_hash": "0x0bfc822b8afbd1c362629dab0f61ad3deb2d69f17e8d42ad71c2cdb8503e34ea",
+      "log_index": 844,
+      "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "sender": "0x1ae123eb77a73589209689dabb64723a7142adb9",
+      "recipient": "0x72ab388e2e2f6facef59e3c3fa2c4e29011c2d38",
+      "amount_raw": "142949108"
+    },
+    {
+      "chain_id": 8453,
+      "tx_hash": "0x0bfc822b8afbd1c362629dab0f61ad3deb2d69f17e8d42ad71c2cdb8503e34ea",
+      "log_index": 846,
+      "token": "0x4200000000000000000000000000000000000006",
+      "sender": "0xb775272e537cc670c65dc852908ad47015244eaf",
+      "recipient": "0x1ae123eb77a73589209689dabb64723a7142adb9",
+      "amount_raw": "4517462435936597"
+    },
+    {
+      "chain_id": 8453,
+      "tx_hash": "0x0bfc822b8afbd1c362629dab0f61ad3deb2d69f17e8d42ad71c2cdb8503e34ea",
+      "log_index": 847,
+      "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "sender": "0x1ae123eb77a73589209689dabb64723a7142adb9",
+      "recipient": "0xb775272e537cc670c65dc852908ad47015244eaf",
+      "amount_raw": "10764445"
+    },
+    {
+      "chain_id": 8453,
+      "tx_hash": "0x21805963904fb65635873a9c6bcd020f1aa850636d325b645fc723251b5298c9",
+      "log_index": 293,
+      "token": "0x07b3d902783c3c12b077508c3b5c00113d1291d0",
+      "sender": "0x1ef035205f94c7734827961c438474d089a334a0",
+      "recipient": "0x1180811cb440cafc90c5b6ce02c6f2096380e911",
+      "amount_raw": "27705097536386983663616"
+    },
+    {
+      "chain_id": 8453,
+      "tx_hash": "0x21805963904fb65635873a9c6bcd020f1aa850636d325b645fc723251b5298c9",
+      "log_index": 294,
+      "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "sender": "0x2df380544b88adb3ad0a94100dcc45fd705aae2d",
+      "recipient": "0x1180811cb440cafc90c5b6ce02c6f2096380e911",
+      "amount_raw": "523538712"
+    },
+    {
+      "chain_id": 8453,
+      "tx_hash": "0x21805963904fb65635873a9c6bcd020f1aa850636d325b645fc723251b5298c9",
+      "log_index": 295,
+      "token": "0x07b3d902783c3c12b077508c3b5c00113d1291d0",
+      "sender": "0x1180811cb440cafc90c5b6ce02c6f2096380e911",
+      "recipient": "0x2df380544b88adb3ad0a94100dcc45fd705aae2d",
+      "amount_raw": "27705097536386983663616"
+    },
+    {
+      "chain_id": 8453,
+      "tx_hash": "0x21805963904fb65635873a9c6bcd020f1aa850636d325b645fc723251b5298c9",
+      "log_index": 297,
+      "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "sender": "0x1180811cb440cafc90c5b6ce02c6f2096380e911",
+      "recipient": "0x1ef035205f94c7734827961c438474d089a334a0",
+      "amount_raw": "523257749"
+    },
+    {
+      "chain_id": 8453,
+      "tx_hash": "0x41bbc45aed07cc1a92d6b5d953f8b9de9c479da6d185e8de1f202701f3993d4a",
+      "log_index": 343,
+      "token": "0xbaa5cc21fd487b8fcc2f632f3f4e8d37262a0842",
+      "sender": "0x806c9d99aeaf106d143e44c30af6734a969d08b2",
+      "recipient": "0x5a99af8679b66d1a44e6fe1b2f0f0ba4e8de4ef1",
+      "amount_raw": "414630657376175737058"
+    },
+    {
+      "chain_id": 8453,
+      "tx_hash": "0x41bbc45aed07cc1a92d6b5d953f8b9de9c479da6d185e8de1f202701f3993d4a",
+      "log_index": 345,
+      "token": "0xbaa5cc21fd487b8fcc2f632f3f4e8d37262a0842",
+      "sender": "0x5a99af8679b66d1a44e6fe1b2f0f0ba4e8de4ef1",
+      "recipient": "0x7d6839415693801e94cdc4a7d732c9a3fdbbd1d7",
+      "amount_raw": "414630657376175737058"
+    },
+    {
+      "chain_id": 8453,
+      "tx_hash": "0x41bbc45aed07cc1a92d6b5d953f8b9de9c479da6d185e8de1f202701f3993d4a",
+      "log_index": 346,
+      "token": "0x4200000000000000000000000000000000000006",
+      "sender": "0x2f42df4af5312b492e9d7f7b2110d9c7bf2d9e4f",
+      "recipient": "0x7d6839415693801e94cdc4a7d732c9a3fdbbd1d7",
+      "amount_raw": "203223481380136692"
+    },
+    {
+      "chain_id": 8453,
+      "tx_hash": "0x41bbc45aed07cc1a92d6b5d953f8b9de9c479da6d185e8de1f202701f3993d4a",
+      "log_index": 347,
+      "token": "0xbaa5cc21fd487b8fcc2f632f3f4e8d37262a0842",
+      "sender": "0x7d6839415693801e94cdc4a7d732c9a3fdbbd1d7",
+      "recipient": "0x2f42df4af5312b492e9d7f7b2110d9c7bf2d9e4f",
+      "amount_raw": "200459410768372802716"
+    },
+    {
+      "chain_id": 8453,
+      "tx_hash": "0x41bbc45aed07cc1a92d6b5d953f8b9de9c479da6d185e8de1f202701f3993d4a",
+      "log_index": 349,
+      "token": "0x4200000000000000000000000000000000000006",
+      "sender": "0xb5f0b4ae66c14f7efaa9aa1468e8fc536a3e288c",
+      "recipient": "0x7d6839415693801e94cdc4a7d732c9a3fdbbd1d7",
+      "amount_raw": "217120790157494389"
+    },
+    {
+      "chain_id": 8453,
+      "tx_hash": "0x41bbc45aed07cc1a92d6b5d953f8b9de9c479da6d185e8de1f202701f3993d4a",
+      "log_index": 350,
+      "token": "0xbaa5cc21fd487b8fcc2f632f3f4e8d37262a0842",
+      "sender": "0x7d6839415693801e94cdc4a7d732c9a3fdbbd1d7",
+      "recipient": "0xb5f0b4ae66c14f7efaa9aa1468e8fc536a3e288c",
+      "amount_raw": "214171246607802934342"
+    },
+    {
+      "chain_id": 8453,
+      "tx_hash": "0x41bbc45aed07cc1a92d6b5d953f8b9de9c479da6d185e8de1f202701f3993d4a",
+      "log_index": 352,
+      "token": "0x4200000000000000000000000000000000000006",
+      "sender": "0x7d6839415693801e94cdc4a7d732c9a3fdbbd1d7",
+      "recipient": "0xa74b86db79fb8161ac903365161235854da70cd4",
+      "amount_raw": "420344271537631081"
+    },
+    {
+      "chain_id": 8453,
+      "tx_hash": "0x41bbc45aed07cc1a92d6b5d953f8b9de9c479da6d185e8de1f202701f3993d4a",
+      "log_index": 353,
+      "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "sender": "0xa74b86db79fb8161ac903365161235854da70cd4",
+      "recipient": "0x7d6839415693801e94cdc4a7d732c9a3fdbbd1d7",
+      "amount_raw": "1001024994"
+    },
+    {
+      "chain_id": 8453,
+      "tx_hash": "0x41bbc45aed07cc1a92d6b5d953f8b9de9c479da6d185e8de1f202701f3993d4a",
+      "log_index": 356,
+      "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "sender": "0x7d6839415693801e94cdc4a7d732c9a3fdbbd1d7",
+      "recipient": "0x5a99af8679b66d1a44e6fe1b2f0f0ba4e8de4ef1",
+      "amount_raw": "1001024994"
+    },
+    {
+      "chain_id": 8453,
+      "tx_hash": "0x41bbc45aed07cc1a92d6b5d953f8b9de9c479da6d185e8de1f202701f3993d4a",
+      "log_index": 358,
+      "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "sender": "0x5a99af8679b66d1a44e6fe1b2f0f0ba4e8de4ef1",
+      "recipient": "0x806c9d99aeaf106d143e44c30af6734a969d08b2",
+      "amount_raw": "1001024994"
+    },
+    {
+      "chain_id": 8453,
+      "tx_hash": "0x878a4e0fd7e1925867ab9ab3487b6654485846f5e7aafae12975d25783a0c9cd",
+      "log_index": 486,
+      "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "sender": "0x2df380544b88adb3ad0a94100dcc45fd705aae2d",
+      "recipient": "0xdb3037e06f50aa0ed70514cf59f7f8c0fe471b0e",
+      "amount_raw": "183568151"
+    },
+    {
+      "chain_id": 8453,
+      "tx_hash": "0x878a4e0fd7e1925867ab9ab3487b6654485846f5e7aafae12975d25783a0c9cd",
+      "log_index": 487,
+      "token": "0x07b3d902783c3c12b077508c3b5c00113d1291d0",
+      "sender": "0x1ef035205f94c7734827961c438474d089a334a0",
+      "recipient": "0x2df380544b88adb3ad0a94100dcc45fd705aae2d",
+      "amount_raw": "9647664976168197095423"
+    },
+    {
+      "chain_id": 8453,
+      "tx_hash": "0x878a4e0fd7e1925867ab9ab3487b6654485846f5e7aafae12975d25783a0c9cd",
+      "log_index": 488,
+      "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "sender": "0xdb3037e06f50aa0ed70514cf59f7f8c0fe471b0e",
+      "recipient": "0x1ef035205f94c7734827961c438474d089a334a0",
+      "amount_raw": "183558814"
+    },
+    {
+      "chain_id": 8453,
+      "tx_hash": "0xea324fbe9014d515fb584ce161210540a89e04f99d3091663770de16d54e9c5f",
+      "log_index": 820,
+      "token": "0x07b3d902783c3c12b077508c3b5c00113d1291d0",
+      "sender": "0x1ef035205f94c7734827961c438474d089a334a0",
+      "recipient": "0x3736bbeb24fbb40c16311e4ee04ef80c8584cdeb",
+      "amount_raw": "25999582701611467946880"
+    },
+    {
+      "chain_id": 8453,
+      "tx_hash": "0xea324fbe9014d515fb584ce161210540a89e04f99d3091663770de16d54e9c5f",
+      "log_index": 821,
+      "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "sender": "0x2df380544b88adb3ad0a94100dcc45fd705aae2d",
+      "recipient": "0x3736bbeb24fbb40c16311e4ee04ef80c8584cdeb",
+      "amount_raw": "491677779"
+    },
+    {
+      "chain_id": 8453,
+      "tx_hash": "0xea324fbe9014d515fb584ce161210540a89e04f99d3091663770de16d54e9c5f",
+      "log_index": 822,
+      "token": "0x07b3d902783c3c12b077508c3b5c00113d1291d0",
+      "sender": "0x3736bbeb24fbb40c16311e4ee04ef80c8584cdeb",
+      "recipient": "0x2df380544b88adb3ad0a94100dcc45fd705aae2d",
+      "amount_raw": "25999582701611467946880"
+    },
+    {
+      "chain_id": 8453,
+      "tx_hash": "0xea324fbe9014d515fb584ce161210540a89e04f99d3091663770de16d54e9c5f",
+      "log_index": 824,
+      "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "sender": "0x3736bbeb24fbb40c16311e4ee04ef80c8584cdeb",
+      "recipient": "0x1ef035205f94c7734827961c438474d089a334a0",
+      "amount_raw": "491498481"
+    },
+    {
+      "chain_id": 8453,
+      "tx_hash": "0xf97bdad11ec2e641d928a7ff4223b96fba5f579674ec2be748ba0c3764c948fe",
+      "log_index": 383,
+      "token": "0x764a726d9ced0433a8d7643335919deb03a9a935",
+      "sender": "0xbcf1d8f8e1b11a85c99d780fc2ed2a42eda7a047",
+      "recipient": "0x8f10b468b06c6fd214b65f87778827f7d113f996",
+      "amount_raw": "15203000000"
+    },
+    {
+      "chain_id": 8453,
+      "tx_hash": "0xf97bdad11ec2e641d928a7ff4223b96fba5f579674ec2be748ba0c3764c948fe",
+      "log_index": 384,
+      "token": "0x4200000000000000000000000000000000000006",
+      "sender": "0x32bb4ad5fed77f7abf97d1435f8d6aaae59aa64e",
+      "recipient": "0x8f10b468b06c6fd214b65f87778827f7d113f996",
+      "amount_raw": "50890363155042236"
+    },
+    {
+      "chain_id": 8453,
+      "tx_hash": "0xf97bdad11ec2e641d928a7ff4223b96fba5f579674ec2be748ba0c3764c948fe",
+      "log_index": 385,
+      "token": "0x764a726d9ced0433a8d7643335919deb03a9a935",
+      "sender": "0x8f10b468b06c6fd214b65f87778827f7d113f996",
+      "recipient": "0x32bb4ad5fed77f7abf97d1435f8d6aaae59aa64e",
+      "amount_raw": "15203000000"
+    },
+    {
+      "chain_id": 8453,
+      "tx_hash": "0xf9a04848499e516cc9b09fc01e1e9ef05d8f344f2a2421dccf7c9a9b0375284d",
+      "log_index": 325,
+      "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "sender": "0x5a7b4970b2610aee4776a6944d9f2171ee6060b0",
+      "recipient": "0x4d4454cfaaa011cc3a8c3527a4d59430860c70e6",
+      "amount_raw": "4881715"
+    },
+    {
+      "chain_id": 8453,
+      "tx_hash": "0xf9a04848499e516cc9b09fc01e1e9ef05d8f344f2a2421dccf7c9a9b0375284d",
+      "log_index": 326,
+      "token": "0x9126236476efba9ad8ab77855c60eb5bf37586eb",
+      "sender": "0x3c4384f3664b37a3cb5a5cb3452b4b4a3aa1256f",
+      "recipient": "0x5a7b4970b2610aee4776a6944d9f2171ee6060b0",
+      "amount_raw": "434515926540933116864"
+    },
+    {
+      "chain_id": 8453,
+      "tx_hash": "0xf9a04848499e516cc9b09fc01e1e9ef05d8f344f2a2421dccf7c9a9b0375284d",
+      "log_index": 327,
+      "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "sender": "0x4d4454cfaaa011cc3a8c3527a4d59430860c70e6",
+      "recipient": "0x3c4384f3664b37a3cb5a5cb3452b4b4a3aa1256f",
+      "amount_raw": "4871400"
+    }
+  ],
+  "swaps": [
+    {
+      "chain_id": 8453,
+      "tx_hash": "0x0bfc822b8afbd1c362629dab0f61ad3deb2d69f17e8d42ad71c2cdb8503e34ea",
+      "log_index": 838,
+      "pool": "0x4e392fbfe4d0557c82d2f97f02ec39daa31516dd",
+      "event_family": "v3_compatible",
+      "token_in": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "token_out": "0x4200000000000000000000000000000000000006",
+      "amount_in_raw": "75404734",
+      "amount_out_raw": "31646659714876967"
+    },
+    {
+      "chain_id": 8453,
+      "tx_hash": "0x0bfc822b8afbd1c362629dab0f61ad3deb2d69f17e8d42ad71c2cdb8503e34ea",
+      "log_index": 841,
+      "pool": "0xd0b53d9277642d899df5c87a3966a349a798f224",
+      "event_family": "v3_compatible",
+      "token_in": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "token_out": "0x4200000000000000000000000000000000000006",
+      "amount_in_raw": "181504688",
+      "amount_out_raw": "76171411645689828"
+    },
+    {
+      "chain_id": 8453,
+      "tx_hash": "0x21805963904fb65635873a9c6bcd020f1aa850636d325b645fc723251b5298c9",
+      "log_index": 296,
+      "pool": "0x2df380544b88adb3ad0a94100dcc45fd705aae2d",
+      "event_family": "v3_compatible",
+      "token_in": "0x07b3d902783c3c12b077508c3b5c00113d1291d0",
+      "token_out": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "amount_in_raw": "27705097536386983663616",
+      "amount_out_raw": "523538712"
+    },
+    {
+      "chain_id": 8453,
+      "tx_hash": "0x21805963904fb65635873a9c6bcd020f1aa850636d325b645fc723251b5298c9",
+      "log_index": 298,
+      "pool": "0x1ef035205f94c7734827961c438474d089a334a0",
+      "event_family": "v3_compatible",
+      "token_in": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "token_out": "0x07b3d902783c3c12b077508c3b5c00113d1291d0",
+      "amount_in_raw": "523257749",
+      "amount_out_raw": "27705097536386983663616"
+    },
+    {
+      "chain_id": 8453,
+      "tx_hash": "0x41bbc45aed07cc1a92d6b5d953f8b9de9c479da6d185e8de1f202701f3993d4a",
+      "log_index": 348,
+      "pool": "0x2f42df4af5312b492e9d7f7b2110d9c7bf2d9e4f",
+      "event_family": "v3_compatible",
+      "token_in": "0xbaa5cc21fd487b8fcc2f632f3f4e8d37262a0842",
+      "token_out": "0x4200000000000000000000000000000000000006",
+      "amount_in_raw": "200459410768372802716",
+      "amount_out_raw": "203223481380136692"
+    },
+    {
+      "chain_id": 8453,
+      "tx_hash": "0x41bbc45aed07cc1a92d6b5d953f8b9de9c479da6d185e8de1f202701f3993d4a",
+      "log_index": 351,
+      "pool": "0xb5f0b4ae66c14f7efaa9aa1468e8fc536a3e288c",
+      "event_family": "v3_compatible",
+      "token_in": "0xbaa5cc21fd487b8fcc2f632f3f4e8d37262a0842",
+      "token_out": "0x4200000000000000000000000000000000000006",
+      "amount_in_raw": "214171246607802934342",
+      "amount_out_raw": "217120790157494389"
+    },
+    {
+      "chain_id": 8453,
+      "tx_hash": "0x878a4e0fd7e1925867ab9ab3487b6654485846f5e7aafae12975d25783a0c9cd",
+      "log_index": 489,
+      "pool": "0x1ef035205f94c7734827961c438474d089a334a0",
+      "event_family": "v3_compatible",
+      "token_in": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "token_out": "0x07b3d902783c3c12b077508c3b5c00113d1291d0",
+      "amount_in_raw": "183558814",
+      "amount_out_raw": "9647664976168197095423"
+    },
+    {
+      "chain_id": 8453,
+      "tx_hash": "0x878a4e0fd7e1925867ab9ab3487b6654485846f5e7aafae12975d25783a0c9cd",
+      "log_index": 490,
+      "pool": "0x2df380544b88adb3ad0a94100dcc45fd705aae2d",
+      "event_family": "v3_compatible",
+      "token_in": "0x07b3d902783c3c12b077508c3b5c00113d1291d0",
+      "token_out": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "amount_in_raw": "9647664976168197095423",
+      "amount_out_raw": "183568151"
+    },
+    {
+      "chain_id": 8453,
+      "tx_hash": "0xea324fbe9014d515fb584ce161210540a89e04f99d3091663770de16d54e9c5f",
+      "log_index": 823,
+      "pool": "0x2df380544b88adb3ad0a94100dcc45fd705aae2d",
+      "event_family": "v3_compatible",
+      "token_in": "0x07b3d902783c3c12b077508c3b5c00113d1291d0",
+      "token_out": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "amount_in_raw": "25999582701611467946880",
+      "amount_out_raw": "491677779"
+    },
+    {
+      "chain_id": 8453,
+      "tx_hash": "0xea324fbe9014d515fb584ce161210540a89e04f99d3091663770de16d54e9c5f",
+      "log_index": 825,
+      "pool": "0x1ef035205f94c7734827961c438474d089a334a0",
+      "event_family": "v3_compatible",
+      "token_in": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "token_out": "0x07b3d902783c3c12b077508c3b5c00113d1291d0",
+      "amount_in_raw": "491498481",
+      "amount_out_raw": "25999582701611467946880"
+    },
+    {
+      "chain_id": 8453,
+      "tx_hash": "0xf9a04848499e516cc9b09fc01e1e9ef05d8f344f2a2421dccf7c9a9b0375284d",
+      "log_index": 328,
+      "pool": "0x3c4384f3664b37a3cb5a5cb3452b4b4a3aa1256f",
+      "event_family": "v3_compatible",
+      "token_in": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "token_out": "0x9126236476efba9ad8ab77855c60eb5bf37586eb",
+      "amount_in_raw": "4871400",
+      "amount_out_raw": "434515926540933116864"
+    },
+    {
+      "chain_id": 8453,
+      "tx_hash": "0xf9a04848499e516cc9b09fc01e1e9ef05d8f344f2a2421dccf7c9a9b0375284d",
+      "log_index": 329,
+      "pool": "0x5a7b4970b2610aee4776a6944d9f2171ee6060b0",
+      "event_family": "v3_compatible",
+      "token_in": "0x9126236476efba9ad8ab77855c60eb5bf37586eb",
+      "token_out": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "amount_in_raw": "434515926540933116864",
+      "amount_out_raw": "4881715"
+    }
+  ],
+  "prices": [
+    {
+      "case_id": "cross_chain:0xddaace7d11713563d0b3ec40897a8715484b69a34ef546a0400fbb6f65b92dd9:0xf97bdad11ec2e641d928a7ff4223b96fba5f579674ec2be748ba0c3764c948fe",
+      "version": "prices-v1",
+      "asset": "POKT",
+      "equivalence": "assumed",
+      "equivalence_note": "WPOKT (Ethereum) and POKT (Base) are treated as the same economic asset; bridge or conversion proof is still pending.",
+      "times": [
+        1790426459,
+        1790426475
+      ],
+      "points": [
+        {
+          "chain_id": 1,
+          "market": "eth:wpokt-weth:univ2",
+          "state_block": 26061688,
+          "state_timestamp": 1790426447,
+          "base_token": "0x67f4c72a50f8df6487720261e188f2abe83f57d7",
+          "quote_token": "ETH",
+          "price": "0.000003237893595312369071367523670585219195853",
+          "fee_buy_pips": 3000,
+          "fee_sell_pips": 3000,
+          "method": "v2_getReserves; fee assumed 0.3%",
+          "source_id": "68d0971022dc6d90eabcb024e4ca686d9c9cfade8342efc5d023d539ee4a95b3:89a9974778c9a6d2e2c0e0ed79b29f776e1cc25de73f28a0a8461f1a0d7b362a",
+          "time": 1790426459,
+          "price_eth": "0.000003237893595312369071367523670585219195853",
+          "ask_eth": "0.000003247636504826849620228208295471634098147",
+          "bid_eth": "0.000003228179914526431964153421099573463538265"
+        },
+        {
+          "chain_id": 1,
+          "market": "eth:wpokt-usdt:univ4",
+          "state_block": 26061688,
+          "state_timestamp": 1790426447,
+          "base_token": "0x67f4c72a50f8df6487720261e188f2abe83f57d7",
+          "quote_token": "USDT",
+          "price": "0.007844771499694443520737119277016937277162",
+          "fee_buy_pips": 100900,
+          "fee_sell_pips": 100900,
+          "method": "v4_StateView.getSlot0",
+          "source_id": "76634e2c11d9d2f85fee997f8e16f1221074077bace5b268b9259a779f1184f9:1c7509b8e899ef479a47a7961c58c540b31846fde0ca55d9ba857f4009af18cf",
+          "conversion": {
+            "market": "eth:weth-usdt:univ3",
+            "eth_price": "2687.969319722111879382289455631285780293"
+          },
+          "time": 1790426459,
+          "price_eth": "0.000002918475089033178800678481995298425481840",
+          "ask_eth": "0.000003245996095020774997974065171058197621889",
+          "bid_eth": "0.000002624000952549731059690023161972814350723"
+        },
+        {
+          "chain_id": 8453,
+          "market": "base:weth-pokt:univ3",
+          "state_block": 51818555,
+          "state_timestamp": 1790426457,
+          "base_token": "0x764a726d9ced0433a8d7643335919deb03a9a935",
+          "quote_token": "ETH",
+          "price": "0.000003373742083013587693958696776479991908989",
+          "fee_buy_pips": 2000,
+          "fee_sell_pips": 2000,
+          "method": "v3_slot0+fee",
+          "source_id": "fd22a55121111ca987a38603909888e2cad58ae8f8a96a39f0e5078fa754135a:3db593afecbfa82cb1197046de7c3c2ac1dba93cfbadfd6924b8f3fd55c5c7fd",
+          "time": 1790426459,
+          "price_eth": "0.000003373742083013587693958696776479991908989",
+          "ask_eth": "0.000003380503089191971637233163102685362634258",
+          "bid_eth": "0.000003366994598847560518570779382927031925171"
+        },
+        {
+          "chain_id": 1,
+          "market": "eth:wpokt-weth:univ2",
+          "state_block": 26061690,
+          "state_timestamp": 1790426471,
+          "base_token": "0x67f4c72a50f8df6487720261e188f2abe83f57d7",
+          "quote_token": "ETH",
+          "price": "0.000003289380074754344554186213734839466833605",
+          "fee_buy_pips": 3000,
+          "fee_sell_pips": 3000,
+          "method": "v2_getReserves; fee assumed 0.3%",
+          "source_id": "63bcc3ab60f9d57bfb7efa63df98c13e1326bc22aebe3637450335b55a67522b:f9f184b3c3846d89b084cdb7ee45a5153f66f631119f9e2545c1ae4cfc3e1e29",
+          "time": 1790426475,
+          "price_eth": "0.000003289380074754344554186213734839466833605",
+          "ask_eth": "0.000003299277908479783905903925511373587596394",
+          "bid_eth": "0.000003279511934530081520523655093634948433104"
+        },
+        {
+          "chain_id": 1,
+          "market": "eth:wpokt-usdt:univ4",
+          "state_block": 26061690,
+          "state_timestamp": 1790426471,
+          "base_token": "0x67f4c72a50f8df6487720261e188f2abe83f57d7",
+          "quote_token": "USDT",
+          "price": "0.008049460396316660103088314895129776589991",
+          "fee_buy_pips": 100900,
+          "fee_sell_pips": 100900,
+          "method": "v4_StateView.getSlot0",
+          "source_id": "d0841ab30eae1f64a8cfeffcf8a05a39073136a1c88468ed40dba539948fe31b:4ab87a1408cb0ffaf385bb834823d6cba7d418b1a115401190feb044f046f0f0",
+          "conversion": {
+            "market": "eth:weth-usdt:univ3",
+            "eth_price": "2687.969319722111879382289455631285780293"
+          },
+          "time": 1790426475,
+          "price_eth": "0.000002994625101282343075418095286536254587680",
+          "ask_eth": "0.000003330691915562610472047709138623350670315",
+          "bid_eth": "0.000002692467428562954659108409472124746499783"
+        },
+        {
+          "chain_id": 8453,
+          "market": "base:weth-pokt:univ3",
+          "state_block": 51818563,
+          "state_timestamp": 1790426473,
+          "base_token": "0x764a726d9ced0433a8d7643335919deb03a9a935",
+          "quote_token": "ETH",
+          "price": "0.000003373742083013587693958696776479991908989",
+          "fee_buy_pips": 2000,
+          "fee_sell_pips": 2000,
+          "method": "v3_slot0+fee",
+          "source_id": "2b9c5ad391158ca2938e1373918a20b0e314f874a60a0deee000ce2a2b221be0:3db593afecbfa82cb1197046de7c3c2ac1dba93cfbadfd6924b8f3fd55c5c7fd",
+          "time": 1790426475,
+          "price_eth": "0.000003373742083013587693958696776479991908989",
+          "ask_eth": "0.000003380503089191971637233163102685362634258",
+          "bid_eth": "0.000003366994598847560518570779382927031925171"
+        }
+      ],
+      "cross_chain_gaps": [
+        {
+          "time": 1790426459,
+          "market_a": "eth:wpokt-weth:univ2",
+          "market_b": "base:weth-pokt:univ3",
+          "mid_gap_bps": "419.5582211160120640088891524675677666171",
+          "buy_a_sell_b_bps": "367.5229473597586997612287600401447331906",
+          "buy_b_sell_a_bps": "-450.5932124497743992676133738468953223500"
+        },
+        {
+          "time": 1790426459,
+          "market_a": "eth:wpokt-usdt:univ4",
+          "market_b": "base:weth-pokt:univ3",
+          "mid_gap_bps": "1559.948192435070574849983353776473766306",
+          "buy_a_sell_b_bps": "372.7623209787352099399247933136667081590",
+          "buy_b_sell_a_bps": "-2237.838915340451024504124376152070673228"
+        },
+        {
+          "time": 1790426475,
+          "market_a": "eth:wpokt-weth:univ2",
+          "market_b": "base:weth-pokt:univ3",
+          "mid_gap_bps": "256.4678034828292411074714007984425825140",
+          "buy_a_sell_b_bps": "205.2470032722359918773806886228551602569",
+          "buy_b_sell_a_bps": "-298.7459321802591085807726182154511290602"
+        },
+        {
+          "time": 1790426475,
+          "market_a": "eth:wpokt-usdt:univ4",
+          "market_b": "base:weth-pokt:univ3",
+          "mid_gap_bps": "1265.991464403678042199520832651456632674",
+          "buy_a_sell_b_bps": "108.9944197940562338861060022756508091202",
+          "buy_b_sell_a_bps": "-2035.305522508708717178113779819275035996"
+        }
+      ],
+      "definition": "price at t = pool state after the latest block with timestamp < t",
+      "limitations": [
+        "marginal price after LP fees; size impact is left to the execution component",
+        "USDT quotes are converted at the WETH/USDT mid; that hop's fee is not added",
+        "same-block transactions before the trade are not replayed",
+        "v4 currencies are not re-derived from the pool id on chain"
+      ]
+    }
+  ],
+  "provenance": [
+    {
+      "file": "case_analysis.json",
+      "sha256": "7fe31f9dbd1b914d00925cb678b98e1d69b38a0674c305e0fa9b3690d85d26b7"
+    },
+    {
+      "file": "price_snapshots.json",
+      "sha256": "6660355dd0859bdf2a6d989544059247cb3c95d1f84669034d2439a6e71bc391"
+    },
+    {
+      "file": "evidence.sqlite",
+      "sha256": "a977e813f5fb6a271d8db60b8babe9deb3b3b5dcf7e6a0583b073e00a9751bbd"
+    }
+  ],
+  "scope": "Selected cached evidence export, not raw RPC recollection or ground truth"
+}
