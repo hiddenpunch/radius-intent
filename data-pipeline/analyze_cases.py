@@ -135,6 +135,9 @@ def event_screen(logs, decoded=None):
                 known_liquidation_signature_matches=len(hits),
                 receipt_only_transfer_swap_approval=not unknown,
                 additional_event_topics=unknown,
+                unidentified_event_names=[item for item in unknown
+                    if (item["topic0"] or "").lower() not in LIQUIDATION_EVENTS],
+                cash_flow_explanation_status="not_assessed_by_event_screen",
                 conclusion="liquidation_indicator_found" if hits else
                     "no_liquidation_event_in_basic_event_receipt" if not unknown else
                     "additional_events_require_identification",

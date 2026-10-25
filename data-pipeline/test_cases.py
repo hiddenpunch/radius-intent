@@ -42,9 +42,12 @@ class CaseTests(unittest.TestCase):
         hit=a.event_screen([dict(topics_json=json.dumps([topic]),log_index=2,emitter="pool")])
         self.assertEqual(hit["known_liquidation_signature_matches"],1)
         self.assertEqual(hit["conclusion"],"liquidation_indicator_found")
+        self.assertEqual(hit["unidentified_event_names"], [])
         other=a.event_screen([dict(topics_json='["0xunknown"]',log_index=2,emitter="other")])
         self.assertEqual(other["known_liquidation_signature_matches"],0)
         self.assertFalse(other["receipt_only_transfer_swap_approval"])
+        self.assertEqual(other["unidentified_event_names"][0]["topic0"], "0xunknown")
+        self.assertEqual(other["cash_flow_explanation_status"], "not_assessed_by_event_screen")
 
     def test_reverted_subtrees_and_delegatecall_not_native_transfers(self):
         trace=dict(type="CALL",value="0x0",calls=[

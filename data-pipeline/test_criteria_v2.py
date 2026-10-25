@@ -1,7 +1,7 @@
 from fractions import Fraction as F
 import unittest
 
-from criteria_v2 import decompose
+from criteria_v2 import decompose, evaluate, evidence_keys
 
 
 def leg(side, quantity, value, time, market, tx="tx1"):
@@ -36,6 +36,8 @@ class DecomposeTests(unittest.TestCase):
         self.assertEqual(r["price_gap_pnl"], 200)
         self.assertEqual(r["net_position_change_ratio"], F(10, 110))
         self.assertEqual(r["split_fills"], dict(buy=2, sell=1))
+        self.assertEqual(r["residual_position_quantity"], 10)
+        self.assertEqual((r["unmatched_buy_quantity"], r["unmatched_sell_quantity"]), (10, 0))
 
     def test_atomic_single_transaction(self):
         price = self.prices({("P1", 7): 10, ("P2", 7): 10})
@@ -48,6 +50,71 @@ class DecomposeTests(unittest.TestCase):
             decompose([leg("buy", 1, 1, 0, "A")], price)
         with self.assertRaises(ValueError):
             decompose([leg("buy", 0, 1, 0, "A"), leg("sell", 1, 1, 0, "A")], price)
+
+
+class EvaluateTests(unittest.TestCase):
+    def setUp(self):
+        self.metrics = dict(price_gap_share=F(7, 10), trade_interval_seconds=300,
+                            net_position_change_ratio=F(3, 100), price_gap_pnl=F(10),
+                            execution_pnl=F(-2), gross_pnl=F(8))
+        self.evidence = dict.fromkeys(evidence_keys(), True)
+
+    def assess(self, gas=F(1)):
+        return evaluate(self.metrics, gas_cost=gas, evidence=self.evidence)
+
+    def test_inclusive_thresholds_and_no_ground_truth(self):
+        result = self.assess()
+        self.assertEqual(result["status"], "arbitrage_candidate")
+        self.assertEqual(result["matched_net_pnl"], 7)
+        self.assertIsNone(result["ground_truth_label"])
+
+    def test_link_tolerance_does_not_imply_position_pass(self):
+        self.metrics["net_position_change_ratio"] = F(-1, 10)
+        result = self.assess()
+        self.assertTrue(result["checks"]["quantity_tolerance"]["passed"])
+        self.assertFalse(result["checks"]["residual_position"]["passed"])
+        self.assertEqual(result["status"], "criteria_not_met")
+
+    def test_outside_time_and_quantity_boundaries(self):
+        self.metrics.update(trade_interval_seconds=301, net_position_change_ratio=F(101, 1000))
+        result = self.assess()
+        self.assertIn("link_window", result["failed"])
+        self.assertIn("quantity_tolerance", result["failed"])
+
+    def test_cost_equality_fails(self):
+        self.assertFalse(self.assess(gas=F(8))["checks"]["cost_coverage"]["passed"])
+
+    def test_missing_gas_is_not_zero(self):
+        result = self.assess(gas=None)
+        self.assertEqual(result["status"], "hold")
+        self.assertIsNone(result["matched_net_pnl"])
+        self.assertIn("cost_coverage", result["pending"])
+
+    def test_unverified_asset_stays_on_hold_even_when_rules_pass(self):
+        self.evidence["same_asset"] = None
+        result = self.assess()
+        self.assertEqual((result["rule_status"], result["status"]), ("met", "hold"))
+
+    def test_zero_gap_share_and_failed_evidence(self):
+        self.metrics["price_gap_share"] = None
+        self.evidence["cash_flows_reconciled"] = False
+        self.assertEqual(self.assess()["status"], "hold")
+
+    def test_invalid_evidence_and_negative_gas_rejected(self):
+        with self.assertRaises(ValueError):
+            self.assess(gas=-1)
+        self.evidence["same_asset"] = "assumed"
+        with self.assertRaises(ValueError):
+            self.assess()
+
+    def test_sell_first_residual_is_signed(self):
+        result = decompose([leg("sell", 110, 1210, 0, "B"),
+                            leg("buy", 100, 1000, 16, "A", "tx2")],
+                           lambda market, t, side: F(11 if market == "B" else 10))
+        self.assertEqual(result["order"], "sell_first")
+        self.assertEqual(result["trade_interval_seconds"], 16)
+        self.assertEqual(result["residual_position_quantity"], -10)
+        self.assertEqual(result["unmatched_sell_quantity"], 10)
 
 
 if __name__ == "__main__":
