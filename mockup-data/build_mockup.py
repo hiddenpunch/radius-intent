@@ -91,7 +91,10 @@ if ev_path.exists():
     for r in json.load(open(ev_path)):
         if r["id"] in idmap:
             llm[idmap[r["id"]]] = {"label": LABELS[r["llm"]], "stable": r["stable"], "conf": r["conf"], "summary": r["summary"]}
-data = {"measuredAt": "2026-09-27", "tx": tx, "profiles": P, "llm": llm}
+# 판정 기준 v2 사례 결과 (data-pipeline/apply_criteria.py 출력). 화면은 이 파일 값을 그대로 쓴다.
+crit_path = pathlib.Path(__file__).resolve().parent.parent / "data-pipeline" / "criteria_case_results.json"
+criteria = json.load(open(crit_path, encoding="utf-8")) if crit_path.exists() else None
+data = {"measuredAt": "2026-09-27", "tx": tx, "profiles": P, "llm": llm, "criteria": criteria}
 def load_template(path):
     """app/ 폴더면 shell.html + styles.css + js/*.js(이름순)를 합치고, 파일이면 그대로 읽는다."""
     p = pathlib.Path(path)

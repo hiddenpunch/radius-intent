@@ -1,0 +1,1355 @@
+{
+  "schema_version": 1,
+  "criteria_version": "arbitrage-criteria-v2",
+  "cases": [
+    {
+      "case_id": "8453:transaction:0x21805963904fb65635873a9c6bcd020f1aa850636d325b645fc723251b5298c9",
+      "kind": "atomic_candidate",
+      "legs": [
+        {
+          "chain_id": 8453,
+          "tx_hash": "0x21805963904fb65635873a9c6bcd020f1aa850636d325b645fc723251b5298c9",
+          "market": "0x2df380544b88adb3ad0a94100dcc45fd705aae2d",
+          "side": "sell",
+          "quantity": "27705097536386983663616",
+          "quote_amount_raw": "523538712",
+          "quote_token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+          "time": 1792487759,
+          "source_log_indices": [
+            296
+          ]
+        },
+        {
+          "chain_id": 8453,
+          "tx_hash": "0x21805963904fb65635873a9c6bcd020f1aa850636d325b645fc723251b5298c9",
+          "market": "0x1ef035205f94c7734827961c438474d089a334a0",
+          "side": "buy",
+          "quantity": "27705097536386983663616",
+          "quote_amount_raw": "523257749",
+          "quote_token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+          "time": 1792487759,
+          "source_log_indices": [
+            298
+          ]
+        }
+      ],
+      "metrics": {
+        "bought_quantity": "27705097536386983663616",
+        "sold_quantity": "27705097536386983663616",
+        "matched_quantity": "27705097536386983663616",
+        "residual_position_quantity": "0",
+        "unmatched_buy_quantity": "0",
+        "unmatched_sell_quantity": "0",
+        "net_position_change_ratio": "0",
+        "trade_interval_seconds": 0,
+        "order": "same_tx",
+        "time_pnl": "0",
+        "gross_pnl": "280963"
+      },
+      "pnl_unit": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913 raw units",
+      "quantity_unit": "0x07b3d902783c3c12b077508c3b5c00113d1291d0 raw units",
+      "evidence": {
+        "same_subject": true,
+        "same_asset": true,
+        "opposite_sides_distinct_markets": true,
+        "alternative_explanations_reviewed": null,
+        "cash_flows_reconciled": null
+      },
+      "decision": {
+        "criteria_version": "arbitrage-criteria-v2",
+        "threshold_status": "exploratory",
+        "status": "hold",
+        "rule_status": "pending",
+        "checks": {
+          "link_window": {
+            "value": 0,
+            "threshold": 300,
+            "operator": "<=",
+            "passed": true
+          },
+          "quantity_tolerance": {
+            "value": "0",
+            "threshold": "1/10",
+            "operator": "<=",
+            "passed": true
+          },
+          "price_gap_share": {
+            "value": null,
+            "threshold": "7/10",
+            "operator": ">=",
+            "passed": null
+          },
+          "trade_interval": {
+            "value": 0,
+            "threshold": 300,
+            "operator": "<=",
+            "passed": true
+          },
+          "residual_position": {
+            "value": "0",
+            "threshold": "3/100",
+            "operator": "<=",
+            "passed": true
+          },
+          "cost_coverage": {
+            "value": null,
+            "threshold": null,
+            "operator": ">",
+            "passed": null
+          },
+          "same_subject": {
+            "value": true,
+            "passed": true
+          },
+          "same_asset": {
+            "value": true,
+            "passed": true
+          },
+          "opposite_sides_distinct_markets": {
+            "value": true,
+            "passed": true
+          },
+          "alternative_explanations_reviewed": {
+            "value": null,
+            "passed": null
+          },
+          "cash_flows_reconciled": {
+            "value": null,
+            "passed": null
+          }
+        },
+        "pending": [
+          "price_gap_share",
+          "cost_coverage",
+          "alternative_explanations_reviewed",
+          "cash_flows_reconciled"
+        ],
+        "failed": [],
+        "matched_net_pnl": null,
+        "ground_truth_label": null
+      },
+      "observations": {
+        "gas_cost_eth": "10894629290397/500000000000000000",
+        "decoded_swaps": [
+          {
+            "chain_id": 8453,
+            "tx_hash": "0x21805963904fb65635873a9c6bcd020f1aa850636d325b645fc723251b5298c9",
+            "log_index": 296,
+            "pool": "0x2df380544b88adb3ad0a94100dcc45fd705aae2d",
+            "event_family": "v3_compatible",
+            "token_in": "0x07b3d902783c3c12b077508c3b5c00113d1291d0",
+            "token_out": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+            "amount_in_raw": "27705097536386983663616",
+            "amount_out_raw": "523538712"
+          },
+          {
+            "chain_id": 8453,
+            "tx_hash": "0x21805963904fb65635873a9c6bcd020f1aa850636d325b645fc723251b5298c9",
+            "log_index": 298,
+            "pool": "0x1ef035205f94c7734827961c438474d089a334a0",
+            "event_family": "v3_compatible",
+            "token_in": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+            "token_out": "0x07b3d902783c3c12b077508c3b5c00113d1291d0",
+            "amount_in_raw": "523257749",
+            "amount_out_raw": "27705097536386983663616"
+          }
+        ],
+        "additional_event_topics": [
+          {
+            "log_index": 299,
+            "emitter": "0x1180811cb440cafc90c5b6ce02c6f2096380e911",
+            "topic0": "0xf44f76a961397b81104563b8d0fa5dd30f18f52707808b35b7c1b32f568e4b87"
+          }
+        ],
+        "settlement_token_deltas_raw": {
+          "0x1180811cb440cafc90c5b6ce02c6f2096380e911": {
+            "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913": "280963"
+          }
+        },
+        "pre_trade_marginal_gap_bps": "25.54138727080790365495607405748912890456",
+        "mentor_confirmation": {
+          "status": "atomic_structure_confirmed",
+          "source": "사용자가 2026-10-25 대화에 전달한 멘토 회신"
+        },
+        "sandwich_screen": {
+          "status": "checked_within_scope",
+          "matches": [],
+          "swaps_checked": 39,
+          "block_number": 52849206,
+          "source": {
+            "status": "available",
+            "source_id": "6e75fcd39ccf004f50551bbf33d78be76935e24e4eb028ddbc23ad30085be6a5:79585dbe2424a9de9a84316d2473fc6d1bdc8148e874ba144a8f85d7227c1446",
+            "endpoint": "https://base-rpc.publicnode.com"
+          },
+          "errors": [],
+          "scope": "same block, same sender, opposite direction on candidate pools with another sender in between",
+          "limitations": [
+            "different-wallet operators not linked",
+            "cross-block strategies not tested",
+            "pattern alone does not prove malicious intent"
+          ]
+        }
+      },
+      "limitations": [
+        "Atomic 구조 확인과 최종 순수익 확인은 별개",
+        "거래 직전 동적 수수료 미확인: v2 수익원 분해 보류",
+        "가스비 차감 순수익 검증 대기",
+        "주변 거래 샌드위치 연관성 검증 대기",
+        "정산 컨트랙트 토큰 증가량은 송신자 지갑의 순수익이 아님"
+      ]
+    },
+    {
+      "case_id": "8453:transaction:0x878a4e0fd7e1925867ab9ab3487b6654485846f5e7aafae12975d25783a0c9cd",
+      "kind": "atomic_candidate",
+      "legs": [
+        {
+          "chain_id": 8453,
+          "tx_hash": "0x878a4e0fd7e1925867ab9ab3487b6654485846f5e7aafae12975d25783a0c9cd",
+          "market": "0x1ef035205f94c7734827961c438474d089a334a0",
+          "side": "buy",
+          "quantity": "9647664976168197095423",
+          "quote_amount_raw": "183558814",
+          "quote_token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+          "time": 1792487931,
+          "source_log_indices": [
+            489
+          ]
+        },
+        {
+          "chain_id": 8453,
+          "tx_hash": "0x878a4e0fd7e1925867ab9ab3487b6654485846f5e7aafae12975d25783a0c9cd",
+          "market": "0x2df380544b88adb3ad0a94100dcc45fd705aae2d",
+          "side": "sell",
+          "quantity": "9647664976168197095423",
+          "quote_amount_raw": "183568151",
+          "quote_token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+          "time": 1792487931,
+          "source_log_indices": [
+            490
+          ]
+        }
+      ],
+      "metrics": {
+        "bought_quantity": "9647664976168197095423",
+        "sold_quantity": "9647664976168197095423",
+        "matched_quantity": "9647664976168197095423",
+        "residual_position_quantity": "0",
+        "unmatched_buy_quantity": "0",
+        "unmatched_sell_quantity": "0",
+        "net_position_change_ratio": "0",
+        "trade_interval_seconds": 0,
+        "order": "same_tx",
+        "time_pnl": "0",
+        "gross_pnl": "9337"
+      },
+      "pnl_unit": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913 raw units",
+      "quantity_unit": "0x07b3d902783c3c12b077508c3b5c00113d1291d0 raw units",
+      "evidence": {
+        "same_subject": true,
+        "same_asset": true,
+        "opposite_sides_distinct_markets": true,
+        "alternative_explanations_reviewed": null,
+        "cash_flows_reconciled": null
+      },
+      "decision": {
+        "criteria_version": "arbitrage-criteria-v2",
+        "threshold_status": "exploratory",
+        "status": "hold",
+        "rule_status": "pending",
+        "checks": {
+          "link_window": {
+            "value": 0,
+            "threshold": 300,
+            "operator": "<=",
+            "passed": true
+          },
+          "quantity_tolerance": {
+            "value": "0",
+            "threshold": "1/10",
+            "operator": "<=",
+            "passed": true
+          },
+          "price_gap_share": {
+            "value": null,
+            "threshold": "7/10",
+            "operator": ">=",
+            "passed": null
+          },
+          "trade_interval": {
+            "value": 0,
+            "threshold": 300,
+            "operator": "<=",
+            "passed": true
+          },
+          "residual_position": {
+            "value": "0",
+            "threshold": "3/100",
+            "operator": "<=",
+            "passed": true
+          },
+          "cost_coverage": {
+            "value": null,
+            "threshold": null,
+            "operator": ">",
+            "passed": null
+          },
+          "same_subject": {
+            "value": true,
+            "passed": true
+          },
+          "same_asset": {
+            "value": true,
+            "passed": true
+          },
+          "opposite_sides_distinct_markets": {
+            "value": true,
+            "passed": true
+          },
+          "alternative_explanations_reviewed": {
+            "value": null,
+            "passed": null
+          },
+          "cash_flows_reconciled": {
+            "value": null,
+            "passed": null
+          }
+        },
+        "pending": [
+          "price_gap_share",
+          "cost_coverage",
+          "alternative_explanations_reviewed",
+          "cash_flows_reconciled"
+        ],
+        "failed": [],
+        "matched_net_pnl": null,
+        "ground_truth_label": null
+      },
+      "observations": {
+        "gas_cost_eth": "318057939769/200000000000000000",
+        "decoded_swaps": [
+          {
+            "chain_id": 8453,
+            "tx_hash": "0x878a4e0fd7e1925867ab9ab3487b6654485846f5e7aafae12975d25783a0c9cd",
+            "log_index": 489,
+            "pool": "0x1ef035205f94c7734827961c438474d089a334a0",
+            "event_family": "v3_compatible",
+            "token_in": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+            "token_out": "0x07b3d902783c3c12b077508c3b5c00113d1291d0",
+            "amount_in_raw": "183558814",
+            "amount_out_raw": "9647664976168197095423"
+          },
+          {
+            "chain_id": 8453,
+            "tx_hash": "0x878a4e0fd7e1925867ab9ab3487b6654485846f5e7aafae12975d25783a0c9cd",
+            "log_index": 490,
+            "pool": "0x2df380544b88adb3ad0a94100dcc45fd705aae2d",
+            "event_family": "v3_compatible",
+            "token_in": "0x07b3d902783c3c12b077508c3b5c00113d1291d0",
+            "token_out": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+            "amount_in_raw": "9647664976168197095423",
+            "amount_out_raw": "183568151"
+          }
+        ],
+        "additional_event_topics": [],
+        "settlement_token_deltas_raw": {
+          "0xdb3037e06f50aa0ed70514cf59f7f8c0fe471b0e": {
+            "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913": "9337"
+          }
+        },
+        "pre_trade_marginal_gap_bps": "41.58159582193851089971111834616136707991",
+        "mentor_confirmation": {
+          "status": "atomic_structure_confirmed",
+          "source": "사용자가 2026-10-25 대화에 전달한 멘토 회신"
+        },
+        "sandwich_screen": {
+          "status": "checked_within_scope",
+          "matches": [],
+          "swaps_checked": 12,
+          "block_number": 52849292,
+          "source": {
+            "status": "available",
+            "source_id": "7827a372409555f1faa54996466bb79069a15036d9fe870ada5e1e1efe8a903e:3d541058f9540969eaa176cfd778f8268b8fad64632181c9c88052decfa34946",
+            "endpoint": "https://base-rpc.publicnode.com"
+          },
+          "errors": [],
+          "scope": "same block, same sender, opposite direction on candidate pools with another sender in between",
+          "limitations": [
+            "different-wallet operators not linked",
+            "cross-block strategies not tested",
+            "pattern alone does not prove malicious intent"
+          ]
+        }
+      },
+      "limitations": [
+        "Atomic 구조 확인과 최종 순수익 확인은 별개",
+        "거래 직전 동적 수수료 미확인: v2 수익원 분해 보류",
+        "가스비 차감 순수익 검증 대기",
+        "주변 거래 샌드위치 연관성 검증 대기",
+        "정산 컨트랙트 토큰 증가량은 송신자 지갑의 순수익이 아님"
+      ]
+    },
+    {
+      "case_id": "8453:transaction:0xea324fbe9014d515fb584ce161210540a89e04f99d3091663770de16d54e9c5f",
+      "kind": "atomic_candidate",
+      "legs": [
+        {
+          "chain_id": 8453,
+          "tx_hash": "0xea324fbe9014d515fb584ce161210540a89e04f99d3091663770de16d54e9c5f",
+          "market": "0x2df380544b88adb3ad0a94100dcc45fd705aae2d",
+          "side": "sell",
+          "quantity": "25999582701611467946880",
+          "quote_amount_raw": "491677779",
+          "quote_token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+          "time": 1792487763,
+          "source_log_indices": [
+            823
+          ]
+        },
+        {
+          "chain_id": 8453,
+          "tx_hash": "0xea324fbe9014d515fb584ce161210540a89e04f99d3091663770de16d54e9c5f",
+          "market": "0x1ef035205f94c7734827961c438474d089a334a0",
+          "side": "buy",
+          "quantity": "25999582701611467946880",
+          "quote_amount_raw": "491498481",
+          "quote_token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+          "time": 1792487763,
+          "source_log_indices": [
+            825
+          ]
+        }
+      ],
+      "metrics": {
+        "bought_quantity": "25999582701611467946880",
+        "sold_quantity": "25999582701611467946880",
+        "matched_quantity": "25999582701611467946880",
+        "residual_position_quantity": "0",
+        "unmatched_buy_quantity": "0",
+        "unmatched_sell_quantity": "0",
+        "net_position_change_ratio": "0",
+        "trade_interval_seconds": 0,
+        "order": "same_tx",
+        "time_pnl": "0",
+        "gross_pnl": "179298"
+      },
+      "pnl_unit": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913 raw units",
+      "quantity_unit": "0x07b3d902783c3c12b077508c3b5c00113d1291d0 raw units",
+      "evidence": {
+        "same_subject": true,
+        "same_asset": true,
+        "opposite_sides_distinct_markets": true,
+        "alternative_explanations_reviewed": null,
+        "cash_flows_reconciled": null
+      },
+      "decision": {
+        "criteria_version": "arbitrage-criteria-v2",
+        "threshold_status": "exploratory",
+        "status": "hold",
+        "rule_status": "pending",
+        "checks": {
+          "link_window": {
+            "value": 0,
+            "threshold": 300,
+            "operator": "<=",
+            "passed": true
+          },
+          "quantity_tolerance": {
+            "value": "0",
+            "threshold": "1/10",
+            "operator": "<=",
+            "passed": true
+          },
+          "price_gap_share": {
+            "value": null,
+            "threshold": "7/10",
+            "operator": ">=",
+            "passed": null
+          },
+          "trade_interval": {
+            "value": 0,
+            "threshold": 300,
+            "operator": "<=",
+            "passed": true
+          },
+          "residual_position": {
+            "value": "0",
+            "threshold": "3/100",
+            "operator": "<=",
+            "passed": true
+          },
+          "cost_coverage": {
+            "value": null,
+            "threshold": null,
+            "operator": ">",
+            "passed": null
+          },
+          "same_subject": {
+            "value": true,
+            "passed": true
+          },
+          "same_asset": {
+            "value": true,
+            "passed": true
+          },
+          "opposite_sides_distinct_markets": {
+            "value": true,
+            "passed": true
+          },
+          "alternative_explanations_reviewed": {
+            "value": null,
+            "passed": null
+          },
+          "cash_flows_reconciled": {
+            "value": null,
+            "passed": null
+          }
+        },
+        "pending": [
+          "price_gap_share",
+          "cost_coverage",
+          "alternative_explanations_reviewed",
+          "cash_flows_reconciled"
+        ],
+        "failed": [],
+        "matched_net_pnl": null,
+        "ground_truth_label": null
+      },
+      "observations": {
+        "gas_cost_eth": "23100433477667/500000000000000000",
+        "decoded_swaps": [
+          {
+            "chain_id": 8453,
+            "tx_hash": "0xea324fbe9014d515fb584ce161210540a89e04f99d3091663770de16d54e9c5f",
+            "log_index": 823,
+            "pool": "0x2df380544b88adb3ad0a94100dcc45fd705aae2d",
+            "event_family": "v3_compatible",
+            "token_in": "0x07b3d902783c3c12b077508c3b5c00113d1291d0",
+            "token_out": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+            "amount_in_raw": "25999582701611467946880",
+            "amount_out_raw": "491677779"
+          },
+          {
+            "chain_id": 8453,
+            "tx_hash": "0xea324fbe9014d515fb584ce161210540a89e04f99d3091663770de16d54e9c5f",
+            "log_index": 825,
+            "pool": "0x1ef035205f94c7734827961c438474d089a334a0",
+            "event_family": "v3_compatible",
+            "token_in": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+            "token_out": "0x07b3d902783c3c12b077508c3b5c00113d1291d0",
+            "amount_in_raw": "491498481",
+            "amount_out_raw": "25999582701611467946880"
+          }
+        ],
+        "additional_event_topics": [
+          {
+            "log_index": 826,
+            "emitter": "0x3736bbeb24fbb40c16311e4ee04ef80c8584cdeb",
+            "topic0": "0x4c7d21c76f14f3d68e0c64daa5508819216fd4543549c6094ef86c3e72848157"
+          }
+        ],
+        "settlement_token_deltas_raw": {
+          "0x3736bbeb24fbb40c16311e4ee04ef80c8584cdeb": {
+            "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913": "179298"
+          }
+        },
+        "pre_trade_marginal_gap_bps": "14.10882436076792179970987717575889666006",
+        "mentor_confirmation": {
+          "status": "atomic_structure_confirmed",
+          "source": "사용자가 2026-10-25 대화에 전달한 멘토 회신"
+        },
+        "sandwich_screen": {
+          "status": "checked_within_scope",
+          "matches": [],
+          "swaps_checked": 81,
+          "block_number": 52849208,
+          "source": {
+            "status": "available",
+            "source_id": "358cdcf235beccfe9af8549ec5a8a5f01699c3887119fa5468afbd19494211b9:8785d5886b70710f14ea32def751119c9bb15fd0675ce192989b2307018fd55e",
+            "endpoint": "https://base-rpc.publicnode.com"
+          },
+          "errors": [],
+          "scope": "same block, same sender, opposite direction on candidate pools with another sender in between",
+          "limitations": [
+            "different-wallet operators not linked",
+            "cross-block strategies not tested",
+            "pattern alone does not prove malicious intent"
+          ]
+        }
+      },
+      "limitations": [
+        "Atomic 구조 확인과 최종 순수익 확인은 별개",
+        "거래 직전 동적 수수료 미확인: v2 수익원 분해 보류",
+        "가스비 차감 순수익 검증 대기",
+        "주변 거래 샌드위치 연관성 검증 대기",
+        "정산 컨트랙트 토큰 증가량은 송신자 지갑의 순수익이 아님"
+      ]
+    },
+    {
+      "case_id": "8453:transaction:0xf9a04848499e516cc9b09fc01e1e9ef05d8f344f2a2421dccf7c9a9b0375284d",
+      "kind": "atomic_candidate",
+      "legs": [
+        {
+          "chain_id": 8453,
+          "tx_hash": "0xf9a04848499e516cc9b09fc01e1e9ef05d8f344f2a2421dccf7c9a9b0375284d",
+          "market": "0x3c4384f3664b37a3cb5a5cb3452b4b4a3aa1256f",
+          "side": "buy",
+          "quantity": "434515926540933116864",
+          "quote_amount_raw": "4871400",
+          "quote_token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+          "time": 1792487889,
+          "source_log_indices": [
+            328
+          ]
+        },
+        {
+          "chain_id": 8453,
+          "tx_hash": "0xf9a04848499e516cc9b09fc01e1e9ef05d8f344f2a2421dccf7c9a9b0375284d",
+          "market": "0x5a7b4970b2610aee4776a6944d9f2171ee6060b0",
+          "side": "sell",
+          "quantity": "434515926540933116864",
+          "quote_amount_raw": "4881715",
+          "quote_token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+          "time": 1792487889,
+          "source_log_indices": [
+            329
+          ]
+        }
+      ],
+      "metrics": {
+        "bought_quantity": "434515926540933116864",
+        "sold_quantity": "434515926540933116864",
+        "matched_quantity": "434515926540933116864",
+        "residual_position_quantity": "0",
+        "unmatched_buy_quantity": "0",
+        "unmatched_sell_quantity": "0",
+        "net_position_change_ratio": "0",
+        "trade_interval_seconds": 0,
+        "order": "same_tx",
+        "time_pnl": "0",
+        "gross_pnl": "10315"
+      },
+      "pnl_unit": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913 raw units",
+      "quantity_unit": "0x9126236476efba9ad8ab77855c60eb5bf37586eb raw units",
+      "evidence": {
+        "same_subject": true,
+        "same_asset": true,
+        "opposite_sides_distinct_markets": true,
+        "alternative_explanations_reviewed": null,
+        "cash_flows_reconciled": null
+      },
+      "decision": {
+        "criteria_version": "arbitrage-criteria-v2",
+        "threshold_status": "exploratory",
+        "status": "hold",
+        "rule_status": "pending",
+        "checks": {
+          "link_window": {
+            "value": 0,
+            "threshold": 300,
+            "operator": "<=",
+            "passed": true
+          },
+          "quantity_tolerance": {
+            "value": "0",
+            "threshold": "1/10",
+            "operator": "<=",
+            "passed": true
+          },
+          "price_gap_share": {
+            "value": null,
+            "threshold": "7/10",
+            "operator": ">=",
+            "passed": null
+          },
+          "trade_interval": {
+            "value": 0,
+            "threshold": 300,
+            "operator": "<=",
+            "passed": true
+          },
+          "residual_position": {
+            "value": "0",
+            "threshold": "3/100",
+            "operator": "<=",
+            "passed": true
+          },
+          "cost_coverage": {
+            "value": null,
+            "threshold": null,
+            "operator": ">",
+            "passed": null
+          },
+          "same_subject": {
+            "value": true,
+            "passed": true
+          },
+          "same_asset": {
+            "value": true,
+            "passed": true
+          },
+          "opposite_sides_distinct_markets": {
+            "value": true,
+            "passed": true
+          },
+          "alternative_explanations_reviewed": {
+            "value": null,
+            "passed": null
+          },
+          "cash_flows_reconciled": {
+            "value": null,
+            "passed": null
+          }
+        },
+        "pending": [
+          "price_gap_share",
+          "cost_coverage",
+          "alternative_explanations_reviewed",
+          "cash_flows_reconciled"
+        ],
+        "failed": [],
+        "matched_net_pnl": null,
+        "ground_truth_label": null
+      },
+      "observations": {
+        "gas_cost_eth": "764100080291/200000000000000000",
+        "decoded_swaps": [
+          {
+            "chain_id": 8453,
+            "tx_hash": "0xf9a04848499e516cc9b09fc01e1e9ef05d8f344f2a2421dccf7c9a9b0375284d",
+            "log_index": 328,
+            "pool": "0x3c4384f3664b37a3cb5a5cb3452b4b4a3aa1256f",
+            "event_family": "v3_compatible",
+            "token_in": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+            "token_out": "0x9126236476efba9ad8ab77855c60eb5bf37586eb",
+            "amount_in_raw": "4871400",
+            "amount_out_raw": "434515926540933116864"
+          },
+          {
+            "chain_id": 8453,
+            "tx_hash": "0xf9a04848499e516cc9b09fc01e1e9ef05d8f344f2a2421dccf7c9a9b0375284d",
+            "log_index": 329,
+            "pool": "0x5a7b4970b2610aee4776a6944d9f2171ee6060b0",
+            "event_family": "v3_compatible",
+            "token_in": "0x9126236476efba9ad8ab77855c60eb5bf37586eb",
+            "token_out": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+            "amount_in_raw": "434515926540933116864",
+            "amount_out_raw": "4881715"
+          }
+        ],
+        "additional_event_topics": [],
+        "settlement_token_deltas_raw": {
+          "0x4d4454cfaaa011cc3a8c3527a4d59430860c70e6": {
+            "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913": "10315"
+          }
+        },
+        "pre_trade_marginal_gap_bps": "102.5710226122778810262743140562318641388",
+        "mentor_confirmation": {
+          "status": "atomic_structure_confirmed",
+          "source": "사용자가 2026-10-25 대화에 전달한 멘토 회신"
+        },
+        "sandwich_screen": {
+          "status": "checked_within_scope",
+          "matches": [],
+          "swaps_checked": 13,
+          "block_number": 52849271,
+          "source": {
+            "status": "available",
+            "source_id": "eda4753d6613efac49f0e08772f80baffddab75f9d0054e98b5286472c59ca5d:23793ef0a2734edd8a65afa3740bb201cd477d62bd01cac07f2ed1b2ef6664a4",
+            "endpoint": "https://base-rpc.publicnode.com"
+          },
+          "errors": [],
+          "scope": "same block, same sender, opposite direction on candidate pools with another sender in between",
+          "limitations": [
+            "different-wallet operators not linked",
+            "cross-block strategies not tested",
+            "pattern alone does not prove malicious intent"
+          ]
+        }
+      },
+      "limitations": [
+        "Atomic 구조 확인과 최종 순수익 확인은 별개",
+        "거래 직전 동적 수수료 미확인: v2 수익원 분해 보류",
+        "가스비 차감 순수익 검증 대기",
+        "주변 거래 샌드위치 연관성 검증 대기",
+        "정산 컨트랙트 토큰 증가량은 송신자 지갑의 순수익이 아님"
+      ]
+    },
+    {
+      "case_id": "cross_chain:0xddaace7d11713563d0b3ec40897a8715484b69a34ef546a0400fbb6f65b92dd9:0xf97bdad11ec2e641d928a7ff4223b96fba5f579674ec2be748ba0c3764c948fe",
+      "kind": "cross_chain_seed",
+      "legs": [
+        {
+          "chain_id": 1,
+          "tx_hash": "0xddaace7d11713563d0b3ec40897a8715484b69a34ef546a0400fbb6f65b92dd9",
+          "market": "eth:wpokt-weth:univ2",
+          "side": "buy",
+          "quantity": "243464389/100000",
+          "value": "1/125",
+          "time": 1790426459,
+          "source_log_indices": [
+            1087,
+            1086
+          ]
+        },
+        {
+          "chain_id": 1,
+          "tx_hash": "0xddaace7d11713563d0b3ec40897a8715484b69a34ef546a0400fbb6f65b92dd9",
+          "market": "eth:wpokt-usdt:univ4",
+          "side": "buy",
+          "quantity": "3192102313/250000",
+          "value": "21/500",
+          "time": 1790426459,
+          "source_log_indices": [
+            1096,
+            1090
+          ]
+        },
+        {
+          "chain_id": 8453,
+          "tx_hash": "0xf97bdad11ec2e641d928a7ff4223b96fba5f579674ec2be748ba0c3764c948fe",
+          "market": "base:weth-pokt:univ3",
+          "side": "sell",
+          "quantity": "15203",
+          "value": "12722590788760559/250000000000000000",
+          "time": 1790426475,
+          "source_log_indices": [
+            385,
+            384
+          ]
+        }
+      ],
+      "metrics": {
+        "matched_quantity": "15203",
+        "price_gap_pnl": "3488238785458620561167728172118940176107666917473759/1900381642750000000000000000000000000000000000000000000",
+        "time_pnl": "0",
+        "execution_pnl": "-1795876852735383165854539172118940176107666917473759/1900381642750000000000000000000000000000000000000000000",
+        "gross_pnl": "1692361932723237395313189/1900381642750000000000000000",
+        "price_gap_share": "1",
+        "trade_interval_seconds": 16,
+        "holding_seconds": 16,
+        "bought_quantity": "7601526571/500000",
+        "sold_quantity": "15203",
+        "residual_position_quantity": "26571/500000",
+        "unmatched_buy_quantity": "26571/500000",
+        "unmatched_sell_quantity": "0",
+        "net_position_change_ratio": "26571/7601526571",
+        "order": "buy_first",
+        "split_fills": {
+          "buy": 2,
+          "sell": 1
+        }
+      },
+      "pnl_unit": "ETH",
+      "quantity_unit": "POKT (동일 자산 가정)",
+      "evidence": {
+        "same_subject": true,
+        "same_asset": null,
+        "opposite_sides_distinct_markets": true,
+        "alternative_explanations_reviewed": null,
+        "cash_flows_reconciled": true
+      },
+      "decision": {
+        "criteria_version": "arbitrage-criteria-v2",
+        "threshold_status": "exploratory",
+        "status": "hold",
+        "rule_status": "met",
+        "checks": {
+          "link_window": {
+            "value": 16,
+            "threshold": 300,
+            "operator": "<=",
+            "passed": true
+          },
+          "quantity_tolerance": {
+            "value": "26571/7601526571",
+            "threshold": "1/10",
+            "operator": "<=",
+            "passed": true
+          },
+          "price_gap_share": {
+            "value": "1",
+            "threshold": "7/10",
+            "operator": ">=",
+            "passed": true
+          },
+          "trade_interval": {
+            "value": 16,
+            "threshold": 300,
+            "operator": "<=",
+            "passed": true
+          },
+          "residual_position": {
+            "value": "26571/7601526571",
+            "threshold": "3/100",
+            "operator": "<=",
+            "passed": true
+          },
+          "cost_coverage": {
+            "value": "3488238785458620561167728172118940176107666917473759/1900381642750000000000000000000000000000000000000000000",
+            "threshold": "1962426380085344725342055172118940176107666917473759/1900381642750000000000000000000000000000000000000000000",
+            "operator": ">",
+            "passed": true
+          },
+          "same_subject": {
+            "value": true,
+            "passed": true
+          },
+          "same_asset": {
+            "value": null,
+            "passed": null
+          },
+          "opposite_sides_distinct_markets": {
+            "value": true,
+            "passed": true
+          },
+          "alternative_explanations_reviewed": {
+            "value": null,
+            "passed": null
+          },
+          "cash_flows_reconciled": {
+            "value": true,
+            "passed": true
+          }
+        },
+        "pending": [
+          "same_asset",
+          "alternative_explanations_reviewed"
+        ],
+        "failed": [],
+        "matched_net_pnl": "1525812405373275835825673/1900381642750000000000000000",
+        "ground_truth_label": null
+      },
+      "observations": {
+        "execution_price_gap_bps": "178.1082084034190510097416562520555153588",
+        "reference_price_gaps": [
+          {
+            "time": 1790426459,
+            "market_a": "eth:wpokt-weth:univ2",
+            "market_b": "base:weth-pokt:univ3",
+            "mid_gap_bps": "419.5582211160120640088891524675677666171",
+            "buy_a_sell_b_bps": "367.5229473597586997612287600401447331906",
+            "buy_b_sell_a_bps": "-450.5932124497743992676133738468953223500"
+          },
+          {
+            "time": 1790426459,
+            "market_a": "eth:wpokt-usdt:univ4",
+            "market_b": "base:weth-pokt:univ3",
+            "mid_gap_bps": "1559.948192435070574849983353776473766306",
+            "buy_a_sell_b_bps": "372.7623209787352099399247933136667081590",
+            "buy_b_sell_a_bps": "-2237.838915340451024504124376152070673228"
+          },
+          {
+            "time": 1790426475,
+            "market_a": "eth:wpokt-weth:univ2",
+            "market_b": "base:weth-pokt:univ3",
+            "mid_gap_bps": "256.4678034828292411074714007984425825140",
+            "buy_a_sell_b_bps": "205.2470032722359918773806886228551602569",
+            "buy_b_sell_a_bps": "-298.7459321802591085807726182154511290602"
+          },
+          {
+            "time": 1790426475,
+            "market_a": "eth:wpokt-usdt:univ4",
+            "market_b": "base:weth-pokt:univ3",
+            "mid_gap_bps": "1265.991464403678042199520832651456632674",
+            "buy_a_sell_b_bps": "108.9944197940562338861060022756508091202",
+            "buy_b_sell_a_bps": "-2035.305522508708717178113779819275035996"
+          }
+        ],
+        "gas_cost_eth": "5477502636949/62500000000000000"
+      },
+      "limitations": [
+        "WPOKT–Base POKT 변환 관계 미확인: OP 표준 브리지 토큰 아님, 다른 브리지 연결은 문서상 정황뿐",
+        "Base 매도 직전 잔고 78,056.003271 POKT, 매수~매도 사이 유입 0건: 기존 재고로 매도(잔고 관측)",
+        "두 거래를 하나의 전략으로 연결한 것은 추정",
+        "V4 매수 ETH 원가는 WETH→USDT 경유 경로 전체에 배분",
+        "marginal price after LP fees; size impact is left to the execution component",
+        "USDT quotes are converted at the WETH/USDT mid; that hop's fee is not added",
+        "same-block transactions before the trade are not replayed",
+        "v4 currencies are not re-derived from the pool id on chain"
+      ]
+    },
+    {
+      "case_id": "8453:transaction:0x0bfc822b8afbd1c362629dab0f61ad3deb2d69f17e8d42ad71c2cdb8503e34ea",
+      "kind": "multi_swap_comparison",
+      "legs": [
+        {
+          "chain_id": 8453,
+          "tx_hash": "0x0bfc822b8afbd1c362629dab0f61ad3deb2d69f17e8d42ad71c2cdb8503e34ea",
+          "market": "0x4e392fbfe4d0557c82d2f97f02ec39daa31516dd",
+          "side": "sell",
+          "quantity": "75404734",
+          "quote_amount_raw": "31646659714876967",
+          "quote_token": "0x4200000000000000000000000000000000000006",
+          "time": 1792487967,
+          "source_log_indices": [
+            838
+          ]
+        },
+        {
+          "chain_id": 8453,
+          "tx_hash": "0x0bfc822b8afbd1c362629dab0f61ad3deb2d69f17e8d42ad71c2cdb8503e34ea",
+          "market": "0xd0b53d9277642d899df5c87a3966a349a798f224",
+          "side": "sell",
+          "quantity": "181504688",
+          "quote_amount_raw": "76171411645689828",
+          "quote_token": "0x4200000000000000000000000000000000000006",
+          "time": 1792487967,
+          "source_log_indices": [
+            841
+          ]
+        }
+      ],
+      "metrics": {
+        "bought_quantity": "0",
+        "sold_quantity": "256909422",
+        "matched_quantity": "0",
+        "residual_position_quantity": "-256909422",
+        "unmatched_buy_quantity": "0",
+        "unmatched_sell_quantity": "256909422",
+        "net_position_change_ratio": "-1",
+        "trade_interval_seconds": 0,
+        "order": "same_tx"
+      },
+      "pnl_unit": null,
+      "quantity_unit": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913 raw units",
+      "evidence": {
+        "same_subject": true,
+        "same_asset": true,
+        "opposite_sides_distinct_markets": false,
+        "alternative_explanations_reviewed": null,
+        "cash_flows_reconciled": null
+      },
+      "decision": {
+        "criteria_version": "arbitrage-criteria-v2",
+        "threshold_status": "exploratory",
+        "status": "hold",
+        "rule_status": "not_met",
+        "checks": {
+          "link_window": {
+            "value": 0,
+            "threshold": 300,
+            "operator": "<=",
+            "passed": true
+          },
+          "quantity_tolerance": {
+            "value": "1",
+            "threshold": "1/10",
+            "operator": "<=",
+            "passed": false
+          },
+          "price_gap_share": {
+            "value": null,
+            "threshold": "7/10",
+            "operator": ">=",
+            "passed": null
+          },
+          "trade_interval": {
+            "value": 0,
+            "threshold": 300,
+            "operator": "<=",
+            "passed": true
+          },
+          "residual_position": {
+            "value": "1",
+            "threshold": "3/100",
+            "operator": "<=",
+            "passed": false
+          },
+          "cost_coverage": {
+            "value": null,
+            "threshold": null,
+            "operator": ">",
+            "passed": null
+          },
+          "same_subject": {
+            "value": true,
+            "passed": true
+          },
+          "same_asset": {
+            "value": true,
+            "passed": true
+          },
+          "opposite_sides_distinct_markets": {
+            "value": false,
+            "passed": false
+          },
+          "alternative_explanations_reviewed": {
+            "value": null,
+            "passed": null
+          },
+          "cash_flows_reconciled": {
+            "value": null,
+            "passed": null
+          }
+        },
+        "pending": [
+          "price_gap_share",
+          "cost_coverage",
+          "alternative_explanations_reviewed",
+          "cash_flows_reconciled"
+        ],
+        "failed": [
+          "quantity_tolerance",
+          "residual_position",
+          "opposite_sides_distinct_markets"
+        ],
+        "matched_net_pnl": null,
+        "ground_truth_label": null
+      },
+      "observations": {
+        "gas_cost_eth": "480191192313/200000000000000000",
+        "decoded_swaps": [
+          {
+            "chain_id": 8453,
+            "tx_hash": "0x0bfc822b8afbd1c362629dab0f61ad3deb2d69f17e8d42ad71c2cdb8503e34ea",
+            "log_index": 838,
+            "pool": "0x4e392fbfe4d0557c82d2f97f02ec39daa31516dd",
+            "event_family": "v3_compatible",
+            "token_in": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+            "token_out": "0x4200000000000000000000000000000000000006",
+            "amount_in_raw": "75404734",
+            "amount_out_raw": "31646659714876967"
+          },
+          {
+            "chain_id": 8453,
+            "tx_hash": "0x0bfc822b8afbd1c362629dab0f61ad3deb2d69f17e8d42ad71c2cdb8503e34ea",
+            "log_index": 841,
+            "pool": "0xd0b53d9277642d899df5c87a3966a349a798f224",
+            "event_family": "v3_compatible",
+            "token_in": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+            "token_out": "0x4200000000000000000000000000000000000006",
+            "amount_in_raw": "181504688",
+            "amount_out_raw": "76171411645689828"
+          }
+        ],
+        "additional_event_topics": [
+          {
+            "log_index": 835,
+            "emitter": "0x1ae123eb77a73589209689dabb64723a7142adb9",
+            "topic0": "0x97c777cefca010c1fea42950a7680578ac24f7381c79ca87a31e41e4dd814889"
+          },
+          {
+            "log_index": 842,
+            "emitter": "0x1ae123eb77a73589209689dabb64723a7142adb9",
+            "topic0": "0x97c777cefca010c1fea42950a7680578ac24f7381c79ca87a31e41e4dd814889"
+          },
+          {
+            "log_index": 845,
+            "emitter": "0x72ab388e2e2f6facef59e3c3fa2c4e29011c2d38",
+            "topic0": "0x19b47279256b2a23a1665c810c8d55a1758940ee09377d4f8d26497a3577dc83"
+          },
+          {
+            "log_index": 848,
+            "emitter": "0xb775272e537cc670c65dc852908ad47015244eaf",
+            "topic0": "0x19b47279256b2a23a1665c810c8d55a1758940ee09377d4f8d26497a3577dc83"
+          }
+        ]
+      },
+      "limitations": [
+        "해석한 스왑은 같은 방향의 분할 매도이며 반대 매수 다리가 없음",
+        "매칭된 왕복 수량이 없어 수익원 분해는 해당 없음",
+        "미지원 이벤트·관측 범위 밖 거래가 있어 일반 매매 정답은 보류",
+        "잔여 수량은 해석한 스왑 범위의 수량이며 지갑 전체 잔고가 아님"
+      ]
+    },
+    {
+      "case_id": "8453:transaction:0x41bbc45aed07cc1a92d6b5d953f8b9de9c479da6d185e8de1f202701f3993d4a",
+      "kind": "multi_swap_comparison",
+      "legs": [
+        {
+          "chain_id": 8453,
+          "tx_hash": "0x41bbc45aed07cc1a92d6b5d953f8b9de9c479da6d185e8de1f202701f3993d4a",
+          "market": "0x2f42df4af5312b492e9d7f7b2110d9c7bf2d9e4f",
+          "side": "sell",
+          "quantity": "200459410768372802716",
+          "quote_amount_raw": "203223481380136692",
+          "quote_token": "0x4200000000000000000000000000000000000006",
+          "time": 1792487893,
+          "source_log_indices": [
+            348
+          ]
+        },
+        {
+          "chain_id": 8453,
+          "tx_hash": "0x41bbc45aed07cc1a92d6b5d953f8b9de9c479da6d185e8de1f202701f3993d4a",
+          "market": "0xb5f0b4ae66c14f7efaa9aa1468e8fc536a3e288c",
+          "side": "sell",
+          "quantity": "214171246607802934342",
+          "quote_amount_raw": "217120790157494389",
+          "quote_token": "0x4200000000000000000000000000000000000006",
+          "time": 1792487893,
+          "source_log_indices": [
+            351
+          ]
+        }
+      ],
+      "metrics": {
+        "bought_quantity": "0",
+        "sold_quantity": "414630657376175737058",
+        "matched_quantity": "0",
+        "residual_position_quantity": "-414630657376175737058",
+        "unmatched_buy_quantity": "0",
+        "unmatched_sell_quantity": "414630657376175737058",
+        "net_position_change_ratio": "-1",
+        "trade_interval_seconds": 0,
+        "order": "same_tx"
+      },
+      "pnl_unit": null,
+      "quantity_unit": "0xbaa5cc21fd487b8fcc2f632f3f4e8d37262a0842 raw units",
+      "evidence": {
+        "same_subject": true,
+        "same_asset": true,
+        "opposite_sides_distinct_markets": false,
+        "alternative_explanations_reviewed": null,
+        "cash_flows_reconciled": null
+      },
+      "decision": {
+        "criteria_version": "arbitrage-criteria-v2",
+        "threshold_status": "exploratory",
+        "status": "hold",
+        "rule_status": "not_met",
+        "checks": {
+          "link_window": {
+            "value": 0,
+            "threshold": 300,
+            "operator": "<=",
+            "passed": true
+          },
+          "quantity_tolerance": {
+            "value": "1",
+            "threshold": "1/10",
+            "operator": "<=",
+            "passed": false
+          },
+          "price_gap_share": {
+            "value": null,
+            "threshold": "7/10",
+            "operator": ">=",
+            "passed": null
+          },
+          "trade_interval": {
+            "value": 0,
+            "threshold": 300,
+            "operator": "<=",
+            "passed": true
+          },
+          "residual_position": {
+            "value": "1",
+            "threshold": "3/100",
+            "operator": "<=",
+            "passed": false
+          },
+          "cost_coverage": {
+            "value": null,
+            "threshold": null,
+            "operator": ">",
+            "passed": null
+          },
+          "same_subject": {
+            "value": true,
+            "passed": true
+          },
+          "same_asset": {
+            "value": true,
+            "passed": true
+          },
+          "opposite_sides_distinct_markets": {
+            "value": false,
+            "passed": false
+          },
+          "alternative_explanations_reviewed": {
+            "value": null,
+            "passed": null
+          },
+          "cash_flows_reconciled": {
+            "value": null,
+            "passed": null
+          }
+        },
+        "pending": [
+          "price_gap_share",
+          "cost_coverage",
+          "alternative_explanations_reviewed",
+          "cash_flows_reconciled"
+        ],
+        "failed": [
+          "quantity_tolerance",
+          "residual_position",
+          "opposite_sides_distinct_markets"
+        ],
+        "matched_net_pnl": null,
+        "ground_truth_label": null
+      },
+      "observations": {
+        "gas_cost_eth": "6446144667793/1000000000000000000",
+        "decoded_swaps": [
+          {
+            "chain_id": 8453,
+            "tx_hash": "0x41bbc45aed07cc1a92d6b5d953f8b9de9c479da6d185e8de1f202701f3993d4a",
+            "log_index": 348,
+            "pool": "0x2f42df4af5312b492e9d7f7b2110d9c7bf2d9e4f",
+            "event_family": "v3_compatible",
+            "token_in": "0xbaa5cc21fd487b8fcc2f632f3f4e8d37262a0842",
+            "token_out": "0x4200000000000000000000000000000000000006",
+            "amount_in_raw": "200459410768372802716",
+            "amount_out_raw": "203223481380136692"
+          },
+          {
+            "chain_id": 8453,
+            "tx_hash": "0x41bbc45aed07cc1a92d6b5d953f8b9de9c479da6d185e8de1f202701f3993d4a",
+            "log_index": 351,
+            "pool": "0xb5f0b4ae66c14f7efaa9aa1468e8fc536a3e288c",
+            "event_family": "v3_compatible",
+            "token_in": "0xbaa5cc21fd487b8fcc2f632f3f4e8d37262a0842",
+            "token_out": "0x4200000000000000000000000000000000000006",
+            "amount_in_raw": "214171246607802934342",
+            "amount_out_raw": "217120790157494389"
+          }
+        ],
+        "additional_event_topics": [
+          {
+            "log_index": 354,
+            "emitter": "0xfe78a4cb08783632c3a2a3cab8b83830d3c5dda7",
+            "topic0": "0x09625cab8c2e814f2fecee9e0277000f0d6f2bfe16735bac4913f59136cde081"
+          },
+          {
+            "log_index": 355,
+            "emitter": "0x290e41f7b52dbd2dc1e3009fe19e6a824f296a42",
+            "topic0": "0x858ca532ad00ebb4d1c8c4fa77d87a5a8f4955e607f96bce1b600eed67d4c2b0"
+          },
+          {
+            "log_index": 359,
+            "emitter": "0xc2efa8c8320c10cadd94609412f40d772f70d23a",
+            "topic0": "0x300b4a9ac356114be2eaffe0f530cd615f14560df4b634adc11142d1358e8976"
+          }
+        ]
+      },
+      "limitations": [
+        "해석한 스왑은 같은 방향의 분할 매도이며 반대 매수 다리가 없음",
+        "매칭된 왕복 수량이 없어 수익원 분해는 해당 없음",
+        "미지원 이벤트·관측 범위 밖 거래가 있어 일반 매매 정답은 보류",
+        "잔여 수량은 해석한 스왑 범위의 수량이며 지갑 전체 잔고가 아님"
+      ]
+    }
+  ],
+  "counts": {
+    "atomic_candidate": 4,
+    "cross_chain_seed": 1,
+    "multi_swap_comparison": 2
+  },
+  "provenance": [
+    {
+      "file": "case_analysis.json",
+      "sha256": "7fe31f9dbd1b914d00925cb678b98e1d69b38a0674c305e0fa9b3690d85d26b7"
+    },
+    {
+      "file": "price_snapshots.json",
+      "sha256": "6660355dd0859bdf2a6d989544059247cb3c95d1f84669034d2439a6e71bc391"
+    },
+    {
+      "file": "evidence.sqlite",
+      "sha256": "a977e813f5fb6a271d8db60b8babe9deb3b3b5dcf7e6a0583b073e00a9751bbd"
+    }
+  ],
+  "note": "수치 조건 통과와 근거 확인·정답 라벨은 별개. 모든 결과는 검토용."
+}
