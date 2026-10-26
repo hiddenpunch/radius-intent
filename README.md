@@ -271,3 +271,20 @@ DELEGATECALL도 별도로 기록한다. 제공자 오류는 `unavailable_request
 현재 `case_progress`는 구조·경로 근거 확인 24건, 분석 후 추가 증거 필요 11건이다.
 분석 수행 여부와 정답 라벨 확정을 구분하며 `reviews`와 `evaluated_cases`는 0건이다.
 회귀 테스트 23개와 전체 사례의 오프라인 재실행을 통과했다.
+
+### 무작위 활동 EOA 선별 (담당자 제공 300개)
+
+담당자가 준 최근 24시간 활동 EOA 300개를 PoC 규칙과 단순 자동화 지표로 훑어
+"판정 나옴 / 판정 없음"으로 나누고, 담당자 검토용 대표 사례(각 5개)를 뽑는다.
+
+```bash
+# 레포 루트 .env 에 ALCHEMY_API_KEY 필요 (Base Mainnet 을 켠 Alchemy 앱)
+python3 data-pipeline/screen_addresses.py radius-data/random300/addresses.txt
+python3 -m unittest discover -s data-pipeline -p "test_screen_addresses.py"
+```
+
+- 주소 목록과 결과는 회사 데이터라 `radius-data/random300/`(레포 제외)에 둔다.
+- Base Blockscout 공개 API는 자동 요청을 403으로 막고, Blockscout·Etherscan의 Base API는 유료 플랜 전용이라 Alchemy 무료 등급을 쓴다.
+- Alchemy는 Base에서 내부 거래와 호출 함수 이름을 주지 않는다. 컨트랙트가 돌려준 ETH는 보이지 않고, 내가 보낸 거래에서 토큰이 오가면 swap 으로 근사한다. 브리지 이름이 없어 규칙의 사이클(입금→매수→브리지)은 거의 잡히지 않는다.
+- 주소당 송신·수신 최근 1,000건만 본다. 송신 기록이 7일 미만이면 "사람 행동에 가까움" 대신 판정 보류로 둔다.
+- "판정 없음"은 비아비트라지 정답이 아니다. 담당자 검토 결과가 오기 전까지 어떤 판정도 정답으로 쓰지 않는다.
