@@ -7,9 +7,11 @@
   - Blockscout 공개 API는 자동 요청을 막고(403), 공개 RPC 는 주소별 이력을 주지 않아 Alchemy 를 쓴다.
   - Base 에서는 내부 거래(internal) 범주를 주지 않으므로, 컨트랙트가 돌려준 ETH 는 보이지 않는다.
   - 호출 함수 이름도 없어서, 같은 거래에서 토큰이 오가면 swap 으로 본다 (근사).
+  - 토큰만 나간 내 거래는 잔고 비교로 돌려받은 ETH 를 구해 토큰→ETH 매도를 보충한다 (최근 --eth-back-limit 건).
+  - 송신·수신 목록은 기간이 다르게 끝나므로 짧은 쪽을 이어 받고, 그래도 남는 앞부분은 공통 구간 밖으로 뺀다.
 
 사용:
-  python3 data-pipeline/screen_addresses.py [주소파일] [--out 폴더] [--limit N]
+  python3 data-pipeline/screen_addresses.py [주소파일] [--out 폴더] [--limit N] [--eth-back-limit N]
   키는 레포 루트 .env 의 ALCHEMY_API_KEY 에서 읽는다 (출력하지 않음).
 결과(레포에 넣지 않음): <out>/raw/<주소>.json, <out>/results.json, <out>/summary.md
 """
@@ -21,7 +23,16 @@ import build_packs as bp  # noqa: E402  (규칙 엔진 실행·특징 계산 재
 
 DEFAULT_IN = ROOT / "radius-data" / "random300" / "addresses.txt"
 DEFAULT_OUT = ROOT / "radius-data" / "random300"
-PATTERN_VERDICTS = {"아비트라지 후보 (대응 시장 미검증)", "체인 간 아비트라지 봇", "왕복 스왑 봇", "거래소 중계 지갑", "주소 위장 공격"}
+PATTERN_VERDICTS = {"아비트라지 후보 (대응 시장 미검증)", "왕복 스왑 봇", "거래소 중계 지갑", "주소 위장 공격"}
+UNEVALUABLE = ["cycle (브리지 식별 불가)"]  # Alchemy 에 함수·컨트랙트 이름이 없어 rules.js 의 isBridge 가 참이 될 수 없다
+# 매수·매도 기준 자산 (Base 컨트랙트). ETH 는 wei 로 따로 본다
+BASE_ASSETS = {"0x4200000000000000000000000000000000000006",  # WETH
+               "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",  # USDC
+               "0xd9aaec86b65d86f6a7b5b1b0c42ffa531710b6ca"}  # USDbC
+# rules.js 는 고치지 않고 m 값으로 방향을 알린다. 매수 값은 isBuy 의 /ETHForTokens/ 에 맞는다.
+# 매도 값은 isSell 의 /TokensForETH/ 에 맞고, isBuy 의 /swap/ 에 걸리지 않게 "swap" 을 넣지 않는다
+BUY_M, SELL_M = "swapExactETHForTokens", "sellTokensForETH"
+DIRECTION = {"out": "fromAddress", "in": "toAddress"}
 
 
 def env_key(name):
@@ -48,30 +59,91 @@ class Alchemy:
                 time.sleep(0.4)  # 무료 등급 처리량 안에서 천천히
                 return res["result"]
             except urllib.error.HTTPError as e:
+                if e.code == 403:
+                    body = e.read().decode(errors="replace")
+                    if any(w in body.lower() for w in ("not enabled", "not allowed", "permission")):  # 권한 문제는 재시도해도 안 된다
+                        sys.exit(f"Alchemy 권한 오류로 멈춥니다 ({method}): {body[:300]}")
                 if e.code in (403, 429, 500, 502, 503) and i < 5:  # 무료 등급은 처리량을 넘으면 403·429 를 돌려준다
                     time.sleep(3 * (i + 1))
                     continue
                 raise
 
-    def transfers(self, addr, direction):
+    def transfers(self, addr, direction, page_key=None):
         p = {direction: addr, "category": ["external", "erc20"], "withMetadata": True,
              "excludeZeroValue": False, "maxCount": "0x3e8", "order": "desc"}
+        if page_key:
+            p["pageKey"] = page_key
         r = self.call("alchemy_getAssetTransfers", [p])
-        return r["transfers"], "pageKey" in r
+        return r["transfers"], r.get("pageKey")
 
 
-def fetch(al, addr, raw_dir):
+def stamp(t):
+    return t["metadata"]["blockTimestamp"].replace("Z", "").split(".")[0]
+
+
+def oldest(ts):
+    return min(stamp(t) for t in ts)
+
+
+def fetch(al, addr, raw_dir, eth_back_limit=200):
     f = raw_dir / f"{addr}.json"
-    if f.exists():
-        return json.loads(f.read_text())
-    out_t, out_more = al.transfers(addr, "fromAddress")
-    in_t, in_more = al.transfers(addr, "toAddress")
-    d = {"address": addr, "nonce": int(al.call("eth_getTransactionCount", [addr, "latest"]), 16),
-         "code": al.call("eth_getCode", [addr, "latest"]),
-         "out": out_t, "in": in_t, "truncated": {"out": out_more, "in": in_more},
-         "fetched_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
-    f.write_text(json.dumps(d))
+    d = json.loads(f.read_text()) if f.exists() else {}
+    if "pages" not in d:  # 예전 캐시는 다음 페이지 키가 없어 처음부터 다시 받는다
+        d = {"address": addr, "nonce": int(al.call("eth_getTransactionCount", [addr, "latest"]), 16),
+             "code": al.call("eth_getCode", [addr, "latest"])}
+        keys, pages = {}, {"out": 1, "in": 1}
+        for k in ("out", "in"):
+            d[k], keys[k] = al.transfers(addr, DIRECTION[k])
+        # 송신은 스왑 한 번에 2줄, 수신은 1줄이라 같은 1,000건이라도 끝나는 시각이 다르다.
+        # 더 짧은 기간에서 끝난 쪽이 잘렸으면 그쪽만 다른 쪽의 가장 오래된 시각까지 이어 받는다 (추가 최대 5페이지)
+        if d["out"] and d["in"]:
+            s = "out" if oldest(d["out"]) > oldest(d["in"]) else "in"
+            o = "in" if s == "out" else "out"
+            while keys[s] and pages[s] <= 5 and oldest(d[s]) > oldest(d[o]):
+                more, keys[s] = al.transfers(addr, DIRECTION[s], keys[s])
+                d[s] += more
+                pages[s] += 1
+        d.update(truncated={k: bool(keys[k]) for k in keys}, pages=pages,
+                 fetched_at=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()))
+        f.write_text(json.dumps(d))
+    if fill_eth_back(al, d, eth_back_limit):
+        f.write_text(json.dumps(d))
     return d
+
+
+def is_sell_candidate(r):
+    """토큰만 나가고 들어온 토큰·보낸 ETH 가 없는 내 거래. 컨트랙트가 ETH 를 돌려줬다면 토큰→ETH 매도다.
+    기준 자산만 나간 거래(USDC→ETH 등)는 매도로 보지 않는다."""
+    raw = r.get("tok_raw") or []
+    return (r["out"] and raw and all(s == "-" for s, _, _, _ in raw) and r["wei"] == "0"
+            and any(c not in BASE_ASSETS for _, c, _, _ in raw))
+
+
+def fill_eth_back(al, d, limit):
+    """매도 후보가 받은 ETH = (블록 잔고 - 직전 블록 잔고) + 가스비. 최근 limit 건만, 새로 구한 것이 있으면 True."""
+    block = {t["hash"]: int(t["blockNum"], 16) for t in d["out"] + d["in"]}
+    busy = collections.Counter(block.values())
+    eb = d.setdefault("eth_back", {})
+    new = False
+    for r in [r for r in reversed(to_rows(d)) if is_sell_candidate(r)][:limit]:
+        h, b = r["h"], block[r["h"]]
+        if h in eb:
+            continue
+        if busy[b] > 1:  # 같은 블록의 다른 이동과 섞여 판단 불가
+            eb[h] = None
+        else:
+            rc = al.call("eth_getTransactionReceipt", [h])
+            fee = int(rc["gasUsed"], 16) * int(rc["effectiveGasPrice"], 16) + int(rc.get("l1Fee") or "0x0", 16)
+            bal = [int(al.call("eth_getBalance", [d["address"], hex(n)]), 16) for n in (b - 1, b)]
+            eb[h] = str(bal[1] - bal[0] + fee)
+        new = True
+    return new
+
+
+def common_start(d):
+    """잘린 쪽들의 가장 오래된 시각 중 가장 늦은 값. 이보다 앞선 행은 반대쪽 기록이 없을 수 있다."""
+    s = [oldest(d[k]) for k in ("out", "in") if d["truncated"][k] and d[k]]
+    return max(s) if s else None
 
 
 def raw_value(t):
@@ -84,13 +156,14 @@ def to_rows(d):
     """Alchemy 이력을 규칙 엔진 행 형식으로 바꾼다 (build_packs.rows_from_sample 과 같은 모양)."""
     a = d["address"].lower()
     own = {t["hash"] for t in d["out"] if t["category"] == "external" and t["from"].lower() == a}
+    eb = d.get("eth_back") or {}
     by_hash = {}
     for t in d["out"] + d["in"]:
         h = t["hash"]
         r = by_hash.get(h)
-        if r is None:
-            r = dict(t=t["metadata"]["blockTimestamp"].replace("Z", "").split(".")[0], out=h in own, m="",
-                     wei="0", peer="", pn="", pc=False, tok=[], ok=True, h=h)
+        if r is None:  # tok_raw: [부호, 컨트랙트, raw 정수 문자열, 상대 주소]. tok 는 rules.js 형식 그대로
+            r = dict(t=stamp(t), out=h in own, m="",
+                     wei="0", peer="", pn="", pc=False, tok=[], tok_raw=[], ok=True, h=h)
             by_hash[h] = r
         frm, to = t["from"].lower(), (t["to"] or "").lower()
         if t["category"] == "external":
@@ -102,17 +175,33 @@ def to_rows(d):
             dec = int((t.get("rawContract") or {}).get("decimal") or "0x0", 16)
             amt = raw_value(t) / 10 ** dec if dec else float(t.get("value") or 0)
             sym = t.get("asset") or (t.get("rawContract") or {}).get("address", "?")[:10]
+            con = ((t.get("rawContract") or {}).get("address") or "").lower()
             if frm == a:
                 r["tok"].append(["-", sym, amt])
+                r["tok_raw"].append(["-", con, str(raw_value(t)), to])
             if to == a:
                 r["tok"].append(["+", sym, amt])
+                r["tok_raw"].append(["+", con, str(raw_value(t)), frm])
                 if not r["peer"]:
                     r["peer"] = t["from"]
     rows = list(by_hash.values())
-    for r in rows:  # 함수 이름이 없어서, 내가 보낸 거래에서 토큰이 오가면 swap 으로 본다
-        signs = {s for s, _, _ in r["tok"]}
-        if r["out"] and "+" in signs and ("-" in signs or int(r["wei"]) > 0):
+    for r in rows:  # 함수 이름이 없어서 내 거래의 토큰 이동으로 방향을 정한다
+        if not r["out"]:
+            continue
+        ins = {c for s, c, _, _ in r["tok_raw"] if s == "+"}
+        outs = {c for s, c, _, _ in r["tok_raw"] if s == "-"}
+        paid = int(r["wei"]) > 0
+        rcpt = {cp for s, _, _, cp in r["tok_raw"] if s == "-"}
+        if (paid or outs & BASE_ASSETS) and ins - BASE_ASSETS:
+            r["m"] = BUY_M
+        elif outs - BASE_ASSETS and ins & BASE_ASSETS:
+            r["m"] = SELL_M
+        elif ins and (outs or paid):
             r["m"] = "swap"
+        elif is_sell_candidate(r) and int(eb.get(r["h"]) or 0) > 0:  # 잔고 비교로 ETH 를 돌려받은 토큰 거래
+            r["m"], r["eth_back"] = SELL_M, eb[r["h"]]
+        elif len(rcpt) == 1:  # 토큰 송금: 컨트랙트가 아니라 받는 사람이 상대. 여럿이면(일괄 송금) 컨트랙트로 둔다
+            r["peer"] = rcpt.pop()
     rows.sort(key=lambda r: r["t"])
     return rows
 
@@ -132,13 +221,13 @@ def extra_flags(rows, d):
         if len(out) >= 20 and top_n / len(out) >= 0.8:
             flags["one_contract_repeat"] = True
     gains = []  # 내가 보낸 한 거래 안에서 같은 토큰이 나갔다가 더 많이 돌아옴 (EOA 가 이익을 직접 받는 Atomic 흔적)
-    for r in out:
-        net = collections.defaultdict(float)
+    for r in out:  # 같은 심볼이라도 컨트랙트가 다르면 다른 토큰. raw 정수로 더해 오차를 없앤다
+        net = collections.defaultdict(int)
         seen = collections.defaultdict(set)
-        for s, sym, v in r["tok"]:
-            net[sym] += v if s == "+" else -v
-            seen[sym].add(s)
-        cyc = [sym for sym in net if seen[sym] == {"+", "-"} and net[sym] > 0]
+        for s, con, v, _ in r["tok_raw"]:
+            net[con] += int(v) if s == "+" else -int(v)
+            seen[con].add(s)
+        cyc = [con for con in net if seen[con] == {"+", "-"} and net[con] > 0]
         if cyc:
             gains.append(r["h"])
     if gains:
@@ -164,14 +253,20 @@ def reasons(res):
         rs.append(("한 거래 안 같은 토큰 순증가", f"한 거래 안 같은 토큰 순증가 {f['same_token_gain_txs']}건"))
     if res["rules"].get("lookalike", {}).get("hit"):
         rs.append(("위장 주소 접촉", f"위장 주소 접촉 {res['rules']['lookalike']['n']}건"))
+    if res["rules"].get("allday", {}).get("hit"):
+        rs.append(("24시간 고른 활동", f"24시간 고른 활동 (시간대 균등도 {res['rules']['allday']['even']})"))
     return rs
 
 
 def screen(addr, d):
-    rows = to_rows(d)
-    if not rows:
+    every = to_rows(d)
+    if not every:
         return {"address": addr, "nonce": d["nonce"], "records": 0, "group": "no_signal", "reasons": [], "note": "이력 없음"}
+    start = common_start(d)
+    rows = [r for r in every if start is None or r["t"] >= start]  # 송신·수신을 함께 보는 규칙은 공통 구간만
     rules = bp.rule_results(rows, "screen_" + addr[2:10])
+    if len(rows) < len(every):  # 위장 주소 수신은 송신 기간과 상관없으니 전체 행으로 본다
+        rules["lookalike"] = bp.rule_results(every, "screen_" + addr[2:10])["lookalike"]
     feat = bp.features(rows)
     outs = [r for r in rows if r["out"]]
     out_days = (bp.ts(outs[-1]["t"]) - bp.ts(outs[0]["t"])).total_seconds() / 86400 if len(outs) > 1 else 0
@@ -179,6 +274,7 @@ def screen(addr, d):
         rules["raw_verdict"], rules["verdict"] = rules["verdict"], f"판정 보류 (송신 기록 {out_days:.1f}일치)"
     res = {"address": addr, "nonce": d["nonce"], "records": len(rows), "outgoing": feat["outgoing"],
            "span_days": feat["span_days"], "window": [rows[0]["t"], rows[-1]["t"]], "truncated": d["truncated"],
+           "pages": d.get("pages"), "common_start": start, "cut_rows": len(every) - len(rows), "unevaluable": UNEVALUABLE,
            "hour_evenness": feat["hour_evenness_0to1"], "gap_median_s": feat["outgoing_gap_seconds"]["median"],
            "distinct_peers_out": feat["distinct_counterparties_out"], "rules": rules, "flags": extra_flags(rows, d)}
     rs = reasons(res)
@@ -210,11 +306,11 @@ def pick_representatives(results, k=5):
     return chosen
 
 
-def summary_md(results, reps):
+def summary_md(results, reps, errors=0):
     c = collections.Counter(r["group"] for r in results)
     why = collections.Counter(c for r in results for c in r.get("reason_codes", []))
     lines = ["# 무작위 활동 EOA 선별 결과", "",
-             f"대상 {len(results)}개 · 판정 나옴 {c['pattern']}개 · 판정 없음 {c['no_signal']}개", "",
+             f"대상 {len(results) + errors}개 · 판정 나옴 {c['pattern']}개 · 판정 없음 {c['no_signal']}개 · 오류 {errors}개", "",
              "판정 없음은 '아님'이 아니라 '이 기준으로 걸린 것이 없음'이다. 정답 라벨이 아니다.", "",
              "## 판정 이유별 개수", "", "| 이유 | 주소 수 |", "| --- | --- |"]
     lines += [f"| {k} | {v} |" for k, v in why.most_common()]
@@ -223,7 +319,9 @@ def summary_md(results, reps):
         g = "판정 나옴" if r["group"] == "pattern" else "판정 없음"
         basis = "; ".join(r["reasons"]) or f"규칙 결과: {r['rules']['verdict']}"
         lines.append(f"| {g} | `{r['address']}` | {r['nonce']} | {r['records']}({r['outgoing']}) | {r['span_days']} | {basis} |")
-    lines += ["", "데이터: Alchemy Base (external·erc20 이동, 주소당 송신·수신 최근 1,000건). 내부 거래와 호출 함수 이름이 없어 swap 은 토큰 이동으로 근사함."]
+    lines += ["", "데이터: Alchemy Base (external·erc20 이동, 주소당 송신·수신 최근 1,000건). 내부 거래와 호출 함수 이름이 없어 swap 은 토큰 이동으로 근사함.",
+              "", "- 평가 불가: 사이클(입금→매수→브리지). Alchemy 에 함수·컨트랙트 이름이 없어 브리지를 식별할 수 없다.",
+              "- 토큰→ETH 매도는 잔고 비교로 보충했다. 주소당 상한(최근 건수) 밖은 미관측이다."]
     return "\n".join(lines) + "\n"
 
 
@@ -232,6 +330,7 @@ def main():
     ap.add_argument("addresses", nargs="?", type=pathlib.Path, default=DEFAULT_IN)
     ap.add_argument("--out", type=pathlib.Path, default=DEFAULT_OUT)
     ap.add_argument("--limit", type=int)
+    ap.add_argument("--eth-back-limit", type=int, default=200, help="주소당 잔고 비교로 확인할 최근 매도 후보 수")
     a = ap.parse_args()
     addrs = [x.strip().lower() for x in a.addresses.read_text().split() if x.strip().startswith("0x")][: a.limit]
     raw = a.out / "raw"
@@ -240,15 +339,18 @@ def main():
     results = []
     for i, addr in enumerate(addrs, 1):
         try:
-            results.append(screen(addr, fetch(al, addr, raw)))
+            results.append(screen(addr, fetch(al, addr, raw, a.eth_back_limit)))
         except Exception as e:  # 한 주소 실패로 전체를 멈추지 않는다
             results.append({"address": addr, "group": "error", "error": str(e)[:300], "reasons": [], "records": 0})
+        if i == 3 and all(r["group"] == "error" for r in results):  # 처음부터 연달아 실패하면 설정 문제로 보고 멈춘다
+            sys.exit(f"처음 3개 주소가 모두 실패해 멈춥니다: {results[-1]['error']}")
         if i % 25 == 0:
             print(f"{i}/{len(addrs)}", flush=True)
-    reps = pick_representatives([r for r in results if r["group"] != "error"])
+    ok = [r for r in results if r["group"] != "error"]
+    reps = pick_representatives(ok)
     (a.out / "results.json").write_text(json.dumps({"results": results, "representatives": [r["address"] for r in reps]},
                                                     ensure_ascii=False, indent=1))
-    (a.out / "summary.md").write_text(summary_md([r for r in results if r["group"] != "error"], reps))
+    (a.out / "summary.md").write_text(summary_md(ok, reps, len(results) - len(ok)))
     c = collections.Counter(r["group"] for r in results)
     print(dict(c), "->", a.out / "summary.md")
 
