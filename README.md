@@ -275,15 +275,20 @@ DELEGATECALL도 별도로 기록한다. 제공자 오류는 `unavailable_request
 분석 수행 여부와 정답 라벨 확정을 구분하며 `reviews`와 `evaluated_cases`는 0건이다.
 회귀 테스트 23개와 전체 사례의 오프라인 재실행을 통과했다.
 
-### 멘토 회신 반영: 대표·비교 사례 v2 일괄 적용
+### 무작위 활동 EOA 선별 (담당자 제공 300개)
+
+담당자가 준 최근 24시간 활동 EOA 300개를 PoC 규칙과 단순 자동화 지표로 훑어
+"판정 나옴 / 판정 없음"으로 나누고, 담당자 검토용 대표 사례(각 5개)를 뽑는다.
 
 ```bash
-python3 data-pipeline/apply_criteria.py
-python3 -m unittest discover -s data-pipeline -q
+# 레포 루트 .env 에 ALCHEMY_API_KEY 필요 (Base Mainnet 을 켠 Alchemy 앱)
+python3 data-pipeline/screen_addresses.py radius-data/random300/addresses.txt
+python3 -m unittest discover -s data-pipeline -p "test_screen_addresses.py"
 ```
 
-공유한 캐시 발췌 입력만으로 Atomic 4건, POKT 1건, 단방향 분할 비교 2건을 재현한다.
-[결과 문서](data-pipeline/CRITERIA_CASE_RESULTS.md)와 [JSON](data-pipeline/criteria_case_results.json)은
-같은 계산 결과에서 생성된다. POKT는 수치 조건 통과·근거 확인 보류, Atomic은 구조 확인·수익원 검증 보류,
-비교 사례는 반대 방향 다리 미확인·일반 매매 정답 보류로 표시한다.
-[재현·진행 상태](data-pipeline/COMMON_WORK.md)에 원본 캐시 재추출 방법과 남은 작업을 기록했다.
+- 주소 목록과 결과는 회사 데이터라 `radius-data/random300/`(레포 제외)에 둔다. 레포에는 대표 사례 주소를 앞 6자·끝 4자만 남긴 요약본 `data-pipeline/reports/random300_summary.md`만 올린다.
+- Base Blockscout 공개 API는 자동 요청을 403으로 막고, Blockscout·Etherscan의 Base API는 유료 플랜 전용이라 Alchemy 무료 등급을 쓴다.
+- Alchemy는 Base에서 내부 거래와 호출 함수 이름을 주지 않는다. 내가 보낸 거래에서 토큰이 오가면 swap 으로 근사하고, 기준 자산(WETH·USDC·USDbC·ETH)의 방향으로 매수·매도를 나눈다. 브리지 이름이 없어 규칙의 사이클(입금→매수→브리지)은 잡을 수 없다(평가 불가).
+- 컨트랙트가 돌려준 ETH는 보이지 않아, 토큰만 나간 내 거래는 직전 블록과 해당 블록의 잔고 차이에 가스비를 더해 받은 ETH를 구하고 0보다 크면 매도로 본다. 주소당 최근 200건(`--eth-back-limit`)만 확인하고 그 밖은 미관측이다. 같은 블록에 다른 기록이 있으면 판단하지 않는다.
+- 주소당 송신·수신 최근 1,000건을 받는다. 송신은 스왑 한 번에 2줄이라 수신보다 기간이 짧게 끝나므로, 짧은 쪽을 최대 5페이지 더 받아 기간을 맞춘다. 그래도 남는 앞부분은 공통 구간 밖으로 빼고(`common_start`, `cut_rows`), 위장 주소 접촉만 전체 수신으로 본다. 송신 기록이 7일 미만이면 "사람 행동에 가까움" 대신 판정 보류로 둔다.
+- "판정 없음"은 비아비트라지 정답이 아니다. 담당자 검토 결과가 오기 전까지 어떤 판정도 정답으로 쓰지 않는다.
