@@ -176,6 +176,9 @@ sqlite3 data-pipeline/output/base-pilot/evidence.sqlite \
 ```
 
 검토 기준은 [판정 기준 v2](data-pipeline/CRITERIA_v2.md)(`arbitrage-criteria-v2`)를 따른다.
+2026-10-25 멘토 회신을 반영한 [Plan A·B 공통 작업 기록](data-pipeline/COMMON_WORK.md)에
+초기 파라미터의 이유·포함·누락·검증 계획과 남은 작업을 정리했다.
+`criteria_v2.evaluate`는 조건별 통과 여부와 근거 부족에 따른 보류를 반환하며 정답 라벨을 자동 생성하지 않는다.
 v2 검토는 유형(`episode_type`), 수익원 분해 값, 연결 근거 Tx를 함께 기록하고,
 `positive`는 `linkage_criteria_met`, `contemporaneous_price_gap`, `profit_from_price_gap`,
 `alternative_explanations_reviewed` 네 항목을 모두 명시적으로 확인해야 한다.
