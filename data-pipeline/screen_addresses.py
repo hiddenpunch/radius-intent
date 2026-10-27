@@ -23,6 +23,7 @@ import build_packs as bp  # noqa: E402  (규칙 엔진 실행·특징 계산 재
 
 DEFAULT_IN = ROOT / "radius-data" / "random300" / "addresses.txt"
 DEFAULT_OUT = ROOT / "radius-data" / "random300"
+PUBLIC_SUMMARY = ROOT / "data-pipeline" / "reports" / "random300_summary.md"  # 주소를 가린 요약본만 레포에 둔다
 PATTERN_VERDICTS = {"아비트라지 후보 (대응 시장 미검증)", "왕복 스왑 봇", "거래소 중계 지갑", "주소 위장 공격"}
 UNEVALUABLE = ["cycle (브리지 식별 불가)"]  # Alchemy 에 함수·컨트랙트 이름이 없어 rules.js 의 isBridge 가 참이 될 수 없다
 # 매수·매도 기준 자산 (Base 컨트랙트). ETH 는 wei 로 따로 본다
@@ -306,7 +307,8 @@ def pick_representatives(results, k=5):
     return chosen
 
 
-def summary_md(results, reps, errors=0):
+def summary_md(results, reps, errors=0, mask=False):
+    show = (lambda a: a[:6] + "…" + a[-4:]) if mask else (lambda a: a)  # 레포용은 담당자가 준 주소를 가린다
     c = collections.Counter(r["group"] for r in results)
     why = collections.Counter(c for r in results for c in r.get("reason_codes", []))
     lines = ["# 무작위 활동 EOA 선별 결과", "",
@@ -318,7 +320,7 @@ def summary_md(results, reps, errors=0):
     for r in reps:
         g = "판정 나옴" if r["group"] == "pattern" else "판정 없음"
         basis = "; ".join(r["reasons"]) or f"규칙 결과: {r['rules']['verdict']}"
-        lines.append(f"| {g} | `{r['address']}` | {r['nonce']} | {r['records']}({r['outgoing']}) | {r['span_days']} | {basis} |")
+        lines.append(f"| {g} | `{show(r['address'])}` | {r['nonce']} | {r['records']}({r['outgoing']}) | {r['span_days']} | {basis} |")
     lines += ["", "데이터: Alchemy Base (external·erc20 이동, 주소당 송신·수신 최근 1,000건). 내부 거래와 호출 함수 이름이 없어 swap 은 토큰 이동으로 근사함.",
               "", "- 평가 불가: 사이클(입금→매수→브리지). Alchemy 에 함수·컨트랙트 이름이 없어 브리지를 식별할 수 없다.",
               "- 토큰→ETH 매도는 잔고 비교로 보충했다. 주소당 상한(최근 건수) 밖은 미관측이다."]
@@ -330,6 +332,7 @@ def main():
     ap.add_argument("addresses", nargs="?", type=pathlib.Path, default=DEFAULT_IN)
     ap.add_argument("--out", type=pathlib.Path, default=DEFAULT_OUT)
     ap.add_argument("--limit", type=int)
+    ap.add_argument("--public-summary", type=pathlib.Path, default=PUBLIC_SUMMARY, help="주소를 가린 요약본 경로 (레포에 올리는 용도)")
     ap.add_argument("--eth-back-limit", type=int, default=200, help="주소당 잔고 비교로 확인할 최근 매도 후보 수")
     a = ap.parse_args()
     addrs = [x.strip().lower() for x in a.addresses.read_text().split() if x.strip().startswith("0x")][: a.limit]
@@ -351,6 +354,8 @@ def main():
     (a.out / "results.json").write_text(json.dumps({"results": results, "representatives": [r["address"] for r in reps]},
                                                     ensure_ascii=False, indent=1))
     (a.out / "summary.md").write_text(summary_md(ok, reps, len(results) - len(ok)))
+    a.public_summary.parent.mkdir(parents=True, exist_ok=True)
+    a.public_summary.write_text(summary_md(ok, reps, len(results) - len(ok), mask=True))
     c = collections.Counter(r["group"] for r in results)
     print(dict(c), "->", a.out / "summary.md")
 

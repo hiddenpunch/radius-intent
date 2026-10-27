@@ -283,7 +283,7 @@ python3 data-pipeline/screen_addresses.py radius-data/random300/addresses.txt
 python3 -m unittest discover -s data-pipeline -p "test_screen_addresses.py"
 ```
 
-- 주소 목록과 결과는 회사 데이터라 `radius-data/random300/`(레포 제외)에 둔다.
+- 주소 목록과 결과는 회사 데이터라 `radius-data/random300/`(레포 제외)에 둔다. 레포에는 대표 사례 주소를 앞 6자·끝 4자만 남긴 요약본 `data-pipeline/reports/random300_summary.md`만 올린다.
 - Base Blockscout 공개 API는 자동 요청을 403으로 막고, Blockscout·Etherscan의 Base API는 유료 플랜 전용이라 Alchemy 무료 등급을 쓴다.
 - Alchemy는 Base에서 내부 거래와 호출 함수 이름을 주지 않는다. 내가 보낸 거래에서 토큰이 오가면 swap 으로 근사하고, 기준 자산(WETH·USDC·USDbC·ETH)의 방향으로 매수·매도를 나눈다. 브리지 이름이 없어 규칙의 사이클(입금→매수→브리지)은 잡을 수 없다(평가 불가).
 - 컨트랙트가 돌려준 ETH는 보이지 않아, 토큰만 나간 내 거래는 직전 블록과 해당 블록의 잔고 차이에 가스비를 더해 받은 ETH를 구하고 0보다 크면 매도로 본다. 주소당 최근 200건(`--eth-back-limit`)만 확인하고 그 밖은 미관측이다. 같은 블록에 다른 기록이 있으면 판단하지 않는다.

@@ -200,5 +200,15 @@ class Reasons(unittest.TestCase):
         self.assertIn("· 오류 2개", sa.summary_md([], [], 2).splitlines()[2])
 
 
+
+class Summary(unittest.TestCase):
+    def test_public_summary_masks_addresses(self):
+        r = {"address": X, "group": "pattern", "nonce": 1, "records": 2, "outgoing": 1, "span_days": 1.0,
+             "reason_codes": ["고빈도 송신"], "reasons": ["고빈도 송신"], "rules": {"verdict": "판정 보류"}}
+        full, masked = sa.summary_md([r], [r]), sa.summary_md([r], [r], mask=True)
+        self.assertIn(X, full)
+        self.assertNotIn(X, masked)
+        self.assertIn(X[:6] + "…" + X[-4:], masked)
+
 if __name__ == "__main__":
     unittest.main()
