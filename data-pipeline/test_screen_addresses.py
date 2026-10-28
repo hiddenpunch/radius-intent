@@ -216,6 +216,18 @@ class HighFrequency(unittest.TestCase):
     def test_spread_out_activity_is_not_caught(self):
         f = sa.extra_flags(self.rows([(d, 60) for d in range(1, 11)]), {"code": "0x"})
         self.assertNotIn("high_frequency", f)
+        self.assertEqual(f["busy_days"], 0)
+
+    def test_busy_days_counts_days_at_threshold(self):
+        f = sa.extra_flags(self.rows([(1, 100), (2, 99), (3, 150), (4, 1)]), {"code": "0x"})
+        self.assertEqual(f["busy_days"], 2)  # 100건인 날은 들어가고 99건인 날은 빠진다
+        self.assertEqual((f["max_day"], f["max_day_out"]), ("2026-10-03", 150))
+
+    def test_busy_days_in_reason_text(self):
+        f = sa.extra_flags(self.rows([(1, 2), (2, 120), (28, 2)]), {"code": "0x"})
+        res = {"rules": {"verdict": "판정 보류", "lookalike": {"hit": False}}, "flags": f}
+        self.assertEqual(sa.reasons(res)[0], ("고빈도 송신", f"고빈도 송신 (하루 최대 120건 2026-10-02, 100건 이상인 날 1일, "
+                                                    f"평균 {f['out_per_day']}건)"))
 
 class Summary(unittest.TestCase):
     def test_public_summary_masks_addresses(self):

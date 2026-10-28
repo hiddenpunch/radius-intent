@@ -34,6 +34,7 @@ BASE_ASSETS = {"0x4200000000000000000000000000000000000006",  # WETH
 # 매도 값은 isSell 의 /TokensForETH/ 에 맞고, isBuy 의 /swap/ 에 걸리지 않게 "swap" 을 넣지 않는다
 BUY_M, SELL_M = "swapExactETHForTokens", "sellTokensForETH"
 DIRECTION = {"out": "fromAddress", "in": "toAddress"}
+BUSY_DAY_OUT = 100  # 고빈도 송신: 하루(UTC) 송신이 이 건수 이상인 날
 
 
 def env_key(name):
@@ -207,6 +208,26 @@ def to_rows(d):
     return rows
 
 
+def token_net(r):
+    """한 거래의 컨트랙트별 raw 순증감과 오간 방향. 같은 심볼이라도 컨트랙트가 다르면 다른 토큰, raw 정수로 더해 오차를 없앤다."""
+    net = collections.defaultdict(int)
+    seen = collections.defaultdict(set)
+    for s, con, v, _ in r["tok_raw"]:
+        net[con] += int(v) if s == "+" else -int(v)
+        seen[con].add(s)
+    return net, seen
+
+
+def same_token_gains(out):
+    """내가 보낸 한 거래 안에서 같은 토큰이 나갔다가 더 많이 돌아온 행 (EOA 가 이익을 직접 받는 Atomic 흔적)."""
+    gains = []
+    for r in out:
+        net, seen = token_net(r)
+        if any(seen[con] == {"+", "-"} and net[con] > 0 for con in net):
+            gains.append(r)
+    return gains
+
+
 def extra_flags(rows, d):
     out = [r for r in rows if r["out"]]
     flags = {}
@@ -216,24 +237,17 @@ def extra_flags(rows, d):
         top_peer, top_n = collections.Counter(r["peer"].lower() for r in out).most_common(1)[0]
         flags["out_per_day"] = round(per_day, 1)
         # 평균은 기간이 길면 몰아서 보낸 날이 묻히므로, 가장 많이 보낸 날(UTC)의 건수로 판정한다
-        day, day_n = collections.Counter(r["t"][:10] for r in out).most_common(1)[0]
+        per = collections.Counter(r["t"][:10] for r in out)
+        day, day_n = per.most_common(1)[0]
         flags["max_day"], flags["max_day_out"] = day, day_n
+        flags["busy_days"] = sum(1 for n in per.values() if n >= BUSY_DAY_OUT)  # 표시용: 몰아 보낸 날이 반복되는지
         flags["top_peer"] = top_peer
         flags["top_peer_share"] = round(top_n / len(out), 2)
-        if len(out) >= 50 and day_n >= 100:
+        if len(out) >= 50 and day_n >= BUSY_DAY_OUT:
             flags["high_frequency"] = True
         if len(out) >= 20 and top_n / len(out) >= 0.8:
             flags["one_contract_repeat"] = True
-    gains = []  # 내가 보낸 한 거래 안에서 같은 토큰이 나갔다가 더 많이 돌아옴 (EOA 가 이익을 직접 받는 Atomic 흔적)
-    for r in out:  # 같은 심볼이라도 컨트랙트가 다르면 다른 토큰. raw 정수로 더해 오차를 없앤다
-        net = collections.defaultdict(int)
-        seen = collections.defaultdict(set)
-        for s, con, v, _ in r["tok_raw"]:
-            net[con] += int(v) if s == "+" else -int(v)
-            seen[con].add(s)
-        cyc = [con for con in net if seen[con] == {"+", "-"} and net[con] > 0]
-        if cyc:
-            gains.append(r["h"])
+    gains = [r["h"] for r in same_token_gains(out)]
     if gains:
         flags["same_token_gain_txs"] = len(gains)
         flags["same_token_gain_example"] = gains[0]
@@ -250,7 +264,8 @@ def reasons(res):
         rs.append((f"규칙: {v}", f"규칙: {v}"))
     f = res["flags"]
     if f.get("high_frequency"):
-        rs.append(("고빈도 송신", f"고빈도 송신 (하루 최대 {f.get('max_day_out')}건 {f.get('max_day')}, 평균 {f['out_per_day']}건)"))
+        rs.append(("고빈도 송신", f"고빈도 송신 (하루 최대 {f.get('max_day_out')}건 {f.get('max_day')}, "
+                                f"100건 이상인 날 {f.get('busy_days')}일, 평균 {f['out_per_day']}건)"))
     if f.get("one_contract_repeat"):
         rs.append(("한 주소 반복 호출", f"한 주소에 반복 호출 ({int(f['top_peer_share'] * 100)}%)"))
     if f.get("same_token_gain_txs"):

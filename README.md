@@ -284,6 +284,8 @@ DELEGATECALL도 별도로 기록한다. 제공자 오류는 `unavailable_request
 # 레포 루트 .env 에 ALCHEMY_API_KEY 필요 (Base Mainnet 을 켠 Alchemy 앱)
 python3 data-pipeline/screen_addresses.py radius-data/random300/addresses.txt
 python3 -m unittest discover -s data-pipeline -p "test_screen_addresses.py"
+# 대표 10건 상세 근거표 (캐시만 사용): radius-data/random300/selected10_detail.md, data-pipeline/reports/random300_selected10_detail.md(주소 가림)
+python3 data-pipeline/detail_report.py radius-data/random300/selected10.txt
 ```
 
 - 주소 목록과 결과는 회사 데이터라 `radius-data/random300/`(레포 제외)에 둔다. 레포에는 대표 사례 주소를 앞 6자·끝 4자만 남긴 요약본 `data-pipeline/reports/random300_summary.md`만 올린다.
@@ -292,4 +294,5 @@ python3 -m unittest discover -s data-pipeline -p "test_screen_addresses.py"
 - 컨트랙트가 돌려준 ETH는 보이지 않아, 토큰만 나간 내 거래는 직전 블록과 해당 블록의 잔고 차이에 가스비를 더해 받은 ETH를 구하고 0보다 크면 매도로 본다. 주소당 최근 200건(`--eth-back-limit`)만 확인하고 그 밖은 미관측이다. 같은 블록에 다른 기록이 있으면 판단하지 않는다.
 - 주소당 송신·수신 최근 1,000건을 받는다. 송신은 스왑 한 번에 2줄이라 수신보다 기간이 짧게 끝나므로, 짧은 쪽을 최대 5페이지 더 받아 기간을 맞춘다. 그래도 남는 앞부분은 공통 구간 밖으로 빼고(`common_start`, `cut_rows`), 위장 주소 접촉만 전체 수신으로 본다. 송신 기록이 7일 미만이면 "사람 행동에 가까움" 대신 판정 보류로 둔다.
 - 고빈도 송신은 송신 50건 이상이면서 가장 많이 보낸 날(UTC)이 100건 이상일 때다. 전체 기간 평균은 기간이 길면 몰아서 보낸 날이 묻혀서 쓰지 않고, 근거에 그 날짜와 평균을 함께 적는다.
+- 고빈도 송신 근거에는 송신이 100건 이상인 날(UTC)의 수(`busy_days`, 반복 일수)도 적는다. 하루만 몰린 것인지 여러 날 반복된 것인지 보이기 위한 표시이며 판정 조건은 바꾸지 않는다.
 - "판정 없음"은 비아비트라지 정답이 아니다. 담당자 검토 결과가 오기 전까지 어떤 판정도 정답으로 쓰지 않는다.
