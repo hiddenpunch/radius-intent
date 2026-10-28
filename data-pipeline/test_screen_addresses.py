@@ -118,7 +118,7 @@ class Screen(unittest.TestCase):
         self.assertTrue(sa.bp.rule_results(sa.to_rows(d), "test_relay")["relay"]["hit"])  # 자르지 않으면 가짜 수신으로 걸린다
         res = sa.screen(A, d)
         self.assertFalse(res["rules"]["relay"]["hit"])
-        self.assertEqual((res["common_start"], res["cut_rows"]), ("2026-10-10T00:00:00", 4))
+        self.assertEqual((res["common_start"], res["cut_rows"]), ("2026-10-10T00:00:00", 5))
         self.assertEqual(res["unevaluable"], ["cycle (브리지 식별 불가)"])
 
     def test_lookalike_uses_all_incoming(self):
@@ -138,7 +138,8 @@ class Screen(unittest.TestCase):
                 inc.append(t(h, when, "erc20", POOL, A, 10**16, "WETH", "0x12", WETH))
         res = sa.screen(A, data(out, inc))
         self.assertTrue(res["rules"]["roundtrip"]["hit"])
-        self.assertEqual(res["rules"]["verdict"], "왕복 스왑 봇")
+        self.assertEqual(res["rules"]["verdict"], "매수·매도 교대 패턴")
+        self.assertEqual(res["arbitrage_status"], "unverified")
 
 
 class Fetch(unittest.TestCase):
@@ -188,9 +189,9 @@ class Reasons(unittest.TestCase):
 
     def test_codes_and_text(self):
         res = {"rules": {"verdict": "왕복 스왑 봇", "lookalike": {"hit": True, "n": 3}},
-               "flags": {"high_frequency": True, "out_per_day": 120.0}}
+               "flags": {"high_frequency": True, "peak_daily_outgoing": 120, "days_at_least_100": 1}}
         codes = [c for c, _ in sa.reasons(res)]
-        self.assertEqual(codes, ["규칙: 왕복 스왑 봇", "고빈도 송신", "위장 주소 접촉"])
+        self.assertEqual(codes, ["규칙: 매수·매도 교대 패턴", "고빈도 송신", "위장 주소 접촉"])
 
     def test_allday_reason(self):
         res = {"rules": {"verdict": "판정 보류", "lookalike": {"hit": False}, "allday": {"hit": True, "even": 0.95}}, "flags": {}}
