@@ -4,6 +4,10 @@ Questions (mentor request):
   (a) Are Ethereum WPOKT and Base POKT linked by an on-chain bridge relationship?
   (b) Did the Base sell use inventory that already existed before the Ethereum buy?
 
+This is the original getter/inventory probe snapshot. For the subsequent Lockbox,
+VAA and historical proxy checks, use verify_pokt_link.py. An absent remote-token
+getter here does not negate that separately established conversion relationship.
+
 Every RPC attempt (success or error) is recorded verbatim in pokt_evidence.json.
 Findings are derived only from those recorded calls by ``derive`` and are tagged
 "observed" (read directly from a call result) or "inferred" (a reading of observed values).

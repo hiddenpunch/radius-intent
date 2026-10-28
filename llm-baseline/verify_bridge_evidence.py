@@ -12,6 +12,8 @@ TRANSFER = '0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef'
 FILLED = '0x44b559f101f8fbcc8a0ea43fa91a05a729a5ea6e14a7c75aa750374690137208'
 ADAPTER = '0x6c49e1ecfbe1ab0184ddf5f2200b58827293940f'
 RELAYER = '0x27428dd2d3dd32a4d7f7c497eaaa23130d894911'
+WORMHOLE_CHAINS = {1: 2, 8453: 30}
+RELAYERS = {1: RELAYER, 8453: '0x706f82e9bb5b0813501714ab5974216704980e31'}
 XPOKT = '0x764a726d9ced0433a8d7643335919deb03a9a935'
 WPOKT = '0x67f4c72a50f8df6487720261e188f2abe83f57d7'
 SPOKES = {1:'0x5c7bcd6e7de5423a257d81b442095a1a6ced35c5',42161:'0xe35e9842fceaca96570b734083f4a58e8f7c5f2a'}
@@ -63,14 +65,17 @@ def source_ok(row):
     return tx['status']=='ok' and tx['hash'].lower()==row['source']['hash'].lower()
 
 
-def verify_wormhole(row, detail):
+def verify_wormhole(row, detail, *, source_chain=8453):
     tx=detail['transaction']; src=row['source']; event=row['source_event']
+    destination_chain = src['destinationEvmChainId']
+    source_wormhole = WORMHOLE_CHAINS[source_chain]
+    relayer = RELAYERS[destination_chain]
     checks=dict(source_success=source_ok(row),destination_success=tx['status']=='ok',
-                relayer_target=address(tx['to']['hash'])==RELAYER,
+                relayer_target=address(tx['to']['hash'])==relayer,
                 source_adapter=address(row['source_transaction']['to'])==ADAPTER,
-                destination_chain=src['destinationEvmChainId']==1)
+                destination_chain=destination_chain != source_chain)
     vaa=parse_vaa(params(tx['decoded_input'])['encodedDeliveryVAA'])
-    checks['vaa_emitter_chain']=vaa['emitter_chain']==30
+    checks['vaa_emitter_chain']=vaa['emitter_chain']==source_wormhole
     checks['vaa_emitter']=address(vaa['emitter'])==address(event['sender'])
     checks['vaa_sequence']=vaa['sequence']==event['sequence']
     checks['vaa_payload']=vaa['payload'].lower()==event['payload'].lower()
@@ -79,8 +84,8 @@ def verify_wormhole(row, detail):
     for log in detail['logs']['items']:
         decoded=log.get('decoded') or {}; p=params(decoded)
         emitter=address(log['address']['hash']); name=decoded.get('method_call','').split('(')[0]
-        if name=='Delivery' and emitter==RELAYER:
-            match=(p.get('sourceChain')=='30' and p.get('sequence')==event['sequence']
+        if name=='Delivery' and emitter==relayer:
+            match=(p.get('sourceChain')==str(source_wormhole) and p.get('sequence')==event['sequence']
                    and p.get('status')=='0' and address(p['recipientContract'])==ADAPTER)
             checks['delivery_event'] |= match
             if match:locators.append(log.get('index'))
@@ -89,11 +94,11 @@ def verify_wormhole(row, detail):
             checks['mint_event'] |= match
             if match:locators.append(log.get('index'))
         if name=='BridgedIn' and emitter==ADAPTER:
-            checks['bridge_in_event'] |= (p['srcChainId']=='30' and address(p['tokenReceiver'])==address(src['recipient']) and p['amount']==src['amountRaw'])
+            checks['bridge_in_event'] |= (p['srcChainId']==str(source_wormhole) and address(p['tokenReceiver'])==address(src['recipient']) and p['amount']==src['amountRaw'])
     return dict(confirmed=all(checks.values()),checks=checks,destination_tx=tx['hash'],
                 timestamp=tx['timestamp'],received_asset=XPOKT,received_raw=src['amountRaw'],
-                source_message=dict(chain=30,emitter=event['sender'],sequence=event['sequence']),log_indices=locators,
-                native_transfer_verified=None,evidence_basis='successful explorer transaction + VAA body + delivery + mint logs; signatures not independently reverified')
+                source_message=dict(chain=source_wormhole,emitter=event['sender'],sequence=event['sequence']),log_indices=locators,
+                native_transfer_verified=None,evidence_basis='successful destination transaction + VAA body + delivery + mint logs; signatures not independently reverified')
 
 
 def verify_across(row, detail=None):

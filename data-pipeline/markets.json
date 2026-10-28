@@ -5,8 +5,9 @@
         "1": "0x67f4c72a50f8df6487720261e188f2abe83f57d7",
         "8453": "0x764a726d9ced0433a8d7643335919deb03a9a935"
       },
-      "equivalence": "assumed",
-      "equivalence_note": "WPOKT (Ethereum) and POKT (Base) are treated as the same economic asset; bridge or conversion proof is still pending."
+      "equivalence": "onchain_supported",
+      "equivalence_note": "Lockbox fixed raw 1:1 conversion, equal decimals, historical configuration and Ethereum-to-Base VAA/burn/mint checked in pokt_link_evidence.json. Limited to recorded blocks; not proof of trading strategy. Source uses Sourcify partial match, not independent recompilation.",
+      "equivalence_evidence": "pokt_link_evidence.json"
     }
   },
   "markets": [
