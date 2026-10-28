@@ -201,6 +201,22 @@ class Reasons(unittest.TestCase):
 
 
 
+class HighFrequency(unittest.TestCase):
+    def rows(self, per_day):  # 날짜별 송신 건수 → 송신 행
+        return [dict(t=f"2026-10-{d:02d}T{i // 60 % 24:02d}:{i % 60:02d}:00", out=True, m="", wei="1", peer=POOL, pn="",
+                     pc=False, tok=[], tok_raw=[], ok=True, h=f"0x{d:02d}{i:04d}") for d, n in per_day for i in range(n)]
+
+    def test_burst_day_in_long_history_is_caught(self):
+        rows = self.rows([(1, 2), (2, 120), (28, 2)])  # 평균은 하루 5건쯤이지만 10/02 하루 120건
+        f = sa.extra_flags(rows, {"code": "0x"})
+        self.assertTrue(f["high_frequency"])
+        self.assertEqual((f["max_day"], f["max_day_out"]), ("2026-10-02", 120))
+        self.assertLess(f["out_per_day"], 100)
+
+    def test_spread_out_activity_is_not_caught(self):
+        f = sa.extra_flags(self.rows([(d, 60) for d in range(1, 11)]), {"code": "0x"})
+        self.assertNotIn("high_frequency", f)
+
 class Summary(unittest.TestCase):
     def test_public_summary_masks_addresses(self):
         r = {"address": X, "group": "pattern", "nonce": 1, "records": 2, "outgoing": 1, "span_days": 1.0,

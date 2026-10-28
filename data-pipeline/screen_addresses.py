@@ -215,9 +215,12 @@ def extra_flags(rows, d):
         per_day = len(out) / days
         top_peer, top_n = collections.Counter(r["peer"].lower() for r in out).most_common(1)[0]
         flags["out_per_day"] = round(per_day, 1)
+        # 평균은 기간이 길면 몰아서 보낸 날이 묻히므로, 가장 많이 보낸 날(UTC)의 건수로 판정한다
+        day, day_n = collections.Counter(r["t"][:10] for r in out).most_common(1)[0]
+        flags["max_day"], flags["max_day_out"] = day, day_n
         flags["top_peer"] = top_peer
         flags["top_peer_share"] = round(top_n / len(out), 2)
-        if len(out) >= 50 and per_day >= 100:
+        if len(out) >= 50 and day_n >= 100:
             flags["high_frequency"] = True
         if len(out) >= 20 and top_n / len(out) >= 0.8:
             flags["one_contract_repeat"] = True
@@ -247,7 +250,7 @@ def reasons(res):
         rs.append((f"규칙: {v}", f"규칙: {v}"))
     f = res["flags"]
     if f.get("high_frequency"):
-        rs.append(("고빈도 송신", f"고빈도 송신 (하루 약 {f['out_per_day']}건)"))
+        rs.append(("고빈도 송신", f"고빈도 송신 (하루 최대 {f.get('max_day_out')}건 {f.get('max_day')}, 평균 {f['out_per_day']}건)"))
     if f.get("one_contract_repeat"):
         rs.append(("한 주소 반복 호출", f"한 주소에 반복 호출 ({int(f['top_peer_share'] * 100)}%)"))
     if f.get("same_token_gain_txs"):
