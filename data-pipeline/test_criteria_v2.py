@@ -95,6 +95,11 @@ class EvaluateTests(unittest.TestCase):
         result = self.assess()
         self.assertEqual((result["rule_status"], result["status"]), ("met", "hold"))
 
+    def test_ambiguous_candidate_link_prevents_promotion(self):
+        self.evidence['candidate_link'] = None
+        self.assertEqual(self.assess()['status'], 'hold')
+        self.assertIn('candidate_link', self.assess()['pending'])
+
     def test_zero_gap_share_and_failed_evidence(self):
         self.metrics["price_gap_share"] = None
         self.evidence["cash_flows_reconciled"] = False
