@@ -2,6 +2,7 @@
 
 담당자가 준 무작위 활동 EOA 300개를 PoC 규칙과 단순 자동화 지표로 선별하고,
 담당자 검토용 대표 사례를 뽑는다. 정답 라벨은 만들지 않는다.
+주소마다 근거 분류와 점수로 단계(아비트라지 봇 (정황 강함) / 자동화 의심 / 근거 부족)도 매긴다 (level).
 
 데이터: Alchemy Base API (alchemy_getAssetTransfers, external·erc20, 주소당 송신·수신 최근 1,000건씩)
   - Blockscout 공개 API는 자동 요청을 막고(403), 공개 RPC 는 주소별 이력을 주지 않아 Alchemy 를 쓴다.
@@ -35,6 +36,13 @@ BASE_ASSETS = {"0x4200000000000000000000000000000000000006",  # WETH
 BUY_M, SELL_M = "swapExactETHForTokens", "sellTokensForETH"
 DIRECTION = {"out": "fromAddress", "in": "toAddress"}
 BUSY_DAY_OUT = 100  # 고빈도 송신: 하루(UTC) 송신이 이 건수 이상인 날
+# 단계 판정 (담당자 피드백): 직접 근거 / 자동화 보조 점수 / 다른 유형 태그. 아래 기준값은 탐색값, 확인된 사례로 보정 전
+DIRECT_GAIN_MIN = 1  # 직접 근거: 한 거래 안 같은 토큰 순증가 건수
+BUSY_DAYS_MIN = 2  # 활동 강도: 송신 100건 이상인 날이 이 일수 이상
+AUTOMATION_MIN = 2  # 직접 근거 없이 보조 점수가 이 이상이면 자동화 의심
+ENTRYPOINTS = {"0x5ff137d4b0fdcd49dca30c7cf57e578a026d2789",  # ERC-4337 EntryPoint v0.6
+               "0x0000000071727de22e5e9d8baf0edac6f37da032"}  # v0.7
+LEVELS = ("아비트라지 봇 (정황 강함)", "자동화 의심", "근거 부족")
 
 
 def env_key(name):
@@ -277,10 +285,44 @@ def reasons(res):
     return rs
 
 
+def is_bundler(peer):
+    return peer in ENTRYPOINTS or peer.startswith("0x4337")
+
+
+def level(res):
+    """(단계, 점수 내역). 아비트라지 단계는 직접 근거로만 나오고, 보조 점수는 묶음마다 0 또는 1이라 연관 지표를 중복 가산하지 않는다."""
+    f, rules = res.get("flags") or {}, res.get("rules") or {}
+    hit = lambda k: (rules.get(k) or {}).get("hit", False)
+    direct = ["한 거래 안 같은 토큰 순증가"] if f.get("same_token_gain_txs", 0) >= DIRECT_GAIN_MIN else []
+    tags = []
+    activity = int(bool(f.get("high_frequency") or f.get("busy_days", 0) >= BUSY_DAYS_MIN or hit("allday")))
+    concentration = 0
+    if f.get("one_contract_repeat"):
+        if is_bundler(f["top_peer"]):  # 번들러는 EntryPoint 만 부르는 것이 정상이라 점수에 넣지 않는다
+            tags.append("ERC-4337 번들러")
+        else:
+            concentration = 1
+    pattern = int(hit("roundtrip"))
+    if hit("relay"):
+        tags.append("거래소 중계 지갑")
+    if rules.get("verdict") == "주소 위장 공격":
+        tags.append("주소 위장 공격")
+    if hit("lookalike"):
+        tags.append("위장 주소 접촉(피해 쪽)")
+    total = activity + concentration + pattern
+    score = {"direct": direct, "unevaluable_direct": ["cycle"],
+             "automation": {"activity": activity, "concentration": concentration, "pattern": pattern, "total": total},
+             "tags": tags}
+    name = LEVELS[0] if direct else LEVELS[1] if total >= AUTOMATION_MIN else LEVELS[2]
+    return name, score
+
+
 def screen(addr, d):
     every = to_rows(d)
     if not every:
-        return {"address": addr, "nonce": d["nonce"], "records": 0, "group": "no_signal", "reasons": [], "note": "이력 없음"}
+        res = {"address": addr, "nonce": d["nonce"], "records": 0, "group": "no_signal", "reasons": [], "note": "이력 없음"}
+        res["level"], res["score"] = level(res)
+        return res
     start = common_start(d)
     rows = [r for r in every if start is None or r["t"] >= start]  # 송신·수신을 함께 보는 규칙은 공통 구간만
     rules = bp.rule_results(rows, "screen_" + addr[2:10])
@@ -299,6 +341,7 @@ def screen(addr, d):
     rs = reasons(res)
     res["reason_codes"], res["reasons"] = [c for c, _ in rs], [t for _, t in rs]
     res["group"] = "pattern" if rs else "no_signal"
+    res["level"], res["score"] = level(res)
     return res
 
 
@@ -329,16 +372,27 @@ def summary_md(results, reps, errors=0, mask=False):
     show = (lambda a: a[:6] + "…" + a[-4:]) if mask else (lambda a: a)  # 레포용은 담당자가 준 주소를 가린다
     c = collections.Counter(r["group"] for r in results)
     why = collections.Counter(c for r in results for c in r.get("reason_codes", []))
+    lv = collections.Counter(r["level"] for r in results)
     lines = ["# 무작위 활동 EOA 선별 결과", "",
              f"대상 {len(results) + errors}개 · 판정 나옴 {c['pattern']}개 · 판정 없음 {c['no_signal']}개 · 오류 {errors}개", "",
              "판정 없음은 '아님'이 아니라 '이 기준으로 걸린 것이 없음'이다. 정답 라벨이 아니다.", "",
-             "## 판정 이유별 개수", "", "| 이유 | 주소 수 |", "| --- | --- |"]
+             "## 단계별 개수", "", "| 단계 | 주소 수 |", "| --- | --- |"]
+    lines += [f"| {k} | {lv[k]} |" for k in LEVELS]
+    lines += ["", "근거를 나눠 점수를 매긴다. 기준값은 탐색값이며 확인된 사례로 보정하기 전이다.", "",
+              f"- 직접 근거(아비트라지): 한 거래 안 같은 토큰 순증가 {DIRECT_GAIN_MIN}건 이상. 있으면 \"{LEVELS[0]}\". "
+              "사이클(입금→매수→브리지)은 평가 불가라 넣지 않았다.",
+              f"- 자동화 보조 점수(묶음마다 0 또는 1, 합계 0~3): 활동 강도(고빈도 송신·100건 이상인 날 {BUSY_DAYS_MIN}일 이상·24시간 고른 활동 중 하나라도) / "
+              "호출 집중(한 주소 반복 호출, 최다 상대가 ERC-4337 EntryPoint면 0점) / 거래 패턴(왕복 스왑 봇). "
+              f"직접 근거 없이 {AUTOMATION_MIN}점 이상이면 \"{LEVELS[1]}\", 그 밖은 \"{LEVELS[2]}\". 보조 점수만으로는 아비트라지 단계가 나오지 않는다.",
+              "- 다른 유형 태그(점수 없음): 거래소 중계 지갑, 주소 위장 공격, 위장 주소 접촉(피해 쪽), ERC-4337 번들러.", "",
+              "## 판정 이유별 개수", "", "| 이유 | 주소 수 |", "| --- | --- |"]
     lines += [f"| {k} | {v} |" for k, v in why.most_common()]
-    lines += ["", "## 담당자 검토용 대표 사례", "", "| 구분 | 주소 | 송신 nonce | 기록(송신) | 기간(일) | 우리 판정·근거 |", "| --- | --- | --- | --- | --- | --- |"]
+    lines += ["", "## 담당자 검토용 대표 사례", "", "| 구분 | 단계 | 주소 | 송신 nonce | 기록(송신) | 기간(일) | 우리 판정·근거 |",
+              "| --- | --- | --- | --- | --- | --- | --- |"]
     for r in reps:
         g = "판정 나옴" if r["group"] == "pattern" else "판정 없음"
         basis = "; ".join(r["reasons"]) or f"규칙 결과: {r['rules']['verdict']}"
-        lines.append(f"| {g} | `{show(r['address'])}` | {r['nonce']} | {r['records']}({r['outgoing']}) | {r['span_days']} | {basis} |")
+        lines.append(f"| {g} | {r['level']} | `{show(r['address'])}` | {r['nonce']} | {r['records']}({r['outgoing']}) | {r['span_days']} | {basis} |")
     lines += ["", "데이터: Alchemy Base (external·erc20 이동, 주소당 송신·수신 최근 1,000건). 내부 거래와 호출 함수 이름이 없어 swap 은 토큰 이동으로 근사함.",
               "", "- 평가 불가: 사이클(입금→매수→브리지). Alchemy 에 함수·컨트랙트 이름이 없어 브리지를 식별할 수 없다.",
               "- 토큰→ETH 매도는 잔고 비교로 보충했다. 주소당 상한(최근 건수) 밖은 미관측이다."]

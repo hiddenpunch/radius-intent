@@ -1,5 +1,5 @@
 """screen_addresses 의 변환·근거 계산을 네트워크 없이 확인한다."""
-import io, json, pathlib, tempfile, unittest, urllib.error
+import io, itertools, json, pathlib, tempfile, unittest, urllib.error
 from unittest import mock
 
 import screen_addresses as sa
@@ -229,14 +229,78 @@ class HighFrequency(unittest.TestCase):
         self.assertEqual(sa.reasons(res)[0], ("고빈도 송신", f"고빈도 송신 (하루 최대 120건 2026-10-02, 100건 이상인 날 1일, "
                                                     f"평균 {f['out_per_day']}건)"))
 
+def judged(verdict="판정 보류", hits=(), **flags):
+    """rules 의 hit 와 flags 만 채운 screen() 결과 모양."""
+    rules = {k: {"hit": k in hits} for k in ("allday", "roundtrip", "relay", "lookalike")}
+    return {"rules": {"verdict": verdict, **rules}, "flags": flags}
+
+
+class Level(unittest.TestCase):
+    ALL = dict(high_frequency=True, busy_days=3, one_contract_repeat=True, top_peer=POOL)
+
+    def test_full_automation_without_direct_is_only_suspect(self):
+        name, s = sa.level(judged("왕복 스왑 봇", ("allday", "roundtrip"), **self.ALL))
+        self.assertEqual(s["automation"], {"activity": 1, "concentration": 1, "pattern": 1, "total": 3})
+        self.assertEqual((name, s["direct"]), ("자동화 의심", []))
+
+    def test_direct_evidence_is_arbitrage(self):
+        name, s = sa.level(judged(same_token_gain_txs=1))
+        self.assertEqual(name, "아비트라지 봇 (정황 강함)")
+        self.assertEqual((s["direct"], s["automation"]["total"]), (["한 거래 안 같은 토큰 순증가"], 0))
+        self.assertEqual(s["unevaluable_direct"], ["cycle"])
+
+    def test_activity_signals_count_once(self):
+        _, s = sa.level(judged(hits=("allday",), high_frequency=True, busy_days=5))
+        self.assertEqual(s["automation"]["activity"], 1)
+        self.assertEqual(s["automation"]["total"], 1)
+        for one in (judged(high_frequency=True), judged(busy_days=2), judged(hits=("allday",))):
+            self.assertEqual(sa.level(one)[1]["automation"]["activity"], 1)
+        self.assertEqual(sa.level(judged(busy_days=1))[1]["automation"]["activity"], 0)  # 하루만 몰린 것은 반복이 아니다
+
+    def test_bundler_gets_no_concentration(self):
+        for ep in sorted(sa.ENTRYPOINTS) + ["0x4337" + "0" * 36]:
+            name, s = sa.level(judged(high_frequency=True, one_contract_repeat=True, top_peer=ep))
+            self.assertEqual(s["automation"]["concentration"], 0)
+            self.assertIn("ERC-4337 번들러", s["tags"])
+            self.assertEqual(name, "근거 부족")  # 활동 강도 1점뿐
+
+    def test_tags_only_is_insufficient(self):
+        name, s = sa.level(judged("주소 위장 공격", ("relay", "lookalike")))
+        self.assertEqual(name, "근거 부족")
+        self.assertEqual(s["tags"], ["거래소 중계 지갑", "주소 위장 공격", "위장 주소 접촉(피해 쪽)"])
+        self.assertEqual(s["automation"]["total"], 0)
+
+    def test_automation_never_reaches_arbitrage(self):
+        # 보조 점수·태그를 어떻게 조합해도 직접 근거 없이는 아비트라지 단계가 나오지 않는다
+        names = ("allday", "roundtrip", "relay", "lookalike")
+        for hits in itertools.chain.from_iterable(itertools.combinations(names, n) for n in range(5)):
+            for peer in (POOL, "0x0000000071727de22e5e9d8baf0edac6f37da032"):
+                name, _ = sa.level(judged("주소 위장 공격", hits, **{**self.ALL, "top_peer": peer}))
+                self.assertNotEqual(name, sa.LEVELS[0])
+
+    def test_screen_adds_level_and_keeps_group(self):
+        res = sa.screen(A, Screen().relay_case())
+        self.assertEqual((res["level"], res["group"]), ("근거 부족", "pattern"))  # 위장 주소 접촉만으로는 OR 기준에서만 걸린다
+        self.assertEqual(res["score"]["tags"], ["위장 주소 접촉(피해 쪽)"])
+
+
 class Summary(unittest.TestCase):
     def test_public_summary_masks_addresses(self):
         r = {"address": X, "group": "pattern", "nonce": 1, "records": 2, "outgoing": 1, "span_days": 1.0,
-             "reason_codes": ["고빈도 송신"], "reasons": ["고빈도 송신"], "rules": {"verdict": "판정 보류"}}
+             "reason_codes": ["고빈도 송신"], "reasons": ["고빈도 송신"], "rules": {"verdict": "판정 보류"}, "level": "근거 부족"}
         full, masked = sa.summary_md([r], [r]), sa.summary_md([r], [r], mask=True)
         self.assertIn(X, full)
         self.assertNotIn(X, masked)
         self.assertIn(X[:6] + "…" + X[-4:], masked)
+
+    def test_level_table_first_and_rep_column(self):
+        r = {"address": X, "group": "pattern", "nonce": 1, "records": 2, "outgoing": 1, "span_days": 1.0,
+             "reason_codes": ["고빈도 송신"], "reasons": ["고빈도 송신"], "rules": {"verdict": "판정 보류"}, "level": "자동화 의심"}
+        body = sa.summary_md([r], [r], mask=True)
+        self.assertLess(body.index("## 단계별 개수"), body.index("## 판정 이유별 개수"))
+        self.assertIn("| 자동화 의심 | 1 |", body)
+        self.assertIn("| 아비트라지 봇 (정황 강함) | 0 |", body)
+        self.assertIn(f"| 판정 나옴 | 자동화 의심 | `{X[:6]}…{X[-4:]}` |", body)
 
 if __name__ == "__main__":
     unittest.main()

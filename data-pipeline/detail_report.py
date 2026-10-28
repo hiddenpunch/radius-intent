@@ -1,7 +1,7 @@
 """대표 주소마다 근거별 수치와 근거 거래를 붙인 상세표를 만든다 (담당자 피드백).
 
 걸리지 않은 근거도 수치를 보여 기준에 얼마나 가까웠는지 알 수 있게 한다.
-그룹·사유는 screen_addresses.screen() 결과를 그대로 쓰고, 근거 거래는 rule_members.js 로 rules.js 를 돌려 얻는다.
+단계·그룹·사유는 screen_addresses.screen() 결과를 그대로 쓰고, 근거 거래는 rule_members.js 로 rules.js 를 돌려 얻는다.
 네트워크 호출 없이 캐시(raw/<주소>.json)만 읽는다.
 
 사용:
@@ -50,6 +50,15 @@ def collect(addr, d):
     return {"res": res, "rows": rows, "rm": rm}
 
 
+def level_text(res):
+    """예: 자동화 의심 (활동 강도 1 + 호출 집중 1 + 거래 패턴 0 = 2, 직접 근거 없음, 태그: 위장 주소 접촉(피해 쪽))"""
+    s, au = res["score"], res["score"]["automation"]
+    direct = (f"직접 근거: 한 거래 안 같은 토큰 순증가 {res['flags']['same_token_gain_txs']}건" if s["direct"] else "직접 근거 없음")
+    tags = f"태그: {', '.join(s['tags'])}" if s["tags"] else "태그 없음"
+    return (f"{res['level']} (활동 강도 {au['activity']} + 호출 집중 {au['concentration']} + 거래 패턴 {au['pattern']} = {au['total']}, "
+            f"{direct}, {tags})")
+
+
 def fmt_eth(wei):
     return format(Decimal(wei).scaleb(-18).normalize(), "f")
 
@@ -76,12 +85,18 @@ def render(items, prev=None, mask=False):
          "- 이번 기준 변경: 고빈도 송신을 기간 평균에서 가장 많이 보낸 날의 건수(100건 이상)로 바꿨다. 처음 보낸 10건 표(PR #5)는 평균 기준이었다. "
          "그래서 그룹이 바뀐 주소는 섹션 머리에 \"처음 보낸 판정 → 현재 기준\"으로 표시했다.",
          "- 근거별 기준은 처음 보낸 표의 \"근거별 기준\"과 같고, 고빈도 송신만 위처럼 바뀌었다.",
-         "- \"걸림\"은 그 근거의 조건을 넘었다는 뜻이다. 규칙 판정은 우선순위에 따라 하나만 나오므로 걸린 규칙이 판정에 안 보일 수 있다.", ""]
+         "- \"걸림\"은 그 근거의 조건을 넘었다는 뜻이다. 규칙 판정은 우선순위에 따라 하나만 나오므로 걸린 규칙이 판정에 안 보일 수 있다.",
+         "- 단계(담당자 피드백): 걸린 근거를 OR로 묶던 \"판정 나옴\" 대신 근거를 나눠 점수를 매긴다. 기준값은 탐색값이며 확인된 사례로 보정하기 전이다.",
+         f"  - 직접 근거(아비트라지): 한 거래 안 같은 토큰 순증가 {sa.DIRECT_GAIN_MIN}건 이상이면 \"{sa.LEVELS[0]}\". 사이클은 평가 불가라 넣지 않았다.",
+         f"  - 자동화 보조 점수(묶음마다 0 또는 1): 활동 강도(고빈도 송신·100건 이상인 날 {sa.BUSY_DAYS_MIN}일 이상·24시간 고른 활동 중 하나라도) / "
+         f"호출 집중(한 주소 반복 호출, 최다 상대가 ERC-4337 EntryPoint면 0점) / 거래 패턴(왕복 스왑). 직접 근거 없이 {sa.AUTOMATION_MIN}점 이상이면 \"{sa.LEVELS[1]}\", 그 밖은 \"{sa.LEVELS[2]}\".",
+         "  - 다른 유형 태그(점수 없음): 거래소 중계 지갑, 주소 위장 공격, 위장 주소 접촉(피해 쪽), ERC-4337 번들러.", ""]
     for i, it in enumerate(items, 1):
         res = it["res"]
         a, g = res["address"], GROUP.get(res["group"], res["group"])
         L += [f"## {i}. {A(a)}", ""]
         p = prev.get((a[:6], a[-4:]))
+        L.append(f"- 단계: {level_text(res)}")
         L.append(f"- 그룹: 처음 보낸 판정: {p} → 현재 기준: {g}" if p and p != g else f"- 그룹: {g}")
         L.append(f"- 사유: {'; '.join(res['reasons']) or '없음'}")
         if "rows" not in it:

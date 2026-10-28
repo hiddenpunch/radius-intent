@@ -56,6 +56,14 @@ class Render(unittest.TestCase):
             self.assertIn(f"**{k}**", body)
         self.assertIn("**위장 주소 접촉** (걸림): 1건", body)
         self.assertIn("기록 잘림: 있음 (공통 구간 밖 4행 제외)", body)
+        self.assertIn("- 단계: 근거 부족 (활동 강도 0 + 호출 집중 0 + 거래 패턴 0 = 0, 직접 근거 없음, 태그: 위장 주소 접촉(피해 쪽))", body)
+
+    def test_level_text_with_direct_evidence(self):
+        res = {"level": "아비트라지 봇 (정황 강함)", "flags": {"same_token_gain_txs": 8},
+               "score": {"direct": ["한 거래 안 같은 토큰 순증가"], "tags": [],
+                         "automation": {"activity": 1, "concentration": 0, "pattern": 0, "total": 1}}}
+        self.assertEqual(dr.level_text(res), "아비트라지 봇 (정황 강함) (활동 강도 1 + 호출 집중 0 + 거래 패턴 0 = 1, "
+                                             "직접 근거: 한 거래 안 같은 토큰 순증가 8건, 태그 없음)")
 
     def test_group_change_from_prev_table(self):
         with tempfile.TemporaryDirectory() as tmp:
