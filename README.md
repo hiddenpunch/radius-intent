@@ -284,6 +284,23 @@ python3 -m unittest discover -s data-pipeline -q
 
 공유한 캐시 발췌 입력만으로 Atomic 4건, POKT 1건, 단방향 분할 비교 2건을 재현한다.
 [결과 문서](data-pipeline/CRITERIA_CASE_RESULTS.md)와 [JSON](data-pipeline/criteria_case_results.json)은
-같은 계산 결과에서 생성된다. POKT는 수치 조건 통과·근거 확인 보류, Atomic은 구조 확인·수익원 검증 보류,
+같은 계산 결과에서 생성된다. POKT는 수치 조건·동일 자산 근거 통과·대안 설명 검토 보류, Atomic은 구조 확인·수익원 검증 보류,
 비교 사례는 반대 방향 다리 미확인·일반 매매 정답 보류로 표시한다.
 [재현·진행 상태](data-pipeline/COMMON_WORK.md)에 원본 캐시 재추출 방법과 남은 작업을 기록했다.
+
+### POKT 후속 동일 자산·복수 후보 검증
+
+`verify_pokt_link.py`는 Lockbox 1:1 변환 코드·당시 설정과 Ethereum→Base VAA·소각/발행을
+대조한다. `replay_pokt_candidates.py`는 제보된 매수 2건·매도 1건을 재현하며,
+300초·10% 후보 2개 중 시간·수량 모두 가까운 하나를 선택한다. 동률·상충은 보류한다.
+POKT의 동일 자산 근거는 확인됐지만 대안 설명 검토가 남아 최종 판정은 보류다.
+
+```bash
+python3 data-pipeline/verify_pokt_link.py           # 공유 근거 오프라인 재검증
+python3 data-pipeline/replay_pokt_candidates.py    # 경쟁 후보 재현 (7일 전체 탐색 아님)
+python3 data-pipeline/apply_criteria.py            # JSON·비교 문서 갱신
+bash deploy/build.sh                             # 목록·상세·비교 화면 갱신
+```
+
+앞의 두 명령에 `--collect`를 붙이면 공개 원문을 수집한다. 검증 범위·Sourcify 부분 일치와
+남은 한계는 [공통 작업 기록](data-pipeline/COMMON_WORK.md#6-2026-10-27-피드백-후속-작업)에 있다.
