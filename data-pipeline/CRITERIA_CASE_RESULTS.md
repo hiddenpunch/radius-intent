@@ -12,7 +12,7 @@
 | 8453:transaction:0x878a4e0fd7e1925867ab9ab3487b6654485846f5e7aafae12975d25783a0c9cd | 멘토 Atomic 구조 확인 · 순수익/전략 검증 대기 | pending | hold |
 | 8453:transaction:0xea324fbe9014d515fb584ce161210540a89e04f99d3091663770de16d54e9c5f | 멘토 Atomic 구조 확인 · 순수익/전략 검증 대기 | pending | hold |
 | 8453:transaction:0xf9a04848499e516cc9b09fc01e1e9ef05d8f344f2a2421dccf7c9a9b0375284d | 멘토 Atomic 구조 확인 · 순수익/전략 검증 대기 | pending | hold |
-| cross_chain:0xddaace7d11713563d0b3ec40897a8715484b69a34ef546a0400fbb6f65b92dd9:0xf97bdad11ec2e641d928a7ff4223b96fba5f579674ec2be748ba0c3764c948fe | 수익원 분해 계산 완료 · 동일 자산 가정 | met | hold |
+| cross_chain:0xddaace7d11713563d0b3ec40897a8715484b69a34ef546a0400fbb6f65b92dd9:0xf97bdad11ec2e641d928a7ff4223b96fba5f579674ec2be748ba0c3764c948fe | 수익원 분해 계산 완료 · 동일 자산 근거 확인 | met | hold |
 | 8453:transaction:0x0bfc822b8afbd1c362629dab0f61ad3deb2d69f17e8d42ad71c2cdb8503e34ea | 해석한 스왑은 단방향 · 일반 매매 정답 미확정 | not_met | hold |
 | 8453:transaction:0x41bbc45aed07cc1a92d6b5d953f8b9de9c479da6d185e8de1f202701f3993d4a | 해석한 스왑은 단방향 · 일반 매매 정답 미확정 | not_met | hold |
 
@@ -186,7 +186,7 @@
 
 ## cross_chain:0xddaace7d11713563d0b3ec40897a8715484b69a34ef546a0400fbb6f65b92dd9:0xf97bdad11ec2e641d928a7ff4223b96fba5f579674ec2be748ba0c3764c948fe
 
-수익원 단위: ETH · 수량 단위: POKT (동일 자산 가정)
+수익원 단위: ETH · 수량 단위: POKT
 
 | 체인 | 거래 | 역할 | 시장 | 수량 | 근거 로그 |
 | --- | --- | --- | --- | --- | --- |
@@ -214,14 +214,19 @@
 | residual_position | 0.00000349548209190 | <= 0.03 | 통과 |
 | cost_coverage | 0.00183554645393 | > 0.00103264856697 | 통과 |
 | same_subject | True | True (근거 확인) | 통과 |
-| same_asset | 검증 대기 | True (근거 확인) | 검증 대기 |
+| same_asset | True | True (근거 확인) | 통과 |
 | opposite_sides_distinct_markets | True | True (근거 확인) | 통과 |
 | alternative_explanations_reviewed | 검증 대기 | True (근거 확인) | 검증 대기 |
 | cash_flows_reconciled | True | True (근거 확인) | 통과 |
+| candidate_link | True | True (근거 확인) | 통과 |
 
 관측 근거는 JSON의 `observations`에 보존한다. 아래는 해석·제약 사항이다.
 
-- WPOKT–Base POKT 변환 관계 미확인: OP 표준 브리지 토큰 아님, 다른 브리지 연결은 문서상 정황뿐
+- WPOKT–Ethereum POKT–Base POKT 변환 관계 확인: Lockbox 1:1 및 VAA·소각/발행 대조
+- Lockbox 소스는 Sourcify 부분 일치 검증이며 당시 런타임 코드·설정을 대조함; 독립 재컴파일 및 VAA 서명 재검증은 하지 않음
+- xPOKT·어댑터는 업그레이드 가능한 프록시: 구현 주소·코드는 기록한 블록 종료 시점 관측이며 현재 구현이나 구간 전체 무변경을 보증하지 않음
+- 9/28 브리지·9/29 입금은 자산 관계의 근거이며 9/26 매도의 직접 자금 유입 근거가 아님
+- 후보 비교는 제보된 매수 2건·매도 1건 범위이며 7일 전체 탐색 재현은 아님
 - Base 매도 직전 잔고 78,056.003271 POKT, 매수~매도 사이 유입 0건: 기존 재고로 매도(잔고 관측)
 - 두 거래를 하나의 전략으로 연결한 것은 추정
 - V4 매수 ETH 원가는 WETH→USDT 경유 경로 전체에 배분

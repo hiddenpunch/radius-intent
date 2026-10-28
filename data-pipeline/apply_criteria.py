@@ -8,6 +8,8 @@ from pathlib import Path
 import sqlite3
 
 from criteria_v2 import VERSION, decompose, evaluate
+from verify_pokt_link import derive as derive_asset_link
+from replay_pokt_candidates import replay as replay_candidates
 
 ROOT = Path(__file__).resolve().parent
 
@@ -83,7 +85,10 @@ def gas(tx):
     return F(int(tx['gas_used'])*int(tx['gas_price_raw'])+int(tx['l1_fee_raw'] or 0),10**18)
 
 
-def apply(data):
+def apply(data, *, asset_link=None, competing_buy=None):
+    asset_link = read_json(ROOT/'pokt_link_evidence.json') if asset_link is None else asset_link
+    competing_buy = read_json(ROOT/'pokt_competing_buy.json') if competing_buy is None else competing_buy
+    asset_finding = derive_asset_link(asset_link)
     txs = {(x['chain_id'],x['hash']): x for x in data['transactions']}
     results = []
     for report in data['reports']:
@@ -118,19 +123,29 @@ def apply(data):
             fees = [gas(txs[t['chain_id'],t['tx_hash']]) for t in pair]
             cost = sum(fees,F(0)) if all(x is not None for x in fees) else None
             evidence['same_subject'] = report['same_sender']
-            evidence['same_asset'] = None
+            evidence['same_asset'] = asset_finding['same_asset']
             evidence['cash_flows_reconciled'] = True if all(
                 x['internal_calls_complete'] for x in report['native_transfers'].values()) else None
             observations = dict(execution_price_gap_bps=report['execution_price_gap_bps'],
                                 reference_price_gaps=snapshot['cross_chain_gaps'],
                                 gas_cost_eth=cost)
-            # pokt_evidence.json(verify_pokt.py) 결과. same_asset은 체인 근거가 없어 None 유지
-            notes = ['WPOKT–Base POKT 변환 관계 미확인: OP 표준 브리지 토큰 아님, 다른 브리지 연결은 문서상 정황뿐',
+            selection = replay_candidates(legs, competing_buy)
+            selected = [c for c in selection['candidates'] if c['selected']]
+            expected_txs = {(l['chain_id'], l['tx_hash']) for l in legs}
+            evidence['candidate_link'] = True if any({tuple(t) for t in c['transactions']} == expected_txs for c in selected) else None
+            observations['candidate_selection'] = selection
+            observations['same_asset_verification'] = asset_finding
+            notes = [('WPOKT–Ethereum POKT–Base POKT 변환 관계 확인: Lockbox 1:1 및 VAA·소각/발행 대조'
+                      if evidence['same_asset'] else '동일 자산 검증 대기: Lockbox·브리지 근거 검사 미완료'),
+                     'Lockbox 소스는 Sourcify 부분 일치 검증이며 당시 런타임 코드·설정을 대조함; 독립 재컴파일 및 VAA 서명 재검증은 하지 않음',
+                     'xPOKT·어댑터는 업그레이드 가능한 프록시: 구현 주소·코드는 기록한 블록 종료 시점 관측이며 현재 구현이나 구간 전체 무변경을 보증하지 않음',
+                     '9/28 브리지·9/29 입금은 자산 관계의 근거이며 9/26 매도의 직접 자금 유입 근거가 아님',
+                     '후보 비교는 제보된 매수 2건·매도 1건 범위이며 7일 전체 탐색 재현은 아님',
                      'Base 매도 직전 잔고 78,056.003271 POKT, 매수~매도 사이 유입 0건: 기존 재고로 매도(잔고 관측)',
                      '두 거래를 하나의 전략으로 연결한 것은 추정',
                      'V4 매수 ETH 원가는 WETH→USDT 경유 경로 전체에 배분',
                      *snapshot['limitations']]
-            unit, asset_unit = 'ETH', 'POKT (동일 자산 가정)'
+            unit, asset_unit = 'ETH', ('POKT' if evidence['same_asset'] else 'POKT (동일 자산 가정)')
         else:
             txhash = report['case_id'].split(':')[-1]
             tx = txs[8453,txhash]
@@ -187,7 +202,10 @@ def apply(data):
                             pnl_unit=unit,quantity_unit=asset_unit,evidence=evidence,
                             decision=decision,observations=observations,limitations=notes))
     return dict(schema_version=1,criteria_version=VERSION,cases=results,
-                counts=dict(Counter(x['kind'] for x in results)),provenance=data['provenance'],
+                counts=dict(Counter(x['kind'] for x in results)),provenance=[*data['provenance'],
+                    *[dict(file=name, sha256=hashlib.sha256(json.dumps(doc,sort_keys=True).encode()).hexdigest(),
+                           digest_basis='canonical JSON: sort_keys=True') for name,doc in
+                      [('pokt_link_evidence.json',asset_link),('pokt_competing_buy.json',competing_buy)]]],
                 note='수치 조건 통과와 근거 확인·정답 라벨은 별개. 모든 결과는 검토용.')
 
 
@@ -216,7 +234,7 @@ def render_markdown(result):
              '## 비교 요약', '', '| 사례 | 확인된 범위 | 수치 조건 | 최종 검토 상태 |', '| --- | --- | --- | --- |']
     for c in result['cases']:
         confirmed = {'atomic_candidate': '멘토 Atomic 구조 확인 · 순수익/전략 검증 대기',
-                     'cross_chain_seed': '수익원 분해 계산 완료 · 동일 자산 가정',
+                     'cross_chain_seed': '수익원 분해 계산 완료 · '+('동일 자산 근거 확인' if c['evidence']['same_asset'] else '동일 자산 검증 대기'),
                      'multi_swap_comparison': '해석한 스왑은 단방향 · 일반 매매 정답 미확정'}[c['kind']]
         lines.append(f"| {c['case_id']} | {confirmed} | {c['decision']['rule_status']} | {c['decision']['status']} |")
     for c in result['cases']:

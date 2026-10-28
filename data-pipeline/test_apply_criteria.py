@@ -30,7 +30,16 @@ class CachedApplicationTests(unittest.TestCase):
         self.assertEqual(m['price_gap_pnl']+m['time_pnl']+m['execution_pnl'],m['gross_pnl'])
         self.assertEqual(c['decision']['rule_status'],'met')
         self.assertEqual(c['decision']['status'],'hold')
-        self.assertIn('same_asset',c['decision']['pending'])
+        self.assertNotIn('same_asset',c['decision']['pending'])
+        self.assertTrue(c['evidence']['same_asset'])
+        self.assertTrue(c['evidence']['candidate_link'])
+        self.assertIn('alternative_explanations_reviewed',c['decision']['pending'])
+
+    def test_missing_or_failed_asset_proof_stays_pending(self):
+        case = next(c for c in apply(self.data, asset_link={})['cases'] if c['kind']=='cross_chain_seed')
+        self.assertIsNone(case['evidence']['same_asset'])
+        self.assertIn('same_asset',case['decision']['pending'])
+        self.assertEqual(case['decision']['status'],'hold')
 
     def test_atomic_structure_is_not_profit_confirmation(self):
         for c in apply(self.data)['cases']:
