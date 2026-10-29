@@ -130,9 +130,14 @@ def apply(data, *, asset_link=None, competing_buy=None):
                                 reference_price_gaps=snapshot['cross_chain_gaps'],
                                 gas_cost_eth=cost)
             selection = replay_candidates(legs, competing_buy)
-            selected = [c for c in selection['candidates'] if c['selected']]
-            expected_txs = {(l['chain_id'], l['tx_hash']) for l in legs}
-            evidence['candidate_link'] = True if any({tuple(t) for t in c['transactions']} == expected_txs for c in selected) else None
+            expected_txs = {(l['chain_id'], l['tx_hash'].lower()) for l in legs}
+            candidate = next((c for c in selection['candidates']
+                              if {tuple(t) for t in c['transactions']} == expected_txs), None)
+            # Losing to a selected rival is evidence against this pair; a tie,
+            # tradeoff or absent candidate still leaves linkage unverified.
+            evidence['candidate_link'] = (
+                True if candidate and candidate['selected'] else
+                False if candidate and candidate['selection_reason'] == 'alternative_selected' else None)
             observations['candidate_selection'] = selection
             observations['same_asset_verification'] = asset_finding
             notes = [('WPOKT–Ethereum POKT–Base POKT 변환 관계 확인: Lockbox 1:1 및 VAA·소각/발행 대조'

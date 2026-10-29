@@ -35,6 +35,41 @@ class CachedApplicationTests(unittest.TestCase):
         self.assertTrue(c['evidence']['candidate_link'])
         self.assertIn('alternative_explanations_reviewed',c['decision']['pending'])
 
+    def test_candidate_loss_ambiguity_and_absence_are_distinct(self):
+        from link_candidates import select_candidates
+
+        def selection(legs, mode):
+            buy = next(l for l in legs if l['side'] == 'buy')
+            sell = next(l for l in legs if l['side'] == 'sell')
+            # Exercise the real selector with the reviewed pair and a rival.
+            rows = [dict(id='buy', subject='wallet', asset='POKT', side='buy',
+                         quantity='100', time=0, chain_id=buy['chain_id'],
+                         tx_hash=buy['tx_hash'], market='buy'),
+                    dict(id='sell', subject='wallet', asset='POKT', side='sell',
+                         quantity='100', time=10, chain_id=sell['chain_id'],
+                         tx_hash=sell['tx_hash'], market='sell')]
+            rival = dict(rows[0], id='rival', tx_hash='rival')
+            if mode == 'loss':
+                rival['time'] = 9
+            elif mode == 'tradeoff':
+                rival.update(time=9, quantity='101')
+            rows.append(rival)
+            if mode == 'absent':
+                rows = rows[1:]
+            return select_candidates(rows)
+
+        for mode, expected in [('loss', False), ('tie', None),
+                               ('tradeoff', None), ('absent', None)]:
+            with self.subTest(mode=mode), patch('apply_criteria.replay_candidates',
+                    side_effect=lambda legs, competing: selection(legs, mode)):
+                case = next(c for c in apply(self.data)['cases'] if c['kind']=='cross_chain_seed')
+                self.assertIs(case['evidence']['candidate_link'], expected)
+                decision = case['decision']
+                self.assertEqual('candidate_link' in decision['failed'], expected is False)
+                self.assertEqual('candidate_link' in decision['pending'], expected is None)
+                self.assertEqual(decision['status'], 'hold')
+                self.assertIsNone(decision['ground_truth_label'])
+
     def test_missing_or_failed_asset_proof_stays_pending(self):
         case = next(c for c in apply(self.data, asset_link={})['cases'] if c['kind']=='cross_chain_seed')
         self.assertIsNone(case['evidence']['same_asset'])
