@@ -840,13 +840,14 @@
         }
       },
       "pnl_unit": "ETH",
-      "quantity_unit": "POKT (동일 자산 가정)",
+      "quantity_unit": "POKT",
       "evidence": {
         "same_subject": true,
-        "same_asset": null,
+        "same_asset": true,
         "opposite_sides_distinct_markets": true,
         "alternative_explanations_reviewed": null,
-        "cash_flows_reconciled": true
+        "cash_flows_reconciled": true,
+        "candidate_link": true
       },
       "decision": {
         "criteria_version": "arbitrage-criteria-v2",
@@ -895,8 +896,8 @@
             "passed": true
           },
           "same_asset": {
-            "value": null,
-            "passed": null
+            "value": true,
+            "passed": true
           },
           "opposite_sides_distinct_markets": {
             "value": true,
@@ -909,10 +910,13 @@
           "cash_flows_reconciled": {
             "value": true,
             "passed": true
+          },
+          "candidate_link": {
+            "value": true,
+            "passed": true
           }
         },
         "pending": [
-          "same_asset",
           "alternative_explanations_reviewed"
         ],
         "failed": [],
@@ -955,10 +959,281 @@
             "buy_b_sell_a_bps": "-2035.305522508708717178113779819275035996"
           }
         ],
-        "gas_cost_eth": "5477502636949/62500000000000000"
+        "gas_cost_eth": "5477502636949/62500000000000000",
+        "candidate_selection": {
+          "policy": "time-quantity-dominance-v1",
+          "window_seconds": 300,
+          "quantity_tolerance": "1/10",
+          "candidates": [
+            {
+              "id": "0xbcf1d8f8e1b11a85c99d780fc2ed2a42eda7a047:POKT:buy:1:0x88e0332df04150d8ded8bf31794c87c9d85f48d272fb3e202b93e7513323a0d9|0xbcf1d8f8e1b11a85c99d780fc2ed2a42eda7a047:POKT:sell:8453:0xf97bdad11ec2e641d928a7ff4223b96fba5f579674ec2be748ba0c3764c948fe",
+              "buy_fill_ids": [
+                "1:0x88e0332df04150d8ded8bf31794c87c9d85f48d272fb3e202b93e7513323a0d9"
+              ],
+              "sell_fill_ids": [
+                "8453:0xf97bdad11ec2e641d928a7ff4223b96fba5f579674ec2be748ba0c3764c948fe:2"
+              ],
+              "transactions": [
+                [
+                  1,
+                  "0x88e0332df04150d8ded8bf31794c87c9d85f48d272fb3e202b93e7513323a0d9"
+                ],
+                [
+                  8453,
+                  "0xf97bdad11ec2e641d928a7ff4223b96fba5f579674ec2be748ba0c3764c948fe"
+                ]
+              ],
+              "bought_quantity": "15671448187/1000000",
+              "sold_quantity": "15203",
+              "interval_seconds": 148,
+              "quantity_error_ratio": "468448187/15671448187",
+              "residual_position_quantity": "468448187/1000000",
+              "residual_within_limit": true,
+              "competing_candidate_ids": [
+                "0xbcf1d8f8e1b11a85c99d780fc2ed2a42eda7a047:POKT:buy:1:0xddaace7d11713563d0b3ec40897a8715484b69a34ef546a0400fbb6f65b92dd9|0xbcf1d8f8e1b11a85c99d780fc2ed2a42eda7a047:POKT:sell:8453:0xf97bdad11ec2e641d928a7ff4223b96fba5f579674ec2be748ba0c3764c948fe"
+              ],
+              "selected": false,
+              "selection_reason": "alternative_selected",
+              "selected_alternative_ids": [
+                "0xbcf1d8f8e1b11a85c99d780fc2ed2a42eda7a047:POKT:buy:1:0xddaace7d11713563d0b3ec40897a8715484b69a34ef546a0400fbb6f65b92dd9|0xbcf1d8f8e1b11a85c99d780fc2ed2a42eda7a047:POKT:sell:8453:0xf97bdad11ec2e641d928a7ff4223b96fba5f579674ec2be748ba0c3764c948fe"
+              ]
+            },
+            {
+              "id": "0xbcf1d8f8e1b11a85c99d780fc2ed2a42eda7a047:POKT:buy:1:0xddaace7d11713563d0b3ec40897a8715484b69a34ef546a0400fbb6f65b92dd9|0xbcf1d8f8e1b11a85c99d780fc2ed2a42eda7a047:POKT:sell:8453:0xf97bdad11ec2e641d928a7ff4223b96fba5f579674ec2be748ba0c3764c948fe",
+              "buy_fill_ids": [
+                "1:0xddaace7d11713563d0b3ec40897a8715484b69a34ef546a0400fbb6f65b92dd9:0",
+                "1:0xddaace7d11713563d0b3ec40897a8715484b69a34ef546a0400fbb6f65b92dd9:1"
+              ],
+              "sell_fill_ids": [
+                "8453:0xf97bdad11ec2e641d928a7ff4223b96fba5f579674ec2be748ba0c3764c948fe:2"
+              ],
+              "transactions": [
+                [
+                  1,
+                  "0xddaace7d11713563d0b3ec40897a8715484b69a34ef546a0400fbb6f65b92dd9"
+                ],
+                [
+                  8453,
+                  "0xf97bdad11ec2e641d928a7ff4223b96fba5f579674ec2be748ba0c3764c948fe"
+                ]
+              ],
+              "bought_quantity": "7601526571/500000",
+              "sold_quantity": "15203",
+              "interval_seconds": 16,
+              "quantity_error_ratio": "26571/7601526571",
+              "residual_position_quantity": "26571/500000",
+              "residual_within_limit": true,
+              "competing_candidate_ids": [
+                "0xbcf1d8f8e1b11a85c99d780fc2ed2a42eda7a047:POKT:buy:1:0x88e0332df04150d8ded8bf31794c87c9d85f48d272fb3e202b93e7513323a0d9|0xbcf1d8f8e1b11a85c99d780fc2ed2a42eda7a047:POKT:sell:8453:0xf97bdad11ec2e641d928a7ff4223b96fba5f579674ec2be748ba0c3764c948fe"
+              ],
+              "selected": true,
+              "selection_reason": "closer_in_time_and_quantity"
+            }
+          ],
+          "selected_count": 1,
+          "ambiguous_count": 0,
+          "scope": "Reported competition only: two Ethereum buys and one Base sell; not a full 7-day search",
+          "competing_buy": {
+            "tx_hash": "0x88e0332df04150d8ded8bf31794c87c9d85f48d272fb3e202b93e7513323a0d9",
+            "quantity_raw": "15671448187",
+            "source_log_indices": [
+              1058
+            ]
+          }
+        },
+        "same_asset_verification": {
+          "same_asset": true,
+          "checks": {
+            "reviewed_fixed_ratio_source": true,
+            "lockbox_success_identity": true,
+            "complete_logs": true,
+            "lockbox:log_identity": true,
+            "source:log_identity": true,
+            "destination_log_identity": true,
+            "lockbox_deposit_transfer": true,
+            "lockbox_mint_transfer": true,
+            "source_identity": true,
+            "source_burn": true,
+            "destination_identity": true,
+            "source_relayer": true,
+            "vaa_delivery_mint": true,
+            "message_destination_payload": true,
+            "historical_coverage": true,
+            "1:26061689:token_and_bridge_configuration": true,
+            "1:26061689:lockbox_runtime_and_tokens": true,
+            "1:26076136:token_and_bridge_configuration": true,
+            "1:26076136:lockbox_runtime_and_tokens": true,
+            "1:26081201:token_and_bridge_configuration": true,
+            "1:26081201:lockbox_runtime_and_tokens": true,
+            "8453:51818564:token_and_bridge_configuration": true,
+            "8453:51906244:token_and_bridge_configuration": true,
+            "bridge_after_original_case": true
+          },
+          "bridge": {
+            "confirmed": true,
+            "checks": {
+              "source_success": true,
+              "destination_success": true,
+              "relayer_target": true,
+              "source_adapter": true,
+              "destination_chain": true,
+              "vaa_emitter_chain": true,
+              "vaa_emitter": true,
+              "vaa_sequence": true,
+              "vaa_payload": true,
+              "delivery_event": true,
+              "mint_event": true,
+              "bridge_in_event": true
+            },
+            "destination_tx": "0x3b973b58200fa4cad3c76071fa76b46a3ff70696d37e06f472bb13b1d77b4538",
+            "timestamp": "2026-09-28T13:23:55+00:00",
+            "received_asset": "0x764a726d9ced0433a8d7643335919deb03a9a935",
+            "received_raw": "200000000000",
+            "source_message": {
+              "chain": 2,
+              "emitter": "0x27428dd2d3dd32a4d7f7c497eaaa23130d894911",
+              "sequence": "96647"
+            },
+            "log_indices": [
+              574,
+              576
+            ],
+            "native_transfer_verified": null,
+            "evidence_basis": "successful destination transaction + VAA body + delivery + mint logs; signatures not independently reverified"
+          },
+          "lockbox_amount_raw": "149994000000",
+          "bridge_amount_raw": "200000000000",
+          "transactions": {
+            "lockbox": "0xcff89e1daee8cd7c56f755cf3bc1388d6cf76a078053881e3c5341cb4c3bfc21",
+            "source": "0xc6c36714190cfa9104da071a9f0e0b134d99c0bcb3f9fcc1e664e1b82160679f",
+            "destination": "0x3b973b58200fa4cad3c76071fa76b46a3ff70696d37e06f472bb13b1d77b4538"
+          },
+          "proxy_history": {
+            "status": "observed",
+            "snapshots": [
+              {
+                "chain_id": 1,
+                "block": 26061689,
+                "role": "xpokt",
+                "proxy": "0x764a726d9ced0433a8d7643335919deb03a9a935",
+                "status": "observed",
+                "implementation": "0x0384e7a82b7a9cf1788a782fdccc775bfc8c8105",
+                "matches_reported_address": true,
+                "runtime_sha256": "9d69dc0188cb74ca6e576a9374df5045569d89278d35da850a07987f0ab067ea"
+              },
+              {
+                "chain_id": 1,
+                "block": 26061689,
+                "role": "adapter",
+                "proxy": "0x6c49e1ecfbe1ab0184ddf5f2200b58827293940f",
+                "status": "observed",
+                "implementation": "0xece4abe44dd13cc605725cc50b3b7bb6dd91864e",
+                "matches_reported_address": true,
+                "runtime_sha256": "84e954b445d2dddf705eb57653481bece3df6e6633a1b42b9ecb4fc5d1e63d96"
+              },
+              {
+                "chain_id": 1,
+                "block": 26076136,
+                "role": "xpokt",
+                "proxy": "0x764a726d9ced0433a8d7643335919deb03a9a935",
+                "status": "observed",
+                "implementation": "0x0384e7a82b7a9cf1788a782fdccc775bfc8c8105",
+                "matches_reported_address": true,
+                "runtime_sha256": "9d69dc0188cb74ca6e576a9374df5045569d89278d35da850a07987f0ab067ea"
+              },
+              {
+                "chain_id": 1,
+                "block": 26076136,
+                "role": "adapter",
+                "proxy": "0x6c49e1ecfbe1ab0184ddf5f2200b58827293940f",
+                "status": "observed",
+                "implementation": "0xece4abe44dd13cc605725cc50b3b7bb6dd91864e",
+                "matches_reported_address": true,
+                "runtime_sha256": "84e954b445d2dddf705eb57653481bece3df6e6633a1b42b9ecb4fc5d1e63d96"
+              },
+              {
+                "chain_id": 1,
+                "block": 26081201,
+                "role": "xpokt",
+                "proxy": "0x764a726d9ced0433a8d7643335919deb03a9a935",
+                "status": "observed",
+                "implementation": "0x0384e7a82b7a9cf1788a782fdccc775bfc8c8105",
+                "matches_reported_address": true,
+                "runtime_sha256": "9d69dc0188cb74ca6e576a9374df5045569d89278d35da850a07987f0ab067ea"
+              },
+              {
+                "chain_id": 1,
+                "block": 26081201,
+                "role": "adapter",
+                "proxy": "0x6c49e1ecfbe1ab0184ddf5f2200b58827293940f",
+                "status": "observed",
+                "implementation": "0xece4abe44dd13cc605725cc50b3b7bb6dd91864e",
+                "matches_reported_address": true,
+                "runtime_sha256": "84e954b445d2dddf705eb57653481bece3df6e6633a1b42b9ecb4fc5d1e63d96"
+              },
+              {
+                "chain_id": 8453,
+                "block": 51818564,
+                "role": "xpokt",
+                "proxy": "0x764a726d9ced0433a8d7643335919deb03a9a935",
+                "status": "observed",
+                "implementation": "0x0384e7a82b7a9cf1788a782fdccc775bfc8c8105",
+                "matches_reported_address": true,
+                "runtime_sha256": "9d69dc0188cb74ca6e576a9374df5045569d89278d35da850a07987f0ab067ea"
+              },
+              {
+                "chain_id": 8453,
+                "block": 51818564,
+                "role": "adapter",
+                "proxy": "0x6c49e1ecfbe1ab0184ddf5f2200b58827293940f",
+                "status": "observed",
+                "implementation": "0xece4abe44dd13cc605725cc50b3b7bb6dd91864e",
+                "matches_reported_address": true,
+                "runtime_sha256": "84e954b445d2dddf705eb57653481bece3df6e6633a1b42b9ecb4fc5d1e63d96"
+              },
+              {
+                "chain_id": 8453,
+                "block": 51906244,
+                "role": "xpokt",
+                "proxy": "0x764a726d9ced0433a8d7643335919deb03a9a935",
+                "status": "observed",
+                "implementation": "0x0384e7a82b7a9cf1788a782fdccc775bfc8c8105",
+                "matches_reported_address": true,
+                "runtime_sha256": "9d69dc0188cb74ca6e576a9374df5045569d89278d35da850a07987f0ab067ea"
+              },
+              {
+                "chain_id": 8453,
+                "block": 51906244,
+                "role": "adapter",
+                "proxy": "0x6c49e1ecfbe1ab0184ddf5f2200b58827293940f",
+                "status": "observed",
+                "implementation": "0xece4abe44dd13cc605725cc50b3b7bb6dd91864e",
+                "matches_reported_address": true,
+                "runtime_sha256": "84e954b445d2dddf705eb57653481bece3df6e6633a1b42b9ecb4fc5d1e63d96"
+              }
+            ],
+            "runtime_equal_at_observed_blocks": {
+              "xpokt": true,
+              "adapter": true
+            },
+            "scope": "Historical block-end snapshots only; not latest state or proof of no intervening upgrades",
+            "source_code_audited": false
+          },
+          "scope": "Token conversion relationship at recorded blocks; not proof of paired trading intent or profit",
+          "limitations": [
+            "Sourcify partial match (executable bytecode, not exact metadata); explorer source + historical runtime comparison, no independent compilation or consensus verification",
+            "VAA body matched and successful on-chain delivery checked; guardian signatures not independently reverified",
+            "Later bridge/deposit transactions support token identity, not funding of the earlier Base sell",
+            "Upgradeable token/adapter: implementation observations are historical block-end snapshots, not latest state or a full upgrade history"
+          ]
+        }
       },
       "limitations": [
-        "WPOKT–Base POKT 변환 관계 미확인: OP 표준 브리지 토큰 아님, 다른 브리지 연결은 문서상 정황뿐",
+        "WPOKT–Ethereum POKT–Base POKT 변환 관계 확인: Lockbox 1:1 및 VAA·소각/발행 대조",
+        "Lockbox 소스는 Sourcify 부분 일치 검증이며 당시 런타임 코드·설정을 대조함; 독립 재컴파일 및 VAA 서명 재검증은 하지 않음",
+        "xPOKT·어댑터는 업그레이드 가능한 프록시: 구현 주소·코드는 기록한 블록 종료 시점 관측이며 현재 구현이나 구간 전체 무변경을 보증하지 않음",
+        "9/28 브리지·9/29 입금은 자산 관계의 근거이며 9/26 매도의 직접 자금 유입 근거가 아님",
+        "후보 비교는 제보된 매수 2건·매도 1건 범위이며 7일 전체 탐색 재현은 아님",
         "Base 매도 직전 잔고 78,056.003271 POKT, 매수~매도 사이 유입 0건: 기존 재고로 매도(잔고 관측)",
         "두 거래를 하나의 전략으로 연결한 것은 추정",
         "V4 매수 ETH 원가는 WETH→USDT 경유 경로 전체에 배분",
@@ -1349,6 +1624,16 @@
     {
       "file": "evidence.sqlite",
       "sha256": "a977e813f5fb6a271d8db60b8babe9deb3b3b5dcf7e6a0583b073e00a9751bbd"
+    },
+    {
+      "file": "pokt_link_evidence.json",
+      "sha256": "3a7b9e4989c4fdca8f534828503f0318aed36535173de4ed8623ce180f614202",
+      "digest_basis": "canonical JSON: sort_keys=True"
+    },
+    {
+      "file": "pokt_competing_buy.json",
+      "sha256": "64bee06753ca3c1c5c1010c3957460b629a2f554ef7c65c44c02e704a3069e43",
+      "digest_basis": "canonical JSON: sort_keys=True"
     }
   ],
   "note": "수치 조건 통과와 근거 확인·정답 라벨은 별개. 모든 결과는 검토용."

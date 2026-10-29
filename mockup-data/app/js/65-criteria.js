@@ -21,7 +21,7 @@ function qty(v, unit) {
 const KINDS = { atomic_candidate: 'Atomic 후보', cross_chain_seed: '체인 간 후보', multi_swap_comparison: '일반 매매 비교 (단방향 분할)' };
 const STATUS = { hold: '판단 보류', arbitrage_candidate: '아비트라지 후보', criteria_not_met: '기준 미충족' };
 const RULE = { met: '수치 조건 충족', not_met: '수치 조건 미충족', pending: '수치 조건 검증 대기' };
-const SCOPE = { atomic_candidate: '멘토가 Atomic 구조 확인 · 순수익·전략 검증 대기', cross_chain_seed: '수익원 분해 계산 완료 · 동일 자산은 가정', multi_swap_comparison: '해석한 스왑은 한 방향 · 일반 매매 정답 미확정' };
+const SCOPE = { atomic_candidate: '멘토가 Atomic 구조 확인 · 순수익·전략 검증 대기', cross_chain_seed: '수익원 분해 계산 완료', multi_swap_comparison: '해석한 스왑은 한 방향 · 일반 매매 정답 미확정' };
 const caseName = c => c.kind === 'cross_chain_seed' ? 'POKT · Ethereum 매수 → Base 매도' : `${c.kind === 'atomic_candidate' ? 'Atomic' : '비교'} · ${short(c.hashes[0])}`;
 const CHK = {
   link_window: ['연결 시간창', '매수·매도를 한 에피소드로 묶는 범위'],
@@ -32,15 +32,29 @@ const CHK = {
   cost_coverage: ['가격차 성분 > 비용', '비용 = 가스비 − 실행 성분'],
   same_subject: ['같은 주체', '같은 주소 또는 같은 실행 컨트랙트'],
   same_asset: ['같은 자산', '체인 간이면 토큰 변환 관계 확인 필요'],
+  candidate_link: ['복수 후보 연결', '시간·수량 모두 우세한 후보 선택 · 동률·상충은 보류'],
   opposite_sides_distinct_markets: ['서로 다른 시장에서 반대 매매', '한 시장에서 사고 다른 시장에서 팜'],
   alternative_explanations_reviewed: ['대안 설명 검토', '샌드위치·청산·다른 전략 배제'],
   cash_flows_reconciled: ['자금 흐름 대사', '수익이 실제 잔고 변화로 설명되는지'],
 };
-const CHK_SH = { link_window: '시간창', quantity_tolerance: '수량차', price_gap_share: '가격차 비중', trade_interval: '간격', residual_position: '잔여', cost_coverage: '비용', same_subject: '주체', same_asset: '자산', opposite_sides_distinct_markets: '반대 매매', alternative_explanations_reviewed: '대안 검토', cash_flows_reconciled: '자금 대사' };
+const CHK_SH = { link_window: '시간창', quantity_tolerance: '수량차', price_gap_share: '가격차 비중', trade_interval: '간격', residual_position: '잔여', cost_coverage: '비용', same_subject: '주체', same_asset: '자산', candidate_link: '후보 연결', opposite_sides_distinct_markets: '반대 매매', alternative_explanations_reviewed: '대안 검토', cash_flows_reconciled: '자금 대사' };
+// 근거 상태는 사례별 판정 데이터에서 읽는다. 수치 통과와 근거 확인을 구분한다.
+const evidenceChecks = c => Object.entries(c.decision.checks).filter(([, x]) => !('threshold' in x));
+const ruleLabel = c => {
+  const label = RULE[c.decision.rule_status];
+  if (c.decision.rule_status !== 'met') return label;
+  const checks = evidenceChecks(c);
+  if (checks.some(([, x]) => x.passed === false)) return `${label} · 근거 조건 미충족`;
+  return checks.some(([, x]) => x.passed == null) ? `${label} · 근거 검사 남음` : label;
+};
+const evidenceSummary = c => evidenceChecks(c)
+  .filter(([, x]) => x.passed !== true)
+  .map(([k, x]) => `${CHK[k][0]}: ${x.passed === false ? '미충족' : '검증 대기'}`).join(' · ');
 const PNL_CHECKS = new Set(['price_gap_share', 'cost_coverage']);
 const noRound = c => c.metrics.matched_quantity === '0';
 function chkState(c, k) {
   const x = c.decision.checks[k];
+  if (!x) return 'na';
   if (x.passed === true) return 'pass';
   if (x.passed === false) return 'fail';
   return noRound(c) && PNL_CHECKS.has(k) ? 'na' : 'pending';
@@ -49,6 +63,7 @@ const STATE = { pass: ['통과', 'k'], fail: ['미충족', 'r'], pending: ['검�
 const stateFlag = s => `<span class="flag ${STATE[s][1]}">${STATE[s][0]}</span>`;
 function chkVal(c, k) {
   const x = c.decision.checks[k];
+  if (!x) return ['–', '복수 후보 비교 대상 아님'];
   if (chkState(c, k) === 'na') return ['–', '왕복 매칭 수량 0'];
   if (!('threshold' in x)) return [x.value == null ? '–' : x.value ? '예' : '아니오', '근거 확인 필요'];
   if (k === 'link_window' || k === 'trade_interval') return [x.value == null ? '–' : `${x.value}초`, `≤ ${x.threshold}초`];
@@ -73,6 +88,22 @@ function checksTable(c) {
 }
 function observations(c) {
   const o = c.observations, out = [];
+  if (o.same_asset_verification) {
+    const v = o.same_asset_verification;
+    const txs = v.transactions;
+    const history = v.proxy_history;
+    if (history) {
+      const points = [...new Set(history.snapshots.map(r => `${CHAIN[r.chain_id]} #${r.block}`))];
+      out.push(['프록시 구현 확인 시점', `${history.status === 'observed' ? '기록된 블록 조회 완료' : '일부 조회 검증 대기'}<br>${points.map(esc).join(' · ')}<br><span class="muted">각 블록 종료 시점 · 현재 구현 또는 구간 전체의 무변경을 뜻하지 않음</span>`]);
+      for (const [role, label] of [['xpokt', 'xPOKT 구현'], ['adapter', '브리지 어댑터 구현']]) {
+        const entries = history.snapshots.filter(r => r.role === role && r.status === 'observed');
+        const impls = [...new Set(entries.map(r => r.implementation))];
+        out.push([label, `${impls.map(a => `<span class="mono">${esc(a)}</span>`).join('<br>') || '검증 대기'}<br><span class="muted">${history.runtime_equal_at_observed_blocks[role] ? '조회한 블록·양 체인에서 구현 런타임 코드 일치' : '구현 코드 일치 미확인'} · 구현 소스 감사는 별도</span>`]);
+      }
+    }
+    out.push(['동일 자산 관계', `${stateFlag(v.same_asset === true ? 'pass' : 'pending')} WPOKT ↔ Ethereum POKT ↔ Base POKT`]);
+    if (txs) out.push(['변환·브리지 근거', `Lockbox 입금 기록 149,994 POKT · <a class="mono" href="${txUrl(1, txs.lockbox)}" target="_blank" rel="noopener">${short(txs.lockbox)}</a><br>200,000 POKT 소각 → 발행 · <a class="mono" href="${txUrl(1, txs.source)}" target="_blank" rel="noopener">Ethereum ${short(txs.source)}</a> → <a class="mono" href="${txUrl(8453, txs.destination)}" target="_blank" rel="noopener">Base ${short(txs.destination)}</a><br><span class="muted">자산 관계 확인용 후속 거래 · 이전 매도의 직접 자금 연결은 아님</span>`]);
+  }
   if (o.mentor_confirmation) out.push(['외부 검토', `멘토가 영수증·이벤트로 Atomic 거래임을 확인 <span class="muted">(${esc(o.mentor_confirmation.source)})</span>`]);
   if (o.pre_trade_marginal_gap_bps) out.push(['거래 직전 풀 간 가격차', `${nf(frac(o.pre_trade_marginal_gap_bps), 1)}bp <span class="muted">· 수수료·가스비 차감 전</span>`]);
   if (o.execution_price_gap_bps) out.push(['체결 단가 차이 (16초 간격)', `${nf(frac(o.execution_price_gap_bps), 1)}bp <span class="muted">· 두 거래의 실제 체결가 비교</span>`]);
@@ -85,13 +116,24 @@ function observations(c) {
 }
 const kvRows = rows => `<table class="rules">${rows.map(([k, v]) => `<tr style="cursor:default"><td style="width:170px;padding-right:12px" class="nm">${k}</td><td>${v}</td></tr>`).join('')}</table>`;
 
+function candidatePanel(c) {
+  const selection = c.observations.candidate_selection;
+  if (!selection) return '';
+  const reasons = { only_candidate: '유일 후보', closer_in_time_and_quantity: '시간·수량 모두 우세', alternative_selected: '더 가까운 후보 선택', ambiguous: '동률·상충 또는 거래 중복 · 검증 대기' };
+  return `<section class="pn" style="margin-top:16px"><div class="pn-h"><h3>연결 후보 비교</h3><p>제보된 매수 2건·매도 1건 비교 · 시간창 ${selection.window_seconds}초 · 수량 오차 ${ppct(frac(selection.quantity_tolerance))}</p></div><div class="pn-b"><div class="xscroll"><table class="tbl"><thead><tr><th>후보 거래</th><th>매수 / 매도</th><th>간격</th><th>수량 차이</th><th>잔여 3%</th><th>선택 결과</th></tr></thead><tbody>
+  ${selection.candidates.map(x => `<tr><td>${x.transactions.map(([chain, h]) => `<a class="mono" href="${txUrl(chain,h)}" target="_blank" rel="noopener">${CHAIN[chain]} ${short(h)}</a>`).join('<br>')}</td><td>${qty(x.bought_quantity,c.quantity_unit)}<br>${qty(x.sold_quantity,c.quantity_unit)}</td><td>${x.interval_seconds}초</td><td>${ppct(frac(x.quantity_error_ratio))}</td><td>${x.residual_within_limit ? '통과' : '미충족'}</td><td>${x.selected ? '<span class="flag k">선택</span>' : '<span class="flag o">미선택</span>'}<div class="muted">${esc(reasons[x.selection_reason])}</div></td></tr>`).join('')}
+  </tbody></table></div><p class="note">시간·수량이 함께 더 가까운 후보만 선택합니다. 두 기준이 상충하거나 동률이면 보류하며, 같은 거래를 중복 선택하지 않습니다. 선택은 동일 전략의 확정이나 7일 전체 탐색 결과가 아닙니다.</p></div></section>`;
+}
+
 function renderCriteriaCase(c) {
   document.title = `${caseName(c)} · 판정 근거 · Intent`;
   const m = c.metrics;
   $('#main').innerHTML = `<div class="ent-k">판정 기준 v2 사례</div>
-  <div class="ahead"><div class="aid"><span class="dotic" style="width:48px;height:48px;border-radius:12px;font-size:20px">${icTx}</span><div><h1>${esc(caseName(c))}</h1><div class="sub">${KINDS[c.kind]} · ${esc(SCOPE[c.kind])}</div></div></div><div>${statusTag(c)} <span class="chip">${RULE[c.decision.rule_status]}</span></div></div>
+  <div class="ahead"><div class="aid"><span class="dotic" style="width:48px;height:48px;border-radius:12px;font-size:20px">${icTx}</span><div><h1>${esc(caseName(c))}</h1><div class="sub">${KINDS[c.kind]} · ${esc(SCOPE[c.kind])}</div></div></div><div>${statusTag(c)} <span class="chip">${ruleLabel(c)}</span></div></div>
+  ${evidenceSummary(c) ? `<p class="note"><b>근거 확인 상태</b> · ${esc(evidenceSummary(c))}</p>` : ''}
   <div class="kpis"><div class="kpi"><span>대응 매수·매도 간격</span><b>${m.trade_interval_seconds}<small>초</small></b></div><div class="kpi"><span>매칭 수량</span><b style="font-size:15px">${qty(m.matched_quantity, c.quantity_unit)}</b></div><div class="kpi"><span>잔여 포지션</span><b style="font-size:15px">${qty(m.residual_position_quantity, c.quantity_unit)}</b></div><div class="kpi"><span>총손익 (가스비 전)</span><b style="font-size:15px">${pnl(c, 'gross_pnl')}</b></div><div class="kpi"><span>순손익 (가스비 후)</span><b style="font-size:15px">${pnl(c, 'matched_net_pnl')}</b></div></div>
   <section class="pn" style="margin-top:16px"><div class="pn-h"><h3>연결한 거래와 역할</h3><p>${flowOf(c)} · 수량 단위 ${unitName(c.quantity_unit)}</p></div><div class="pn-b" style="padding-top:8px">${legsTable(c)}</div></section>
+  ${candidatePanel(c)}
   <div class="cols half" style="margin-top:16px">
     <section class="pn"><div class="pn-h"><h3>조건별 결과</h3><p>임계값은 모두 초기 탐색값</p></div><div class="pn-b">${checksTable(c)}</div></section>
     <div class="stack">
@@ -113,7 +155,7 @@ function renderCriteriaList(ai, bi) {
   const row = (label, f) => `<tr><td class="nm" style="white-space:nowrap">${label}</td><td>${f(A)}</td><td>${f(B)}</td></tr>`;
   $('#main').innerHTML = `<div class="ahead"><div class="aid"><span class="dotic" style="width:48px;height:48px;border-radius:12px;font-size:20px;background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)">${icGrid}</span><div><h1>판정 사례</h1><div class="sub">사례 ${CASES.length}건에 같은 판정 기준 v2를 적용한 결과 · 정답 라벨이 아니라 검토용</div></div></div></div>
   <section class="pn" style="margin-top:20px"><div class="xscroll"><table class="cmp"><thead><tr><th>사례</th><th>최종</th>${keys.map(k => `<th style="text-align:center" title="${esc(CHK[k][0])}">${CHK_SH[k]}</th>`).join('')}</tr></thead><tbody>
-  ${CASES.map(c => `<tr><td><a class="who" href="#/criteria/${c.i}"><span class="dotic" style="width:28px;height:28px">${icTx}</span><div><b>${esc(caseName(c))}</b><span>${KINDS[c.kind]}</span></div></a></td><td>${statusTag(c)}<div class="v">${RULE[c.decision.rule_status]}</div></td>${keys.map(k => `<td class="c" data-tip="${esc(CHK[k][0])}\n${esc(STATE[chkState(c, k)][0])}">${stateFlag(chkState(c, k)).replace(/>[^<]*</, '>' + { pass: '●', fail: '✕', pending: '?', na: '–' }[chkState(c, k)] + '<')}</td>`).join('')}</tr>`).join('')}
+  ${CASES.map(c => `<tr><td><a class="who" href="#/criteria/${c.i}"><span class="dotic" style="width:28px;height:28px">${icTx}</span><div><b>${esc(caseName(c))}</b><span>${KINDS[c.kind]}</span></div></a></td><td>${statusTag(c)}<div class="v">${ruleLabel(c)}</div>${evidenceSummary(c) ? `<div class="v">${esc(evidenceSummary(c))}</div>` : ''}</td>${keys.map(k => `<td class="c" data-tip="${esc(CHK[k][0])}\n${esc(STATE[chkState(c, k)][0])}">${stateFlag(chkState(c, k)).replace(/>[^<]*</, '>' + { pass: '●', fail: '✕', pending: '?', na: '–' }[chkState(c, k)] + '<')}</td>`).join('')}</tr>`).join('')}
   </tbody></table></div></section>
   <p class="note">● 통과 · ✕ 미충족 · ? 검증 대기 · – 해당 없음. 수치 조건을 통과해도 근거 검사가 남아 있으면 <b>판단 보류</b>입니다. 한 방향 사례가 미충족이어도 일반 매매로 확정하지 않습니다.</p>
   <section style="margin-top:22px">${secHead('나란히 비교', '같은 기준, 다른 자금 흐름')}
@@ -126,6 +168,9 @@ function renderCriteriaList(ai, bi) {
     ${row('가격차 성분', c => pnl(c, 'price_gap_pnl'))}
     ${row('총손익 (가스비 전)', c => pnl(c, 'gross_pnl'))}
     ${keys.map(k => row(CHK[k][0], c => `${stateFlag(chkState(c, k))} <span class="v">${chkVal(c, k)[0]}</span>`)).join('')}
+    ${row('수치 조건', c => ruleLabel(c))}
+    ${row('연결 후보', c => c.observations.candidate_selection ? `${c.observations.candidate_selection.candidates.length}개 중 ${c.observations.candidate_selection.selected_count}개 선택 · 동일 전략 확정 아님` : '별도 후보 비교 없음')}
+    ${row('근거 확인 상태', c => esc(evidenceSummary(c) || '근거 조건 통과'))}
     ${row('최종', c => `${statusTag(c)} <a href="#/criteria/${c.i}">상세 →</a>`)}
     ${row('남은 검증', c => `<span class="v">${c.limitations.slice(0, 3).map(esc).join('<br>')}</span>`)}
   </tbody></table></div></div></section>`;

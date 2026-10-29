@@ -1,0 +1,43 @@
+/* Offline render regression: actual criteria data, missing evidence, all case kinds. */
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+const criteria = JSON.parse(fs.readFileSync(path.join(__dirname, '../data-pipeline/criteria_case_results.json'), 'utf8'));
+const source = fs.readFileSync(path.join(__dirname, 'app/js/65-criteria.js'), 'utf8');
+const main = { innerHTML: '', addEventListener() {} };
+const ctx = { D: { criteria }, document: {}, esc: s => String(s), short: s => s.slice(0, 10),
+  scanTx: s => s, scanAddr: s => s, nf: String, kst: String, icTx: '', icGrid: '',
+  secHead: () => '', route: {}, location: {}, $: () => main };
+vm.createContext(ctx);
+vm.runInContext(source, ctx);
+vm.runInContext('for (const c of CASES) renderCriteriaCase(c); renderCriteriaList();', ctx);
+assert(!main.innerHTML.includes('undefined'));
+assert(main.innerHTML.includes('수치 조건 충족 · 근거 검사 남음'));
+assert(main.innerHTML.includes('2개 중 1개 선택'));
+vm.runInContext("const pokt = CASES.find(c => c.kind === 'cross_chain_seed'); renderCriteriaCase(pokt);", ctx);
+assert(main.innerHTML.includes('대안 설명 검토: 검증 대기'));
+assert(!main.innerHTML.includes('같은 자산: 검증 대기'));
+assert(main.innerHTML.includes('연결 후보 비교'));
+assert(main.innerHTML.includes('프록시 구현 확인 시점'));
+assert(main.innerHTML.includes('Ethereum #26061689'));
+assert(main.innerHTML.includes('Base #51818564'));
+assert(main.innerHTML.includes('현재 구현 또는 구간 전체의 무변경을 뜻하지 않음'));
+assert(main.innerHTML.includes('0x0384e7a82b7a9cf1788a782fdccc775bfc8c8105'));
+assert(main.innerHTML.includes('148초'));
+assert(main.innerHTML.includes('16초'));
+assert(main.innerHTML.includes('더 가까운 후보 선택'));
+assert(main.innerHTML.includes('0xcff89e1daee8cd7c56f755cf3bc1388d6cf76a078053881e3c5341cb4c3bfc21'));
+vm.runInContext(`pokt.decision.checks.same_asset = { value: null, passed: null };
+  pokt.observations.same_asset_verification.same_asset = null;
+  renderCriteriaCase(pokt);`, ctx);
+assert(main.innerHTML.includes('같은 자산: 검증 대기'));
+vm.runInContext(`pokt.observations.same_asset_verification.proxy_history.status = 'pending';
+  pokt.observations.same_asset_verification.proxy_history.runtime_equal_at_observed_blocks.adapter = false;
+  renderCriteriaCase(pokt);`, ctx);
+assert(main.innerHTML.includes('일부 조회 검증 대기'));
+assert(main.innerHTML.includes('구현 코드 일치 미확인'));
+vm.runInContext(`for (const [k, v] of evidenceChecks(pokt)) v.passed = true;
+  pokt.decision.status = 'arbitrage_candidate'; renderCriteriaCase(pokt);`, ctx);
+assert(!main.innerHTML.includes('수치 조건 충족 · 근거 검사 남음'));
+console.log('Criteria list, all 7 details, comparison and pending/confirmed states passed');

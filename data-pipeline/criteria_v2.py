@@ -89,8 +89,9 @@ def evaluate(metrics, *, gas_cost=None, evidence=None):
     gap, execution = metrics.get("price_gap_pnl"), metrics.get("execution_pnl")
     cost = None if gas_cost is None or execution is None else gas_cost - execution
     check("cost_coverage", gap if cost is not None else None, cost, ">")
-    for key in ("same_subject", "same_asset", "opposite_sides_distinct_markets",
-                "alternative_explanations_reviewed", "cash_flows_reconciled"):
+    for key in evidence_keys():
+        if key == "candidate_link" and key not in evidence:
+            continue  # Optional for callers without a competing-candidate search.
         value = evidence.get(key)
         if value is not None and type(value) is not bool:
             raise ValueError(f"{key} must be True, False or None")
@@ -98,7 +99,7 @@ def evaluate(metrics, *, gas_cost=None, evidence=None):
     numeric = [v["passed"] for k, v in checks.items() if k not in evidence_keys()]
     rule_status = ("not_met" if False in numeric else
                    "pending" if None in numeric else "met")
-    evidence_complete = all(checks[k]["passed"] is True for k in evidence_keys())
+    evidence_complete = all(v["passed"] is True for k, v in checks.items() if k in evidence_keys())
     status = ("hold" if not evidence_complete or rule_status == "pending" else
               "arbitrage_candidate" if rule_status == "met" else "criteria_not_met")
     gross = metrics.get("gross_pnl")
@@ -112,4 +113,4 @@ def evaluate(metrics, *, gas_cost=None, evidence=None):
 
 def evidence_keys():
     return ("same_subject", "same_asset", "opposite_sides_distinct_markets",
-            "alternative_explanations_reviewed", "cash_flows_reconciled")
+            "alternative_explanations_reviewed", "cash_flows_reconciled", "candidate_link")

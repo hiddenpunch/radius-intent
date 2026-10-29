@@ -1,0 +1,3099 @@
+{
+  "transaction": {
+    "priority_fee": "116876700000000",
+    "raw_input": "0xe3ead59e000000000000000000000000082738d007001080a00099a000004f3006152085000000000000000000000000eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee00000000000000000000000067f4c72a50f8df6487720261e188f2abe83f57d700000000000000000000000000000000000000000000000000b1a2bc2ec5000000000000000000000000000000000000000000000000000000000003a5f4e2e900000000000000000000000000000000000000000000000000000003a6e437f6e81a75fb8be0437184f98b69d02097fb000000000000000000000000018dab6b000000000000000000000000000000000000000000000000000000000000000008a3c2a819e3de7aca384c798269b3ce1cd0e437900000000000000000000000000000000000000000000000000000000000000000000000000000000000016000000000000000000000000000000000000000000000000000000000000001800000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000092000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000920000000000000000000000000000008c000000000000000000000000000002710c02aaa39b223fe8d0a0e5c4f27ead9083c756cc20000002000040000ff00000900000000000000000000000000000000000000000000000000000000d0e30db000000000000000000000000000000000000000000000086008040604000a00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000014000000000000000000000000000000fa0c02aaa39b223fe8d0a0e5c4f27ead9083c756cc20000006000240000ff00000300000000000000000000000000000000000000000000000000000000a9059cbb000000000000000000000000a7fd8ff8f4cada298286d3006ee8f9c11e2ff84e00000000000000000000000000000000000000000000000000470de4df8200006a000f20005980200259b80c5102003040001068000000a000240000ff0600030000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000470de4df820000000000000000000000004de5a7fd8ff8f4cada298286d3006ee8f9c11e2ff84e000000000000000000000000c02aaa39b223fe8d0a0e5c4f27ead9083c756cc2000000000000000000000000000006800000000000000120000000000000177072d63a5b080e1b89cc93f9b9f50cbfa5e291c8ac00000140008401000000000b00000000000000000000000000000000000000000000000000000000c04b8d59000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000a0000000000000000000000000082738d007001080a00099a000004f3006152085000000000000000000000000000000000000000000000000000000006ac0f73c000000000000000000000000000000000000000000000000006a94d74f4300000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000003cc02aaa39b223fe8d0a0e5c4f27ead9083c756cc21c798614ef4c6a8f8a1aab25785714933e59e963dac17f958d2ee523a2206206994597c13d831ec700000000dac17f958d2ee523a2206206994597c13d831ec70000006000240000ff00000300000000000000000000000000000000000000000000000000000000a9059cbb00000000000000000000000066a9893cc07d91d95644aedd05d03f95e1dba8af0000000000000000000000000000000000000000000000000000000004cea0b466a9893cc07d91d95644aedd05d03f95e1dba8af0000048002e40000ff0000030000000000000000000000000000000000000000000000000000000024856bc30000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000000000000000011000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000380000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000800000000000000000000000000000000000000000000000000000000000000003060b0e00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000003000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000001e000000000000000000000000000000000000000000000000000000000000002600000000000000000000000000000000000000000000000000000000000000160000000000000000000000000000000000000000000000000000000000000002000000000000000000000000067f4c72a50f8df6487720261e188f2abe83f57d7000000000000000000000000dac17f958d2ee523a2206206994597c13d831ec7000000000000000000000000000000000000000000000000000000000001869f00000000000000000000000000000000000000000000000000000000000007d0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004cea0b40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000012000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000060000000000000000000000000dac17f958d2ee523a2206206994597c13d831ec700000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006000000000000000000000000067f4c72a50f8df6487720261e188f2abe83f57d70000000000000000000000006a000f20005980200259b80c51020030400010680000000000000000000000000000000000000000000000000000000000000000",
+    "is_pending_update": false,
+    "result": "success",
+    "hash": "0x88e0332df04150d8ded8bf31794c87c9d85f48d272fb3e202b93e7513323a0d9",
+    "max_fee_per_gas": "241800000",
+    "revert_reason": null,
+    "confirmation_duration": [
+      0,
+      12000.0
+    ],
+    "transaction_burnt_fee": "58942529591748",
+    "type": 2,
+    "token_transfers_overflow": false,
+    "confirmations": 223262,
+    "position": 152,
+    "max_priority_fee_per_gas": "150000000",
+    "transaction_tag": null,
+    "created_contract": null,
+    "value": "50000000000000000",
+    "from": {
+      "ens_domain_name": null,
+      "hash": "0xbCF1D8f8e1B11a85C99d780Fc2ED2A42eDa7a047",
+      "implementations": [],
+      "is_contract": false,
+      "is_scam": false,
+      "is_verified": false,
+      "metadata": null,
+      "name": null,
+      "private_tags": [],
+      "proxy_type": null,
+      "public_tags": [],
+      "reputation": "ok",
+      "watchlist_names": []
+    },
+    "gas_used": "779178",
+    "status": "ok",
+    "to": {
+      "ens_domain_name": null,
+      "hash": "0x6A000F20005980200259B80c5102003040001068",
+      "implementations": [
+        {
+          "address_hash": "0xfa39c1c670b48956eeF9fd0BbD0E81A290326330",
+          "name": "DiamondCutFacet"
+        },
+        {
+          "address_hash": "0x515D89fB6b472D56Ca065AB21b32975f6ab8da3E",
+          "name": "DiamondLoupeFacet"
+        },
+        {
+          "address_hash": "0x61Ab356a686958fb878B0dee6e87b1b4Fc36d553",
+          "name": "OwnershipFacet"
+        },
+        {
+          "address_hash": "0xcd8875014ac31Fcbea5890d79834c90033518192",
+          "name": "AdminFacet"
+        },
+        {
+          "address_hash": "0x49C46f7f88110ccA234ef27Cd664510f7bbF5998",
+          "name": "BackwardCompatibilityFacet"
+        },
+        {
+          "address_hash": "0xa1686Ee049A745211D64ef2B305495D9425e7BD3",
+          "name": "VersionFacet"
+        },
+        {
+          "address_hash": "0x61e71FB007743684830BB7c9e452D202425a7BDF",
+          "name": "MakerPSMRouterFacet"
+        },
+        {
+          "address_hash": "0xB00300C01C00A230b0DC106140047040a20b0c00",
+          "name": "ProPartnerFacet"
+        }
+      ],
+      "is_contract": true,
+      "is_scam": false,
+      "is_verified": true,
+      "metadata": {
+        "tags": [
+          {
+            "meta": {
+              "projectName": "ParaSwap",
+              "tagIcon ": "https://blockscout-icons.s3.us-east-1.amazonaws.com/OLI_tag_logo.svg",
+              "tagUrl": "https://app.klerosscout.eth.limo/#/?registry=Single_Tags&itemdetails=0x543a577b673229872541684ae5c1d235848cf5c98a6f0849eeca29b085cb8e9f@0x66260c69d03837016d88c9877e61e08ef74c59f2",
+              "textColor": "#C163D4",
+              "tooltipAttribution": "https://www.openlabelsinitiative.org?utm_source=blockscout",
+              "tooltipAttributionIcon": "https://blockscout-icons.s3.us-east-1.amazonaws.com/OLI_tag_logo.svg",
+              "tooltipDescription": "ParaSwap's official Augustus v6.2 contract on Ethereum Mainnet",
+              "tooltipUrl": "https://www.paraswap.io/",
+              "verifiedDomains": [
+                "app.usual.money",
+                "app.paraswap.io",
+                "vfat.io",
+                "oku.trade"
+              ]
+            },
+            "name": "Velora: Augustus V6.2",
+            "ordinal": 10,
+            "slug": "velora-augustus-v62",
+            "tagType": "name"
+          },
+          {
+            "meta": {
+              "appActionButtonText": "ParaSwap",
+              "appID": "paraswap"
+            },
+            "name": "ParaSwap",
+            "ordinal": 0,
+            "slug": "paraswap",
+            "tagType": "protocol"
+          },
+          {
+            "meta": {},
+            "name": "Velora",
+            "ordinal": 0,
+            "slug": "velora",
+            "tagType": "protocol"
+          }
+        ]
+      },
+      "name": "AugustusV6",
+      "private_tags": [],
+      "proxy_type": "eip2535",
+      "public_tags": [],
+      "reputation": "ok",
+      "watchlist_names": []
+    },
+    "authorization_list": [],
+    "method": "swapExactAmountIn",
+    "fee": {
+      "type": "actual",
+      "value": "175819229591748"
+    },
+    "gas_limit": "1179128",
+    "gas_price": "225647066",
+    "decoded_input": {
+      "method_call": "swapExactAmountIn(address executor, (address,address,uint256,uint256,uint256,bytes32,address) swapData, uint256 partnerAndFee, bytes permit, bytes executorData)",
+      "method_id": "e3ead59e",
+      "parameters": [
+        {
+          "name": "executor",
+          "type": "address",
+          "value": "0x082738D007001080A00099A000004f3006152085"
+        },
+        {
+          "name": "swapData",
+          "type": "(address,address,uint256,uint256,uint256,bytes32,address)",
+          "value": [
+            "0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE",
+            "0x67F4C72a50f8Df6487720261E188F2abE83F57D7",
+            "50000000000000000",
+            "15669191401",
+            "15684876278",
+            "0xe81a75fb8be0437184f98b69d02097fb000000000000000000000000018dab6b",
+            "0x0000000000000000000000000000000000000000"
+          ]
+        },
+        {
+          "name": "partnerAndFee",
+          "type": "uint256",
+          "value": "3907842331013872389743481879228541367476454115416563821959528835011651305472"
+        },
+        {
+          "name": "permit",
+          "type": "bytes",
+          "value": "0x"
+        },
+        {
+          "name": "executorData",
+          "type": "bytes",
+          "value": "0x00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000920000000000000000000000000000008c000000000000000000000000000002710c02aaa39b223fe8d0a0e5c4f27ead9083c756cc20000002000040000ff00000900000000000000000000000000000000000000000000000000000000d0e30db000000000000000000000000000000000000000000000086008040604000a00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000014000000000000000000000000000000fa0c02aaa39b223fe8d0a0e5c4f27ead9083c756cc20000006000240000ff00000300000000000000000000000000000000000000000000000000000000a9059cbb000000000000000000000000a7fd8ff8f4cada298286d3006ee8f9c11e2ff84e00000000000000000000000000000000000000000000000000470de4df8200006a000f20005980200259b80c5102003040001068000000a000240000ff0600030000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000470de4df820000000000000000000000004de5a7fd8ff8f4cada298286d3006ee8f9c11e2ff84e000000000000000000000000c02aaa39b223fe8d0a0e5c4f27ead9083c756cc2000000000000000000000000000006800000000000000120000000000000177072d63a5b080e1b89cc93f9b9f50cbfa5e291c8ac00000140008401000000000b00000000000000000000000000000000000000000000000000000000c04b8d59000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000a0000000000000000000000000082738d007001080a00099a000004f3006152085000000000000000000000000000000000000000000000000000000006ac0f73c000000000000000000000000000000000000000000000000006a94d74f4300000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000003cc02aaa39b223fe8d0a0e5c4f27ead9083c756cc21c798614ef4c6a8f8a1aab25785714933e59e963dac17f958d2ee523a2206206994597c13d831ec700000000dac17f958d2ee523a2206206994597c13d831ec70000006000240000ff00000300000000000000000000000000000000000000000000000000000000a9059cbb00000000000000000000000066a9893cc07d91d95644aedd05d03f95e1dba8af0000000000000000000000000000000000000000000000000000000004cea0b466a9893cc07d91d95644aedd05d03f95e1dba8af0000048002e40000ff0000030000000000000000000000000000000000000000000000000000000024856bc30000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000000000000000011000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000380000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000800000000000000000000000000000000000000000000000000000000000000003060b0e00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000003000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000001e000000000000000000000000000000000000000000000000000000000000002600000000000000000000000000000000000000000000000000000000000000160000000000000000000000000000000000000000000000000000000000000002000000000000000000000000067f4c72a50f8df6487720261e188f2abe83f57d7000000000000000000000000dac17f958d2ee523a2206206994597c13d831ec7000000000000000000000000000000000000000000000000000000000001869f00000000000000000000000000000000000000000000000000000000000007d0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004cea0b40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000012000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000060000000000000000000000000dac17f958d2ee523a2206206994597c13d831ec700000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006000000000000000000000000067f4c72a50f8df6487720261e188f2abe83f57d70000000000000000000000006a000f20005980200259b80c51020030400010680000000000000000000000000000000000000000000000000000000000000000"
+        }
+      ]
+    },
+    "fhe_operations_count": 0,
+    "token_transfers": [
+      {
+        "block_hash": "0xd581004a155949bc629e715db8a009feb62c36e554862b16d0afcd6c82e3c7ef",
+        "block_number": 26061678,
+        "from": {
+          "ens_domain_name": null,
+          "hash": "0x0000000000000000000000000000000000000000",
+          "implementations": [],
+          "is_contract": false,
+          "is_scam": false,
+          "is_verified": false,
+          "metadata": {
+            "tags": [
+              {
+                "meta": {},
+                "name": "Null: 0x000...000",
+                "ordinal": 10,
+                "slug": "null-0x000000",
+                "tagType": "name"
+              },
+              {
+                "meta": {
+                  "main_entity": "Genesis"
+                },
+                "name": "Null Address",
+                "ordinal": 10,
+                "slug": "null-address",
+                "tagType": "name"
+              },
+              {
+                "meta": {},
+                "name": "DEPOSIT ADDRESS",
+                "ordinal": 0,
+                "slug": "deposit-address",
+                "tagType": "generic"
+              },
+              {
+                "meta": {},
+                "name": "Metamask User",
+                "ordinal": 0,
+                "slug": "metamask-user",
+                "tagType": "generic"
+              },
+              {
+                "meta": {},
+                "name": "Imtoken User",
+                "ordinal": 0,
+                "slug": "imtoken-user",
+                "tagType": "generic"
+              },
+              {
+                "meta": {},
+                "name": "Coinbase",
+                "ordinal": 0,
+                "slug": "coinbase",
+                "tagType": "generic"
+              },
+              {
+                "meta": {
+                  "info": [
+                    "Blocked By USDT"
+                  ],
+                  "tooltipDescription": "Address blocked by a custodial stablecoin provider"
+                },
+                "name": "BLOCKED",
+                "ordinal": 0,
+                "slug": "blocked",
+                "tagType": "generic"
+              },
+              {
+                "meta": {},
+                "name": "Genesis",
+                "ordinal": 0,
+                "slug": "genesis",
+                "tagType": "generic"
+              },
+              {
+                "meta": {},
+                "name": "Miner",
+                "ordinal": 0,
+                "slug": "miner",
+                "tagType": "generic"
+              },
+              {
+                "meta": {},
+                "name": "Burn",
+                "ordinal": 0,
+                "slug": "burn",
+                "tagType": "generic"
+              },
+              {
+                "meta": {
+                  "alertStatus": "info",
+                  "data": "This address is commonly used by projects to burn tokens (reducing total supply) or mint tokens (increasing total supply)."
+                },
+                "name": "note_0",
+                "ordinal": 0,
+                "slug": "note0",
+                "tagType": "note"
+              },
+              {
+                "meta": {},
+                "name": "Null",
+                "ordinal": 0,
+                "slug": "null",
+                "tagType": "protocol"
+              }
+            ]
+          },
+          "name": null,
+          "private_tags": [],
+          "proxy_type": null,
+          "public_tags": [],
+          "reputation": "ok",
+          "watchlist_names": []
+        },
+        "log_index": 1044,
+        "method": null,
+        "timestamp": null,
+        "to": {
+          "ens_domain_name": null,
+          "hash": "0x082738D007001080A00099A000004f3006152085",
+          "implementations": [],
+          "is_contract": true,
+          "is_scam": false,
+          "is_verified": false,
+          "metadata": null,
+          "name": null,
+          "private_tags": [],
+          "proxy_type": null,
+          "public_tags": [],
+          "reputation": "ok",
+          "watchlist_names": []
+        },
+        "token": {
+          "address_hash": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2",
+          "circulating_market_cap": "5196621307.562495",
+          "circulating_supply": null,
+          "decimals": "18",
+          "exchange_rate": "2335.01",
+          "holders_count": "3359476",
+          "icon_url": "https://assets.coingecko.com/coins/images/2518/small/weth.png?1696503332",
+          "name": "WETH",
+          "reputation": "ok",
+          "symbol": "WETH",
+          "total_supply": "2224992051940688860751764",
+          "type": "ERC-20",
+          "volume_24h": "200106684.175496"
+        },
+        "token_type": "ERC-20",
+        "total": {
+          "decimals": "18",
+          "value": "50000000000000000"
+        },
+        "transaction_hash": "0x88e0332df04150d8ded8bf31794c87c9d85f48d272fb3e202b93e7513323a0d9",
+        "type": "token_minting"
+      },
+      {
+        "block_hash": "0xd581004a155949bc629e715db8a009feb62c36e554862b16d0afcd6c82e3c7ef",
+        "block_number": 26061678,
+        "from": {
+          "ens_domain_name": null,
+          "hash": "0x082738D007001080A00099A000004f3006152085",
+          "implementations": [],
+          "is_contract": true,
+          "is_scam": false,
+          "is_verified": false,
+          "metadata": null,
+          "name": null,
+          "private_tags": [],
+          "proxy_type": null,
+          "public_tags": [],
+          "reputation": "ok",
+          "watchlist_names": []
+        },
+        "log_index": 1045,
+        "method": null,
+        "timestamp": null,
+        "to": {
+          "ens_domain_name": null,
+          "hash": "0xa7fd8ff8f4cADa298286D3006ee8f9c11E2Ff84E",
+          "implementations": [],
+          "is_contract": true,
+          "is_scam": false,
+          "is_verified": true,
+          "metadata": {
+            "tags": [
+              {
+                "meta": {
+                  "tooltipDescription": "Uniswap V2 pool to exchange between wPOKT and WETH.",
+                  "tooltipUrl": "https://v2.info.uniswap.org/pair/0xa7fd8ff8f4cada298286d3006ee8f9c11e2ff84e"
+                },
+                "name": "Uniswap V2: wPOKT",
+                "ordinal": 10,
+                "slug": "uniswap-v2-wpokt",
+                "tagType": "name"
+              },
+              {
+                "meta": {},
+                "name": "Liquidity Pool",
+                "ordinal": 0,
+                "slug": "liquidity-pool",
+                "tagType": "generic"
+              },
+              {
+                "meta": {
+                  "tagIcon ": "https://blockscout-icons.s3.us-east-1.amazonaws.com/OLI_tag_logo.svg",
+                  "textColor": "#C163D4",
+                  "tooltipAttribution": "https://www.openlabelsinitiative.org?utm_source=blockscout",
+                  "tooltipAttributionIcon": "https://blockscout-icons.s3.us-east-1.amazonaws.com/OLI_tag_logo.svg",
+                  "tooltipDescription": "Provided by OLI"
+                },
+                "name": "UniswapV2Pair",
+                "ordinal": 0,
+                "slug": "uniswapv2pair",
+                "tagType": "name"
+              },
+              {
+                "meta": {
+                  "appActionButtonText": "Uniswap",
+                  "appID": "uniswap",
+                  "bgColor": "#FF007A",
+                  "tagIcon": "https://blockscout-content.s3.amazonaws.com/uniswap.png",
+                  "tagUrl": "https://uniswap.org/?utm_source=Blockscout",
+                  "textColor": "#FFFFFF",
+                  "tooltipDescription": "Trade crypto and NFTs safely on the top DeFi platform. Swapping made simple. Buy and sell crypto on Ethereum, Base, Arbitrum, Polygon, and more.",
+                  "tooltipTitle": "Uniswap",
+                  "tooltipUrl": "https://uniswap.org/?utm_source=Blockscout"
+                },
+                "name": "Uniswap V2",
+                "ordinal": 0,
+                "slug": "uniswap-v2",
+                "tagType": "protocol"
+              }
+            ]
+          },
+          "name": "UniswapV2Pair",
+          "private_tags": [],
+          "proxy_type": null,
+          "public_tags": [],
+          "reputation": "ok",
+          "watchlist_names": []
+        },
+        "token": {
+          "address_hash": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2",
+          "circulating_market_cap": "5196621307.562495",
+          "circulating_supply": null,
+          "decimals": "18",
+          "exchange_rate": "2335.01",
+          "holders_count": "3359476",
+          "icon_url": "https://assets.coingecko.com/coins/images/2518/small/weth.png?1696503332",
+          "name": "WETH",
+          "reputation": "ok",
+          "symbol": "WETH",
+          "total_supply": "2224992051940688860751764",
+          "type": "ERC-20",
+          "volume_24h": "200106684.175496"
+        },
+        "token_type": "ERC-20",
+        "total": {
+          "decimals": "18",
+          "value": "20000000000000000"
+        },
+        "transaction_hash": "0x88e0332df04150d8ded8bf31794c87c9d85f48d272fb3e202b93e7513323a0d9",
+        "type": "token_transfer"
+      },
+      {
+        "block_hash": "0xd581004a155949bc629e715db8a009feb62c36e554862b16d0afcd6c82e3c7ef",
+        "block_number": 26061678,
+        "from": {
+          "ens_domain_name": null,
+          "hash": "0xa7fd8ff8f4cADa298286D3006ee8f9c11E2Ff84E",
+          "implementations": [],
+          "is_contract": true,
+          "is_scam": false,
+          "is_verified": true,
+          "metadata": {
+            "tags": [
+              {
+                "meta": {
+                  "tooltipDescription": "Uniswap V2 pool to exchange between wPOKT and WETH.",
+                  "tooltipUrl": "https://v2.info.uniswap.org/pair/0xa7fd8ff8f4cada298286d3006ee8f9c11e2ff84e"
+                },
+                "name": "Uniswap V2: wPOKT",
+                "ordinal": 10,
+                "slug": "uniswap-v2-wpokt",
+                "tagType": "name"
+              },
+              {
+                "meta": {},
+                "name": "Liquidity Pool",
+                "ordinal": 0,
+                "slug": "liquidity-pool",
+                "tagType": "generic"
+              },
+              {
+                "meta": {
+                  "tagIcon ": "https://blockscout-icons.s3.us-east-1.amazonaws.com/OLI_tag_logo.svg",
+                  "textColor": "#C163D4",
+                  "tooltipAttribution": "https://www.openlabelsinitiative.org?utm_source=blockscout",
+                  "tooltipAttributionIcon": "https://blockscout-icons.s3.us-east-1.amazonaws.com/OLI_tag_logo.svg",
+                  "tooltipDescription": "Provided by OLI"
+                },
+                "name": "UniswapV2Pair",
+                "ordinal": 0,
+                "slug": "uniswapv2pair",
+                "tagType": "name"
+              },
+              {
+                "meta": {
+                  "appActionButtonText": "Uniswap",
+                  "appID": "uniswap",
+                  "bgColor": "#FF007A",
+                  "tagIcon": "https://blockscout-content.s3.amazonaws.com/uniswap.png",
+                  "tagUrl": "https://uniswap.org/?utm_source=Blockscout",
+                  "textColor": "#FFFFFF",
+                  "tooltipDescription": "Trade crypto and NFTs safely on the top DeFi platform. Swapping made simple. Buy and sell crypto on Ethereum, Base, Arbitrum, Polygon, and more.",
+                  "tooltipTitle": "Uniswap",
+                  "tooltipUrl": "https://uniswap.org/?utm_source=Blockscout"
+                },
+                "name": "Uniswap V2",
+                "ordinal": 0,
+                "slug": "uniswap-v2",
+                "tagType": "protocol"
+              }
+            ]
+          },
+          "name": "UniswapV2Pair",
+          "private_tags": [],
+          "proxy_type": null,
+          "public_tags": [],
+          "reputation": "ok",
+          "watchlist_names": []
+        },
+        "log_index": 1046,
+        "method": null,
+        "timestamp": null,
+        "to": {
+          "ens_domain_name": null,
+          "hash": "0x6A000F20005980200259B80c5102003040001068",
+          "implementations": [
+            {
+              "address_hash": "0xfa39c1c670b48956eeF9fd0BbD0E81A290326330",
+              "name": "DiamondCutFacet"
+            },
+            {
+              "address_hash": "0x515D89fB6b472D56Ca065AB21b32975f6ab8da3E",
+              "name": "DiamondLoupeFacet"
+            },
+            {
+              "address_hash": "0x61Ab356a686958fb878B0dee6e87b1b4Fc36d553",
+              "name": "OwnershipFacet"
+            },
+            {
+              "address_hash": "0xcd8875014ac31Fcbea5890d79834c90033518192",
+              "name": "AdminFacet"
+            },
+            {
+              "address_hash": "0x49C46f7f88110ccA234ef27Cd664510f7bbF5998",
+              "name": "BackwardCompatibilityFacet"
+            },
+            {
+              "address_hash": "0xa1686Ee049A745211D64ef2B305495D9425e7BD3",
+              "name": "VersionFacet"
+            },
+            {
+              "address_hash": "0x61e71FB007743684830BB7c9e452D202425a7BDF",
+              "name": "MakerPSMRouterFacet"
+            },
+            {
+              "address_hash": "0xB00300C01C00A230b0DC106140047040a20b0c00",
+              "name": "ProPartnerFacet"
+            }
+          ],
+          "is_contract": true,
+          "is_scam": false,
+          "is_verified": true,
+          "metadata": {
+            "tags": [
+              {
+                "meta": {
+                  "projectName": "ParaSwap",
+                  "tagIcon ": "https://blockscout-icons.s3.us-east-1.amazonaws.com/OLI_tag_logo.svg",
+                  "tagUrl": "https://app.klerosscout.eth.limo/#/?registry=Single_Tags&itemdetails=0x543a577b673229872541684ae5c1d235848cf5c98a6f0849eeca29b085cb8e9f@0x66260c69d03837016d88c9877e61e08ef74c59f2",
+                  "textColor": "#C163D4",
+                  "tooltipAttribution": "https://www.openlabelsinitiative.org?utm_source=blockscout",
+                  "tooltipAttributionIcon": "https://blockscout-icons.s3.us-east-1.amazonaws.com/OLI_tag_logo.svg",
+                  "tooltipDescription": "ParaSwap's official Augustus v6.2 contract on Ethereum Mainnet",
+                  "tooltipUrl": "https://www.paraswap.io/",
+                  "verifiedDomains": [
+                    "app.usual.money",
+                    "app.paraswap.io",
+                    "vfat.io",
+                    "oku.trade"
+                  ]
+                },
+                "name": "Velora: Augustus V6.2",
+                "ordinal": 10,
+                "slug": "velora-augustus-v62",
+                "tagType": "name"
+              },
+              {
+                "meta": {
+                  "appActionButtonText": "ParaSwap",
+                  "appID": "paraswap"
+                },
+                "name": "ParaSwap",
+                "ordinal": 0,
+                "slug": "paraswap",
+                "tagType": "protocol"
+              },
+              {
+                "meta": {},
+                "name": "Velora",
+                "ordinal": 0,
+                "slug": "velora",
+                "tagType": "protocol"
+              }
+            ]
+          },
+          "name": "AugustusV6",
+          "private_tags": [],
+          "proxy_type": "eip2535",
+          "public_tags": [],
+          "reputation": "ok",
+          "watchlist_names": []
+        },
+        "token": {
+          "address_hash": "0x67F4C72a50f8Df6487720261E188F2abE83F57D7",
+          "circulating_market_cap": "864033.6293969651",
+          "circulating_supply": null,
+          "decimals": "6",
+          "exchange_rate": "0.00905935",
+          "holders_count": "1008",
+          "icon_url": "https://assets.coingecko.com/coins/images/31696/small/POKT.jpg?1703257336",
+          "name": "Wrapped POKT",
+          "reputation": "ok",
+          "symbol": "WPOKT",
+          "total_supply": "95397126422747",
+          "type": "ERC-20",
+          "volume_24h": "5733.80391430726"
+        },
+        "token_type": "ERC-20",
+        "total": {
+          "decimals": "6",
+          "value": "6345809468"
+        },
+        "transaction_hash": "0x88e0332df04150d8ded8bf31794c87c9d85f48d272fb3e202b93e7513323a0d9",
+        "type": "token_transfer"
+      },
+      {
+        "block_hash": "0xd581004a155949bc629e715db8a009feb62c36e554862b16d0afcd6c82e3c7ef",
+        "block_number": 26061678,
+        "from": {
+          "ens_domain_name": null,
+          "hash": "0xDE758DB54c1b4a87B06b34B30EF0a710Dc35388F",
+          "implementations": [],
+          "is_contract": true,
+          "is_scam": false,
+          "is_verified": true,
+          "metadata": null,
+          "name": "AlgebraPool",
+          "private_tags": [],
+          "proxy_type": null,
+          "public_tags": [],
+          "reputation": "ok",
+          "watchlist_names": []
+        },
+        "log_index": 1049,
+        "method": null,
+        "timestamp": null,
+        "to": {
+          "ens_domain_name": null,
+          "hash": "0x082738D007001080A00099A000004f3006152085",
+          "implementations": [],
+          "is_contract": true,
+          "is_scam": false,
+          "is_verified": false,
+          "metadata": null,
+          "name": null,
+          "private_tags": [],
+          "proxy_type": null,
+          "public_tags": [],
+          "reputation": "ok",
+          "watchlist_names": []
+        },
+        "token": {
+          "address_hash": "0xdAC17F958D2ee523a2206206994597C13D831ec7",
+          "circulating_market_cap": "182266164743.32532",
+          "circulating_supply": null,
+          "decimals": "6",
+          "exchange_rate": "0.998753",
+          "holders_count": "16955295",
+          "icon_url": "https://assets.coingecko.com/coins/images/325/small/Tether.png?1696501661",
+          "name": "Tether",
+          "reputation": "ok",
+          "symbol": "USDT",
+          "total_supply": "88301265725970534",
+          "type": "ERC-20",
+          "volume_24h": "40812918371.50687"
+        },
+        "token_type": "ERC-20",
+        "total": {
+          "decimals": "6",
+          "value": "80614064"
+        },
+        "transaction_hash": "0x88e0332df04150d8ded8bf31794c87c9d85f48d272fb3e202b93e7513323a0d9",
+        "type": "token_transfer"
+      },
+      {
+        "block_hash": "0xd581004a155949bc629e715db8a009feb62c36e554862b16d0afcd6c82e3c7ef",
+        "block_number": 26061678,
+        "from": {
+          "ens_domain_name": null,
+          "hash": "0x082738D007001080A00099A000004f3006152085",
+          "implementations": [],
+          "is_contract": true,
+          "is_scam": false,
+          "is_verified": false,
+          "metadata": null,
+          "name": null,
+          "private_tags": [],
+          "proxy_type": null,
+          "public_tags": [],
+          "reputation": "ok",
+          "watchlist_names": []
+        },
+        "log_index": 1050,
+        "method": null,
+        "timestamp": null,
+        "to": {
+          "ens_domain_name": null,
+          "hash": "0xDE758DB54c1b4a87B06b34B30EF0a710Dc35388F",
+          "implementations": [],
+          "is_contract": true,
+          "is_scam": false,
+          "is_verified": true,
+          "metadata": null,
+          "name": "AlgebraPool",
+          "private_tags": [],
+          "proxy_type": null,
+          "public_tags": [],
+          "reputation": "ok",
+          "watchlist_names": []
+        },
+        "token": {
+          "address_hash": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2",
+          "circulating_market_cap": "5196621307.562495",
+          "circulating_supply": null,
+          "decimals": "18",
+          "exchange_rate": "2335.01",
+          "holders_count": "3359476",
+          "icon_url": "https://assets.coingecko.com/coins/images/2518/small/weth.png?1696503332",
+          "name": "WETH",
+          "reputation": "ok",
+          "symbol": "WETH",
+          "total_supply": "2224992051940688860751764",
+          "type": "ERC-20",
+          "volume_24h": "200106684.175496"
+        },
+        "token_type": "ERC-20",
+        "total": {
+          "decimals": "18",
+          "value": "30000000000000000"
+        },
+        "transaction_hash": "0x88e0332df04150d8ded8bf31794c87c9d85f48d272fb3e202b93e7513323a0d9",
+        "type": "token_transfer"
+      },
+      {
+        "block_hash": "0xd581004a155949bc629e715db8a009feb62c36e554862b16d0afcd6c82e3c7ef",
+        "block_number": 26061678,
+        "from": {
+          "ens_domain_name": null,
+          "hash": "0xDE758DB54c1b4a87B06b34B30EF0a710Dc35388F",
+          "implementations": [],
+          "is_contract": true,
+          "is_scam": false,
+          "is_verified": true,
+          "metadata": null,
+          "name": "AlgebraPool",
+          "private_tags": [],
+          "proxy_type": null,
+          "public_tags": [],
+          "reputation": "ok",
+          "watchlist_names": []
+        },
+        "log_index": 1051,
+        "method": null,
+        "timestamp": null,
+        "to": {
+          "ens_domain_name": null,
+          "hash": "0xcF2e57261d038B76CCb29A124e93937000782dA1",
+          "implementations": [],
+          "is_contract": true,
+          "is_scam": false,
+          "is_verified": true,
+          "metadata": null,
+          "name": "AlgebraCommunityVault",
+          "private_tags": [],
+          "proxy_type": null,
+          "public_tags": [],
+          "reputation": "ok",
+          "watchlist_names": []
+        },
+        "token": {
+          "address_hash": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2",
+          "circulating_market_cap": "5196621307.562495",
+          "circulating_supply": null,
+          "decimals": "18",
+          "exchange_rate": "2335.01",
+          "holders_count": "3359476",
+          "icon_url": "https://assets.coingecko.com/coins/images/2518/small/weth.png?1696503332",
+          "name": "WETH",
+          "reputation": "ok",
+          "symbol": "WETH",
+          "total_supply": "2224992051940688860751764",
+          "type": "ERC-20",
+          "volume_24h": "200106684.175496"
+        },
+        "token_type": "ERC-20",
+        "total": {
+          "decimals": "18",
+          "value": "12000000000000"
+        },
+        "transaction_hash": "0x88e0332df04150d8ded8bf31794c87c9d85f48d272fb3e202b93e7513323a0d9",
+        "type": "token_transfer"
+      },
+      {
+        "block_hash": "0xd581004a155949bc629e715db8a009feb62c36e554862b16d0afcd6c82e3c7ef",
+        "block_number": 26061678,
+        "from": {
+          "ens_domain_name": null,
+          "hash": "0x082738D007001080A00099A000004f3006152085",
+          "implementations": [],
+          "is_contract": true,
+          "is_scam": false,
+          "is_verified": false,
+          "metadata": null,
+          "name": null,
+          "private_tags": [],
+          "proxy_type": null,
+          "public_tags": [],
+          "reputation": "ok",
+          "watchlist_names": []
+        },
+        "log_index": 1054,
+        "method": null,
+        "timestamp": null,
+        "to": {
+          "ens_domain_name": null,
+          "hash": "0x66a9893cC07D91D95644AEDD05D03f95e1dBA8Af",
+          "implementations": [],
+          "is_contract": true,
+          "is_scam": false,
+          "is_verified": true,
+          "metadata": {
+            "tags": [
+              {
+                "meta": {
+                  "tagIcon ": "https://blockscout-icons.s3.us-east-1.amazonaws.com/OLI_tag_logo.svg",
+                  "textColor": "#C163D4",
+                  "tooltipAttribution": "https://www.openlabelsinitiative.org?utm_source=blockscout",
+                  "tooltipAttributionIcon": "https://blockscout-icons.s3.us-east-1.amazonaws.com/OLI_tag_logo.svg",
+                  "tooltipDescription": "Provided by OLI",
+                  "tooltipUrl": "https://app.uniswap.org/"
+                },
+                "name": "Uniswap V4: Universal Router",
+                "ordinal": 10,
+                "slug": "uniswap-v4-universal-router",
+                "tagType": "name"
+              },
+              {
+                "meta": {},
+                "name": "Router",
+                "ordinal": 0,
+                "slug": "router",
+                "tagType": "generic"
+              },
+              {
+                "meta": {},
+                "name": "DEX",
+                "ordinal": 0,
+                "slug": "dex",
+                "tagType": "generic"
+              },
+              {
+                "meta": {
+                  "appActionButtonText": "Uniswap",
+                  "appID": "uniswap"
+                },
+                "name": "Uniswap V4",
+                "ordinal": 0,
+                "slug": "uniswap-v4",
+                "tagType": "protocol"
+              }
+            ]
+          },
+          "name": "UniversalRouter",
+          "private_tags": [],
+          "proxy_type": null,
+          "public_tags": [],
+          "reputation": "ok",
+          "watchlist_names": []
+        },
+        "token": {
+          "address_hash": "0xdAC17F958D2ee523a2206206994597C13D831ec7",
+          "circulating_market_cap": "182266164743.32532",
+          "circulating_supply": null,
+          "decimals": "6",
+          "exchange_rate": "0.998753",
+          "holders_count": "16955295",
+          "icon_url": "https://assets.coingecko.com/coins/images/325/small/Tether.png?1696501661",
+          "name": "Tether",
+          "reputation": "ok",
+          "symbol": "USDT",
+          "total_supply": "88301265725970534",
+          "type": "ERC-20",
+          "volume_24h": "40812918371.50687"
+        },
+        "token_type": "ERC-20",
+        "total": {
+          "decimals": "6",
+          "value": "80614064"
+        },
+        "transaction_hash": "0x88e0332df04150d8ded8bf31794c87c9d85f48d272fb3e202b93e7513323a0d9",
+        "type": "token_transfer"
+      },
+      {
+        "block_hash": "0xd581004a155949bc629e715db8a009feb62c36e554862b16d0afcd6c82e3c7ef",
+        "block_number": 26061678,
+        "from": {
+          "ens_domain_name": null,
+          "hash": "0x66a9893cC07D91D95644AEDD05D03f95e1dBA8Af",
+          "implementations": [],
+          "is_contract": true,
+          "is_scam": false,
+          "is_verified": true,
+          "metadata": {
+            "tags": [
+              {
+                "meta": {
+                  "tagIcon ": "https://blockscout-icons.s3.us-east-1.amazonaws.com/OLI_tag_logo.svg",
+                  "textColor": "#C163D4",
+                  "tooltipAttribution": "https://www.openlabelsinitiative.org?utm_source=blockscout",
+                  "tooltipAttributionIcon": "https://blockscout-icons.s3.us-east-1.amazonaws.com/OLI_tag_logo.svg",
+                  "tooltipDescription": "Provided by OLI",
+                  "tooltipUrl": "https://app.uniswap.org/"
+                },
+                "name": "Uniswap V4: Universal Router",
+                "ordinal": 10,
+                "slug": "uniswap-v4-universal-router",
+                "tagType": "name"
+              },
+              {
+                "meta": {},
+                "name": "Router",
+                "ordinal": 0,
+                "slug": "router",
+                "tagType": "generic"
+              },
+              {
+                "meta": {},
+                "name": "DEX",
+                "ordinal": 0,
+                "slug": "dex",
+                "tagType": "generic"
+              },
+              {
+                "meta": {
+                  "appActionButtonText": "Uniswap",
+                  "appID": "uniswap"
+                },
+                "name": "Uniswap V4",
+                "ordinal": 0,
+                "slug": "uniswap-v4",
+                "tagType": "protocol"
+              }
+            ]
+          },
+          "name": "UniversalRouter",
+          "private_tags": [],
+          "proxy_type": null,
+          "public_tags": [],
+          "reputation": "ok",
+          "watchlist_names": []
+        },
+        "log_index": 1056,
+        "method": null,
+        "timestamp": null,
+        "to": {
+          "ens_domain_name": null,
+          "hash": "0x000000000004444c5dc75cB358380D2e3dE08A90",
+          "implementations": [],
+          "is_contract": true,
+          "is_scam": false,
+          "is_verified": true,
+          "metadata": {
+            "tags": [
+              {
+                "meta": {
+                  "main_entity": "Uniswap",
+                  "tagIcon ": "https://blockscout-icons.s3.us-east-1.amazonaws.com/OLI_tag_logo.svg",
+                  "textColor": "#C163D4",
+                  "tooltipAttribution": "https://www.openlabelsinitiative.org?utm_source=blockscout",
+                  "tooltipAttributionIcon": "https://blockscout-icons.s3.us-east-1.amazonaws.com/OLI_tag_logo.svg",
+                  "tooltipDescription": "Provided by OLI",
+                  "tooltipUrl": "https://app.uniswap.org/"
+                },
+                "name": "Uniswap V4: Pool Manager",
+                "ordinal": 10,
+                "slug": "uniswap-v4-pool-manager",
+                "tagType": "name"
+              },
+              {
+                "meta": {},
+                "name": "Liquidity Pool",
+                "ordinal": 0,
+                "slug": "liquidity-pool",
+                "tagType": "generic"
+              },
+              {
+                "meta": {},
+                "name": "DEX",
+                "ordinal": 0,
+                "slug": "dex",
+                "tagType": "generic"
+              },
+              {
+                "meta": {
+                  "appActionButtonText": "Uniswap",
+                  "appID": "uniswap"
+                },
+                "name": "Uniswap V4",
+                "ordinal": 0,
+                "slug": "uniswap-v4",
+                "tagType": "protocol"
+              }
+            ]
+          },
+          "name": "PoolManager",
+          "private_tags": [],
+          "proxy_type": null,
+          "public_tags": [],
+          "reputation": "ok",
+          "watchlist_names": []
+        },
+        "token": {
+          "address_hash": "0xdAC17F958D2ee523a2206206994597C13D831ec7",
+          "circulating_market_cap": "182266164743.32532",
+          "circulating_supply": null,
+          "decimals": "6",
+          "exchange_rate": "0.998753",
+          "holders_count": "16955295",
+          "icon_url": "https://assets.coingecko.com/coins/images/325/small/Tether.png?1696501661",
+          "name": "Tether",
+          "reputation": "ok",
+          "symbol": "USDT",
+          "total_supply": "88301265725970534",
+          "type": "ERC-20",
+          "volume_24h": "40812918371.50687"
+        },
+        "token_type": "ERC-20",
+        "total": {
+          "decimals": "6",
+          "value": "80614064"
+        },
+        "transaction_hash": "0x88e0332df04150d8ded8bf31794c87c9d85f48d272fb3e202b93e7513323a0d9",
+        "type": "token_transfer"
+      },
+      {
+        "block_hash": "0xd581004a155949bc629e715db8a009feb62c36e554862b16d0afcd6c82e3c7ef",
+        "block_number": 26061678,
+        "from": {
+          "ens_domain_name": null,
+          "hash": "0x000000000004444c5dc75cB358380D2e3dE08A90",
+          "implementations": [],
+          "is_contract": true,
+          "is_scam": false,
+          "is_verified": true,
+          "metadata": {
+            "tags": [
+              {
+                "meta": {
+                  "main_entity": "Uniswap",
+                  "tagIcon ": "https://blockscout-icons.s3.us-east-1.amazonaws.com/OLI_tag_logo.svg",
+                  "textColor": "#C163D4",
+                  "tooltipAttribution": "https://www.openlabelsinitiative.org?utm_source=blockscout",
+                  "tooltipAttributionIcon": "https://blockscout-icons.s3.us-east-1.amazonaws.com/OLI_tag_logo.svg",
+                  "tooltipDescription": "Provided by OLI",
+                  "tooltipUrl": "https://app.uniswap.org/"
+                },
+                "name": "Uniswap V4: Pool Manager",
+                "ordinal": 10,
+                "slug": "uniswap-v4-pool-manager",
+                "tagType": "name"
+              },
+              {
+                "meta": {},
+                "name": "Liquidity Pool",
+                "ordinal": 0,
+                "slug": "liquidity-pool",
+                "tagType": "generic"
+              },
+              {
+                "meta": {},
+                "name": "DEX",
+                "ordinal": 0,
+                "slug": "dex",
+                "tagType": "generic"
+              },
+              {
+                "meta": {
+                  "appActionButtonText": "Uniswap",
+                  "appID": "uniswap"
+                },
+                "name": "Uniswap V4",
+                "ordinal": 0,
+                "slug": "uniswap-v4",
+                "tagType": "protocol"
+              }
+            ]
+          },
+          "name": "PoolManager",
+          "private_tags": [],
+          "proxy_type": null,
+          "public_tags": [],
+          "reputation": "ok",
+          "watchlist_names": []
+        },
+        "log_index": 1057,
+        "method": null,
+        "timestamp": null,
+        "to": {
+          "ens_domain_name": null,
+          "hash": "0x6A000F20005980200259B80c5102003040001068",
+          "implementations": [
+            {
+              "address_hash": "0xfa39c1c670b48956eeF9fd0BbD0E81A290326330",
+              "name": "DiamondCutFacet"
+            },
+            {
+              "address_hash": "0x515D89fB6b472D56Ca065AB21b32975f6ab8da3E",
+              "name": "DiamondLoupeFacet"
+            },
+            {
+              "address_hash": "0x61Ab356a686958fb878B0dee6e87b1b4Fc36d553",
+              "name": "OwnershipFacet"
+            },
+            {
+              "address_hash": "0xcd8875014ac31Fcbea5890d79834c90033518192",
+              "name": "AdminFacet"
+            },
+            {
+              "address_hash": "0x49C46f7f88110ccA234ef27Cd664510f7bbF5998",
+              "name": "BackwardCompatibilityFacet"
+            },
+            {
+              "address_hash": "0xa1686Ee049A745211D64ef2B305495D9425e7BD3",
+              "name": "VersionFacet"
+            },
+            {
+              "address_hash": "0x61e71FB007743684830BB7c9e452D202425a7BDF",
+              "name": "MakerPSMRouterFacet"
+            },
+            {
+              "address_hash": "0xB00300C01C00A230b0DC106140047040a20b0c00",
+              "name": "ProPartnerFacet"
+            }
+          ],
+          "is_contract": true,
+          "is_scam": false,
+          "is_verified": true,
+          "metadata": {
+            "tags": [
+              {
+                "meta": {
+                  "projectName": "ParaSwap",
+                  "tagIcon ": "https://blockscout-icons.s3.us-east-1.amazonaws.com/OLI_tag_logo.svg",
+                  "tagUrl": "https://app.klerosscout.eth.limo/#/?registry=Single_Tags&itemdetails=0x543a577b673229872541684ae5c1d235848cf5c98a6f0849eeca29b085cb8e9f@0x66260c69d03837016d88c9877e61e08ef74c59f2",
+                  "textColor": "#C163D4",
+                  "tooltipAttribution": "https://www.openlabelsinitiative.org?utm_source=blockscout",
+                  "tooltipAttributionIcon": "https://blockscout-icons.s3.us-east-1.amazonaws.com/OLI_tag_logo.svg",
+                  "tooltipDescription": "ParaSwap's official Augustus v6.2 contract on Ethereum Mainnet",
+                  "tooltipUrl": "https://www.paraswap.io/",
+                  "verifiedDomains": [
+                    "app.usual.money",
+                    "app.paraswap.io",
+                    "vfat.io",
+                    "oku.trade"
+                  ]
+                },
+                "name": "Velora: Augustus V6.2",
+                "ordinal": 10,
+                "slug": "velora-augustus-v62",
+                "tagType": "name"
+              },
+              {
+                "meta": {
+                  "appActionButtonText": "ParaSwap",
+                  "appID": "paraswap"
+                },
+                "name": "ParaSwap",
+                "ordinal": 0,
+                "slug": "paraswap",
+                "tagType": "protocol"
+              },
+              {
+                "meta": {},
+                "name": "Velora",
+                "ordinal": 0,
+                "slug": "velora",
+                "tagType": "protocol"
+              }
+            ]
+          },
+          "name": "AugustusV6",
+          "private_tags": [],
+          "proxy_type": "eip2535",
+          "public_tags": [],
+          "reputation": "ok",
+          "watchlist_names": []
+        },
+        "token": {
+          "address_hash": "0x67F4C72a50f8Df6487720261E188F2abE83F57D7",
+          "circulating_market_cap": "864033.6293969651",
+          "circulating_supply": null,
+          "decimals": "6",
+          "exchange_rate": "0.00905935",
+          "holders_count": "1008",
+          "icon_url": "https://assets.coingecko.com/coins/images/31696/small/POKT.jpg?1703257336",
+          "name": "Wrapped POKT",
+          "reputation": "ok",
+          "symbol": "WPOKT",
+          "total_supply": "95397126422747",
+          "type": "ERC-20",
+          "volume_24h": "5733.80391430726"
+        },
+        "token_type": "ERC-20",
+        "total": {
+          "decimals": "6",
+          "value": "9325638719"
+        },
+        "transaction_hash": "0x88e0332df04150d8ded8bf31794c87c9d85f48d272fb3e202b93e7513323a0d9",
+        "type": "token_transfer"
+      },
+      {
+        "block_hash": "0xd581004a155949bc629e715db8a009feb62c36e554862b16d0afcd6c82e3c7ef",
+        "block_number": 26061678,
+        "from": {
+          "ens_domain_name": null,
+          "hash": "0x6A000F20005980200259B80c5102003040001068",
+          "implementations": [
+            {
+              "address_hash": "0xfa39c1c670b48956eeF9fd0BbD0E81A290326330",
+              "name": "DiamondCutFacet"
+            },
+            {
+              "address_hash": "0x515D89fB6b472D56Ca065AB21b32975f6ab8da3E",
+              "name": "DiamondLoupeFacet"
+            },
+            {
+              "address_hash": "0x61Ab356a686958fb878B0dee6e87b1b4Fc36d553",
+              "name": "OwnershipFacet"
+            },
+            {
+              "address_hash": "0xcd8875014ac31Fcbea5890d79834c90033518192",
+              "name": "AdminFacet"
+            },
+            {
+              "address_hash": "0x49C46f7f88110ccA234ef27Cd664510f7bbF5998",
+              "name": "BackwardCompatibilityFacet"
+            },
+            {
+              "address_hash": "0xa1686Ee049A745211D64ef2B305495D9425e7BD3",
+              "name": "VersionFacet"
+            },
+            {
+              "address_hash": "0x61e71FB007743684830BB7c9e452D202425a7BDF",
+              "name": "MakerPSMRouterFacet"
+            },
+            {
+              "address_hash": "0xB00300C01C00A230b0DC106140047040a20b0c00",
+              "name": "ProPartnerFacet"
+            }
+          ],
+          "is_contract": true,
+          "is_scam": false,
+          "is_verified": true,
+          "metadata": {
+            "tags": [
+              {
+                "meta": {
+                  "projectName": "ParaSwap",
+                  "tagIcon ": "https://blockscout-icons.s3.us-east-1.amazonaws.com/OLI_tag_logo.svg",
+                  "tagUrl": "https://app.klerosscout.eth.limo/#/?registry=Single_Tags&itemdetails=0x543a577b673229872541684ae5c1d235848cf5c98a6f0849eeca29b085cb8e9f@0x66260c69d03837016d88c9877e61e08ef74c59f2",
+                  "textColor": "#C163D4",
+                  "tooltipAttribution": "https://www.openlabelsinitiative.org?utm_source=blockscout",
+                  "tooltipAttributionIcon": "https://blockscout-icons.s3.us-east-1.amazonaws.com/OLI_tag_logo.svg",
+                  "tooltipDescription": "ParaSwap's official Augustus v6.2 contract on Ethereum Mainnet",
+                  "tooltipUrl": "https://www.paraswap.io/",
+                  "verifiedDomains": [
+                    "app.usual.money",
+                    "app.paraswap.io",
+                    "vfat.io",
+                    "oku.trade"
+                  ]
+                },
+                "name": "Velora: Augustus V6.2",
+                "ordinal": 10,
+                "slug": "velora-augustus-v62",
+                "tagType": "name"
+              },
+              {
+                "meta": {
+                  "appActionButtonText": "ParaSwap",
+                  "appID": "paraswap"
+                },
+                "name": "ParaSwap",
+                "ordinal": 0,
+                "slug": "paraswap",
+                "tagType": "protocol"
+              },
+              {
+                "meta": {},
+                "name": "Velora",
+                "ordinal": 0,
+                "slug": "velora",
+                "tagType": "protocol"
+              }
+            ]
+          },
+          "name": "AugustusV6",
+          "private_tags": [],
+          "proxy_type": "eip2535",
+          "public_tags": [],
+          "reputation": "ok",
+          "watchlist_names": []
+        },
+        "log_index": 1058,
+        "method": null,
+        "timestamp": null,
+        "to": {
+          "ens_domain_name": null,
+          "hash": "0xbCF1D8f8e1B11a85C99d780Fc2ED2A42eDa7a047",
+          "implementations": [],
+          "is_contract": false,
+          "is_scam": false,
+          "is_verified": false,
+          "metadata": null,
+          "name": null,
+          "private_tags": [],
+          "proxy_type": null,
+          "public_tags": [],
+          "reputation": "ok",
+          "watchlist_names": []
+        },
+        "token": {
+          "address_hash": "0x67F4C72a50f8Df6487720261E188F2abE83F57D7",
+          "circulating_market_cap": "864033.6293969651",
+          "circulating_supply": null,
+          "decimals": "6",
+          "exchange_rate": "0.00905935",
+          "holders_count": "1008",
+          "icon_url": "https://assets.coingecko.com/coins/images/31696/small/POKT.jpg?1703257336",
+          "name": "Wrapped POKT",
+          "reputation": "ok",
+          "symbol": "WPOKT",
+          "total_supply": "95397126422747",
+          "type": "ERC-20",
+          "volume_24h": "5733.80391430726"
+        },
+        "token_type": "ERC-20",
+        "total": {
+          "decimals": "6",
+          "value": "15671448187"
+        },
+        "transaction_hash": "0x88e0332df04150d8ded8bf31794c87c9d85f48d272fb3e202b93e7513323a0d9",
+        "type": "token_transfer"
+      }
+    ],
+    "base_fee_per_gas": "75647066",
+    "timestamp": "2026-09-26T12:38:47.000000Z",
+    "nonce": 1748,
+    "historic_exchange_rate": "2695.6048383919747",
+    "transaction_types": [
+      "coin_transfer",
+      "contract_call",
+      "token_transfer"
+    ],
+    "exchange_rate": "2328.92",
+    "block_number": 26061678,
+    "has_error_in_internal_transactions": false
+  },
+  "logs": {
+    "items": [
+      {
+        "address": {
+          "ens_domain_name": null,
+          "hash": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2",
+          "implementations": [],
+          "is_contract": true,
+          "is_scam": false,
+          "is_verified": true,
+          "metadata": {
+            "tags": [
+              {
+                "meta": {
+                  "projectName": "Wrapped Ether",
+                  "tagUrl": "https://app.klerosscout.eth.limo/#/?registry=Single_Tags&itemdetails=0xe27ff4957dc5c9bb33feafde33089e0c03fb4999f3e8d01f4720334161a17224@0x66260c69d03837016d88c9877e61e08ef74c59f2",
+                  "tokenAttributes": "{\"logo_url\":\"https://cdn.kleros.link/ipfs/QmRyTdB5Cc7zH7G4YwWs7jh98zNGLQN1NfJ8KTWTXikhcP/WETH\",\"token_symbol\":\"WETH\",\"token_name\":\"WETH\",\"decimals\":18}",
+                  "tooltipDescription": "wETH is wrapped ETH which confroms to the ERC20 standard",
+                  "tooltipUrl": "https://weth.io/",
+                  "verifiedDomains": [
+                    "traderjoexyz.com",
+                    "app.mav.xyz",
+                    "core.app",
+                    "shibaswap.com",
+                    "app.dodoex.io",
+                    "app.uniswap.org",
+                    "explorer.reservoir.tools",
+                    "pancakeswap.finance",
+                    "swapr.eth.limo"
+                  ]
+                },
+                "name": "WETH Token (v2)",
+                "ordinal": 10,
+                "slug": "weth-token-v2",
+                "tagType": "name"
+              },
+              {
+                "meta": {},
+                "name": "Token Contract",
+                "ordinal": 0,
+                "slug": "token-contract",
+                "tagType": "generic"
+              },
+              {
+                "meta": {},
+                "name": "Wrapped Token",
+                "ordinal": 0,
+                "slug": "wrapped-token",
+                "tagType": "generic"
+              },
+              {
+                "meta": {
+                  "main_entity": "Wrapped",
+                  "tagIcon ": "https://blockscout-icons.s3.us-east-1.amazonaws.com/OLI_tag_logo.svg",
+                  "textColor": "#C163D4",
+                  "tooltipAttribution": "https://www.openlabelsinitiative.org?utm_source=blockscout",
+                  "tooltipAttributionIcon": "https://blockscout-icons.s3.us-east-1.amazonaws.com/OLI_tag_logo.svg",
+                  "tooltipDescription": "Provided by OLI",
+                  "tooltipUrl": "https://weth.io/"
+                },
+                "name": "Wrapped Ether",
+                "ordinal": 0,
+                "slug": "wrapped-ether",
+                "tagType": "name"
+              },
+              {
+                "meta": {
+                  "tagIcon ": "https://blockscout-icons.s3.us-east-1.amazonaws.com/OLI_tag_logo.svg",
+                  "textColor": "#C163D4",
+                  "tooltipAttribution": "https://www.openlabelsinitiative.org?utm_source=blockscout",
+                  "tooltipAttributionIcon": "https://blockscout-icons.s3.us-east-1.amazonaws.com/OLI_tag_logo.svg",
+                  "tooltipDescription": "Provided by OLI"
+                },
+                "name": "WETH9",
+                "ordinal": 0,
+                "slug": "weth9",
+                "tagType": "name"
+              },
+              {
+                "meta": {
+                  "data": "ok"
+                },
+                "name": "Credible token",
+                "ordinal": 0,
+                "slug": "credible-token",
+                "tagType": "token_reputation"
+              }
+            ]
+          },
+          "name": "WETH9",
+          "private_tags": [],
+          "proxy_type": null,
+          "public_tags": [],
+          "reputation": "ok",
+          "watchlist_names": []
+        },
+        "block_hash": "0xd581004a155949bc629e715db8a009feb62c36e554862b16d0afcd6c82e3c7ef",
+        "block_number": 26061678,
+        "block_timestamp": "2026-09-26T12:38:47.000000Z",
+        "data": "0x00000000000000000000000000000000000000000000000000b1a2bc2ec50000",
+        "decoded": {
+          "method_call": "Deposit(address indexed dst, uint256 wad)",
+          "method_id": "e1fffcc4",
+          "parameters": [
+            {
+              "indexed": true,
+              "name": "dst",
+              "type": "address",
+              "value": "0x082738D007001080A00099A000004f3006152085"
+            },
+            {
+              "indexed": false,
+              "name": "wad",
+              "type": "uint256",
+              "value": "50000000000000000"
+            }
+          ]
+        },
+        "index": 1044,
+        "smart_contract": null,
+        "topics": [
+          "0xe1fffcc4923d04b559f4d29a8bfc6cda04eb5b0d3c460751c2402c5c5cc9109c",
+          "0x000000000000000000000000082738d007001080a00099a000004f3006152085",
+          null,
+          null
+        ],
+        "transaction_hash": "0x88e0332df04150d8ded8bf31794c87c9d85f48d272fb3e202b93e7513323a0d9"
+      },
+      {
+        "address": {
+          "ens_domain_name": null,
+          "hash": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2",
+          "implementations": [],
+          "is_contract": true,
+          "is_scam": false,
+          "is_verified": true,
+          "metadata": {
+            "tags": [
+              {
+                "meta": {
+                  "projectName": "Wrapped Ether",
+                  "tagUrl": "https://app.klerosscout.eth.limo/#/?registry=Single_Tags&itemdetails=0xe27ff4957dc5c9bb33feafde33089e0c03fb4999f3e8d01f4720334161a17224@0x66260c69d03837016d88c9877e61e08ef74c59f2",
+                  "tokenAttributes": "{\"logo_url\":\"https://cdn.kleros.link/ipfs/QmRyTdB5Cc7zH7G4YwWs7jh98zNGLQN1NfJ8KTWTXikhcP/WETH\",\"token_symbol\":\"WETH\",\"token_name\":\"WETH\",\"decimals\":18}",
+                  "tooltipDescription": "wETH is wrapped ETH which confroms to the ERC20 standard",
+                  "tooltipUrl": "https://weth.io/",
+                  "verifiedDomains": [
+                    "traderjoexyz.com",
+                    "app.mav.xyz",
+                    "core.app",
+                    "shibaswap.com",
+                    "app.dodoex.io",
+                    "app.uniswap.org",
+                    "explorer.reservoir.tools",
+                    "pancakeswap.finance",
+                    "swapr.eth.limo"
+                  ]
+                },
+                "name": "WETH Token (v2)",
+                "ordinal": 10,
+                "slug": "weth-token-v2",
+                "tagType": "name"
+              },
+              {
+                "meta": {},
+                "name": "Token Contract",
+                "ordinal": 0,
+                "slug": "token-contract",
+                "tagType": "generic"
+              },
+              {
+                "meta": {},
+                "name": "Wrapped Token",
+                "ordinal": 0,
+                "slug": "wrapped-token",
+                "tagType": "generic"
+              },
+              {
+                "meta": {
+                  "main_entity": "Wrapped",
+                  "tagIcon ": "https://blockscout-icons.s3.us-east-1.amazonaws.com/OLI_tag_logo.svg",
+                  "textColor": "#C163D4",
+                  "tooltipAttribution": "https://www.openlabelsinitiative.org?utm_source=blockscout",
+                  "tooltipAttributionIcon": "https://blockscout-icons.s3.us-east-1.amazonaws.com/OLI_tag_logo.svg",
+                  "tooltipDescription": "Provided by OLI",
+                  "tooltipUrl": "https://weth.io/"
+                },
+                "name": "Wrapped Ether",
+                "ordinal": 0,
+                "slug": "wrapped-ether",
+                "tagType": "name"
+              },
+              {
+                "meta": {
+                  "tagIcon ": "https://blockscout-icons.s3.us-east-1.amazonaws.com/OLI_tag_logo.svg",
+                  "textColor": "#C163D4",
+                  "tooltipAttribution": "https://www.openlabelsinitiative.org?utm_source=blockscout",
+                  "tooltipAttributionIcon": "https://blockscout-icons.s3.us-east-1.amazonaws.com/OLI_tag_logo.svg",
+                  "tooltipDescription": "Provided by OLI"
+                },
+                "name": "WETH9",
+                "ordinal": 0,
+                "slug": "weth9",
+                "tagType": "name"
+              },
+              {
+                "meta": {
+                  "data": "ok"
+                },
+                "name": "Credible token",
+                "ordinal": 0,
+                "slug": "credible-token",
+                "tagType": "token_reputation"
+              }
+            ]
+          },
+          "name": "WETH9",
+          "private_tags": [],
+          "proxy_type": null,
+          "public_tags": [],
+          "reputation": "ok",
+          "watchlist_names": []
+        },
+        "block_hash": "0xd581004a155949bc629e715db8a009feb62c36e554862b16d0afcd6c82e3c7ef",
+        "block_number": 26061678,
+        "block_timestamp": "2026-09-26T12:38:47.000000Z",
+        "data": "0x00000000000000000000000000000000000000000000000000470de4df820000",
+        "decoded": {
+          "method_call": "Transfer(address indexed src, address indexed dst, uint256 wad)",
+          "method_id": "ddf252ad",
+          "parameters": [
+            {
+              "indexed": true,
+              "name": "src",
+              "type": "address",
+              "value": "0x082738D007001080A00099A000004f3006152085"
+            },
+            {
+              "indexed": true,
+              "name": "dst",
+              "type": "address",
+              "value": "0xa7fd8ff8f4cADa298286D3006ee8f9c11E2Ff84E"
+            },
+            {
+              "indexed": false,
+              "name": "wad",
+              "type": "uint256",
+              "value": "20000000000000000"
+            }
+          ]
+        },
+        "index": 1045,
+        "smart_contract": null,
+        "topics": [
+          "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+          "0x000000000000000000000000082738d007001080a00099a000004f3006152085",
+          "0x000000000000000000000000a7fd8ff8f4cada298286d3006ee8f9c11e2ff84e",
+          null
+        ],
+        "transaction_hash": "0x88e0332df04150d8ded8bf31794c87c9d85f48d272fb3e202b93e7513323a0d9"
+      },
+      {
+        "address": {
+          "ens_domain_name": null,
+          "hash": "0x67F4C72a50f8Df6487720261E188F2abE83F57D7",
+          "implementations": [],
+          "is_contract": true,
+          "is_scam": false,
+          "is_verified": true,
+          "metadata": {
+            "tags": [
+              {
+                "meta": {
+                  "tooltipDescription": "POKT Network is an open-source protocol tailored to provide high uptime, low latency and cost-effective RPC access for any blockchain. To date, POKT Network has served over 650bn data requests for over 40 blockchains, using a global network of c.17k nodes distributed across 22 different countries.",
+                  "tooltipUrl": "https://www.pokt.network/"
+                },
+                "name": "POKT Network: wPOKT Token",
+                "ordinal": 10,
+                "slug": "pokt-network-wpokt-token",
+                "tagType": "name"
+              },
+              {
+                "meta": {},
+                "name": "Token Contract",
+                "ordinal": 0,
+                "slug": "token-contract",
+                "tagType": "generic"
+              },
+              {
+                "meta": {},
+                "name": "Protocol",
+                "ordinal": 0,
+                "slug": "protocol",
+                "tagType": "generic"
+              },
+              {
+                "meta": {
+                  "tagIcon ": "https://blockscout-icons.s3.us-east-1.amazonaws.com/OLI_tag_logo.svg",
+                  "textColor": "#C163D4",
+                  "tooltipAttribution": "https://www.openlabelsinitiative.org?utm_source=blockscout",
+                  "tooltipAttributionIcon": "https://blockscout-icons.s3.us-east-1.amazonaws.com/OLI_tag_logo.svg",
+                  "tooltipDescription": "Provided by OLI"
+                },
+                "name": "WrappedPocket",
+                "ordinal": 0,
+                "slug": "wrappedpocket",
+                "tagType": "name"
+              },
+              {
+                "meta": {},
+                "name": "POKT Network",
+                "ordinal": 0,
+                "slug": "pokt-network",
+                "tagType": "protocol"
+              }
+            ]
+          },
+          "name": "Wrapped POKT",
+          "private_tags": [],
+          "proxy_type": null,
+          "public_tags": [],
+          "reputation": "ok",
+          "watchlist_names": []
+        },
+        "block_hash": "0xd581004a155949bc629e715db8a009feb62c36e554862b16d0afcd6c82e3c7ef",
+        "block_number": 26061678,
+        "block_timestamp": "2026-09-26T12:38:47.000000Z",
+        "data": "0x000000000000000000000000000000000000000000000000000000017a3d5e3c",
+        "decoded": {
+          "method_call": "Transfer(address indexed from, address indexed to, uint256 value)",
+          "method_id": "ddf252ad",
+          "parameters": [
+            {
+              "indexed": true,
+              "name": "from",
+              "type": "address",
+              "value": "0xa7fd8ff8f4cADa298286D3006ee8f9c11E2Ff84E"
+            },
+            {
+              "indexed": true,
+              "name": "to",
+              "type": "address",
+              "value": "0x6A000F20005980200259B80c5102003040001068"
+            },
+            {
+              "indexed": false,
+              "name": "value",
+              "type": "uint256",
+              "value": "6345809468"
+            }
+          ]
+        },
+        "index": 1046,
+        "smart_contract": null,
+        "topics": [
+          "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+          "0x000000000000000000000000a7fd8ff8f4cada298286d3006ee8f9c11e2ff84e",
+          "0x0000000000000000000000006a000f20005980200259b80c5102003040001068",
+          null
+        ],
+        "transaction_hash": "0x88e0332df04150d8ded8bf31794c87c9d85f48d272fb3e202b93e7513323a0d9"
+      },
+      {
+        "address": {
+          "ens_domain_name": null,
+          "hash": "0xa7fd8ff8f4cADa298286D3006ee8f9c11E2Ff84E",
+          "implementations": [],
+          "is_contract": true,
+          "is_scam": false,
+          "is_verified": true,
+          "metadata": {
+            "tags": [
+              {
+                "meta": {
+                  "tooltipDescription": "Uniswap V2 pool to exchange between wPOKT and WETH.",
+                  "tooltipUrl": "https://v2.info.uniswap.org/pair/0xa7fd8ff8f4cada298286d3006ee8f9c11e2ff84e"
+                },
+                "name": "Uniswap V2: wPOKT",
+                "ordinal": 10,
+                "slug": "uniswap-v2-wpokt",
+                "tagType": "name"
+              },
+              {
+                "meta": {},
+                "name": "Liquidity Pool",
+                "ordinal": 0,
+                "slug": "liquidity-pool",
+                "tagType": "generic"
+              },
+              {
+                "meta": {
+                  "tagIcon ": "https://blockscout-icons.s3.us-east-1.amazonaws.com/OLI_tag_logo.svg",
+                  "textColor": "#C163D4",
+                  "tooltipAttribution": "https://www.openlabelsinitiative.org?utm_source=blockscout",
+                  "tooltipAttributionIcon": "https://blockscout-icons.s3.us-east-1.amazonaws.com/OLI_tag_logo.svg",
+                  "tooltipDescription": "Provided by OLI"
+                },
+                "name": "UniswapV2Pair",
+                "ordinal": 0,
+                "slug": "uniswapv2pair",
+                "tagType": "name"
+              },
+              {
+                "meta": {
+                  "appActionButtonText": "Uniswap",
+                  "appID": "uniswap",
+                  "bgColor": "#FF007A",
+                  "tagIcon": "https://blockscout-content.s3.amazonaws.com/uniswap.png",
+                  "tagUrl": "https://uniswap.org/?utm_source=Blockscout",
+                  "textColor": "#FFFFFF",
+                  "tooltipDescription": "Trade crypto and NFTs safely on the top DeFi platform. Swapping made simple. Buy and sell crypto on Ethereum, Base, Arbitrum, Polygon, and more.",
+                  "tooltipTitle": "Uniswap",
+                  "tooltipUrl": "https://uniswap.org/?utm_source=Blockscout"
+                },
+                "name": "Uniswap V2",
+                "ordinal": 0,
+                "slug": "uniswap-v2",
+                "tagType": "protocol"
+              }
+            ]
+          },
+          "name": "UniswapV2Pair",
+          "private_tags": [],
+          "proxy_type": null,
+          "public_tags": [],
+          "reputation": "ok",
+          "watchlist_names": []
+        },
+        "block_hash": "0xd581004a155949bc629e715db8a009feb62c36e554862b16d0afcd6c82e3c7ef",
+        "block_number": 26061678,
+        "block_timestamp": "2026-09-26T12:38:47.000000Z",
+        "data": "0x00000000000000000000000000000000000000000000000000000030ad728a4d0000000000000000000000000000000000000000000000000964fa735e9d26e9",
+        "decoded": {
+          "method_call": "Sync(uint112 reserve0, uint112 reserve1)",
+          "method_id": "1c411e9a",
+          "parameters": [
+            {
+              "indexed": false,
+              "name": "reserve0",
+              "type": "uint112",
+              "value": "209068395085"
+            },
+            {
+              "indexed": false,
+              "name": "reserve1",
+              "type": "uint112",
+              "value": "676941217427957481"
+            }
+          ]
+        },
+        "index": 1047,
+        "smart_contract": null,
+        "topics": [
+          "0x1c411e9a96e071241c2f21f7726b17ae89e3cab4c78be50e062b03a9fffbbad1",
+          null,
+          null,
+          null
+        ],
+        "transaction_hash": "0x88e0332df04150d8ded8bf31794c87c9d85f48d272fb3e202b93e7513323a0d9"
+      },
+      {
+        "address": {
+          "ens_domain_name": null,
+          "hash": "0xa7fd8ff8f4cADa298286D3006ee8f9c11E2Ff84E",
+          "implementations": [],
+          "is_contract": true,
+          "is_scam": false,
+          "is_verified": true,
+          "metadata": {
+            "tags": [
+              {
+                "meta": {
+                  "tooltipDescription": "Uniswap V2 pool to exchange between wPOKT and WETH.",
+                  "tooltipUrl": "https://v2.info.uniswap.org/pair/0xa7fd8ff8f4cada298286d3006ee8f9c11e2ff84e"
+                },
+                "name": "Uniswap V2: wPOKT",
+                "ordinal": 10,
+                "slug": "uniswap-v2-wpokt",
+                "tagType": "name"
+              },
+              {
+                "meta": {},
+                "name": "Liquidity Pool",
+                "ordinal": 0,
+                "slug": "liquidity-pool",
+                "tagType": "generic"
+              },
+              {
+                "meta": {
+                  "tagIcon ": "https://blockscout-icons.s3.us-east-1.amazonaws.com/OLI_tag_logo.svg",
+                  "textColor": "#C163D4",
+                  "tooltipAttribution": "https://www.openlabelsinitiative.org?utm_source=blockscout",
+                  "tooltipAttributionIcon": "https://blockscout-icons.s3.us-east-1.amazonaws.com/OLI_tag_logo.svg",
+                  "tooltipDescription": "Provided by OLI"
+                },
+                "name": "UniswapV2Pair",
+                "ordinal": 0,
+                "slug": "uniswapv2pair",
+                "tagType": "name"
+              },
+              {
+                "meta": {
+                  "appActionButtonText": "Uniswap",
+                  "appID": "uniswap",
+                  "bgColor": "#FF007A",
+                  "tagIcon": "https://blockscout-content.s3.amazonaws.com/uniswap.png",
+                  "tagUrl": "https://uniswap.org/?utm_source=Blockscout",
+                  "textColor": "#FFFFFF",
+                  "tooltipDescription": "Trade crypto and NFTs safely on the top DeFi platform. Swapping made simple. Buy and sell crypto on Ethereum, Base, Arbitrum, Polygon, and more.",
+                  "tooltipTitle": "Uniswap",
+                  "tooltipUrl": "https://uniswap.org/?utm_source=Blockscout"
+                },
+                "name": "Uniswap V2",
+                "ordinal": 0,
+                "slug": "uniswap-v2",
+                "tagType": "protocol"
+              }
+            ]
+          },
+          "name": "UniswapV2Pair",
+          "private_tags": [],
+          "proxy_type": null,
+          "public_tags": [],
+          "reputation": "ok",
+          "watchlist_names": []
+        },
+        "block_hash": "0xd581004a155949bc629e715db8a009feb62c36e554862b16d0afcd6c82e3c7ef",
+        "block_number": 26061678,
+        "block_timestamp": "2026-09-26T12:38:47.000000Z",
+        "data": "0x000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000470de4df820000000000000000000000000000000000000000000000000000000000017a3d5e3c0000000000000000000000000000000000000000000000000000000000000000",
+        "decoded": {
+          "method_call": "Swap(address indexed sender, uint256 amount0In, uint256 amount1In, uint256 amount0Out, uint256 amount1Out, address indexed to)",
+          "method_id": "d78ad95f",
+          "parameters": [
+            {
+              "indexed": true,
+              "name": "sender",
+              "type": "address",
+              "value": "0x082738D007001080A00099A000004f3006152085"
+            },
+            {
+              "indexed": false,
+              "name": "amount0In",
+              "type": "uint256",
+              "value": "0"
+            },
+            {
+              "indexed": false,
+              "name": "amount1In",
+              "type": "uint256",
+              "value": "20000000000000000"
+            },
+            {
+              "indexed": false,
+              "name": "amount0Out",
+              "type": "uint256",
+              "value": "6345809468"
+            },
+            {
+              "indexed": false,
+              "name": "amount1Out",
+              "type": "uint256",
+              "value": "0"
+            },
+            {
+              "indexed": true,
+              "name": "to",
+              "type": "address",
+              "value": "0x6A000F20005980200259B80c5102003040001068"
+            }
+          ]
+        },
+        "index": 1048,
+        "smart_contract": null,
+        "topics": [
+          "0xd78ad95fa46c994b6551d0da85fc275fe613ce37657fb8d5e3d130840159d822",
+          "0x000000000000000000000000082738d007001080a00099a000004f3006152085",
+          "0x0000000000000000000000006a000f20005980200259b80c5102003040001068",
+          null
+        ],
+        "transaction_hash": "0x88e0332df04150d8ded8bf31794c87c9d85f48d272fb3e202b93e7513323a0d9"
+      },
+      {
+        "address": {
+          "ens_domain_name": null,
+          "hash": "0xdAC17F958D2ee523a2206206994597C13D831ec7",
+          "implementations": [],
+          "is_contract": true,
+          "is_scam": false,
+          "is_verified": true,
+          "metadata": {
+            "tags": [
+              {
+                "meta": {
+                  "projectName": "Tether",
+                  "tagUrl": "https://app.klerosscout.eth.limo/#/?registry=Single_Tags&itemdetails=0xca4f86e999bee421567b4e8a094a7dff96fa821e9023a63b87f12b64d2356094@0x66260c69d03837016d88c9877e61e08ef74c59f2",
+                  "tokenAttributes": "{\"logo_url\":\"https://cdn.kleros.link/ipfs/QmZF9JKGaGfT7LsARQaFdUUATDha4Ecx9PziFu2M8ifFmR/Bce2S3tXG2WL6pLnJAyHJyQ9B1MenRPiFnSVsNBgGXyWiNKTgcnTFcFjCcB9ujE5tJG7CjurLSL6XHoPQfu3Re4tqJ\",\"token_symbol\":\"USDT\",\"token_name\":\"Tether\",\"decimals\":6}",
+                  "tooltipDescription": "The contract of Tether (USDT) stablecoin.",
+                  "tooltipUrl": "https://tether.to",
+                  "verifiedDomains": [
+                    "app.mav.xyz",
+                    "www.sushi.com",
+                    "apeswap.finance",
+                    "app.firebird.finance",
+                    "app.uniswap.org",
+                    "swap.defillama.com",
+                    "swapr.eth.limo",
+                    "stackly.eth.limo",
+                    "traderjoexyz.com"
+                  ]
+                },
+                "name": "USDT Stablecoin",
+                "ordinal": 10,
+                "slug": "usdt-stablecoin-1",
+                "tagType": "name"
+              },
+              {
+                "meta": {},
+                "name": "Token Contract",
+                "ordinal": 0,
+                "slug": "token-contract",
+                "tagType": "generic"
+              },
+              {
+                "meta": {},
+                "name": "Stablecoin",
+                "ordinal": 0,
+                "slug": "stablecoin",
+                "tagType": "generic"
+              },
+              {
+                "meta": {
+                  "tooltipDescription": "Address blocked by a custodial stablecoin provider"
+                },
+                "name": "BLOCKED",
+                "ordinal": 0,
+                "slug": "blocked",
+                "tagType": "generic"
+              },
+              {
+                "meta": {
+                  "tagIcon ": "https://blockscout-icons.s3.us-east-1.amazonaws.com/OLI_tag_logo.svg",
+                  "textColor": "#C163D4",
+                  "tooltipAttribution": "https://www.openlabelsinitiative.org?utm_source=blockscout",
+                  "tooltipAttributionIcon": "https://blockscout-icons.s3.us-east-1.amazonaws.com/OLI_tag_logo.svg",
+                  "tooltipDescription": "Provided by OLI"
+                },
+                "name": "USDT",
+                "ordinal": 0,
+                "slug": "usdt",
+                "tagType": "name"
+              },
+              {
+                "meta": {},
+                "name": "Tether",
+                "ordinal": 0,
+                "slug": "tether",
+                "tagType": "protocol"
+              },
+              {
+                "meta": {
+                  "data": "ok"
+                },
+                "name": "Credible token",
+                "ordinal": 0,
+                "slug": "credible-token",
+                "tagType": "token_reputation"
+              }
+            ]
+          },
+          "name": "TetherToken",
+          "private_tags": [],
+          "proxy_type": null,
+          "public_tags": [],
+          "reputation": "ok",
+          "watchlist_names": []
+        },
+        "block_hash": "0xd581004a155949bc629e715db8a009feb62c36e554862b16d0afcd6c82e3c7ef",
+        "block_number": 26061678,
+        "block_timestamp": "2026-09-26T12:38:47.000000Z",
+        "data": "0x0000000000000000000000000000000000000000000000000000000004ce12b0",
+        "decoded": {
+          "method_call": "Transfer(address indexed from, address indexed to, uint256 value)",
+          "method_id": "ddf252ad",
+          "parameters": [
+            {
+              "indexed": true,
+              "name": "from",
+              "type": "address",
+              "value": "0xDE758DB54c1b4a87B06b34B30EF0a710Dc35388F"
+            },
+            {
+              "indexed": true,
+              "name": "to",
+              "type": "address",
+              "value": "0x082738D007001080A00099A000004f3006152085"
+            },
+            {
+              "indexed": false,
+              "name": "value",
+              "type": "uint256",
+              "value": "80614064"
+            }
+          ]
+        },
+        "index": 1049,
+        "smart_contract": null,
+        "topics": [
+          "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+          "0x000000000000000000000000de758db54c1b4a87b06b34b30ef0a710dc35388f",
+          "0x000000000000000000000000082738d007001080a00099a000004f3006152085",
+          null
+        ],
+        "transaction_hash": "0x88e0332df04150d8ded8bf31794c87c9d85f48d272fb3e202b93e7513323a0d9"
+      },
+      {
+        "address": {
+          "ens_domain_name": null,
+          "hash": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2",
+          "implementations": [],
+          "is_contract": true,
+          "is_scam": false,
+          "is_verified": true,
+          "metadata": {
+            "tags": [
+              {
+                "meta": {
+                  "projectName": "Wrapped Ether",
+                  "tagUrl": "https://app.klerosscout.eth.limo/#/?registry=Single_Tags&itemdetails=0xe27ff4957dc5c9bb33feafde33089e0c03fb4999f3e8d01f4720334161a17224@0x66260c69d03837016d88c9877e61e08ef74c59f2",
+                  "tokenAttributes": "{\"logo_url\":\"https://cdn.kleros.link/ipfs/QmRyTdB5Cc7zH7G4YwWs7jh98zNGLQN1NfJ8KTWTXikhcP/WETH\",\"token_symbol\":\"WETH\",\"token_name\":\"WETH\",\"decimals\":18}",
+                  "tooltipDescription": "wETH is wrapped ETH which confroms to the ERC20 standard",
+                  "tooltipUrl": "https://weth.io/",
+                  "verifiedDomains": [
+                    "traderjoexyz.com",
+                    "app.mav.xyz",
+                    "core.app",
+                    "shibaswap.com",
+                    "app.dodoex.io",
+                    "app.uniswap.org",
+                    "explorer.reservoir.tools",
+                    "pancakeswap.finance",
+                    "swapr.eth.limo"
+                  ]
+                },
+                "name": "WETH Token (v2)",
+                "ordinal": 10,
+                "slug": "weth-token-v2",
+                "tagType": "name"
+              },
+              {
+                "meta": {},
+                "name": "Token Contract",
+                "ordinal": 0,
+                "slug": "token-contract",
+                "tagType": "generic"
+              },
+              {
+                "meta": {},
+                "name": "Wrapped Token",
+                "ordinal": 0,
+                "slug": "wrapped-token",
+                "tagType": "generic"
+              },
+              {
+                "meta": {
+                  "main_entity": "Wrapped",
+                  "tagIcon ": "https://blockscout-icons.s3.us-east-1.amazonaws.com/OLI_tag_logo.svg",
+                  "textColor": "#C163D4",
+                  "tooltipAttribution": "https://www.openlabelsinitiative.org?utm_source=blockscout",
+                  "tooltipAttributionIcon": "https://blockscout-icons.s3.us-east-1.amazonaws.com/OLI_tag_logo.svg",
+                  "tooltipDescription": "Provided by OLI",
+                  "tooltipUrl": "https://weth.io/"
+                },
+                "name": "Wrapped Ether",
+                "ordinal": 0,
+                "slug": "wrapped-ether",
+                "tagType": "name"
+              },
+              {
+                "meta": {
+                  "tagIcon ": "https://blockscout-icons.s3.us-east-1.amazonaws.com/OLI_tag_logo.svg",
+                  "textColor": "#C163D4",
+                  "tooltipAttribution": "https://www.openlabelsinitiative.org?utm_source=blockscout",
+                  "tooltipAttributionIcon": "https://blockscout-icons.s3.us-east-1.amazonaws.com/OLI_tag_logo.svg",
+                  "tooltipDescription": "Provided by OLI"
+                },
+                "name": "WETH9",
+                "ordinal": 0,
+                "slug": "weth9",
+                "tagType": "name"
+              },
+              {
+                "meta": {
+                  "data": "ok"
+                },
+                "name": "Credible token",
+                "ordinal": 0,
+                "slug": "credible-token",
+                "tagType": "token_reputation"
+              }
+            ]
+          },
+          "name": "WETH9",
+          "private_tags": [],
+          "proxy_type": null,
+          "public_tags": [],
+          "reputation": "ok",
+          "watchlist_names": []
+        },
+        "block_hash": "0xd581004a155949bc629e715db8a009feb62c36e554862b16d0afcd6c82e3c7ef",
+        "block_number": 26061678,
+        "block_timestamp": "2026-09-26T12:38:47.000000Z",
+        "data": "0x000000000000000000000000000000000000000000000000006a94d74f430000",
+        "decoded": {
+          "method_call": "Transfer(address indexed src, address indexed dst, uint256 wad)",
+          "method_id": "ddf252ad",
+          "parameters": [
+            {
+              "indexed": true,
+              "name": "src",
+              "type": "address",
+              "value": "0x082738D007001080A00099A000004f3006152085"
+            },
+            {
+              "indexed": true,
+              "name": "dst",
+              "type": "address",
+              "value": "0xDE758DB54c1b4a87B06b34B30EF0a710Dc35388F"
+            },
+            {
+              "indexed": false,
+              "name": "wad",
+              "type": "uint256",
+              "value": "30000000000000000"
+            }
+          ]
+        },
+        "index": 1050,
+        "smart_contract": null,
+        "topics": [
+          "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+          "0x000000000000000000000000082738d007001080a00099a000004f3006152085",
+          "0x000000000000000000000000de758db54c1b4a87b06b34b30ef0a710dc35388f",
+          null
+        ],
+        "transaction_hash": "0x88e0332df04150d8ded8bf31794c87c9d85f48d272fb3e202b93e7513323a0d9"
+      },
+      {
+        "address": {
+          "ens_domain_name": null,
+          "hash": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2",
+          "implementations": [],
+          "is_contract": true,
+          "is_scam": false,
+          "is_verified": true,
+          "metadata": {
+            "tags": [
+              {
+                "meta": {
+                  "projectName": "Wrapped Ether",
+                  "tagUrl": "https://app.klerosscout.eth.limo/#/?registry=Single_Tags&itemdetails=0xe27ff4957dc5c9bb33feafde33089e0c03fb4999f3e8d01f4720334161a17224@0x66260c69d03837016d88c9877e61e08ef74c59f2",
+                  "tokenAttributes": "{\"logo_url\":\"https://cdn.kleros.link/ipfs/QmRyTdB5Cc7zH7G4YwWs7jh98zNGLQN1NfJ8KTWTXikhcP/WETH\",\"token_symbol\":\"WETH\",\"token_name\":\"WETH\",\"decimals\":18}",
+                  "tooltipDescription": "wETH is wrapped ETH which confroms to the ERC20 standard",
+                  "tooltipUrl": "https://weth.io/",
+                  "verifiedDomains": [
+                    "traderjoexyz.com",
+                    "app.mav.xyz",
+                    "core.app",
+                    "shibaswap.com",
+                    "app.dodoex.io",
+                    "app.uniswap.org",
+                    "explorer.reservoir.tools",
+                    "pancakeswap.finance",
+                    "swapr.eth.limo"
+                  ]
+                },
+                "name": "WETH Token (v2)",
+                "ordinal": 10,
+                "slug": "weth-token-v2",
+                "tagType": "name"
+              },
+              {
+                "meta": {},
+                "name": "Token Contract",
+                "ordinal": 0,
+                "slug": "token-contract",
+                "tagType": "generic"
+              },
+              {
+                "meta": {},
+                "name": "Wrapped Token",
+                "ordinal": 0,
+                "slug": "wrapped-token",
+                "tagType": "generic"
+              },
+              {
+                "meta": {
+                  "main_entity": "Wrapped",
+                  "tagIcon ": "https://blockscout-icons.s3.us-east-1.amazonaws.com/OLI_tag_logo.svg",
+                  "textColor": "#C163D4",
+                  "tooltipAttribution": "https://www.openlabelsinitiative.org?utm_source=blockscout",
+                  "tooltipAttributionIcon": "https://blockscout-icons.s3.us-east-1.amazonaws.com/OLI_tag_logo.svg",
+                  "tooltipDescription": "Provided by OLI",
+                  "tooltipUrl": "https://weth.io/"
+                },
+                "name": "Wrapped Ether",
+                "ordinal": 0,
+                "slug": "wrapped-ether",
+                "tagType": "name"
+              },
+              {
+                "meta": {
+                  "tagIcon ": "https://blockscout-icons.s3.us-east-1.amazonaws.com/OLI_tag_logo.svg",
+                  "textColor": "#C163D4",
+                  "tooltipAttribution": "https://www.openlabelsinitiative.org?utm_source=blockscout",
+                  "tooltipAttributionIcon": "https://blockscout-icons.s3.us-east-1.amazonaws.com/OLI_tag_logo.svg",
+                  "tooltipDescription": "Provided by OLI"
+                },
+                "name": "WETH9",
+                "ordinal": 0,
+                "slug": "weth9",
+                "tagType": "name"
+              },
+              {
+                "meta": {
+                  "data": "ok"
+                },
+                "name": "Credible token",
+                "ordinal": 0,
+                "slug": "credible-token",
+                "tagType": "token_reputation"
+              }
+            ]
+          },
+          "name": "WETH9",
+          "private_tags": [],
+          "proxy_type": null,
+          "public_tags": [],
+          "reputation": "ok",
+          "watchlist_names": []
+        },
+        "block_hash": "0xd581004a155949bc629e715db8a009feb62c36e554862b16d0afcd6c82e3c7ef",
+        "block_number": 26061678,
+        "block_timestamp": "2026-09-26T12:38:47.000000Z",
+        "data": "0x00000000000000000000000000000000000000000000000000000ae9f7bcc000",
+        "decoded": {
+          "method_call": "Transfer(address indexed src, address indexed dst, uint256 wad)",
+          "method_id": "ddf252ad",
+          "parameters": [
+            {
+              "indexed": true,
+              "name": "src",
+              "type": "address",
+              "value": "0xDE758DB54c1b4a87B06b34B30EF0a710Dc35388F"
+            },
+            {
+              "indexed": true,
+              "name": "dst",
+              "type": "address",
+              "value": "0xcF2e57261d038B76CCb29A124e93937000782dA1"
+            },
+            {
+              "indexed": false,
+              "name": "wad",
+              "type": "uint256",
+              "value": "12000000000000"
+            }
+          ]
+        },
+        "index": 1051,
+        "smart_contract": null,
+        "topics": [
+          "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+          "0x000000000000000000000000de758db54c1b4a87b06b34b30ef0a710dc35388f",
+          "0x000000000000000000000000cf2e57261d038b76ccb29a124e93937000782da1",
+          null
+        ],
+        "transaction_hash": "0x88e0332df04150d8ded8bf31794c87c9d85f48d272fb3e202b93e7513323a0d9"
+      },
+      {
+        "address": {
+          "ens_domain_name": null,
+          "hash": "0xDE758DB54c1b4a87B06b34B30EF0a710Dc35388F",
+          "implementations": [],
+          "is_contract": true,
+          "is_scam": false,
+          "is_verified": true,
+          "metadata": null,
+          "name": "AlgebraPool",
+          "private_tags": [],
+          "proxy_type": null,
+          "public_tags": [],
+          "reputation": "ok",
+          "watchlist_names": []
+        },
+        "block_hash": "0xd581004a155949bc629e715db8a009feb62c36e554862b16d0afcd6c82e3c7ef",
+        "block_number": 26061678,
+        "block_timestamp": "2026-09-26T12:38:47.000000Z",
+        "data": "0x00000000000000000000000000000000000000000000000000000000000001900000000000000000000000000000000000000000000000000000000000000000",
+        "decoded": {
+          "method_call": "SwapFee(address indexed sender, uint24 overrideFee, uint24 pluginFee)",
+          "method_id": "9443903d",
+          "parameters": [
+            {
+              "indexed": true,
+              "name": "sender",
+              "type": "address",
+              "value": "0x72D63A5B080e1B89cC93F9B9F50cbfA5e291c8ac"
+            },
+            {
+              "indexed": false,
+              "name": "overrideFee",
+              "type": "uint24",
+              "value": "400"
+            },
+            {
+              "indexed": false,
+              "name": "pluginFee",
+              "type": "uint24",
+              "value": "0"
+            }
+          ]
+        },
+        "index": 1052,
+        "smart_contract": null,
+        "topics": [
+          "0x9443903d84c9719611bd4bba871daaf18a3950d00d5d78b1a2fa701f76df54ff",
+          "0x00000000000000000000000072d63a5b080e1b89cc93f9b9f50cbfa5e291c8ac",
+          null,
+          null
+        ],
+        "transaction_hash": "0x88e0332df04150d8ded8bf31794c87c9d85f48d272fb3e202b93e7513323a0d9"
+      },
+      {
+        "address": {
+          "ens_domain_name": null,
+          "hash": "0xDE758DB54c1b4a87B06b34B30EF0a710Dc35388F",
+          "implementations": [],
+          "is_contract": true,
+          "is_scam": false,
+          "is_verified": true,
+          "metadata": null,
+          "name": "AlgebraPool",
+          "private_tags": [],
+          "proxy_type": null,
+          "public_tags": [],
+          "reputation": "ok",
+          "watchlist_names": []
+        },
+        "block_hash": "0xd581004a155949bc629e715db8a009feb62c36e554862b16d0afcd6c82e3c7ef",
+        "block_number": 26061678,
+        "block_timestamp": "2026-09-26T12:38:47.000000Z",
+        "data": "0x000000000000000000000000000000000000000000000000006a94d74f430000fffffffffffffffffffffffffffffffffffffffffffffffffffffffffb31ed500000000000000000000000000000000000000000000365d4a8fc28c75ea75f0400000000000000000000000000000000000000000000000000474ff5585b6e73fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffcfd15",
+        "decoded": {
+          "method_call": "Swap(address indexed sender, address indexed recipient, int256 amount0, int256 amount1, uint160 price, uint128 liquidity, int24 tick)",
+          "method_id": "c42079f9",
+          "parameters": [
+            {
+              "indexed": true,
+              "name": "sender",
+              "type": "address",
+              "value": "0x72D63A5B080e1B89cC93F9B9F50cbfA5e291c8ac"
+            },
+            {
+              "indexed": true,
+              "name": "recipient",
+              "type": "address",
+              "value": "0x082738D007001080A00099A000004f3006152085"
+            },
+            {
+              "indexed": false,
+              "name": "amount0",
+              "type": "int256",
+              "value": "30000000000000000"
+            },
+            {
+              "indexed": false,
+              "name": "amount1",
+              "type": "int256",
+              "value": "-80614064"
+            },
+            {
+              "indexed": false,
+              "name": "price",
+              "type": "uint160",
+              "value": "4107659360009677370253060"
+            },
+            {
+              "indexed": false,
+              "name": "liquidity",
+              "type": "uint128",
+              "value": "20072638514425459"
+            },
+            {
+              "indexed": false,
+              "name": "tick",
+              "type": "int24",
+              "value": "-197355"
+            }
+          ]
+        },
+        "index": 1053,
+        "smart_contract": null,
+        "topics": [
+          "0xc42079f94a6350d7e6235f29174924f928cc2ac818eb64fed8004e115fbcca67",
+          "0x00000000000000000000000072d63a5b080e1b89cc93f9b9f50cbfa5e291c8ac",
+          "0x000000000000000000000000082738d007001080a00099a000004f3006152085",
+          null
+        ],
+        "transaction_hash": "0x88e0332df04150d8ded8bf31794c87c9d85f48d272fb3e202b93e7513323a0d9"
+      },
+      {
+        "address": {
+          "ens_domain_name": null,
+          "hash": "0xdAC17F958D2ee523a2206206994597C13D831ec7",
+          "implementations": [],
+          "is_contract": true,
+          "is_scam": false,
+          "is_verified": true,
+          "metadata": {
+            "tags": [
+              {
+                "meta": {
+                  "projectName": "Tether",
+                  "tagUrl": "https://app.klerosscout.eth.limo/#/?registry=Single_Tags&itemdetails=0xca4f86e999bee421567b4e8a094a7dff96fa821e9023a63b87f12b64d2356094@0x66260c69d03837016d88c9877e61e08ef74c59f2",
+                  "tokenAttributes": "{\"logo_url\":\"https://cdn.kleros.link/ipfs/QmZF9JKGaGfT7LsARQaFdUUATDha4Ecx9PziFu2M8ifFmR/Bce2S3tXG2WL6pLnJAyHJyQ9B1MenRPiFnSVsNBgGXyWiNKTgcnTFcFjCcB9ujE5tJG7CjurLSL6XHoPQfu3Re4tqJ\",\"token_symbol\":\"USDT\",\"token_name\":\"Tether\",\"decimals\":6}",
+                  "tooltipDescription": "The contract of Tether (USDT) stablecoin.",
+                  "tooltipUrl": "https://tether.to",
+                  "verifiedDomains": [
+                    "app.mav.xyz",
+                    "www.sushi.com",
+                    "apeswap.finance",
+                    "app.firebird.finance",
+                    "app.uniswap.org",
+                    "swap.defillama.com",
+                    "swapr.eth.limo",
+                    "stackly.eth.limo",
+                    "traderjoexyz.com"
+                  ]
+                },
+                "name": "USDT Stablecoin",
+                "ordinal": 10,
+                "slug": "usdt-stablecoin-1",
+                "tagType": "name"
+              },
+              {
+                "meta": {},
+                "name": "Token Contract",
+                "ordinal": 0,
+                "slug": "token-contract",
+                "tagType": "generic"
+              },
+              {
+                "meta": {},
+                "name": "Stablecoin",
+                "ordinal": 0,
+                "slug": "stablecoin",
+                "tagType": "generic"
+              },
+              {
+                "meta": {
+                  "tooltipDescription": "Address blocked by a custodial stablecoin provider"
+                },
+                "name": "BLOCKED",
+                "ordinal": 0,
+                "slug": "blocked",
+                "tagType": "generic"
+              },
+              {
+                "meta": {
+                  "tagIcon ": "https://blockscout-icons.s3.us-east-1.amazonaws.com/OLI_tag_logo.svg",
+                  "textColor": "#C163D4",
+                  "tooltipAttribution": "https://www.openlabelsinitiative.org?utm_source=blockscout",
+                  "tooltipAttributionIcon": "https://blockscout-icons.s3.us-east-1.amazonaws.com/OLI_tag_logo.svg",
+                  "tooltipDescription": "Provided by OLI"
+                },
+                "name": "USDT",
+                "ordinal": 0,
+                "slug": "usdt",
+                "tagType": "name"
+              },
+              {
+                "meta": {},
+                "name": "Tether",
+                "ordinal": 0,
+                "slug": "tether",
+                "tagType": "protocol"
+              },
+              {
+                "meta": {
+                  "data": "ok"
+                },
+                "name": "Credible token",
+                "ordinal": 0,
+                "slug": "credible-token",
+                "tagType": "token_reputation"
+              }
+            ]
+          },
+          "name": "TetherToken",
+          "private_tags": [],
+          "proxy_type": null,
+          "public_tags": [],
+          "reputation": "ok",
+          "watchlist_names": []
+        },
+        "block_hash": "0xd581004a155949bc629e715db8a009feb62c36e554862b16d0afcd6c82e3c7ef",
+        "block_number": 26061678,
+        "block_timestamp": "2026-09-26T12:38:47.000000Z",
+        "data": "0x0000000000000000000000000000000000000000000000000000000004ce12b0",
+        "decoded": {
+          "method_call": "Transfer(address indexed from, address indexed to, uint256 value)",
+          "method_id": "ddf252ad",
+          "parameters": [
+            {
+              "indexed": true,
+              "name": "from",
+              "type": "address",
+              "value": "0x082738D007001080A00099A000004f3006152085"
+            },
+            {
+              "indexed": true,
+              "name": "to",
+              "type": "address",
+              "value": "0x66a9893cC07D91D95644AEDD05D03f95e1dBA8Af"
+            },
+            {
+              "indexed": false,
+              "name": "value",
+              "type": "uint256",
+              "value": "80614064"
+            }
+          ]
+        },
+        "index": 1054,
+        "smart_contract": null,
+        "topics": [
+          "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+          "0x000000000000000000000000082738d007001080a00099a000004f3006152085",
+          "0x00000000000000000000000066a9893cc07d91d95644aedd05d03f95e1dba8af",
+          null
+        ],
+        "transaction_hash": "0x88e0332df04150d8ded8bf31794c87c9d85f48d272fb3e202b93e7513323a0d9"
+      },
+      {
+        "address": {
+          "ens_domain_name": null,
+          "hash": "0x000000000004444c5dc75cB358380D2e3dE08A90",
+          "implementations": [],
+          "is_contract": true,
+          "is_scam": false,
+          "is_verified": true,
+          "metadata": {
+            "tags": [
+              {
+                "meta": {
+                  "main_entity": "Uniswap",
+                  "tagIcon ": "https://blockscout-icons.s3.us-east-1.amazonaws.com/OLI_tag_logo.svg",
+                  "textColor": "#C163D4",
+                  "tooltipAttribution": "https://www.openlabelsinitiative.org?utm_source=blockscout",
+                  "tooltipAttributionIcon": "https://blockscout-icons.s3.us-east-1.amazonaws.com/OLI_tag_logo.svg",
+                  "tooltipDescription": "Provided by OLI",
+                  "tooltipUrl": "https://app.uniswap.org/"
+                },
+                "name": "Uniswap V4: Pool Manager",
+                "ordinal": 10,
+                "slug": "uniswap-v4-pool-manager",
+                "tagType": "name"
+              },
+              {
+                "meta": {},
+                "name": "Liquidity Pool",
+                "ordinal": 0,
+                "slug": "liquidity-pool",
+                "tagType": "generic"
+              },
+              {
+                "meta": {},
+                "name": "DEX",
+                "ordinal": 0,
+                "slug": "dex",
+                "tagType": "generic"
+              },
+              {
+                "meta": {
+                  "appActionButtonText": "Uniswap",
+                  "appID": "uniswap"
+                },
+                "name": "Uniswap V4",
+                "ordinal": 0,
+                "slug": "uniswap-v4",
+                "tagType": "protocol"
+              }
+            ]
+          },
+          "name": "PoolManager",
+          "private_tags": [],
+          "proxy_type": null,
+          "public_tags": [],
+          "reputation": "ok",
+          "watchlist_names": []
+        },
+        "block_hash": "0xd581004a155949bc629e715db8a009feb62c36e554862b16d0afcd6c82e3c7ef",
+        "block_number": 26061678,
+        "block_timestamp": "2026-09-26T12:38:47.000000Z",
+        "data": "0x000000000000000000000000000000000000000000000000000000022bd9f43ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffb31ed50000000000000000000000000000000000000000016ac9202f3dc4101e1c3f2e80000000000000000000000000000000000000000000000000000001493b5ee27ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff429e0000000000000000000000000000000000000000000000000000000000018a24",
+        "decoded": {
+          "method_call": "Swap(bytes32 indexed id, address indexed sender, int128 amount0, int128 amount1, uint160 sqrtPriceX96, uint128 liquidity, int24 tick, uint24 fee)",
+          "method_id": "40e9cecb",
+          "parameters": [
+            {
+              "indexed": true,
+              "name": "id",
+              "type": "bytes32",
+              "value": "0x6be1add06a5a8684db82b3de1bb1d15147b2d0238c70f2822b7cc0a6301d7314"
+            },
+            {
+              "indexed": true,
+              "name": "sender",
+              "type": "address",
+              "value": "0x66a9893cC07D91D95644AEDD05D03f95e1dBA8Af"
+            },
+            {
+              "indexed": false,
+              "name": "amount0",
+              "type": "int128",
+              "value": "9325638719"
+            },
+            {
+              "indexed": false,
+              "name": "amount1",
+              "type": "int128",
+              "value": "-80614064"
+            },
+            {
+              "indexed": false,
+              "name": "sqrtPriceX96",
+              "type": "uint160",
+              "value": "7017294977015286168046269160"
+            },
+            {
+              "indexed": false,
+              "name": "liquidity",
+              "type": "uint128",
+              "value": "88377519655"
+            },
+            {
+              "indexed": false,
+              "name": "tick",
+              "type": "int24",
+              "value": "-48482"
+            },
+            {
+              "indexed": false,
+              "name": "fee",
+              "type": "uint24",
+              "value": "100900"
+            }
+          ]
+        },
+        "index": 1055,
+        "smart_contract": null,
+        "topics": [
+          "0x40e9cecb9f5f1f1c5b9c97dec2917b7ee92e57ba5563708daca94dd84ad7112f",
+          "0x6be1add06a5a8684db82b3de1bb1d15147b2d0238c70f2822b7cc0a6301d7314",
+          "0x00000000000000000000000066a9893cc07d91d95644aedd05d03f95e1dba8af",
+          null
+        ],
+        "transaction_hash": "0x88e0332df04150d8ded8bf31794c87c9d85f48d272fb3e202b93e7513323a0d9"
+      },
+      {
+        "address": {
+          "ens_domain_name": null,
+          "hash": "0xdAC17F958D2ee523a2206206994597C13D831ec7",
+          "implementations": [],
+          "is_contract": true,
+          "is_scam": false,
+          "is_verified": true,
+          "metadata": {
+            "tags": [
+              {
+                "meta": {
+                  "projectName": "Tether",
+                  "tagUrl": "https://app.klerosscout.eth.limo/#/?registry=Single_Tags&itemdetails=0xca4f86e999bee421567b4e8a094a7dff96fa821e9023a63b87f12b64d2356094@0x66260c69d03837016d88c9877e61e08ef74c59f2",
+                  "tokenAttributes": "{\"logo_url\":\"https://cdn.kleros.link/ipfs/QmZF9JKGaGfT7LsARQaFdUUATDha4Ecx9PziFu2M8ifFmR/Bce2S3tXG2WL6pLnJAyHJyQ9B1MenRPiFnSVsNBgGXyWiNKTgcnTFcFjCcB9ujE5tJG7CjurLSL6XHoPQfu3Re4tqJ\",\"token_symbol\":\"USDT\",\"token_name\":\"Tether\",\"decimals\":6}",
+                  "tooltipDescription": "The contract of Tether (USDT) stablecoin.",
+                  "tooltipUrl": "https://tether.to",
+                  "verifiedDomains": [
+                    "app.mav.xyz",
+                    "www.sushi.com",
+                    "apeswap.finance",
+                    "app.firebird.finance",
+                    "app.uniswap.org",
+                    "swap.defillama.com",
+                    "swapr.eth.limo",
+                    "stackly.eth.limo",
+                    "traderjoexyz.com"
+                  ]
+                },
+                "name": "USDT Stablecoin",
+                "ordinal": 10,
+                "slug": "usdt-stablecoin-1",
+                "tagType": "name"
+              },
+              {
+                "meta": {},
+                "name": "Token Contract",
+                "ordinal": 0,
+                "slug": "token-contract",
+                "tagType": "generic"
+              },
+              {
+                "meta": {},
+                "name": "Stablecoin",
+                "ordinal": 0,
+                "slug": "stablecoin",
+                "tagType": "generic"
+              },
+              {
+                "meta": {
+                  "tooltipDescription": "Address blocked by a custodial stablecoin provider"
+                },
+                "name": "BLOCKED",
+                "ordinal": 0,
+                "slug": "blocked",
+                "tagType": "generic"
+              },
+              {
+                "meta": {
+                  "tagIcon ": "https://blockscout-icons.s3.us-east-1.amazonaws.com/OLI_tag_logo.svg",
+                  "textColor": "#C163D4",
+                  "tooltipAttribution": "https://www.openlabelsinitiative.org?utm_source=blockscout",
+                  "tooltipAttributionIcon": "https://blockscout-icons.s3.us-east-1.amazonaws.com/OLI_tag_logo.svg",
+                  "tooltipDescription": "Provided by OLI"
+                },
+                "name": "USDT",
+                "ordinal": 0,
+                "slug": "usdt",
+                "tagType": "name"
+              },
+              {
+                "meta": {},
+                "name": "Tether",
+                "ordinal": 0,
+                "slug": "tether",
+                "tagType": "protocol"
+              },
+              {
+                "meta": {
+                  "data": "ok"
+                },
+                "name": "Credible token",
+                "ordinal": 0,
+                "slug": "credible-token",
+                "tagType": "token_reputation"
+              }
+            ]
+          },
+          "name": "TetherToken",
+          "private_tags": [],
+          "proxy_type": null,
+          "public_tags": [],
+          "reputation": "ok",
+          "watchlist_names": []
+        },
+        "block_hash": "0xd581004a155949bc629e715db8a009feb62c36e554862b16d0afcd6c82e3c7ef",
+        "block_number": 26061678,
+        "block_timestamp": "2026-09-26T12:38:47.000000Z",
+        "data": "0x0000000000000000000000000000000000000000000000000000000004ce12b0",
+        "decoded": {
+          "method_call": "Transfer(address indexed from, address indexed to, uint256 value)",
+          "method_id": "ddf252ad",
+          "parameters": [
+            {
+              "indexed": true,
+              "name": "from",
+              "type": "address",
+              "value": "0x66a9893cC07D91D95644AEDD05D03f95e1dBA8Af"
+            },
+            {
+              "indexed": true,
+              "name": "to",
+              "type": "address",
+              "value": "0x000000000004444c5dc75cB358380D2e3dE08A90"
+            },
+            {
+              "indexed": false,
+              "name": "value",
+              "type": "uint256",
+              "value": "80614064"
+            }
+          ]
+        },
+        "index": 1056,
+        "smart_contract": null,
+        "topics": [
+          "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+          "0x00000000000000000000000066a9893cc07d91d95644aedd05d03f95e1dba8af",
+          "0x000000000000000000000000000000000004444c5dc75cb358380d2e3de08a90",
+          null
+        ],
+        "transaction_hash": "0x88e0332df04150d8ded8bf31794c87c9d85f48d272fb3e202b93e7513323a0d9"
+      },
+      {
+        "address": {
+          "ens_domain_name": null,
+          "hash": "0x67F4C72a50f8Df6487720261E188F2abE83F57D7",
+          "implementations": [],
+          "is_contract": true,
+          "is_scam": false,
+          "is_verified": true,
+          "metadata": {
+            "tags": [
+              {
+                "meta": {
+                  "tooltipDescription": "POKT Network is an open-source protocol tailored to provide high uptime, low latency and cost-effective RPC access for any blockchain. To date, POKT Network has served over 650bn data requests for over 40 blockchains, using a global network of c.17k nodes distributed across 22 different countries.",
+                  "tooltipUrl": "https://www.pokt.network/"
+                },
+                "name": "POKT Network: wPOKT Token",
+                "ordinal": 10,
+                "slug": "pokt-network-wpokt-token",
+                "tagType": "name"
+              },
+              {
+                "meta": {},
+                "name": "Token Contract",
+                "ordinal": 0,
+                "slug": "token-contract",
+                "tagType": "generic"
+              },
+              {
+                "meta": {},
+                "name": "Protocol",
+                "ordinal": 0,
+                "slug": "protocol",
+                "tagType": "generic"
+              },
+              {
+                "meta": {
+                  "tagIcon ": "https://blockscout-icons.s3.us-east-1.amazonaws.com/OLI_tag_logo.svg",
+                  "textColor": "#C163D4",
+                  "tooltipAttribution": "https://www.openlabelsinitiative.org?utm_source=blockscout",
+                  "tooltipAttributionIcon": "https://blockscout-icons.s3.us-east-1.amazonaws.com/OLI_tag_logo.svg",
+                  "tooltipDescription": "Provided by OLI"
+                },
+                "name": "WrappedPocket",
+                "ordinal": 0,
+                "slug": "wrappedpocket",
+                "tagType": "name"
+              },
+              {
+                "meta": {},
+                "name": "POKT Network",
+                "ordinal": 0,
+                "slug": "pokt-network",
+                "tagType": "protocol"
+              }
+            ]
+          },
+          "name": "Wrapped POKT",
+          "private_tags": [],
+          "proxy_type": null,
+          "public_tags": [],
+          "reputation": "ok",
+          "watchlist_names": []
+        },
+        "block_hash": "0xd581004a155949bc629e715db8a009feb62c36e554862b16d0afcd6c82e3c7ef",
+        "block_number": 26061678,
+        "block_timestamp": "2026-09-26T12:38:47.000000Z",
+        "data": "0x000000000000000000000000000000000000000000000000000000022bd9f43f",
+        "decoded": {
+          "method_call": "Transfer(address indexed from, address indexed to, uint256 value)",
+          "method_id": "ddf252ad",
+          "parameters": [
+            {
+              "indexed": true,
+              "name": "from",
+              "type": "address",
+              "value": "0x000000000004444c5dc75cB358380D2e3dE08A90"
+            },
+            {
+              "indexed": true,
+              "name": "to",
+              "type": "address",
+              "value": "0x6A000F20005980200259B80c5102003040001068"
+            },
+            {
+              "indexed": false,
+              "name": "value",
+              "type": "uint256",
+              "value": "9325638719"
+            }
+          ]
+        },
+        "index": 1057,
+        "smart_contract": null,
+        "topics": [
+          "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+          "0x000000000000000000000000000000000004444c5dc75cb358380d2e3de08a90",
+          "0x0000000000000000000000006a000f20005980200259b80c5102003040001068",
+          null
+        ],
+        "transaction_hash": "0x88e0332df04150d8ded8bf31794c87c9d85f48d272fb3e202b93e7513323a0d9"
+      },
+      {
+        "address": {
+          "ens_domain_name": null,
+          "hash": "0x67F4C72a50f8Df6487720261E188F2abE83F57D7",
+          "implementations": [],
+          "is_contract": true,
+          "is_scam": false,
+          "is_verified": true,
+          "metadata": {
+            "tags": [
+              {
+                "meta": {
+                  "tooltipDescription": "POKT Network is an open-source protocol tailored to provide high uptime, low latency and cost-effective RPC access for any blockchain. To date, POKT Network has served over 650bn data requests for over 40 blockchains, using a global network of c.17k nodes distributed across 22 different countries.",
+                  "tooltipUrl": "https://www.pokt.network/"
+                },
+                "name": "POKT Network: wPOKT Token",
+                "ordinal": 10,
+                "slug": "pokt-network-wpokt-token",
+                "tagType": "name"
+              },
+              {
+                "meta": {},
+                "name": "Token Contract",
+                "ordinal": 0,
+                "slug": "token-contract",
+                "tagType": "generic"
+              },
+              {
+                "meta": {},
+                "name": "Protocol",
+                "ordinal": 0,
+                "slug": "protocol",
+                "tagType": "generic"
+              },
+              {
+                "meta": {
+                  "tagIcon ": "https://blockscout-icons.s3.us-east-1.amazonaws.com/OLI_tag_logo.svg",
+                  "textColor": "#C163D4",
+                  "tooltipAttribution": "https://www.openlabelsinitiative.org?utm_source=blockscout",
+                  "tooltipAttributionIcon": "https://blockscout-icons.s3.us-east-1.amazonaws.com/OLI_tag_logo.svg",
+                  "tooltipDescription": "Provided by OLI"
+                },
+                "name": "WrappedPocket",
+                "ordinal": 0,
+                "slug": "wrappedpocket",
+                "tagType": "name"
+              },
+              {
+                "meta": {},
+                "name": "POKT Network",
+                "ordinal": 0,
+                "slug": "pokt-network",
+                "tagType": "protocol"
+              }
+            ]
+          },
+          "name": "Wrapped POKT",
+          "private_tags": [],
+          "proxy_type": null,
+          "public_tags": [],
+          "reputation": "ok",
+          "watchlist_names": []
+        },
+        "block_hash": "0xd581004a155949bc629e715db8a009feb62c36e554862b16d0afcd6c82e3c7ef",
+        "block_number": 26061678,
+        "block_timestamp": "2026-09-26T12:38:47.000000Z",
+        "data": "0x00000000000000000000000000000000000000000000000000000003a617527b",
+        "decoded": {
+          "method_call": "Transfer(address indexed from, address indexed to, uint256 value)",
+          "method_id": "ddf252ad",
+          "parameters": [
+            {
+              "indexed": true,
+              "name": "from",
+              "type": "address",
+              "value": "0x6A000F20005980200259B80c5102003040001068"
+            },
+            {
+              "indexed": true,
+              "name": "to",
+              "type": "address",
+              "value": "0xbCF1D8f8e1B11a85C99d780Fc2ED2A42eDa7a047"
+            },
+            {
+              "indexed": false,
+              "name": "value",
+              "type": "uint256",
+              "value": "15671448187"
+            }
+          ]
+        },
+        "index": 1058,
+        "smart_contract": null,
+        "topics": [
+          "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+          "0x0000000000000000000000006a000f20005980200259b80c5102003040001068",
+          "0x000000000000000000000000bcf1d8f8e1b11a85c99d780fc2ed2a42eda7a047",
+          null
+        ],
+        "transaction_hash": "0x88e0332df04150d8ded8bf31794c87c9d85f48d272fb3e202b93e7513323a0d9"
+      }
+    ],
+    "pages": 1,
+    "reached_start": true,
+    "exhausted": true,
+    "next_page_params": null
+  },
+  "provenance": [
+    {
+      "url": "https://eth.blockscout.com/api/v2/transactions/0x88e0332df04150d8ded8bf31794c87c9d85f48d272fb3e202b93e7513323a0d9",
+      "request": null,
+      "http_status": 200,
+      "retrieved_at": "2026-10-27T15:27:43.086143+00:00",
+      "sha256": "6ff4eabd92111f6b11279922f4b157a1cf44068632d0f3a74b9df648b8cc4335",
+      "file": "responses/9cfa91e0320384b1dbeab3705b9ca184c9e4d620fde779cd1360cc4f35be6961.json"
+    },
+    {
+      "url": "https://eth.blockscout.com/api/v2/transactions/0x88e0332df04150d8ded8bf31794c87c9d85f48d272fb3e202b93e7513323a0d9/logs",
+      "request": null,
+      "http_status": 200,
+      "retrieved_at": "2026-10-27T15:27:49.904340+00:00",
+      "sha256": "b1a936d3ddb221d486d28079a9a26a168acf861041a0090b8336657cb1a1a604",
+      "file": "responses/d27104f48534a7d83bbbf00c6e899d3f518f9b0400d59b6d8cb02370b9f99d69.json"
+    }
+  ]
+}
