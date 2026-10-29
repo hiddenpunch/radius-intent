@@ -76,4 +76,4 @@ function detectRules(rows) {
   R.verdict = verdict;
   return R;
 }
-if (typeof module !== 'undefined') module.exports = { detectRules, isBridge };
+if (typeof module !== 'undefined') module.exports = { detectRules, isBridge, isBuy, isSell };

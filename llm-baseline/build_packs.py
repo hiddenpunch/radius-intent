@@ -3,7 +3,7 @@
 LLM 기준선 실험용. 원자료에서 계산한 숫자와 거래만 넣고,
 우리 판정·추측 라벨(예시 지갑, 중계 지갑, 위장 주소 등)은 넣지 않는다.
 """
-import json, math, statistics, collections, pathlib, subprocess
+import json, math, statistics, collections, pathlib, subprocess, tempfile
 from datetime import datetime, timezone, timedelta
 
 ROOT = pathlib.Path(__file__).resolve().parent
@@ -139,11 +139,15 @@ def sample_txs(rows, k=60):
              "status": "ok" if r["ok"] else "failed", "tx_hash": r["h"]} for r in pick]
 
 
-def rule_results(rows, name):
-    p = ROOT / f"rows_{name}.json"
-    json.dump(rows, open(p, "w"))
-    out = subprocess.run(["node", str(ROOT / "run_rules.js"), str(p)], capture_output=True, text=True, check=True)
-    p.unlink()
+def rule_results(rows, name, detail=False):
+    with tempfile.NamedTemporaryFile(mode="w", prefix="radius_rows_", suffix=".json", delete=False) as stream:
+        p = pathlib.Path(stream.name)
+        json.dump(rows, stream)
+    try:
+        out = subprocess.run(["node", str(ROOT / "run_rules.js"), str(p)] + (["--detail"] if detail else []),
+                             capture_output=True, text=True, check=True)
+    finally:
+        p.unlink(missing_ok=True)
     return json.loads(out.stdout)
 
 

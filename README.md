@@ -275,6 +275,39 @@ DELEGATECALL도 별도로 기록한다. 제공자 오류는 `unavailable_request
 분석 수행 여부와 정답 라벨 확정을 구분하며 `reviews`와 `evaluated_cases`는 0건이다.
 회귀 테스트 23개와 전체 사례의 오프라인 재실행을 통과했다.
 
+### 무작위 활동 EOA 선별 (담당자 제공 300개)
+
+담당자가 준 최근 24시간 활동 EOA 300개를 PoC 규칙과 단순 자동화 지표로 훑어
+"판정 나옴 / 판정 없음"으로 나누고, 담당자 검토용 대표 사례(각 5개)를 뽑는다.
+
+```bash
+# 레포 루트 .env 에 ALCHEMY_API_KEY 필요 (Base Mainnet 을 켠 Alchemy 앱)
+python3 data-pipeline/screen_addresses.py radius-data/random300/addresses.txt
+python3 -m unittest discover -s data-pipeline -p "test_screen_addresses.py"
+```
+
+- 주소 목록과 결과는 회사 데이터라 `radius-data/random300/`(레포 제외)에 둔다. 레포에는 대표 사례 주소를 앞 6자·끝 4자만 남긴 요약본 `data-pipeline/reports/random300_summary.md`만 올린다.
+- Base Blockscout 공개 API는 자동 요청을 403으로 막고, Blockscout·Etherscan의 Base API는 유료 플랜 전용이라 Alchemy 무료 등급을 쓴다.
+- Alchemy는 Base에서 내부 거래와 호출 함수 이름을 주지 않는다. 내가 보낸 거래에서 토큰이 오가면 swap 으로 근사하고, 기준 자산(WETH·USDC·USDbC·ETH)의 방향으로 매수·매도를 나눈다. 브리지 이름이 없어 규칙의 사이클(입금→매수→브리지)은 잡을 수 없다(평가 불가).
+- 컨트랙트가 돌려준 ETH는 보이지 않아, 토큰만 나간 내 거래는 직전 블록과 해당 블록의 잔고 차이에 가스비를 더해 받은 ETH를 구하고 0보다 크면 매도로 본다. 주소당 최근 200건(`--eth-back-limit`)만 확인하고 그 밖은 미관측이다. 같은 블록에 다른 기록이 있으면 판단하지 않는다.
+- 주소당 송신·수신 최근 1,000건을 받는다. 송신은 스왑 한 번에 2줄이라 수신보다 기간이 짧게 끝나므로, 짧은 쪽을 최대 5페이지 더 받아 기간을 맞춘다. 그래도 남는 앞부분은 공통 구간 밖으로 빼고(`common_start`, `cut_rows`), 위장 주소 접촉만 전체 수신으로 본다. 송신 기록이 7일 미만이면 "사람 행동에 가까움" 대신 판정 보류로 둔다.
+- "판정 없음"은 비아비트라지 정답이 아니다. 담당자 검토 결과가 오기 전까지 어떤 판정도 정답으로 쓰지 않는다.
+
+### 주소 선별 코드 리뷰 반영 v3
+
+페이지 경계·decimals=0 처리를 수정하고 관측 신호와 아비트라지 검증을 분리했다.
+[수정 기준, 오프라인 재계산 및 상세 PDF 생성 방법](data-pipeline/reports/SCREEN_REVIEW_v3.md)을 참고한다.
+과거 요약 보고서는 당시 결과로 보존하며 신규 결과와 구분한다.
+
+선정한 10건의 추가 원문 수집, 관측 부족 처리, 에피소드 검사표와 자동 검증 명령은
+[v4 검사 기준 및 재현](data-pipeline/reports/SCREEN_REVIEW_v4.md)에 정리했다.
+
+[그룹 점수·단계 판정·검토 라벨 평가(v5)](data-pipeline/reports/SCREEN_SCORING_v5.md):
+반복성 및 EntryPoint 주소 일치 제외, 직접 근거 입력과 학습/검증 분할 평가 방법.
+
+[보수적 판정·보류 포함 평가·자금 흐름 조사(v6)](data-pipeline/reports/SCREEN_REVIEW_v6.md):
+검토 서술만으로 단계가 승격되지 않도록 수정하고, 10개 주소의 전송 이벤트를 원문 위치와 함께 내보냅니다. 경제적 근거 검증 및 실제 라벨을 이용한 보정은 아직 필요합니다.
+
 ### 멘토 회신 반영: 대표·비교 사례 v2 일괄 적용
 
 ```bash
