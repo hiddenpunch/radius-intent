@@ -114,14 +114,69 @@ function observations(c) {
   if (o.additional_event_topics && o.additional_event_topics.length) out.push(['이름 미식별 이벤트', `${o.additional_event_topics.length}개 · ${[...new Set(o.additional_event_topics.map(e => short(e.emitter)))].join(', ')} <span class="muted">· 자금 흐름 설명 여부는 별도 항목</span>`]);
   return out;
 }
+// 후보 선택을 사용자 말로: candidate_link True/False/None 과 selection_reason 을 같은 세 단어로 옮긴다.
+const LINK_WORD = { true: ['선택됨', 'k'], false: ['다른 후보가 더 가까워 탈락', 'r'], null: ['엇갈려서 보류', 'o'] };
+const candWord = x => LINK_WORD[x.selected ? true : x.selection_reason === 'alternative_selected' ? false : null];
+const linkFlag = ([t, cls]) => `<span class="flag ${cls}">${t}</span>`;
+// 통과로 확인되지 않은 조건(미충족·검증 대기)이 보류 사유다. '해당 없음'은 사유가 아니다.
+function holdReasons(c) {
+  return Object.keys(CHK).filter(k => k in c.decision.checks && ['fail', 'pending'].includes(chkState(c, k))).map(k => {
+    const x = c.decision.checks[k], s = chkState(c, k), numeric = 'threshold' in x;
+    if (k === 'candidate_link') return { k, s, text: `${CHK[k][0]}: ${LINK_WORD[x.passed][0]}` };
+    if (!numeric) return { k, s, text: `${CHK[k][0]}: ${s === 'fail' ? '근거 조건 미충족' : '근거 검증 대기'}` };
+    const [v, th] = chkVal(c, k);
+    return { k, s, text: `${CHK[k][0]}: ${s === 'fail' ? `수치 조건 미충족 (${v}, 기준 ${th})` : `수치 검증 대기 (${k === 'cost_coverage' && x.threshold == null ? '비용 미산출' : x.value == null ? '값 미산출' : '기준 미산출'})`}` };
+  });
+}
+const NEXT = {
+  link_window: '두 거래의 체결 시각을 다시 확인해 연결 시간창 안인지 본다.',
+  trade_interval: '두 거래의 체결 시각을 다시 확인해 연결 시간창 안인지 본다.',
+  quantity_tolerance: '매수·매도 수량이 맞지 않는 부분이 관측 범위 밖 다른 거래에서 정리됐는지 찾는다.',
+  residual_position: '매수·매도 수량이 맞지 않는 부분이 관측 범위 밖 다른 거래에서 정리됐는지 찾는다.',
+  price_gap_share: '거래 직전 풀 가격(동적 수수료 포함)을 확보해 가격차 성분을 계산한다.',
+  cost_coverage: '가스비·수수료를 같은 단위로 산출해 가격차 성분과 비교한다.',
+  same_subject: '두 거래의 송신자나 실행 컨트랙트가 같은 주체인지 확인한다.',
+  same_asset: '체인 간 토큰 변환 관계(Lockbox·브리지 기록)를 확인한다.',
+  opposite_sides_distinct_markets: '반대 방향 매매가 관측 범위 밖에 있는지 확인한다. 한 방향 매매만으로 일반 매매라고 단정하지 않는다.',
+  alternative_explanations_reviewed: '주변 거래에서 샌드위치·청산·다른 전략 같은 대안 설명을 검토한다.',
+  cash_flows_reconciled: '가스비·정산 컨트랙트까지 포함한 실제 잔고 변화로 손익이 설명되는지 대사한다.',
+};
+const NEXT_LINK = { false: '선택된 다른 후보 쪽 연결을 기준으로 이 사례를 다시 본다.', null: '시간과 수량이 엇갈린 후보를 가를 추가 근거를 찾는다.' };
+const nextSteps = c => [...new Set(holdReasons(c).map(r => r.k === 'candidate_link' ? NEXT_LINK[c.decision.checks[r.k].passed] : NEXT[r.k]))];
+const reasonList = items => items.length ? `<ul style="margin:0;padding-left:18px;font-size:13px;line-height:1.7">${items.map(x => `<li>${x}</li>`).join('')}</ul>` : '<p class="note" style="margin:0">없음</p>';
+const holdTitle = c => c.decision.status === 'hold' ? '판단 보류인 이유' : `판단 보류 아님 · ${STATUS[c.decision.status] || esc(c.decision.status)}`;
+function holdPanels(c) {
+  const rs = holdReasons(c);
+  return `<div class="cols half" style="margin-top:16px">
+    <section class="pn"><div class="pn-h"><h3>보류 사유</h3><p>${holdTitle(c)}</p></div><div class="pn-b"><p class="note" style="margin:0 0 8px">${ruleLabel(c)}</p>${reasonList(rs.map(r => `${stateFlag(r.s)} ${r.text}`))}</div></section>
+    <section class="pn"><div class="pn-h"><h3>다음에 확인할 것</h3><p>보류 사유별</p></div><div class="pn-b">${reasonList(nextSteps(c).map(esc))}</div></section>
+  </div>`;
+}
+// 후보 이름: 이 사례가 연결한 거래쌍을 A, 나머지를 B, C… 순서로 붙인다.
+function candidateNames(c) {
+  const sel = c.observations.candidate_selection, own = new Set(c.legs.map(l => `${l.chain_id}:${l.tx_hash.toLowerCase()}`));
+  const key = x => x.transactions.map(([ch, h]) => `${ch}:${h.toLowerCase()}`);
+  const mine = sel.candidates.findIndex(x => key(x).length === own.size && key(x).every(k => own.has(k)));
+  const order = mine < 0 ? sel.candidates : [sel.candidates[mine], ...sel.candidates.filter((_, i) => i !== mine)];
+  return new Map(order.map((x, i) => [x, String.fromCharCode(65 + i)]));
+}
+function decisionFlow(c) {
+  const sel = c.observations.candidate_selection;
+  if (!sel) return '';
+  const names = candidateNames(c), rest = holdReasons(c).filter(r => r.k !== 'candidate_link'), chosen = [...names].find(([x]) => x.selected);
+  const steps = [...names].map(([x, n]) => `<li>후보 ${n} · ${x.transactions.map(([ch, h]) => `${CHAIN[ch]} ${short(h)}`).join(' → ')} · 간격 ${x.interval_seconds}초 · 수량 차이 ${ppct(frac(x.quantity_error_ratio))} → ${linkFlag(candWord(x))}</li>`);
+  steps.push(`<li>${rest.length ? `남은 근거: ${rest.map(r => esc(CHK[r.k][0])).join(' · ')}` : '남은 근거 없음'} → ${statusTag(c)}</li>`);
+  return `<section class="pn" style="margin-top:16px"><div class="pn-h"><h3>판정 흐름</h3><p>후보 선택 → 남은 근거 → 최종</p></div><div class="pn-b"><ol style="margin:0;padding-left:20px;font-size:13.5px;line-height:1.9">${steps.join('')}</ol>
+  <p class="note">${chosen ? `<b>후보 ${chosen[1]} 선택은 실제 차익거래 확정이 아닙니다.</b> 이 매도와 시간·수량이 더 가까운 매수를 고른 것일 뿐이며, 남은 근거가 확인되기 전까지 판단 보류입니다.` : '<b>선택된 후보가 없습니다.</b> 연결이 정해지지 않아 판단 보류입니다.'}</p></div></section>`;
+}
 const kvRows = rows => `<table class="rules">${rows.map(([k, v]) => `<tr style="cursor:default"><td style="width:170px;padding-right:12px" class="nm">${k}</td><td>${v}</td></tr>`).join('')}</table>`;
 
 function candidatePanel(c) {
   const selection = c.observations.candidate_selection;
   if (!selection) return '';
   const reasons = { only_candidate: '유일 후보', closer_in_time_and_quantity: '시간·수량 모두 우세', alternative_selected: '더 가까운 후보 선택', ambiguous: '동률·상충 또는 거래 중복 · 검증 대기' };
-  return `<section class="pn" style="margin-top:16px"><div class="pn-h"><h3>연결 후보 비교</h3><p>제보된 매수 2건·매도 1건 비교 · 시간창 ${selection.window_seconds}초 · 수량 오차 ${ppct(frac(selection.quantity_tolerance))}</p></div><div class="pn-b"><div class="xscroll"><table class="tbl"><thead><tr><th>후보 거래</th><th>매수 / 매도</th><th>간격</th><th>수량 차이</th><th>잔여 3%</th><th>선택 결과</th></tr></thead><tbody>
-  ${selection.candidates.map(x => `<tr><td>${x.transactions.map(([chain, h]) => `<a class="mono" href="${txUrl(chain,h)}" target="_blank" rel="noopener">${CHAIN[chain]} ${short(h)}</a>`).join('<br>')}</td><td>${qty(x.bought_quantity,c.quantity_unit)}<br>${qty(x.sold_quantity,c.quantity_unit)}</td><td>${x.interval_seconds}초</td><td>${ppct(frac(x.quantity_error_ratio))}</td><td>${x.residual_within_limit ? '통과' : '미충족'}</td><td>${x.selected ? '<span class="flag k">선택</span>' : '<span class="flag o">미선택</span>'}<div class="muted">${esc(reasons[x.selection_reason])}</div></td></tr>`).join('')}
+  return `<section class="pn" style="margin-top:16px"><div class="pn-h"><h3>연결 후보 비교</h3><p>제보된 매수 2건·매도 1건 비교 · 시간창 ${selection.window_seconds}초 · 수량 오차 ${ppct(frac(selection.quantity_tolerance))}</p></div><div class="pn-b"><div class="xscroll"><table class="tbl"><thead><tr><th>후보</th><th>후보 거래</th><th>매수 / 매도</th><th>간격</th><th>수량 차이</th><th>잔여 3%</th><th>선택 결과</th></tr></thead><tbody>
+  ${[...candidateNames(c)].map(([x, n]) => `<tr><td><b>${n}</b></td><td>${x.transactions.map(([chain, h]) => `<a class="mono" href="${txUrl(chain,h)}" target="_blank" rel="noopener">${CHAIN[chain]} ${short(h)}</a>`).join('<br>')}</td><td>${qty(x.bought_quantity,c.quantity_unit)}<br>${qty(x.sold_quantity,c.quantity_unit)}</td><td>${x.interval_seconds}초</td><td>${ppct(frac(x.quantity_error_ratio))}</td><td>${x.residual_within_limit ? '통과' : '미충족'}</td><td>${linkFlag(candWord(x))}<div class="muted">${esc(reasons[x.selection_reason])}</div></td></tr>`).join('')}
   </tbody></table></div><p class="note">시간·수량이 함께 더 가까운 후보만 선택합니다. 두 기준이 상충하거나 동률이면 보류하며, 같은 거래를 중복 선택하지 않습니다. 선택은 동일 전략의 확정이나 7일 전체 탐색 결과가 아닙니다.</p></div></section>`;
 }
 
@@ -131,6 +186,8 @@ function renderCriteriaCase(c) {
   $('#main').innerHTML = `<div class="ent-k">판정 기준 v2 사례</div>
   <div class="ahead"><div class="aid"><span class="dotic" style="width:48px;height:48px;border-radius:12px;font-size:20px">${icTx}</span><div><h1>${esc(caseName(c))}</h1><div class="sub">${KINDS[c.kind]} · ${esc(SCOPE[c.kind])}</div></div></div><div>${statusTag(c)} <span class="chip">${ruleLabel(c)}</span></div></div>
   ${evidenceSummary(c) ? `<p class="note"><b>근거 확인 상태</b> · ${esc(evidenceSummary(c))}</p>` : ''}
+  ${decisionFlow(c)}
+  ${holdPanels(c)}
   <div class="kpis"><div class="kpi"><span>대응 매수·매도 간격</span><b>${m.trade_interval_seconds}<small>초</small></b></div><div class="kpi"><span>매칭 수량</span><b style="font-size:15px">${qty(m.matched_quantity, c.quantity_unit)}</b></div><div class="kpi"><span>잔여 포지션</span><b style="font-size:15px">${qty(m.residual_position_quantity, c.quantity_unit)}</b></div><div class="kpi"><span>총손익 (가스비 전)</span><b style="font-size:15px">${pnl(c, 'gross_pnl')}</b></div><div class="kpi"><span>순손익 (가스비 후)</span><b style="font-size:15px">${pnl(c, 'matched_net_pnl')}</b></div></div>
   <section class="pn" style="margin-top:16px"><div class="pn-h"><h3>연결한 거래와 역할</h3><p>${flowOf(c)} · 수량 단위 ${unitName(c.quantity_unit)}</p></div><div class="pn-b" style="padding-top:8px">${legsTable(c)}</div></section>
   ${candidatePanel(c)}
@@ -171,6 +228,8 @@ function renderCriteriaList(ai, bi) {
     ${row('수치 조건', c => ruleLabel(c))}
     ${row('연결 후보', c => c.observations.candidate_selection ? `${c.observations.candidate_selection.candidates.length}개 중 ${c.observations.candidate_selection.selected_count}개 선택 · 동일 전략 확정 아님` : '별도 후보 비교 없음')}
     ${row('근거 확인 상태', c => esc(evidenceSummary(c) || '근거 조건 통과'))}
+    ${row('보류 사유', c => `<span class="v">${holdReasons(c).map(r => r.text).join('<br>') || '없음'}</span>`)}
+    ${row('다음에 확인할 것', c => `<span class="v">${nextSteps(c).map(esc).join('<br>') || '없음'}</span>`)}
     ${row('최종', c => `${statusTag(c)} <a href="#/criteria/${c.i}">상세 →</a>`)}
     ${row('남은 검증', c => `<span class="v">${c.limitations.slice(0, 3).map(esc).join('<br>')}</span>`)}
   </tbody></table></div></div></section>`;

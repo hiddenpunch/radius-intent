@@ -1,0 +1,91 @@
+/* Offline render regression for #/screen: actual screen_review.json, every address, missing values. */
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+const screen = JSON.parse(fs.readFileSync(path.join(__dirname, 'screen_review.json'), 'utf8'));
+const source = fs.readFileSync(path.join(__dirname, 'app/js/67-screen.js'), 'utf8');
+const main = { innerHTML: '', addEventListener() {} };
+const ctx = { D: { screen }, document: {}, esc: s => String(s ?? ''), short: s => s.slice(0, 10),
+  scanTx: s => `tx:${s}`, scanAddr: s => `addr:${s}`, nf: v => Number(v).toLocaleString('ko-KR'),
+  pct: v => Math.round(v * 100) + '%', identicon: () => '', icGrid: '', route: {}, location: {},
+  $: () => main, $$: () => [] };
+vm.createContext(ctx);
+vm.runInContext(source, ctx);
+const text = () => main.innerHTML.replace(/<[^>]+>/g, '');
+
+// 분포: 132 / 107 / 61, 아비트라지 단계 0
+const groups = {};
+for (const a of screen.addresses) groups[a.group] = (groups[a.group] || 0) + 1;
+assert.deepEqual(groups, { automation_suspect: 132, insufficient: 107, pending_data: 61 });
+assert.deepEqual(screen.counts, groups);
+vm.runInContext('renderScreenList()', ctx);
+let t = text();
+for (const [label, n] of [['전체', 300], ['자동화 의심', 132], ['근거 부족', 107], ['판정 보류', 61], ['아비트라지 단계', 0]]) assert(t.includes(`${label}${n}개`), label);
+assert(t.includes('저장된 검사 결과 조회 · 새 분석 아님'));
+assert(t.includes('직접 근거 검증기 비활성이라 구조상 0'));
+assert(t.includes('#' + ctx.nf(parseInt(screen.meta.collection.to_block, 16))));
+assert.equal((main.innerHTML.match(/data-href="#\/screen\/0x/g) || []).length, 300 + 10);
+assert(!main.innerHTML.includes('undefined') && !main.innerHTML.includes('NaN'));
+// 대표 10건: 이전 단계 → 현재 단계, 현재 단계는 주소 목록 단계와 같다
+assert.equal(screen.representatives.length, 10);
+for (const r of screen.representatives) {
+  const a = screen.addresses.find(x => x.address === r.address);
+  assert.equal(a.group, r.current_group);
+}
+assert(t.includes('아비트라지봇(정황강함)→근거 부족'));
+// 필터: 단계별 개수만 남는다
+for (const [g, n] of [['automation_suspect', 132], ['insufficient', 107], ['pending_data', 61], ['rep', 10]]) {
+  vm.runInContext(`renderScreenList('${g}')`, ctx);
+  assert.equal((main.innerHTML.match(/data-href="#\/screen\/0x/g) || []).length, n + 10, g);
+}
+// 상세: 300개 전부 렌더, 화면 값이 JSON 값과 같은지
+const NEXT = { automation_suspect: '점수 구성과 반복 거래를 확인하고, 실제 거래 근거(호출 컨트랙트의 거래)를 검토한다.',
+  insufficient: '관측 기간·수집 범위와 근거 항목을 확인한다. 정상 주소로 단정하지 않는다.',
+  pending_data: '표시된 보류 사유(예: 매도 후 ETH 수령 미관측)를 추가 확인한다.' };
+const STEP = { pending_data: 2, automation_suspect: 3, insufficient: 4 };
+ctx.list = screen.addresses;
+screen.addresses.forEach((a, i) => {
+  vm.runInContext(`renderScreenAddr(list[${i}])`, ctx);
+  const h = main.innerHTML, s = text();
+  assert(!h.includes('undefined') && !h.includes('NaN'), a.address);
+  assert(h.includes(a.address));
+  assert(s.includes(`${a.label} · 점수 합계 ${+a.score}점`), a.address);
+  assert(s.includes(NEXT[a.group]), a.address);
+  const c = a.components;
+  for (const [nm, v] of [['활동', c.activity], ['집중', c.concentration], ['교대', c.alternating_trades]]) assert(s.includes(`${+v}점${nm}`), `${a.address} ${nm}`);
+  assert(s.includes(`${+a.score}점합계`));
+  assert(h.includes('여기서 결정</span></td><td><div class="nm">' + STEP[a.group] + '.'), a.address);
+  for (const r of a.reasons) assert(s.includes(r), a.address);
+  for (const e of a.evidence) assert(h.includes(`tx:${e.h}`), a.address);
+  if (!a.evidence.length && !screen.representatives.some(r => r.address === a.address)) assert(s.includes('저장된 근거 거래 예시가 없습니다'));
+  if (a.group === 'pending_data') assert(s.includes('매도 후 ETH 수령 미관측') || s.includes('ETH 수령 판단 불가'), a.address);
+  else assert(s.includes('보류 사유 없음'), a.address);
+  if (a.entrypoint_match) { assert.equal(c.concentration, 0); assert(s.includes('ERC-4337 EntryPoint 공식 주소라 0점')); }
+  if (a.trades.status === 'insufficient_observation') { assert.equal(c.alternating_trades, 0); assert(s.includes('매도 관측 부족 → 0점')); }
+  if (a.truncated.out || a.truncated.in) assert(s.includes('잘림'));
+});
+// 대표 사례는 이전 근거 거래와 이전 → 현재 단계를 보여준다
+vm.runInContext(`renderScreenAddr(srByAddr('${screen.representatives[0].address}'))`, ctx);
+t = text();
+assert(t.includes('이전 단계 아비트라지봇(정황강함) → 현재 단계 근거 부족'));
+for (const h of screen.representatives[0].previous_source_hashes) assert(main.innerHTML.includes(`tx:${h}`));
+assert(t.includes('NFT 처분 대금 가능성'));
+// 기준 문구는 데이터의 임계값에서 만든다
+assert(t.includes('하루 100건 이상인 날이 1일이면 0.5점'));
+assert(t.includes('송신 기간 7일·송신 50건 이상, 시간대 균등도 0.9 이상'));
+assert(t.includes('송신 20건 이상이고 최다 상대가 80% 이상이면 1점'));
+assert(t.includes('추정 매매 30건 이상 · 적은 방향 35% 이상 · 방향 전환 50% 이상이면 1점'));
+// 데이터에 없는 값은 0이 아니라 미관측
+vm.runInContext(`const gap = JSON.parse(JSON.stringify(list[0]));
+  gap.activity.peak_daily_outgoing = null; gap.activity.evenness = null; gap.concentration.top_peer_share = null;
+  gap.trades.balance = null; gap.outgoing = null; gap.window = null; gap.eth_back_coverage = {};
+  renderScreenAddr(gap);`, ctx);
+t = text();
+assert(t.includes('하루 최대 미관측건'));
+assert(t.includes('시간대 균등도 미관측'));
+assert(t.includes('최다 상대 비중 미관측'));
+assert(t.includes('적은 방향 미관측'));
+assert(t.includes('공통 관측 구간미관측'));
+assert(!main.innerHTML.includes('NaN'));
+console.log('Screen list, filters, all 300 details, representatives and missing values passed');
