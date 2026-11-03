@@ -56,7 +56,7 @@ screen.addresses.forEach((a, i) => {
   for (const [nm, v] of [['활동', c.activity], ['집중', c.concentration], ['교대', c.alternating_trades]]) assert(s.includes(`${+v}점${nm}`), `${a.address} ${nm}`);
   assert(s.includes(`${+a.score}점합계`));
   assert(h.includes('여기서 결정</span></td><td><div class="nm">' + STEP[a.group] + '.'), a.address);
-  for (const r of a.reasons) assert(s.includes(r), a.address);
+  for (const r of a.reasons) assert(s.includes(ctx.esc(vm.runInContext('srRound', ctx)(r))), a.address);
   for (const e of a.evidence) assert(h.includes(`tx:${e.h}`), a.address);
   if (!a.evidence.length && !screen.representatives.some(r => r.address === a.address)) assert(s.includes('저장된 근거 거래 예시가 없습니다'));
   if (a.group === 'pending_data') assert(s.includes('매도 후 ETH 수령 미관측') || s.includes('ETH 수령 판단 불가'), a.address);

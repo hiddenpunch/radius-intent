@@ -17,6 +17,7 @@ const SR_EV = { gain: '한 거래 안 같은 토큰 순증가 (수익 미검증)
 const SR_GATE = { successful_execution: '실행 성공', distinct_markets: '서로 다른 시장', same_asset_quantity: '같은 자산·수량', complete_cash_flow: '전체 자금 흐름', net_profit: '순수익', price_gap_source: '가격차 수익원', alternatives: '대안 설명' };
 const SR_GATE_ST = { met: ['확인', 'k'], alternative_observed: ['대안 정황 있음', 'r'], pending: ['검증 대기', 'o'] };
 const SR_LEVEL = { transfer_screen: '전송 이력 선별', balance_sources_recorded: '매도 후보 잔고 원문 보존' };
+const srRound = t => String(t).replace(/\d+\.\d{3,}/g, m => String(Number(Number(m).toFixed(2))));
 const srMiss = '<span class="muted">미관측</span>';
 const srOv = (v, f = x => x) => v == null ? srMiss : f(v);
 const srP1 = v => `${Number((v * 100).toFixed(1))}%`;
@@ -93,7 +94,7 @@ function renderScreenAddr(a) {
   <div class="cols half" style="margin-top:16px">
     <section class="pn"><div class="pn-h"><h3>판정 순서</h3><p>위에서부터 처음 해당하는 단계로 결정</p></div><div class="pn-b">${srSteps(a)}</div></section>
     <div class="stack">
-      <section class="pn"><div class="pn-h"><h3>판정 이유</h3><p>저장된 결과의 신호</p></div><div class="pn-b">${a.reasons.length ? `<ul style="margin:0;padding-left:18px;font-size:13px;line-height:1.7">${a.reasons.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '<p class="note" style="margin:0">걸린 신호 없음</p>'}${a.evidence_note ? `<p class="note"><b>근거 메모</b> · ${esc(a.evidence_note)}</p>` : ''}</div></section>
+      <section class="pn"><div class="pn-h"><h3>판정 이유</h3><p>저장된 결과의 신호</p></div><div class="pn-b">${a.reasons.length ? `<ul style="margin:0;padding-left:18px;font-size:13px;line-height:1.7">${a.reasons.map(x => `<li>${esc(srRound(x))}</li>`).join('')}</ul>` : '<p class="note" style="margin:0">걸린 신호 없음</p>'}${a.evidence_note ? `<p class="note"><b>근거 메모</b> · ${esc(a.evidence_note)}</p>` : ''}</div></section>
       <section class="pn"><div class="pn-h"><h3>보류 사유</h3><p>${a.group === 'pending_data' ? '판정 보류인 이유' : '판정 보류 아님'}</p></div><div class="pn-b">${hold.length ? `<ul style="margin:0;padding-left:18px;font-size:13px;line-height:1.7">${hold.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '<p class="note" style="margin:0">보류 사유 없음</p>'}</div></section>
     </div>
   </div>
