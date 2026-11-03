@@ -201,7 +201,7 @@ function renderCriteriaCase(c) {
       <section class="pn"><div class="pn-h"><h3>추정·제약 · 남은 검증</h3><p>판단 보류 사유</p></div><div class="pn-b"><ul style="margin:0;padding-left:18px;font-size:13px;color:var(--ink2);line-height:1.7">${c.limitations.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div></section>
     </div>
   </div>
-  <p class="note">출처: <span class="mono">data-pipeline/criteria_case_results.json</span> (${esc(CR.criteria_version)}). ${esc(CR.note)} <a href="#/criteria">사례 목록 →</a></p>`;
+  <p class="note">출처: <span class="mono">data-pipeline/criteria_case_results.json</span> (${esc(CR.criteria_version)}). ${esc(CR.note)} <a href="#/criteria">사례 목록 →</a>${typeof vfRelated !== 'undefined' && vfRelated(c.case_id).length ? ` · <a href="#/verify/${esc(c.case_id)}">이 사례의 검증 ${vfRelated(c.case_id).length}건 (기대값 ↔ 출력) →</a>` : ''}</p>`;
 }
 
 function renderCriteriaList(ai, bi) {

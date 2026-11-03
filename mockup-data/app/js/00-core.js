@@ -160,6 +160,7 @@ function renderSide(active) {
   <h6>주소</h6>${D.profiles.map(p => `<a href="#/a/${p.id}" class="${active === p.id ? 'on' : ''}">${identicon(p.addr, 32)}<span class="t"><b>${esc(p.R.verdict)}</b><span class="mono">${short(p.addr)}</span></span></a>`).join('')}
   ${CASES.length ? `<h6>판정 기준 v2</h6><a href="#/criteria" class="${active === 'criteria' ? 'on' : ''}"><span class="dotic" style="background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)">${icGrid}</span><span class="t"><b>판정 사례 ${CASES.length}건</b><span>조건별 근거 · 나란히 비교</span></span></a>` : ''}
   ${SR ? `<h6>주소 검사</h6><a href="#/screen" class="${active === 'screen' ? 'on' : ''}"><span class="dotic" style="background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)">${icGrid}</span><span class="t"><b>주소 검사 결과 ${SR_ADDRS.length}개</b><span>저장된 결과 · 단계·점수</span></span></a>` : ''}
+  ${typeof VF !== 'undefined' && VF ? `<h6>검증</h6><a href="#/verify" class="${active === 'verify' ? 'on' : ''}"><span class="dotic" style="background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)">${icGrid}</span><span class="t"><b>검증 · 성공 기준</b><span>기대값 ↔ 시스템 출력 대조</span></span></a>` : ''}
   <h6>거래</h6>${NOTABLE.map(x => `<a href="#/tx/${x.h}" class="${active === x.h ? 'on' : ''}"><span class="dotic">${icTx}</span><span class="t"><b>${esc(action(x.r))}</b><span class="mono">${short(x.h)}</span></span></a>`).join('')}
   <div class="foot">실제 Base 메인넷 데이터 (${D.measuredAt} 수집). 판정은 규칙 기반 시범이고, 라벨은 공개 정보로 추정한 것입니다. <a href="#/compare">주소 유형 비교 →</a></div>`;
 }

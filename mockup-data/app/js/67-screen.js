@@ -108,7 +108,7 @@ function renderScreenAddr(a) {
     ['평가하지 못한 규칙', esc(SR.unevaluable.join(' · '))]])}</div></section>
   <section class="pn" style="margin-top:16px"><div class="pn-h"><h3>근거 거래</h3><p>${rep ? '대표 10건 · 잔고 원문 보충분 포함' : '전송 이력 선별에서 남긴 예시'}</p></div><div class="pn-b">${srEvidence(a, rep)}</div></section>
   <section class="pn" style="margin-top:16px"><div class="pn-h"><h3>이 결과의 한계</h3><p>모든 주소 공통</p></div><div class="pn-b"><ul style="margin:0;padding-left:18px;font-size:13px;color:var(--ink2);line-height:1.7">${SR.limitations.map(x => `<li>${esc(x)}</li>`).join('')}<li>아비트라지 여부와 정답 라벨은 이 결과로 정하지 않습니다.</li></ul></div></section>
-  <p class="note">출처: <span class="mono">mockup-data/screen_review.json</span> (${esc(SR.meta.criteria_version)} · 원본 SHA-256 <span class="mono">${esc(SR.meta.source_sha256.slice(0, 12))}…</span>) <a href="#/screen">주소 목록 →</a></p>`;
+  <p class="note">출처: <span class="mono">mockup-data/screen_review.json</span> (${esc(SR.meta.criteria_version)} · 원본 SHA-256 <span class="mono">${esc(SR.meta.source_sha256.slice(0, 12))}…</span>) <a href="#/screen">주소 목록 →</a>${typeof vfRelated !== 'undefined' && vfRelated(a.address.toLowerCase()).length ? ` · <a href="#/verify/${esc(a.address.toLowerCase())}">이 주소의 점수 검증 (기대값 ↔ 출력) →</a>` : ''}</p>`;
 }
 
 function renderScreenList(g) {
