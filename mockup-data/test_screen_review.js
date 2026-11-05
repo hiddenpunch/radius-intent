@@ -64,7 +64,41 @@ screen.addresses.forEach((a, i) => {
   if (a.entrypoint_match) { assert.equal(c.concentration, 0); assert(s.includes('ERC-4337 EntryPoint 공식 주소라 0점')); }
   if (a.trades.status === 'insufficient_observation') { assert.equal(c.alternating_trades, 0); assert(s.includes('매도 관측 부족 → 0점')); }
   if (a.truncated.out || a.truncated.in) assert(s.includes('잘림'));
+  // 점수 항목마다 펼치면 근거 거래와 관측 범위 (근거가 없으면 없다고 명시)
+  for (const item of ['활동', '집중', '교대']) {
+    const i = h.indexOf(`<details class="rules-d" data-item="${item}">`);
+    assert(i >= 0, `${a.address} ${item}`);
+    const d = h.slice(i, h.indexOf('</details>', i));
+    const ev = vm.runInContext('srItemEvidence', ctx)(a, item);
+    assert(d.includes(`근거 거래 ${ev.length}건 · 관측 범위`), `${a.address} ${item}`);
+    assert(d.includes('관측 구간') && d.includes('이 항목이 센 건수') && d.includes('수집 잘림'));
+    if (ev.length) for (const e of ev) { assert(d.includes(`tx:${e.h}`)); assert(d.includes(`#${ctx.nf(e.block)}`)); }
+    else assert(d.includes('이 항목의 근거 거래 예시 없음'), `${a.address} ${item}`);
+  }
+  // 근거 거래 목록: 시각(UTC)·블록·토큰 수량·원문 위치
+  for (const e of a.evidence) {
+    assert(h.includes(`#${ctx.nf(e.block)}`), a.address);
+    for (const m of e.moves) assert(h.includes(m.ptr) && (m.pos === 'external' || h.includes(`로그 #${m.pos.slice(4)}`)), `${a.address} ${e.h}`);
+  }
+  if (a.evidence.length) assert(h.includes(a.raw_source.file));
 });
+// 항목별 근거 매핑: 교대 = 매수·매도 추정, 집중 = 예시 중 최다 상대와의 거래, 활동 = 저장된 예시 없음
+const itemEv = vm.runInContext('srItemEvidence', ctx);
+assert.equal(screen.addresses.filter(a => itemEv(a, '교대').length).length, 60);
+assert.equal(screen.addresses.filter(a => itemEv(a, '집중').length).length, 61);
+assert.equal(screen.addresses.filter(a => itemEv(a, '활동').length).length, 0);
+for (const a of screen.addresses) {
+  for (const e of itemEv(a, '교대')) assert(['buy', 'sell'].includes(e.kind));
+  for (const e of itemEv(a, '집중')) assert.equal(e.peer.toLowerCase(), a.concentration.top_peer.toLowerCase());
+}
+// 수량은 원시 수량과 소수 자릿수로 만든다 (USDC 6자리, 18자리 토큰)
+const amt = vm.runInContext('srAmt', ctx);
+assert(amt({ raw: '99903300', dec: 6, sym: 'USDC' }).includes('>99.9033</span> USDC'));
+assert(amt({ raw: '339216057588663528072', dec: 18, sym: 'SOSO' }).includes('>339.216058</span> SOSO'));
+assert(amt({ raw: '5', dec: 0, sym: 'TKN' }).includes('>5</span> TKN'));
+assert(amt({ raw: '100000000000', dec: 18, sym: 'ETH' }).includes('>0.0000001</span> ETH'));
+assert(amt({ raw: null, dec: 18 }).includes('미관측'));
+assert(amt({ raw: '7', dec: null, sym: null, token: '0xabcdefabcdefabcdefabcdefabcdefabcdefabcd' }).includes('원시 단위'));
 // 대표 사례는 이전 근거 거래와 이전 → 현재 단계를 보여준다
 vm.runInContext(`renderScreenAddr(srByAddr('${screen.representatives[0].address}'))`, ctx);
 t = text();
@@ -87,5 +121,15 @@ assert(t.includes('시간대 균등도 미관측'));
 assert(t.includes('최다 상대 비중 미관측'));
 assert(t.includes('적은 방향 미관측'));
 assert(t.includes('공통 관측 구간미관측'));
+// 근거 거래의 블록·시각·수량이 데이터에 없으면 미관측 (0이나 빈칸으로 만들지 않는다)
+vm.runInContext(`const bare = JSON.parse(JSON.stringify(list.find(a => a.evidence.some(e => e.kind === 'buy'))));
+  for (const e of bare.evidence) { delete e.block; delete e.time; e.t = null; delete e.moves; }
+  delete bare.raw_source; delete bare.activity.active_days;
+  renderScreenAddr(bare);`, ctx);
+t = text();
+const evRows = main.innerHTML.slice(main.innerHTML.indexOf('<th>원문 위치</th>'));
+assert((evRows.match(/미관측/g) || []).length >= 4);
+assert(t.includes('송신이 있던 날 미관측일'));
+assert(!main.innerHTML.includes('undefined') && !main.innerHTML.includes('NaN'));
 assert(!main.innerHTML.includes('NaN'));
 console.log('Screen list, filters, all 300 details, representatives and missing values passed');

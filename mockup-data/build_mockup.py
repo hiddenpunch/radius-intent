@@ -97,11 +97,11 @@ criteria = json.load(open(crit_path, encoding="utf-8")) if crit_path.exists() el
 # 300개 주소 검사 결과 (export_screen_review.py 출력). 화면은 이 파일 값을 그대로 쓴다.
 screen_path = pathlib.Path(__file__).resolve().parent / "screen_review.json"
 screen = json.load(open(screen_path, encoding="utf-8")) if screen_path.exists() else None
-# 검증 화면 (verify_expected.py 출력)과 거래 추적 대조용 증거 DB 기록. 화면은 기대값을 다시 계산하지 않는다.
+# 검증 화면 (verify_expected.py 출력)과 거래 추적 대조·연결 거래 표의 원문 로그용 증거 DB 기록. 화면은 기대값을 다시 계산하지 않는다.
 verify_path = pathlib.Path(__file__).resolve().parent / "verify_expected.json"
 verify = json.load(open(verify_path, encoding="utf-8")) if verify_path.exists() else None
 inputs_path = crit_path.parent / "criteria_case_inputs.json"
-crit_inputs = ({k: v for k, v in json.load(open(inputs_path, encoding="utf-8")).items() if k in ("transactions", "transfers")}
+crit_inputs = ({k: v for k, v in json.load(open(inputs_path, encoding="utf-8")).items() if k in ("transactions", "transfers", "swaps")}
                if inputs_path.exists() else None)
 data = {"measuredAt": "2026-09-27", "tx": tx, "profiles": P, "llm": llm, "criteria": criteria, "screen": screen,
         "verify": verify, "criteriaInputs": crit_inputs}

@@ -77,11 +77,25 @@ const flowOf = c => {
   return b && s ? `매수 ${b} · 매도 ${s} (반대 방향 왕복)` : `${b ? '매수' : '매도'} ${b || s}건 · 한 방향`;
 };
 
+// 근거 거래의 블록·원문 로그: 증거 DB 내보내기(criteria_case_inputs.json 의 transactions·transfers·swaps)에서 찾는다. 없으면 미관측.
+const CI = D.criteriaInputs || {};
+const ciMiss = '<span class="muted">미관측</span>';
+const ciTx = (chain, h) => (CI.transactions || []).find(t => t.chain_id === chain && t.hash === h);
+const ciUtc = sec => sec == null ? ciMiss : `${new Date(sec * 1000).toISOString().slice(0, 19).replace('T', ' ')} UTC`;
+function ciLog(l, i) {
+  const tr = (CI.transfers || []).find(x => x.chain_id === l.chain_id && x.tx_hash === l.tx_hash && x.log_index === i);
+  const sw = (CI.swaps || []).find(x => x.chain_id === l.chain_id && x.tx_hash === l.tx_hash && x.log_index === i);
+  const amt = (v, t) => qty(v, `${t} raw units`);
+  if (tr) return `<div>로그 #${i} · Transfer ${amt(tr.amount_raw, tr.token)} <span class="muted mono" style="font-size:11px">${short(tr.sender)} → ${short(tr.recipient)}</span></div>`;
+  if (sw) return `<div>로그 #${i} · Swap ${amt(sw.amount_in_raw, sw.token_in)} → ${amt(sw.amount_out_raw, sw.token_out)} <span class="muted mono" style="font-size:11px">풀 ${short(sw.pool)}</span></div>`;
+  return `<div>로그 #${i} · 내용 ${ciMiss}</div>`;
+}
 function legsTable(c) {
   const quote = l => l.value != null ? qty(l.value, c.pnl_unit) : qty(l.quote_amount_raw, `${l.quote_token} raw units`);
-  return `<div class="xscroll"><table class="tbl"><thead><tr><th>체인</th><th>거래</th><th>역할</th><th>시장</th><th style="text-align:right">수량</th><th style="text-align:right">대가</th><th>근거 로그</th></tr></thead><tbody>
-  ${c.legs.map(l => `<tr><td>${CHAIN[l.chain_id] || l.chain_id}</td><td><a class="mono" href="${txUrl(l.chain_id, l.tx_hash)}" target="_blank" rel="noopener">${short(l.tx_hash)}</a></td><td><span class="flag${l.side === 'buy' ? ' k' : ''}">${l.side === 'buy' ? '매수' : '매도'}</span></td><td>${market(l.market)}</td><td class="num" style="text-align:right">${qty(l.quantity, c.quantity_unit)}</td><td class="num" style="text-align:right">${quote(l)}</td><td class="mono muted">${l.source_log_indices.join(', ')}</td></tr>`).join('')}
-  </tbody></table></div>`;
+  const block = l => { const t = ciTx(l.chain_id, l.tx_hash); return t ? `#${nf(t.block_number)}<div class="muted" style="font-size:11px">블록 안 ${nf(t.tx_index)}번째</div>` : ciMiss; };
+  return `<div class="xscroll"><table class="tbl"><thead><tr><th>체인</th><th>거래</th><th>역할</th><th>시장</th><th style="text-align:right">수량</th><th style="text-align:right">대가</th><th>시각 (UTC)</th><th>블록</th><th>근거 로그 (원문 위치·수량)</th></tr></thead><tbody>
+  ${c.legs.map(l => `<tr><td>${CHAIN[l.chain_id] || l.chain_id}</td><td><a class="mono" href="${txUrl(l.chain_id, l.tx_hash)}" target="_blank" rel="noopener">${short(l.tx_hash)}</a></td><td><span class="flag${l.side === 'buy' ? ' k' : ''}">${l.side === 'buy' ? '매수' : '매도'}</span></td><td>${market(l.market)}</td><td class="num" style="text-align:right">${qty(l.quantity, c.quantity_unit)}</td><td class="num" style="text-align:right">${quote(l)}</td><td class="tm">${ciUtc(l.time)}</td><td class="num">${block(l)}</td><td style="font-size:12px">${l.source_log_indices.length ? l.source_log_indices.map(i => ciLog(l, i)).join('') : ciMiss}</td></tr>`).join('')}
+  </tbody></table></div><p class="note" style="margin:6px 0 0">블록·로그 내용은 <span class="mono">data-pipeline/criteria_case_inputs.json</span>(증거 DB 내보내기)의 거래·전송·스왑 기록입니다. 로그 #은 체인의 로그 인덱스이며 거래 링크(BaseScan·Etherscan)의 로그 탭에서 같은 번호를 찾을 수 있습니다.</p>`;
 }
 function checksTable(c) {
   return `<table class="rules">${Object.keys(CHK).filter(k => k in c.decision.checks).map(k => { const [v, th] = chkVal(c, k); return `<tr style="cursor:default"><td style="width:84px;padding-top:10px">${stateFlag(chkState(c, k))}</td><td><div class="nm">${CHK[k][0]}</div><div class="th">${CHK[k][1]}</div></td><td class="val">${v}<div class="th">${th}</div></td></tr>`; }).join('')}</table>`;

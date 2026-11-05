@@ -3,6 +3,8 @@
 사용: python3 export_screen_review.py <review_report.json> [출력 경로]
 기본 출력은 이 폴더의 screen_review.json. 원본 전체는 레포에 넣지 않는다.
 판정·점수는 원본 값을 그대로 옮기고, 화면에서 다시 계산하지 않는다.
+근거 거래의 블록·시각·토큰 수량·원문 위치는 보고서 옆 */raw/<주소>.json(Alchemy 전송 원문)에서 찾는다.
+원문 파일은 보고서에 적힌 source_sha256 과 같은 것만 쓴다. 재생성 순서는 VERIFY.md.
 """
 import hashlib, json, pathlib, sys
 from collections import Counter
@@ -12,13 +14,35 @@ HERE = pathlib.Path(__file__).resolve().parent
 GROUPS = ("automation_suspect", "insufficient", "pending_data")
 
 
-def evidence(r):
-    """규칙·신호별 근거 거래 예시. 원본에 있는 해시만, 종류별로 몇 건씩."""
+def raw_moves(raw, h):
+    """원문에서 이 거래의 전송 이벤트: 방향(+받음/-보냄), 자산, 원시 수량, 소수 자릿수, 원문 위치(uniqueId 뒷부분), JSON 포인터."""
+    a, seen, moves, blocks, times = raw["address"].lower(), set(), [], set(), set()
+    for side in ("out", "in"):
+        for i, t in enumerate(raw[side]):
+            if t["hash"] != h or t["uniqueId"] in seen:
+                continue
+            seen.add(t["uniqueId"])
+            rc = t.get("rawContract") or {}
+            v = rc.get("value")
+            frm, to = t["from"].lower(), (t["to"] or "").lower()
+            blocks.add(int(t["blockNum"], 16))
+            times.add(t["metadata"]["blockTimestamp"])
+            moves.append(dict(d="-" if frm == a else "+" if to == a else "", sym=t.get("asset"), token=rc.get("address"),
+                              raw=str(int(v, 16)) if v and v != "0x" else None,
+                              dec=int(rc["decimal"], 16) if rc.get("decimal") else None,
+                              cat=t["category"], pos=t["uniqueId"].partition(":")[2], ptr=f"/{side}/{i}"))
+    if len(blocks) > 1 or len(times) > 1:
+        raise ValueError("one transaction in several blocks: " + h)
+    return dict(block=blocks.pop() if blocks else None, time=times.pop() if times else None, moves=moves)
+
+
+def evidence(r, raw):
+    """규칙·신호별 근거 거래 예시. 원본에 있는 해시만, 종류별로 몇 건씩. 블록·시각·수량은 전송 원문에서."""
     rules, out = r["rules"], []
     def add(kind, rows):
         for x in rows:
-            out.append(dict(kind=kind, h=x["h"], t=x.get("t")))
-    out += [dict(kind="gain", h=e["tx_hash"], t=None) for e in r["flags"].get("same_token_gain_evidence", [])[:3]]
+            out.append(dict(kind=kind, h=x["h"], t=x.get("t"), peer=x.get("peer")))
+    out += [dict(kind="gain", h=e["tx_hash"], t=None, peer=None) for e in r["flags"].get("same_token_gain_evidence", [])[:3]]
     ex = rules["roundtrip"].get("examples", {})
     add("buy", ex.get("buys", [])[:2])
     add("sell", ex.get("sells", [])[:2])
@@ -26,10 +50,10 @@ def evidence(r):
         add("relay_in", [a]); add("relay_out", [b])
     add("fixed", rules["fixed"].get("members", [])[:2])
     add("lookalike", rules["lookalike"].get("members", [])[:2])
-    return out
+    return [e | raw_moves(raw, e["h"]) for e in out]
 
 
-def address_row(r):
+def address_row(r, raw, raw_src):
     f, rules, s = r["flags"], r["rules"], r["scoring"]
     rt, tc = rules["roundtrip"], r["inspection"]["trade_check"]
     return dict(
@@ -42,8 +66,9 @@ def address_row(r):
         outgoing=r.get("outgoing"), records=r.get("records"), span_days=r.get("span_days"),
         window=r.get("window"), truncated=r.get("truncated"), pages=r.get("pages"),
         cut_rows=r.get("cut_rows"), common_start=r.get("common_start"),
-        fetched_at=r.get("fetched_at"), to_block=r.get("to_block"),
+        fetched_at=r.get("fetched_at"), to_block=r.get("to_block"), raw_source=raw_src,
         activity=dict(peak_daily_outgoing=f.get("peak_daily_outgoing"), peak_day=f.get("peak_day"),
+                      active_days=len(f["daily_outgoing"]) if f.get("daily_outgoing") is not None else None,
                       days_at_least_100=f.get("days_at_least_100"), high_frequency=bool(f.get("high_frequency")),
                       allday_hit=rules["allday"]["hit"], evenness=rules["allday"].get("even"),
                       out_span_days=rules["allday"].get("spanD")),
@@ -55,10 +80,23 @@ def address_row(r):
         same_token_gain_txs=f.get("same_token_gain_txs"),
         eth_back_coverage=r.get("eth_back_coverage"),
         gates={g["id"]: g["status"] for g in r["inspection"]["arbitrage_gates"] if g["status"] != "pending"},
-        evidence=evidence(r))
+        evidence=evidence(r, raw))
 
 
-def export(report, source_bytes, source_name):
+def find_raw(root, r):
+    """보고서 옆 */raw/<주소>.json 중 보고서의 source_sha256 과 같은 파일 (없거나 다르면 멈춘다)."""
+    for path in sorted(root.glob(f"*/raw/{r['address']}.json")):
+        data = path.read_bytes()
+        if hashlib.sha256(data).hexdigest() == r["source_sha256"]:
+            return json.loads(data), dict(file="/".join(path.parts[-5:]), sha256=r["source_sha256"])
+    raise ValueError("raw source with recorded sha256 not found: " + r["address"])
+
+
+def sha_file(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def export(report, source_bytes, source_name, raw_root):
     pop = report["population"]
     first = pop[0]
     # 화면은 아래 값을 한 번만 싣는다. 주소마다 다르면 화면 설명이 틀리므로 멈춘다.
@@ -68,7 +106,7 @@ def export(report, source_bytes, source_name):
                      ("gate_ids", lambda r: [g["id"] for g in r["inspection"]["arbitrage_gates"]])]:
         if any(get(r) != get(first) for r in pop):
             raise ValueError(f"{key} differs between addresses")
-    rows = [address_row(r) for r in pop]
+    rows = [address_row(r, *find_raw(raw_root, r)) for r in pop]
     by_addr = {r["address"]: r for r in rows}
     reps = []
     for case in report["selected"]:
@@ -91,7 +129,14 @@ def export(report, source_bytes, source_name):
                   criteria_version=report["criteria_version"], checks_version=report["checks_version"],
                   scoring_version=first["scoring"]["version"], source_generated_at=report["generated_at"],
                   exported_at=datetime.now(timezone(timedelta(hours=9))).isoformat(timespec="seconds"),
-                  collection=report["collection"], scope=report["scope"]),
+                  collection=report["collection"], scope=report["scope"],
+                  # 시스템 결과를 만든 코드(보고서에 적힌 파일별 SHA-256)와 이 변환 스크립트의 SHA-256.
+                  # test_screen_data.py 가 현재 파일과 비교해, 다르면 재생성하라고 실패한다.
+                  system_code_sha256=report["code_sha256"],
+                  generator=dict(file="mockup-data/export_screen_review.py", sha256=sha_file(pathlib.Path(__file__))),
+                  raw_sources=dict(files=len(rows), sha256=hashlib.sha256("".join(
+                      f"{a['raw_source']['file']} {a['raw_source']['sha256']}\n" for a in rows).encode()).hexdigest(),
+                      digest_basis="주소별 '경로 SHA-256' 줄을 이어 붙인 텍스트의 SHA-256 · 파일별 해시는 주소의 raw_source")),
         counts={g: counts.get(g, 0) for g in sorted(counts, key=lambda g: (GROUPS.index(g) if g in GROUPS else len(GROUPS), g))},
         thresholds=first["inspection"]["thresholds"],
         weights=first["scoring"]["weights"], score_threshold=first["scoring"]["threshold"],
@@ -105,7 +150,7 @@ def main():
     dst = pathlib.Path(sys.argv[2]) if len(sys.argv) > 2 else HERE / "screen_review.json"
     raw = src.read_bytes()
     name = "/".join(src.resolve().parts[-4:])  # radius-data/random300/deliverables-v6/review_report.json
-    data = export(json.loads(raw), raw, name)
+    data = export(json.loads(raw), raw, name, src.resolve().parent.parent)
     dst.write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     print("written", dst, len(data["addresses"]), "addresses", data["counts"])
 

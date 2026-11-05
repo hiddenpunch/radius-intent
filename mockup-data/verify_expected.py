@@ -15,7 +15,11 @@
 - 레포: data-pipeline/criteria_case_inputs.json (증거 DB 내보내기), pokt_evidence.json (블록 헤더·잔고 RPC 원문),
   pokt_competing_buy.json (Blockscout 거래·로그 원문), pokt_link_evidence.json (동일 자산 조사 기록)
 - 레포 밖: radius-data/random300/ (review-v3/raw, selected-v4/raw: 주소별 Alchemy 전송 원문, addresses.txt, selected10.txt)
-  없으면 그 원본이 필요한 검사는 커밋된 verify_expected.json 값을 그대로 쓴다.
+  없으면 그 원본이 필요한 검사는 커밋된 verify_expected.json 값을 그대로 쓴다. 그때 검사마다
+  recomputed=false 와 원래 계산 시각(computed_at)을 남기고, 화면은 '저장된 기대값 재사용'으로 표시한다.
+
+재생성 순서(분석 코드가 바뀌었을 때)는 VERIFY.md. meta.generator_sha256 은 이 파일의 SHA-256 이며,
+test_verify_expected.py 가 현재 파일과 다르면 다시 실행하라고 실패한다.
 
 이 검증은 구현이 규칙대로 동작하는지 확인한다. 실제 차익거래 전략인지(정답)는 담당자 라벨 확보 후 따로 평가한다.
 """
@@ -764,6 +768,7 @@ def threshold_check(inputs):
 
 
 def build(prev):
+    now = datetime.now(timezone(timedelta(hours=9))).isoformat(timespec="seconds")
     docs, srcs = load_repo_sources()
     radius = find_radius()
     checks = criteria_checks(docs, srcs)
@@ -771,18 +776,26 @@ def build(prev):
         addr = address_checks(radius)
         status = "recomputed from " + str(radius)
     elif prev:
-        addr = [c for c in prev["checks"] if c["id"].startswith(("c.rep.", "c.rest", "d.pending_addresses"))]
+        # 재계산하지 않은 값: 원래 계산 시각을 그대로 두고 recomputed=false 로 표시 (새로 계산한 값처럼 보이지 않게).
+        addr = [c | dict(recomputed=False, computed_at=c.get("computed_at") or prev["meta"]["generated_at"])
+                for c in prev["checks"] if c["id"].startswith(("c.rep.", "c.rest", "d.pending_addresses"))]
         status = "radius-data 없음: 커밋된 주소 검사 기대값을 그대로 사용"
     else:
         addr = [excluded("c.addresses", "c", "주소 점수", "300개 주소", "radius-data/random300 원문이 없어 계산하지 않음")]
         status = "radius-data 없음"
     checks.append(threshold_check([dict(file="data-pipeline/screen_checks.py · screen_scoring.py · criteria_v2.py",
                                         sha256=None, digest_basis="문서화된 상수만 옮겨 적음 (import 없음)")]))
+    checks = [c if "recomputed" in c else c | dict(recomputed=True, computed_at=now) for c in checks]
+    addr = [c if "recomputed" in c else c | dict(recomputed=True, computed_at=now) for c in addr]
     order = {g: i for i, g in enumerate("abcde")}
     checks += addr
     checks.sort(key=lambda c: order[c["group"]])  # 같은 그룹 안에서는 만든 순서 유지
-    data = dict(meta=dict(version=VERSION, generated_at=datetime.now(timezone(timedelta(hours=9))).isoformat(timespec="seconds"),
+    data = dict(meta=dict(version=VERSION, generated_at=now,
                           generator="mockup-data/verify_expected.py",
+                          generator_sha256=sha(pathlib.Path(__file__).resolve()),
+                          address_checks=dict(recomputed=bool(radius), status="재계산" if radius else
+                                              "저장된 기대값 재사용" if prev else "계산하지 않음 (원문 없음)"),
+                          inputs=list(srcs.values()), inputs_note="주소 검사의 radius-data 원문 해시는 각 검사의 inputs",
                           independence="파이프라인 모듈·rules.js 를 import·호출하지 않고 원본에서 다시 계산 · 시스템 출력은 읽지 않음",
                           scope="구현이 규칙대로 동작하는지 확인 (구현 검증). 실제 차익거래 전략인지(정답)는 담당자 라벨 확보 후 따로 평가.",
                           system_sources=dict(criteria="data-pipeline/criteria_case_results.json",

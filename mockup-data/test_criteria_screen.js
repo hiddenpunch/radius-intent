@@ -72,4 +72,30 @@ assert(main.innerHTML.includes('구현 코드 일치 미확인'));
 vm.runInContext(`for (const [k, v] of evidenceChecks(pokt)) v.passed = true;
   pokt.decision.status = 'arbitrage_candidate'; renderCriteriaCase(pokt);`, ctx);
 assert(!main.innerHTML.includes('수치 조건 충족 · 근거 검사 남음'));
+// 연결 거래 표: 시각(UTC)·블록·원문 로그(로그 인덱스와 전송·스왑 수량). 입력 기록이 없으면 미관측.
+const legsOf = h => h.slice(h.indexOf('연결한 거래와 역할'), h.indexOf('</table>', h.indexOf('연결한 거래와 역할')));
+vm.runInContext('renderCriteriaCase(CASES[0])', ctx);
+let legs = legsOf(main.innerHTML);
+assert(legs.includes('<th>시각 (UTC)</th>') && legs.includes('<th>블록</th>'));
+assert(legs.includes('내용 <span class="muted">미관측</span>'));   // 이 컨텍스트에는 증거 DB 기록이 없다
+assert(legs.includes('<td class="num"><span class="muted">미관측</span></td>'));
+const inputs = JSON.parse(fs.readFileSync(path.join(__dirname, '../data-pipeline/criteria_case_inputs.json'), 'utf8'));
+const ctx2 = { ...ctx, D: { criteria: JSON.parse(JSON.stringify(criteria)), criteriaInputs: { transactions: inputs.transactions, transfers: inputs.transfers, swaps: inputs.swaps } }, nf: v => Number(v).toLocaleString('ko-KR') };
+vm.createContext(ctx2);
+vm.runInContext(source, ctx2);
+vm.runInContext('CASES.forEach((c, i) => { renderCriteriaCase(c); globalThis["legs" + i] = $().innerHTML; })', ctx2);
+criteria.cases.forEach((c, i) => {
+  legs = legsOf(ctx2['legs' + i]);
+  assert(!legs.includes('미관측'), c.case_id);
+  for (const l of c.legs) {
+    const t = inputs.transactions.find(x => x.chain_id === l.chain_id && x.hash === l.tx_hash);
+    assert(legs.includes(`#${t.block_number.toLocaleString('ko-KR')}`), c.case_id);
+    assert(legs.includes(`${new Date(l.time * 1000).toISOString().slice(0, 19).replace('T', ' ')} UTC`), c.case_id);
+    for (const li of l.source_log_indices) assert(legs.includes(`로그 #${li} · `), `${c.case_id} ${li}`);
+  }
+});
+const poktLegs = legsOf(ctx2['legs' + criteria.cases.findIndex(c => c.kind === 'cross_chain_seed')]);
+assert(poktLegs.includes('로그 #1086 · Transfer'));
+assert(legsOf(ctx2.legs0).includes('로그 #296 · Swap'));
+assert(!ctx2.legs0.includes('undefined') && !ctx2.legs0.includes('NaN'));
 console.log('Criteria list, all 7 details, comparison and pending/confirmed states passed');

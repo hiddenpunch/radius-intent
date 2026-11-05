@@ -123,6 +123,72 @@ assert(t.includes('차이 1건'));
 assert(t.includes('단계: 기대'));
 assert(t.includes('시간 경과 성분 (ETH): 기대'));
 assert(!html().includes('undefined') && !html().includes('NaN'));
+// 집계 설명: 주소 점수 12/12 = 대표 10건 각 1 + 나머지 290개 묶음 1 + 기준값 1
+run('renderVerify()');
+assert(text().includes('주소 점수 12/12 일치 = 대표 10건 각 1 + 나머지 290개 묶음 1 (290개 중 290개 일치) + 기준값 1'));
+assert(text().includes('판정 보류 주소 61개 묶음 1 (61개 중 61개 일치)'));
+assert(text().includes('묶음 검사 1개로 집계'));
+
+// 주소별 화면은 그 주소 비교 결과만으로 상태·차이를 낸다 (리뷰 재현: 다른 주소의 점수 하나를 바꿈)
+{
+  const restKeys = byId['c.rest'].items.map(x => x.it.key);
+  const target = restKeys[5], other = restKeys[7];
+  const tampered = JSON.parse(JSON.stringify(D));
+  tampered.screen.addresses.find(a => a.address === other).components.activity += 0.5;
+  const tctx = context(tampered);
+  const tr = s => vm.runInContext(s, tctx);
+  // 전체 화면: 묶음은 불일치 (289/290), 집계도 그대로 반영
+  assert.equal(tr(`VF_RES.find(r => r.c.id === 'c.rest').status`), 'mismatch');
+  assert.equal(tr(`VF_RES.find(r => r.c.id === 'c.rest').okItems`), 289);
+  tr('renderVerify()');
+  assert(text().includes('나머지 290개 묶음 1 (290개 중 289개 일치)'));
+  assert(text().includes('주소 점수 11/12 일치'));
+  // 값이 모두 맞는 대상 주소 화면: 일치, 차이 없음
+  const restOf = k => tr(`vfShown(${JSON.stringify(k)}).find(r => r.c.id === 'c.rest')`);
+  assert.equal(restOf(target).status, 'match');
+  assert.equal(restOf(target).items.length, 1);
+  assert.equal(restOf(target).all.okItems, 289);
+  tr(`renderVerify(${JSON.stringify(target)})`);
+  let h = html(), tt = text();
+  const row = h.slice(h.indexOf('id="vf-c.rest"'), h.indexOf('</tr>', h.indexOf('id="vf-c.rest"')));
+  assert(row.includes('flag k">일치'), 'target row should be 일치');
+  assert(!row.includes('flag r">불일치'));
+  assert(!tt.includes('차이 1건'));
+  assert(!tt.includes('활동 점수: 기대'));
+  assert(tt.includes('이 주소만 판정 · 묶음 전체 289/290개 일치'));
+  assert(tt.includes('불일치 0'));
+  // 바꾼 주소 화면: 불일치와 그 주소의 차이
+  assert.equal(restOf(other).status, 'mismatch');
+  tr(`renderVerify(${JSON.stringify(other)})`);
+  tt = text();
+  assert(tt.includes('차이 1건'));
+  assert(tt.includes('활동 점수: 기대'));
+  assert(tt.includes(`${other.slice(0, 6)}…${other.slice(-4)}`));
+  assert(!html().includes('undefined') && !html().includes('NaN'));
+  // 보류 묶음(d.pending_addresses)도 같은 방식: 다른 보류 주소의 값 변조가 대상 화면에 섞이지 않는다
+  const pend = byId['d.pending_addresses'].items.map(x => x.it.key);
+  const t2 = JSON.parse(JSON.stringify(D));
+  t2.screen.addresses.find(a => a.address === pend[1]).eth_back_coverage.unobserved += 1;
+  const c2 = context(t2);
+  assert.equal(vm.runInContext(`VF_RES.find(r => r.c.id === 'd.pending_addresses').status`, c2), 'mismatch');
+  assert.equal(vm.runInContext(`vfShown(${JSON.stringify(pend[0])}).find(r => r.c.id === 'd.pending_addresses').status`, c2), 'match');
+  assert.equal(vm.runInContext(`vfShown(${JSON.stringify(pend[1])}).find(r => r.c.id === 'd.pending_addresses').status`, c2), 'mismatch');
+}
+
+// 저장된 기대값 재사용(radius-data 없는 PC)은 행마다 원래 생성 시각과 함께 표시한다
+{
+  const reused = JSON.parse(JSON.stringify(D));
+  for (const c of reused.verify.checks) if (/^(c\.rep\.|c\.rest|d\.pending_addresses)/.test(c.id)) Object.assign(c, { recomputed: false, computed_at: '2026-11-01T10:00:00+09:00' });
+  const rctx = context(reused);
+  vm.runInContext('renderVerify()', rctx);
+  assert.equal((html().match(/저장된 기대값 재사용 \(생성 시각 2026-11-01T10:00:00\+09:00\)/g) || []).length, 12);
+  assert(text().includes('검사 12개는 원문(radius-data)이 없는 환경에서 다시 계산하지 않고'));
+  const row = html().slice(html().indexOf('id="vf-a.pokt.candidate_a"'), html().indexOf('</tr>', html().indexOf('id="vf-a.pokt.candidate_a"')));
+  assert(!row.includes('저장된 기대값 재사용'));
+  run('renderVerify()');
+  assert(!html().includes('저장된 기대값 재사용'));  // 커밋된 파일은 재계산 상태
+}
+
 // 시스템 출력이 아예 없으면 '시스템 출력에 없음'으로 불일치
 const gone = JSON.parse(JSON.stringify(D));
 delete gone.criteria.cases.find(c => c.kind === 'cross_chain_seed').observations.candidate_selection;

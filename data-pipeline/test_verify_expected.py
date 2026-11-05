@@ -1,5 +1,5 @@
 """#/verify 기대값(mockup-data/verify_expected.json)의 재현성·독립성·화면 탑재를 확인한다."""
-import ast, importlib.util, json, pathlib, re, sys, unittest
+import ast, hashlib, importlib.util, json, pathlib, re, sys, unittest
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SCRIPT = ROOT / "mockup-data" / "verify_expected.py"
@@ -21,7 +21,14 @@ def load():
 def strip_time(doc):
     doc = json.loads(json.dumps(doc))
     doc["meta"].pop("generated_at")
+    for c in doc["checks"]:
+        if c.get("recomputed"):
+            c.pop("computed_at")  # 새로 계산한 검사의 계산 시각은 실행마다 바뀐다
     return doc
+
+
+ADDRESS_IDS = ("c.rep.", "c.rest", "d.pending_addresses")
+REGEN = "python3 mockup-data/verify_expected.py 다시 실행 (순서는 mockup-data/VERIFY.md)"
 
 
 class IndependenceTest(unittest.TestCase):
@@ -66,12 +73,42 @@ class ReproduceTest(unittest.TestCase):
 
     def test_without_radius_data_keeps_committed_address_checks(self):
         # radius-data 가 없는 PC: 주소 검사는 커밋된 값 그대로, 나머지는 레포 원본에서 다시 계산.
+        # 재사용한 검사는 recomputed=false 와 원래 계산 시각을 남겨, 새로 계산한 값으로 읽히지 않게 한다.
         mod = load()
         mod.find_radius = lambda: None
         committed = json.loads(EXPECTED.read_text(encoding="utf-8"))
         fresh, status = mod.build(committed)
         self.assertIn("radius-data 없음", status)
-        self.assertEqual(strip_time(fresh), strip_time(committed))
+        self.assertEqual(fresh["meta"]["address_checks"], dict(recomputed=False, status="저장된 기대값 재사용"))
+        old = {c["id"]: c for c in committed["checks"]}
+        reused = [c for c in fresh["checks"] if c["id"].startswith(ADDRESS_IDS)]
+        self.assertEqual(len(reused), 12)
+        for c in fresh["checks"]:
+            if c["id"].startswith(ADDRESS_IDS):
+                self.assertIs(c["recomputed"], False, c["id"])
+                self.assertEqual(c["computed_at"], old[c["id"]]["computed_at"], c["id"])  # 원래 계산 시각 유지
+            else:
+                self.assertIs(c["recomputed"], True, c["id"])
+        # 두 번째 재사용도 원래 시각을 잃지 않는다
+        again, _ = mod.build(fresh)
+        self.assertEqual([c["computed_at"] for c in again["checks"] if c["id"].startswith(ADDRESS_IDS)],
+                         [c["computed_at"] for c in reused])
+        # 재계산 여부·시각을 빼면 값은 커밋된 것과 같다
+        strip = lambda d: [{k: v for k, v in c.items() if k not in ("recomputed", "computed_at")} for c in d["checks"]]
+        self.assertEqual(strip(fresh), strip(committed))
+
+    def test_committed_file_was_recomputed_and_generator_unchanged(self):
+        # 커밋된 기대값은 radius-data 가 있는 PC에서 다시 계산한 것이어야 하고, 만든 코드가 현재 코드와 같아야 한다.
+        committed = json.loads(EXPECTED.read_text(encoding="utf-8"))
+        self.assertEqual(committed["meta"]["generator_sha256"], hashlib.sha256(SCRIPT.read_bytes()).hexdigest(),
+                         "verify_expected.py 가 verify_expected.json 생성 뒤 바뀜: " + REGEN)
+        self.assertIs(committed["meta"]["address_checks"]["recomputed"], True, "주소 기대값이 재사용 상태로 커밋됨: " + REGEN)
+        for c in committed["checks"]:
+            self.assertIs(c["recomputed"], True, c["id"])
+            self.assertEqual(c["computed_at"], committed["meta"]["generated_at"], c["id"])
+        for i in committed["meta"]["inputs"]:
+            self.assertEqual(i["sha256"], hashlib.sha256((ROOT / i["file"]).read_bytes()).hexdigest(),
+                             f"{i['file']} 가 바뀜: " + REGEN)
 
     def test_structure(self):
         data = json.loads(EXPECTED.read_text(encoding="utf-8"))
@@ -109,7 +146,7 @@ class PageDataTest(unittest.TestCase):
         data = embedded_data(SITE.read_text(encoding="utf-8"))
         self.assertEqual(data["verify"], json.loads(EXPECTED.read_text(encoding="utf-8")))
         inputs = json.loads(INPUTS.read_text(encoding="utf-8"))
-        self.assertEqual(data["criteriaInputs"], {k: inputs[k] for k in ("transactions", "transfers")})
+        self.assertEqual(data["criteriaInputs"], {k: inputs[k] for k in ("transactions", "transfers", "swaps")})
 
 
 if __name__ == "__main__":

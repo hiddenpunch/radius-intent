@@ -59,6 +59,38 @@ class ScreenReviewFileTest(unittest.TestCase):
             self.assertEqual(a["independent_episodes"], 0)
 
 
+REGEN = ("재생성 순서는 mockup-data/VERIFY.md: 분석 코드가 바뀌었으면 build_screen_report.py → "
+         "python3 mockup-data/export_screen_review.py radius-data/random300/deliverables-v6/review_report.json → "
+         "python3 mockup-data/verify_expected.py → bash deploy/build.sh")
+
+
+class ScreenReviewCodeVersionTest(unittest.TestCase):
+    """커밋된 시스템 결과를 만든 코드와 현재 코드가 같아야 한다. 다르면 저장된 '일치'가 예전 코드 기준이다."""
+
+    def setUp(self):
+        self.meta = json.loads(SCREEN.read_text(encoding="utf-8"))["meta"]
+
+    def test_exporter_unchanged_since_export(self):
+        gen = self.meta["generator"]
+        self.assertEqual(gen["sha256"], hashlib.sha256((ROOT / gen["file"]).read_bytes()).hexdigest(),
+                         f"{gen['file']} 가 screen_review.json 생성 뒤 바뀜. " + REGEN)
+
+    def test_analysis_code_unchanged_since_report(self):
+        code = self.meta["system_code_sha256"]
+        self.assertIn("data-pipeline/screen_scoring.py", code)
+        changed = [f for f, h in code.items() if hashlib.sha256((ROOT / f).read_bytes()).hexdigest() != h]
+        self.assertEqual(changed, [], "시스템 결과(review_report.json)를 만든 분석 코드가 바뀜. " + REGEN)
+
+    def test_evidence_details_come_from_recorded_raw(self):
+        # 근거 거래의 블록·수량은 보고서가 가리킨 원문에서만 온다 (원문 해시가 주소마다 남아 있다).
+        for a in json.loads(SCREEN.read_text(encoding="utf-8"))["addresses"]:
+            self.assertRegex(a["raw_source"]["sha256"], r"^[0-9a-f]{64}$")
+            self.assertTrue(a["raw_source"]["file"].endswith(f"/raw/{a['address']}.json"), a["address"])
+            for e in a["evidence"]:
+                for m in e["moves"]:
+                    self.assertRegex(m["ptr"], r"^/(out|in)/\d+$")
+
+
 def find_source():
     # 워크트리(.claude/worktrees/…)에서도 원래 체크아웃의 radius-data 를 찾는다.
     for base in (ROOT, *ROOT.parents):
@@ -76,7 +108,7 @@ class ScreenReviewSourceTest(unittest.TestCase):
         committed = json.loads(SCREEN.read_text(encoding="utf-8"))
         self.assertEqual(committed["meta"]["source_sha256"], hashlib.sha256(raw).hexdigest(),
                          "원본이 바뀜: python3 mockup-data/export_screen_review.py <원본> 다시 실행")
-        fresh = mod.export(json.loads(raw), raw, SOURCE)
+        fresh = mod.export(json.loads(raw), raw, SOURCE, find_source().parent.parent)
         fresh["meta"]["exported_at"] = committed["meta"]["exported_at"]
         self.assertEqual(fresh, committed)
 

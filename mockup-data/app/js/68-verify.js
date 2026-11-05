@@ -80,6 +80,16 @@ function vfEvaluate(c) {
   return { c, items, okItems, status: items.length && okItems === items.length ? 'match' : 'mismatch' };
 }
 const VF_RES = VF ? VF.checks.map(vfEvaluate) : [];
+// 주소로 좁힌 화면: 여러 주소를 묶은 검사(c.rest·d.pending_addresses)는 그 주소 항목만으로 상태·차이를 센다.
+// 다른 주소의 불일치가 이 주소 화면에 섞이지 않게 한다. 묶음 전체 결과는 all 에 남긴다.
+function vfFocus(r, key) {
+  if (!key || r.status === 'excluded' || r.items.length < 2) return r;
+  const items = r.items.filter(x => x.it.key === key);
+  if (!items.length) return r;
+  const okItems = items.filter(x => x.ok).length;
+  return { ...r, items, okItems, status: okItems === items.length ? 'match' : 'mismatch', all: r };
+}
+const vfShown = key => key ? VF_RES.filter(r => r.c.refs.includes(key)).map(r => vfFocus(r, key)) : VF_RES;
 const vfCount = (st, list = VF_RES) => list.filter(r => r.status === st).length;
 function vfSummary(list = VF_RES) {
   return { total: list.length, checked: list.length - vfCount('excluded', list), match: vfCount('match', list),
@@ -114,13 +124,16 @@ function vfGroupCount(r, side) {
   for (const x of r.items) { const f = x.fields.find(f => f.s.name === 'group'); const v = f ? (side === 'e' ? f.e : f.v) : undefined; g[v] = (g[v] || 0) + 1; }
   return Object.entries(g).map(([k, n]) => `${esc(VF_CODE[k] || (k === 'undefined' ? '출력 없음' : k))} ${nf(n)}`).join(' · ');
 }
+// radius-data 없이 저장된 기대값을 그대로 쓴 검사는 새로 계산한 값처럼 보이지 않게 표시한다.
+const vfReused = c => c.recomputed === false ? `<div><span class="flag o">저장된 기대값 재사용 (생성 시각 ${esc(c.computed_at || '미기록')})</span></div>` : '';
 function vfCellExpected(r) {
   if (r.status === 'excluded') return `<span class="muted">${esc(r.c.reason)}</span>`;
-  return r.items.length === 1 ? vfLines(vfKeyFields(r), 'e') : `<div>${nf(r.items.length)}개 항목</div><div class="muted">${vfGroupCount(r, 'e')}</div>`;
+  return (r.items.length === 1 ? vfLines(vfKeyFields(r), 'e') : `<div>${nf(r.items.length)}개 항목</div><div class="muted">${vfGroupCount(r, 'e')}</div>`) + vfReused(r.c);
 }
 function vfCellSystem(r) {
   if (r.status === 'excluded') return '<span class="muted">대조하지 않음</span>';
-  return r.items.length === 1 ? vfLines(vfKeyFields(r), 's') : `<div>${nf(r.okItems)}/${nf(r.items.length)}개 일치</div><div class="muted">${vfGroupCount(r, 's')}</div>`;
+  if (r.all) return `${vfLines(vfKeyFields(r), 's')}<div class="muted" style="font-size:11.5px">이 주소만 판정 · 묶음 전체 ${nf(r.all.okItems)}/${nf(r.all.items.length)}개 일치</div>`;
+  return r.items.length === 1 ? vfLines(vfKeyFields(r), 's') : `<div>${nf(r.okItems)}/${nf(r.items.length)}개 일치</div><div class="muted">${vfGroupCount(r, 's')}</div><div class="muted" style="font-size:11.5px">묶음 검사 1개로 집계 · 한 주소라도 다르면 불일치</div>`;
 }
 const vfSrcName = k => ({ criteria: 'criteria_case_results.json', criteriaInputs: 'criteria_case_inputs.json', screen: 'screen_review.json' }[k] || k);
 function vfFieldTable(x) {
@@ -142,7 +155,8 @@ function vfDetails(r, focus) {
   const c = r.c;
   const inputs = c.inputs.map(s => `<div class="mono" style="font-size:11px">${esc(s.file)}${s.sha256 ? ` · SHA-256 ${esc(s.sha256.slice(0, 12))}…` : ''}${s.digest_basis ? ` <span class="muted">(${esc(s.digest_basis)})</span>` : ''}</div>`).join('');
   const items = focus ? r.items.filter(x => x.it.key === focus) : r.items;
-  const body = r.items.length === 1 ? vfFieldTable(r.items[0]) : items.length === 1 ? `<p class="note" style="margin:0 0 6px">주소 <span class="mono">${esc(items[0].it.key)}</span> · <a href="#/screen/${esc(items[0].it.key)}">주소 검사 상세 →</a></p>${vfFieldTable(items[0])}`
+  const body = r.all ? `<p class="note" style="margin:0 0 6px">주소 <span class="mono">${esc(r.items[0].it.key)}</span> · <a href="#/screen/${esc(r.items[0].it.key)}">주소 검사 상세 →</a><br><span class="muted">이 행의 일치·차이는 이 주소 항목만 기준입니다. 묶음 전체(${nf(r.all.items.length)}개 주소)는 ${nf(r.all.okItems)}개 일치${r.all.status === 'mismatch' ? ` · 다른 주소 불일치 ${nf(r.all.items.length - r.all.okItems)}개는 <a href="#/verify">전체 검사</a>에서 확인` : ''}.</span></p>${vfFieldTable(r.items[0])}`
+    : r.items.length === 1 ? vfFieldTable(r.items[0]) : items.length === 1 ? `<p class="note" style="margin:0 0 6px">주소 <span class="mono">${esc(items[0].it.key)}</span> · <a href="#/screen/${esc(items[0].it.key)}">주소 검사 상세 →</a></p>${vfFieldTable(items[0])}`
     : `<div class="xscroll" style="max-height:420px;overflow:auto"><table class="tbl" style="font-size:12px"><thead><tr><th>주소</th><th>기대 (점수 · 단계)</th><th>시스템 (점수 · 단계)</th><th>일치</th></tr></thead><tbody>${items.map(x => {
       const g = n => x.fields.find(f => f.s.name === n);
       const side = s => ['score', 'group'].map(n => g(n) ? vfFmt(g(n).s, s === 'e' ? g(n).e : g(n).v) : '').filter(Boolean).join(' · ') || x.fields.filter(f => f.s.key).map(f => vfFmt(f.s, s === 'e' ? f.e : f.v)).join(' · ');
@@ -154,19 +168,31 @@ function vfRow(r, focus) {
   return `<tr id="vf-${esc(c.id)}"><td style="white-space:nowrap">${esc(c.feature)}</td><td>${href ? `<a href="${href}">${esc(c.case)}</a>` : esc(c.case)}</td><td>${vfCellExpected(r)}</td><td>${vfCellSystem(r)}</td><td>${vfFlag(r.status)}</td><td style="min-width:260px;font-size:12px;color:var(--ink2)">${esc(c.method)}${vfDiffs(r)}${c.excluded ? '' : vfDetails(r, focus)}</td></tr>`;
 }
 const vfRelated = key => VF_RES.filter(r => r.c.refs.includes(key));
+// 집계 설명: 묶음 검사는 주소 여러 개를 검사 1개로 센다.
+function vfTally(g, rs, focused) {
+  if (focused) return rs.some(r => r.all) ? '<p class="note" style="margin:0 16px 10px">묶음 검사는 이 주소 항목만으로 일치·불일치를 셉니다. 다른 주소의 차이는 이 화면에 섞이지 않습니다.</p>' : '';
+  const s = vfSummary(rs), one = rs.filter(r => r.status !== 'excluded' && r.items.length === 1), bundles = rs.filter(r => r.items.length > 1);
+  if (!bundles.length) return '';
+  const rep = one.filter(r => /^c\.rep\./.test(r.c.id)).length, thr = one.filter(r => r.c.id === 'c.thresholds').length;
+  const rest = one.length - rep - thr;
+  const parts = [rep ? `대표 ${nf(rep)}건 각 1` : '', rest ? `${g === 'd' ? '보류 사례' : '단일 사례'} ${nf(rest)}건 각 1` : '',
+    ...bundles.map(r => `${r.c.id === 'c.rest' ? '나머지' : '판정 보류 주소'} ${nf(r.items.length)}개 묶음 1 (${nf(r.items.length)}개 중 ${nf(r.okItems)}개 일치)`), thr ? '기준값 1' : ''].filter(Boolean);
+  return `<p class="note" style="margin:0 16px 10px"><b>집계</b> · ${esc(VF.groups[g])} ${nf(s.match)}/${nf(s.checked)} 일치 = ${parts.join(' + ')}. 묶음 검사는 주소마다 대조하지만 검사 1개로 세며, 한 주소라도 다르면 묶음 전체가 불일치입니다.</p>`;
+}
 
 function renderVerify(focus) {
   document.title = '검증 · 성공 기준 · Intent';
   const key = focus ? String(focus).toLowerCase() : null;
-  const shown = key ? vfRelated(key) : VF_RES;
+  const shown = vfShown(key);
   const s = vfSummary(), addr = VF_RES.filter(r => r.c.group === 'c' && r.items.length && r.items[0].it.key).flatMap(r => r.items);
   const kpi = (label, n, sub) => `<div class="kpi"><span>${label}</span><b>${nf(n)}<small>개</small></b>${sub ? `<span>${sub}</span>` : ''}</div>`;
   const groups = Object.keys(VF.groups).map(g => [g, shown.filter(r => r.c.group === g)]).filter(([, rs]) => rs.length);
   $('#main').innerHTML = `<div class="ahead"><div class="aid"><span class="dotic" style="width:48px;height:48px;border-radius:12px;font-size:20px;background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)">${icGrid}</span><div><h1>검증 · 성공 기준</h1><div class="sub">기능별로 시스템 코드와 따로 원본에서 계산한 기대값과 시스템 출력을 나란히 대조</div></div></div><div><span class="tag pending">구현 검증 · 정답 평가 아님</span></div></div>
   <div class="kpis">${kpi('검사', s.total)}${kpi('일치', s.match, `대조한 ${nf(s.checked)}개 중`)}${kpi('불일치', s.mismatch, s.mismatch ? '아래에 차이 표시' : '없음')}${kpi('제외', s.excluded, '원본 미보유')}${kpi('주소 단위 일치', addr.filter(x => x.ok).length, `${nf(addr.length)}개 주소 중`)}</div>
   <p class="note"><b>성공 기준</b> · 원본에서 따로 계산한 기대값과 시스템 출력이 모든 검사에서 일치하면, 데모의 기능(후보 선택·손익 계산·주소 점수·보류 처리·거래 추적)이 문서화된 규칙대로 동작한다는 뜻입니다. 지금 <b>검사 ${nf(s.checked)}개 중 ${nf(s.match)}개 일치</b>${s.mismatch ? ` · <b style="color:var(--risk)">불일치 ${nf(s.mismatch)}개</b>` : ''} · 제외 ${nf(s.excluded)}개.</p>
-  ${key ? `<p class="note"><b>${esc(key.length > 42 ? '사례' : '주소')} <span class="mono">${esc(short(key))}</span> 관련 검사 ${nf(shown.length)}개만 표시</b> · <a href="#/verify">전체 검사 보기 →</a></p>` : ''}
-  ${groups.map(([g, rs]) => { const gs = vfSummary(rs); return `<section class="pn" style="margin-top:16px;overflow:hidden"><div class="pn-h" style="padding-bottom:10px"><h3>${esc(g)}. ${esc(VF.groups[g])}</h3><p>검사 ${nf(gs.total)}개 · 일치 ${nf(gs.match)} · 불일치 ${nf(gs.mismatch)} · 제외 ${nf(gs.excluded)}</p></div><div class="xscroll"><table class="tbl"><thead><tr><th>기능</th><th>사례</th><th>기대값 (별도 계산)</th><th>시스템 출력</th><th>일치</th><th>계산 방법</th></tr></thead><tbody>${rs.map(r => vfRow(r, key)).join('')}</tbody></table></div></section>`; }).join('')}
+  ${key ? `<p class="note"><b>${esc(key.length > 42 ? '사례' : '주소')} <span class="mono">${esc(short(key))}</span> 관련 검사 ${nf(shown.length)}개만 표시</b> · 이 대상 기준 일치 ${nf(vfSummary(shown).match)} · 불일치 ${nf(vfSummary(shown).mismatch)} · <a href="#/verify">전체 검사 보기 →</a></p>` : ''}
+  ${VF_RES.some(r => r.c.recomputed === false) ? `<p class="note"><b>저장된 기대값 재사용</b> · 검사 ${nf(VF_RES.filter(r => r.c.recomputed === false).length)}개는 원문(radius-data)이 없는 환경에서 다시 계산하지 않고 이전에 계산한 기대값을 그대로 썼습니다. 해당 행에 원래 생성 시각을 표시합니다.</p>` : ''}
+  ${groups.map(([g, rs]) => { const gs = vfSummary(rs); return `<section class="pn" style="margin-top:16px;overflow:hidden"><div class="pn-h" style="padding-bottom:10px"><h3>${esc(g)}. ${esc(VF.groups[g])}</h3><p>검사 ${nf(gs.total)}개 · 일치 ${nf(gs.match)} · 불일치 ${nf(gs.mismatch)} · 제외 ${nf(gs.excluded)}</p></div>${vfTally(g, rs, !!key)}<div class="xscroll"><table class="tbl"><thead><tr><th>기능</th><th>사례</th><th>기대값 (별도 계산)</th><th>시스템 출력</th><th>일치</th><th>계산 방법</th></tr></thead><tbody>${rs.map(r => vfRow(r, key)).join('')}</tbody></table></div></section>`; }).join('')}
   ${shown.length ? '' : '<p class="note">이 대상과 연결된 검사가 없습니다.</p>'}
   <section class="pn" style="margin-top:16px"><div class="pn-h"><h3>이 검증이 말하는 것과 말하지 않는 것</h3><p>구현 검증 vs 정답 평가</p></div><div class="pn-b"><ul style="margin:0;padding-left:18px;font-size:13px;line-height:1.7">
     <li><b>이 검증은 구현이 규칙대로 동작하는지 확인하는 것이며, 실제 차익거래 전략이 맞는지(정답)는 담당자 라벨 확보 후 따로 평가합니다.</b></li>
@@ -174,6 +200,6 @@ function renderVerify(focus) {
     <li>시스템 출력은 이 사이트의 다른 화면이 쓰는 파일 그대로입니다: ${Object.values(VF.meta.system_sources).map(x => `<span class="mono">${esc(x)}</span>`).join(' · ')}.</li>
     <li>'제외'는 원본(영수증·로그 원문 등)이 레포와 이 PC에 없어 독립 계산을 하지 않은 항목입니다. 억지로 만들지 않았습니다.</li>
     <li>일치는 같은 입력에 같은 규칙을 적용했다는 뜻입니다. 임계값 자체가 맞는지, 입력 데이터가 완전한지는 별도 문제입니다.</li></ul></div></section>
-  <p class="note">출처: <span class="mono">mockup-data/verify_expected.json</span> (${esc(VF.meta.version)} · 생성 ${esc(VF.meta.generated_at)})</p>`;
+  <p class="note">출처: <span class="mono">mockup-data/verify_expected.json</span> (${esc(VF.meta.version)} · 생성 ${esc(VF.meta.generated_at)}${VF.meta.generator_sha256 ? ` · 생성 코드 SHA-256 <span class="mono">${esc(VF.meta.generator_sha256.slice(0, 12))}…</span>` : ''}) · 시스템 결과 <span class="mono">screen_review.json</span>${D.screen && D.screen.meta ? ` (변환 ${esc(D.screen.meta.exported_at)} · 원본 보고서 ${esc(D.screen.meta.source_generated_at)})` : ''}. 저장된 결과끼리 비교하므로 분석 코드를 바꾸면 <span class="mono">mockup-data/VERIFY.md</span> 순서대로 다시 만들어야 합니다.</p>`;
   if (key) { const first = shown[0]; if (first) setTimeout(() => { const el = document.getElementById('vf-' + first.c.id); if (el && el.scrollIntoView) el.scrollIntoView({ block: 'start' }); }, 0); }
 }

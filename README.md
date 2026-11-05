@@ -337,3 +337,10 @@ bash deploy/build.sh                             # 목록·상세·비교 화면
 
 앞의 두 명령에 `--collect`를 붙이면 공개 원문을 수집한다. 검증 범위·Sourcify 부분 일치와
 남은 한계는 [공통 작업 기록](data-pipeline/COMMON_WORK.md#6-2026-10-27-피드백-후속-작업)에 있다.
+
+### 검증 화면(#/verify) 재생성
+
+`#/verify`는 저장된 기대값과 저장된 시스템 결과를 비교만 한다. 분석 코드를 바꾸면
+[재생성 순서와 출처 기록](mockup-data/VERIFY.md)대로 시스템 결과 → `export_screen_review.py` →
+`apply_criteria.py` → `verify_expected.py` → `deploy/build.sh` → 테스트 순으로 다시 만든다.
+결과 JSON 에 남은 생성 코드 SHA-256 이 현재 코드와 다르면 테스트가 실패한다.

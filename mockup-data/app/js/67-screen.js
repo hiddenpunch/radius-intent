@@ -28,6 +28,51 @@ const srBlock = h => h ? `#${nf(parseInt(h, 16))} <span class="muted mono">(${es
 const srKv = rows => `<table class="rules">${rows.map(([k, v]) => `<tr style="cursor:default"><td style="width:150px;padding-right:12px" class="nm">${k}</td><td>${v}</td></tr>`).join('')}</table>`;
 const srTx = h => `<a class="mono" href="${scanTx(h)}" target="_blank" rel="noopener">${short(h)}</a>`;
 const srByAddr = a => SR_BY.get((a || '').toLowerCase());
+// 근거 거래 한 건의 수량: 원문 원시 수량과 소수 자릿수로 표시 (정확한 원시 값은 title)
+function srAmt(m) {
+  if (m.raw == null) return srMiss;
+  const sym = m.sym ? esc(m.sym) : m.token ? `<span class="mono">${short(m.token)}</span>` : '자산 미관측';
+  if (m.dec == null) return `${esc(m.raw)} <span class="muted">원시 단위</span> ${sym}`;
+  const r = String(m.raw).padStart(m.dec + 1, '0'), i = r.slice(0, r.length - m.dec), f = m.dec ? r.slice(-m.dec).replace(/0+$/, '') : '';
+  const x = Number(`${i}.${f || '0'}`);
+  return `<span title="원시 수량 ${esc(m.raw)} · 소수 ${m.dec}자리">${x.toLocaleString('ko-KR', { maximumFractionDigits: x && Math.abs(x) < 1e-4 ? 12 : 6 })}</span> ${sym}`;
+}
+const srPos = m => `${m.pos === 'external' ? '거래 본체' : /^log:/.test(m.pos || '') ? `로그 #${esc(m.pos.slice(4))}` : esc(m.pos || '미관측')} <span class="muted mono" style="font-size:11px">${esc(m.ptr || '')}</span>`;
+// 점수 항목 ↔ 근거 거래 종류: 교대는 매수·매도 추정 예시, 집중은 예시 중 최다 상대와의 거래, 활동은 저장된 예시가 없다.
+const SR_ITEM_EV = { buy: '교대', sell: '교대' };
+function srItemEvidence(a, item) {
+  if (item === '교대') return a.evidence.filter(e => e.kind === 'buy' || e.kind === 'sell');
+  if (item === '집중') {
+    const top = (a.concentration.top_peer || '').toLowerCase(), seen = new Set();
+    return top ? a.evidence.filter(e => (e.peer || '').toLowerCase() === top && !seen.has(e.h) && seen.add(e.h)) : [];
+  }
+  return [];
+}
+function srEvTable(a, rows, item) {
+  const moves = e => e.moves && e.moves.length ? e.moves.map(m => `<div>${m.d === '-' ? '보냄' : m.d === '+' ? '받음' : '이동'} ${srAmt(m)}</div>`).join('') : srMiss;
+  const pos = e => e.moves && e.moves.length ? e.moves.map(m => `<div>${srPos(m)}</div>`).join('') : srMiss;
+  const sig = e => `${esc(SR_EV[e.kind] || e.kind)}${item ? '' : `<div class="muted" style="font-size:11px">${SR_ITEM_EV[e.kind] ? `점수 항목 · ${SR_ITEM_EV[e.kind]}` : '점수 외 신호'}</div>`}`;
+  const src = a.raw_source ? `<p class="note" style="margin:6px 0 0">원문 <span class="mono">${esc(a.raw_source.file)}</span> (SHA-256 <span class="mono">${esc(a.raw_source.sha256.slice(0, 12))}…</span>) · 원문 위치의 <span class="mono">/out/N</span>·<span class="mono">/in/N</span>은 이 파일 안 JSON 포인터, 로그 #은 체인의 로그 인덱스</p>` : '';
+  return `<div class="xscroll"><table class="tbl" style="font-size:12.5px"><thead><tr><th>신호</th><th>거래 (BaseScan)</th><th>시각 (UTC)</th><th>블록</th><th>토큰·수량 (이 주소 기준)</th><th>원문 위치</th></tr></thead><tbody>${rows.map(e => `<tr><td>${sig(e)}</td><td>${srTx(e.h)}</td><td class="tm">${e.time || e.t ? srUtc(e.time || e.t) : srMiss}</td><td class="num">${e.block == null ? srMiss : `#${nf(e.block)}`}</td><td class="num">${moves(e)}</td><td>${pos(e)}</td></tr>`).join('')}</tbody></table></div>${src}`;
+}
+// 점수 항목을 펼치면: 그 항목의 근거 거래와 그 항목이 본 관측 범위(기간·건수·수집 잘림)
+function srItemDetail(a, item) {
+  const tr = a.truncated || {}, ac = a.activity, co = a.concentration, t = a.trades, cov = a.eth_back_coverage || {};
+  const cut = `송신 ${tr.out == null ? srMiss : tr.out ? '<b>잘림</b>' : '없음'} · 수신 ${tr.in == null ? srMiss : tr.in ? '<b>잘림</b>' : '없음'}${a.cut_rows ? ` · 공통 구간 밖 ${nf(a.cut_rows)}행 제외` : ''}`;
+  const span = a.window ? `${srUtc(a.window[0])} ~ ${srUtc(a.window[1])} · ${srOv(a.span_days)}일` : srMiss;
+  const count = {
+    활동: `송신 ${srOv(a.outgoing, nf)}건 · 송신이 있던 날 ${srOv(ac.active_days, nf)}일 · 하루 최대 ${srOv(ac.peak_daily_outgoing, nf)}건${ac.peak_day ? ` (${esc(ac.peak_day)} UTC)` : ''} · 100건 이상 ${srOv(ac.days_at_least_100)}일 · 송신 기간 ${srOv(ac.out_span_days, x => x.toFixed(1))}일`,
+    집중: `송신 ${srOv(a.outgoing, nf)}건 중 최다 상대 ${srOv(co.top_peer_share, srP1)}${co.top_peer ? ` · <a class="mono" href="${scanAddr(co.top_peer)}" target="_blank" rel="noopener">${short(co.top_peer)}</a>` : ''}`,
+    교대: `추정 매매 ${t.buys == null || t.sells == null ? srMiss : nf(t.buys + t.sells)}건 (매수 ${srOv(t.buys, nf)} · 매도 ${srOv(t.sells, nf)}) · 매도 후보 ${srOv(cov.candidates, nf)}건 중 ETH 수령 확인 ${srOv(cov.estimated, nf)} · 미관측 ${srOv(cov.unobserved, nf)} · 판단 불가 ${srOv(cov.ambiguous, nf)}`,
+  }[item];
+  const rows = srItemEvidence(a, item);
+  const none = { 활동: '저장된 결과에 고빈도·24시간 활동 신호의 거래 예시가 남아 있지 않습니다. 위 건수와 분포만 기록돼 있습니다.',
+    집중: '저장된 근거 예시 중 최다 상대와의 거래가 없습니다. 최다 상대 비중만 기록돼 있습니다.',
+    교대: '저장된 매수·매도 추정 예시가 없습니다.' }[item];
+  const what = { 활동: '', 집중: '저장된 근거 예시 중 최다 상대와 주고받은 거래', 교대: '매수·매도 추정 예시 (종류별 최대 2건)' }[item];
+  return `<details class="rules-d" data-item="${item}"><summary>근거 거래 ${nf(rows.length)}건 · 관측 범위</summary>${srKv([['관측 구간', span], ['이 항목이 센 건수', count], ['수집 잘림', cut]])}
+    ${rows.length ? `<div class="muted" style="font-size:12px;margin:8px 0 4px">${what}</div>${srEvTable(a, rows, item)}` : `<p class="note" style="margin:8px 0 0"><b>이 항목의 근거 거래 예시 없음</b> · ${none}</p>`}</details>`;
+}
 
 // 판정 순서: screen_scoring.score 의 if/elif 순서와 같다. 단계는 저장된 group 을 그대로 쓴다.
 const srDecided = a => /^arbitrage/.test(a.group) ? 0 : a.group === 'pending_data' ? 1 : a.group === 'automation_suspect' ? 2 : 3;
@@ -71,8 +116,7 @@ function srSteps(a) {
 }
 
 function srEvidence(a, rep) {
-  const rows = a.evidence.map(e => `<tr><td>${esc(SR_EV[e.kind] || e.kind)}</td><td>${srTx(e.h)}</td><td class="tm">${e.t ? srUtc(e.t) : '<span class="muted">시각 미기록</span>'}</td></tr>`);
-  let html = rows.length ? `<div class="xscroll"><table class="tbl"><thead><tr><th>신호</th><th>거래 (BaseScan)</th><th>시각</th></tr></thead><tbody>${rows.join('')}</tbody></table></div>`
+  let html = a.evidence.length ? srEvTable(a, a.evidence)
     : '<p class="note" style="margin:0">이 주소에는 저장된 근거 거래 예시가 없습니다. 걸린 규칙이 없거나 예시를 남기지 않는 신호입니다.</p>';
   if (rep) {
     html += `<h4 style="margin:16px 0 6px;font-size:13px">이전 문서가 근거로 든 거래 ${rep.previous_source_hashes.length}건</h4><div style="font-size:12.5px;line-height:1.9">${rep.previous_source_hashes.map(srTx).join(' · ') || '<span class="muted">없음</span>'}</div>`;
@@ -89,7 +133,7 @@ function renderScreenAddr(a) {
   <div class="ahead"><div class="aid">${identicon(a.address, 48)}<div><h1 class="mono" style="font-size:17px;word-break:break-all">${esc(a.address)}</h1><div class="sub">${esc(a.label)} · 점수 합계 ${srPt(a.score)} / 기준 ${SR.score_threshold}점 · <a href="${scanAddr(a.address)}" target="_blank" rel="noopener">BaseScan →</a></div></div></div><div>${srTag(a.group)}${rep ? ` <span class="chip">대표 ${rep.n}번</span>` : ''}</div></div>
   ${rep ? `<p class="note"><b>대표 10건 재검토</b> · 이전 단계 <b>${esc(rep.previous_stage)}</b> → 현재 단계 <b>${esc((SR_GROUP[rep.current_group] || [rep.current_group])[0])}</b> · 송신 ${nf(rep.previous.outgoing)} → ${srOv(a.outgoing, nf)}건 · 하루 최대 ${nf(rep.previous.peak_daily_outgoing)} → ${srOv(a.activity.peak_daily_outgoing, nf)}건 <span class="muted">· 수집 시점이 달라 변화 전부를 기준 수정 효과로 볼 수 없음</span></p>` : ''}
   <section class="pn" style="margin-top:16px"><div class="pn-h"><h3>다음에 확인할 것</h3><p>${srTag(a.group, 1)}</p></div><div class="pn-b"><p style="margin:0;font-size:14px">${esc(SR_NEXT[a.group] || '단계별 안내 없음')}</p></div></section>
-  <section class="pn" style="margin-top:16px"><div class="pn-h"><h3>점수 구성</h3><p>항목별 0~1점 · 가중치 미보정 초기값</p></div><div class="pn-b"><table class="rules">${srScoreRows(a).map(([nm, v, th, ob]) => `<tr style="cursor:default"><td style="width:56px;padding-top:10px"><b>${srPt(v)}</b></td><td><div class="nm">${nm}</div><div class="th">기준 · ${th}</div><div style="margin-top:4px;font-size:12.5px;color:var(--ink2)">${ob}</div></td></tr>`).join('')}
+  <section class="pn" style="margin-top:16px"><div class="pn-h"><h3>점수 구성</h3><p>항목별 0~1점 · 가중치 미보정 초기값 · 항목을 펼치면 근거 거래와 관측 범위</p></div><div class="pn-b"><table class="rules">${srScoreRows(a).map(([nm, v, th, ob]) => `<tr style="cursor:default"><td style="width:56px;padding-top:10px"><b>${srPt(v)}</b></td><td><div class="nm">${nm}</div><div class="th">기준 · ${th}</div><div style="margin-top:4px;font-size:12.5px;color:var(--ink2)">${ob}</div>${srItemDetail(a, nm)}</td></tr>`).join('')}
     <tr style="cursor:default"><td style="padding-top:10px"><b>${srPt(a.score)}</b></td><td><div class="nm">합계</div><div class="th">${SR.score_threshold}점 이상이면 자동화 의심 (매도 관측 부족이면 먼저 보류)</div></td></tr></table></div></section>
   <div class="cols half" style="margin-top:16px">
     <section class="pn"><div class="pn-h"><h3>판정 순서</h3><p>위에서부터 처음 해당하는 단계로 결정</p></div><div class="pn-b">${srSteps(a)}</div></section>
