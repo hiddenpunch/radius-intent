@@ -126,6 +126,7 @@ function mountSearch(host, big) {
       if (q === T.hash.toLowerCase()) return go(`#/tx/${T.hash}`);
       if (/^0x[0-9a-f]{64}$/.test(q) && txLookup(q).p) return go(`#/tx/${q}`);
       if (criteriaByHash(q)) return go(`#/criteria/${criteriaByHash(q).i}`);
+      if (typeof SR_BY !== 'undefined' && SR_BY.has(q)) return go(`#/screen/${SR_BY.get(q).address}`);
       if (/^0x[0-9a-f]{40}$/.test(q) || /^0x[0-9a-f]{64}$/.test(q)) return go(`#/live/${q}`);
       else open('0x로 시작하는 주소(42자) 또는 거래 해시(66자)를 넣어 주세요.');
     }
@@ -158,6 +159,8 @@ function renderSide(active) {
   $('#side').innerHTML = `<a href="#/" class="${active === 'home' ? 'on' : ''}"><span class="dotic" style="background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)"><svg viewBox="0 0 24 24" width="60%" height="60%" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/></svg></span><span class="t"><b>홈</b><span>주소·거래 조사</span></span></a>
   <h6>주소</h6>${D.profiles.map(p => `<a href="#/a/${p.id}" class="${active === p.id ? 'on' : ''}">${identicon(p.addr, 32)}<span class="t"><b>${esc(p.R.verdict)}</b><span class="mono">${short(p.addr)}</span></span></a>`).join('')}
   ${CASES.length ? `<h6>판정 기준 v2</h6><a href="#/criteria" class="${active === 'criteria' ? 'on' : ''}"><span class="dotic" style="background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)">${icGrid}</span><span class="t"><b>판정 사례 ${CASES.length}건</b><span>조건별 근거 · 나란히 비교</span></span></a>` : ''}
+  ${SR ? `<h6>주소 검사</h6><a href="#/screen" class="${active === 'screen' ? 'on' : ''}"><span class="dotic" style="background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)">${icGrid}</span><span class="t"><b>주소 검사 결과 ${SR_ADDRS.length}개</b><span>저장된 결과 · 단계·점수</span></span></a>` : ''}
+  ${typeof VF !== 'undefined' && VF ? `<h6>검증</h6><a href="#/verify" class="${active === 'verify' ? 'on' : ''}"><span class="dotic" style="background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)">${icGrid}</span><span class="t"><b>검증 · 성공 기준</b><span>기대값 ↔ 시스템 출력 대조</span></span></a>` : ''}
   <h6>거래</h6>${NOTABLE.map(x => `<a href="#/tx/${x.h}" class="${active === x.h ? 'on' : ''}"><span class="dotic">${icTx}</span><span class="t"><b>${esc(action(x.r))}</b><span class="mono">${short(x.h)}</span></span></a>`).join('')}
   <div class="foot">실제 Base 메인넷 데이터 (${D.measuredAt} 수집). 판정은 규칙 기반 시범이고, 라벨은 공개 정보로 추정한 것입니다. <a href="#/compare">주소 유형 비교 →</a></div>`;
 }

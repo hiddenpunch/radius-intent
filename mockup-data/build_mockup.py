@@ -94,7 +94,17 @@ if ev_path.exists():
 # 판정 기준 v2 사례 결과 (data-pipeline/apply_criteria.py 출력). 화면은 이 파일 값을 그대로 쓴다.
 crit_path = pathlib.Path(__file__).resolve().parent.parent / "data-pipeline" / "criteria_case_results.json"
 criteria = json.load(open(crit_path, encoding="utf-8")) if crit_path.exists() else None
-data = {"measuredAt": "2026-09-27", "tx": tx, "profiles": P, "llm": llm, "criteria": criteria}
+# 300개 주소 검사 결과 (export_screen_review.py 출력). 화면은 이 파일 값을 그대로 쓴다.
+screen_path = pathlib.Path(__file__).resolve().parent / "screen_review.json"
+screen = json.load(open(screen_path, encoding="utf-8")) if screen_path.exists() else None
+# 검증 화면 (verify_expected.py 출력)과 거래 추적 대조·연결 거래 표의 원문 로그용 증거 DB 기록. 화면은 기대값을 다시 계산하지 않는다.
+verify_path = pathlib.Path(__file__).resolve().parent / "verify_expected.json"
+verify = json.load(open(verify_path, encoding="utf-8")) if verify_path.exists() else None
+inputs_path = crit_path.parent / "criteria_case_inputs.json"
+crit_inputs = ({k: v for k, v in json.load(open(inputs_path, encoding="utf-8")).items() if k in ("transactions", "transfers", "swaps")}
+               if inputs_path.exists() else None)
+data = {"measuredAt": "2026-09-27", "tx": tx, "profiles": P, "llm": llm, "criteria": criteria, "screen": screen,
+        "verify": verify, "criteriaInputs": crit_inputs}
 def load_template(path):
     """app/ 폴더면 shell.html + styles.css + js/*.js(이름순)를 합치고, 파일이면 그대로 읽는다."""
     p = pathlib.Path(path)
@@ -103,7 +113,10 @@ def load_template(path):
         return (p / "shell.html").read_text(encoding="utf-8").replace("/*__CSS__*/", (p / "styles.css").read_text(encoding="utf-8"), 1).replace("/*__JS__*/", js, 1)
     return p.read_text(encoding="utf-8")
 
-tpl = load_template(sys.argv[2] if len(sys.argv) > 2 else "app")
+tpl_path = sys.argv[2] if len(sys.argv) > 2 else "app"
+if not pathlib.Path(tpl_path).is_dir():
+    data["screen"] = data["verify"] = data["criteriaInputs"] = None  # story.html(단일 템플릿)은 주소 검사·검증 화면이 없어 싣지 않는다
+tpl = load_template(tpl_path)
 tpl = tpl.replace("/*__RULES__*/", open("rules.js", encoding="utf-8").read())
 out = tpl.replace("__DATA__", json.dumps(data, ensure_ascii=False, separators=(",",":")).replace("</", "<\\/"))
 dst = sys.argv[1]
