@@ -17,9 +17,40 @@ GATES = {'successful_execution','distinct_markets','same_asset_quantity','comple
 DEFAULT = dict(weights=dict(activity=1,concentration=1,alternating_trades=1), threshold=2)
 
 
-def validated_episodes(review, address):
-    if not review:
+DIRECT_VERSION = 'direct-evidence-v1'  # direct_evidence.py output accepted as independent evidence
+
+
+def direct_episodes(direct, address):
+    """Episodes the direct evidence verifier judged met on all seven gates, sent by this address.
+
+    Only an explicitly supplied verifier result activates the episode stages. The document must come
+    from the expected verifier version and every accepted gate must carry raw-log evidence.
+    """
+    if not direct:
         return []
+    if direct.get('verifier')!=DIRECT_VERSION:
+        raise ValueError('Direct evidence must come from '+DIRECT_VERSION)
+    accepted=[]
+    for episode in direct.get('episodes',[]):
+        if (episode.get('eoa') or '').lower()!=address.lower():
+            continue
+        h=episode.get('tx_hash','')
+        if not re.fullmatch(r'0x[0-9a-fA-F]{64}',h):
+            raise ValueError('Direct evidence needs a concrete transaction hash')
+        gates=episode.get('gates',{})
+        if set(gates)!=GATES:
+            raise ValueError('Direct evidence must judge exactly the seven gates')
+        all_met=all(gates[k].get('status')=='met' and gates[k].get('evidence') for k in GATES)
+        if (episode.get('status')=='arbitrage_validated')!=all_met:
+            raise ValueError('Episode status disagrees with its gates')
+        if all_met:
+            accepted.append(dict(tx_hashes=[h],source=DIRECT_VERSION,status=episode['status']))
+    return accepted
+
+
+def validated_episodes(review, address, direct=None):
+    if not review:
+        return direct_episodes(direct, address)
     if review.get('address','').lower()!=address.lower() or not review.get('reviewer') or not review.get('rationale'):
         raise ValueError('Episode review needs matching address, reviewer and rationale')
     accepted=[]
@@ -33,12 +64,12 @@ def validated_episodes(review, address):
         evidence=episode.get('evidence',{})
         if all(checks.get(k) is True and isinstance(evidence.get(k),str) and evidence[k].strip() for k in GATES):
             accepted.append(episode)
-    # Reviewer declarations are retained, but economic evidence has no independent
-    # verifier yet. Fail closed: free text and booleans cannot certify arbitrage.
-    return []
+    # Reviewer declarations are retained, but free text and booleans cannot certify
+    # arbitrage. Only episodes the direct evidence verifier judged from raw logs count.
+    return direct_episodes(direct, address)
 
 
-def score(result, review=None, config=None):
+def score(result, review=None, config=None, direct=None):
     config=config or DEFAULT
     f=result.get('flags',{}); rules=result.get('rules',{})
     inspection=result.get('inspection',{})
@@ -53,14 +84,14 @@ def score(result, review=None, config=None):
     if set(weights)!=set(components) or any(type(v) not in (int,float) or not math.isfinite(v) or v<=0 for v in weights.values()) or type(threshold) not in (int,float) or not math.isfinite(threshold) or threshold<=0:
         raise ValueError('Positive weights and threshold required')
     total=sum(components[k]*weights[k] for k in components)
-    episodes=validated_episodes(review,result['address'])
+    episodes=validated_episodes(review,result['address'],direct)
     # Require independently referenced episodes, not repeated copies of one tx.
     independent=[]; used=set()
     for e in episodes:
         hashes={h.lower() for h in e['tx_hashes']}
         if not used.intersection(hashes): independent.append(e); used.update(hashes)
     if len(independent)>=2 and total>=threshold and not incomplete:
-        level,label='arbitrage_strong','아비트라지 봇 정황 강함 (검토 근거 기반)'
+        level,label='arbitrage_strong','아비트라지 봇 정황 강함 (직접 근거 검증기 기반)'
     elif independent:
         level,label='arbitrage_episode','아비트라지 에피소드 근거 충족 · 봇 여부 보류'
     elif incomplete:
@@ -75,8 +106,12 @@ def score(result, review=None, config=None):
                 entrypoint_note='공식 주소 일치만 확인; 번들러 운영·바이트코드 인증 아님' if ep else None)
 
 
-def apply(result, review=None, config=None):
-    result['scoring']=score(result,review,config)
+def apply(result, review=None, config=None, direct=None):
+    result['scoring']=score(result,review,config,direct)
+    if direct is not None:  # without this input earlier outputs stay byte-identical
+        result['direct_evidence']=dict(verifier=direct.get('verifier'),
+            sha256=hashlib.sha256(json.dumps(direct,sort_keys=True,ensure_ascii=False).encode()).hexdigest(),
+            validated_tx_hashes=[e['tx_hashes'][0] for e in direct_episodes(direct,result['address'])])
     result['episode_review'] = deepcopy(review)
     result['episode_review_sha256'] = hashlib.sha256(json.dumps(review,sort_keys=True,ensure_ascii=False).encode()).hexdigest()
     result['episode_review_status'] = 'pending_independent_evidence_verification' if review else 'not_submitted'

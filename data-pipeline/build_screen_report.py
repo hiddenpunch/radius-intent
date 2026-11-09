@@ -40,7 +40,7 @@ def reference_cases(path):
     return cases
 
 
-def assemble(all_path, selected_dir, reference, episode_reviews=None):
+def assemble(all_path, selected_dir, reference, episode_reviews=None, direct=None):
     from screen_scoring import apply
     from screen_flows import investigate
     reviews = episode_reviews or {}
@@ -67,9 +67,13 @@ def assemble(all_path, selected_dir, reference, episode_reviews=None):
             new['inspection']['arbitrage_gates'][-1]['status'] = 'alternative_observed'
         new['analysis_level'] = ('전체 매도후보 잔고 원문 보충' if
             new['eth_back_coverage']['unobserved'] == 0 else '매도후보 일부 보충')
-        apply(new, reviews.get(old['address']))
+        apply(new, reviews.get(old['address']), direct=direct)
         selected.append(dict(previous=old, current=new))
         all_results[old['address']] = new
+    if direct is not None:  # explicit verifier output only; without it nothing is re-scored
+        for address, r in all_results.items():
+            if 'scoring' in r and address not in {c['current']['address'] for c in selected}:
+                apply(r, None, direct=direct)
     return dict(criteria_version=sa.VERSION,
                 generated_at=datetime.now(timezone(timedelta(hours=9))).isoformat(timespec='seconds'),
                 reference_sha256=hashlib.sha256(reference.read_bytes()).hexdigest(),
@@ -320,8 +324,10 @@ def main():
     ap.add_argument('--out',type=Path,required=True)
     ap.add_argument('--font',type=Path,default=Path('/System/Library/Fonts/Supplemental/AppleGothic.ttf'))
     ap.add_argument('--episode-reviews',type=Path,help='주소별 검토자·에피소드·검사별 근거 JSON')
+    ap.add_argument('--direct-evidence',type=Path,help='direct_evidence.py results.json (주면 아비트라지 단계 활성화)')
     args=ap.parse_args()
-    report=assemble(args.all_results,args.selected_dir,args.reference,load(args.episode_reviews) if args.episode_reviews else None)
+    report=assemble(args.all_results,args.selected_dir,args.reference,load(args.episode_reviews) if args.episode_reviews else None,
+                    load(args.direct_evidence) if args.direct_evidence else None)
     args.out.mkdir(parents=True,exist_ok=True)
     flows=[case['current']['fund_flow'] for case in report['selected']]
     (args.out/'자금흐름_조사.json').write_text(json.dumps(flows,ensure_ascii=False,indent=2))

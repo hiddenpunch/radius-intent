@@ -41,6 +41,25 @@ python3 data-pipeline/validate_screen_review.py \
 (자세한 옵션은 `data-pipeline/reports/SCREEN_REVIEW_v3.md`·`SCREEN_REVIEW_v4.md`).
 새로 수집하면 관측 구간이 달라지므로 코드 수정 효과만으로 차이를 설명하지 않는다.
 
+### 1-1. 직접 근거 검증기 (거래 단위 Atomic 에피소드 · 레포 밖 산출물)
+
+`direct_evidence.py` 를 바꿨다면 저장된 RPC 원문(`radius-data/direct_evidence/cache/`)만으로 다시 판정한다 (네트워크·API 키 불필요).
+방법·결과·한계는 `data-pipeline/reports/DIRECT_EVIDENCE.md`.
+
+```bash
+python3 data-pipeline/direct_evidence.py --targets radius-data/direct_evidence/targets_known_arb5.json \
+  --out radius-data/direct_evidence/known_arb5 --n 200 --offline
+python3 data-pipeline/direct_evidence.py --targets radius-data/direct_evidence/targets_controls.json \
+  --out radius-data/direct_evidence/controls --n 50 --offline
+```
+
+원문을 새로 받으려면 `--offline` 을 빼고 키를 준다 (워크트리에서는 `RADIUS_ENV_FILE=<원래 체크아웃>/.env`).
+종료 블록은 `--to-block` 으로 고정되어 있어(기본 53,182,362) 같은 요청은 캐시를 다시 쓴다.
+
+1단계 보고서에 검증 결과를 반영할 때만 `build_screen_report.py ... --direct-evidence radius-data/direct_evidence/<run>/results.json` 을 붙인다.
+이 입력이 있어야 `arbitrage_episode`·`arbitrage_strong` 단계가 열린다. 위 1단계 기본 명령은 이 입력 없이 돌리며, 결과는 검증기 도입 전과 같다
+(2026-11-09 재생성 비교: `review_report.json` 은 생성 시각과 코드 해시만 다름).
+
 ### 2. 화면용 주소 검사 결과 (`mockup-data/screen_review.json`)
 
 ```bash

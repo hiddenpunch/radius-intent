@@ -1,12 +1,12 @@
 {
  "meta": {
   "source_file": "radius-data/random300/deliverables-v6/review_report.json",
-  "source_sha256": "fee050ce839122b7fb15079294e3890eb03abd8a11bf38d623229cd6f49f8cd6",
+  "source_sha256": "f6c80cf9c960bba261ed1ac118a218591df3c4483a5c97041e066881cb6148d2",
   "criteria_version": "address-screen-v5-scoring",
   "checks_version": "screen-checks-v1",
   "scoring_version": "grouped-score-v2",
-  "source_generated_at": "2026-10-28T21:42:22+09:00",
-  "exported_at": "2026-11-05T17:16:25+09:00",
+  "source_generated_at": "2026-11-09T17:34:01+09:00",
+  "exported_at": "2026-11-09T17:34:20+09:00",
   "collection": {
    "to_block": "0x32bc53b",
    "chain_id": 8453,
@@ -15,9 +15,9 @@
   "scope": "300 address transfer screening; selected ten additionally have balance sources for all available candidates, with ambiguities explicit. No arbitrage ground truth.",
   "system_code_sha256": {
    "data-pipeline/screen_addresses.py": "6bbccfa3e7201ecf748af44b43c9507caeb4960eaf0fb2c5c407054e55429e8d",
-   "data-pipeline/build_screen_report.py": "90cde433414db7a206428a95655cbe57d5c9bfe1b21936fa60d3e86d2752eb7a",
+   "data-pipeline/build_screen_report.py": "640f6561ef7e332f0c3be1f136c7edf46de344283b2d1ab6480707ae29a6fb90",
    "data-pipeline/screen_checks.py": "f45c0f23ac30b869ba5593c3f993cc2815c8c539cd30a1f51dda7fd00b0b7141",
-   "data-pipeline/screen_scoring.py": "2050ee662aa59777175b703bdbbfee86dc98f7d2c556c1875d35872cd4d64283",
+   "data-pipeline/screen_scoring.py": "6f9af848bc07c454c38739af726654e5d4da453ad41fed318ff8bfa941454863",
    "data-pipeline/screen_flows.py": "ce2faac18f8124bf3f77679d698f4072c6d34faf59a86e066aa2fc296bfc67c0",
    "data-pipeline/audit_screen_gains.py": "6e9cda4213afbac34e8f0b04e99604e797fc07f6b3a4d129233c4673dd1f7fbf",
    "llm-baseline/build_packs.py": "d4dd3d5d97163ec7f8d218b2c18a8bfe8e0e7d722d7a85b6c2bb29149bbe3ee8",
