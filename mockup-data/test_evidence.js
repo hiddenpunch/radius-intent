@@ -52,15 +52,21 @@ for (const t of direct.runs.known_arb5.targets) assert(rows.some(r => r.includes
 // 정답셋 평가: 없으면 '예비 라벨 작업 중', 있으면 값을 그대로
 assert(run('deEvalHtml(undefined)').includes('예비 라벨 작업 중'));
 assert(run('deEvalHtml(null)').includes('예비 라벨 작업 중'));
-ctx.ev = { labels_source: '담당자 2인 라벨', n: 184, by_stratum: { S1: { n: 150 }, S2: { n: 34 } },
-  confusion: { arbitrage: { validated: 40, hold: 5, not_arbitrage: 1 }, not_arbitrage: { validated: 2, hold: 30, not_arbitrage: 106 } },
-  precision: 0.952, recall: 0.870, hold_rate: 0.2, ci: { precision: [0.84, 0.99] }, notes: '예비' };
+const ansEval = read('answer_set_eval.json');
+ctx.ev = ansEval;
 const eh = run('deEvalHtml(ev)'), et = eh.replace(/<[^>]+>/g, '');
-assert(et.includes('라벨 출처 담당자 2인 라벨') && et.includes('라벨 184건'));
-assert(et.includes('정밀도95.2%') && et.includes('재현율87%') && et.includes('보류 비율20%'));
-assert(et.includes('95% 구간 84% ~ 99%'));
-assert(et.includes('arbitrage') && et.includes('106') && et.includes('S1') && et.includes('예비'));
-assert(!eh.includes('undefined') && !eh.includes('NaN'));
+assert(et.includes('예비 라벨, 사람 확인 전') && et.includes('사람 라벨 아님') && et.includes(`정답셋 ${ansEval.n}건`));
+assert(et.includes('정밀도') && et.includes('아비트라지라고 한 것 중 맞은 비율') && et.includes('91/91 · 100%') && et.includes('95% 구간 96% ~ 100%'));
+assert(et.includes('19/71 · 26.8%') && et.includes('보류 비율64.7%') && et.includes('판정 정확도') && et.includes('64/65'));
+assert(et.includes('S1') && et.includes('S2') && et.includes('검증기 보류'));
+// 혼동표: S1 아비트라지 행은 검증 19 · 보류 50 · 아님 1, 아비트라지 아님 행은 보류 38 · 아님 41 (lp_redemption 라벨 포함)
+const row = (name) => (eh.match(new RegExp(`<tr><td>[^<]*</td><td>${name}</td>(?:<td class="num"[^>]*>[^<]*</td>){3}</tr>`, 'g')) || []).map(r => r.replace(/<[^>]+>/g, ' ').trim().split(/\s+/).slice(-3).join(' '));
+assert.deepEqual(row('아비트라지'), ['19 50 1', '0 1 0']);
+assert.deepEqual(row('아비트라지 아님'), ['0 38 41', '0 29 4']);
+// 보류 이유는 쉬운 한국어, 코드명은 보이지 않는다
+assert(et.includes('해석하지 못한 풀 유형') && et.includes('V4 훅 풀 4건') && !/undecoded_|v4_hooked|native_eth_/.test(eh));
+assert(et.includes('19개이고') && et.includes('11개는 검증된 거래가 하나도 없어') && et.includes('9개는 하한'));
+assert(!eh.includes('undefined') && !eh.includes('NaN') && !/0x[0-9a-f]{40}/.test(eh));
 ctx.ev2 = { labels_source: 'x', n: 0, by_stratum: {}, confusion: {}, precision: null, recall: null, hold_rate: null, ci: {}, notes: '' };
 assert(!run('deEvalHtml(ev2)').includes('NaN') && run('deEvalHtml(ev2)').includes('미관측'));
 
@@ -80,9 +86,9 @@ for (const run_ of Object.values(direct.runs)) for (const tg of run_.targets) as
 assert(!/0x[0-9a-f]{40}/.test(main.innerHTML.replace(/data-href="#\/screen\/0x[0-9a-f]{40}"/g, '')));
 assert(!main.innerHTML.includes('undefined') && !main.innerHTML.includes('NaN'));
 // 정답셋 평가 파일이 있으면 카드가 값을 보인다
-const ctx2 = context({ screen, direct, answerEval: ctx.ev });
+const ctx2 = context({ screen, direct, answerEval: ansEval });
 vm.runInContext('renderEvidence()', ctx2);
-assert(text().includes('라벨 출처 담당자 2인 라벨') && !text().includes('예비 라벨 작업 중'));
+assert(text().includes('독립 판정 에이전트 라벨') && text().includes('예비 라벨, 사람 확인 전') && !text().includes('예비 라벨 작업 중'));
 
 // 주소 상세의 거래 근거: 검증된 거래가 있는 주소는 7개 근거, 없는 주소는 이유
 const withEp = Object.entries(direct.addresses).find(([, a]) => a.episodes.length > 1);

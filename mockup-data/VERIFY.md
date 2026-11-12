@@ -90,24 +90,40 @@ python3 mockup-data/export_direct_evidence.py   # 2단계 다음에 실행 (scre
 알려진 5개·대조군은 대상별 상태 개수만 싣고 주소는 `0x1234…abcd` 로 가린다. `stage_changes` 는 v6 → 현재 단계가 달라진 주소다.
 화면은 `#/evidence` 와 `#/screen/<주소>` 의 거래 근거 구역에 이 값을 그대로 쓴다.
 
-### 2-2. 정답셋 평가 (`mockup-data/answer_set_eval.json`, 선택)
+### 2-2. 정답셋 평가 (`mockup-data/answer_set_eval.json`)
 
-파일이 있으면 `#/evidence` 의 '정답셋 평가' 카드가 값을 그대로 보이고, 없으면 '예비 라벨 작업 중' 으로 둔다. 모양:
+예비 라벨(독립 판정 에이전트 + 원문 재판정 58건, 사람 라벨 아님)과 검증기 예측을 대조한 결과다. 레포 밖 `radius-data/` 의 입력으로 만든다
+(기본 경로 `../radius-data`, 다른 곳이면 `--data`). 네트워크·API 키는 쓰지 않는다. 입력이 바뀌면 다시 만들어 커밋한다.
+
+```bash
+python3 data-pipeline/evaluate_answer_set.py            # → mockup-data/answer_set_eval.json
+python3 data-pipeline/evaluate_answer_set.py --data <radius-data 경로> --out <출력 경로>
+```
+
+필요한 입력: `answer_set/blind/_key_DO_NOT_GIVE_LABELER.json`, `answer_set/blind/labeler/labels.csv`,
+`answer_set/adjudication/adjudicated.csv`, `answer_set/predictions.json`, `answer_set/candidates.json`, `direct_evidence/random300/results.json`.
+각 입력의 SHA-256 은 `generated_from` 에 남는다. 전체 주소·해시는 싣지 않는다(해시는 앞 10자·끝 4자, 주소는 앞 6자·끝 4자).
+`data-pipeline/test_evaluate_answer_set.py` 가 이 파일이 새로 계산한 값과 같은지(radius-data 가 있을 때), 전체 주소·해시가 없는지 확인한다.
+
+모양(요약, 전체 키는 `docs/SPEC.md` 4.6):
 
 ```json
 {
-  "labels_source": "라벨을 붙인 사람·방식 (예: 담당자 2인 합의)",
+  "labels_source": "독립 판정 에이전트 라벨(328건) + 원문 재판정 58건. 사람 라벨 아님",
   "n": 184,
-  "by_stratum": { "S1": {"n": 150, "precision": 0.95}, "S2": {"n": 34} },
-  "confusion": { "<사람 라벨>": { "<검증기 상태>": 0 } },
-  "precision": 0.95, "recall": 0.87, "hold_rate": 0.20,
-  "ci": { "precision": [0.84, 0.99], "recall": [0.7, 0.95] },
-  "notes": "한계·주의 (한 줄)"
+  "by_stratum": { "S1": {"n": 150, "pool": 293, "weight": 1.9533, "precision": {"k": 19, "n": 19, "value": 1.0, "ci": [0.83, 1.0]}} },
+  "confusion": { "S1": { "<최종 라벨>": { "<검증기 상태>": 0 } }, "S2": {}, "r300_validated": {}, "r300_other": {} },
+  "precision": 1.0, "recall": 0.2676, "hold_rate": 0.6467,
+  "ci": { "precision": [0.96, 1.0], "recall": [0.18, 0.38], "decisive_accuracy": [0.92, 1.0] },
+  "precision_detail": {}, "recall_detail": {}, "decisive_accuracy": {},
+  "hard_errors": [], "hold_reasons": {}, "r300_implication": {}, "labeller_check": {},
+  "generated_from": {}, "notes": "한계·주의 (한 줄)"
 }
 ```
 
-`precision`·`recall`·`hold_rate` 는 0~1 비율(없으면 null), `ci` 는 비율별 95% 구간 [하한, 상한], `confusion` 은 행이 사람 라벨이고
-열이 검증기 상태(`arbitrage_validated`·`hold`·`not_arbitrage` 등)인 개수 표다. 층 정의는 `data-pipeline/reports/ANSWER_SET.md`.
+`precision` 은 정답셋과 무작위 300개 주소 거래를 합친 값(91/91), `recall`·`hold_rate`·`decisive_accuracy` 는 정답셋만 센다.
+`ci` 는 Wilson 95% 구간 [하한, 상한], `confusion` 은 집합별로 행이 최종 라벨, 열이 검증기 상태다.
+파일이 없으면 `#/evidence` 의 '정답셋 평가' 카드는 '예비 라벨 작업 중' 으로 남는다. 층 정의는 `data-pipeline/reports/ANSWER_SET.md`, 해석은 `data-pipeline/reports/EVALUATION.md`.
 
 ### 3. 판정 사례 시스템 결과 (`data-pipeline/criteria_case_results.json`)
 

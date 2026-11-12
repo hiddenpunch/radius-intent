@@ -39,6 +39,7 @@
 | 2. 주소 선별 | 1단계 `results.json`, 선정 10건 원문, 기준 문서 | 규칙 엔진 결과로 3개 항목 점수를 매기고 단계를 붙임. 선정 10건은 자금 흐름과 순증가 원문 검사를 덧붙임 | `review_report.json`, CSV, PDF, 검사표 | `screen_checks.py`, `screen_scoring.py`, `screen_flows.py`, `build_screen_report.py` |
 | 3. 직접 근거 검증 | 대상 목록 (`targets_*.json`) 또는 거래 해시 목록 | 거래마다 영수증·직전 블록 상태·잔고를 받아 필수 근거 7개를 판정하고 5개 상태 중 하나를 붙임 | `results.json` 또는 `predictions.json`, `masked-summary.md`, 원문 캐시 | `data-pipeline/direct_evidence.py` |
 | 3-1. 정답셋 후보 | 공개 블록 구간 3개 | 검증기와 무관한 규칙으로 거래를 골라 빈 라벨 시트를 만듦 | `candidates.json`, `tx_hashes.txt`, `label_sheet.csv` | `data-pipeline/collect_answer_set.py` |
+| 3-2. 정답셋 평가 | 정답셋 `predictions.json`, 독립 라벨·재판정 CSV, 300개 주소 `results.json` | 최종 라벨(재판정이 우선)과 검증기 상태를 대조해 정밀도·재현율·신뢰구간 계산 | `mockup-data/answer_set_eval.json` | `data-pipeline/evaluate_answer_set.py` |
 | 4. 판정 기준 v2 | 사례 입력 `criteria_case_inputs.json` | 매수·매도 짝을 고르고(`link_candidates`), 손익을 나눠(`decompose`) 수치 조건과 근거 조건을 평가 | `criteria_case_results.json`, `CRITERIA_CASE_RESULTS.md` | `apply_criteria.py`, `criteria_v2.py`, `link_candidates.py`, `prices.py` |
 | 5. 화면 | 위 산출물 JSON | 사이트용 JSON 으로 옮기고, 기대값을 따로 계산해 대조한 뒤 한 HTML 파일에 넣음 | `mockup-data/screen_review.json`, `mockup-data/verify_expected.json`, `site/index.html` | `mockup-data/export_screen_review.py`, `verify_expected.py`, `build_mockup.py`, `deploy/build.sh` |
 
@@ -251,6 +252,25 @@ return "hold"
 | `write_sheet(path, sheet)` | 경로, 행 | CSV | |
 | `requests_by_method(cache)` | 캐시 폴더 | 메서드별 요청 수 | |
 | `main()` | 명령행 | 파일 3개 | `--out DIR` 필수, `--offline`. 캐시는 `<out>/raw` |
+
+### 2.7-1 `data-pipeline/evaluate_answer_set.py`
+
+레포 밖 `radius-data/` 의 입력으로 검증기 예측과 예비 라벨을 대조해 `mockup-data/answer_set_eval.json` 을 만든다. 표준 라이브러리만 쓴다.
+최종 라벨 = 재판정(`adjudicated.csv`)의 `true_label`, 없으면 독립 라벨러의 `label`. 아비트라지 아님 = `not_arbitrage`·`lp_redemption`·`liquidation`, `unclear` 는 지표에서 빼고 따로 센다.
+검증기: `arbitrage_validated` 는 아비트라지, `hold` 는 기권, 나머지는 아님. 답이 있는 거래는 `predictions.json` 을 먼저 보고 없으면 300개 주소 `results.json` 에서 찾는다.
+
+| 함수 | 입력 | 출력 | 설명 |
+| --- | --- | --- | --- |
+| `wilson(k, n, z=1.96)` | 성공, 전체 | `[하한, 상한]` 또는 `None` | Wilson 95% 구간 |
+| `ratio(k, n)` | | `{k, n, value, ci}` | |
+| `mask_tx(h)`, `mask_addr(a)` | | 문자열 | 해시 앞 10자…끝 4자, 주소 앞 6자…끝 4자 |
+| `verifier_class(status)`, `label_class(label)` | | `positive`/`abstain`/`negative`, `positive`/`excluded`/`negative` | |
+| `load_inputs(data)` | radius-data 경로 | (경로 표, 입력 값) | 키 파일, 라벨, 재판정, 예측, 300개 주소 결과, 후보 |
+| `build_rows(inp)` | | 거래별 행 | id, 집합, 층, 검증기 상태, 최종 라벨, 재판정 행 |
+| `confusion(rows)` | | 라벨 x 상태 건수 | |
+| `precision_counts(rows)` | | (맞은 양성, 양성) | |
+| `evaluate(inp)` | | 평가 dict | 4.6 의 모든 키. `generated_from` 은 `main` 이 입력별 SHA-256 으로 채움 |
+| `main()` | `--data`(기본 `../radius-data`), `--out` | JSON 파일 | |
 
 ### 2.8 `data-pipeline/link_candidates.py` (정책 `time-quantity-dominance-v1`)
 
@@ -516,21 +536,27 @@ status = ("hold" if not evidence_complete or rule_status == "pending" else
 선정 정보는 `candidates.json`(`version`, `generated_at`, `code_sha256`, `to_block`, `seed`, `windows`, `swap_topics`, `rule`, `strata{pool, sampled, weight, by_window}`, `new_requests`, `cache_requests_by_method`, `candidates[]{id, tx_hash, block, tx_index, window, stratum, swaps, sender, to}`, `scope`)에 따로 있다.
 현재 값은 풀 S1 293 / S2 34, 표본 150 / 34, 가중치(풀/표본) 1.953 / 1.000 이다.
 
-### 4.6 `answer_set_eval.json` (계획, 코드 없음)
+### 4.6 `answer_set_eval.json` (`evaluate_answer_set.py` 출력, 화면 `#/evidence` 입력)
 
-라벨이 모이면 검증기 예측(`predictions.json`)과 대조해 만들 파일이다. 아직 이 파일을 만드는 코드는 없다. 키 구성은 다음과 같이 정해 두었다.
+예비 라벨 기준이다. 전체 주소·해시는 싣지 않는다. 집합 이름: `answer_set`(정답셋 184건, 층 S1 150 · S2 34), `r300_validated`(300개 주소에서 검증기가 아비트라지로 낸 72건), `r300_other`(나머지 72건).
 
-| 키 | 담을 내용 |
+| 키 | 담은 내용 |
 | --- | --- |
-| `labels_source` | 라벨 파일 경로·SHA-256, 작성자. 검증기와 독립인지 기록 |
-| `n` | 라벨이 있는 거래 수 (`unclear` 포함 여부를 함께 적음) |
-| `by_stratum` | S1, S2 별 건수와 지표. `candidates.json` 의 층 가중치를 써서 풀 전체로 환산한 값도 함께 |
-| `confusion` | 라벨(행) x 검증기 상태(열) 건수표. 상태 5개와 라벨 5개 |
-| `precision` | 검증기가 `arbitrage_validated` 로 낸 거래 중 라벨이 `arbitrage` 인 비율 |
-| `recall` | 라벨이 `arbitrage` 인 거래 중 검증기가 `arbitrage_validated` 로 낸 비율. `hold` 는 미검출로 센다 |
-| `hold_rate` | 검증기 `hold` 비율 |
-| `ci` | 위 비율들의 신뢰구간과 계산 방법 |
-| `notes` | 같은 운영자(호출 대상)가 여러 건인 경우의 처리, 표본 한계 |
+| `labels_source` | "독립 판정 에이전트 라벨(328건) + 원문 재판정 58건. 사람 라벨 아님" |
+| `n` | 정답셋 거래 수(184, `unclear` 포함). 집합별 수는 `n_by_set`, `unclear` 수는 `unclear` |
+| `by_stratum` | S1·S2 별 `n`, `pool`, `weight`, `final_arbitrage`, `validated`, `precision`, `recall`(`{k,n,value,ci}`), `hold_rate` |
+| `confusion` | `S1`·`S2`·`r300_validated`·`r300_other` 별 `{최종 라벨: {검증기 상태: 건수}}` (라벨 5개 x 상태 5개) |
+| `precision` | 정답셋+300개 주소 거래 합계의 정밀도(91/91). `precision_detail` 에 `answer_set`·`r300`·`combined` 각각 `{k,n,value,ci}` |
+| `recall` | 정답셋 가중 없는 재현율(19/71). 보류는 미검출. `recall_detail`(`weighted` 포함), `recall_weighted`(S1 에 풀/표본 가중치 1.953 적용) |
+| `hold_rate` | 정답셋에서 검증기 `hold` 비율 |
+| `decisive_accuracy` | 정답셋에서 보류와 `unclear` 를 뺀 거래 중 맞은 비율 `{k,n,value,ci}` |
+| `ci` | `precision`(합계), `recall`, `decisive_accuracy` 의 Wilson 95% 구간 |
+| `hard_errors` | 검증기가 아님인데 실제 아비트라지, 또는 검증인데 아님인 거래: `id`, `set`, `tx`(마스크), `verifier`, `final_label`, `note`(재판정 메모) |
+| `hold_reasons` | 재판정 행 중 검증기 `hold` 이고 실제 아비트라지인 거래의 `hold_reason_category` 별 건수 |
+| `r300_implication` | `addresses_with_other_arbitrage`(`r300_other` 에서 최종 아비트라지가 있는 주소 수), `not_in_validated_addresses`(그중 검증된 에피소드가 없는 주소 수), `validated_addresses`, `new_addresses_masked` |
+| `labeller_check` | 재판정 58건 중 독립 라벨러가 맞힌 수와 틀린 유형 |
+| `generated_from` | 입력 파일 6개의 SHA-256 |
+| `notes` | 한계 한 줄 |
 
 ## 5. 상태 정의
 

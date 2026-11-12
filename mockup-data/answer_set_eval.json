@@ -1,0 +1,344 @@
+{
+  "labels_source": "독립 판정 에이전트 라벨(328건) + 원문 재판정 58건. 사람 라벨 아님",
+  "n": 184,
+  "n_by_set": {
+    "answer_set": 184,
+    "r300_validated": 72,
+    "r300_other": 72
+  },
+  "unclear": {
+    "answer_set": 1,
+    "r300_validated": 0,
+    "r300_other": 5
+  },
+  "by_stratum": {
+    "S1": {
+      "n": 150,
+      "pool": 293,
+      "weight": 1.9533,
+      "final_arbitrage": 70,
+      "validated": 19,
+      "precision": {
+        "k": 19,
+        "n": 19,
+        "value": 1.0,
+        "ci": [
+          0.8318,
+          1.0
+        ]
+      },
+      "recall": {
+        "k": 19,
+        "n": 70,
+        "value": 0.2714,
+        "ci": [
+          0.1812,
+          0.3854
+        ]
+      },
+      "hold_rate": 0.5933
+    },
+    "S2": {
+      "n": 34,
+      "pool": 34,
+      "weight": 1.0,
+      "final_arbitrage": 1,
+      "validated": 0,
+      "precision": {
+        "k": 0,
+        "n": 0,
+        "value": null,
+        "ci": null
+      },
+      "recall": {
+        "k": 0,
+        "n": 1,
+        "value": 0.0,
+        "ci": [
+          0.0,
+          0.7935
+        ]
+      },
+      "hold_rate": 0.8824
+    }
+  },
+  "confusion": {
+    "S1": {
+      "arbitrage": {
+        "arbitrage_validated": 19,
+        "hold": 50,
+        "not_arbitrage": 1,
+        "liquidation": 0,
+        "lp_redemption": 0
+      },
+      "not_arbitrage": {
+        "arbitrage_validated": 0,
+        "hold": 28,
+        "not_arbitrage": 41,
+        "liquidation": 0,
+        "lp_redemption": 0
+      },
+      "liquidation": {
+        "arbitrage_validated": 0,
+        "hold": 0,
+        "not_arbitrage": 0,
+        "liquidation": 0,
+        "lp_redemption": 0
+      },
+      "lp_redemption": {
+        "arbitrage_validated": 0,
+        "hold": 10,
+        "not_arbitrage": 0,
+        "liquidation": 0,
+        "lp_redemption": 0
+      },
+      "unclear": {
+        "arbitrage_validated": 0,
+        "hold": 1,
+        "not_arbitrage": 0,
+        "liquidation": 0,
+        "lp_redemption": 0
+      }
+    },
+    "S2": {
+      "arbitrage": {
+        "arbitrage_validated": 0,
+        "hold": 1,
+        "not_arbitrage": 0,
+        "liquidation": 0,
+        "lp_redemption": 0
+      },
+      "not_arbitrage": {
+        "arbitrage_validated": 0,
+        "hold": 24,
+        "not_arbitrage": 4,
+        "liquidation": 0,
+        "lp_redemption": 0
+      },
+      "liquidation": {
+        "arbitrage_validated": 0,
+        "hold": 0,
+        "not_arbitrage": 0,
+        "liquidation": 0,
+        "lp_redemption": 0
+      },
+      "lp_redemption": {
+        "arbitrage_validated": 0,
+        "hold": 5,
+        "not_arbitrage": 0,
+        "liquidation": 0,
+        "lp_redemption": 0
+      },
+      "unclear": {
+        "arbitrage_validated": 0,
+        "hold": 0,
+        "not_arbitrage": 0,
+        "liquidation": 0,
+        "lp_redemption": 0
+      }
+    },
+    "r300_validated": {
+      "arbitrage": {
+        "arbitrage_validated": 72,
+        "hold": 0,
+        "not_arbitrage": 0,
+        "liquidation": 0,
+        "lp_redemption": 0
+      },
+      "not_arbitrage": {
+        "arbitrage_validated": 0,
+        "hold": 0,
+        "not_arbitrage": 0,
+        "liquidation": 0,
+        "lp_redemption": 0
+      },
+      "liquidation": {
+        "arbitrage_validated": 0,
+        "hold": 0,
+        "not_arbitrage": 0,
+        "liquidation": 0,
+        "lp_redemption": 0
+      },
+      "lp_redemption": {
+        "arbitrage_validated": 0,
+        "hold": 0,
+        "not_arbitrage": 0,
+        "liquidation": 0,
+        "lp_redemption": 0
+      },
+      "unclear": {
+        "arbitrage_validated": 0,
+        "hold": 0,
+        "not_arbitrage": 0,
+        "liquidation": 0,
+        "lp_redemption": 0
+      }
+    },
+    "r300_other": {
+      "arbitrage": {
+        "arbitrage_validated": 0,
+        "hold": 42,
+        "not_arbitrage": 1,
+        "liquidation": 0,
+        "lp_redemption": 0
+      },
+      "not_arbitrage": {
+        "arbitrage_validated": 0,
+        "hold": 10,
+        "not_arbitrage": 14,
+        "liquidation": 0,
+        "lp_redemption": 0
+      },
+      "liquidation": {
+        "arbitrage_validated": 0,
+        "hold": 0,
+        "not_arbitrage": 0,
+        "liquidation": 0,
+        "lp_redemption": 0
+      },
+      "lp_redemption": {
+        "arbitrage_validated": 0,
+        "hold": 0,
+        "not_arbitrage": 0,
+        "liquidation": 0,
+        "lp_redemption": 0
+      },
+      "unclear": {
+        "arbitrage_validated": 0,
+        "hold": 5,
+        "not_arbitrage": 0,
+        "liquidation": 0,
+        "lp_redemption": 0
+      }
+    }
+  },
+  "precision": 1.0,
+  "precision_detail": {
+    "answer_set": {
+      "k": 19,
+      "n": 19,
+      "value": 1.0,
+      "ci": [
+        0.8318,
+        1.0
+      ]
+    },
+    "r300": {
+      "k": 72,
+      "n": 72,
+      "value": 1.0,
+      "ci": [
+        0.9493,
+        1.0
+      ]
+    },
+    "combined": {
+      "k": 91,
+      "n": 91,
+      "value": 1.0,
+      "ci": [
+        0.9595,
+        1.0
+      ]
+    }
+  },
+  "recall": 0.2676,
+  "recall_detail": {
+    "k": 19,
+    "n": 71,
+    "value": 0.2676,
+    "ci": [
+      0.1785,
+      0.3805
+    ],
+    "weighted": 0.2695
+  },
+  "recall_weighted": 0.2695,
+  "hold_rate": 0.6467,
+  "decisive_accuracy": {
+    "k": 64,
+    "n": 65,
+    "value": 0.9846,
+    "ci": [
+      0.9179,
+      0.9973
+    ]
+  },
+  "ci": {
+    "precision": [
+      0.9595,
+      1.0
+    ],
+    "recall": [
+      0.1785,
+      0.3805
+    ],
+    "decisive_accuracy": [
+      0.9179,
+      0.9973
+    ]
+  },
+  "hard_errors": [
+    {
+      "id": "B072",
+      "set": "r300_other",
+      "tx": "0x4bc08461…74b6",
+      "verifier": "not_arbitrage",
+      "final_label": "arbitrage",
+      "note": "USDC→XDP→USDC 2풀 순환(잉여 21819). 잉여 중 8316 USDC를 WETH로 바꿔 언랩한 ETH(3.535e12 wei)는 S 밖으로 나감(EOA 잔액차=-가스 정확, 컨트랙트 0, 같은 블록 다른 거래는 실패 1건). S 순증가 13503 USDC ≈5.77e12 wei > 가스 4.23e12 (1.36배). 검증기는 언랩한 WETH를 S가 보유한 다른 토큰으로 오인해 not_met → 오판"
+    },
+    {
+      "id": "B218",
+      "set": "answer_set",
+      "tx": "0xcc72881e…692e",
+      "verifier": "not_arbitrage",
+      "final_label": "arbitrage",
+      "note": "WETH→USDC(V4 0xb2ed…)→네이티브 ETH(V4 0xf1ff…) 서로 다른 V4 풀 2개. PoolManager에서 받은 ETH를 같은 거래에서 전액 WETH로 랩(컨트랙트 ETH 잔액차 0). 순증가 1.1055e12 WETH > 가스 8.24e11 (1.34배). 검증기는 ETH(0x0)와 WETH를 다른 자산으로 보고 Deposit도 반영 못 해 순환 없음으로 오판"
+    }
+  ],
+  "hold_reasons": {
+    "undecoded_pool_type": 6,
+    "v4_hooked_pool": 4,
+    "profit_recipient_not_linked": 2,
+    "undecoded_event_own_contract": 2,
+    "undecoded_event_third_party": 2,
+    "pool_fee_transfer_or_price_unsupported": 1,
+    "native_eth_v4_or_claims": 1,
+    "helper_not_linked": 1,
+    "native_eth_not_reconciled": 1
+  },
+  "r300_implication": {
+    "addresses_with_other_arbitrage": 19,
+    "not_in_validated_addresses": 11,
+    "validated_addresses": 9,
+    "new_addresses_masked": [
+      "0x0000…fd5a",
+      "0x031d…6a95",
+      "0x116e…614a",
+      "0x343a…aa56",
+      "0x3675…1278",
+      "0x47ca…4983",
+      "0x487b…4bde",
+      "0x74ff…a7b3",
+      "0x945a…ea9d",
+      "0xe330…1dba",
+      "0xea7b…d617"
+    ]
+  },
+  "labeller_check": {
+    "n": 58,
+    "correct": 54,
+    "errors_by_type": {
+      "lp_redemption->not_arbitrage": 4
+    }
+  },
+  "notes": "예비 라벨(자동 판정, 사람 확인 전). 관측 창은 20블록 3개, 층 S1 에는 여러 단계 경로가 섞여 있다. 재현율은 보류를 미검출로 센다. 가중 재현율은 S1 을 풀 크기/표본 크기로 환산한 값이다.",
+  "generated_from": {
+    "key": "fa02ba39c72cfd4a1b8b2f45f851bd566d383e5234a332c5135227624be311f2",
+    "labels": "5f0af73d7c4e8d2a76f90920548ba13cce1f670d219bb8db93c5498a8261454d",
+    "adjudicated": "d929deddd32e8163029cd276828c5193ffbf092cd0088f045e52c8010210295e",
+    "predictions": "b97484adfbd896313f037475da554f4c01537420f559fa5151fd756aeb21e601",
+    "random300": "9760c778547706156656b7436adc046c5343420c1984e9548dd150cb6b2fa89e",
+    "candidates": "5aceec64343c2f42f32d1649a7c16e538a8a1776570aa4688872cdc77cf34148"
+  }
+}
