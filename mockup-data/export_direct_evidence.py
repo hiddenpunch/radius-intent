@@ -50,10 +50,11 @@ def find_root(explicit=None):
     raise FileNotFoundError("radius-data/direct_evidence/random300/results.json 없음")
 
 
-def token_meta(root, tokens):
-    """전송 원문에서 토큰 기호·소수 자릿수를 찾는다. 시작 토큰 두 개는 고정값."""
+def token_meta(root, tokens, paths=None):
+    """전송 원문에서 토큰 기호·소수 자릿수를 찾는다. 시작 토큰 두 개는 고정값.
+    paths 를 주면 그 원문 파일만 본다 (실시간 판정: 그 주소의 원문 하나)."""
     meta = {t: dict(symbol=s, decimals=d) for t, (s, d) in KNOWN_TOKENS.items() if t in tokens}
-    for path in sorted((root / "random300").glob("*/raw/0x*.json")):
+    for path in sorted((root / "random300").glob("*/raw/0x*.json")) if paths is None else paths:
         if len(meta) == len(tokens):
             break
         raw = json.loads(path.read_text(encoding="utf-8"))
@@ -119,6 +120,14 @@ def episode_row(e, meta):
         reasons=e["reasons"], lp_redemption=bool(e.get("lp_redemption")))
 
 
+def address_entry(rows, meta):
+    """주소 한 개의 검증 결과 (direct_evidence.json addresses 의 값). rows: 그 주소 표본 틀의 에피소드."""
+    holds = [r for r in rows if r["status"] == "hold"]
+    return dict(transactions=len(rows), counts=counts_of(rows), hold_reasons=top_reasons(holds),
+                episodes=[episode_row(e, meta) for e in sorted(rows, key=lambda r: (r["block_number"], r["tx_index"]))
+                          if e["status"] in DETAIL_STATUSES])
+
+
 def counts_of(rows):
     c = Counter(r["status"] for r in rows)
     return {s: c.get(s, 0) for s in STATUSES}
@@ -168,11 +177,7 @@ def export(root, screen, exported_at=None):
     meta = token_meta(root, tokens - {None})
     addresses = {}
     for addr in sorted(per):
-        rows = per[addr]
-        holds = [r for r in rows if r["status"] == "hold"]
-        addresses[addr] = dict(transactions=len(rows), counts=counts_of(rows), hold_reasons=top_reasons(holds),
-                               episodes=[episode_row(e, meta) for e in sorted(rows, key=lambda r: (r["block_number"], r["tx_index"]))
-                                         if e["status"] in DETAIL_STATUSES])
+        addresses[addr] = address_entry(per[addr], meta)
     runs = {}
     for name in ("known_arb5", "controls"):
         runs[name] = run_summary(json.loads((rd / name / "results.json").read_text(encoding="utf-8")))
