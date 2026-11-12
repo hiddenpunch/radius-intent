@@ -18,6 +18,8 @@ Usage:
   RADIUS_ENV_FILE=/path/to/.env python3 data-pipeline/direct_evidence.py \
       --targets radius-data/direct_evidence/targets.json --out radius-data/direct_evidence/run
   python3 data-pipeline/direct_evidence.py --targets ... --out ... --offline
+  python3 data-pipeline/direct_evidence.py --tx-list radius-data/answer_set/tx_hashes.txt \
+      --out radius-data/answer_set --cache radius-data/answer_set/raw   # -> predictions.json
 Results contain full addresses and stay outside the repository (radius-data/).
 """
 import argparse
@@ -136,7 +138,7 @@ class Source:
 
     Requests must use fixed block numbers; moving tags would make the cache lie on replay.
     """
-    METHODS = {"eth_getTransactionReceipt", "eth_getTransactionByHash", "eth_getBlockByNumber",
+    METHODS = {"eth_getTransactionReceipt", "eth_getTransactionByHash", "eth_getBlockByNumber", "eth_getBlockReceipts",
                "eth_call", "eth_getLogs", "eth_getCode", "eth_getBalance", "alchemy_getAssetTransfers",
                "trace_transaction", "debug_traceTransaction"}
 
@@ -1089,7 +1091,10 @@ class Verifier:
             return
         rates, states = [], []
         for leg in primary["legs"]:
-            state = self.pre_trade_state(leg, block, tx_index)
+            try:
+                state = self.pre_trade_state(leg, block, tx_index)
+            except (RPCError, ValueError) as error:  # e.g. slot0 reverts at the previous block
+                state = dict(reason="pre_trade_state_unreadable: " + str(error)[:80])
             states.append(dict(log_index=leg["log_index"], market=leg["market"],
                                **{k: (str(v) if isinstance(v, (Fraction, tuple)) else v) for k, v in state.items()
                                   if k != "sources"}))
@@ -1207,6 +1212,27 @@ def run(src, targets, n, to_block, progress=print):
     return episodes, frames
 
 
+def run_tx_list(src, hashes, to_block, progress=print):
+    """Judge a given list of transactions (EOA frame). The sender's other transactions in the same block,
+    read from the full block, enter the block-level native check, as the EOA frame's sent list does."""
+    verifier = Verifier(src, to_block)
+    episodes, noted = [], set()
+    for i, tx_hash in enumerate(hashes):
+        receipt = src.call("eth_getTransactionReceipt", [tx_hash])
+        block, sender = integer(receipt["blockNumber"]), receipt["from"].lower()
+        if (block, sender) not in noted:
+            noted.add((block, sender))
+            for tx in src.call("eth_getBlockByNumber", [hex(block), True])["transactions"]:
+                if tx["from"].lower() == sender:  # value left to eth_getTransactionByHash so its source is exact
+                    verifier.note(sender, dict(block=block, hash=tx["hash"].lower(), value=None))
+        record = verifier.assess(tx_hash)
+        record.update(target_label="tx_list", target_group="tx_list", frame="tx", frame_address=sender)
+        episodes.append(record)
+        if progress and (i + 1) % 25 == 0:
+            progress(f"tx list: {i + 1}/{len(hashes)} (requests {src.requests})")
+    return episodes
+
+
 def summarize(episodes, frames):
     def block(rows):
         status = Counter(r["status"] for r in rows)
@@ -1261,8 +1287,9 @@ def masked_summary(result):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--targets", type=Path, required=True,
+    ap.add_argument("--targets", type=Path,
                     help="JSON list of {label, group, frame: contract|eoa, address}; written by --plan")
+    ap.add_argument("--tx-list", type=Path, help="file of transaction hashes to judge; writes <out>/predictions.json")
     ap.add_argument("--plan", type=Path, help="address file: write --targets from screen raw files and stop")
     ap.add_argument("--raw-dir", type=Path, help="screen_addresses raw directory for --plan")
     ap.add_argument("--group", default="unlabeled", help="group name recorded in --plan targets")
@@ -1275,6 +1302,8 @@ def main():
     args = ap.parse_args()
     if not 0 < args.n <= 200:
         raise SystemExit("--n must be 1..200")
+    if not (args.targets or args.tx_list):
+        raise SystemExit("--targets or --tx-list is required")
     cache = args.cache or args.out.parent / "cache"
     src = Source(cache, None if args.offline else env_key("ALCHEMY_API_KEY"), args.offline)
     if args.plan:
@@ -1283,6 +1312,19 @@ def main():
         args.targets.parent.mkdir(parents=True, exist_ok=True)
         write_json(args.targets, targets)
         print(len(targets), "targets ->", args.targets)
+        return
+    if args.tx_list:
+        hashes = [h.strip().lower() for h in args.tx_list.read_text().split() if h.strip()]
+        episodes = run_tx_list(src, hashes, args.to_block)
+        args.out.mkdir(parents=True, exist_ok=True)
+        result = dict(verifier=VERSION, generated_at=now(), to_block=args.to_block,
+                      tx_list_sha256=digest(args.tx_list.read_bytes()), cache=str(cache),
+                      code_sha256=digest(Path(__file__).read_bytes()), new_requests=src.requests,
+                      summary=summarize(episodes, []), episodes=episodes,
+                      scope="Verifier predictions for a given transaction list; not labels.")
+        write_json(args.out / "predictions.json", result)
+        total = result["summary"]["total"]
+        print(json.dumps({k: total[k] for k in ("transactions", *STATUSES)}), "new requests", src.requests)
         return
     targets = json.loads(args.targets.read_text())
     episodes, frames = run(src, targets, args.n, args.to_block)

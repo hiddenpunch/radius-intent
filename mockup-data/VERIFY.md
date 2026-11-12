@@ -51,6 +51,12 @@ python3 data-pipeline/direct_evidence.py --targets radius-data/direct_evidence/t
   --out radius-data/direct_evidence/known_arb5 --n 200 --offline
 python3 data-pipeline/direct_evidence.py --targets radius-data/direct_evidence/targets_controls.json \
   --out radius-data/direct_evidence/controls --n 50 --offline
+python3 data-pipeline/direct_evidence.py --targets radius-data/direct_evidence/targets_random300.json \
+  --out radius-data/direct_evidence/random300 --n 50 --offline
+# 공개 블록 정답셋 후보(선정은 검증기와 무관)와 그 예측: data-pipeline/reports/ANSWER_SET.md
+python3 data-pipeline/collect_answer_set.py --out radius-data/answer_set --offline
+python3 data-pipeline/direct_evidence.py --tx-list radius-data/answer_set/tx_hashes.txt \
+  --out radius-data/answer_set --cache radius-data/answer_set/raw --offline
 ```
 
 원문을 새로 받으려면 `--offline` 을 빼고 키를 준다 (워크트리에서는 `RADIUS_ENV_FILE=<원래 체크아웃>/.env`).

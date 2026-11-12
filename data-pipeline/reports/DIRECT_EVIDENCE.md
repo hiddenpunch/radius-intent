@@ -119,6 +119,7 @@ V3 Collect 만 있고 소각된 ERC-20 지분 토큰이 없으면(NFT 포지션)
 
 실제 연결 확인: 4절 대조 실행 결과를 `assemble(..., direct=...)` 에 넣으면 300개 중 `0x87d0…86ee` 하나만 `insufficient` → `arbitrage_episode` 로 바뀐다
 (검증 에피소드 2개, 자동화 점수가 기준 미만이라 `arbitrage_strong` 은 아님). 이 활성화 결과는 보고서 산출물(deliverables-v6)에 저장하지 않았다.
+300개 전체(주소당 50건) 실행과 그 활성화 결과(`deliverables-v7-direct`)는 `ANSWER_SET.md` 6절에 있다.
 
 ## 3. 확인된 EOA 5개 (양성 쪽 상식 점검)
 

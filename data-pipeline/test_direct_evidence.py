@@ -252,6 +252,15 @@ class GateTests(unittest.TestCase):
         self.assertEqual(record["gates"]["price_gap_source"]["status"], "pending")
         self.assertEqual(record["status"], "hold")
 
+    def test_reverted_pre_trade_state_is_pending(self):
+        chain = Chain(arbitrage_logs())
+        chain.answers[chain.key("eth_call", [dict(to=POOL_B, data=de.SLOT0), hex(BLOCK - 1)])] = \
+            encoded(dict(jsonrpc="2.0", id=1, error=dict(code=3, message="execution reverted"))).encode()
+        record, _ = assess(chain)
+        self.assertEqual(record["gates"]["price_gap_source"]["status"], "pending")
+        self.assertIn("pre_trade_state_unreadable", record["gates"]["price_gap_source"]["detail"])
+        self.assertEqual(record["status"], "hold")
+
     def test_gas_larger_than_gain_fails_net_profit(self):
         record, _ = assess(Chain(arbitrage_logs(weth_back=1_000_050)))
         self.assertEqual(record["gates"]["net_profit"]["status"], "not_met")
@@ -280,6 +289,18 @@ class GateTests(unittest.TestCase):
         self.assertEqual(record["status"], "arbitrage_validated")
         # Without the second transaction the same balances do not reconcile.
         self.assertEqual(assess(Chain(arbitrage_logs(), eoa_after=10**18 - 150))[0]["status"], "hold")
+
+    def test_tx_list_notes_the_senders_other_transactions_in_the_block(self):
+        other = "0x" + "22" * 32
+        chain = Chain(arbitrage_logs(), eoa_after=10**18 - 100 - 50)
+        chain.put("eth_getTransactionReceipt", [other], dict(
+            transactionHash=other, blockNumber=hex(BLOCK), transactionIndex="0x4", status="0x1", gasUsed=hex(50),
+            effectiveGasPrice="0x1", l1Fee="0x0", logs=[], **{"from": EOA, "to": BOT}))
+        chain.put("eth_getBlockByNumber", [hex(BLOCK), True], dict(number=hex(BLOCK), transactions=[
+            {"hash": TX, "from": EOA}, {"hash": other, "from": EOA}, {"hash": "0x" + "33" * 32, "from": OTHER}]))
+        episodes = de.run_tx_list(de.Source(tempfile.mkdtemp(), transport=chain), [TX], TO_BLOCK, progress=None)
+        self.assertEqual(episodes[0]["native_reconciliation"]["block_transactions"], sorted([TX, other]))
+        self.assertEqual((episodes[0]["status"], episodes[0]["frame"]), ("arbitrage_validated", "tx"))
 
     def test_executor_linked_by_direct_transfer_joins_subject(self):
         executor = "0x" + "3e" * 20
