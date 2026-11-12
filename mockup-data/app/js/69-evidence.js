@@ -34,7 +34,8 @@ const deReason = r => {
 };
 const deReasons = list => list.length ? list.map(([r, n]) => `${esc(deReason(r))} ${nf(n)}건`).join(' · ') : '<span class="muted">없음</span>';
 const deMiss = '<span class="muted">미관측</span>';
-const deTok = a => a == null ? deMiss : (DE.tokens[a] && DE.tokens[a].symbol) || short(a);
+const DE_TOK = {};  // 실시간 판정 결과의 토큰 기호 (67-screen.js renderScreenAddr 가 채운다)
+const deTok = a => a == null ? deMiss : ((DE_TOK[a] || (DE && DE.tokens[a]) || {}).symbol) || short(a);
 const deTokHtml = a => `<a href="${scanAddr(a)}" target="_blank" rel="noopener" class="mono" title="${esc(a)}">${esc(deTok(a))}</a>`;
 const deMarket = a => `<a class="mono" href="${scanAddr(a)}" target="_blank" rel="noopener">${short(a)}</a>`;
 const deUtc = t => t ? `${String(t).replace('T', ' ').replace(/(\.\d+)?Z$/, '')} UTC` : deMiss;
@@ -69,11 +70,10 @@ function deEpisodeHtml(ep, open) {
       ['플래시론 사용', ep.flash_loan ? '예' : '아니오']].map(([k, v]) => `<tr style="cursor:default"><td style="width:120px;padding-right:12px" class="nm">${k}</td><td>${v}</td></tr>`).join('')}</table>
     <div class="muted" style="font-size:12px;margin:10px 0 2px">7개 근거 · 로그 #은 거래 영수증의 로그 번호</div>${deGatesHtml(ep)}</details>`;
 }
-// 주소 상세 화면의 '거래 근거' 구역
-function deAddressSection(addr) {
-  const x = DE && DE.addresses[String(addr).toLowerCase()];
+// 주소 상세 화면의 '거래 근거' 구역. x·n 을 주면(실시간 판정) 저장된 300개 대신 그 결과를 쓴다
+function deAddressSection(addr, x = DE && DE.addresses[String(addr).toLowerCase()], n = DE && DE.meta.n_per_target) {
   if (!x) return '';
-  const eps = x.episodes, head = `<p style="margin:0 0 8px;font-size:13.5px">이 주소의 최근 거래 ${nf(x.transactions)}건을 검사했습니다 (주소당 최대 ${nf(DE.meta.n_per_target)}건). ${deCounts(x.counts)}</p>`;
+  const eps = x.episodes, head = `<p style="margin:0 0 8px;font-size:13.5px">이 주소의 최근 거래 ${nf(x.transactions)}건을 검사했습니다 (주소당 최대 ${nf(n)}건). ${deCounts(x.counts)}</p>`;
   const body = eps.length ? `<div class="muted" style="font-size:12px;margin:0 0 4px">검증된 거래 ${nf(eps.length)}건 · 펼치면 7개 근거</div>${eps.map((e, i) => deEpisodeHtml(e, i === 0)).join('')}`
     : `<p class="note" style="margin:0"><b>아비트라지로 검증된 거래가 없습니다.</b> 검사한 거래가 7개 근거를 모두 채우지 못했습니다.</p>
       ${x.counts.hold ? `<p class="note">보류 ${nf(x.counts.hold)}건의 주요 사유 · ${deReasons(x.hold_reasons)}</p>` : ''}

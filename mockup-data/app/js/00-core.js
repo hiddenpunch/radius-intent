@@ -127,6 +127,7 @@ function mountSearch(host, big) {
       if (/^0x[0-9a-f]{64}$/.test(q) && txLookup(q).p) return go(`#/tx/${q}`);
       if (criteriaByHash(q)) return go(`#/criteria/${criteriaByHash(q).i}`);
       if (typeof SR_BY !== 'undefined' && SR_BY.has(q)) return go(`#/screen/${SR_BY.get(q).address}`);
+      if (/^0x[0-9a-f]{40}$/.test(q) && typeof SR !== 'undefined' && SR) return go(`#/screen/${q}`);  // 300개에 없는 주소: 실시간 판정
       if (/^0x[0-9a-f]{40}$/.test(q) || /^0x[0-9a-f]{64}$/.test(q)) return go(`#/live/${q}`);
       else open('0x로 시작하는 주소(42자) 또는 거래 해시(66자)를 넣어 주세요.');
     }
