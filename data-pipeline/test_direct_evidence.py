@@ -41,6 +41,41 @@ def arbitrage_logs(weth_back=1_100_000, pool_b=POOL_B):
             v3_swap(5, pool_b, -weth_back, 500_000)]
 
 
+def balancer_flash(fee=0, i=9):
+    return dict(address=VAULT, topics=[next(k for k, v in de.FLASH_EVENTS.items() if v.startswith("Balancer")),
+                                       addr_topic(BOT), addr_topic(de.WETH)],
+                data="0x" + word(1_000_000) + word(fee), logIndex=hex(i))
+
+
+CL_POOL, NPM, USDC_LIKE = "0x" + "c1" * 20, "0x" + "4e" * 20, "0x" + "5d" * 20
+V3_BURN, V3_COLLECT = de.topic("Burn(address,int24,int24,uint128,uint256,uint256)"), \
+    de.topic("Collect(address,address,int24,int24,uint128,uint128)")
+
+
+def share_redemption_logs(weth_back=1_100_000, link_amounts=(500_000, 1_100_000), extra=()):
+    """BOT buys 0.5M share token TKN for 1.0M WETH on pool A, burns it, and a V3 position behind the share
+    token is reduced and collected to BOT (weth_back WETH). TKN's own event carries the burnt amount and
+    the collected amount; the position manager NPM emits its own (unidentified) event."""
+    return [transfer(0, de.WETH, BOT, POOL_A, 1_000_000), transfer(1, TKN, POOL_A, BOT, 500_000),
+            v3_swap(2, POOL_A, 1_000_000, -500_000),
+            transfer(3, TKN, BOT, de.ZERO, 500_000),
+            dict(address=CL_POOL, topics=[V3_BURN, addr_topic(NPM), "0x" + word(-10), "0x" + word(10)],
+                 data="0x" + word(77) + word(weth_back) + word(0), logIndex=hex(4)),
+            dict(address=NPM, topics=["0x" + "26" * 32], data="0x" + word(1), logIndex=hex(5)),
+            transfer(6, de.WETH, CL_POOL, BOT, weth_back),
+            dict(address=CL_POOL, topics=[V3_COLLECT, addr_topic(NPM), "0x" + word(-10), "0x" + word(10)],
+                 data="0x" + word(int(BOT, 16)) + word(weth_back) + word(0), logIndex=hex(7)),
+            dict(address=TKN, topics=["0x" + "d9" * 32, addr_topic(BOT)],
+                 data="0x" + "".join(word(v) for v in link_amounts), logIndex=hex(8)), *extra]
+
+
+def lp_chain(logs, **kw):
+    chain = Chain(logs, **kw)
+    chain.put("eth_call", [dict(to=CL_POOL, data=de.TOKEN0), hex(TO_BLOCK)], "0x" + word(int(de.WETH, 16)))
+    chain.put("eth_call", [dict(to=CL_POOL, data=de.TOKEN1), hex(TO_BLOCK)], "0x" + word(int(USDC_LIKE, 16)))
+    return chain
+
+
 class Chain:
     """Synthetic JSON-RPC answers keyed by (method, params)."""
 
@@ -128,17 +163,55 @@ class GateTests(unittest.TestCase):
             self.assertTrue(v["evidence"], k)
             self.assertEqual(v["evidence"][0]["tx_hash"], TX)
 
-    def test_flash_loan_is_an_alternative_never_met(self):
-        flash = dict(address=VAULT, topics=[next(k for k, v in de.FLASH_EVENTS.items() if v.startswith("Balancer")),
-                                            addr_topic(BOT), addr_topic(de.WETH)],
-                     data="0x" + word(1_000_000) + word(0), logIndex=hex(9))
+    def test_repaid_flash_loan_is_funding_not_an_alternative(self):
         logs = [transfer(10, de.WETH, VAULT, BOT, 1_000_000)] + arbitrage_logs() + \
-               [transfer(11, de.WETH, BOT, VAULT, 1_000_000), flash]
+               [transfer(11, de.WETH, BOT, VAULT, 1_000_000), balancer_flash()]
+        record, _ = assess(Chain(logs))
+        self.assertEqual(record["gates"]["alternatives"]["status"], "met")
+        self.assertIn("flash loan repaid", record["gates"]["alternatives"]["detail"])
+        self.assertEqual(record["gates"]["alternatives"]["evidence"][-1]["log_indices"], [9])
+        self.assertEqual(record["gates"]["complete_cash_flow"]["status"], "met")  # loan repaid, fee 0
+        self.assertTrue(record["flash_loan_funding"])
+        self.assertEqual(record["status"], "arbitrage_validated")
+
+    def test_flash_fee_not_repaid_stays_an_alternative(self):
+        logs = [transfer(10, de.WETH, VAULT, BOT, 1_000_000)] + arbitrage_logs() + \
+               [transfer(11, de.WETH, BOT, VAULT, 1_000_000), balancer_flash(fee=10)]
         record, _ = assess(Chain(logs))
         self.assertEqual(record["gates"]["alternatives"]["status"], "alternative_observed")
-        self.assertEqual(record["gates"]["complete_cash_flow"]["status"], "met")  # loan repaid, fee 0
+        self.assertFalse(record["flash_loan_funding"])
         self.assertEqual(record["status"], "hold")
-        self.assertTrue(record["flash_loan_is_only_open_gate"])
+
+    def test_repaid_flash_with_liquidation_or_lending_keeps_those(self):
+        base = [transfer(10, de.WETH, VAULT, BOT, 1_000_000)] + arbitrage_logs() + \
+               [transfer(11, de.WETH, BOT, VAULT, 1_000_000), balancer_flash()]
+        liquidated, _ = assess(Chain(base + [dict(address=AAVE, topics=[AAVE_LIQUIDATION, addr_topic(de.WETH),
+                                                                          addr_topic(TKN), addr_topic(OTHER)],
+                                                  data="0x" + word(1) * 4, logIndex=hex(20))]))
+        self.assertEqual(liquidated["status"], "liquidation")
+        borrow = de.topic("Borrow(address,uint256,uint256,uint256)")
+        lending, _ = assess(Chain(base + [dict(address=OTHER, topics=[borrow], data="0x" + word(1) * 4,
+                                               logIndex=hex(20))]))
+        self.assertEqual(lending["gates"]["alternatives"]["status"], "alternative_observed")
+        self.assertEqual(lending["gates"]["alternatives"]["detail"], "lending_or_reward_event")
+        self.assertEqual(lending["status"], "hold")
+        unknown, _ = assess(Chain(base + [dict(address=OTHER, topics=["0x" + "99" * 32], data="0x", logIndex=hex(20))]))
+        self.assertEqual(unknown["gates"]["alternatives"]["status"], "pending")
+
+    def test_v3_flash_repaid_with_paid_fee_is_funding(self):
+        flash_pool = "0x" + "f1" * 20
+        flash = dict(address=flash_pool, topics=[next(k for k, v in de.FLASH_EVENTS.items() if v == "Uniswap V3 Flash"),
+                                                 addr_topic(BOT), addr_topic(BOT)],
+                     data="0x" + word(1_000_000) + word(0) + word(500) + word(0), logIndex=hex(9))
+        logs = [transfer(10, de.WETH, flash_pool, BOT, 1_000_000)] + arbitrage_logs() + \
+               [transfer(11, de.WETH, BOT, flash_pool, 1_000_500), flash]
+        chain = Chain(logs)
+        chain.put("eth_call", [dict(to=flash_pool, data=de.TOKEN0), hex(TO_BLOCK)], "0x" + word(int(de.WETH, 16)))
+        chain.put("eth_call", [dict(to=flash_pool, data=de.TOKEN1), hex(TO_BLOCK)], "0x" + word(int(TKN, 16)))
+        record, _ = assess(chain)
+        self.assertTrue(record["flash_loan_funding"])
+        self.assertEqual(record["net_profit_start_token"], str(100_000 - 500 - 100))
+        self.assertEqual(record["status"], "arbitrage_validated")
 
     def test_unrepaid_flash_loan_leaves_cash_flow_unexplained(self):
         flash = dict(address=VAULT, topics=[next(k for k, v in de.FLASH_EVENTS.items() if v.startswith("Balancer")),
@@ -244,6 +317,64 @@ class GateTests(unittest.TestCase):
         self.assertEqual(de.decide(gates, True), "liquidation")
 
 
+class RedemptionTests(unittest.TestCase):
+    def test_share_burn_redeemed_through_v3_collect_is_lp_redemption(self):
+        record, _ = assess(lp_chain(share_redemption_logs()))
+        self.assertEqual(record["cycles"], [])  # swaps alone do not close
+        self.assertEqual(record["status"], "lp_redemption")
+        lp = record["lp_redemption"]
+        self.assertEqual(lp["gain_token"], de.WETH)
+        self.assertEqual(lp["net_profit_gain_token"], str(100_000 - 100))
+        self.assertEqual([l["kind"] for l in lp["legs"]], ["share_burn_v3_collect"])
+        self.assertEqual(lp["legs"][0]["log_indices"], [3, 7, 8])
+        self.assertEqual([(p["token_in"], p["token_out"]) for p in lp["path"]], [(de.WETH, TKN), (TKN, de.WETH)])
+        self.assertNotEqual(record["gates"]["alternatives"]["status"], "met")  # gates stay arbitrage gates
+
+    def test_unlinked_share_burn_stays_on_hold(self):
+        record, _ = assess(lp_chain(share_redemption_logs(link_amounts=(499_999, 1_100_000))))
+        self.assertEqual(record["status"], "hold")
+        self.assertEqual(record["lp_redemption"]["status"], "not_met")
+
+    def test_loss_or_leftover_or_foreign_event_stays_on_hold(self):
+        loss, _ = assess(lp_chain(share_redemption_logs(weth_back=1_000_050, link_amounts=(500_000, 1_000_050))))
+        self.assertEqual((loss["status"], loss["lp_redemption"]["status"]), ("hold", "not_met"))
+        leftover, _ = assess(lp_chain(share_redemption_logs(extra=[transfer(9, OTHER, POOL_B, BOT, 5)])))
+        self.assertEqual(leftover["status"], "hold")
+        foreign, _ = assess(lp_chain(share_redemption_logs(extra=[dict(address=OTHER, topics=["0x" + "99" * 32],
+                                                                       data="0x", logIndex=hex(9))])))
+        self.assertEqual(foreign["status"], "hold")
+        self.assertEqual(foreign["lp_redemption"]["detail"], "events outside the redemption legs")
+
+    def test_unexplained_native_balance_stays_on_hold(self):
+        record, _ = assess(lp_chain(share_redemption_logs(), eoa_after=10**18 - 100 + 5))
+        self.assertEqual(record["status"], "hold")
+
+    def test_v2_burn_leg_closes_the_path(self):
+        # TKN is itself a V2 pair (WETH/USDC_LIKE): BOT buys the LP token, returns it to the pair, which burns it.
+        logs = [transfer(0, de.WETH, BOT, POOL_A, 1_000_000), transfer(1, TKN, POOL_A, BOT, 500_000),
+                v3_swap(2, POOL_A, 1_000_000, -500_000),
+                transfer(3, TKN, BOT, TKN, 500_000), transfer(4, TKN, TKN, de.ZERO, 500_000),
+                transfer(5, de.WETH, TKN, BOT, 1_100_000),
+                dict(address=TKN, topics=[de.topic("Burn(address,uint256,uint256,address)"), addr_topic(BOT),
+                                          addr_topic(BOT)], data="0x" + word(1_100_000) + word(0), logIndex=hex(6))]
+        chain = Chain(logs)
+        chain.put("eth_call", [dict(to=TKN, data=de.TOKEN0), hex(TO_BLOCK)], "0x" + word(int(de.WETH, 16)))
+        chain.put("eth_call", [dict(to=TKN, data=de.TOKEN1), hex(TO_BLOCK)], "0x" + word(int(USDC_LIKE, 16)))
+        record, _ = assess(chain)
+        self.assertEqual(record["status"], "lp_redemption")
+        self.assertEqual(record["lp_redemption"]["legs"][0]["kind"], "v2_burn")
+
+    def test_pure_legs_and_extended_explanation(self):
+        logs = share_redemption_logs()
+        classified = de.classify_logs(logs)
+        tokens = {CL_POOL: (de.WETH, USDC_LIKE)}
+        legs = de.redemption_legs(logs, classified, {EOA, BOT}, tokens.__getitem__)
+        self.assertEqual(legs[0]["outputs"], {de.WETH: 1_100_000})
+        swaps = [de.decode_any_swap(l, (de.WETH, TKN)) for l in classified["swap_logs"]]
+        self.assertFalse(de.explain_transfers(classified, swaps, {EOA, BOT}, True)[0])
+        self.assertEqual(de.explain_transfers(classified, swaps, {EOA, BOT}, True, legs), (True, []))
+
+
 class SourceTests(unittest.TestCase):
     def test_offline_replay_reproduces_record_and_detects_tampering(self):
         chain = Chain(arbitrage_logs())
@@ -315,6 +446,19 @@ class ScoringLinkTests(unittest.TestCase):
         apply(r, direct=two)
         self.assertEqual(len(r["direct_evidence"]["validated_tx_hashes"]), 2)
         self.assertEqual(r["arbitrage_status"], "unverified")  # not a ground-truth label
+
+    def test_lp_redemption_never_counts_as_arbitrage(self):
+        lp = self.direct("lp_redemption")  # as the verifier writes it: arbitrage gates left open
+        self.assertEqual(validated_episodes(None, EOA, lp), [])
+        self.assertEqual(score(screen_result(), direct=lp)["level"], "automation_suspect")
+        for gate in lp["episodes"][0]["gates"].values():
+            gate["status"] = "met"  # a document claiming lp_redemption with every gate met is rejected
+        with self.assertRaises(ValueError):
+            validated_episodes(None, EOA, lp)
+
+    def test_verifier_lp_redemption_record_is_not_an_episode(self):
+        record, _ = assess(lp_chain(share_redemption_logs()))
+        self.assertEqual(validated_episodes(None, EOA, dict(verifier=de.VERSION, episodes=[record])), [])
 
     def test_only_fully_met_episodes_of_this_address_count(self):
         mixed = self.direct("arbitrage_validated", "hold")

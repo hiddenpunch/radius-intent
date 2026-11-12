@@ -112,7 +112,7 @@ LENDING_OR_REWARD_EVENTS = {topic(s): s for s in (
 GATE_ORDER = ("successful_execution", "distinct_markets", "same_asset_quantity", "complete_cash_flow",
               "net_profit", "price_gap_source", "alternatives")
 assert set(GATE_ORDER) == GATES
-STATUSES = ("arbitrage_validated", "liquidation", "hold", "not_arbitrage")
+STATUSES = ("arbitrage_validated", "liquidation", "lp_redemption", "hold", "not_arbitrage")
 MAX_CYCLE_LEGS = 6
 
 
@@ -247,7 +247,8 @@ def classify_logs(logs):
         elif head in LIQUIDATIONS:
             out["liquidation"].append(dict(log_index=index, emitter=emitter, name=LIQUIDATIONS[head]))
         elif head in LIQUIDITY_EVENTS:
-            out["liquidity"].append(dict(log_index=index, emitter=emitter, name=LIQUIDITY_EVENTS[head]))
+            out["liquidity"].append(dict(log_index=index, emitter=emitter, name=LIQUIDITY_EVENTS[head],
+                                         topics=topics, data=log["data"]))
         elif head in LENDING_OR_REWARD_EVENTS:
             out["lending"].append(dict(log_index=index, emitter=emitter, name=LENDING_OR_REWARD_EVENTS[head]))
         elif head not in NEUTRAL:
@@ -408,18 +409,61 @@ def flash_terms(flash):
         return [(flash["emitter"], address_topic(t[1]), address_topic(t[2]), w[0], 0)]
     if flash["name"] == "Aave V3 FlashLoan" and len(t) == 4 and len(w) == 4:
         return [(flash["emitter"], address_topic(t[1]), address_topic(t[2]), w[1], w[3])]
+    if flash["name"] == "Uniswap V3 Flash" and len(t) == 3 and len(w) == 4 and flash.get("tokens"):
+        # amount0, amount1 lent; paid0, paid1 = fee actually paid back (pool tokens read by the Verifier)
+        return [(flash["emitter"], address_topic(t[2]), token, amount, paid)
+                for token, amount, paid in zip(flash["tokens"], w[:2], w[2:]) if amount or paid]
     return None
 
 
-def explain_transfers(classified, swaps, accounts, v4_tokens_ok):
+def lender_status(classified, accounts):
+    """Per flash lender: True when the subject group's net payment to it equals the fees its events state."""
+    lenders = {}
+    for f in classified["flash"]:
+        terms = flash_terms(f)
+        for lender, _borrower, token, amount, fee in terms or []:
+            lenders.setdefault(lender, []).append((token, amount, fee))
+    lender_ok = {}
+    for lender, loans in lenders.items():
+        net = defaultdict(int)  # lender's net gain per token from the subject group
+        for t in classified["transfers"]:
+            if t["sender"] == lender and t["recipient"] in accounts:
+                net[t["token"]] -= t["amount"]
+            if t["recipient"] == lender and t["sender"] in accounts:
+                net[t["token"]] += t["amount"]
+        fees = defaultdict(int)
+        for token, _amount, fee in loans:
+            fees[token] += fee
+        lender_ok[lender] = ({k: v for k, v in net.items() if v} == {k: v for k, v in fees.items() if v})
+    return lender_ok
+
+
+def flash_repaid(classified, accounts):
+    """Every flash event decoded and every lender repaid exactly the stated fee by the subject group."""
+    if any(flash_terms(f) is None for f in classified["flash"]):
+        return False
+    status = lender_status(classified, accounts)
+    return bool(status) and all(status.values())
+
+
+def explain_transfers(classified, swaps, accounts, v4_tokens_ok, redemptions=()):
     """Every token transfer between the subject group and an outside counterparty must be explained by a
     decoded swap whose pool boundary matches exactly, a flash loan repaid with its stated fee, or the V4
-    PoolManager whose per-token net equals the decoded V4 swaps. Returns (explained, unexplained list)."""
+    PoolManager whose per-token net equals the decoded V4 swaps. With `redemptions` (see redemption_legs)
+    the liquidity-removal amounts join the pool boundary and the linked share-token burns are explained.
+    Returns (explained, unexplained list)."""
     transfers = classified["transfers"]
-    pools = {}
+    pools, extra_in, extra_out = {}, defaultdict(lambda: defaultdict(int)), defaultdict(lambda: defaultdict(int))
     for s in swaps:
         if s["kind"] != "uniswap_v4":
             pools.setdefault(s["emitter"], []).append(s)
+    for leg in redemptions:
+        pools.setdefault(leg["pool"], [])
+        for token, amount in leg["outputs"].items():
+            extra_out[leg["pool"]][token] += amount
+        if leg["kind"] == "v2_burn":  # LP tokens go back to the pair, which burns them (pair -> 0x0)
+            extra_in[leg["pool"]][leg["lp_token"]] += leg["lp_amount"]
+            extra_out[leg["pool"]][leg["lp_token"]] += leg["lp_amount"]
     pool_ok = {}
     for pool, rows in pools.items():
         inflow, outflow = defaultdict(int), defaultdict(int)
@@ -428,7 +472,7 @@ def explain_transfers(classified, swaps, accounts, v4_tokens_ok):
                 inflow[t["token"]] += t["amount"]
             if t["sender"] == pool:
                 outflow[t["token"]] += t["amount"]
-        need_in, need_out = defaultdict(int), defaultdict(int)
+        need_in, need_out = defaultdict(int, extra_in[pool]), defaultdict(int, extra_out[pool])
         for s in rows:
             need_in[s["token_in"]] += s["amount_in"]
             need_out[s["token_out"]] += s["amount_out"]
@@ -450,30 +494,15 @@ def explain_transfers(classified, swaps, accounts, v4_tokens_ok):
                 need[s["token_in"]] -= s["amount_in"]
         manager_ok[manager] = v4_tokens_ok and ({k: v for k, v in net.items() if v} ==
                                                 {k: v for k, v in need.items() if v})
-    lenders = {}
-    for f in classified["flash"]:
-        terms = flash_terms(f)
-        for lender, _borrower, token, amount, fee in terms or []:
-            lenders.setdefault(lender, []).append((token, amount, fee))
-    lender_ok = {}
-    for lender, loans in lenders.items():
-        net = defaultdict(int)  # lender's net gain per token from the subject group
-        for t in transfers:
-            if t["sender"] == lender and t["recipient"] in accounts:
-                net[t["token"]] -= t["amount"]
-            if t["recipient"] == lender and t["sender"] in accounts:
-                net[t["token"]] += t["amount"]
-        fees = defaultdict(int)
-        for token, _amount, fee in loans:
-            fees[token] += fee
-        lender_ok[lender] = ({k: v for k, v in net.items() if v} == {k: v for k, v in fees.items() if v})
+    lender_ok = lender_status(classified, accounts)
+    burned = {leg["burn_log_index"] for leg in redemptions if "burn_log_index" in leg}
     unexplained = []
     for t in transfers:
         inside_from, inside_to = t["sender"] in accounts, t["recipient"] in accounts
         if inside_from == inside_to:
             continue
         other = t["recipient"] if inside_from else t["sender"]
-        ok = pool_ok.get(other) or manager_ok.get(other) or lender_ok.get(other)
+        ok = pool_ok.get(other) or manager_ok.get(other) or lender_ok.get(other) or t["log_index"] in burned
         if not ok:
             reason = ("pool_boundary_mismatch" if other in pool_ok else
                       "v4_settlement_mismatch" if other in manager_ok else
@@ -481,6 +510,47 @@ def explain_transfers(classified, swaps, accounts, v4_tokens_ok):
                       "mint_or_burn" if other == ZERO else "counterparty_not_a_decoded_market")
             unexplained.append(dict(log_index=t["log_index"], token=t["token"], counterparty=other, reason=reason))
     return not unexplained, unexplained
+
+
+def redemption_legs(logs, classified, accounts, tokens_of):
+    """Liquidity-removal legs that paid the subject group, as LP token -> underlying edges:
+    - v2_burn: a V2 Burn whose `to` is in the group; the pair's own token (burnt by the pair) -> token0/token1;
+    - share_burn_v3_collect: a token the group burnt (Transfer to 0x0) whose own event carries the burnt
+      amount and both nonzero amounts of a V3 Collect paid to the group by a pool that also emitted a V3
+      Burn in this transaction (no trace, so this log is the link between the burn and the collect).
+    A Collect with no such share token (an NFT position) has no ERC-20 leg that could close a cycle.
+    tokens_of(pool) -> (token0, token1)."""
+    legs, collects, burnt_pools = [], [], set()
+    for l in classified["liquidity"]:
+        t = l["topics"]
+        if l["name"] == "V3 Burn":
+            burnt_pools.add(l["emitter"])
+        if l["name"] == "V3 Collect" and len(t) == 4 and len(l["data"]) == 2 + 3 * 64:
+            w = words(l["data"])
+            if address_topic("%064x" % w[0]) in accounts:
+                collects.append((l, dict(zip(tokens_of(l["emitter"]), w[1:]))))
+        if l["name"] == "V2 Burn" and len(t) == 3 and len(l["data"]) == 2 + 2 * 64 and address_topic(t[2]) in accounts:
+            pair, (a0, a1) = l["emitter"], words(l["data"])
+            lp = sum(x["amount"] for x in classified["transfers"]
+                     if x["token"] == pair and x["sender"] == pair and x["recipient"] == ZERO)
+            legs.append(dict(kind="v2_burn", lp_token=pair, lp_amount=lp, pool=pair, log_indices=[l["log_index"]],
+                             outputs={k: v for k, v in zip(tokens_of(pair), (a0, a1)) if v}))
+    for burn in classified["transfers"]:
+        if burn["recipient"] != ZERO or burn["sender"] not in accounts:
+            continue
+        own = [l for l in logs if l["address"].lower() == burn["token"] and l["topics"]
+               and l["topics"][0].lower() != TRANSFER and len(l["data"]) > 2 and (len(l["data"]) - 2) % 64 == 0]
+        for collect, amounts in collects:
+            outputs = {k: v for k, v in amounts.items() if v}
+            if collect["emitter"] not in burnt_pools or not outputs:
+                continue
+            link = next((l for l in own if {burn["amount"], *outputs.values()} <= set(words(l["data"]))), None)
+            if link:
+                legs.append(dict(kind="share_burn_v3_collect", lp_token=burn["token"], lp_amount=burn["amount"],
+                                 pool=collect["emitter"], outputs=outputs, burn_log_index=burn["log_index"],
+                                 log_indices=[burn["log_index"], collect["log_index"], integer(link["logIndex"])]))
+                break
+    return legs
 
 
 def marginal_rate(leg, state):
@@ -791,15 +861,34 @@ class Verifier:
         classified = classify_logs(receipt["logs"])
         record["events"] = dict(flash=[dict(log_index=f["log_index"], name=f["name"], emitter=f["emitter"])
                                        for f in classified["flash"]],
-                                liquidation=classified["liquidation"], liquidity=classified["liquidity"],
+                                liquidation=classified["liquidation"],
+                                liquidity=[{k: l[k] for k in ("log_index", "emitter", "name")}
+                                           for l in classified["liquidity"]],
                                 lending_or_reward=classified["lending"],
                                 unidentified=classified["unidentified"],
                                 non_erc20_transfer=classified["non_erc20_transfer"])
         liquidation = bool(classified["liquidation"])
+        swaps, errors = ([], []) if not success else self.decode_swaps(classified)
+        record["swaps"] = swaps
+        record["swap_decode_errors"] = errors
+        subject = {eoa} | ({contract} if contract else set())
+        helper_map = group_helpers(receipt, classified) if success else {}
+        accounts = subject | set(helper_map)
+        record["subject"] = dict(eoa=eoa, contract=contract, helpers=sorted(helper_map), helper_basis=helper_map)
+        for f in classified["flash"]:
+            if f["name"] == "Uniswap V3 Flash":
+                try:
+                    f["tokens"] = self.pool_tokens(f["emitter"])
+                except (RPCError, ValueError):
+                    pass
+        # A flash loan repaid with exactly its stated fee is funding, not another explanation of the profit.
+        funded = bool(classified["flash"]) and success and flash_repaid(classified, accounts)
+        flash_where = [where([f["log_index"] for f in classified["flash"]], "flash_loan_funding")] if funded else []
+        flash_note = "; flash loan repaid with its stated fee (funding, not an alternative)" if funded else ""
         alternatives = []
         if liquidation:
             alternatives.append(("liquidation", [l["log_index"] for l in classified["liquidation"]]))
-        if classified["flash"]:
+        if classified["flash"] and not funded:
             alternatives.append(("flash_loan", [f["log_index"] for f in classified["flash"]]))
         if classified["liquidity"]:
             alternatives.append(("liquidity_add_remove_or_fee_claim", [l["log_index"] for l in classified["liquidity"]]))
@@ -811,18 +900,12 @@ class Verifier:
             gates["alternatives"] = gate("alternative_observed", "; ".join(a for a, _ in alternatives),
                                          [where(i, a) for a, i in alternatives])
         elif classified["unidentified"]:
-            gates["alternatives"] = gate("pending", "unidentified events cannot be excluded",
-                                         [where([u["log_index"] for u in classified["unidentified"]])])
+            gates["alternatives"] = gate("pending", "unidentified events cannot be excluded" + flash_note,
+                                         [where([u["log_index"] for u in classified["unidentified"]])] + flash_where)
         else:
-            gates["alternatives"] = gate("met", "all receipt events are transfers, approvals, swaps, syncs or WETH wraps",
-                                         [where([], "all logs")])
-        swaps, errors = ([], []) if not success else self.decode_swaps(classified)
-        record["swaps"] = swaps
-        record["swap_decode_errors"] = errors
-        subject = {eoa} | ({contract} if contract else set())
-        helper_map = group_helpers(receipt, classified) if success else {}
-        accounts = subject | set(helper_map)
-        record["subject"] = dict(eoa=eoa, contract=contract, helpers=sorted(helper_map), helper_basis=helper_map)
+            gates["alternatives"] = gate("met", "all receipt events are transfers, approvals, swaps, syncs or WETH wraps"
+                                         + flash_note, [where([], "all logs")] + flash_where)
+        record["flash_loan_funding"] = funded
         deltas = net_deltas(classified["transfers"], accounts)
         record["net_token_deltas"] = {k: str(v) for k, v in sorted(deltas.items())}
         cycles = find_cycles(swaps) if success else []
@@ -865,7 +948,72 @@ class Verifier:
         flash_only = (record["status"] == "hold" and gates["alternatives"]["detail"] == "flash_loan"
                       and all(gates[k]["status"] == "met" for k in GATE_ORDER if k != "alternatives"))
         record["flash_loan_is_only_open_gate"] = flash_only
+        if record["status"] == "hold" and classified["liquidity"]:
+            record["lp_redemption"] = self.lp_redemption(record, receipt, classified, swaps, errors, accounts,
+                                                         deltas, block, fee_wei)
+            if record["lp_redemption"]["status"] == "met":
+                record["status"] = "lp_redemption"
+                record["reasons"].append("lp_redemption")
         return record
+
+    def lp_redemption(self, record, receipt, classified, swaps, errors, accounts, deltas, block, fee_wei):
+        """Separate type, never arbitrage: a token leaves the subject through decoded swaps and comes back
+        through a liquidity-removal leg (redemption_legs) on a closed token path; the subject ends with a
+        gain in exactly one token and no other change; every subject transfer is explained by swaps, flash
+        repayments and those legs; native balances reconcile; the gain exceeds gas. Events other than swaps/transfers are allowed only when they belong to
+        the legs (their Burn/Collect, the share token's and the Burn owner's own events) or are repaid flash
+        loans. Returns dict(status=met|not_met, detail, ...)."""
+        out = lambda ok, detail, **kw: dict(status="met" if ok else "not_met", detail=detail, **kw)
+        if errors:
+            return out(False, "swaps not fully decoded")
+        try:
+            legs = redemption_legs(receipt["logs"], classified, accounts, self.pool_tokens)
+        except (RPCError, ValueError) as error:
+            return out(False, "liquidity leg tokens unreadable: " + str(error)[:120])
+        if not legs:
+            return out(False, "no liquidity-removal leg paid the subject")
+        if len(deltas) != 1 or next(iter(deltas.values())) <= 0:
+            return out(False, "subject does not end with a gain in exactly one token", legs=legs)
+        gain = next(iter(deltas))
+        edges = [dict(log_index=-(i * 2 + j + 1), token_in=leg["lp_token"], token_out=token, amount_in=leg["lp_amount"],
+                      amount_out=amount, market=leg["pool"], kind=leg["kind"])
+                 for i, leg in enumerate(legs) for j, (token, amount) in enumerate(sorted(leg["outputs"].items()))]
+        # Negative log indices mark redemption edges; the path must use at least one of them.
+        paths = [c for c in find_cycles(swaps + edges)
+                 if any(l["log_index"] < 0 for l in c["legs"]) and any(l["log_index"] >= 0 for l in c["legs"])]
+        if not paths:
+            return out(False, "no closed token path through a liquidity-removal leg", legs=legs)
+        leg_logs = {i for leg in legs for i in leg["log_indices"]}
+        leg_pools = {leg["pool"] for leg in legs}
+        owners = {address_topic(l["topics"][1]) for l in classified["liquidity"]
+                  if l["name"] == "V3 Burn" and l["emitter"] in leg_pools and len(l["topics"]) > 1}
+        allowed = {leg["lp_token"] for leg in legs} | owners
+        other = [l["log_index"] for l in classified["liquidity"]
+                 if l["log_index"] not in leg_logs and not (l["emitter"] in leg_pools and l["name"] in ("V3 Burn", "V3 Collect"))]
+        other += [u["log_index"] for u in classified["unidentified"] if u["emitter"] not in allowed]
+        other += [l["log_index"] for k in ("lending", "non_erc20_transfer") for l in classified[k]]
+        if classified["flash"] and not record["flash_loan_funding"]:
+            other += [f["log_index"] for f in classified["flash"]]
+        if other:
+            return out(False, "events outside the redemption legs", legs=legs, log_indices=sorted(other))
+        v4_ok = all(s.get("v4_hooks") == ZERO for s in swaps if s["kind"] == "uniswap_v4")
+        explained, unexplained = explain_transfers(classified, swaps, accounts, v4_ok, legs)
+        if not explained:
+            return out(False, "transfers not explained by swaps, flash repayments and liquidity legs",
+                       legs=legs, unexplained=unexplained)
+        native = self.native_reconciliation(record["tx_hash"], block, accounts)
+        if native["status"] != "met":
+            return out(False, "transfers explained; " + native["reason"], legs=legs)
+        gas, basis = self.gas_in(gain, fee_wei, block)
+        if gas is None:
+            return out(False, basis["basis"], legs=legs)
+        net = deltas[gain] - gas
+        path = max(paths, key=lambda c: (c["start_token"] == gain, len(c["markets"]), len(c["legs"])))
+        return out(net > 0, f"subject net {deltas[gain]} {gain} raw - gas {decimal(gas)} = {decimal(Fraction(net))}",
+                   gain_token=gain, path_start_token=path["start_token"], net_profit_gain_token=decimal(Fraction(net)),
+                   path=[dict(log_index=l["log_index"], token_in=l["token_in"], token_out=l["token_out"],
+                              market=l["market"], kind=l["kind"]) for l in path["legs"]],
+                   legs=legs, native_reconciliation=native, gas_conversion=basis)
 
     def judge_cycle(self, record, gates, cycles, swaps, errors, classified, accounts, deltas, receipt,
                     block, tx_index, fee_wei, where):
@@ -1066,6 +1214,7 @@ def summarize(episodes, frames):
                     reasons=dict(Counter(x for r in rows for x in r["reasons"]).most_common()),
                     gate_status={k: dict(Counter(r["gates"][k]["status"] for r in rows)) for k in GATE_ORDER},
                     flash_loan_is_only_open_gate=sum(r["flash_loan_is_only_open_gate"] for r in rows),
+                    flash_loan_funding=sum(r["flash_loan_funding"] for r in rows),
                     closed_cycles=sum(bool(r["cycles"]) for r in rows),
                     examples={s: [r["tx_hash"] for r in rows if r["status"] == s][:3] for s in STATUSES})
     by_frame = {f["label"]: dict(frame=f, **block([e for e in episodes if e["target_label"] == f["label"]]))
@@ -1087,20 +1236,20 @@ def mask_hash(tx_hash):
 
 def masked_summary(result):
     """Markdown tables for the repository: addresses cut to first 6 / last 4, hashes to first 10 / last 4."""
-    lines = ["| 대상(표본 틀) | 집단 | 수집 거래 | 아비트라지 검증 | 청산 | 보류 | 비아비트라지 | 닫힌 순환 | 주요 사유 |",
-             "| --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
+    lines = ["| 대상(표본 틀) | 집단 | 수집 거래 | 아비트라지 검증 | 청산 | LP 회수 | 보류 | 비아비트라지 | 닫힌 순환 | 주요 사유 |",
+             "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
     for label, row in result["summary"]["by_target"].items():
         frame = row["frame"]
         reasons = ", ".join(f"{k} {v}" for k, v in list(row["reasons"].items())[:3])
         lines.append(f"| `{mask(frame['address'])}` ({frame['frame']}) | {frame['group']} | {row['transactions']} | "
-                     f"{row['arbitrage_validated']} | {row['liquidation']} | {row['hold']} | {row['not_arbitrage']} | "
-                     f"{row['closed_cycles']} | {reasons} |")
-    lines += ["", "| 송신 EOA | 거래 | 아비트라지 검증 | 청산 | 보류 | 비아비트라지 | 대표 거래 (상태별 첫 건) |",
-              "| --- | --- | --- | --- | --- | --- | --- |"]
+                     f"{row['arbitrage_validated']} | {row['liquidation']} | {row['lp_redemption']} | {row['hold']} | "
+                     f"{row['not_arbitrage']} | {row['closed_cycles']} | {reasons} |")
+    lines += ["", "| 송신 EOA | 거래 | 아비트라지 검증 | 청산 | LP 회수 | 보류 | 비아비트라지 | 대표 거래 (상태별 첫 건) |",
+              "| --- | --- | --- | --- | --- | --- | --- | --- |"]
     for eoa, row in result["summary"]["by_eoa"].items():
         examples = "; ".join(f"{s}: `{mask_hash(v[0])}`" for s, v in row["examples"].items() if v)
         lines.append(f"| `{mask(eoa)}` | {row['transactions']} | {row['arbitrage_validated']} | {row['liquidation']} | "
-                     f"{row['hold']} | {row['not_arbitrage']} | {examples} |")
+                     f"{row['lp_redemption']} | {row['hold']} | {row['not_arbitrage']} | {examples} |")
     gates = result["summary"]["total"]["gate_status"]
     lines += ["", "| 근거 | " + " | ".join(("met", "not_met", "pending", "alternative_observed")) + " |",
               "| --- | --- | --- | --- | --- |"]
