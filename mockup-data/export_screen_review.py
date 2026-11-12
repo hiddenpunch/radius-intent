@@ -1,8 +1,8 @@
 """300개 주소 검사 결과(review_report.json)에서 #/screen 화면에 쓰는 필드만 뽑는다.
 
 사용: python3 export_screen_review.py [review_report.json] [출력 경로]
-보고서를 안 주면 DEFAULT_REPORT(직접 근거 검증기를 켠 deliverables-v7-direct)를 쓴다.
-검증기 도입 전 결과(deliverables-v6)를 다시 만들려면 그 review_report.json 경로를 준다.
+보고서를 안 주면 DEFAULT_REPORT(직접 근거 검증기 v2 를 켠 deliverables-v8-direct)를 쓴다.
+검증기 도입 전(deliverables-v6)·검증기 v1(deliverables-v7-direct) 결과를 다시 만들려면 그 review_report.json 경로를 준다.
 기본 출력은 이 폴더의 screen_review.json. 원본 전체는 레포에 넣지 않는다.
 판정·점수는 원본 값을 그대로 옮기고, 화면에서 다시 계산하지 않는다.
 근거 거래의 블록·시각·토큰 수량·원문 위치는 보고서 옆 */raw/<주소>.json(Alchemy 전송 원문)에서 찾는다.
@@ -14,7 +14,7 @@ from datetime import datetime, timezone, timedelta
 
 HERE = pathlib.Path(__file__).resolve().parent
 GROUPS = ("automation_suspect", "insufficient", "pending_data")
-DEFAULT_REPORT = "radius-data/random300/deliverables-v7-direct/review_report.json"  # 레포 밖 (v6: deliverables-v6)
+DEFAULT_REPORT = "radius-data/random300/deliverables-v8-direct/review_report.json"  # 레포 밖 (v6: deliverables-v6, 검증기 v1: deliverables-v7-direct)
 
 
 def raw_moves(raw, h):
@@ -158,7 +158,7 @@ def main():
         sys.exit("review_report.json 없음: 경로를 인자로 주세요")
     dst = pathlib.Path(sys.argv[2]) if len(sys.argv) > 2 else HERE / "screen_review.json"
     raw = src.read_bytes()
-    name = "/".join(src.resolve().parts[-4:])  # radius-data/random300/deliverables-v7-direct/review_report.json
+    name = "/".join(src.resolve().parts[-4:])  # radius-data/random300/deliverables-v8-direct/review_report.json
     data = export(json.loads(raw), raw, name, src.resolve().parent.parent)
     dst.write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     print("written", dst, len(data["addresses"]), "addresses", data["counts"])

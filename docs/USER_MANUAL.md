@@ -186,12 +186,15 @@ PORT=8792 python3 site-server/server.py    # http://127.0.0.1:8792
 | 8 | `python3 data-pipeline/direct_evidence.py --targets radius-data/direct_evidence/targets_random300.json --out radius-data/direct_evidence/random300 --n 50 --offline` | 약 10초 | 13,251건: 검증 72, 청산 0, LP 회수 0, 보류 5,084, 아님 8,095. 가린 요약 동일 |
 | 9 | `python3 data-pipeline/collect_answer_set.py --out radius-data/answer_set --offline` | 1초 미만 | `label_sheet.csv`, `tx_hashes.txt` 동일 |
 | 10 | `python3 data-pipeline/direct_evidence.py --tx-list radius-data/answer_set/tx_hashes.txt --out radius-data/answer_set --cache radius-data/answer_set/raw --offline` | 1초 미만 | 184건: 검증 19, 청산 0, LP 회수 0, 보류 119, 아님 46 |
+| 10-1 | 6~8번을 검증기 v2 결과로: `--out` 을 `radius-data/direct_evidence/known_arb5_v2`, `controls_v2`, `random300_v2` 로, 각각 `--cache radius-data/direct_evidence/cache` 를 붙임 | 측정 안 함 | 알려진 5개 600건: 검증 2, 청산 65, LP 회수 77, 보류 143, 아님 313. 대조군 550건: 검증 13, 보류 315, 아님 222. 무작위 300개 13,251건: 검증 521, 보류 4,633, 아님 8,097. 결과 동일 |
+| 10-2 | 10번에 `--predictions-name predictions_v2.json` | 1초 미만 | 184건: 검증 46, 청산 0, LP 회수 0, 보류 89, 아님 49 |
+| 10-3 | `python3 data-pipeline/evaluate_answer_set.py --data radius-data` | 1초 미만 | `mockup-data/answer_set_eval.json` 동일 (v1·v2 나란히, 2차 블라인드 포함) |
 | 11 | `python3 data-pipeline/verify_pokt_link.py` 다음 `python3 data-pipeline/replay_pokt_candidates.py` | 짧음 | 네트워크 없이 동작 |
 | 12 | `python3 data-pipeline/apply_criteria.py` | 짧음 | 저장된 `criteria_case_results.json`, `CRITERIA_CASE_RESULTS.md` 와 동일 |
 
 오프라인 재실행에서 달라지는 값은 생성 시각(`generated_at`), 신규 요청 수, 파일 경로뿐입니다. 예외로, 9번의 `candidates.json` 은 `cache_requests_by_method` 도 달라질 수 있습니다. 같은 캐시 폴더에 10번의 검증기 요청이 나중에 더해졌기 때문입니다.
 
-직접 근거 검증기 결과를 주소 선별 단계에 반영하려면 4번에 `--direct-evidence radius-data/direct_evidence/random300/results.json` 을 붙이고 `--out` 을 다른 폴더(예: `deliverables-v7-direct`)로 줍니다. 이 입력이 있어야 아비트라지 단계가 열립니다. 저장된 결과는 정황 강함 4, 에피소드 근거 5, 자동화 의심 127, 판정 보류 61, 근거 부족 103 입니다.
+직접 근거 검증기 결과를 주소 선별 단계에 반영하려면 4번에 `--direct-evidence radius-data/direct_evidence/random300_v2/results.json` 을 붙이고 `--out` 을 다른 폴더(`deliverables-v8-direct`)로 줍니다(약 90초). 이 입력이 있어야 아비트라지 단계가 열립니다. 저장된 결과는 정황 강함 9, 에피소드 근거 16, 자동화 의심 123, 판정 보류 61, 근거 부족 91 입니다. 검증기 v1 결과(`random300/results.json`)로 만든 이전 묶음은 `deliverables-v7-direct`(정황 강함 4, 에피소드 근거 5, 자동화 의심 127, 판정 보류 61, 근거 부족 103)입니다.
 
 다음 명령은 증거 DB(`data-pipeline/output/base-pilot/evidence.sqlite`)가 필요한데, 확인한 환경에 이 파일이 없어 돌려 보지 못했습니다: `prices.py --offline`, `pipeline.py collect --offline`, `analyze_cases.py --offline`, `verify_atomic.py --offline`.
 
@@ -218,7 +221,7 @@ PORT=8792 python3 site-server/server.py    # http://127.0.0.1:8792
 | 단계 | 위치 | Git |
 | --- | --- | --- |
 | 주소 선별 원문·결과 | `radius-data/random300/review-v3/`, `selected-v4/` | 제외 |
-| 주소 선별 보고서 묶음 | `radius-data/random300/deliverables-v6/` (검증기 반영본 `deliverables-v7-direct/`) | 제외 |
+| 주소 선별 보고서 묶음 | `radius-data/random300/deliverables-v6/` (검증기 반영본 `deliverables-v8-direct/`, 이전 v1 반영본 `deliverables-v7-direct/`) | 제외 |
 | 직접 근거 검증기 | `radius-data/direct_evidence/<실행>/results.json`, `masked-summary.md`, 공유 캐시 `radius-data/direct_evidence/cache/` | 제외 |
 | 정답셋 | `radius-data/answer_set/` (`candidates.json`, `tx_hashes.txt`, `label_sheet.csv`, `predictions.json`, 캐시 `raw/`) | 제외 |
 | 판정 기준 v2 | `data-pipeline/criteria_case_results.json`, `data-pipeline/CRITERIA_CASE_RESULTS.md` | 포함 |
@@ -232,7 +235,10 @@ PORT=8792 python3 site-server/server.py    # http://127.0.0.1:8792
 ```bash
 # 1) 주소 선별: 3.3절 1~5번
 # 2) 화면용 주소 검사 결과 (mockup-data/screen_review.json)
-python3 mockup-data/export_screen_review.py radius-data/random300/deliverables-v6/review_report.json
+python3 mockup-data/export_screen_review.py   # 기본 입력 radius-data/random300/deliverables-v8-direct/review_report.json
+# 2-1) 검증기 화면 자료와 정답셋 평가 (mockup-data/direct_evidence.json, answer_set_eval.json)
+python3 mockup-data/export_direct_evidence.py
+python3 data-pipeline/evaluate_answer_set.py --data radius-data
 # 3) 판정 기준 v2 사례: 3.3절 11~12번
 # 4) 기대값 (mockup-data/verify_expected.json). radius-data 가 있는 PC 에서 실행
 python3 mockup-data/verify_expected.py
@@ -243,11 +249,12 @@ python3 -m unittest discover -s llm-baseline
 node mockup-data/test_rules.js
 node mockup-data/test_criteria_screen.js
 node mockup-data/test_screen_review.js
+node mockup-data/test_evidence.js
 node mockup-data/test_verify.js
 ```
 
 확인한 결과: `export_screen_review.py` 는 내보낸 시각만 다르고, `verify_expected.py` 는 생성 시각만 다르며 검사 34개 중 3개 제외입니다. `deploy/build.sh` 는 약 2초 걸립니다.
-data-pipeline 테스트 182개 통과, llm-baseline 테스트 22개 통과, node 테스트 4개 모두 통과했습니다.
+data-pipeline 테스트 232개 통과, llm-baseline 테스트 22개 통과, node 테스트 5개 모두 통과했습니다(2026-11-12, 검증기 v2).
 
 `deploy/build.sh` 는 완전히 오프라인이 아닙니다. 주소 프로필의 논스를 공개 RPC 에 물어보며, 실패하면 그 값을 비워 두고 빌드를 계속합니다.
 

@@ -39,7 +39,7 @@
 | 2. 주소 선별 | 1단계 `results.json`, 선정 10건 원문, 기준 문서 | 규칙 엔진 결과로 3개 항목 점수를 매기고 단계를 붙임. 선정 10건은 자금 흐름과 순증가 원문 검사를 덧붙임 | `review_report.json`, CSV, PDF, 검사표 | `screen_checks.py`, `screen_scoring.py`, `screen_flows.py`, `build_screen_report.py` |
 | 3. 직접 근거 검증 | 대상 목록 (`targets_*.json`) 또는 거래 해시 목록 | 거래마다 영수증·직전 블록 상태·잔고를 받아 필수 근거 7개를 판정하고 5개 상태 중 하나를 붙임 | `results.json` 또는 `predictions.json`, `masked-summary.md`, 원문 캐시 | `data-pipeline/direct_evidence.py` |
 | 3-1. 정답셋 후보 | 공개 블록 구간 3개 | 검증기와 무관한 규칙으로 거래를 골라 빈 라벨 시트를 만듦 | `candidates.json`, `tx_hashes.txt`, `label_sheet.csv` | `data-pipeline/collect_answer_set.py` |
-| 3-2. 정답셋 평가 | 정답셋 `predictions.json`, 독립 라벨·재판정 CSV, 300개 주소 `results.json` | 최종 라벨(재판정이 우선)과 검증기 상태를 대조해 정밀도·재현율·신뢰구간 계산 | `mockup-data/answer_set_eval.json` | `data-pipeline/evaluate_answer_set.py` |
+| 3-2. 정답셋 평가 | 정답셋 `predictions_v2.json`(+ v1 `predictions.json`), 독립 라벨·재판정 CSV, 300개 주소 `results.json`(v2, v1), 2차 블라인드 키·라벨 | 최종 라벨(재판정이 우선)과 검증기 상태를 대조해 정밀도·재현율·신뢰구간 계산, v1·v2 나란히((a) 전체, (b) 재판정 58건 밖), 새로 검증한 300개 주소 거래의 라벨러 일치율 | `mockup-data/answer_set_eval.json` | `data-pipeline/evaluate_answer_set.py`, `data-pipeline/build_blind_v2.py` |
 | 4. 판정 기준 v2 | 사례 입력 `criteria_case_inputs.json` | 매수·매도 짝을 고르고(`link_candidates`), 손익을 나눠(`decompose`) 수치 조건과 근거 조건을 평가 | `criteria_case_results.json`, `CRITERIA_CASE_RESULTS.md` | `apply_criteria.py`, `criteria_v2.py`, `link_candidates.py`, `prices.py` |
 | 5. 화면 | 위 산출물 JSON | 사이트용 JSON 으로 옮기고, 기대값을 따로 계산해 대조한 뒤 한 HTML 파일에 넣음 | `mockup-data/screen_review.json`, `mockup-data/verify_expected.json`, `site/index.html` | `mockup-data/export_screen_review.py`, `verify_expected.py`, `build_mockup.py`, `deploy/build.sh` |
 
@@ -108,7 +108,7 @@ Alchemy 응답에는 함수·컨트랙트 이름이 없어 R1 cycle 의 브리�
 
 | 함수 | 입력 | 출력 | 설명 |
 | --- | --- | --- | --- |
-| `direct_episodes(direct, address)` | 검증기 `results.json` dict, 주소 | 인정한 에피소드 목록 | 검증기 버전이 `direct-evidence-v1` 이고, 이 주소가 보낸 거래이며, 필수 근거 7개가 모두 `met` 이고 각 근거에 원문 위치가 있는 거래만 인정. 상태와 근거가 어긋나면 오류 |
+| `direct_episodes(direct, address)` | 검증기 `results.json` dict, 주소 | 인정한 에피소드 목록 | 검증기 버전이 `direct-evidence-v1` 또는 `direct-evidence-v2`(`DIRECT_VERSIONS`) 이고, 이 주소가 보낸 거래이며, 필수 근거 7개가 모두 `met` 이고 각 근거에 원문 위치가 있는 거래만 인정. 상태와 근거가 어긋나면 오류 |
 | `validated_episodes(review, address, direct=None)` | 검토자 입력, 주소, 검증기 결과 | 에피소드 목록 | 검토자 입력의 형식은 검사하지만 승격에는 쓰지 않는다. 항상 `direct_episodes` 결과를 돌려준다 |
 | `score(result, review=None, config=None, direct=None)` | 주소 결과, 검토 입력, 가중치 설정, 검증기 결과 | `scoring` dict (`components`, `score`, `level`, `label` 등) | 아래 점수와 단계 규칙 |
 | `apply(result, review=None, config=None, direct=None)` | 같음 | 없음 (결과를 고침) | `scoring`, `group`, `assessment` 를 채우고 `arbitrage_status='unverified'` 로 둔다 |
@@ -151,9 +151,10 @@ else:
 CLI: `--all-results`, `--selected-dir`, `--reference`, `--out` 필수. 선택: `--font`(기본 `/System/Library/Fonts/Supplemental/AppleGothic.ttf`, macOS 경로), `--episode-reviews`, `--direct-evidence`.
 출력: `review_report.json`, `300주소_재검토요약.csv`, `자금흐름_조사.json`, `자금흐름_거래근거.csv`, `담당자_검사표.json`, `선정한10건_재검토_검사표.pdf`.
 
-### 2.6 `data-pipeline/direct_evidence.py` (버전 `direct-evidence-v1`)
+### 2.6 `data-pipeline/direct_evidence.py` (버전 `direct-evidence-v2`)
 
 거래 1건의 영수증 로그로 필수 근거 7개를 판정한다. trace 를 쓰지 않으므로(무료 플랜에서 막힘) 내부 호출은 로그로만 추정하고, 네이티브 ETH 는 블록 단위 잔고로 대사한다.
+v2 는 이름 붙인 규칙 11개(`RULES`, 결과 파일의 `rules` 키)를 더했다. 규칙별 내용과 확인 사례는 `data-pipeline/reports/DIRECT_EVIDENCE.md` 7절.
 
 원문 접근과 해석:
 
@@ -163,34 +164,47 @@ CLI: `--all-results`, `--selected-dir`, `--reference`, `--out` 필수. 선택: `
 | `Source(out, key=None, offline=False, transport=None)` | 캐시 폴더, 키, 오프라인 여부, 시험용 전송 함수 | 객체 | 응답을 바이트 그대로 `responses/` 에 SHA-256 과 함께 저장. 허용 메서드 목록 밖이거나 `latest` 같은 움직이는 블록 태그면 거부. 오프라인에서 캐시가 없으면 오류 |
 | `Source.call(self, method, params)` | 메서드, 인자 | 결과 | 캐시 우선, 없으면 요청(간격 0.15초, 최대 6회, 대기 2·(시도+1)초) |
 | `Source.ref(self, method, params)` | 같음 | `{method, response}` | 근거에 붙일 원문 파일 위치 |
-| `classify_logs(logs)` | 영수증 로그 | 분류 dict | `swaps`, `transfers`, `wraps`, `flash`, `liquidation`, `liquidity`, `lending`, `non_erc20_transfer`, `unidentified` 등으로 나눔 |
+| `classify_logs(logs)` | 영수증 로그 | 분류 dict | `swaps`, `transfers`, `wraps`, `flash`, `liquidation`, `liquidity`, `lending`, `non_erc20_transfer`, `unidentified`, `vault_swap_logs`(Balancer V3) 등으로 나눔 |
 | `decode_any_swap(log, tokens)` | Swap 로그, 풀 토큰 | 스왑 다리 dict | Uniswap V2, Aerodrome V2, V3 호환, Pancake V3, Uniswap V4 |
+| `decode_vault_swap(log)` | Balancer V3 Vault Swap 로그 | 스왑 다리 dict | 시장 = 풀(topic 1), 정산 = Vault. 규칙 `balancer_v3_swap` |
+| `asset(token)`, `cycle_view(swaps)` | 토큰, 스왑 다리 | 자산 주소, 순환용 다리 | 네이티브 ETH(0x0)를 WETH 로 합치고 둘 사이 랩은 순환에서 뺀다. 규칙 `eth_weth_one_asset` |
+| `generic_legs(logs, classified, accounts, excluded)` | | 후보 다리 목록 | 해석 못 한 시장 중 이 거래에서 한 토큰을 받고 다른 한 토큰을 낸, 자기 로그가 있는 컨트랙트. 규칙 `generic_market` (공개 시장 확인은 `Verifier.public_market`) |
+| `code_contains(code, address)`, `delegation_target(code)` | 바이트코드, 주소 | 참/거짓, 위임 대상 | 바이트 경계에 맞춘 20바이트 검색, EIP-7702 위임(`0xef0100…`) 대상. 규칙 `recipient_hardcoded_or_owner` |
 | `find_cycles(swaps, max_legs=MAX_CYCLE_LEGS)` | 스왑 다리 목록 | 닫힌 순환 목록 | 같은 토큰에서 출발해 같은 토큰으로 돌아오는 스왑 경로. 최대 6다리 |
 | `net_deltas(transfers, accounts)` | Transfer 목록, 주체 주소 집합 | 토큰별 순변화 | |
 | `wrap_adjusted(deltas, wraps, accounts)` | 순변화, WETH 감싸기·풀기 | 보정된 순변화 | |
-| `helpers(classified, swaps, subject, protocol)` | 분류, 스왑, 주체, 프로토콜 | 보조 실행 주소 | 거래 안에서 자금을 받아 넘기기만 하는 주소(pass_through) 또는 주체와 직접 연결된 주소(direct_link) |
-| `group_helpers(receipt, classified)`, `transaction_group(receipt, classified)` | 영수증, 분류 | 주소 집합 | 주체 묶음(EOA + 호출 컨트랙트 + 보조 실행 주소) |
+| `helpers(classified, swaps, subject, protocol, exclude=(), dropped=None)` | 분류, 스왑, 주체, 프로토콜, 뺄 주소 | 보조 실행 주소 | 거래 안에서 자금을 받아 넘기기만 하는 주소(pass_through) 또는 주체와 직접 연결된 주소(direct_link). 공개 라우터(`PUBLIC_ROUTERS`)와 `exclude` 는 빼고 `dropped` 에 이유를 적는다 |
+| `subject_of(receipt)` | 영수증 | 주소 집합 | EOA + 호출 컨트랙트. 호출 대상이 공개 라우터면 EOA 만 |
+| `group_helpers(receipt, classified, exclude=(), dropped=None)`, `transaction_group(receipt, classified, exclude=())` | 영수증, 분류 | 주소 집합 | 주체 묶음(EOA + 호출 컨트랙트 + 보조 실행 주소). V4 PoolManager·Balancer V3 Vault 는 보조 주소가 될 수 없다 |
+| `shared_helpers(helper_users)`, `mark_shared_helpers(verifier, hashes)` | {보조 주소: [(EOA, 호출 대상)]}, 실행 묶음 | 공유 보조 주소 집합 | 같은 EOA 이거나 공개 라우터가 아닌 같은 호출 대상을 쓰면 관련 송신자. 무관한 묶음 둘 이상이 쓴 보조 주소는 어느 주체에도 넣지 않는다. 규칙 `shared_helper_not_subject` |
 | `flash_terms(flash)`, `lender_status(classified, accounts)`, `flash_repaid(classified, accounts)` | 플래시론 이벤트 등 | 조건, 상환 여부 | 명시 수수료까지 정확히 갚았으면 자금 조달로 본다 |
-| `explain_transfers(classified, swaps, accounts, v4_tokens_ok, redemptions=())` | | (설명 여부, 설명 안 된 전송) | 주체의 모든 Transfer 가 해석된 시장·플래시론 상환·회수 다리로 설명되는지. 설명 안 된 이유: `pool_boundary_mismatch`, `v4_settlement_mismatch`, `flash_repayment_mismatch`, `mint_or_burn`, `counterparty_not_a_decoded_market` |
+| `market_boundaries(classified, swaps, v4_tokens_ok=True, redemptions=())` | | (풀별 일치, 정산 컨트랙트별 일치) | 풀: 받은·낸 양이 스왑 양과 정확히 같음. 정산 컨트랙트(V4 PoolManager, Balancer V3 Vault): 토큰별 Transfer 순액이 정산한 스왑의 순액과 같음(스왑이 없으면 0). 네이티브 ETH 다리는 빼고 잔고 대사로 확인. 규칙 `v4_settlement_exact` |
+| `v4_native_settlement(swaps)` | 스왑 다리 | wei | V4 PoolManager 가 내준(+)·받은(-) 네이티브 ETH |
+| `explain_transfers(classified, swaps, accounts, v4_tokens_ok, redemptions=())` | | (설명 여부, 설명 안 된 전송) | 주체의 모든 Transfer 가 해석된 시장·플래시론 상환·회수 다리로 설명되는지(`market_boundaries` 사용). 설명 안 된 이유: `pool_boundary_mismatch`, `v4_settlement_mismatch`, `flash_repayment_mismatch`, `mint_or_burn`, `counterparty_not_a_decoded_market` |
+| `delivered_outside(classified, swaps, accounts)` | | 전송 목록 | 시장 출력이 주체도 시장도 아닌 주소로 간 것. 있으면 실패한 같은 자산·순수익 근거로 `not_arbitrage` 를 내지 않는다(규칙 `unlinked_value_blocks_negative`) |
+| `side_events(classified, accounts, exact_markets)` | | (인정, 거부) | 자금 흐름이 met 일 때 대안이 아닌 미식별 이벤트: 주체, 흐름이 정확히 맞은 시장, 어떤 Transfer 에도 끼지 않은 컨트랙트가 낸 것. ERC-6909·1155 이동 이벤트는 거부. 규칙 `side_events_not_alternatives` |
 | `redemption_legs(logs, classified, accounts, tokens_of)` | | 회수 다리 목록 | V2 LP 소각(`v2_burn`), 지분 소각 + V3 `Burn`·`Collect`(`share_burn_v3_collect`) |
 | `marginal_rate(leg, state)` | 다리, 직전 풀 상태 | 수수료 반영 한계 교환비 | |
 | `v2_fee(leg, reserves, token0)` | | 수수료 비율 또는 없음 | 실제 교환량에서 역산. 10% 이상이면 없음 |
 | `gap_share(cycle, rates)` | 순환, 다리별 교환비 | `price_gap_share` 등 | 2다리는 `criteria_v2.decompose` 로 계산. 3다리 이상은 한 거래 안이라 시간 성분이 0이므로, 교환비 곱이 1보다 크면 1, 아니면 0 |
 | `gate(status, detail, evidence=())` | 상태, 설명, 근거 | 근거 dict | 상태는 `met`, `not_met`, `pending`, `alternative_observed` |
-| `decide(gates, liquidation, transfers_explained=False)` | 근거 7개, 청산 여부, 전송 설명 여부 | 상태 문자열 | 아래 규칙 |
+| `decide(gates, liquidation, transfers_explained=False, native_settled=True, value_left_unlinked=False)` | 근거 7개, 청산 여부, 전송 설명 여부, 네이티브 대사 여부, 연결 안 된 곳으로 나간 가치 여부 | 상태 문자열 | 아래 규칙 |
 
 `Verifier(src, to_block=DEFAULT_TO_BLOCK)`:
 
 | 메서드 | 입력 | 출력 | 설명 |
 | --- | --- | --- | --- |
 | `pool_tokens(self, pool)`, `v4_key(self, pool_id)`, `is_stable(self, pool)` | 풀 | 토큰 쌍 등 | `eth_call` 로 읽고 캐시 |
-| `decode_swaps(self, classified)` | 분류 | (스왑, 해석 오류) | |
-| `pre_trade_state(self, leg, block, tx_index)` | 다리, 블록, 거래 순번 | 직전 풀 상태 또는 `reason` | 같은 블록의 앞선 거래가 남긴 마지막 풀 로그, 없으면 직전 블록 상태. hook 이 있는 V4 풀은 지원하지 않음 |
+| `decode_swaps(self, classified)`, `decode_vault_swaps(self, classified)` | 분류 | (스왑, 해석 오류) | V4 다리에는 풀 키의 `v4_hooks` 를 붙인다 |
+| `public_market(self, market, block, tx_hash, eoa, contract)` | 시장, 블록, 거래, 송신자, 호출 대상 | `{ok, reason, used_by, sources}` | 코드가 있고, 블록 -5~+4, -15~-6, +5~+14 창(eth_getLogs 10블록 제한)에서 송신자·호출 대상이 모두 다른 거래가 그 시장 로그를 냈는지. 창마다 다른 거래 3건까지 확인 |
+| `generic_markets(self, record, receipt, classified, decoded, accounts)` | | 인정한 일반 시장 다리 | 닫힌 순환에 드는 후보만 `public_market` 으로 확인. 확인 기록은 `generic_markets` |
+| `code_at(self, account, block)`, `owner_of(self, account, block)`, `linked_recipients(self, receipt, classified, accounts, candidates, block)` | | 코드, owner, {수령 주소: 근거} | 이익만 받은 밖 주소가 호출 컨트랙트 코드에 박혀 있거나 그 `owner()` 이면 토큰 계정에 넣는다 |
+| `pre_trade_state(self, leg, block, tx_index)` | 다리, 블록, 거래 순번 | 직전 풀 상태 또는 `reason` | 같은 블록의 앞선 거래가 남긴 마지막 풀 로그, 없으면 직전 블록 상태. 훅 V4 풀은 그 풀의 slot0 과 Swap 이벤트 fee 를 쓰고, 호출 쪽에서 체결이 그 가격(수수료 뺌)보다 좋지 않은지 확인한다(`v4_hook_price_check`). 일반 시장·Balancer V3 는 `execution_rate=True` 를 돌려 체결 비율로 값을 매긴다(`execution_rate_for_opaque_markets`) |
 | `gas_in(self, token, fee_wei, block)` | 시작 토큰, 가스비, 블록 | (환산 가스비, 근거) | WETH 는 1:1. USDC 는 Uniswap V3 WETH/USDC 0.05% 풀(`0xd0b5…f224`) 직전 블록 slot0 으로 환산. 풀 주소는 팩토리 `getPool` 로 확인. 그 밖의 토큰은 환산하지 않음 |
-| `native_reconciliation(self, tx_hash, block, accounts)` | 거래, 블록, 주체 묶음 | `met` 또는 `pending` | 블록 전후 잔고 차이 = 같은 블록의 주체 묶음 거래들의 (WETH 풀기 - 감싸기) - 가스비 - 밖으로 보낸 ETH + 받은 ETH. 정수로 정확히 같아야 `met`. 묶음은 최대 4회까지 넓힌다 |
+| `native_reconciliation(self, tx_hash, block, accounts, extra_native=0, attribute_shortfall=False)` | 거래, 블록, 주체 묶음, V4 네이티브 정산, 부족분 귀속 여부 | `met` 또는 `pending` | 블록 전후 잔고 차이 = 같은 블록의 주체 묶음 거래들의 (WETH 풀기 - 감싸기) - 가스비 - 밖으로 보낸 ETH + 받은 ETH + `extra_native`. 정수로 정확히 같아야 `met`. 묶음은 최대 4회까지 넓힌다. `attribute_shortfall` 이면 잔고가 적게 남은 경우에 한해, 모은 다른 그룹 거래가 모두 실패했고 블록 전체에서 그룹 주소가 보내거나 받은 다른 성공 거래가 없을 때 부족분을 `shortfall_wei`(지급)로 적고 `met` (`native_outflow_as_cost`). v2 필드: `v4_native_wei`, `value_net_wei`, `shortfall_wei`, `rule`, `other_block_transactions` |
 | `assess(self, tx_hash, timestamp=None)` | 거래 해시 | 에피소드 dict | 거래 1건 판정의 시작점 |
 | `lp_redemption(self, record, receipt, classified, swaps, errors, accounts, deltas, block, fee_wei)` | | `met`/`not_met` | 아래 상태 정의의 6개 조건 |
-| `judge_cycle(self, record, gates, cycles, swaps, errors, classified, accounts, deltas, receipt, block, tx_index, fee_wei, where)` | | 없음 (근거를 채움) | 닫힌 순환이 있을 때 나머지 근거를 판정 |
+| `judge_cycle(self, record, gates, cycles, swaps, errors, classified, accounts, deltas, receipt, block, tx_index, fee_wei, where)` | | 맥락 dict (`cash_met`, `native_settled`, `token_accounts`, `value_left_unlinked`, `exact_markets`) | 닫힌 순환이 있을 때 나머지 근거를 판정. 순수익은 ETH·WETH 를 합친 `net_asset_deltas` 로 잰다 |
 
 대상 선정과 출력:
 
@@ -199,12 +213,12 @@ CLI: `--all-results`, `--selected-dir`, `--reference`, `--out` 필수. 선택: `
 | `top_peer(raw)` | 주소 선별 원문 | (최다 상대, 비중) | |
 | `plan_targets(src, addresses, raw_dir, group, to_block, repeat_share=0.8, eoa_only=False)` | | 대상 목록 | 최다 상대가 코드가 있는 컨트랙트이고 송신의 80% 이상이면 그 컨트랙트 틀, 아니면 EOA 틀. `eoa_only` 면 항상 EOA 틀 |
 | `transfer_list(src, direction, address, to_block, wanted, categories=("external",))` | | (행, 페이지 정보) | 최대 10페이지 |
-| `run(src, targets, n, to_block, progress=print)` | 대상, 대상당 거래 수 | 결과 dict | 대상마다 최근 n건 판정 |
-| `run_tx_list(src, hashes, to_block, progress=print)` | 거래 해시 목록 | 예측 dict | 정답셋용 |
+| `run(src, targets, n, to_block, progress=print)` | 대상, 대상당 거래 수 | 결과 dict | 모든 대상의 표본을 먼저 모으고 `mark_shared_helpers` 다음에 대상마다 최근 n건 판정 |
+| `run_tx_list(src, hashes, to_block, progress=print)` | 거래 해시 목록 | 예측 dict | 정답셋용. 판정 전에 `mark_shared_helpers` |
 | `summarize(episodes, frames)` | | 요약 | 대상·EOA·전체별 상태 수 |
 | `mask(address)`, `mask_hash(tx_hash)`, `masked_summary(result)` | | 문자열 | 주소 앞 6자·끝 4자, 해시 앞 10자·끝 4자 |
 
-CLI: `--targets PATH` 또는 `--tx-list PATH` 중 하나 필수, `--out DIR` 필수. `--plan ADDR_FILE --raw-dir DIR` 을 주면 `--targets` 경로에 대상 목록만 쓰고 끝난다(`--group`, `--eoa-only` 는 이때만 쓴다). `--cache`(기본 `<out>/../cache`), `--n`(기본 200, 1~200만 허용), `--to-block`(기본 `0x32B7F9A` = 53,182,362), `--offline`.
+CLI: `--targets PATH` 또는 `--tx-list PATH` 중 하나 필수, `--out DIR` 필수. `--predictions-name`(기본 `predictions.json`, `--tx-list` 출력 파일 이름; v2 는 `predictions_v2.json`). `--plan ADDR_FILE --raw-dir DIR` 을 주면 `--targets` 경로에 대상 목록만 쓰고 끝난다(`--group`, `--eoa-only` 는 이때만 쓴다). `--cache`(기본 `<out>/../cache`), `--n`(기본 200, 1~200만 허용), `--to-block`(기본 `0x32B7F9A` = 53,182,362), `--offline`.
 
 상태 결정 규칙:
 
@@ -217,6 +231,11 @@ if all(s == "met" for s in states.values()):
 if states["successful_execution"] == "not_met":
     return "not_arbitrage"
 if "not_met" in states.values() and (states["complete_cash_flow"] in ("met", "not_met") or transfers_explained):
+    failed = {k for k, v in states.items() if v == "not_met"}
+    if value_left_unlinked and failed <= {"same_asset_quantity", "net_profit"}:
+        return "hold"
+    if not native_settled and "same_asset_quantity" in failed and failed <= {"same_asset_quantity", "net_profit"}:
+        return "hold"
     return "not_arbitrage"
 return "hold"
 ```
@@ -230,11 +249,11 @@ return "hold"
 | --- | --- | --- | --- |
 | `successful_execution` | `receipt.status=1` | 실패 거래 | - |
 | `distinct_markets` | 대표 순환이 시장 2개 이상을 지남 | 1개 | 순환 없음이고 해석 못 한 로그가 있을 때 |
-| `same_asset_quantity` | 순환이 시작 토큰에서 닫히고 주체에 다른 토큰이 남지 않음 | 다른 토큰이 남음 | 해석 못 한 스왑, 네이티브 ETH V4 다리, 주체와 로그로 연결되지 않은 실행 |
-| `complete_cash_flow` | 주체의 Transfer 가 모두 설명되고 네이티브 대사 `met` | (순환 없음일 때만) | 설명 안 된 전송, 순환이 시장 사이에서 닫히지 않음, 네이티브 대사 불일치 |
+| `same_asset_quantity` | 순환이 시작 토큰에서 닫히고 주체에 다른 토큰이 남지 않음(ETH·WETH 는 한 자산) | 다른 토큰이 남음 | 해석 못 한 스왑, 주체와 로그로 연결되지 않은 실행, 네이티브 대사 안 된 채 ETH/WETH 가 남음 |
+| `complete_cash_flow` | 주체의 Transfer 가 모두 설명되고 네이티브 대사 `met` | (순환 없음일 때만) | 설명 안 된 전송, ERC-6909·1155 이동 이벤트, 같은 자산 근거가 pending, 네이티브 대사 불일치 |
 | `net_profit` | 시작 토큰 순증가 - 환산 가스비 > 0 | 0 이하 | 자금 흐름 미확인, 가스비 환산 불가 |
-| `price_gap_source` | 직전 상태 기준 가격차 비중 ≥ 0.7 | 0.7 미만 | 순환·순수익 조건 미충족, 직전 가격을 읽지 못함 |
-| `alternatives` | 로그가 모두 전송·승인·스왑·sync·WETH 감싸기, 또는 상환이 맞은 플래시론 | - (`alternative_observed`: 청산, 상환이 안 맞은 플래시론, 유동성 추가·회수, 대출·보상 이벤트, NFT 등 비 ERC-20 전송) | 이름을 모르는 이벤트 |
+| `price_gap_source` | 직전 상태 기준 가격차 비중 ≥ 0.7 | 0.7 미만 | 순환·순수익 조건 미충족, 직전 가격을 읽지 못함, 훅 풀 체결이 직전 가격보다 좋음, 모든 다리가 체결 비율 |
+| `alternatives` | 로그가 모두 전송·승인·스왑·sync·WETH 감싸기, 또는 상환이 맞은 플래시론. 자금 흐름이 met 이면 `side_events` 가 인정한 미식별 이벤트도 | - (`alternative_observed`: 청산, 상환이 안 맞은 플래시론, 유동성 추가·회수, 대출·보상 이벤트, NFT 등 비 ERC-20 전송) | 이름을 모르는 이벤트(곁가지로 인정되지 않은 것) |
 
 닫힌 순환이 없으면 2~6번째 근거 5개를 모두 `not_met` 으로 두고, 스왑 해석 오류가 있거나 토큰이 움직였는데 미식별·유동성·대출 이벤트가 있으면 `pending` 으로 둔다. 실패 거래는 5개 모두 `not_met`.
 
@@ -257,7 +276,7 @@ return "hold"
 
 레포 밖 `radius-data/` 의 입력으로 검증기 예측과 예비 라벨을 대조해 `mockup-data/answer_set_eval.json` 을 만든다. 표준 라이브러리만 쓴다.
 최종 라벨 = 재판정(`adjudicated.csv`)의 `true_label`, 없으면 독립 라벨러의 `label`. 아비트라지 아님 = `not_arbitrage`·`lp_redemption`·`liquidation`, `unclear` 는 지표에서 빼고 따로 센다.
-검증기: `arbitrage_validated` 는 아비트라지, `hold` 는 기권, 나머지는 아님. 답이 있는 거래는 `predictions.json` 을 먼저 보고 없으면 300개 주소 `results.json` 에서 찾는다.
+검증기: `arbitrage_validated` 는 아비트라지, `hold` 는 기권, 나머지는 아님. 답이 있는 거래는 정답셋 예측(기본 `predictions_v2.json`)을 먼저 보고 없으면 300개 주소 결과(기본 `random300_v2/results.json`)에서 찾는다.
 
 | 함수 | 입력 | 출력 | 설명 |
 | --- | --- | --- | --- |
@@ -265,12 +284,18 @@ return "hold"
 | `ratio(k, n)` | | `{k, n, value, ci}` | |
 | `mask_tx(h)`, `mask_addr(a)` | | 문자열 | 해시 앞 10자…끝 4자, 주소 앞 6자…끝 4자 |
 | `verifier_class(status)`, `label_class(label)` | | `positive`/`abstain`/`negative`, `positive`/`excluded`/`negative` | |
-| `load_inputs(data)` | radius-data 경로 | (경로 표, 입력 값) | 키 파일, 라벨, 재판정, 예측, 300개 주소 결과, 후보 |
+| `load_inputs(data, predictions=None, random300=None, version="v2")` | radius-data 경로, 예측·300개 주소 결과 파일(없으면 `VERSION_FILES[version]`) | (경로 표, 입력 값) | 키 파일, 라벨, 재판정, 예측, 300개 주소 결과, 후보 |
 | `build_rows(inp)` | | 거래별 행 | id, 집합, 층, 검증기 상태, 최종 라벨, 재판정 행 |
 | `confusion(rows)` | | 라벨 x 상태 건수 | |
 | `precision_counts(rows)` | | (맞은 양성, 양성) | |
-| `evaluate(inp)` | | 평가 dict | 4.6 의 모든 키. `generated_from` 은 `main` 이 입력별 SHA-256 으로 채움 |
-| `main()` | `--data`(기본 `../radius-data`), `--out` | JSON 파일 | |
+| `evaluate(inp)` | | 평가 dict | 4.6 의 최상위 지표 키 |
+| `subset_metrics(rows)` | 거래별 행 | 지표 dict | `unclear` 를 뺀 행의 정밀도·재현율·보류 비율·거짓 검증·확정 놓침 |
+| `version_block(inp)` | | `{all_labelled, not_adjudicated}` | 정답셋 (a) 라벨 있는 전체, (b) 재판정 58건 밖 |
+| `blind_v2_block(data, current, baseline, name="blind_v2")` | radius-data, 현재·v1 300개 주소 결과 | (블록, 경로) | 2차 블라인드 키·라벨로 새 검증 거래의 라벨러 일치율. 입력이 없으면 `None` |
+| `evaluate_all(data, predictions=None, random300=None, baseline=True)` | | 평가 dict | `evaluate` + `versions` + `blind_v2`(+`run1`) + `generated_from`(입력별 SHA-256) |
+| `main()` | `--data`(기본 `../radius-data`), `--out`, `--predictions`, `--random300`, `--no-baseline`(v1 비교·블라인드 생략) | JSON 파일 | |
+
+`data-pipeline/build_blind_v2.py`: 2차 블라인드 입력을 만든다. `choose(v1, v2, cap=150, seed=20261112)` 는 v2 에서 새로 검증된 거래와 검증되지 않은 거래(스왑·Vault 스왑·해석 실패 합 2개 이상)를 같은 수만큼 고정 시드로 뽑는다. 섞어서(시드 +1) `blind_list.txt`, `_key_DO_NOT_GIVE_LABELER.json`(`id`=라벨러의 위치 번호 `B###`, `tx_hash`, `source`)를 쓰고, `answer-set-labeler/` 를 `labeler/` 로 복사하되 1차 실행용 수동 판정(`manual.py`)만 비운다. CLI: `--v1`, `--v2`, `--out`, `--cache`(라벨러 캐시 복사). 라벨은 `cd <out>/labeler && python3 label.py`.
 
 ### 2.8 `data-pipeline/link_candidates.py` (정책 `time-quantity-dominance-v1`)
 
@@ -434,16 +459,20 @@ status = ("hold" if not evidence_complete or rule_status == "pending" else
 | 이름 | 값 | 단위 | 위치 | 근거 |
 | --- | --- | --- | --- | --- |
 | 고정 종료 블록 | 53,182,362 (`0x32B7F9A`) | 블록 | `data-pipeline/direct_evidence.py:45` | `known_arb5` 원문의 가장 최근 거래 블록 (2026-10-28 02:21 UTC) |
-| 요청 간격 | 0.15 | 초 | `direct_evidence.py:191` | 무료 플랜 속도 제한. 탐색값, 근거 없음 |
-| 재시도 | 6회, 대기 2·(시도+1) | 회, 초 | `direct_evidence.py:190,204` | 탐색값, 근거 없음 |
-| 순환 최대 다리 | 6 | 다리 | `direct_evidence.py:118` | 탐색 범위 제한. 탐색값, 근거 없음 |
-| V2 수수료 상한 | 10% 미만 | 비율 | `direct_evidence.py:587` | 역산 수수료가 이보다 크면 V2 형식이 아니라고 봄. 탐색값, 근거 없음 |
-| 네이티브 대사 묶음 확장 | 4 | 회 | `direct_evidence.py:805` | 탐색값, 근거 없음 |
-| 가스비 환산 풀 | Uniswap V3 WETH/USDC, 수수료 500 (0.05%) | 풀 | `direct_evidence.py:56,779` | 팩토리 `getPool` 로 주소를 확인 |
-| 가격차 비중 기준 | 0.7 | 비율 | `direct_evidence.py:1112` -> `criteria_v2.py:7` | 판정 기준 v2 와 같은 값 |
-| 컨트랙트 틀 기준 | 0.8 | 비율 | `direct_evidence.py:1136` | 주소 선별의 한 상대 반복과 같은 값 |
-| 전송 목록 페이지 상한 | 10 | 페이지 | `direct_evidence.py:1176` | 요청량 제한. 탐색값, 근거 없음 |
-| 대상당 거래 수 | 기본 200, 범위 1~200 | 건 | `direct_evidence.py:1299,1303` | 기업 담당자가 알려 준 EOA 5개는 200, 대조군·무작위 300은 50으로 실행 (DIRECT_EVIDENCE.md, ANSWER_SET.md) |
+| 요청 간격 | 0.15 | 초 | `direct_evidence.py:217` | 무료 플랜 속도 제한. 탐색값, 근거 없음 |
+| 재시도 | 6회, 대기 2·(시도+1) | 회, 초 | `direct_evidence.py:216,230` | 탐색값, 근거 없음 |
+| 순환 최대 다리 | 6 | 다리 | `direct_evidence.py:144` | 탐색 범위 제한. 탐색값, 근거 없음 |
+| V2 수수료 상한 | 10% 미만 | 비율 | `direct_evidence.py:783` | 역산 수수료가 이보다 크면 V2 형식이 아니라고 봄. 탐색값, 근거 없음 |
+| 네이티브 대사 묶음 확장 | 4 | 회 | `direct_evidence.py:1110` | 탐색값, 근거 없음 |
+| 가스비 환산 풀 | Uniswap V3 WETH/USDC, 수수료 500 (0.05%) | 풀 | `direct_evidence.py:56,1078` | 팩토리 `getPool` 로 주소를 확인 |
+| 가격차 비중 기준 | 0.7 | 비율 | `direct_evidence.py:1558` -> `criteria_v2.py:7` | 판정 기준 v2 와 같은 값 |
+| 컨트랙트 틀 기준 | 0.8 | 비율 | `direct_evidence.py:1585` | 주소 선별의 한 상대 반복과 같은 값 |
+| 전송 목록 페이지 상한 | 10 | 페이지 | `direct_evidence.py:1625` | 요청량 제한. 탐색값, 근거 없음 |
+| 대상당 거래 수 | 기본 200, 범위 1~200 | 건 | `direct_evidence.py:1789,1793` | 기업 담당자가 알려 준 EOA 5개는 200, 대조군·무작위 300은 50으로 실행 (DIRECT_EVIDENCE.md, ANSWER_SET.md) |
+| 일반 시장 공개 확인 창 | 블록 −5~+4, −15~−6, +5~+14 (10블록 창 3개), 창마다 다른 거래 3건까지 | 블록, 건 | `direct_evidence.py:929-949` | `eth_getLogs` 10블록 한도. 범위·건수는 탐색값, 근거 없음 |
+| 공개 라우터 목록 | 10개 (SwapRouter02, Universal Router 2종, Aerodrome Router, 1inch v6, 0x AllowanceHolder, ParaSwap v6.2, LI.FI, Odos v2, KyberSwap) | 주소 | `direct_evidence.py:83` | 손으로 적은 목록(재판정에서 SwapRouter02 와 공유 실행 컨트랙트를 보조 주소로 잘못 넣은 것이 계기). 빠진 라우터가 있을 수 있다 |
+| Balancer V3 Vault | `0xba13…9ba9` | 주소 | `direct_evidence.py:73` | 모든 체인에서 같은 주소(코드 주석) |
+| 2차 블라인드 표본 | 새 검증 150 + 검증 안 된 거래(스왑 2개 이상) 150, 시드 20261112 | 건 | `data-pipeline/build_blind_v2.py:24` | 라벨 작업량. 탐색값, 근거 없음 |
 | 정답셋 구간 | W1 53,182,343-53,182,362, W2 53,031,143-53,031,162, W3 52,890,743-52,890,762 | 블록 | `data-pipeline/collect_answer_set.py:41-45` | W1 20블록에서 닫힌 순환 약 29건을 보고, 3구간이면 60~150건이 될 것으로 정함 (주석, ANSWER_SET.md 2절) |
 | 표본 시드 | 20261112 | | `collect_answer_set.py:46` | 작성 날짜 |
 | 표본 상한 | S1 150, S2 100 | 건 | `collect_answer_set.py:47` | 라벨 작업량. 탐색값, 근거 없음 |
@@ -465,7 +494,7 @@ status = ("hold" if not evidence_complete or rule_status == "pending" else
 
 ### 4.1 직접 근거 검증기 `results.json` (`<out>/results.json`)
 
-최상위 키: `verifier`(`direct-evidence-v1`), `generated_at`, `to_block`, `n_per_target`, `targets_sha256`, `cache`, `code_sha256`, `new_requests`, `summary`, `frames`, `episodes`, `scope`.
+최상위 키: `verifier`(`direct-evidence-v2`; v1 결과도 같은 형식), `generated_at`, `to_block`, `n_per_target`, `targets_sha256`, `cache`, `code_sha256`, `new_requests`, `summary`, `rules`(v2: 규칙 이름 -> 한 줄 설명), `shared_helpers`(v2: 공유 보조 주소 -> 쓴 (EOA, 호출 대상) 목록), `frames`, `episodes`, `scope`.
 `--tx-list` 실행의 `predictions.json` 은 `n_per_target`·`targets_sha256`·`frames` 대신 `tx_list_sha256` 을 갖는다.
 
 `summary`: `by_target`, `by_eoa`, `total`. `total` 은 `transactions`, 상태 5개별 건수, `reasons`, `gate_status`, `flash_loan_is_only_open_gate`, `flash_loan_funding`, `closed_cycles`, `examples` 를 갖는다.
@@ -478,17 +507,22 @@ status = ("hold" if not evidence_complete or rule_status == "pending" else
 | --- | --- | --- |
 | `tx_hash`, `block_number`, `tx_index`, `timestamp` | 문자열, 정수 | 거래 위치 |
 | `eoa`, `contract` | 주소 | 보낸 EOA, 호출 대상 |
-| `subject` | `{eoa, contract, helpers, helper_basis}` | 주체 묶음과 보조 실행 주소를 넣은 근거 |
+| `subject` | `{eoa, contract, helpers, helper_basis}` + v2 `excluded_helpers`(뺀 주소 -> `public_router`/`shared_by_unrelated_senders`), `profit_recipients`(주소 -> `hardcoded_in_called_code`/`owner`), `profit_recipient_evidence` | 주체 묶음과 보조 실행 주소를 넣은 근거 |
 | `frame`, `frame_address`, `target_group`, `target_label` | 문자열 | 어느 대상에서 뽑혔는지 |
 | `receipt` | `{method, response}` | 영수증 원문 위치 |
 | `gas` | `{fee_wei, l1_fee_wei, payer, in_start_token, conversion}` | 가스비와 시작 토큰 환산 |
 | `events` | `{flash, liquidation, liquidity, lending_or_reward, unidentified, non_erc20_transfer}` | 분류된 이벤트 |
-| `swaps`, `swap_decode_errors` | 목록 | 해석된 스왑 다리, 해석 실패 |
+| `swaps`, `swap_decode_errors` | 목록 | 해석된 스왑 다리(V4 는 `v4_hooks`), 해석 실패 |
+| `vault_swaps` | 목록 | v2: Balancer V3 Vault Swap 다리 |
+| `generic_markets` | 목록 | v2: 일반 시장 후보와 `public_market` 확인 결과(`ok`, `reason`, `used_by`, `sources`) |
 | `cycles`, `primary_cycle` | 목록, dict | 닫힌 순환 전체와 판정에 쓴 대표 순환 |
 | `net_token_deltas` | 토큰 -> 원시 수량 문자열 | 주체 묶음의 토큰 순변화 |
+| `net_asset_deltas` | 토큰 -> 원시 수량 문자열 | v2: ETH·WETH 를 합친 순변화(WETH = 전송 순변화 + V4 네이티브 + value 순액 − 부족분). 같은 자산·순수익 근거는 이것을 쓴다 |
+| `delivered_outside` | 목록 | v2: 시장 출력이 주체·시장 밖 주소로 간 전송 |
+| `side_events` | `{accepted, rejected}` | v2: 대안이 아닌 미식별 이벤트와 거부 이유 |
 | `unexplained_transfers` | 목록 | 설명되지 않은 전송과 이유 |
-| `native_reconciliation` | `{status, reason, observed_delta_wei, expected_delta_wei, accounts, block_transactions, sources}` | 블록 단위 ETH 대사 |
-| `pre_trade_states`, `price_gap` | 목록, dict | 직전 풀 상태, `price_gap_share`·`pre_trade_rate_product`·`basis` |
+| `native_reconciliation` | `{status, reason, observed_delta_wei, expected_delta_wei, accounts, block_transactions, sources}` + v2 `v4_native_wei`, `value_net_wei`, `shortfall_wei`, `rule`, `other_block_transactions` | 블록 단위 ETH 대사 |
+| `pre_trade_states`, `price_gap` | 목록, dict | 직전 풀 상태(v2: 체결 비율로 센 구간은 `execution_rate`), `price_gap_share`·`pre_trade_rate_product`·`basis`·v2 `execution_rate_markets` |
 | `net_profit_start_token` 또는 `provisional_start_token_delta` | 문자열 | 확인된 순수익, 또는 자금 흐름 미확인 시 잠정 변화 |
 | `gates` | 7개 키 -> `{status, detail, evidence}` | 필수 근거. `evidence` 는 원문 위치(`tx_hash`, `log_indices`, `response`) 목록 |
 | `flash_loan_funding`, `flash_loan_is_only_open_gate` | bool | 상환 맞은 플래시론, 플래시론만 남은 보류 |
@@ -522,7 +556,10 @@ status = ("hold" if not evidence_complete or rule_status == "pending" else
 - `tokens`: 토큰 주소 -> 기호·소수 자릿수 (표시용)
 - `addresses`: 주소별 상태 개수, 보류 사유 상위 6개, 검증·청산·LP 회수 거래의 상세(tx, 블록, 시간, 순환, 순증가·가스·순이익, 7개 근거의 상태·설명·로그 번호)
 - `runs`: 기업 담당자가 알려 준 EOA 5개와 대조 주소의 대상별 상태 개수 (주소는 가림)
-- `stage_changes`: 검증기를 켜서 단계가 바뀐 주소
+- `stage_changes`: 검증기를 켜서 v6 → 지금(v8) 단계가 바뀐 주소 `{address, v6_group, group, label, validated}`
+- `previous`: 이전 검증기(v1) 결과 요약 `{verifier, runs{random300, known_arb5, controls}{transactions, counts}, sources}`
+- `version_changes`: v7(검증기 v1) → v8(검증기 v2) 단계가 바뀐 주소 `{address, v7_group, group, validated_v1, validated_v2}`
+- `meta.rules`: 검증기 규칙 이름 -> 설명, `meta.v7_report`: 비교에 쓴 v7 보고서
 
 ### 4.5 `answer_set/label_sheet.csv`
 
@@ -553,8 +590,8 @@ status = ("hold" if not evidence_complete or rule_status == "pending" else
 | `n` | 정답셋 거래 수(184, `unclear` 포함). 집합별 수는 `n_by_set`, `unclear` 수는 `unclear` |
 | `by_stratum` | S1·S2 별 `n`, `pool`, `weight`, `final_arbitrage`, `validated`, `precision`, `recall`(`{k,n,value,ci}`), `hold_rate` |
 | `confusion` | `S1`·`S2`·`r300_validated`·`r300_other` 별 `{최종 라벨: {검증기 상태: 건수}}` (라벨 5개 x 상태 5개) |
-| `precision` | 정답셋+300개 주소 거래 합계의 정밀도(91/91). `precision_detail` 에 `answer_set`·`r300`·`combined` 각각 `{k,n,value,ci}` |
-| `recall` | 정답셋 가중 없는 재현율(19/71). 보류는 미검출. `recall_detail`(`weighted` 포함), `recall_weighted`(S1 에 풀/표본 가중치 1.953 적용) |
+| `precision` | 정답셋+300개 주소 거래 합계의 정밀도(v2 150/150, v1 91/91). `precision_detail` 에 `answer_set`·`r300`·`combined` 각각 `{k,n,value,ci}` |
+| `recall` | 정답셋 가중 없는 재현율(v2 46/71, v1 19/71). 보류는 미검출. `recall_detail`(`weighted` 포함), `recall_weighted`(S1 에 풀/표본 가중치 1.953 적용) |
 | `hold_rate` | 정답셋에서 검증기 `hold` 비율 |
 | `decisive_accuracy` | 정답셋에서 보류와 `unclear` 를 뺀 거래 중 맞은 비율 `{k,n,value,ci}` |
 | `ci` | `precision`(합계), `recall`, `decisive_accuracy` 의 Wilson 95% 구간 |
@@ -562,7 +599,9 @@ status = ("hold" if not evidence_complete or rule_status == "pending" else
 | `hold_reasons` | 재판정 행 중 검증기 `hold` 이고 실제 아비트라지인 거래의 `hold_reason_category` 별 건수 |
 | `r300_implication` | `addresses_with_other_arbitrage`(`r300_other` 에서 최종 아비트라지가 있는 주소 수), `not_in_validated_addresses`(그중 검증된 에피소드가 없는 주소 수), `validated_addresses`, `new_addresses_masked` |
 | `labeller_check` | 재판정 58건 중 독립 라벨러가 맞힌 수와 틀린 유형 |
-| `generated_from` | 입력 파일 6개의 SHA-256 |
+| `versions` | `{v1, v2}` 각각 `all_labelled`(a)·`not_adjudicated`(b): `n`, `arbitrage`, `negative`, `precision`, `recall`, `hold_rate`, `false_positive`, `hard_false_negative`, `arbitrage_by_verifier`, `negative_by_verifier`. `unclear` 제외 |
+| `blind_v2` | 2차 블라인드: `labels_source`, `n`, `n_new_validated`, `n_not_validated`, `new_validated_labels`, `not_validated_labels`, `precision_new_validated`, `false_positives`(`id`, 마스크 `tx`, `final_label`), `new_validated_now`, `not_validated_by_verifier`, `note`, `run1`(1회차 `n`, `precision_new_validated`, `false_positives`, `new_validated_now`). 입력이 없으면 키가 없다 |
+| `generated_from` | 입력 파일의 SHA-256 (현재 버전 입력 + `v1_predictions`·`v1_random300` + 블라인드 키·라벨) |
 | `notes` | 한계 한 줄 |
 
 ## 5. 상태 정의

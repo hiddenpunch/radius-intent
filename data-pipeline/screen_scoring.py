@@ -17,7 +17,9 @@ GATES = {'successful_execution','distinct_markets','same_asset_quantity','comple
 DEFAULT = dict(weights=dict(activity=1,concentration=1,alternating_trades=1), threshold=2)
 
 
-DIRECT_VERSION = 'direct-evidence-v1'  # direct_evidence.py output accepted as independent evidence
+DIRECT_VERSION = 'direct-evidence-v2'  # direct_evidence.py output accepted as independent evidence
+# v1 documents stay readable so earlier deliverables (deliverables-v7-direct) can be regenerated as they were.
+DIRECT_VERSIONS = ('direct-evidence-v1', DIRECT_VERSION)
 
 
 def direct_episodes(direct, address):
@@ -28,8 +30,8 @@ def direct_episodes(direct, address):
     """
     if not direct:
         return []
-    if direct.get('verifier')!=DIRECT_VERSION:
-        raise ValueError('Direct evidence must come from '+DIRECT_VERSION)
+    if direct.get('verifier') not in DIRECT_VERSIONS:
+        raise ValueError('Direct evidence must come from '+' or '.join(DIRECT_VERSIONS))
     accepted=[]
     for episode in direct.get('episodes',[]):
         if (episode.get('eoa') or '').lower()!=address.lower():
@@ -44,7 +46,7 @@ def direct_episodes(direct, address):
         if (episode.get('status')=='arbitrage_validated')!=all_met:
             raise ValueError('Episode status disagrees with its gates')
         if all_met:
-            accepted.append(dict(tx_hashes=[h],source=DIRECT_VERSION,status=episode['status']))
+            accepted.append(dict(tx_hashes=[h],source=direct['verifier'],status=episode['status']))
     return accepted
 
 

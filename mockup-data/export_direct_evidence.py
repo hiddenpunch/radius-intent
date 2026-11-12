@@ -1,4 +1,4 @@
-"""직접 근거 검증기 결과(radius-data/direct_evidence/*/results.json)에서 #/screen·#/evidence 화면에 쓰는 필드만 뽑는다.
+"""직접 근거 검증기 결과(radius-data/direct_evidence/*_v2/results.json)에서 #/screen·#/evidence 화면에 쓰는 필드만 뽑는다.
 
 사용: python3 export_direct_evidence.py [--root <radius-data 경로>] [출력 경로]
 기본 출력은 이 폴더의 direct_evidence.json. 재생성 순서는 VERIFY.md.
@@ -6,7 +6,9 @@
   보류는 상세 없이 개수와 사유 분포만 싣는다. 비아비트라지는 개수만 싣는다.
 - 알려진 5개(known_arb5)·대조군(controls): 대상별 상태 개수만 싣고, 주소는 0x1234…abcd 로 가린다
   (알려진 5개는 협력사에서 비공개로 받은 주소다).
-- 단계 변화: v6 보고서(검증기 없음)와 이 화면의 screen_review.json 단계가 다른 주소.
+- 단계 변화: v6 보고서(검증기 없음)와 이 화면의 screen_review.json(v8, 검증기 v2) 단계가 다른 주소.
+- 검증기 v1 → v2: v1 결과(random300·known_arb5·controls, 접미사 없는 폴더)의 상태 개수와,
+  v7 보고서(검증기 v1)와 v8 사이에 단계가 바뀐 주소 (주소별 검증 거래 수 v1·v2).
 판정·수치는 results.json 값을 그대로 옮기고, 토큰 수량만 소수 자릿수로 환산한다.
 """
 import argparse, hashlib, json, pathlib
@@ -24,7 +26,9 @@ KNOWN_TOKENS = {"0x833589fcd6edb6e08f4c7c32d4f71b54bda02913": ("USDC", 6),
                 "0x4200000000000000000000000000000000000006": ("WETH", 18)}
 TOP_REASONS = 6
 V6_REPORT = "random300/deliverables-v6/review_report.json"
-V7_REPORT = "random300/deliverables-v7-direct/review_report.json"
+V7_REPORT = "random300/deliverables-v7-direct/review_report.json"  # 검증기 v1 을 켠 보고서
+RUNS = {"random300": "random300_v2", "known_arb5": "known_arb5_v2", "controls": "controls_v2"}  # 검증기 v2
+PREVIOUS_RUNS = {"random300": "random300", "known_arb5": "known_arb5", "controls": "controls"}  # 검증기 v1
 
 
 def mask(address):
@@ -45,9 +49,9 @@ def find_root(explicit=None):
     if explicit:
         return pathlib.Path(explicit)
     for base in (HERE.parent, *HERE.parents):  # 워크트리(.claude/worktrees/…)에서도 원래 체크아웃의 radius-data 를 찾는다
-        if (base / "radius-data" / "direct_evidence" / "random300" / "results.json").exists():
+        if (base / "radius-data" / "direct_evidence" / RUNS["random300"] / "results.json").exists():
             return base / "radius-data"
-    raise FileNotFoundError("radius-data/direct_evidence/random300/results.json 없음")
+    raise FileNotFoundError(f"radius-data/direct_evidence/{RUNS['random300']}/results.json 없음")
 
 
 def token_meta(root, tokens):
@@ -99,7 +103,8 @@ def episode_row(e, meta):
     m = meta.get(start)
     dec = m["decimals"] if m else None
     gas = e["gas"]
-    gross = e["net_token_deltas"].get(start) if start else None
+    # v2: ETH 와 WETH 를 한 자산으로 센 순증가(net_asset_deltas). v1 결과에는 없어 토큰 전송 기준으로 대신한다.
+    gross = (e.get("net_asset_deltas") or e["net_token_deltas"]).get(start) if start else None
     net = e.get("net_profit_start_token")
     return dict(
         tx=e["tx_hash"], block=e["block_number"], time=e["timestamp"], status=e["status"],
@@ -141,21 +146,39 @@ def run_summary(result):
                 transactions=t["transactions"], counts={s: t[s] for s in STATUSES}, targets=targets)
 
 
-def stage_changes(v6, v7_rows, by_addr):
+def stage_changes(v6, rows, by_addr):
+    """검증기를 끈 v6 와 지금(v8) 단계가 다른 주소. group/label 이 지금 단계."""
     old = {r["address"]: r for r in v6["population"]}
     out = []
-    for a in v7_rows:
+    for a in rows:
         o = old[a["address"]]
         if o["group"] != a["group"]:
             out.append(dict(address=a["address"], v6_group=o["group"], v6_label=o["assessment"],
-                            v7_group=a["group"], v7_label=a["label"], independent_episodes=a["independent_episodes"],
+                            group=a["group"], label=a["label"], independent_episodes=a["independent_episodes"],
                             validated=by_addr[a["address"]]["counts"]["arbitrage_validated"]))
-    return sorted(out, key=lambda x: (x["v7_group"], -x["independent_episodes"], x["address"]))
+    return sorted(out, key=lambda x: (x["group"], -x["independent_episodes"], x["address"]))
+
+
+def version_changes(v7, rows, before, after):
+    """검증기 v1(v7 보고서) → v2(v8) 에서 단계가 바뀐 주소와 주소별 검증 거래 수."""
+    old = {r["address"]: r for r in v7["population"]}
+    out = []
+    for a in rows:
+        o = old[a["address"]]
+        if o["group"] != a["group"]:
+            out.append(dict(address=a["address"], v7_group=o["group"], group=a["group"],
+                            validated_v1=before.get(a["address"], 0), validated_v2=after.get(a["address"], 0)))
+    return sorted(out, key=lambda x: (x["group"], -x["validated_v2"], x["address"]))
+
+
+def validated_by_address(result):
+    c = Counter(e["frame_address"] for e in result["episodes"] if e["status"] == "arbitrage_validated")
+    return dict(c)
 
 
 def export(root, screen, exported_at=None):
     rd = root / "direct_evidence"
-    raw300 = (rd / "random300" / "results.json").read_bytes()
+    raw300 = (rd / RUNS["random300"] / "results.json").read_bytes()
     res = json.loads(raw300)
     per = {}
     for e in res["episodes"]:
@@ -175,22 +198,33 @@ def export(root, screen, exported_at=None):
                                          if e["status"] in DETAIL_STATUSES])
     runs = {}
     for name in ("known_arb5", "controls"):
-        runs[name] = run_summary(json.loads((rd / name / "results.json").read_text(encoding="utf-8")))
+        runs[name] = run_summary(json.loads((rd / RUNS[name] / "results.json").read_text(encoding="utf-8")))
+    prev = {n: json.loads((rd / d / "results.json").read_text(encoding="utf-8")) for n, d in PREVIOUS_RUNS.items()}
+    previous = dict(verifier=prev["random300"]["verifier"],
+                    runs={n: dict(transactions=r["summary"]["total"]["transactions"],
+                                  counts={s: r["summary"]["total"][s] for s in STATUSES}) for n, r in prev.items()},
+                    sources={n: dict(file=f"radius-data/direct_evidence/{d}/results.json", sha256=sha_file(rd / d / "results.json"))
+                             for n, d in PREVIOUS_RUNS.items()})
     v6 = json.loads((root / V6_REPORT).read_text(encoding="utf-8"))
+    v7 = json.loads((root / V7_REPORT).read_text(encoding="utf-8"))
     changes = stage_changes(v6, screen["addresses"], addresses)
+    moved = version_changes(v7, screen["addresses"], validated_by_address(prev["random300"]), validated_by_address(res))
     t = res["summary"]["total"]
     return dict(
-        meta=dict(source_file="radius-data/direct_evidence/random300/results.json", source_sha256=hashlib.sha256(raw300).hexdigest(),
+        meta=dict(source_file=f"radius-data/direct_evidence/{RUNS['random300']}/results.json", source_sha256=hashlib.sha256(raw300).hexdigest(),
                   verifier=res["verifier"], source_generated_at=res["generated_at"], to_block=res["to_block"],
                   n_per_target=res["n_per_target"], verifier_code_sha256=res["code_sha256"], scope=res["scope"],
                   exported_at=exported_at or datetime.now(timezone(timedelta(hours=9))).isoformat(timespec="seconds"),
                   generator=dict(file="mockup-data/export_direct_evidence.py", sha256=sha_file(pathlib.Path(__file__))),
-                  other_sources={n: dict(file=f"radius-data/direct_evidence/{n}/results.json",
-                                         sha256=sha_file(rd / n / "results.json")) for n in runs},
-                  v6_report=dict(file="radius-data/" + V6_REPORT, sha256=sha_file(root / V6_REPORT))),
+                  other_sources={n: dict(file=f"radius-data/direct_evidence/{RUNS[n]}/results.json",
+                                         sha256=sha_file(rd / RUNS[n] / "results.json")) for n in runs},
+                  v6_report=dict(file="radius-data/" + V6_REPORT, sha256=sha_file(root / V6_REPORT)),
+                  v7_report=dict(file="radius-data/" + V7_REPORT, sha256=sha_file(root / V7_REPORT)),
+                  rules=sorted(res.get("rules", {}))),
         gates=list(GATES),
         random300=dict(transactions=t["transactions"], counts={s: t[s] for s in STATUSES}),
-        tokens=meta, addresses=addresses, runs=runs, stage_changes=changes)
+        tokens=meta, addresses=addresses, runs=runs, stage_changes=changes, previous=previous,
+        version_changes=moved)
 
 
 def main():

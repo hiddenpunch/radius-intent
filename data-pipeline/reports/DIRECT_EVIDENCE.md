@@ -2,6 +2,7 @@
 
 2026-11-09. 코드: `data-pipeline/direct_evidence.py`, 연결: `screen_scoring.validated_episodes(review, address, direct)`.
 2026-11-12 정책 변경 반영: 수수료까지 상환된 플래시론은 자금 조달로 보고, LP 지분 회수형은 `lp_redemption` 이라는 별도 유형으로 센다(2절 상태, 3절 전후 비교).
+2026-11-12 검증기 v2 (`direct-evidence-v2`): 정답셋 재판정에서 드러난 놓침을 이름 붙인 규칙 11개로 고쳤다(7절). 2~6절은 v1 기록이며, v2 에서 달라진 점은 7절에 모았다.
 주소는 앞 6자·끝 4자, 거래 해시는 앞 10자·끝 4자만 적는다. 전체 주소·원문은 `radius-data/direct_evidence/` (레포 밖)에 있다.
 
 **이 문서의 숫자는 정답 평가가 아니다.** 확인된 EOA 5개와 무작위 300개 중 일부에 적용해 결과가 상식에 맞는지 본 점검이다.
@@ -224,6 +225,60 @@ V3 Collect 만 있고 소각된 ERC-20 지분 토큰이 없으면(NFT 포지션)
 3. ~~플래시론 동반 거래를 '대안 정황'으로 둘지 결정~~ → 2026-11-12 수수료까지 상환이 맞으면 '자금 조달'. 현재 표본에서 이 규칙만으로 상태가 바뀐 거래는 0건이다.
 4. 거래 단위 라벨(검증·청산·보류·아님)을 담당자 확인으로 모은 뒤, 학습/검증 분할은 운영자(공유 컨트랙트) 단위로 나눈다.
 
+## 7. 검증기 v2 (2026-11-12): 재판정에서 드러난 놓침 고치기
+
+정답셋 재판정(`ADJUDICATION.md`)에서 "실제 아비트라지인데 보류·아님"으로 나온 거래를 막은 지점을 순서대로 고쳤다.
+규칙마다 이름이 있고, 결과 파일의 `rules` 와 근거 상세(gate detail)에 그 이름이 남는다. 7개 근거와 상태 규칙 자체는 그대로다.
+v1 결과는 지우지 않았다(`random300/`, `known_arb5/`, `controls/`, `answer_set/predictions.json`). v2 는 `*_v2/`, `predictions_v2.json` 이다.
+
+### 고친 것과 규칙 이름
+
+| 순서 | 규칙 | 내용 | 확인한 실제 사례 (재판정 ID) |
+| --- | --- | --- | --- |
+| 1 | `eth_weth_one_asset` | 네이티브 ETH(V4 통화 0x0)와 WETH 를 한 자산으로 본다. 순환 탐색에서 0x0 을 WETH 로 합치고, 둘 사이 스왑(랩)은 순환에서 뺀다. 주체 순변화 `net_asset_deltas[WETH]` = WETH 전송 순변화 + V4 PoolManager 가 내준 네이티브 ETH + 이 거래의 ETH value 순액 − 아래 부족분. 그룹의 랩·언랩은 서로 상쇄된다 | B218 (V4 에서 받은 ETH 를 같은 거래에서 랩), B072 (USDC 순환 잉여를 WETH 로 바꿔 언랩해 내보냄) |
+| 1 | `native_outflow_as_cost` | 블록 전후 잔고가 로그보다 **적게** 남고, 같은 블록의 다른 그룹 거래가 모두 실패했고, 블록 전체 거래(`eth_getBlockByNumber`)를 훑어 그룹 주소가 보내거나 받은 **다른 성공 거래가 없으면**, 그 차이는 이 거래에서 로그 없이 나간 ETH 다(trace 가 없어 받는 쪽은 모름). 다른 성공 거래가 있으면 pending 이고 그 거래들을 `other_block_transactions` 에 적는다. `shortfall_wei` 로 적고 비용(지급)으로만 센다. 이익으로는 절대 세지 않는다. 잔고가 **많이** 남으면 항상 pending | B072 |
+| 1 | `unlinked_value_blocks_negative` | 가치가 연결 안 된 곳으로 나갔으면(위 부족분, 또는 시장 출력이 주체 밖 주소로 감 = `delivered_outside`) 실패한 근거가 같은 자산·순수익뿐일 때 `not_arbitrage` 가 아니라 `hold`. 네이티브 잔액을 맞추지 못했을 때 같은 자산이 미충족이면 역시 `hold`, 남은 것이 ETH/WETH 면 같은 자산 근거 자체를 pending 으로 둔다 | B072 (v1 에서 not_arbitrage) |
+| 2 | `v4_settlement_exact` | 훅 있는 V4 풀의 스왑도, PoolManager 의 토큰별 Transfer 순액이 그 PoolManager 가 정산한 스왑 금액과 정확히 같으면 받는다. 네이티브 ETH 다리는 Transfer 로그가 없어 블록 잔고 대사(`v4_native_wei`)로 확인한다. 스왑 없이 PoolManager·Balancer V3 Vault 와 오간 토큰(unlock 안의 take+settle)은 토큰별 순액이 정확히 0 일 때만 설명된 것으로 본다(v1 은 같은 경우를 통과형 보조 주소로 처리했다) | B068, B235, B220, B316 |
+| 2 | `v4_hook_price_check` | **가격차 수익원 규칙**: 훅 풀 다리의 직전 가격은 그 풀 자신의 직전 slot0(같은 블록 앞선 거래의 Swap, 없으면 StateView.getSlot0)과 이 Swap 이벤트의 fee 필드로 계산한다. 단, 이 스왑의 실제 체결 비율이 그 가격에서 수수료를 뺀 비율보다 **좋지 않을 때만** 쓴다. 더 좋게 체결됐으면 훅이 스왑을 바꾼 것이라 이 가격은 근거가 안 되고 가격차 근거는 pending | 합성 테스트 (`HookedV4Tests`) |
+| 3 | `balancer_v3_swap` | Balancer V3 Vault(`0xba13…9ba9`)의 `Swap(pool, tokenIn, tokenOut, amountIn, amountOut, swapFeePercentage, swapFeeAmount)` 를 해석한다. 시장 = 풀, 정산 = Vault(토큰별 순액이 스왑과 정확히 같아야 함). 정답셋 선정 규칙(`collect_answer_set`)이 쓰는 스왑 목록에는 넣지 않았다 | B138 (해석은 됨, 다른 풀의 fee() 판독 실패로 여전히 보류) |
+| 3 | `generic_market` | 해석 못 한 시장(PMM 등)은 다음을 모두 만족할 때만 한 구간 A → B 로 센다: 이 거래의 Transfer 로 정확히 한 토큰을 받고 다른 한 토큰을 냈다(그 양이 구간의 양이라 경계는 정의상 맞음), 자기 로그를 냈다, 그 블록에 코드가 있다, 블록 −15 ~ +14 구간(10블록 창 3개)에서 이 거래와 송신자·호출 대상이 모두 다른 거래가 그 시장의 로그를 냈다(창당 다른 거래 3건까지 확인). 주체·해석된 시장·정산 컨트랙트·플래시론 대여자·토큰·공개 라우터는 후보가 아니다 | B238, B047, B167, B168 (`0xda81…1e6c`, `0x3bfd…1e4d`, `0xaac4…cda3`) |
+| 3 | `execution_rate_for_opaque_markets` | 직전 상태를 읽을 수 없는 구간(generic, Balancer V3)은 그 구간의 체결 비율로 값을 매긴다. 직전 가격보다 더 주지 않는 시장이라면 보수적인 쪽이지만 독립 근거는 아니어서, 적어도 한 구간은 체인 상태에서 읽은 직전 가격이어야 한다(모두 체결 비율이면 pending). 어느 시장을 체결 비율로 셌는지 `price_gap.execution_rate_markets` 에 남긴다 | 같음 |
+| 4 | `side_events_not_alternatives` | 자금 흐름 근거가 met(모든 Transfer 설명, 네이티브 잔고 일치)일 때, 미식별 이벤트가 (가) 주체 자신, (나) 이 거래의 흐름이 해석된 스왑과 정확히 같은 시장, (다) 어떤 Transfer 에도 보낸 쪽·받는 쪽·토큰으로 끼지 않은 컨트랙트에서 나왔으면 대안 설명이 아니다. ERC-6909 `Transfer(…,uint256,uint256)`·ERC-1155 `TransferSingle/Batch` 는 토큰을 옮기므로 절대 해당하지 않고, 이것이 있으면 자금 흐름도 pending. 청산·대출·보상·유동성 이벤트는 그대로 대안이다 | B274, B239, B067, B321 |
+| 5 | `recipient_hardcoded_or_owner` | 이익을 받기만 한 주체 밖 주소는, 호출된 컨트랙트 바이트코드에 그 20바이트가 바이트 경계에 맞춰 들어 있거나(EIP-7702 위임 계정은 구현 컨트랙트 코드를 한 번 따라감) 그 컨트랙트의 `owner()` 와 같을 때만 주체의 토큰 계정에 넣는다. 반복 송금 같은 정황으로는 잇지 않는다. 네이티브 잔고 대사에는 넣지 않는다 | B047·B168·B004 (코드에 박힘), B095 (owner) |
+| 가드 | `shared_helper_not_subject` | 공개 라우터·애그리게이터(SwapRouter02, Universal Router 2종, Aerodrome Router, 1inch v6, 0x AllowanceHolder, ParaSwap v6.2, LI.FI, Odos v2, KyberSwap)는 보조 주소가 될 수 없고, 직접 호출된 경우에도 주체가 아니다. 실행 묶음(`run`·`run_tx_list`)의 영수증을 먼저 모두 읽어, 서로 무관한 송신자 묶음(같은 EOA 또는 공개 라우터가 아닌 같은 호출 대상을 쓰면 관련) 둘 이상이 쓴 보조 주소도 뺀다. 뺀 주소와 이유는 `subject.excluded_helpers` 에 | B211·B078 (SwapRouter02, 공개 라우터), B193·B186 (`0x8f10…f996`, 무관한 송신자 공유) — 모두 보류 유지 |
+
+### 결과: v1 → v2
+
+| 실행 | 거래 | 검증 | 청산 | LP 회수 | 보류 | 아님 | 신규 요청 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 정답셋 (`predictions_v2.json`) | 184 | 19 → **46** | 0 → 0 | 0 → 0 | 119 → 89 | 46 → 49 | 340 (개발 중 333 + 블록 확인 7) |
+| 알려진 5개 (`known_arb5_v2`, 대상당 200) | 600 | 0 → 2 | 65 → 65 | 77 → 77 | 146 → 143 | 312 → 313 | 141 |
+| 대조군 (`controls_v2`, 주소당 50) | 550 | 2 → 13 | 0 | 0 | 327 → 315 | 221 → 222 | 0 |
+| 무작위 300개 (`random300_v2`, 주소당 50) | 13,251 | 72 → **521** | 0 | 0 | 5,084 → 4,633 | 8,095 → 8,097 | 5,753 |
+
+- 신규 요청은 무작위 300개 5,461건(첫 실행) + 18건(PoolManager 정산 규칙을 고친 뒤) + 274건(블록 전체 확인을 더한 뒤)이다. 메서드별로 보면 이 작업 동안 공유 캐시에 더해진 응답은 약
+  `eth_getBalance` 2,513 · `eth_getLogs` 1,113 · `eth_call` 930 · `eth_getCode` 708 · `eth_getTransactionByHash` 394 · `eth_getTransactionReceipt` 198 · `eth_getBlockByNumber` 78 (일반 시장의 다른 사용자 확인, 수령 주소 코드 확인, 블록 전체 거래 확인이 새로 생긴 요청이다).
+  정답셋 캐시에는 340건(`eth_getBalance` 155, `eth_call` 63, `eth_getLogs` 52, `eth_getCode` 35, `eth_getTransactionByHash` 18, 영수증 8, 블록 등)이 더해졌다.
+- 각 실행을 `--offline` 으로 다시 돌려 신규 요청 0건, 결과 동일을 확인했다(아래 재현).
+- v1 에서 검증된 72건은 v2 에서도 모두 검증이다. 새로 검증된 449건(v1 보류 436, 아님 13)이 기댄 규칙(한 거래가 여러 개에 해당): 곁가지 이벤트 250, 훅 있는 V4 구간 216, 수령 주소 연결 105, 체결 비율로 값 매긴 구간 98, 일반 시장 구간 94, 로그 없는 ETH 지급을 비용으로 셈 38, V4 네이티브 ETH 정산 15, Balancer V3 구간 4건이다.
+  v1 에서 `not_arbitrage` 였다가 검증된 13건은 모두 1번(ETH·WETH) 때문이다: 8건은 V4 네이티브 ETH 다리로 순환이 닫혔고, 5건(`0x0000…fd5a`)은 B072 와 같은 꼴(이익 일부를 언랩해 로그 없이 내보냄)이다.
+- 블록 전체 확인은 2차 블라인드 라벨(아래) 1회차에서 라벨러가 `0x0000…fd5a` 의 3건(B005·B056·B113)을 아비트라지 아님으로 본 것을 보고 더했다. 라벨러는 같은 블록에서 봇을 건드린 다른 거래를 근거로 들었고, 검증기는 그때까지 같은 블록의 "그룹 거래"만 모았다. 더한 뒤 그 3건을 포함해 8건이 보류로 돌아갔다(무작위 300개 529 → 521, 그룹 주소를 건드린 다른 성공 거래가 있어 보류 18건). 이것은 라벨을 본 뒤의 조정이므로 2차 블라인드는 표본을 새로 뽑아 다시 돌렸다(`EVALUATION.md` 8절).
+- 대조군에서 늘어난 11건은 모두 앞서 '사람에 가까움'인데 아비트라지 봇으로 보인 `0x87d0…86ee`(4절)다. 번들러·거래소 중계형은 여전히 검증 0건이다.
+- 알려진 5개에서 처음으로 검증 2건이 나왔다(`0xd9ff…76c3`). 상태가 `hold` → `not_arbitrage` 로 바뀐 2건(알려진 5개 1, 대조군 1)은 같은 풀 왕복 또는 잔여 토큰·손실이 자금 흐름이 정리된 뒤 확인된 경우다.
+
+정답셋 지표(예비 라벨, `EVALUATION.md` 8절): 정밀도 19/19 → 46/46, 재현율 19/71 → 46/71, 확정 오류 2 → 0. 재판정 58건 밖에서만 보면 재현율 15/56 → 35/56.
+2차 블라인드(새로 검증한 무작위 300개 거래 150건 + 검증 안 된 150건, 자동 라벨): 1회차 147/150, 블록 전체 확인을 더한 뒤 새 표본 2회차 146/150.
+
+### v2 에서도 남는 것
+
+- 이름 붙인 사례 중 보류로 남은 것: B138(다른 풀 `0x74ad…` 의 fee() 판독 실패), B222(같은 블록의 다른 그룹 거래 때문에 네이티브 잔고 대사 불가), B144·B082·B122(ERC-6909 청구권으로 정산되어 흐름을 다 볼 수 없음).
+- 일반 시장 규칙은 "다른 사람이 쓴 적 있는, 한 토큰을 받고 한 토큰을 주는 컨트랙트"까지만 확인한다. 그 시장이 실제로 공개 호가를 냈는지, 가격이 정당했는지는 모른다(체결 비율로만 값을 매김).
+- 곁가지 이벤트 규칙은 "흐름이 다 맞으면 다른 이벤트가 이익의 출처일 수 없다"는 논리에 기댄다. 토큰을 옮기지 않는 이벤트가 나중에 다른 거래의 정산(예: 포인트·보상 적립)으로 이어지는 경우는 배제하지 못한다.
+- 공유 보조 주소 판정은 실행 묶음 안에서만 본다. 묶음이 작으면(예: 거래 1건) 공유를 알아차리지 못한다. 공개 라우터 목록은 손으로 적은 10개다.
+- `native_outflow_as_cost` 의 부족분은 받는 쪽을 모른다(빌더 팁일 가능성이 크지만 trace 없이는 확인 불가). 이익을 줄이는 쪽으로만 쓴다.
+- 순이익 근거에는 가격 출처 차이를 흡수하는 여유가 없다. 2차 블라인드 2회차에서 손익분기 거래 2건(B118 은 검증기가 +0.05%, B251 은 −0.13%)이 라벨러의 가스 환산과 부호가 갈렸다. 여유 기준은 라벨을 본 뒤라 넣지 않았다.
+- 2차 블라인드 2회차의 나머지 불일치 3건(B005·B040·B147)은 V4 가 내준 네이티브 ETH 를 라벨러가 WETH 와 합치지 않아 생긴 것으로, 검증기의 블록 잔고 대사는 정수로 맞는다. 라벨러가 자동 판정이라 어느 쪽이 맞는지는 사람이 확인해야 한다.
+
 ## 재현
 
 ```bash
@@ -240,3 +295,14 @@ python3 data-pipeline/direct_evidence.py --targets radius-data/direct_evidence/t
 ```
 
 출력: `<out>/results.json` (전체 주소, 레포 밖), `<out>/masked-summary.md` (가린 표).
+
+v2 실행(같은 캐시, 신규 요청이 0건이면 `--offline` 과 같다):
+
+```bash
+D=radius-data/direct_evidence
+python3 data-pipeline/direct_evidence.py --targets $D/targets_known_arb5.json --out $D/known_arb5_v2 --cache $D/cache --n 200 --offline
+python3 data-pipeline/direct_evidence.py --targets $D/targets_controls.json --out $D/controls_v2 --cache $D/cache --n 50 --offline
+python3 data-pipeline/direct_evidence.py --targets $D/targets_random300.json --out $D/random300_v2 --cache $D/cache --n 50 --offline
+python3 data-pipeline/direct_evidence.py --tx-list radius-data/answer_set/tx_hashes.txt --out radius-data/answer_set \
+  --cache radius-data/answer_set/raw --predictions-name predictions_v2.json --offline
+```

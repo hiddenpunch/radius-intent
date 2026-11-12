@@ -17,26 +17,26 @@
       "pool": 293,
       "weight": 1.9533,
       "final_arbitrage": 70,
-      "validated": 19,
+      "validated": 46,
       "precision": {
-        "k": 19,
-        "n": 19,
+        "k": 46,
+        "n": 46,
         "value": 1.0,
         "ci": [
-          0.8318,
+          0.9229,
           1.0
         ]
       },
       "recall": {
-        "k": 19,
+        "k": 46,
         "n": 70,
-        "value": 0.2714,
+        "value": 0.6571,
         "ci": [
-          0.1812,
-          0.3854
+          0.5404,
+          0.7575
         ]
       },
-      "hold_rate": 0.5933
+      "hold_rate": 0.42
     },
     "S2": {
       "n": 34,
@@ -59,15 +59,15 @@
           0.7935
         ]
       },
-      "hold_rate": 0.8824
+      "hold_rate": 0.7647
     }
   },
   "confusion": {
     "S1": {
       "arbitrage": {
-        "arbitrage_validated": 19,
-        "hold": 50,
-        "not_arbitrage": 1,
+        "arbitrage_validated": 46,
+        "hold": 24,
+        "not_arbitrage": 0,
         "liquidation": 0,
         "lp_redemption": 0
       },
@@ -110,8 +110,8 @@
       },
       "not_arbitrage": {
         "arbitrage_validated": 0,
-        "hold": 24,
-        "not_arbitrage": 4,
+        "hold": 20,
+        "not_arbitrage": 8,
         "liquidation": 0,
         "lp_redemption": 0
       },
@@ -176,9 +176,9 @@
     },
     "r300_other": {
       "arbitrage": {
-        "arbitrage_validated": 0,
-        "hold": 42,
-        "not_arbitrage": 1,
+        "arbitrage_validated": 32,
+        "hold": 11,
+        "not_arbitrage": 0,
         "liquidation": 0,
         "lp_redemption": 0
       },
@@ -215,93 +215,72 @@
   "precision": 1.0,
   "precision_detail": {
     "answer_set": {
-      "k": 19,
-      "n": 19,
+      "k": 46,
+      "n": 46,
       "value": 1.0,
       "ci": [
-        0.8318,
+        0.9229,
         1.0
       ]
     },
     "r300": {
-      "k": 72,
-      "n": 72,
+      "k": 104,
+      "n": 104,
       "value": 1.0,
       "ci": [
-        0.9493,
+        0.9644,
         1.0
       ]
     },
     "combined": {
-      "k": 91,
-      "n": 91,
+      "k": 150,
+      "n": 150,
       "value": 1.0,
       "ci": [
-        0.9595,
+        0.975,
         1.0
       ]
     }
   },
-  "recall": 0.2676,
+  "recall": 0.6479,
   "recall_detail": {
-    "k": 19,
+    "k": 46,
     "n": 71,
-    "value": 0.2676,
+    "value": 0.6479,
     "ci": [
-      0.1785,
-      0.3805
+      0.5318,
+      0.7488
     ],
-    "weighted": 0.2695
+    "weighted": 0.6524
   },
-  "recall_weighted": 0.2695,
-  "hold_rate": 0.6467,
+  "recall_weighted": 0.6524,
+  "hold_rate": 0.4837,
   "decisive_accuracy": {
-    "k": 64,
-    "n": 65,
-    "value": 0.9846,
+    "k": 95,
+    "n": 95,
+    "value": 1.0,
     "ci": [
-      0.9179,
-      0.9973
+      0.9611,
+      1.0
     ]
   },
   "ci": {
     "precision": [
-      0.9595,
+      0.975,
       1.0
     ],
     "recall": [
-      0.1785,
-      0.3805
+      0.5318,
+      0.7488
     ],
     "decisive_accuracy": [
-      0.9179,
-      0.9973
+      0.9611,
+      1.0
     ]
   },
-  "hard_errors": [
-    {
-      "id": "B072",
-      "set": "r300_other",
-      "tx": "0x4bc08461…74b6",
-      "verifier": "not_arbitrage",
-      "final_label": "arbitrage",
-      "note": "USDC→XDP→USDC 2풀 순환(잉여 21819). 잉여 중 8316 USDC를 WETH로 바꿔 언랩한 ETH(3.535e12 wei)는 S 밖으로 나감(EOA 잔액차=-가스 정확, 컨트랙트 0, 같은 블록 다른 거래는 실패 1건). S 순증가 13503 USDC ≈5.77e12 wei > 가스 4.23e12 (1.36배). 검증기는 언랩한 WETH를 S가 보유한 다른 토큰으로 오인해 not_met → 오판"
-    },
-    {
-      "id": "B218",
-      "set": "answer_set",
-      "tx": "0xcc72881e…692e",
-      "verifier": "not_arbitrage",
-      "final_label": "arbitrage",
-      "note": "WETH→USDC(V4 0xb2ed…)→네이티브 ETH(V4 0xf1ff…) 서로 다른 V4 풀 2개. PoolManager에서 받은 ETH를 같은 거래에서 전액 WETH로 랩(컨트랙트 ETH 잔액차 0). 순증가 1.1055e12 WETH > 가스 8.24e11 (1.34배). 검증기는 ETH(0x0)와 WETH를 다른 자산으로 보고 Deposit도 반영 못 해 순환 없음으로 오판"
-    }
-  ],
+  "hard_errors": [],
   "hold_reasons": {
-    "undecoded_pool_type": 6,
-    "v4_hooked_pool": 4,
-    "profit_recipient_not_linked": 2,
-    "undecoded_event_own_contract": 2,
-    "undecoded_event_third_party": 2,
+    "undecoded_pool_type": 2,
     "pool_fee_transfer_or_price_unsupported": 1,
     "native_eth_v4_or_claims": 1,
     "helper_not_linked": 1,
@@ -309,20 +288,11 @@
   },
   "r300_implication": {
     "addresses_with_other_arbitrage": 19,
-    "not_in_validated_addresses": 11,
-    "validated_addresses": 9,
+    "not_in_validated_addresses": 2,
+    "validated_addresses": 25,
     "new_addresses_masked": [
-      "0x0000…fd5a",
-      "0x031d…6a95",
-      "0x116e…614a",
-      "0x343a…aa56",
-      "0x3675…1278",
       "0x47ca…4983",
-      "0x487b…4bde",
-      "0x74ff…a7b3",
-      "0x945a…ea9d",
-      "0xe330…1dba",
-      "0xea7b…d617"
+      "0x945a…ea9d"
     ]
   },
   "labeller_check": {
@@ -333,12 +303,273 @@
     }
   },
   "notes": "예비 라벨(자동 판정, 사람 확인 전). 관측 창은 20블록 3개, 층 S1 에는 여러 단계 경로가 섞여 있다. 재현율은 보류를 미검출로 센다. 가중 재현율은 S1 을 풀 크기/표본 크기로 환산한 값이다.",
+  "versions": {
+    "v2": {
+      "verifier": "direct-evidence-v2",
+      "all_labelled": {
+        "n": 183,
+        "arbitrage": 71,
+        "negative": 112,
+        "precision": {
+          "k": 46,
+          "n": 46,
+          "value": 1.0,
+          "ci": [
+            0.9229,
+            1.0
+          ]
+        },
+        "recall": {
+          "k": 46,
+          "n": 71,
+          "value": 0.6479,
+          "ci": [
+            0.5318,
+            0.7488
+          ]
+        },
+        "hold_rate": 0.4809,
+        "false_positive": 0,
+        "hard_false_negative": 0,
+        "arbitrage_by_verifier": {
+          "positive": 46,
+          "abstain": 25
+        },
+        "negative_by_verifier": {
+          "negative": 49,
+          "abstain": 63
+        }
+      },
+      "not_adjudicated": {
+        "n": 152,
+        "arbitrage": 56,
+        "negative": 96,
+        "precision": {
+          "k": 35,
+          "n": 35,
+          "value": 1.0,
+          "ci": [
+            0.9011,
+            1.0
+          ]
+        },
+        "recall": {
+          "k": 35,
+          "n": 56,
+          "value": 0.625,
+          "ci": [
+            0.4941,
+            0.7399
+          ]
+        },
+        "hold_rate": 0.4934,
+        "false_positive": 0,
+        "hard_false_negative": 0,
+        "arbitrage_by_verifier": {
+          "positive": 35,
+          "abstain": 21
+        },
+        "negative_by_verifier": {
+          "negative": 42,
+          "abstain": 54
+        }
+      },
+      "counts": {
+        "not_arbitrage": 49,
+        "arbitrage_validated": 46,
+        "hold": 89
+      }
+    },
+    "v1": {
+      "verifier": "direct-evidence-v1",
+      "all_labelled": {
+        "n": 183,
+        "arbitrage": 71,
+        "negative": 112,
+        "precision": {
+          "k": 19,
+          "n": 19,
+          "value": 1.0,
+          "ci": [
+            0.8318,
+            1.0
+          ]
+        },
+        "recall": {
+          "k": 19,
+          "n": 71,
+          "value": 0.2676,
+          "ci": [
+            0.1785,
+            0.3805
+          ]
+        },
+        "hold_rate": 0.6448,
+        "false_positive": 0,
+        "hard_false_negative": 1,
+        "arbitrage_by_verifier": {
+          "abstain": 51,
+          "positive": 19,
+          "negative": 1
+        },
+        "negative_by_verifier": {
+          "negative": 45,
+          "abstain": 67
+        }
+      },
+      "not_adjudicated": {
+        "n": 152,
+        "arbitrage": 56,
+        "negative": 96,
+        "precision": {
+          "k": 15,
+          "n": 15,
+          "value": 1.0,
+          "ci": [
+            0.7961,
+            1.0
+          ]
+        },
+        "recall": {
+          "k": 15,
+          "n": 56,
+          "value": 0.2679,
+          "ci": [
+            0.1696,
+            0.3959
+          ]
+        },
+        "hold_rate": 0.6447,
+        "false_positive": 0,
+        "hard_false_negative": 0,
+        "arbitrage_by_verifier": {
+          "abstain": 41,
+          "positive": 15
+        },
+        "negative_by_verifier": {
+          "negative": 39,
+          "abstain": 57
+        }
+      },
+      "counts": {
+        "not_arbitrage": 46,
+        "hold": 119,
+        "arbitrage_validated": 19
+      }
+    }
+  },
+  "blind_v2": {
+    "labels_source": "독립 판정 에이전트 2차 실행(자동 판정, 사람 확인 전). 재판정 없음",
+    "n": 300,
+    "n_new_validated": 150,
+    "n_not_validated": 150,
+    "new_validated_labels": {
+      "not_arbitrage": 4,
+      "arbitrage": 146
+    },
+    "not_validated_labels": {
+      "arbitrage": 42,
+      "not_arbitrage": 98,
+      "unclear": 8,
+      "lp_redemption": 2
+    },
+    "precision_new_validated": {
+      "k": 146,
+      "n": 150,
+      "value": 0.9733,
+      "ci": [
+        0.9334,
+        0.9896
+      ]
+    },
+    "false_positives": [
+      {
+        "id": "B005",
+        "tx": "0xa3a6c69e…2a6d",
+        "final_label": "not_arbitrage"
+      },
+      {
+        "id": "B040",
+        "tx": "0xc746ddc0…a570",
+        "final_label": "not_arbitrage"
+      },
+      {
+        "id": "B118",
+        "tx": "0x856a9fd1…3a00",
+        "final_label": "not_arbitrage"
+      },
+      {
+        "id": "B147",
+        "tx": "0x236b55c4…a215",
+        "final_label": "not_arbitrage"
+      }
+    ],
+    "new_validated_now": {
+      "arbitrage_validated": 150
+    },
+    "not_validated_by_verifier": {
+      "arbitrage": {
+        "hold": 41,
+        "not_arbitrage": 1
+      },
+      "not_arbitrage": {
+        "hold": 50,
+        "not_arbitrage": 48
+      },
+      "lp_redemption": {
+        "hold": 2
+      },
+      "unclear": {
+        "hold": 8
+      }
+    },
+    "note": "새로 검증된 거래와 검증되지 않은 거래를 섞어 라벨러에게 검증기 결과 없이 보냈다. 라벨도 자동 판정이라 정밀도는 '라벨러와 일치하는 비율'이다.",
+    "run1": {
+      "n": 300,
+      "precision_new_validated": {
+        "k": 147,
+        "n": 150,
+        "value": 0.98,
+        "ci": [
+          0.9429,
+          0.9932
+        ]
+      },
+      "false_positives": [
+        {
+          "id": "B005",
+          "tx": "0x9f8c8e73…858f",
+          "final_label": "not_arbitrage"
+        },
+        {
+          "id": "B056",
+          "tx": "0x9087dd71…9e53",
+          "final_label": "not_arbitrage"
+        },
+        {
+          "id": "B113",
+          "tx": "0xcbd4e174…5cdc",
+          "final_label": "not_arbitrage"
+        }
+      ],
+      "new_validated_now": {
+        "hold": 3,
+        "arbitrage_validated": 147
+      }
+    }
+  },
   "generated_from": {
     "key": "fa02ba39c72cfd4a1b8b2f45f851bd566d383e5234a332c5135227624be311f2",
     "labels": "5f0af73d7c4e8d2a76f90920548ba13cce1f670d219bb8db93c5498a8261454d",
     "adjudicated": "d929deddd32e8163029cd276828c5193ffbf092cd0088f045e52c8010210295e",
-    "predictions": "b97484adfbd896313f037475da554f4c01537420f559fa5151fd756aeb21e601",
-    "random300": "9760c778547706156656b7436adc046c5343420c1984e9548dd150cb6b2fa89e",
-    "candidates": "5aceec64343c2f42f32d1649a7c16e538a8a1776570aa4688872cdc77cf34148"
+    "predictions": "c5d1df3c6a6cfa9933475dbc02cb78aad3fd161386e4fb545473f7a4b277778a",
+    "random300": "9c207f44105bec0068352cf9d59dd0d504d328cc793f763b44fc42fbf150f702",
+    "candidates": "5aceec64343c2f42f32d1649a7c16e538a8a1776570aa4688872cdc77cf34148",
+    "v1_predictions": "b97484adfbd896313f037475da554f4c01537420f559fa5151fd756aeb21e601",
+    "v1_random300": "9760c778547706156656b7436adc046c5343420c1984e9548dd150cb6b2fa89e",
+    "blind_v2_key": "a9c7c3db084561d34cb0c74b78a7d6650fd7ffb49e7fb51a608d083f1290f8bf",
+    "blind_v2_labels": "f9726c80beaea61abd4014cc4a959449ce850a66dfd200a4d51abd902c518035",
+    "blind_v2_run1_key": "70da7110f70557a0e97e40a882b9cce84b941a559d1eb40544221ceba400abe0",
+    "blind_v2_run1_labels": "04448a919e52e484db4d18c2702c88de041b3b267c9019498efd9f9f24cd7812"
   }
 }

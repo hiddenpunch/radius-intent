@@ -56,21 +56,21 @@ const ansEval = read('answer_set_eval.json');
 ctx.ev = ansEval;
 const eh = run('deEvalHtml(ev)'), et = eh.replace(/<[^>]+>/g, '');
 assert(et.includes('예비 라벨, 사람 확인 전') && et.includes('사람 라벨 아님') && et.includes(`정답셋 ${ansEval.n}건`));
-assert(et.includes('정밀도') && et.includes('아비트라지라고 한 것 중 맞은 비율') && et.includes('91/91 · 100%') && et.includes('95% 구간 96% ~ 100%'));
-assert(et.includes('19/71 · 26.8%') && et.includes('보류 비율64.7%') && et.includes('판정 정확도') && et.includes('64/65'));
+assert(et.includes('정밀도') && et.includes('아비트라지라고 한 것 중 맞은 비율') && et.includes('150/150 · 100%') && et.includes('95% 구간 97.5% ~ 100%'));
+assert(et.includes('46/71 · 64.8%') && et.includes('보류 비율48.4%') && et.includes('판정 정확도') && et.includes('95/95'));
 assert(et.includes('S1') && et.includes('S2') && et.includes('검증기 보류'));
-// 혼동표: S1 아비트라지 행은 검증 19 · 보류 50 · 아님 1, 아비트라지 아님 행은 보류 38 · 아님 41 (lp_redemption 라벨 포함)
+// 혼동표: S1 아비트라지 행은 검증 46 · 보류 24 · 아님 0, 아비트라지 아님 행은 보류 38 · 아님 41 (lp_redemption 라벨 포함)
 const row = (name) => (eh.match(new RegExp(`<tr><td>[^<]*</td><td>${name}</td>(?:<td class="num"[^>]*>[^<]*</td>){3}</tr>`, 'g')) || []).map(r => r.replace(/<[^>]+>/g, ' ').trim().split(/\s+/).slice(-3).join(' '));
-assert.deepEqual(row('아비트라지'), ['19 50 1', '0 1 0']);
-assert.deepEqual(row('아비트라지 아님'), ['0 38 41', '0 29 4']);
+assert.deepEqual(row('아비트라지'), ['46 24 0', '0 1 0']);
+assert.deepEqual(row('아비트라지 아님'), ['0 38 41', '0 25 8']);
 // 보류 이유는 쉬운 한국어, 코드명은 보이지 않는다
-assert(et.includes('해석하지 못한 풀 유형') && et.includes('V4 훅 풀 4건') && !/undecoded_|v4_hooked|native_eth_/.test(eh));
-assert(et.includes('19개이고') && et.includes('11개는 검증된 거래가 하나도 없어') && et.includes('9개는 하한'));
+assert(et.includes('해석하지 못한 풀 유형(Balancer V3, 공개 시장 등) 2건') && !/undecoded_|v4_hooked|native_eth_/.test(eh));
+assert(et.includes('19개이고') && et.includes('2개는 검증된 거래가 하나도 없어') && et.includes('25개는 하한'));
 assert(!eh.includes('undefined') && !eh.includes('NaN') && !/0x[0-9a-f]{40}/.test(eh));
 ctx.ev2 = { labels_source: 'x', n: 0, by_stratum: {}, confusion: {}, precision: null, recall: null, hold_rate: null, ci: {}, notes: '' };
 assert(!run('deEvalHtml(ev2)').includes('NaN') && run('deEvalHtml(ev2)').includes('미관측'));
 
-// 페이지: 정답셋 없음 → 예비 라벨 작업 중, 7개 근거, 결과 표, 단계 변화 9개
+// 페이지: 정답셋 없음 → 예비 라벨 작업 중, 7개 근거, 결과 표, 단계 변화 25개(v6 → v8), v1 → v2 에서 바뀐 17개
 run('renderEvidence()');
 let t = text();
 assert(t.includes('직접 근거 검증기'));
@@ -78,9 +78,14 @@ for (const g of direct.gates) assert(t.includes(run('DE_GATE_TEXT')[g]), g);
 for (const s of ['아비트라지 검증', '청산', 'LP 회수', '보류', '비아비트라지']) assert(t.includes(s), s);
 assert(t.includes('알려진 5개') && t.includes('대조군') && t.includes('무작위 300개'));
 assert(t.includes('예비 라벨 작업 중'));
-assert.equal((main.innerHTML.match(/data-href="#\/screen\/0x/g) || []).length, 9);
-assert.equal(direct.stage_changes.length, 9);
-assert(t.includes('단계가 바뀐 주소 9개'));
+assert.equal(direct.stage_changes.length, 25);
+assert.equal(direct.version_changes.length, 17);
+assert.equal((main.innerHTML.match(/data-href="#\/screen\/0x/g) || []).length, 25 + 17);
+assert(t.includes('단계가 바뀐 주소 25개') && t.includes('v7 → v8 에서 단계가 바뀐 주소 17개'));
+// v1 → v2 절: 규칙 이름, 실행 표, (a)/(b), 블라인드 2차(1회차 포함)
+assert(t.includes('검증기 v1 → v2') && t.includes('eth_weth_one_asset') && t.includes('shared_helper_not_subject'));
+assert(t.includes('72 → 521') && t.includes('5,084 → 4,633') && t.includes('2 → 13'));
+assert(!t.includes('라벨 있는 전체'));  // 정답셋 평가가 없으면 (a)/(b) 표도 없다
 // 가린 주소만 보인다: 대조군·알려진 5개의 전체 주소(42자)는 화면에 없다
 for (const run_ of Object.values(direct.runs)) for (const tg of run_.targets) assert(/0x[0-9a-f]{4}…[0-9a-f]{4}/.test(tg.label));
 assert(!/0x[0-9a-f]{40}/.test(main.innerHTML.replace(/data-href="#\/screen\/0x[0-9a-f]{40}"/g, '')));
@@ -89,6 +94,8 @@ assert(!main.innerHTML.includes('undefined') && !main.innerHTML.includes('NaN'))
 const ctx2 = context({ screen, direct, answerEval: ansEval });
 vm.runInContext('renderEvidence()', ctx2);
 assert(text().includes('독립 판정 에이전트 라벨') && text().includes('예비 라벨, 사람 확인 전') && !text().includes('예비 라벨 작업 중'));
+assert(text().includes('v2 · (a) 라벨 있는 전체') && text().includes('35/56 · 62.5%') && text().includes('46/71 · 64.8%'));
+assert(text().includes('146/150 · 97.3%') && text().includes('1회차(147/150 · 98%)') && text().includes('그 3건은 지금 보류'));
 
 // 주소 상세의 거래 근거: 검증된 거래가 있는 주소는 7개 근거, 없는 주소는 이유
 const withEp = Object.entries(direct.addresses).find(([, a]) => a.episodes.length > 1);

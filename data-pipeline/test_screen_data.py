@@ -6,7 +6,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 SITE = ROOT / "site" / "index.html"
 RESULTS = ROOT / "data-pipeline" / "criteria_case_results.json"
 SCREEN = ROOT / "mockup-data" / "screen_review.json"
-SOURCE = "radius-data/random300/deliverables-v7-direct/review_report.json"  # gitignore: 레포 밖 원본 (직접 근거 검증기 켠 보고서. 끈 v6 은 deliverables-v6)
+SOURCE = "radius-data/random300/deliverables-v8-direct/review_report.json"  # gitignore: 레포 밖 원본 (직접 근거 검증기 v2 켠 보고서. 끈 v6 은 deliverables-v6, v1 은 deliverables-v7-direct)
 
 
 def embedded_data(html):
@@ -36,10 +36,11 @@ class ScreenReviewFileTest(unittest.TestCase):
         self.data = json.loads(SCREEN.read_text(encoding="utf-8"))
 
     def test_distribution(self):
-        # v7-direct: 직접 근거 검증기가 9개 주소를 아비트라지 단계로 올렸다 (v6 은 132/107/61, 아비트라지 0)
+        # v8-direct: 직접 근거 검증기 v2 가 25개 주소를 아비트라지 단계로 올렸다
+        # (v7-direct·검증기 v1 은 127/103/61, 에피소드 5·강함 4. v6 은 132/107/61, 아비트라지 0)
         counts = Counter(a["group"] for a in self.data["addresses"])
-        self.assertEqual(dict(counts), {"automation_suspect": 127, "insufficient": 103, "pending_data": 61,
-                                        "arbitrage_episode": 5, "arbitrage_strong": 4})
+        self.assertEqual(dict(counts), {"automation_suspect": 123, "insufficient": 91, "pending_data": 61,
+                                        "arbitrage_episode": 16, "arbitrage_strong": 9})
         self.assertEqual(self.data["counts"], dict(counts))
         self.assertEqual(len({a["address"] for a in self.data["addresses"]}), 300)
 
@@ -65,7 +66,7 @@ class ScreenReviewFileTest(unittest.TestCase):
 
 
 REGEN = ("재생성 순서는 mockup-data/VERIFY.md: 분석 코드가 바뀌었으면 build_screen_report.py → "
-         "python3 mockup-data/export_screen_review.py (기본: deliverables-v7-direct) → python3 mockup-data/export_direct_evidence.py → "
+         "python3 mockup-data/export_screen_review.py (기본: deliverables-v8-direct) → python3 mockup-data/export_direct_evidence.py → "
          "python3 mockup-data/verify_expected.py → bash deploy/build.sh")
 
 
