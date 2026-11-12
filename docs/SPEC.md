@@ -512,10 +512,17 @@ status = ("hold" if not evidence_complete or rule_status == "pending" else
 - `representatives[]`: `address`, `previous_stage`, `current_group`, `previous`, `previous_source_hashes`, `gain_audit`, `fund_flow`.
 - `addresses[]`: `address`, `group`, `label`, `score`, `components`, `entrypoint_match`, `entrypoint_note`, `independent_episodes`, `reasons`, `evidence_note`, `analysis_level`, `outgoing`, `records`, `span_days`, `window`, `truncated`, `pages`, `cut_rows`, `common_start`, `fetched_at`, `to_block`, `raw_source`, `activity`, `concentration`, `trades`, `same_token_gain_txs`, `eth_back_coverage`, `gates`(pending 이 아닌 것만), `evidence[]{kind, h, t, peer, block, time, moves[]{d, sym, token, raw, dec, cat, pos, ptr}}`.
 
-### 4.4 `direct_evidence.json` (이 브랜치에 없음)
+### 4.4 `mockup-data/direct_evidence.json`
 
-화면 `#/evidence` 용 파일로, 이 브랜치(`b68e20d`)에는 아직 없다. 직접 근거 검증기 출력(`results.json`, `predictions.json`)을 옮겨 만드는 파일이므로 담길 수 있는 값은 4.1절의 `summary` 와 `episodes[]` 필드로 한정된다.
-사이트에 넣을 때 주소·해시를 가리는지, 어떤 필드를 고르는지는 사이트 작업 쪽에서 정하며 이 문서는 그 결정을 담지 않는다.
+화면 `#/evidence` 와 주소 상세의 "거래 근거" 구역이 읽는 파일이다. `mockup-data/export_direct_evidence.py` 가 검증기 `results.json` 에서 만든다(재생성 방법은 `mockup-data/VERIFY.md` 2-1).
+
+- `meta`: 생성 시각, 입력 파일 SHA-256, 검증기 버전
+- `gates`: 7개 근거의 이름과 한 줄 설명
+- `random300`: 300개 주소 전체의 상태별 거래 수
+- `tokens`: 토큰 주소 -> 기호·소수 자릿수 (표시용)
+- `addresses`: 주소별 상태 개수, 보류 사유 상위 6개, 검증·청산·LP 회수 거래의 상세(tx, 블록, 시간, 순환, 순증가·가스·순이익, 7개 근거의 상태·설명·로그 번호)
+- `runs`: 기업 담당자가 알려 준 EOA 5개와 대조 주소의 대상별 상태 개수 (주소는 가림)
+- `stage_changes`: 검증기를 켜서 단계가 바뀐 주소
 
 ### 4.5 `answer_set/label_sheet.csv`
 
