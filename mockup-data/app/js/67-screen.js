@@ -8,10 +8,13 @@ const SR_GROUP = {
   arbitrage_episode: ['아비트라지 에피소드 근거', ''], arbitrage_strong: ['아비트라지 정황 강함', ''],
 };
 const SR_ORDER = ['automation_suspect', 'insufficient', 'pending_data'];
+const SR_ARB = ['arbitrage_strong', 'arbitrage_episode'];
 const SR_NEXT = {
   automation_suspect: '점수 구성과 반복 거래를 확인하고, 실제 거래 근거(호출 컨트랙트의 거래)를 검토한다.',
   insufficient: '관측 기간·수집 범위와 근거 항목을 확인한다. 정상 주소로 단정하지 않는다.',
   pending_data: '표시된 보류 사유(예: 매도 후 ETH 수령 미관측)를 추가 확인한다.',
+  arbitrage_episode: '아래 거래 근거의 검증된 거래를 BaseScan에서 확인한다. 봇인지는 아직 판단하지 않는다.',
+  arbitrage_strong: '아래 거래 근거의 검증된 거래를 BaseScan에서 확인한다. 정답 라벨은 사람이 붙여야 한다.',
 };
 const SR_EV = { gain: '한 거래 안 같은 토큰 순증가 (수익 미검증)', buy: '매수 추정', sell: '매도 추정', relay_in: '수신 (수신 후 송신 쌍)', relay_out: '송신 (수신 후 송신 쌍)', fixed: '같은 금액 반복', lookalike: '유사 주소 접촉' };
 const SR_GATE = { successful_execution: '실행 성공', distinct_markets: '서로 다른 시장', same_asset_quantity: '같은 자산·수량', complete_cash_flow: '전체 자금 흐름', net_profit: '순수익', price_gap_source: '가격차 수익원', alternatives: '대안 설명' };
@@ -103,10 +106,10 @@ function srScoreRows(a) {
 }
 
 function srSteps(a) {
-  const d = srDecided(a), gates = SR.gates.map(g => [g.id, a.gates[g.id] || 'pending']);
+  const d = srDecided(a), gates = SR.gates.map(g => [g.id, a.gates[g.id] || 'pending']);  // 이 주소의 검사 요약. 거래별 7개 근거는 거래 근거 구역
   const gateSum = Object.entries(gates.reduce((m, [, s]) => (m[s] = (m[s] || 0) + 1, m), {})).map(([s, n]) => `${SR_GATE_ST[s] ? SR_GATE_ST[s][0] : esc(s)} ${n}`).join(' · ');
   const steps = [
-    ['에피소드 근거', `검증된 독립 에피소드 ${srOv(a.independent_episodes)}건 · 필수 근거 ${gates.length}개: ${gateSum}<br><span class="muted">직접 근거 검증기가 꺼져 있어 이 단계로는 판정되지 않습니다.</span>
+    ['에피소드 근거', `검증된 독립 에피소드 ${srOv(a.independent_episodes)}건 · 필수 근거 ${gates.length}개: ${gateSum}<br><span class="muted">${a.independent_episodes ? '직접 근거 검증기가 검증한 거래입니다. 아래 거래 근거에 7개 근거가 있습니다.' : '직접 근거 검증기가 검증한 거래가 없어 이 단계로는 판정되지 않습니다.'}</span>
       <details class="rules-d"><summary>필수 근거 항목</summary><table class="rules">${gates.map(([id, s]) => `<tr><td style="width:96px"><span class="flag ${(SR_GATE_ST[s] || ['', ''])[1]}">${(SR_GATE_ST[s] || [esc(s)])[0]}</span></td><td><div class="nm">${SR_GATE[id] || esc(id)}</div><div class="th">${esc(SR.gates.find(g => g.id === id).required_evidence)}</div></td></tr>`).join('')}</table></details>`],
     ['매도 관측 부족이면 보류', a.trades.status === 'insufficient_observation' ? '매도 후보의 ETH 수령을 다 확인하지 못함' : '매도 관측 부족 아님'],
     [`점수 ${SR.score_threshold}점 이상이면 자동화 의심`, `점수 합계 ${srPt(a.score)}`],
@@ -150,6 +153,7 @@ function renderScreenAddr(a) {
     ['분석 블록 · 수집 시각', `${srBlock(a.to_block)} · ${srUtc(a.fetched_at)}`],
     ['분석 수준', esc(SR_LEVEL[a.analysis_level] || a.analysis_level || '전송 이력 선별')],
     ['평가하지 못한 규칙', esc(SR.unevaluable.join(' · '))]])}</div></section>
+  ${deAddressSection(a.address)}
   <section class="pn" style="margin-top:16px"><div class="pn-h"><h3>근거 거래</h3><p>${rep ? '대표 10건 · 잔고 원문 보충분 포함' : '전송 이력 선별에서 남긴 예시'}</p></div><div class="pn-b">${srEvidence(a, rep)}</div></section>
   <section class="pn" style="margin-top:16px"><div class="pn-h"><h3>이 결과의 한계</h3><p>모든 주소 공통</p></div><div class="pn-b"><ul style="margin:0;padding-left:18px;font-size:13px;color:var(--ink2);line-height:1.7">${SR.limitations.map(x => `<li>${esc(x)}</li>`).join('')}<li>아비트라지 여부와 정답 라벨은 이 결과로 정하지 않습니다.</li></ul></div></section>
   <p class="note">출처: <span class="mono">mockup-data/screen_review.json</span> (${esc(SR.meta.criteria_version)} · 원본 SHA-256 <span class="mono">${esc(SR.meta.source_sha256.slice(0, 12))}…</span>) <a href="#/screen">주소 목록 →</a>${typeof vfRelated !== 'undefined' && vfRelated(a.address.toLowerCase()).length ? ` · <a href="#/verify/${esc(a.address.toLowerCase())}">이 주소의 점수 검증 (기대값 ↔ 출력) →</a>` : ''}</p>`;
@@ -166,12 +170,12 @@ function renderScreenList(g) {
   const comp = v => `<td class="num" style="text-align:right">${srPt(v)}</td>`;
   $('#main').innerHTML = `<div class="ahead"><div class="aid"><span class="dotic" style="width:48px;height:48px;border-radius:12px;font-size:20px;background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)">${icGrid}</span><div><h1>주소 검사 결과</h1><div class="sub">무작위 활동 주소 ${nf(SR_ADDRS.length)}개 · 자동화 보조 점수와 판정 단계</div></div></div><div><span class="tag pending">저장된 검사 결과 조회 · 새 분석 아님</span></div></div>
   <p class="note">분석 블록 ${srBlock(m.collection.to_block)} · 수집 시작 ${srUtc(m.collection.started_at)} · 보고서 작성 ${esc(m.source_generated_at)} · 기준 <span class="mono">${esc(m.criteria_version)}</span></p>
-  <div class="kpis">${kpi('전체', SR_ADDRS.length)}${kpi('자동화 의심', cnt('automation_suspect'))}${kpi('근거 부족', cnt('insufficient'))}${kpi('판정 보류', cnt('pending_data'))}${kpi('아비트라지 단계', arb, '구조상 0')}</div>
-  <p class="note"><b>아비트라지 단계 ${arb}개</b> · 직접 근거 검증기 비활성이라 구조상 0입니다. 아비트라지 주소가 없다는 뜻이 아닙니다. 근거 부족도 정상 주소라는 뜻이 아닙니다.</p>
+  <div class="kpis">${kpi('전체', SR_ADDRS.length)}${kpi('자동화 의심', cnt('automation_suspect'))}${kpi('근거 부족', cnt('insufficient'))}${kpi('판정 보류', cnt('pending_data'))}${kpi('아비트라지 단계', arb, arb ? '검증기 결과' : '구조상 0')}</div>
+  <p class="note"><b>아비트라지 단계 ${arb}개</b> · ${arb ? `직접 근거 검증기가 거래 단위로 확인한 주소입니다 (정황 강함 ${cnt('arbitrage_strong')} · 에피소드 근거 ${cnt('arbitrage_episode')}). 나머지 주소는 검증기가 최근 거래 일부만 보았으므로 아비트라지가 아니라는 뜻이 아닙니다. <a href="#/evidence">검증기 설명 →</a>` : '직접 근거 검증기 비활성이라 구조상 0입니다. 아비트라지 주소가 없다는 뜻이 아닙니다.'} 근거 부족도 정상 주소라는 뜻이 아닙니다.</p>
   <section class="pn" style="margin-top:16px;overflow:hidden"><div class="pn-h" style="padding-bottom:10px"><h3>대표 10건</h3><p>이전 문서 단계 → 이번 재검토 단계</p></div><div class="xscroll"><table class="tbl"><thead><tr><th>번호</th><th>주소</th><th>이전 단계</th><th></th><th>현재 단계</th><th style="text-align:right">점수 합계</th></tr></thead><tbody>
   ${SR.representatives.map((r, i) => { const a = srByAddr(r.address); return `<tr class="row" data-href="#/screen/${a.address}"><td class="num">${i + 1}</td><td><span class="mono" style="font-size:12.5px">${short(a.address)}</span></td><td>${esc(r.previous_stage)}</td><td class="muted">→</td><td>${srTag(r.current_group, 1)}</td><td class="num" style="text-align:right">${srPt(a.score)}</td></tr>`; }).join('')}
   </tbody></table></div></section>
-  <section class="pn" style="margin-top:16px;overflow:hidden"><div class="pn-h" style="padding-bottom:10px"><h3>주소 ${nf(SR_ADDRS.length)}개</h3><div class="filters" style="margin:0"><div class="grp">${[['', '전체'], ...SR_ORDER.map(k => [k, SR_GROUP[k][0]]), ['rep', '대표 10건']].map(([k, l]) => `<button data-g="${k}" class="${(g || '') === k ? 'on' : ''}">${l}</button>`).join('')}</div><span class="cnt">${nf(shown.length)}개 표시 · 점수 높은 순</span></div></div>
+  <section class="pn" style="margin-top:16px;overflow:hidden"><div class="pn-h" style="padding-bottom:10px"><h3>주소 ${nf(SR_ADDRS.length)}개</h3><div class="filters" style="margin:0"><div class="grp">${[['', '전체'], ...SR_ARB.filter(k => cnt(k)).map(k => [k, SR_GROUP[k][0]]), ...SR_ORDER.map(k => [k, SR_GROUP[k][0]]), ['rep', '대표 10건']].map(([k, l]) => `<button data-g="${k}" class="${(g || '') === k ? 'on' : ''}">${l}</button>`).join('')}</div><span class="cnt">${nf(shown.length)}개 표시 · 점수 높은 순</span></div></div>
   <div class="xscroll"><table class="tbl"><thead><tr><th>주소</th><th>단계</th><th style="text-align:right">점수 합계</th><th style="text-align:right">활동</th><th style="text-align:right">집중</th><th style="text-align:right">교대</th><th style="text-align:right">송신</th></tr></thead><tbody>
   ${shown.map(a => `<tr class="row" data-href="#/screen/${a.address}"><td><span style="display:inline-flex;align-items:center;gap:8px">${identicon(a.address, 22)}<span class="mono" style="font-size:12.5px">${short(a.address)}</span>${isRep(a) ? `<span class="flag">대표 ${SR_REP.get(a.address.toLowerCase()).n}</span>` : ''}</span></td><td>${srTag(a.group, 1)}</td><td class="num" style="text-align:right"><b>${srPt(a.score)}</b></td>${comp(a.components.activity)}${comp(a.components.concentration)}${comp(a.components.alternating_trades)}<td class="num" style="text-align:right">${srOv(a.outgoing, nf)}</td></tr>`).join('')}
   </tbody></table></div></section>

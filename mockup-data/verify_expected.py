@@ -15,6 +15,8 @@
 - 레포: data-pipeline/criteria_case_inputs.json (증거 DB 내보내기), pokt_evidence.json (블록 헤더·잔고 RPC 원문),
   pokt_competing_buy.json (Blockscout 거래·로그 원문), pokt_link_evidence.json (동일 자산 조사 기록)
 - 레포 밖: radius-data/random300/ (review-v3/raw, selected-v4/raw: 주소별 Alchemy 전송 원문, addresses.txt, selected10.txt)
+  radius-data/direct_evidence/random300/results.json (직접 근거 검증기 결과: 단계의 아비트라지 승격 입력. 원문과 같은 입력으로만 읽고,
+  승격 규칙은 여기서 따로 쓴다. 이 파일이 없으면 승격 없이 점수 단계만 계산한다)
   없으면 그 원본이 필요한 검사는 커밋된 verify_expected.json 값을 그대로 쓴다. 그때 검사마다
   recomputed=false 와 원래 계산 시각(computed_at)을 남기고, 화면은 '저장된 기대값 재사용'으로 표시한다.
 
@@ -709,7 +711,30 @@ ADDR_METHOD = ("Alchemy 전송 원문을 거래 해시별로 묶어 공통 관�
 ADDR_NOTE = "부동소수 항목(균등도·기간)은 허용오차 1e-9, 비율은 1e-12. 같은 초의 거래는 원문 수집 순서를 유지한다."
 
 
+def direct_validated(radius):
+    """직접 근거 검증기가 아비트라지로 검증한 거래: 송신 주소 → 서로 다른 거래 해시 집합. 결과 파일이 없으면 None (단계에 반영하지 않음)."""
+    path = radius.parent / "direct_evidence" / "random300" / "results.json"
+    if not path.exists():
+        return None, None
+    res = json.loads(path.read_text(encoding="utf-8"))
+    by = {}
+    for e in res["episodes"]:
+        if e["status"] == "arbitrage_validated" and all(g["status"] == "met" for g in e["gates"].values()):
+            by.setdefault(e["eoa"].lower(), set()).add(e["tx_hash"].lower())
+    return by, src(path)
+
+
+def stage_with_direct(exp, validated):
+    """검증된 서로 다른 거래 수로 단계를 올린다: 2건 이상+점수 기준 이상+매도 관측 충분 → strong, 1건 이상 → episode."""
+    n = len(validated or ())
+    if not n or "score" not in exp:
+        return exp
+    strong = n >= 2 and exp["score"] >= SCORE_THRESHOLD and exp["trade_status"] != "insufficient_observation"
+    return exp | dict(group="arbitrage_strong" if strong else "arbitrage_episode")
+
+
 def address_checks(radius):
+    validated, dsrc = direct_validated(radius)
     raw_dirs = [radius / "selected-v4" / "raw", radius / "review-v3" / "raw"]
     addrs = [x.strip().lower() for x in (radius / "addresses.txt").read_text().split() if x.strip().startswith("0x")]
     reps = [x.strip().lower() for x in (radius / "selected10.txt").read_text().split() if x.strip().startswith("0x")]
@@ -718,6 +743,7 @@ def address_checks(radius):
         path = next(d / f"{addr}.json" for d in raw_dirs if (d / f"{addr}.json").exists())
         raw = json.loads(path.read_text(encoding="utf-8"))
         exp, d = address_expected(raw)
+        exp = stage_with_direct(exp, (validated or {}).get(addr))
         diffs += d
         srcs[addr] = src(path)
         items[addr] = dict(key=addr, base=f"/addresses/[address={addr}]", expected=exp, source_sha256=srcs[addr]["sha256"],
@@ -727,13 +753,13 @@ def address_checks(radius):
     out = []
     for n, addr in enumerate(reps, 1):
         out.append(check(f"c.rep.{n:02d}", "c", "주소 점수", f"대표 {n}번 · {addr[:6]}…{addr[-4:]}", ADDR_METHOD,
-                         [srcs[addr]], ADDR_SPECS, [items[addr]], link=f"#/screen/{addr}", refs=[addr], note=ADDR_NOTE,
+                         [srcs[addr]] + ([dsrc] if dsrc else []), ADDR_SPECS, [items[addr]], link=f"#/screen/{addr}", refs=[addr], note=ADDR_NOTE,
                          tolerance="정수·불리언 정확 비교, 부동소수 1e-9"))
     rest = [a for a in addrs if a not in reps]
     digest = hashlib.sha256("".join(f"{srcs[a]['file']} {srcs[a]['sha256']}\n" for a in rest).encode()).hexdigest()
     out.append(check("c.rest", "c", "주소 점수", f"대표 외 {len(rest)}개 주소 전체", ADDR_METHOD,
                      [dict(file=f"radius-data/random300/review-v3/raw/*.json ({len(rest)}개)", sha256=digest,
-                           digest_basis="파일별 '경로 SHA-256' 줄을 이어 붙인 텍스트의 SHA-256 · 파일별 해시는 항목에")],
+                           digest_basis="파일별 '경로 SHA-256' 줄을 이어 붙인 텍스트의 SHA-256 · 파일별 해시는 항목에")] + ([dsrc] if dsrc else []),
                      ADDR_SPECS, [items[a] for a in rest], link="#/screen", refs=rest, note=ADDR_NOTE,
                      tolerance="정수·불리언 정확 비교, 부동소수 1e-9"))
     pend = [a for a in addrs if items[a]["expected"]["group"] == "pending_data"]

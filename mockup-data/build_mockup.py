@@ -103,8 +103,13 @@ verify = json.load(open(verify_path, encoding="utf-8")) if verify_path.exists() 
 inputs_path = crit_path.parent / "criteria_case_inputs.json"
 crit_inputs = ({k: v for k, v in json.load(open(inputs_path, encoding="utf-8")).items() if k in ("transactions", "transfers", "swaps")}
                if inputs_path.exists() else None)
+# 직접 근거 검증기 결과 (export_direct_evidence.py 출력)와 정답셋 평가(있을 때만). 화면은 이 값을 그대로 쓴다.
+direct_path = pathlib.Path(__file__).resolve().parent / "direct_evidence.json"
+direct = json.load(open(direct_path, encoding="utf-8")) if direct_path.exists() else None
+eval_path = pathlib.Path(__file__).resolve().parent / "answer_set_eval.json"
+answer_eval = json.load(open(eval_path, encoding="utf-8")) if eval_path.exists() else None
 data = {"measuredAt": "2026-09-27", "tx": tx, "profiles": P, "llm": llm, "criteria": criteria, "screen": screen,
-        "verify": verify, "criteriaInputs": crit_inputs}
+        "verify": verify, "criteriaInputs": crit_inputs, "direct": direct, "answerEval": answer_eval}
 def load_template(path):
     """app/ 폴더면 shell.html + styles.css + js/*.js(이름순)를 합치고, 파일이면 그대로 읽는다."""
     p = pathlib.Path(path)
@@ -115,7 +120,7 @@ def load_template(path):
 
 tpl_path = sys.argv[2] if len(sys.argv) > 2 else "app"
 if not pathlib.Path(tpl_path).is_dir():
-    data["screen"] = data["verify"] = data["criteriaInputs"] = None  # story.html(단일 템플릿)은 주소 검사·검증 화면이 없어 싣지 않는다
+    data["screen"] = data["verify"] = data["criteriaInputs"] = data["direct"] = data["answerEval"] = None  # story.html(단일 템플릿)은 주소 검사·검증 화면이 없어 싣지 않는다
 tpl = load_template(tpl_path)
 tpl = tpl.replace("/*__RULES__*/", open("rules.js", encoding="utf-8").read())
 out = tpl.replace("__DATA__", json.dumps(data, ensure_ascii=False, separators=(",",":")).replace("</", "<\\/"))

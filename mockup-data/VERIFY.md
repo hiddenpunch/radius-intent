@@ -64,16 +64,50 @@ python3 data-pipeline/direct_evidence.py --tx-list radius-data/answer_set/tx_has
 
 1단계 보고서에 검증 결과를 반영할 때만 `build_screen_report.py ... --direct-evidence radius-data/direct_evidence/<run>/results.json` 을 붙인다.
 이 입력이 있어야 `arbitrage_episode`·`arbitrage_strong` 단계가 열린다. 위 1단계 기본 명령은 이 입력 없이 돌리며, 결과는 검증기 도입 전과 같다
-(2026-11-09 재생성 비교: `review_report.json` 은 생성 시각과 코드 해시만 다름).
+(2026-11-09 재생성 비교: `review_report.json` 은 생성 시각과 코드 해시만 다름). 이 결과가 `deliverables-v6` 이다.
+
+화면이 쓰는 보고서는 검증기를 켠 `radius-data/random300/deliverables-v7-direct/` 이다 (아비트라지 정황 강함 4 · 에피소드 근거 5 ·
+자동화 의심 127 · 판정 보류 61 · 근거 부족 103). v6 은 그대로 두며, 화면을 v6 으로 되돌리려면 2단계 명령에 v6 경로를 준다.
 
 ### 2. 화면용 주소 검사 결과 (`mockup-data/screen_review.json`)
 
 ```bash
-python3 mockup-data/export_screen_review.py radius-data/random300/deliverables-v6/review_report.json
+python3 mockup-data/export_screen_review.py     # 기본: deliverables-v7-direct (검증기 켬)
+# 검증기 도입 전(v6)으로 만들 때: python3 mockup-data/export_screen_review.py radius-data/random300/deliverables-v6/review_report.json
 ```
 
 보고서 옆 `*/raw/<주소>.json` 중 보고서의 `source_sha256` 과 같은 원문에서 근거 거래의 블록·시각·토큰 수량·원문 위치를 읽는다.
 원문이 없거나 해시가 다르면 멈춘다.
+
+### 2-1. 화면용 직접 근거 검증 결과 (`mockup-data/direct_evidence.json`)
+
+```bash
+python3 mockup-data/export_direct_evidence.py   # 2단계 다음에 실행 (screen_review.json 과 v6 보고서를 함께 읽는다)
+```
+
+`radius-data/direct_evidence/{random300,known_arb5,controls}/results.json` 에서 뽑는다. 무작위 300개 주소는 주소별 상태 개수와
+아비트라지 검증·청산·LP 회수 거래의 상세(순환·순이익·7개 근거와 로그 번호)를, 보류는 개수와 사유 분포만, 비아비트라지는 개수만 싣는다.
+알려진 5개·대조군은 대상별 상태 개수만 싣고 주소는 `0x1234…abcd` 로 가린다. `stage_changes` 는 v6 → 현재 단계가 달라진 주소다.
+화면은 `#/evidence` 와 `#/screen/<주소>` 의 거래 근거 구역에 이 값을 그대로 쓴다.
+
+### 2-2. 정답셋 평가 (`mockup-data/answer_set_eval.json`, 선택)
+
+파일이 있으면 `#/evidence` 의 '정답셋 평가' 카드가 값을 그대로 보이고, 없으면 '예비 라벨 작업 중' 으로 둔다. 모양:
+
+```json
+{
+  "labels_source": "라벨을 붙인 사람·방식 (예: 담당자 2인 합의)",
+  "n": 184,
+  "by_stratum": { "S1": {"n": 150, "precision": 0.95}, "S2": {"n": 34} },
+  "confusion": { "<사람 라벨>": { "<검증기 상태>": 0 } },
+  "precision": 0.95, "recall": 0.87, "hold_rate": 0.20,
+  "ci": { "precision": [0.84, 0.99], "recall": [0.7, 0.95] },
+  "notes": "한계·주의 (한 줄)"
+}
+```
+
+`precision`·`recall`·`hold_rate` 는 0~1 비율(없으면 null), `ci` 는 비율별 95% 구간 [하한, 상한], `confusion` 은 행이 사람 라벨이고
+열이 검증기 상태(`arbitrage_validated`·`hold`·`not_arbitrage` 등)인 개수 표다. 층 정의는 `data-pipeline/reports/ANSWER_SET.md`.
 
 ### 3. 판정 사례 시스템 결과 (`data-pipeline/criteria_case_results.json`)
 
@@ -93,6 +127,9 @@ python3 mockup-data/verify_expected.py
 ```
 
 시스템 코드와 따로 원본에서 다시 계산한다. **radius-data 가 있는 PC에서 실행해 커밋한다.**
+주소 단계의 기대값은 원문에서 센 점수 단계에, 검증기 결과(`radius-data/direct_evidence/random300/results.json`)의
+서로 다른 검증 거래 수를 따로 적용해 만든다 (1건 이상 → 아비트라지 에피소드, 2건 이상이고 점수 기준 이상이며 매도 관측이 충분하면 정황 강함).
+v7 전환으로 이 규칙을 추가했다. 추가 전에는 아비트라지로 올라간 9개 주소가 '단계' 항목에서 불일치로 나왔다.
 radius-data 가 없으면 주소 검사 12개(대표 10 · 나머지 290 묶음 · 판정 보류 주소 묶음)는 다시 계산하지 않고
 커밋된 값을 쓰며, 그 검사에 `recomputed: false` 와 원래 계산 시각(`computed_at`)을 남긴다.
 화면은 그 행에 "저장된 기대값 재사용 (생성 시각 …)" 을 표시한다.
@@ -105,6 +142,7 @@ cd data-pipeline && python3 -m pytest -q && cd ..
 node mockup-data/test_rules.js
 node mockup-data/test_criteria_screen.js
 node mockup-data/test_screen_review.js
+node mockup-data/test_evidence.js
 node mockup-data/test_verify.js
 ```
 
@@ -116,6 +154,7 @@ node mockup-data/test_verify.js
 | 파일 | 생성 시각 | 입력 SHA-256 | 생성 코드 |
 | --- | --- | --- | --- |
 | `screen_review.json` `meta` | `exported_at` (변환), `source_generated_at` (보고서) | `source_sha256` (review_report.json), `raw_sources` (주소별 원문 300개 묶음) · 주소마다 `raw_source` | `generator` (export_screen_review.py SHA-256), `system_code_sha256` (보고서가 기록한 분석 코드 파일별 SHA-256) |
+| `direct_evidence.json` `meta` | `source_generated_at` (검증기 결과), `exported_at` (변환) | `source_sha256` (random300 results.json), `other_sources` (known_arb5·controls), `v6_report` | `verifier_code_sha256` (검증기 코드), `generator` (export_direct_evidence.py SHA-256) |
 | `verify_expected.json` `meta` | `generated_at` · 검사마다 `computed_at` | `inputs` (레포 원본) · 검사마다 `inputs` (radius-data 원문) | `generator_sha256` (verify_expected.py SHA-256) |
 | `criteria_case_results.json` `provenance` | (없음) | 캐시·증거 DB·근거 JSON 의 SHA-256 | (기록 없음 · 아래 재실행 테스트로 대신 확인) |
 
@@ -123,6 +162,8 @@ node mockup-data/test_verify.js
 
 - `data-pipeline/test_screen_data.py` `ScreenReviewCodeVersionTest`: `screen_review.json` 의 `system_code_sha256`·`generator` 가
   현재 파일 SHA-256 과 다르면 실패하고 위 1·2 단계를 안내한다. radius-data 없이도 돈다.
+- `data-pipeline/test_direct_evidence_export.py`: `direct_evidence.json` 의 `generator` 가 현재 `export_direct_evidence.py` 와 같은지,
+  주소·개수·단계 일관성, 알려진 5개·대조군 주소가 가려졌는지, radius-data 가 있으면 다시 뽑은 값이 커밋된 파일과 같은지(시각 제외)를 본다.
 - `data-pipeline/test_screen_data.py` `ScreenReviewSourceTest`: radius-data 가 있으면 보고서·원문에서 다시 변환해 커밋된 파일과 같은지 본다.
 - `data-pipeline/test_apply_criteria.py` `test_replay_is_offline_and_matches_checked_in_outputs`: 현재 코드로 입력을 다시 적용해 `criteria_case_results.json` 과 같은지 본다.
 - `data-pipeline/test_verify_expected.py`: `generator_sha256` 이 현재 `verify_expected.py` 와 같은지, 커밋된 파일이 재계산 상태인지,

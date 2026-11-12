@@ -4,9 +4,10 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const screen = JSON.parse(fs.readFileSync(path.join(__dirname, 'screen_review.json'), 'utf8'));
-const source = fs.readFileSync(path.join(__dirname, 'app/js/67-screen.js'), 'utf8');
+const direct = JSON.parse(fs.readFileSync(path.join(__dirname, 'direct_evidence.json'), 'utf8'));
+const source = fs.readFileSync(path.join(__dirname, 'app/js/67-screen.js'), 'utf8') + fs.readFileSync(path.join(__dirname, 'app/js/69-evidence.js'), 'utf8');
 const main = { innerHTML: '', addEventListener() {} };
-const ctx = { D: { screen }, document: {}, esc: s => String(s ?? ''), short: s => s.slice(0, 10),
+const ctx = { D: { screen, direct }, document: {}, esc: s => String(s ?? ''), short: s => s.slice(0, 10),
   scanTx: s => `tx:${s}`, scanAddr: s => `addr:${s}`, nf: v => Number(v).toLocaleString('ko-KR'),
   pct: v => Math.round(v * 100) + '%', identicon: () => '', icGrid: '', route: {}, location: {},
   $: () => main, $$: () => [] };
@@ -14,16 +15,17 @@ vm.createContext(ctx);
 vm.runInContext(source, ctx);
 const text = () => main.innerHTML.replace(/<[^>]+>/g, '');
 
-// 분포: 132 / 107 / 61, 아비트라지 단계 0
+// 분포 (v7-direct): 127 / 103 / 61, 아비트라지 단계 9 (정황 강함 4 · 에피소드 5). v6 은 132 / 107 / 61 / 0
 const groups = {};
 for (const a of screen.addresses) groups[a.group] = (groups[a.group] || 0) + 1;
-assert.deepEqual(groups, { automation_suspect: 132, insufficient: 107, pending_data: 61 });
+assert.deepEqual(groups, { automation_suspect: 127, insufficient: 103, pending_data: 61, arbitrage_episode: 5, arbitrage_strong: 4 });
 assert.deepEqual(screen.counts, groups);
 vm.runInContext('renderScreenList()', ctx);
 let t = text();
-for (const [label, n] of [['전체', 300], ['자동화 의심', 132], ['근거 부족', 107], ['판정 보류', 61], ['아비트라지 단계', 0]]) assert(t.includes(`${label}${n}개`), label);
+for (const [label, n] of [['전체', 300], ['자동화 의심', 127], ['근거 부족', 103], ['판정 보류', 61], ['아비트라지 단계', 9]]) assert(t.includes(`${label}${n}개`), label);
 assert(t.includes('저장된 검사 결과 조회 · 새 분석 아님'));
-assert(t.includes('직접 근거 검증기 비활성이라 구조상 0'));
+assert(t.includes('직접 근거 검증기가 거래 단위로 확인한 주소입니다 (정황 강함 4 · 에피소드 근거 5)'));
+assert(!t.includes('구조상 0'));
 assert(t.includes('#' + ctx.nf(parseInt(screen.meta.collection.to_block, 16))));
 assert.equal((main.innerHTML.match(/data-href="#\/screen\/0x/g) || []).length, 300 + 10);
 assert(!main.innerHTML.includes('undefined') && !main.innerHTML.includes('NaN'));
@@ -35,21 +37,24 @@ for (const r of screen.representatives) {
 }
 assert(t.includes('아비트라지봇(정황강함)→근거 부족'));
 // 필터: 단계별 개수만 남는다
-for (const [g, n] of [['automation_suspect', 132], ['insufficient', 107], ['pending_data', 61], ['rep', 10]]) {
+for (const [g, n] of [['automation_suspect', 127], ['insufficient', 103], ['pending_data', 61], ['arbitrage_strong', 4], ['arbitrage_episode', 5], ['rep', 10]]) {
   vm.runInContext(`renderScreenList('${g}')`, ctx);
   assert.equal((main.innerHTML.match(/data-href="#\/screen\/0x/g) || []).length, n + 10, g);
 }
 // 상세: 300개 전부 렌더, 화면 값이 JSON 값과 같은지
 const NEXT = { automation_suspect: '점수 구성과 반복 거래를 확인하고, 실제 거래 근거(호출 컨트랙트의 거래)를 검토한다.',
   insufficient: '관측 기간·수집 범위와 근거 항목을 확인한다. 정상 주소로 단정하지 않는다.',
-  pending_data: '표시된 보류 사유(예: 매도 후 ETH 수령 미관측)를 추가 확인한다.' };
-const STEP = { pending_data: 2, automation_suspect: 3, insufficient: 4 };
+  pending_data: '표시된 보류 사유(예: 매도 후 ETH 수령 미관측)를 추가 확인한다.',
+  arbitrage_episode: '아래 거래 근거의 검증된 거래를 BaseScan에서 확인한다. 봇인지는 아직 판단하지 않는다.',
+  arbitrage_strong: '아래 거래 근거의 검증된 거래를 BaseScan에서 확인한다. 정답 라벨은 사람이 붙여야 한다.' };
+const STEP = { arbitrage_strong: 1, arbitrage_episode: 1, pending_data: 2, automation_suspect: 3, insufficient: 4 };
 ctx.list = screen.addresses;
 screen.addresses.forEach((a, i) => {
   vm.runInContext(`renderScreenAddr(list[${i}])`, ctx);
   const h = main.innerHTML, s = text();
   assert(!h.includes('undefined') && !h.includes('NaN'), a.address);
   assert(h.includes(a.address));
+  assert(h.includes(`<span class="tag">${ctx.esc(({ arbitrage_strong: '아비트라지 정황 강함', arbitrage_episode: '아비트라지 에피소드 근거' })[a.group] || '')}`) || !a.group.startsWith('arbitrage'), a.address);
   assert(s.includes(`${a.label} · 점수 합계 ${+a.score}점`), a.address);
   assert(s.includes(NEXT[a.group]), a.address);
   const c = a.components;
@@ -59,6 +64,16 @@ screen.addresses.forEach((a, i) => {
   for (const r of a.reasons) assert(s.includes(ctx.esc(vm.runInContext('srRound', ctx)(r))), a.address);
   for (const e of a.evidence) assert(h.includes(`tx:${e.h}`), a.address);
   if (!a.evidence.length && !screen.representatives.some(r => r.address === a.address)) assert(s.includes('저장된 근거 거래 예시가 없습니다'));
+  // 거래 근거 구역: 검증된 거래는 7개 근거와 BaseScan 링크, 없으면 상태별 개수와 사유
+  const dx = direct.addresses[a.address];
+  assert(s.includes('거래 근거직접 근거 검증기'), a.address);
+  assert(s.includes(`최근 거래 ${dx.transactions}건을 검사했습니다`), a.address);
+  if (dx.episodes.length) {
+    for (const e of dx.episodes) assert(h.includes(`tx:${e.tx}`), a.address);
+    assert((s.match(/충족/g) || []).length >= 7 * dx.episodes.length, a.address);
+  } else assert(s.includes('아비트라지로 검증된 거래가 없습니다'), a.address);
+  if (!dx.episodes.length && dx.counts.hold) assert(s.includes(`보류 ${dx.counts.hold}건의 주요 사유`), a.address);
+  assert.equal(a.group.startsWith('arbitrage'), dx.episodes.length > 0, a.address);
   if (a.group === 'pending_data') assert(s.includes('매도 후 ETH 수령 미관측') || s.includes('ETH 수령 판단 불가'), a.address);
   else assert(s.includes('보류 사유 없음'), a.address);
   if (a.entrypoint_match) { assert.equal(c.concentration, 0); assert(s.includes('ERC-4337 EntryPoint 공식 주소라 0점')); }
