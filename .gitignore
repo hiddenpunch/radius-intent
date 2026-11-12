@@ -8,6 +8,7 @@
 !/site-server/
 !/deploy/
 !/data-pipeline/
+!/docs/
 /data-pipeline/output/
 *.sqlite
 *.sqlite-wal
