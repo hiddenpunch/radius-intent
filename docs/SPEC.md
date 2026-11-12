@@ -47,6 +47,7 @@
 
 - 주소 선별은 직접 근거 검증기 결과(`results.json`)를 `--direct-evidence` 로 받을 때만 아비트라지 단계(`arbitrage_episode`, `arbitrage_strong`)를 쓴다. 넣지 않으면 두 단계는 구조상 0개다.
 - 판정 기준 v2 는 직접 근거 검증기의 가격차 비중 기준값(`min_price_gap_share`)을 공유한다. 검증기는 이 값을 `criteria_v2.THRESHOLDS` 에서 읽는다.
+- 실시간 판정(`data-pipeline/live_screen.py`, 2.14)은 300개 밖의 주소 하나에 1~3단계와 5단계 내보내기를 같은 함수로 이어서 실행한다.
 - 정답셋 선정은 검증기의 순환 탐색·근거·상태를 쓰지 않는다. 스왑 이벤트 해석(`Verifier.decode_swaps`)만 같은 함수를 쓴다.
 
 ## 2. 모듈별 명세
@@ -367,6 +368,8 @@ status = ("hold" if not evidence_complete or rule_status == "pending" else
 | 같은 파일 `find_radius()` | 없음 | 경로 또는 없음 | 상위 폴더를 거슬러 올라가며 `radius-data` 를 찾음 |
 | `mockup-data/build_mockup.py` `rpc_nonce(a)`, `feat_rows(rows)`, `load_template(path)` | | | `python3 build_mockup.py <출력 HTML> [템플릿]`. `app/` 의 JS·CSS 와 `rules.js`, 판정 기준 결과·주소 검사·검증 JSON 을 한 HTML 에 넣음. `rpc_nonce` 는 공개 RPC 에 논스를 물어보며 실패하면 없음 |
 | `deploy/build.sh [레포 경로]` | | `site/index.html`, `site/story.html` | 위 빌드를 두 번 실행 |
+| `mockup-data/export_direct_evidence.py` `address_entry(rows, meta)` | 한 주소의 검증기 에피소드 목록, `token_meta` 결과 | `direct_evidence.json` 의 `addresses` 값 하나 | 상태 개수, 보류 사유 상위 6개, 검증·청산·LP 회수 거래 상세(블록·거래 순서로 정렬). `export()` 와 `live_screen.py` 가 같이 쓴다 |
+| 같은 파일 `token_meta(root, tokens, paths=None)` | 토큰 주소 집합, 원문 경로 목록(없으면 `random300` 원문 전체) | 토큰 -> 기호·소수 자릿수 | 수집 원문의 전송 기록에서 토큰 기호를 찾음 |
 
 ### 2.13 `mockup-data/rules.js` (PoC 규칙 엔진)
 
@@ -388,6 +391,60 @@ status = ("hold" if not evidence_complete or rule_status == "pending" else
 
 `verdict` 는 위에서부터 처음 맞는 것: R1 이면 `아비트라지 후보 (대응 시장 미검증)`, R2 면 `왕복 스왑 봇`, R4 면 `거래소 중계 지갑`, R3 이고 금액이 1e13 wei 미만이면 `주소 위장 공격`, R6 이 아니고 송신 30건 이상이면 `사람 행동에 가까움`, 그 밖은 `판정 보류`.
 `screen_addresses.py` 는 이 문구를 `SAFE_VERDICTS` 로 바꿔 적는다(예: `왕복 스왑 봇` -> `매수·매도 교대 패턴`). 송신 기록이 7일 미만이면 `사람 행동에 가까움` 대신 `판정 보류 (송신 기록 N일치)` 로 둔다.
+
+### 2.14 `data-pipeline/live_screen.py` (실시간 판정)
+
+300개에 없는 주소 하나를 지금 판정한다. 새 판정 규칙은 없고, 일괄 처리에서 쓰는 함수를 같은 순서로 부른다.
+
+`screen_address(address, *, n=50, to_block=None, progress=None, cache_dir=None, transport=None, rpc_cache=None, verifier_to_block=None, eth_back_limit=0, offline=False)`
+
+| 단계 (진행 문구) | 호출 | 비고 |
+| --- | --- | --- |
+| 기준 블록 확인 | `eth_getBlockByNumber("safe")` | `to_block` 을 주면 건너뛰고, 이때 `meta.to_block_time` 은 없음 |
+| 주소 확인 (EOA 여부) | `eth_getCode(address, to_block)` | 코드가 있으면 `LiveError(kind="contract")`. `0xef0100…`(EIP-7702 위임)은 EOA 로 본다. 수집 원문 캐시가 있으면 원문의 `code` 로 판단 |
+| 거래 목록 수집 중 (송신 N쪽 · 수신 M쪽, 1쪽 최대 1,000건) | `screen_addresses.fetch` | 300개와 같은 한도(1쪽 1,000건, 추가 5쪽). `eth_back_limit` 기본 0 은 review-v3 수집과 같음 |
+| 점수 계산 | `screen_addresses.screen` | 기록이 없으면 `LiveError(kind="no_history")` |
+| 검증기 거래 목록 수집, 검증기 실행 (k/n) | `direct_evidence.plan_targets(..., eoa_only=True)`, `direct_evidence.run(src, targets, n, to_block)` | 300개와 같은 EOA 틀, 최근 송신 거래 최대 `n` 건 |
+| 결과 정리 | `screen_scoring.apply(result, None, direct=doc)`, `export_screen_review.address_row`, `export_direct_evidence.address_entry`·`token_meta` | `build_screen_report` 와 같은 재단계 |
+
+반환 `{screen_row, direct, tokens, meta}`:
+
+- `screen_row`: `screen_review.json` 의 `addresses[]` 한 줄과 같은 키.
+- `direct`: `direct_evidence.json` 의 `addresses` 값 하나와 같은 모양.
+- `tokens`: `direct` 에 나오는 토큰의 기호·소수 자릿수.
+- `meta`: `kind`(`live_screen`), `address`, `to_block`, `to_block_hex`, `to_block_time`, `verifier_to_block`, `computed_at`(KST), `n_per_target`, `eth_back_limit`, `offline`, `versions`, `code_sha256`(판정 코드 파일 10개), `seconds{collect, score, verify, total}`, `requests{total, http, retried, by_method, verifier_cache_misses}`, `cache{screen_raw}`, `sample`.
+
+같은 종료 블록·같은 원문으로 300개 중 한 주소를 다시 판정하면 저장된 행과 같다(`test_live_screen.py`). 정의상 다른 값은 두 개다: `raw_source.file`(캐시 경로)과 `direct_evidence.sha256`(검증기 결과 문서 전체의 해시: 300개 문서와 한 주소 문서). 300개는 수집 블록과 검증기 블록이 달라서 재현할 때만 `verifier_to_block` 을 따로 준다.
+
+| 함수·클래스 | 설명 |
+| --- | --- |
+| `api_key()` | `ALCHEMY_API_KEY` 환경 변수, `RADIUS_ENV_FILE` 이 가리키는 파일, 저장소 루트 `.env` 순서. 없으면 `LiveError(kind="config")`. 키는 출력·로그·오류 문구에 넣지 않음 |
+| `Transport(key, min_interval=0.12, timeout=30, retries=5, backoff=1.5)` | Alchemy Base Mainnet JSON-RPC. 429(HTTP 또는 JSON 오류 코드)·5xx·시간 초과는 `backoff·2^k` 초 기다려 재시도. 끝까지 실패하면 `rate_limit`·`network` 오류. 401·403 은 재시도 없이 `config`(무료 플랜에서 막힌 메서드면 검증기처럼 오류 응답을 돌려줌). 메서드별 요청 수 `counts` |
+| `LiveSource(out, transport, offline, on_call)` | `direct_evidence.Source` 를 그대로 쓰되 네트워크만 `Transport` 로 보냄. 응답 캐시는 내용 주소 방식이라 주소 사이에서 공유됨 |
+| `safe_block`, `code_kind`, `account_kind`, `code_sha256` | 기준 블록, 코드 종류(`eoa`·`eip7702`·`contract`), 판정 코드 해시 |
+| `LiveError(message, kind)` | `kind`: `input`, `config`, `rate_limit`, `network`, `rpc`, `contract`, `no_history`. `message` 는 화면에 그대로 보여 줄 한국어 |
+
+캐시 (`cache_dir`, 기본 `site-server/state/live/`):
+
+- `screen/<to_block_hex>/<주소>.json`: 수집 원문. 있으면 다시 받지 않음.
+- `rpc/responses/…`: 검증기 응답 캐시.
+- `direct/<to_block_hex>/<주소>.json`: 검증기 결과 문서 전체.
+
+CLI: `python3 data-pipeline/live_screen.py <주소> [--n 50] [--to-block N] [--cache 경로] [--json 출력]`. 진행 문구는 표준 오류로, 단계·검증기 상태 수·요청 수 요약은 표준 출력으로 낸다.
+
+### 2.15 `site-server/server.py` 실시간 판정 API
+
+| 요청 | 응답 |
+| --- | --- |
+| `POST /api/screen {"address": "0x…"}` | 입력 검증(40자리 16진수, 400) → 같은 주소·같은 UTC 날 결과가 있으면 `200 {status: done, result, cached: true}` → 진행 중이면 `202 {job}` → 하루 한도면 `429 {quota: true, error}` → `eth_getCode` 로 EOA 확인(컨트랙트면 `400 {contract: true, error}`, 확인 실패면 503) → 횟수 1회 사용 → 대기열에 넣고 `202 {job}` |
+| `GET /api/screen/<주소>` | `{status: done, result, cached}` 또는 `{status: running, job}` 또는 `{status: none}`. 모두 `quota{used, limit}` 포함 |
+| `GET /api/job/<id>` | 기존 작업 조회. 판정 작업은 `step` 에 진행 문구, 대기 중이면 "대기 중 (앞에 N건)". 끝나면 `result`(`screen_address` 반환값), 실패하면 `error`·`error_kind` |
+| `GET /api/quota` | 기존 값에 `screen{used, limit}` 추가. `running` 은 대기 중인 판정도 센다(자동 배포가 판정 중에는 건너뜀) |
+
+- 작업은 스레드 하나가 대기열에서 하나씩 실행한다.
+- 실패하거나 시간을 넘기면 횟수를 돌려준다.
+- 시간 한도는 진행 문구가 바뀔 때 확인한다. 이미 보낸 요청 하나는 끝까지 기다린다(요청당 최대 30초).
+- 결과 캐시는 `state/screen/<주소>/<기준 블록의 UTC 날짜>.json`, 하루 사용량은 `state/screen_usage.json`(UTC 날이 바뀌면 0)이다.
 
 ## 3. 파라미터 표
 
@@ -460,6 +517,20 @@ status = ("hold" if not evidence_complete or rule_status == "pending" else
 | 수량 허용 오차 | 1/10 | 비율 | `criteria_v2.py:11` | 후보 탐색값 (CRITERIA_v2.md) |
 | 블록 간격 | Ethereum 12, Base 2 | 초 | `data-pipeline/prices.py:16` | 체인 블록 생성 간격 |
 | V2 계열 수수료 | 3000 | pips (0.3%) | `prices.py:19` | Uniswap V2 계열 상수. 풀에서 읽지 않음 |
+
+### 3.5 실시간 판정
+
+| 이름 | 값 | 단위 | 위치 | 근거 |
+| --- | --- | --- | --- | --- |
+| 검증기 대상당 거래 수 `n` | 50 | 건 | `live_screen.py` `screen_address` | 300개와 같음 (`direct_evidence.json` `n_per_target`) |
+| 매도 후보 ETH 수령 확인 `eth_back_limit` | 0 | 건 | 같은 곳 | review-v3 수집과 같음 |
+| 기준 블록 | `safe` | 블록 태그 | 같은 곳 | 재구성되지 않을 블록. 검증기 캐시는 움직이는 태그를 거부한다 |
+| 요청 최소 간격 | 0.12 | 초 | `Transport` | 탐색값, 근거 없음 |
+| 요청 시간 초과 | 30 (EOA 확인은 15) | 초 | `Transport`, `server.py` `screen_account_kind` | 탐색값, 근거 없음 |
+| 재시도 | 5 (EOA 확인은 2), 대기 1.5·2^k | 회, 초 | `Transport` | 탐색값, 근거 없음 |
+| 하루 새 주소 한도 `SCREEN_LIMIT` | 200 | 회/UTC 일 | `server.py` (환경 변수) | 운영 비용 상한. 탐색값 |
+| 판정 시간 한도 `SCREEN_TIMEOUT` | 600 | 초 | `server.py` (환경 변수) | 측정 최대 약 110초의 5배 정도 |
+| 화면 진행 조회 간격, 최대 대기 | 2.5, 15 | 초, 분 | `mockup-data/app/js/67-screen.js` | 탐색값 |
 
 ## 4. 데이터 형식
 

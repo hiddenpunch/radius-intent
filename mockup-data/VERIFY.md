@@ -160,6 +160,7 @@ node mockup-data/test_criteria_screen.js
 node mockup-data/test_screen_review.js
 node mockup-data/test_evidence.js
 node mockup-data/test_verify.js
+node mockup-data/test_live_screen.js
 ```
 
 `#/verify` 에서 요약(일치·불일치·제외)과 차이 목록을 확인한다. 불일치는 숨기지 않으며,
