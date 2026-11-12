@@ -129,11 +129,14 @@ function srEvidence(a, rep) {
   return html;
 }
 
-function renderScreenAddr(a) {
-  const rep = SR_REP.get(a.address.toLowerCase()), hold = srHoldReasons(a), tr = a.truncated || {};
-  document.title = `${short(a.address)} · 주소 검사 결과 · Intent`;
-  $('#main').innerHTML = `<div class="ent-k">주소 검사 결과 · 저장된 검사 결과 조회 (새 분석 아님)</div>
-  <div class="ahead"><div class="aid">${identicon(a.address, 48)}<div><h1 class="mono" style="font-size:17px;word-break:break-all">${esc(a.address)}</h1><div class="sub">${esc(a.label)} · 점수 합계 ${srPt(a.score)} / 기준 ${SR.score_threshold}점 · <a href="${scanAddr(a.address)}" target="_blank" rel="noopener">BaseScan →</a></div></div></div><div>${srTag(a.group)}${rep ? ` <span class="chip">대표 ${rep.n}번</span>` : ''}</div></div>
+// a: 화면 행 (screen_review.json addresses 한 줄과 같은 모양). live: 실시간 판정 결과 {direct, tokens, meta, cached} (없으면 저장된 300개)
+function renderScreenAddr(a, live) {
+  const rep = live ? null : SR_REP.get(a.address.toLowerCase()), hold = srHoldReasons(a), tr = a.truncated || {};
+  document.title = `${short(a.address)} · ${live ? '실시간 판정' : '주소 검사 결과'} · Intent`;
+  if (live && typeof DE_TOK !== 'undefined') Object.assign(DE_TOK, live.tokens || {});
+  $('#main').innerHTML = `<div class="ent-k">주소 검사 결과 · ${live ? '실시간 판정 (저장된 300개와 같은 코드로 지금 계산)' : '저장된 검사 결과 조회 (새 분석 아님)'}</div>
+  <div class="ahead"><div class="aid">${identicon(a.address, 48)}<div><h1 class="mono" style="font-size:17px;word-break:break-all">${esc(a.address)}</h1><div class="sub">${esc(a.label)} · 점수 합계 ${srPt(a.score)} / 기준 ${SR.score_threshold}점 · <a href="${scanAddr(a.address)}" target="_blank" rel="noopener">BaseScan →</a></div></div></div><div>${srTag(a.group)}${rep ? ` <span class="chip">대표 ${rep.n}번</span>` : ''}${live ? ' <span class="chip">실시간</span>' : ''}</div></div>
+  ${live ? srLiveNote(live) : ''}
   ${rep ? `<p class="note"><b>대표 10건 재검토</b> · 이전 단계 <b>${esc(rep.previous_stage)}</b> → 현재 단계 <b>${esc((SR_GROUP[rep.current_group] || [rep.current_group])[0])}</b> · 송신 ${nf(rep.previous.outgoing)} → ${srOv(a.outgoing, nf)}건 · 하루 최대 ${nf(rep.previous.peak_daily_outgoing)} → ${srOv(a.activity.peak_daily_outgoing, nf)}건 <span class="muted">· 수집 시점이 달라 변화 전부를 기준 수정 효과로 볼 수 없음</span></p>` : ''}
   <section class="pn" style="margin-top:16px"><div class="pn-h"><h3>다음에 확인할 것</h3><p>${srTag(a.group, 1)}</p></div><div class="pn-b"><p style="margin:0;font-size:14px">${esc(SR_NEXT[a.group] || '단계별 안내 없음')}</p></div></section>
   <section class="pn" style="margin-top:16px"><div class="pn-h"><h3>점수 구성</h3><p>항목별 0~1점 · 가중치 미보정 초기값 · 항목을 펼치면 근거 거래와 관측 범위</p></div><div class="pn-b"><table class="rules">${srScoreRows(a).map(([nm, v, th, ob]) => `<tr style="cursor:default"><td style="width:56px;padding-top:10px"><b>${srPt(v)}</b></td><td><div class="nm">${nm}</div><div class="th">기준 · ${th}</div><div style="margin-top:4px;font-size:12.5px;color:var(--ink2)">${ob}</div>${srItemDetail(a, nm)}</td></tr>`).join('')}
@@ -141,7 +144,7 @@ function renderScreenAddr(a) {
   <div class="cols half" style="margin-top:16px">
     <section class="pn"><div class="pn-h"><h3>판정 순서</h3><p>위에서부터 처음 해당하는 단계로 결정</p></div><div class="pn-b">${srSteps(a)}</div></section>
     <div class="stack">
-      <section class="pn"><div class="pn-h"><h3>판정 이유</h3><p>저장된 결과의 신호</p></div><div class="pn-b">${a.reasons.length ? `<ul style="margin:0;padding-left:18px;font-size:13px;line-height:1.7">${a.reasons.map(x => `<li>${esc(srRound(x))}</li>`).join('')}</ul>` : '<p class="note" style="margin:0">걸린 신호 없음</p>'}${a.evidence_note ? `<p class="note"><b>근거 메모</b> · ${esc(a.evidence_note)}</p>` : ''}</div></section>
+      <section class="pn"><div class="pn-h"><h3>판정 이유</h3><p>${live ? '이번 계산의 신호' : '저장된 결과의 신호'}</p></div><div class="pn-b">${a.reasons.length ? `<ul style="margin:0;padding-left:18px;font-size:13px;line-height:1.7">${a.reasons.map(x => `<li>${esc(srRound(x))}</li>`).join('')}</ul>` : '<p class="note" style="margin:0">걸린 신호 없음</p>'}${a.evidence_note ? `<p class="note"><b>근거 메모</b> · ${esc(a.evidence_note)}</p>` : ''}</div></section>
       <section class="pn"><div class="pn-h"><h3>보류 사유</h3><p>${a.group === 'pending_data' ? '판정 보류인 이유' : '판정 보류 아님'}</p></div><div class="pn-b">${hold.length ? `<ul style="margin:0;padding-left:18px;font-size:13px;line-height:1.7">${hold.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '<p class="note" style="margin:0">보류 사유 없음</p>'}</div></section>
     </div>
   </div>
@@ -153,10 +156,10 @@ function renderScreenAddr(a) {
     ['분석 블록 · 수집 시각', `${srBlock(a.to_block)} · ${srUtc(a.fetched_at)}`],
     ['분석 수준', esc(SR_LEVEL[a.analysis_level] || a.analysis_level || '전송 이력 선별')],
     ['평가하지 못한 규칙', esc(SR.unevaluable.join(' · '))]])}</div></section>
-  ${deAddressSection(a.address)}
+  ${live ? deAddressSection(a.address, live.direct, live.meta.n_per_target) : deAddressSection(a.address)}
   <section class="pn" style="margin-top:16px"><div class="pn-h"><h3>근거 거래</h3><p>${rep ? '대표 10건 · 잔고 원문 보충분 포함' : '전송 이력 선별에서 남긴 예시'}</p></div><div class="pn-b">${srEvidence(a, rep)}</div></section>
   <section class="pn" style="margin-top:16px"><div class="pn-h"><h3>이 결과의 한계</h3><p>모든 주소 공통</p></div><div class="pn-b"><ul style="margin:0;padding-left:18px;font-size:13px;color:var(--ink2);line-height:1.7">${SR.limitations.map(x => `<li>${esc(x)}</li>`).join('')}<li>아비트라지 여부와 정답 라벨은 이 결과로 정하지 않습니다.</li></ul></div></section>
-  <p class="note">출처: <span class="mono">mockup-data/screen_review.json</span> (${esc(SR.meta.criteria_version)} · 원본 SHA-256 <span class="mono">${esc(SR.meta.source_sha256.slice(0, 12))}…</span>) <a href="#/screen">주소 목록 →</a>${typeof vfRelated !== 'undefined' && vfRelated(a.address.toLowerCase()).length ? ` · <a href="#/verify/${esc(a.address.toLowerCase())}">이 주소의 점수 검증 (기대값 ↔ 출력) →</a>` : ''}</p>`;
+  ${live ? `<p class="note">출처: 실시간 계산 (<span class="mono">/api/screen</span> · <span class="mono">data-pipeline/live_screen.py</span> · ${esc(live.meta.versions.criteria)} · 검증기 ${esc(live.meta.versions.verifier)}) · <a href="#/live/${esc(a.address)}">LLM 분석(기준선) 보기 →</a> · <a href="#/screen">저장된 300개 목록 →</a></p>` : `<p class="note">출처: <span class="mono">mockup-data/screen_review.json</span> (${esc(SR.meta.criteria_version)} · 원본 SHA-256 <span class="mono">${esc(SR.meta.source_sha256.slice(0, 12))}…</span>) <a href="#/screen">주소 목록 →</a>${typeof vfRelated !== 'undefined' && vfRelated(a.address.toLowerCase()).length ? ` · <a href="#/verify/${esc(a.address.toLowerCase())}">이 주소의 점수 검증 (기대값 ↔ 출력) →</a>` : ''}</p>`}`;
 }
 
 function renderScreenList(g) {
@@ -182,4 +185,97 @@ function renderScreenList(g) {
   <p class="note">출처: <span class="mono">mockup-data/screen_review.json</span> ← <span class="mono">${esc(m.source_file)}</span> (SHA-256 <span class="mono">${esc(m.source_sha256.slice(0, 12))}…</span>, 변환 ${esc(m.exported_at)}). 점수 가중치와 기준은 미보정 탐색값이며, 단계는 정답 라벨이 아니라 검토용입니다.</p>`;
   $$('#main tr.row[data-href]').forEach(tr => tr.addEventListener('click', () => { location.hash = tr.dataset.href.slice(1); }));
   $$('#main [data-g]').forEach(b => b.addEventListener('click', () => { route.keepScroll = true; location.hash = b.dataset.g ? `/screen/f/${b.dataset.g}` : '/screen'; }));
+}
+
+/* ── 실시간 판정: 저장된 300개에 없는 주소 (서버 /api/screen) ──
+   결과는 위 renderScreenAddr 로 그린다. 판정 코드·기준은 300개와 같고 기준 블록만 다르다. */
+let srLiveTimer = 0;
+const SR_LIVE_TIME = '보통 1~3분 걸립니다 (거래가 많은 주소는 더 걸릴 수 있음)';
+// 300개를 만든 코드와 이번 계산 코드의 SHA-256 비교 (겹치는 파일만)
+function srLiveCode(meta) {
+  const base = Object.assign({}, SR.meta.system_code_sha256 || {});
+  if (typeof DE !== 'undefined' && DE && DE.meta.verifier_code_sha256) base['data-pipeline/direct_evidence.py'] = DE.meta.verifier_code_sha256;
+  const cur = meta.code_sha256 || {}, common = Object.keys(base).filter(f => cur[f]);
+  return { common, changed: common.filter(f => cur[f] !== base[f]) };
+}
+function srLiveNote(live) {
+  const m = live.meta, rq = m.requests || {}, c = srLiveCode(m);
+  const code = !c.common.length ? '' : c.changed.length
+    ? `<p class="note"><b>주의</b> · 300개 결과를 만든 뒤 판정 코드가 바뀌었습니다 (<span class="mono">${c.changed.map(esc).join(', ')}</span>). 단계의 뜻이 같은지 변경 내역을 확인하세요.</p>`
+    : '';
+  return `<p class="note"><b>실시간으로 계산한 결과</b> · 기준 블록 ${srBlock(m.to_block_hex)}${m.to_block_time ? ` (${srUtc(m.to_block_time)})` : ''} · 계산 시각 ${esc(String(m.computed_at || '').replace('T', ' '))} KST${m.seconds ? ` · 걸린 시간 ${nf(m.seconds.total)}초` : ''}${rq.total != null ? ` · Alchemy 요청 ${nf(rq.total)}건` : ''}${live.cached ? ' · 오늘 계산해 둔 결과' : ''}<br>
+    단계의 뜻은 저장된 300개 주소와 같습니다. 같은 판정 코드${c.common.length && !c.changed.length ? `(파일 ${c.common.length}개 SHA-256 일치)` : ''}·같은 기준으로, 송신·수신 최근 1,000건과 검증기 최근 거래 최대 ${nf(m.n_per_target)}건을 봤습니다. 300개는 블록 ${srBlock(SR.meta.collection.to_block)} 기준이라 시점만 다릅니다.</p>${code}`;
+}
+const srLiveShell = (addr, inner) => `<div class="ent-k">주소 검사 결과 · 실시간 판정</div>
+  <div class="ahead"><div class="aid">${identicon(addr, 48)}<div><h1 class="mono" style="font-size:17px;word-break:break-all">${esc(addr)}</h1><div class="sub">저장된 300개 주소에 없는 주소입니다 · <a href="${scanAddr(addr)}" target="_blank" rel="noopener">BaseScan →</a></div></div></div><div><span class="tag pending" id="srl-tag">실시간 판정</span></div></div>
+  <div id="srl">${inner}</div>`;
+const srLiveBox = (body, spin) => `<section class="pn live-wait" style="margin-top:16px">${spin ? '<div class="spin"></div>' : ''}<div>${body}</div></section>`;
+const srLiveAlt = addr => `<a href="#/live/${esc(addr)}">LLM 분석(기준선)</a>`;
+function srLiveSet(html) { const e = $('#srl'); if (e) e.innerHTML = html; }
+// 서버 API 가 없을 때 (파일로 연 정적 빌드 등): 실패 대신 안내
+function srLiveNoApi(addr) {
+  clearInterval(srLiveTimer); srLiveTimer = 0;
+  srLiveSet(srLiveBox(`<b>실시간 판정 서버에 연결할 수 없습니다</b><p class="muted">이 페이지는 판정 서버(<span class="mono">site-server/server.py</span>) 없이 열렸습니다 (예: 파일로 연 정적 빌드). 저장된 300개 주소만 볼 수 있습니다. 서버로 연 사이트(예: radius.hiddenpunch.top)에서 다시 찾아 주세요.</p>`));
+}
+function srLiveError(addr, msg, retry) {
+  clearInterval(srLiveTimer); srLiveTimer = 0;
+  const tag = $('#srl-tag'); if (tag) tag.textContent = '판정 실패';
+  srLiveSet(srLiveBox(`<b>${esc(msg)}</b><p class="muted">실패한 판정은 하루 횟수에서 빠집니다. ${srLiveAlt(addr)}은 따로 볼 수 있습니다.</p>${retry ? '<p style="margin:10px 0 0"><button class="btn ghost" id="srl-retry">다시 시도</button></p>' : ''}`));
+  const b = $('#srl-retry'); if (b) b.addEventListener('click', () => renderScreenLive(addr));
+}
+function srLiveIntro(addr, quota) {
+  const q = quota || {}, left = q.limit != null ? Math.max(0, q.limit - q.used) : null;
+  srLiveSet(srLiveBox(`<b>저장된 300개 주소에 없는 주소입니다. 지금 판정할 수 있습니다.</b>
+    <p class="muted">Alchemy 에서 이 주소의 송신·수신 최근 1,000건과 최근 거래 50건의 영수증을 받아, 300개 주소와 같은 코드로 점수·단계와 거래 근거(7개 근거)를 계산합니다. ${SR_LIVE_TIME}.</p>
+    <p class="muted">새 주소는 하루(UTC) ${q.limit != null ? `${nf(q.limit)}개까지 · 오늘 남은 횟수 ${nf(left)}` : '정해진 개수까지'}. 같은 날 같은 주소는 저장된 결과를 바로 보여 줍니다. 판정 시점의 블록까지 본 결과이며 정답 라벨이 아닙니다.</p>
+    <p style="margin:10px 0 0"><button class="btn" id="srl-start"${left === 0 ? ' disabled' : ''}>실시간 판정 시작</button> <span class="muted" style="font-size:12.5px;margin-left:8px">또는 ${srLiveAlt(addr)} 보기</span></p>`));
+  const b = $('#srl-start'); if (b) b.addEventListener('click', () => srLiveStart(addr));
+}
+function srLiveShow(res, cached) {
+  clearInterval(srLiveTimer); srLiveTimer = 0;
+  renderScreenAddr(res.screen_row, { ...res, cached });
+}
+function srLivePoll(addr, job, here) {
+  const t0 = Date.now(), alive = () => location.hash === here;
+  let misses = 0;
+  srLiveSet(srLiveBox(`<b id="srl-step">판정 시작</b><p class="muted" id="srl-sec">${SR_LIVE_TIME}</p>`, true));
+  clearInterval(srLiveTimer);
+  srLiveTimer = setInterval(() => {
+    if (!alive()) { clearInterval(srLiveTimer); srLiveTimer = 0; return; }
+    const sec = Math.round((Date.now() - t0) / 1000), e = $('#srl-sec');
+    if (e) e.textContent = `${sec}초 경과 · ${SR_LIVE_TIME}`;
+    if (sec > 900) return srLiveError(addr, '판정이 15분 넘게 끝나지 않았습니다', true);
+    fetch('/api/job/' + job).then(r => r.json()).then(j => {
+      misses = 0;
+      if (!alive()) return;
+      if (j.status === 'done') srLiveShow(j.result, false);
+      else if (j.status === 'error') j.error === '작업을 찾지 못했습니다' ? renderScreenLive(addr) : srLiveError(addr, j.error, true);
+      else if (j.step && $('#srl-step')) $('#srl-step').textContent = j.step;
+    }).catch(() => { if (++misses >= 4) srLiveError(addr, '판정 서버와 연결이 끊겼습니다', true); });
+  }, 2500);
+}
+function srLiveStart(addr) {
+  const here = location.hash;
+  srLiveSet(srLiveBox('<b>판정 요청 중</b><p class="muted">주소 확인 (EOA 여부)</p>', true));
+  fetch('/api/screen', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ address: addr }) })
+    .then(r => r.json()).then(d => {
+      if (location.hash !== here) return;
+      if (d.status === 'done') return srLiveShow(d.result, d.cached);
+      if (d.job) return srLivePoll(addr, d.job, here);
+      srLiveError(addr, d.error || '판정을 시작하지 못했습니다', !d.contract && !d.quota);
+    }).catch(() => location.hash === here && srLiveError(addr, '판정 서버에 연결하지 못했습니다', true));
+}
+function renderScreenLive(addr) {
+  clearInterval(srLiveTimer); srLiveTimer = 0;
+  document.title = `${short(addr)} · 실시간 판정 · Intent`;
+  const here = location.hash;
+  $('#main').innerHTML = srLiveShell(addr, srLiveBox('<b>판정 서버 확인 중</b>', true));
+  if (location.protocol === 'file:' || typeof fetch === 'undefined') return srLiveNoApi(addr);
+  fetch('/api/screen/' + addr).then(r => r.json()).then(d => {
+    if (location.hash !== here) return;
+    if (!d || !d.status) return srLiveNoApi(addr);   // 판정 API 가 없는 서버 (예: 예전 서버의 {"error":"not found"})
+    if (d.status === 'done') return srLiveShow(d.result, true);
+    if (d.status === 'running' && d.job) return srLivePoll(addr, d.job, here);
+    srLiveIntro(addr, d.quota);
+  }).catch(() => location.hash === here && srLiveNoApi(addr));
 }

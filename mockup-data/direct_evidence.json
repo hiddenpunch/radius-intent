@@ -8,10 +8,10 @@
   "n_per_target": 50,
   "verifier_code_sha256": "5d147868d9b1846a44528a9218ceb45386cf20deb0f198d5b2b3adb95d295c0a",
   "scope": "Atomic one-transaction episodes from receipts; not ground truth. Gates that cannot be checked from raw responses are pending.",
-  "exported_at": "2026-11-12T18:43:11+09:00",
+  "exported_at": "2026-11-12T18:54:53+09:00",
   "generator": {
    "file": "mockup-data/export_direct_evidence.py",
-   "sha256": "e0df0d5e3f70fd817f783193606c0560cb7c819bd26afa3af865882a5004c7fa"
+   "sha256": "8346578f5e73953ac47b0bdc1ee46757b14d6c76a0b9e51fd9bd1742f069331c"
   },
   "other_sources": {
    "known_arb5": {
