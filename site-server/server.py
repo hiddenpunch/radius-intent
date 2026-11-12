@@ -4,11 +4,18 @@
 - GET  /api/quota               LLM 사용량 {used, limit, running} (running: 진행 중인 분석 수, 자동 배포가 확인)
 - POST /api/analyze             {"value": "0x주소 또는 거래 해시"} -> {"job": id} (캐시 있으면 바로 결과)
 - GET  /api/job/<id>            {"status": "running"|"done"|"error", "result"|"error"}
+- POST /api/screen              {"address": "0x주소"} -> {"job": id} (오늘 계산한 결과가 있으면 바로 결과)
+- GET  /api/screen/<주소>       {"status": "done"|"running"|"none", "result"|"job", "quota"}
 
 LLM 호출은 전체 LIMIT 회로 제한하고(파일에 누적 기록), 한 번에 하나씩만 돌린다.
 같은 주소·거래는 캐시를 돌려줘서 횟수를 쓰지 않는다.
+
+실시간 판정(/api/screen)은 300개 주소와 같은 파이프라인(data-pipeline/live_screen.py)을 Alchemy 로 돌린다.
+한 번에 하나씩(나머지는 대기열), 같은 주소는 같은 UTC 날짜 안에서 저장된 결과를 돌려준다.
+새 주소는 UTC 하루 SCREEN_LIMIT 개(기본 200)까지 (state/screen_usage.json). 실패하면 횟수를 돌려준다.
+키: ALCHEMY_API_KEY 또는 RADIUS_ENV_FILE(키가 든 .env 경로). 없으면 판정 요청이 "키 없음"으로 실패한다.
 """
-import json, os, re, sys, time, uuid, threading, pathlib, urllib.request, urllib.parse, urllib.error
+import json, os, re, sys, time, uuid, queue, threading, pathlib, urllib.request, urllib.parse, urllib.error
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 
 ROOT = pathlib.Path(__file__).resolve().parent
@@ -17,6 +24,8 @@ BASELINE = ROOT.parent / "llm-baseline"
 STATE = ROOT / "state"
 STATE.mkdir(exist_ok=True)
 LIMIT = int(os.environ.get("LLM_LIMIT", "100"))
+SCREEN_LIMIT = int(os.environ.get("SCREEN_LIMIT", "200"))      # 실시간 판정: UTC 하루 새 주소 수
+SCREEN_TIMEOUT = int(os.environ.get("SCREEN_TIMEOUT", "600"))  # 실시간 판정 한 건의 최대 시간(초)
 PORT = int(os.environ.get("PORT", "8791"))
 os.environ["PATH"] = "/opt/homebrew/bin:" + str(pathlib.Path.home() / ".local/bin") + ":" + os.environ.get("PATH", "/usr/bin:/bin")
 
@@ -217,6 +226,126 @@ def run_job(jid, value):
         JOBS[jid] = {"status": "error", "error": str(e)[:300]}
 
 
+# ── 실시간 판정 (300개 주소와 같은 파이프라인) ──
+SCREEN_LOCK = threading.Lock()   # 사용량 파일·대기열 보호
+SCREEN_QUEUE = queue.Queue()     # 한 번에 하나씩: 작업 스레드 하나가 차례로 꺼낸다
+SCREEN_WORKER = []
+ADDRESS = re.compile(r"0x[0-9a-f]{40}")
+_live = []
+
+
+def live():
+    """data-pipeline/live_screen.py 를 처음 쓸 때 불러온다 (못 불러와도 정적 페이지·LLM 분석은 계속 돈다)."""
+    if not _live:
+        sys.path.insert(0, str(ROOT.parent / "data-pipeline"))
+        import live_screen
+        _live.append(live_screen)
+    return _live[0]
+
+
+def utc_day(t=None):
+    return time.strftime("%Y-%m-%d", time.gmtime(t))
+
+
+def screen_usage():
+    f = STATE / "screen_usage.json"
+    u = json.load(open(f)) if f.exists() else {}
+    return u if u.get("day") == utc_day() else {"day": utc_day(), "used": 0, "log": []}
+
+
+def screen_quota(address, delta):
+    """delta=+1: 새 주소 한 개를 쓴다 (한도면 False). delta=-1: 실패한 판정의 횟수를 돌려준다."""
+    with SCREEN_LOCK:
+        u = screen_usage()
+        if delta > 0 and u["used"] >= SCREEN_LIMIT:
+            return False
+        u["used"] = max(0, u["used"] + delta)
+        u["log"].append({"at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "address": address,
+                         "what": "take" if delta > 0 else "refund"})
+        json.dump(u, open(STATE / "screen_usage.json", "w"), ensure_ascii=False, indent=1)
+        return True
+
+
+def screen_cache_path(address, day):
+    return STATE / "screen" / address / f"{day}.json"
+
+
+def screen_cache_get(address):
+    f = screen_cache_path(address, utc_day())
+    return json.load(open(f)) if f.exists() else None
+
+
+def screen_cache_put(address, res):
+    """기준 블록 시각의 UTC 날짜로 저장한다. 같은 날 다시 찾으면 이 결과를 돌려준다."""
+    day = (res["meta"].get("to_block_time") or "")[:10] or utc_day()
+    f = screen_cache_path(address, day)
+    f.parent.mkdir(parents=True, exist_ok=True)
+    json.dump(res, open(f, "w"), ensure_ascii=False)
+
+
+def screen_account_kind(address):
+    """EOA 확인 (eth_getCode, 최신 블록). 'eoa' | 'eip7702' | 'contract'. 키·네트워크 문제는 live_screen.LiveError."""
+    ls = live()
+    return ls.account_kind(address, ls.Transport(ls.api_key(), timeout=15, retries=2))
+
+
+def screen_run(address, progress):
+    return live().screen_address(address, progress=progress, cache_dir=STATE / "live")
+
+
+def screen_worker():
+    while True:
+        jid = SCREEN_QUEUE.get()
+        job = JOBS[jid]
+        addr, deadline = job["value"], time.monotonic() + SCREEN_TIMEOUT
+        job.update(queued=False, step="시작")
+
+        def step(s):
+            if time.monotonic() > deadline:
+                raise TimeoutError(f"판정이 {SCREEN_TIMEOUT // 60}분 안에 끝나지 않아 멈췄습니다")
+            job["step"] = s
+        try:
+            res = screen_run(addr, step)
+            screen_cache_put(addr, res)
+            JOBS[jid] = {"status": "done", "kind": "screen", "result": res, "value": addr}
+        except Exception as e:  # LiveError·시간 초과는 사용자에게 보일 문장 그대로, 그 밖은 앞에 설명을 붙인다
+            screen_quota(addr, -1)
+            kind = getattr(e, "kind", None) or ("timeout" if isinstance(e, TimeoutError) else None)
+            msg = str(e) if kind else "실시간 판정 중 오류가 났습니다: " + str(e)
+            JOBS[jid] = {"status": "error", "kind": "screen", "value": addr, "error": msg[:300],
+                         "error_kind": kind or "error"}
+        finally:
+            SCREEN_QUEUE.task_done()
+
+
+def ensure_screen_worker():
+    with SCREEN_LOCK:
+        if not SCREEN_WORKER:
+            t = threading.Thread(target=screen_worker, daemon=True)
+            t.start()
+            SCREEN_WORKER.append(t)
+
+
+def screen_job_of(address):
+    for jid, j in list(JOBS.items()):
+        if j.get("kind") == "screen" and j.get("value") == address and j["status"] == "running":
+            return jid
+    return None
+
+
+def screen_quota_view():
+    return {"used": screen_usage()["used"], "limit": SCREEN_LIMIT}
+
+
+def job_view(jid, j):
+    """대기 중인 실시간 판정은 앞에 몇 건이 있는지 단계에 적는다."""
+    if j.get("kind") == "screen" and j.get("queued"):
+        ahead = sum(1 for k, x in list(JOBS.items()) if k != jid and x.get("kind") == "screen" and x["status"] == "running"
+                    and (not x.get("queued") or x["started"] < j["started"]))
+        return dict(j, step=f"대기 중 (앞에 {ahead}건)")
+    return j
+
+
 class Handler(SimpleHTTPRequestHandler):
     def __init__(self, *a, **k):
         super().__init__(*a, directory=str(SITE), **k)
@@ -236,16 +365,30 @@ class Handler(SimpleHTTPRequestHandler):
     def do_GET(self):
         if self.path == "/api/quota":
             running = sum(1 for j in list(JOBS.values()) if j["status"] == "running")
-            return self.send_json(200, {"used": usage()["used"], "limit": LIMIT, "running": running})
+            return self.send_json(200, {"used": usage()["used"], "limit": LIMIT, "running": running,
+                                        "screen": screen_quota_view()})
         m = re.match(r"^/api/job/([0-9a-f-]{36})$", self.path)
         if m:
             j = JOBS.get(m.group(1))
-            return self.send_json(200 if j else 404, j or {"status": "error", "error": "작업을 찾지 못했습니다"})
+            return self.send_json(200 if j else 404, job_view(m.group(1), j) if j else {"status": "error", "error": "작업을 찾지 못했습니다"})
+        m = re.match(r"^/api/screen/([^/?#]*)$", self.path)
+        if m:
+            v = m.group(1).strip().lower()
+            if not ADDRESS.fullmatch(v):
+                return self.send_json(400, {"error": "0x로 시작하는 40자리 16진수 주소를 넣어 주세요"})
+            c = screen_cache_get(v)
+            if c:
+                return self.send_json(200, {"status": "done", "result": c, "cached": True, "quota": screen_quota_view()})
+            jid = screen_job_of(v)
+            return self.send_json(200, {"status": "running", "job": jid, "quota": screen_quota_view()} if jid
+                                  else {"status": "none", "quota": screen_quota_view()})
         if self.path.startswith("/api/"):
             return self.send_json(404, {"error": "not found"})
         return super().do_GET()
 
     def do_POST(self):
+        if self.path == "/api/screen":
+            return self.post_screen()
         if self.path != "/api/analyze":
             return self.send_json(404, {"error": "not found"})
         try:
@@ -269,7 +412,49 @@ class Handler(SimpleHTTPRequestHandler):
         threading.Thread(target=run_job, args=(jid, v), daemon=True).start()
         return self.send_json(202, {"job": jid})
 
+    def post_screen(self):
+        try:
+            n = int(self.headers.get("Content-Length") or 0)
+            body = json.loads(self.rfile.read(min(n, 4096)) or b"{}")
+            v = (body.get("address") or "").strip().lower()
+        except Exception:
+            return self.send_json(400, {"error": "요청 형식이 잘못됐습니다"})
+        if not ADDRESS.fullmatch(v):
+            return self.send_json(400, {"error": "0x로 시작하는 40자리 16진수 주소를 넣어 주세요"})
+        c = screen_cache_get(v)
+        if c:
+            return self.send_json(200, {"status": "done", "result": c, "cached": True})
+        jid = screen_job_of(v)
+        if jid:
+            return self.send_json(202, {"job": jid})
+        if screen_usage()["used"] >= SCREEN_LIMIT:
+            return self.send_json(429, {"status": "error", "quota": True,
+                                        "error": f"오늘(UTC) 새 주소 실시간 판정 {SCREEN_LIMIT}회를 모두 썼습니다. 내일 다시 시도해 주세요"})
+        try:
+            kind = screen_account_kind(v)
+        except Exception as e:
+            msg = str(e) if getattr(e, "kind", None) else "주소 확인에 실패했습니다"
+            return self.send_json(503, {"status": "error", "error": msg[:300]})
+        if kind == "contract":
+            return self.send_json(400, {"status": "error", "contract": True, "error": live().CONTRACT_MESSAGE})
+        if not screen_quota(v, +1):
+            return self.send_json(429, {"status": "error", "quota": True,
+                                        "error": f"오늘(UTC) 새 주소 실시간 판정 {SCREEN_LIMIT}회를 모두 썼습니다. 내일 다시 시도해 주세요"})
+        with SCREEN_LOCK:  # 같은 주소가 동시에 들어오면 하나만 대기열에 넣는다
+            jid = screen_job_of(v)
+            dup = jid is not None
+            if not dup:
+                jid = str(uuid.uuid4())
+                JOBS[jid] = {"status": "running", "kind": "screen", "value": v, "queued": True,
+                             "step": "대기 중", "started": time.time()}
+        if dup:
+            screen_quota(v, -1)
+            return self.send_json(202, {"job": jid})
+        ensure_screen_worker()
+        SCREEN_QUEUE.put(jid)
+        return self.send_json(202, {"job": jid})
+
 
 if __name__ == "__main__":
-    print(f"serving {SITE} on 127.0.0.1:{PORT} · LLM limit {LIMIT}", flush=True)
+    print(f"serving {SITE} on 127.0.0.1:{PORT} · LLM limit {LIMIT} · screen limit {SCREEN_LIMIT}/day", flush=True)
     ThreadingHTTPServer(("127.0.0.1", PORT), Handler).serve_forever()
