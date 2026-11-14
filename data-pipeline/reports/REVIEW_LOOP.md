@@ -1,7 +1,7 @@
 # 검토 루프: 사람이 사이트에서 정답 라벨을 남기고 평가에 반영하기
 
 2026-11-14. 코드: `data-pipeline/review_items.py`, `data-pipeline/review_labels.py`, `site-server/server.py`(`/api/review`), `mockup-data/app/js/76-review.js`(화면 `#/review`), `data-pipeline/evaluate_answer_set.py --human-labels`.
-상세 명세는 `docs/parts/review.md`. 주소는 앞 6자·끝 4자만 적는다. 정답셋 거래 해시는 공개 블록에서 뽑은 것이라 전체를 적는다.
+상세 명세는 `docs/SPEC.md` 2.21절, 사용법은 `docs/USER_MANUAL.md` 2.14·3.7절. 주소는 앞 6자·끝 4자만 적는다. 정답셋 거래 해시는 공개 블록에서 뽑은 것이라 전체를 적는다.
 
 ## 1. 왜 하나
 

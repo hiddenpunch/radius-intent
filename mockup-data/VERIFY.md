@@ -31,10 +31,13 @@ python3 data-pipeline/build_screen_report.py \
   --selected-dir radius-data/random300/selected-v4 \
   --reference radius-data/random300/source_detail.txt \
   --out radius-data/random300/deliverables-v6
+# 화면이 쓰는 v9 보고서 검증 (아래 '화면이 쓰는 보고서' 참고). v6 은 지금 코드로 검증하면 code_sha256 이 실패한다(의도한 동작)
 python3 data-pipeline/validate_screen_review.py \
-  --report radius-data/random300/deliverables-v6/review_report.json \
+  --report radius-data/liquidation/deliverables-v9-liquidation/review_report.json \
   --raw-dir radius-data/random300/selected-v4/raw \
-  --output radius-data/random300/deliverables-v6/검증결과.json
+  --direct-evidence radius-data/direct_evidence/random300_v2/results.json \
+  --liquidation radius-data/liquidation/random300/results.json \
+  --output <출력 경로>
 ```
 
 원문을 새로 수집하려면 `--offline` 을 빼고 `.env` 의 `ALCHEMY_API_KEY` 로 돌린다
@@ -73,16 +76,17 @@ python3 data-pipeline/direct_evidence.py --tx-list radius-data/answer_set/tx_has
 이 입력이 있어야 `arbitrage_episode`·`arbitrage_strong` 단계가 열린다. 위 1단계 기본 명령은 이 입력 없이 돌리며, 결과는 검증기 도입 전과 같다
 (2026-11-09 재생성 비교: `review_report.json` 은 생성 시각과 코드 해시만 다름). 이 결과가 `deliverables-v6` 이다.
 
-화면이 쓰는 보고서는 검증기 v2 를 켠 `radius-data/random300/deliverables-v8-direct/` 이다 (아비트라지 정황 강함 9 · 에피소드 근거 16 ·
-자동화 의심 123 · 판정 보류 61 · 근거 부족 91). 만드는 명령은 1단계 `build_screen_report.py` 에
-`--out radius-data/random300/deliverables-v8-direct --direct-evidence radius-data/direct_evidence/random300_v2/results.json` (약 90초).
+화면이 쓰는 보고서는 검증기 v2 와 청산 판정을 함께 켠 `radius-data/liquidation/deliverables-v9-liquidation/` 이다 (아비트라지 정황 강함 9 · 에피소드 근거 16 ·
+자동화 의심 123 · 판정 보류 61 · 근거 부족 91, 청산 단계 0). 만드는 명령은 연구 폴더 루트에서 1단계 `build_screen_report.py` 에
+`--out radius-data/liquidation/deliverables-v9-liquidation --direct-evidence radius-data/direct_evidence/random300_v2/results.json --liquidation radius-data/liquidation/random300/results.json` (약 90초).
+청산 판정 없이 검증기 v2 만 켠 `radius-data/random300/deliverables-v8-direct/` 는 단계가 같고, 비교용으로 남긴다.
 검증기 v1 로 만든 `deliverables-v7-direct/`(정황 강함 4 · 에피소드 근거 5 · 자동화 의심 127 · 판정 보류 61 · 근거 부족 103)와 v6 은 그대로 둔다.
 화면을 되돌리려면 2단계 명령에 그 경로를 준다.
 
 ### 2. 화면용 주소 검사 결과 (`mockup-data/screen_review.json`)
 
 ```bash
-python3 mockup-data/export_screen_review.py     # 기본: deliverables-v8-direct (검증기 v2 켬)
+python3 mockup-data/export_screen_review.py     # 기본: deliverables-v9-liquidation (검증기 v2 + 청산 판정)
 # 검증기 도입 전(v6)으로 만들 때: python3 mockup-data/export_screen_review.py radius-data/random300/deliverables-v6/review_report.json
 ```
 

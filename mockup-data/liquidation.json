@@ -45,10 +45,10 @@
     "sha256": "45d83f4b920ada9e00ba6fdfc46bea0b6de982e8ec74bbd2e0024a9d38c01ee9"
    }
   },
-  "exported_at": "2026-11-14T20:36:26+09:00",
+  "exported_at": "2026-11-14T21:39:00+09:00",
   "generator": {
    "file": "mockup-data/export_liquidation.py",
-   "sha256": "1e0ff16c7fef661f44392012c7a75a8feaad836a529814327c366977f2ad8691"
+   "sha256": "4853d2e3ed82c6a1211ca65bb475c9fa70598aa40661d5c277a6fcfe03e5f587"
   },
   "scope": "Liquidation transactions judged from receipts and oracle eth_calls at block-1; not ground truth. Gates that cannot be checked from raw responses are pending."
  },

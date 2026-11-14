@@ -1,7 +1,7 @@
 """청산 판정 결과(radius-data/liquidation/*/results.json)에서 #/liquidation 화면과 주소 상세 '청산 근거'에 쓰는 필드만 뽑는다.
 
 사용: python3 export_liquidation.py [--root <radius-data 경로>] [출력 경로]
-기본 출력은 이 폴더의 liquidation.json. 재생성 순서는 docs/parts/liquidation.md.
+기본 출력은 이 폴더의 liquidation.json. 재생성 순서는 docs/USER_MANUAL.md 3.7절.
 - 실행 4개(알려진 5개 known_arb5 · 대조군 controls · 무작위 300개 random300 · 정답셋 answer_set): 검사 거래 수, 상태별 개수,
   근거별 상태 분포, 보너스·순수익·가스 합계(ETH), 청산 거래 상세(프로토콜, 상환·압류 자산과 수량, 보너스·가스·순수익, 7개 근거).
   알려진 5개와 대조군은 비공개로 받은 주소라 주소를 0x1234…abcd 로 가린다. 블록·시각·거래 해시가 함께 있으면 공개 체인에서

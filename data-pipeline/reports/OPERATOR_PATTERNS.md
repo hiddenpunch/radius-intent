@@ -2,7 +2,7 @@
 
 2026-11-14. 코드: `data-pipeline/operator_graph.py`, `data-pipeline/patterns.py`, 스키마 `data-pipeline/ontology.json`.
 화면 데이터: `mockup-data/operator_graph.json`, `mockup-data/patterns.json` (화면 `#/operators`, 주소 상세의 "행동 패턴" 구역).
-명세: `docs/parts/operator.md`. 전체 결과(전체 주소 포함)는 레포 밖 `radius-data/operator/` 에 있다.
+명세: `docs/SPEC.md` 2.19절, 사용법: `docs/USER_MANUAL.md` 2.12·3.7절. 전체 결과(전체 주소 포함)는 레포 밖 `radius-data/operator/` 에 있다.
 주소는 앞 6자·끝 4자, 거래 해시는 앞 10자·끝 4자만 적는다. 기업 제공 5개, 대조군 8개, 그 주소들로만 알게 된 주소는 화면 데이터에서도 가렸다.
 
 **같은 운영자로 확정한 결과가 아니다.** 운영 주체 후보 묶음은 온체인에서 직접 확인한 간선(confirmed)에 규칙 3개만 적용해 만든 분석 단위다(`docs/SPEC.md` 용어 절과 같은 원칙). 이상 점수는 무작위 300개 기준으로 드문 행동이라는 뜻이고, 위험·불법·아비트라지 판정이 아니다.

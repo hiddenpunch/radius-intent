@@ -1,7 +1,7 @@
 """샌드위치 탐지 결과(radius-data/sandwich/*.json, data-pipeline/sandwich.py 출력)에서 #/sandwich 화면에 쓰는 필드만 뽑는다.
 
 사용: python3 export_sandwich.py [--root <radius-data 경로>] [출력 경로]
-기본 출력은 이 폴더의 sandwich.json. 재생성 순서는 docs/parts/sandwich.md.
+기본 출력은 이 폴더의 sandwich.json. 재생성 순서는 docs/USER_MANUAL.md 3.7절.
 - 실행 4개(정답셋 구간·Base 1시간·이더리움 1시간·300개 주소의 검증 거래 블록)의 요약 수치는 그대로 옮긴다.
 - 이더리움 샌드위치: 거래 해시는 전체(Etherscan 링크), 주소와 V4 풀 ID 는 앞 6자·끝 4자. 토큰 수량은 소수 자릿수로 환산한다.
   손익은 가스 뺀 값과, 공격자 묶음 밖으로 나간 ETH(블록 전후 잔액으로 잰 값)까지 뺀 값을 함께 싣는다.

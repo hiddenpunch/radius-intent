@@ -1,6 +1,8 @@
 # 재현 검증 보완과 자동화 점수 보정
 
-2026-11-14. 기준 커밋 `aa50291`. 함수·입력·출력 명세는 [`docs/parts/repro.md`](../../docs/parts/repro.md).
+2026-11-14. 기준 커밋 `aa50291`. 함수·입력·출력 명세는 [`docs/SPEC.md`](../../docs/SPEC.md) 2.20절.
+
+**통합 뒤 (feat/final-web, 2026-11-14)**: 청산 판정 갈래가 `screen_scoring.py`·`build_screen_report.py` 를 고쳐 화면 원본이 v9 보고서(`radius-data/liquidation/deliverables-v9-liquidation`, 검증기 v2 + 청산 판정)로 바뀌었다. 그래서 `repro_check.py` 가 v9 보고서와 청산 판정 결과(`liquidation/random300/results.json`)를 읽게 하고, 독립 재계산 `stage()` 에 청산 단계를, 보고서 검증기에 청산 문서 검사(`liquidation:document_supplied`, `liquidation:digest_matches`)와 청산 문서를 넣은 점수 재현을, 화면 대조에 `liquidation_link_per_address` 를 더했다. 다시 돌린 결과는 **검사 1,503개 모두 통과**(보고서 검증기 1,430 + 독립 재계산 73: 화면 12 · 직접 근거 18 · 정답셋 43)다. 아래 본문의 1,500/1,428/72 는 통합 전(v8 보고서) 값이다. 다시 계산한 단계·검증 거래·정답셋 숫자는 같다(123/91/61/16/9, 521건, 46/46 · 46/71). 보정 결과(`calibration_result.json`)는 v8 보고서로 만든 그대로다(v8 과 v9 의 단계가 같음).
 
 요약:
 
