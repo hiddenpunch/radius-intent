@@ -108,8 +108,12 @@ direct_path = pathlib.Path(__file__).resolve().parent / "direct_evidence.json"
 direct = json.load(open(direct_path, encoding="utf-8")) if direct_path.exists() else None
 eval_path = pathlib.Path(__file__).resolve().parent / "answer_set_eval.json"
 answer_eval = json.load(open(eval_path, encoding="utf-8")) if eval_path.exists() else None
+# 운영 주체 그래프·행동 패턴 (operator_graph.py, patterns.py 의 --public 출력). 화면은 이 값을 그대로 쓴다.
+op_path, pt_path = pathlib.Path(__file__).resolve().parent / "operator_graph.json", pathlib.Path(__file__).resolve().parent / "patterns.json"
+operator_graph, patterns = (json.load(open(x, encoding="utf-8")) if x.exists() else None for x in (op_path, pt_path))
 data = {"measuredAt": "2026-09-27", "tx": tx, "profiles": P, "llm": llm, "criteria": criteria, "screen": screen,
-        "verify": verify, "criteriaInputs": crit_inputs, "direct": direct, "answerEval": answer_eval}
+        "verify": verify, "criteriaInputs": crit_inputs, "direct": direct, "answerEval": answer_eval,
+        "operatorGraph": operator_graph, "patterns": patterns}
 def load_template(path):
     """app/ 폴더면 shell.html + styles.css + js/*.js(이름순)를 합치고, 파일이면 그대로 읽는다."""
     p = pathlib.Path(path)
@@ -120,7 +124,7 @@ def load_template(path):
 
 tpl_path = sys.argv[2] if len(sys.argv) > 2 else "app"
 if not pathlib.Path(tpl_path).is_dir():
-    data["screen"] = data["verify"] = data["criteriaInputs"] = data["direct"] = data["answerEval"] = None  # story.html(단일 템플릿)은 주소 검사·검증 화면이 없어 싣지 않는다
+    data["screen"] = data["verify"] = data["criteriaInputs"] = data["direct"] = data["answerEval"] = data["operatorGraph"] = data["patterns"] = None  # story.html(단일 템플릿)은 주소 검사·검증 화면이 없어 싣지 않는다
 tpl = load_template(tpl_path)
 tpl = tpl.replace("/*__RULES__*/", open("rules.js", encoding="utf-8").read())
 out = tpl.replace("__DATA__", json.dumps(data, ensure_ascii=False, separators=(",",":")).replace("</", "<\\/"))
