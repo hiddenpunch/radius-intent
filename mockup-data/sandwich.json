@@ -1,0 +1,2792 @@
+{
+ "meta": {
+  "version": "sandwich-v1",
+  "exported_at": "2026-11-14T11:36:08+00:00",
+  "code_sha256": "f925e56109e704d837d8218ab836d38551b8ac756361cc5c6c2c2af99da85146",
+  "inputs": {
+   "answer_set": {
+    "file": "radius-data/sandwich/answer_set.json",
+    "sha256": "43f47c1a4d7f468701e81e7eebb789b66297075960dfb2cef7650d1e93b1e4b0",
+    "code_sha256": "f925e56109e704d837d8218ab836d38551b8ac756361cc5c6c2c2af99da85146",
+    "generated_at": "2026-11-14T11:35:51.032803+00:00"
+   },
+   "base_1h": {
+    "file": "radius-data/sandwich/base_1h.json",
+    "sha256": "b706a65d5fd124ce46c5f09140a6ea35c371e4d202746e07479c2cb542e63370",
+    "code_sha256": "f925e56109e704d837d8218ab836d38551b8ac756361cc5c6c2c2af99da85146",
+    "generated_at": "2026-11-14T11:36:00.336084+00:00"
+   },
+   "eth_1h": {
+    "file": "radius-data/sandwich/eth_1h.json",
+    "sha256": "aa282458ad629f4bf5f31be594b073a790cfdcecbf8a27aa6892090ad619c58a",
+    "code_sha256": "f925e56109e704d837d8218ab836d38551b8ac756361cc5c6c2c2af99da85146",
+    "generated_at": "2026-11-14T11:36:02.758067+00:00"
+   },
+   "random300_validated": {
+    "file": "radius-data/sandwich/random300_validated.json",
+    "sha256": "3eb952d59b34816660c62d933c8e2235cd09221b16d9b2b7b795b9e1a0c49798",
+    "code_sha256": "f925e56109e704d837d8218ab836d38551b8ac756361cc5c6c2c2af99da85146",
+    "generated_at": "2026-11-14T11:36:07.535843+00:00"
+   }
+  },
+  "closure_tolerance": "1/10000",
+  "loose_tolerance": "1/10",
+  "cache_responses": {
+   "base": {
+    "eth_call": 769,
+    "eth_getBlockByNumber": 6,
+    "eth_getBlockReceipts": 2394
+   },
+   "eth": {
+    "eth_call": 613,
+    "eth_getBlockByNumber": 2,
+    "eth_getBlockReceipts": 300
+   }
+  }
+ },
+ "runs": {
+  "answer_set": {
+   "label": "정답셋 3개 구간 (60블록)",
+   "chain": "base",
+   "first_block": 52890743,
+   "last_block": 53182362,
+   "start_utc": "2026-10-21 08:20:33",
+   "end_utc": "2026-10-28 02:21:11",
+   "minutes": 9720.6,
+   "blocks": 60,
+   "transactions": 14020,
+   "swap_transactions": 2801,
+   "decoded_swaps": 3286,
+   "decode_errors": 5,
+   "markets": 723,
+   "opportunities": 414,
+   "sandwiches": 0,
+   "closed_round_trips_without_gain": 0,
+   "sandwich_attackers": 0,
+   "sandwich_victims": 0,
+   "sandwich_adjacent": 0,
+   "sandwich_front_victim_same_segment": 0,
+   "segments_per_block": {
+    "median": 13,
+    "min": 10,
+    "max": 42,
+    "blocks_with_10": 5
+   },
+   "sandwich_split_eoa": 0,
+   "sandwich_by_key": {},
+   "sandwich_kinds": {},
+   "transfer_matches_swaps": 0,
+   "profit_priced": 0,
+   "profitable_after_gas": {
+    "k": 0,
+    "n": 0,
+    "value": null,
+    "ci": null
+   },
+   "loose_round_trips": 6,
+   "backruns_adjacent": 118,
+   "backrun_arbitrage": 29,
+   "backrun_per_block": 1.9667,
+   "per_block": {
+    "k": 0,
+    "n": 60,
+    "value": 0.0,
+    "ci": [
+     0.0,
+     0.0602
+    ]
+   },
+   "per_opportunity": {
+    "k": 0,
+    "n": 414,
+    "value": 0.0,
+    "ci": [
+     0.0,
+     0.0092
+    ]
+   },
+   "null_model": {
+    "rounds": 10,
+    "seed": 20261114,
+    "counts": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "mean": 0.0
+   },
+   "per_day_upper": 2600.6,
+   "hits": []
+  },
+  "base_1h": {
+   "label": "Base 연속 1시간",
+   "chain": "base",
+   "first_block": 51454088,
+   "last_block": 51455913,
+   "start_utc": "2026-09-18 02:12:03",
+   "end_utc": "2026-09-18 03:12:53",
+   "minutes": 60.8,
+   "blocks": 1826,
+   "transactions": 334717,
+   "swap_transactions": 39344,
+   "decoded_swaps": 53796,
+   "decode_errors": 896,
+   "markets": 3417,
+   "opportunities": 5940,
+   "sandwiches": 1,
+   "closed_round_trips_without_gain": 0,
+   "sandwich_attackers": 1,
+   "sandwich_victims": 1,
+   "sandwich_adjacent": 0,
+   "sandwich_front_victim_same_segment": 0,
+   "segments_per_block": {
+    "median": 10,
+    "min": 9,
+    "max": 66,
+    "blocks_with_10": 1561
+   },
+   "sandwich_split_eoa": 1,
+   "sandwich_by_key": {
+    "contract": 1
+   },
+   "sandwich_kinds": {
+    "pancake_v3": 1
+   },
+   "transfer_matches_swaps": 1,
+   "profit_priced": 0,
+   "profitable_after_gas": {
+    "k": 0,
+    "n": 0,
+    "value": null,
+    "ci": null
+   },
+   "loose_round_trips": 4,
+   "backruns_adjacent": 185,
+   "backrun_arbitrage": 141,
+   "backrun_per_block": 0.1013,
+   "per_block": {
+    "k": 1,
+    "n": 1826,
+    "value": 0.000548,
+    "ci": [
+     0.0001,
+     0.0031
+    ]
+   },
+   "per_opportunity": {
+    "k": 1,
+    "n": 5940,
+    "value": 0.000168,
+    "ci": [
+     0.0,
+     0.001
+    ]
+   },
+   "null_model": {
+    "rounds": 10,
+    "seed": 20261114,
+    "counts": [
+     1,
+     0,
+     0,
+     0,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "mean": 0.2
+   },
+   "per_day_upper": 133.9,
+   "hits": [
+    {
+     "block": 51454429,
+     "kind": "pancake_v3",
+     "detected_by": "contract",
+     "index_gap": 90,
+     "segments": {
+      "front": 0,
+      "victims": [
+       3
+      ],
+      "back": 6
+     },
+     "front_victim_same_segment": false,
+     "split_eoa": true,
+     "closure": "1",
+     "gain": "2.06877",
+     "base_symbol": "PLAY",
+     "other_symbol": "USDC",
+     "profitable": null,
+     "transfer_matches": true
+    }
+   ]
+  },
+  "eth_1h": {
+   "label": "이더리움 같은 시간대 1시간",
+   "chain": "eth",
+   "first_block": 26001213,
+   "last_block": 26001512,
+   "start_utc": "2026-09-18 01:52:35",
+   "end_utc": "2026-09-18 02:52:23",
+   "minutes": 59.8,
+   "blocks": 300,
+   "transactions": 89647,
+   "swap_transactions": 8376,
+   "decoded_swaps": 14528,
+   "decode_errors": 368,
+   "markets": 2151,
+   "opportunities": 1360,
+   "sandwiches": 43,
+   "closed_round_trips_without_gain": 0,
+   "sandwich_attackers": 14,
+   "sandwich_victims": 43,
+   "sandwich_adjacent": 43,
+   "sandwich_front_victim_same_segment": 1,
+   "segments_per_block": {
+    "median": 59,
+    "min": 1,
+    "max": 176,
+    "blocks_with_10": 1
+   },
+   "sandwich_split_eoa": 0,
+   "sandwich_by_key": {
+    "eoa": 43
+   },
+   "sandwich_kinds": {
+    "pancake_v3": 4,
+    "uniswap_v2": 18,
+    "v3_compatible": 11,
+    "uniswap_v4": 10
+   },
+   "transfer_matches_swaps": 29,
+   "profit_priced": 31,
+   "profitable_after_gas": {
+    "k": 27,
+    "n": 31,
+    "value": 0.870968,
+    "ci": [
+     0.7115,
+     0.9487
+    ]
+   },
+   "loose_round_trips": 58,
+   "backruns_adjacent": 297,
+   "backrun_arbitrage": 120,
+   "backrun_per_block": 0.99,
+   "per_block": {
+    "k": 43,
+    "n": 300,
+    "value": 0.143333,
+    "ci": [
+     0.1082,
+     0.1875
+    ]
+   },
+   "per_opportunity": {
+    "k": 43,
+    "n": 1360,
+    "value": 0.031618,
+    "ci": [
+     0.0236,
+     0.0423
+    ]
+   },
+   "null_model": {
+    "rounds": 10,
+    "seed": 20261114,
+    "counts": [
+     10,
+     13,
+     4,
+     8,
+     8,
+     5,
+     6,
+     9,
+     9,
+     7
+    ],
+    "mean": 7.9
+   },
+   "per_day_upper": 1350.0,
+   "cases": [
+    {
+     "block": 26001213,
+     "kind": "pancake_v3",
+     "market": "0x1445…0b31",
+     "pair": "WETH/USDC",
+     "base_symbol": "WETH",
+     "attacker": "0xc54b…1097",
+     "detected_by": "eoa",
+     "closure": "0.9999999999",
+     "index_gap": 2,
+     "gain": "0.00904412",
+     "gas": "0.000123419",
+     "net": "0.00892071",
+     "gas_eth": "0.000123419",
+     "gas_basis": "base token is ETH/WETH",
+     "profitable": true,
+     "transfer_matches": true,
+     "steps": [
+      {
+       "role": "front",
+       "tx": "0x5b9fa9ec17af5a77dac6085297e81137c00436f75c3982302f0f9c70972a5680",
+       "index": 4,
+       "sender": "0xc54b…1097",
+       "contract": "0xa462…27a1",
+       "paid": "23.0056",
+       "paid_symbol": "WETH",
+       "got": "54634.8",
+       "got_symbol": "USDC"
+      },
+      {
+       "role": "victim",
+       "tx": "0x4e5731c0266e7ab79d29a0d688e86edf3537d39e4407ab4a2330dd2006cf30fd",
+       "index": 5,
+       "sender": "0x8c42…b1d7",
+       "contract": "0x663d…c251",
+       "paid": "0.210458",
+       "paid_symbol": "WETH",
+       "got": "483.193",
+       "got_symbol": "USDC"
+      },
+      {
+       "role": "back",
+       "tx": "0xa092948f2b18dd475152f21efcae6d71d3d047d0113aace2ce3c4a726feff0c7",
+       "index": 6,
+       "sender": "0xc54b…1097",
+       "contract": "0xa462…27a1",
+       "paid": "54634.8",
+       "paid_symbol": "USDC",
+       "got": "23.0147",
+       "got_symbol": "WETH"
+      }
+     ]
+    },
+    {
+     "block": 26001230,
+     "kind": "uniswap_v2",
+     "market": "0x308c…e2a6",
+     "pair": "WETH/DOGE",
+     "base_symbol": "WETH",
+     "attacker": "0xab56…03e2",
+     "detected_by": "eoa",
+     "closure": "0.9999999996",
+     "index_gap": 2,
+     "gain": "0.000289026",
+     "gas": "0.000283245",
+     "net": "0.00000578051",
+     "gas_eth": "0.000283245",
+     "gas_basis": "base token is ETH/WETH",
+     "profitable": true,
+     "transfer_matches": true,
+     "steps": [
+      {
+       "role": "front",
+       "tx": "0x200d066b8e344c4b800cf8dfe6cbba9a6977bf8e7ee2050b6e6663f48c683844",
+       "index": 38,
+       "sender": "0xab56…03e2",
+       "contract": "0xb9ce…47aa",
+       "paid": "0.250668",
+       "paid_symbol": "WETH",
+       "got": "707285",
+       "got_symbol": "DOGE"
+      },
+      {
+       "role": "victim",
+       "tx": "0xdf8fdd560c1a49414a89352f58a678be78bc2816e1d475ead07ec309e530598d",
+       "index": 39,
+       "sender": "0x4568…a707",
+       "contract": "0x4c82…2cca",
+       "paid": "0.358288",
+       "paid_symbol": "WETH",
+       "got": "1004810",
+       "got_symbol": "DOGE"
+      },
+      {
+       "role": "back",
+       "tx": "0xb1f62f2bf296a3d910359be3ed6f4f52c18ffb0b5a8e48e52d835967c4575f53",
+       "index": 40,
+       "sender": "0xab56…03e2",
+       "contract": "0xb9ce…47aa",
+       "paid": "707285",
+       "paid_symbol": "DOGE",
+       "got": "0.250957",
+       "got_symbol": "WETH"
+      }
+     ]
+    },
+    {
+     "block": 26001230,
+     "kind": "pancake_v3",
+     "market": "0xacdb…6d07",
+     "pair": "USDT/WETH",
+     "base_symbol": "USDT",
+     "attacker": "0xae2f…ae13",
+     "detected_by": "eoa",
+     "closure": "0.9999999769",
+     "index_gap": 2,
+     "gain": "3.31981",
+     "gas": "3.56131",
+     "net": "-0.241504",
+     "gas_eth": "0.00136922",
+     "gas_basis": "front execution rate",
+     "profitable": false,
+     "transfer_matches": true,
+     "steps": [
+      {
+       "role": "front",
+       "tx": "0x4b7bc4661bfb993b8e82a79bcc7273b9c21fef21bb00a270b3479bbbc492d8b6",
+       "index": 28,
+       "sender": "0xae2f…ae13",
+       "contract": "0x1f2f…f387",
+       "paid": "31723.9",
+       "paid_symbol": "USDT",
+       "got": "12.1969",
+       "got_symbol": "WETH"
+      },
+      {
+       "role": "victim",
+       "tx": "0xac107ae246ab9fd84f2dcf5581c3fef6681aa3d2ae0ec4e4b386f1782ceb3b9b",
+       "index": 29,
+       "sender": "0xd08c…a2e3",
+       "contract": "0x8864…615a",
+       "paid": "11.3838",
+       "paid_symbol": "USDT",
+       "got": "0.00402213",
+       "got_symbol": "WETH"
+      },
+      {
+       "role": "victim",
+       "tx": "0xac107ae246ab9fd84f2dcf5581c3fef6681aa3d2ae0ec4e4b386f1782ceb3b9b",
+       "index": 29,
+       "sender": "0xd08c…a2e3",
+       "contract": "0x8864…615a",
+       "paid": "60.7137",
+       "paid_symbol": "USDT",
+       "got": "0.0214452",
+       "got_symbol": "WETH"
+      },
+      {
+       "role": "back",
+       "tx": "0xa416af065e6f064892befba234eb0801065b48d8a3dbb58a752218c045847345",
+       "index": 30,
+       "sender": "0xae2f…ae13",
+       "contract": "0x1f2f…f387",
+       "paid": "12.1969",
+       "paid_symbol": "WETH",
+       "got": "31727.2",
+       "got_symbol": "USDT"
+      }
+     ]
+    },
+    {
+     "block": 26001238,
+     "kind": "v3_compatible",
+     "market": "0x33f6…6b38",
+     "pair": "LUNA/WETH",
+     "base_symbol": "LUNA",
+     "attacker": "0xc54b…1097",
+     "detected_by": "eoa",
+     "closure": "0.9999999996",
+     "index_gap": 2,
+     "gain": "11856.2",
+     "gas": "1707.72",
+     "net": "10148.5",
+     "gas_eth": "0.0000336096",
+     "gas_basis": "front execution rate",
+     "profitable": true,
+     "transfer_matches": false,
+     "steps": [
+      {
+       "role": "front",
+       "tx": "0xa93a92a930c69cb7fcb7c235293e4b4cf4b407b96eb0b1c82bb24af524226c0f",
+       "index": 16,
+       "sender": "0xc54b…1097",
+       "contract": "0xa462…27a1",
+       "paid": "596615",
+       "paid_symbol": "LUNA",
+       "got": "0.0117419",
+       "got_symbol": "WETH"
+      },
+      {
+       "role": "victim",
+       "tx": "0x610da054aa70db6767328938b8e299dba5967599b010a37579d38b27a39a9607",
+       "index": 17,
+       "sender": "0x5101…c418",
+       "contract": "0x5101…c418",
+       "paid": "2016870",
+       "paid_symbol": "LUNA",
+       "got": "0.0386813",
+       "got_symbol": "WETH"
+      },
+      {
+       "role": "back",
+       "tx": "0xab8e3af1e774b3ea433e0fd06f39809fb91e8e43ee3ba9dc4d4e0701b1391e6a",
+       "index": 18,
+       "sender": "0xc54b…1097",
+       "contract": "0xa462…27a1",
+       "paid": "0.0117419",
+       "paid_symbol": "WETH",
+       "got": "608471",
+       "got_symbol": "LUNA"
+      }
+     ]
+    },
+    {
+     "block": 26001246,
+     "kind": "uniswap_v4",
+     "market": "0x0000…8a90",
+     "pair": "USDT/ONDO",
+     "base_symbol": "USDT",
+     "attacker": "0xae2f…ae13",
+     "detected_by": "eoa",
+     "closure": "0.9999999990",
+     "index_gap": 2,
+     "gain": "1.17138",
+     "gas": null,
+     "net": null,
+     "gas_eth": "0.000504548",
+     "gas_basis": "no ETH leg: gas not converted",
+     "profitable": null,
+     "transfer_matches": true,
+     "steps": [
+      {
+       "role": "front",
+       "tx": "0x2ff90c4f98fc46a7dbfda316dca9c4f5dfb1e68222551e006098ede7cc47b7a5",
+       "index": 167,
+       "sender": "0xae2f…ae13",
+       "contract": "0x1f2f…f387",
+       "paid": "479.961",
+       "paid_symbol": "USDT",
+       "got": "1176.67",
+       "got_symbol": "ONDO"
+      },
+      {
+       "role": "victim",
+       "tx": "0x44a3f694ce955f72b59011c8ae56d427bc1a8a63721188c925d5a77d3c79f3cf",
+       "index": 168,
+       "sender": "0xb0ba…cd13",
+       "contract": "0x823a…0731",
+       "paid": "17.5885",
+       "paid_symbol": "USDT",
+       "got": "40.8336",
+       "got_symbol": "ONDO"
+      },
+      {
+       "role": "back",
+       "tx": "0xfd69998f96428d5f231891848048d647a4989f5ef0ccc64ef2875bcad6432da1",
+       "index": 169,
+       "sender": "0xae2f…ae13",
+       "contract": "0x1f2f…f387",
+       "paid": "1176.67",
+       "paid_symbol": "ONDO",
+       "got": "481.132",
+       "got_symbol": "USDT"
+      }
+     ]
+    },
+    {
+     "block": 26001249,
+     "kind": "uniswap_v4",
+     "market": "0x0000…8a90",
+     "pair": "USDT/LINK",
+     "base_symbol": "USDT",
+     "attacker": "0x27c2…2bf2",
+     "detected_by": "eoa",
+     "closure": "0.9999999996",
+     "index_gap": 2,
+     "gain": "1.61699",
+     "gas": null,
+     "net": null,
+     "gas_eth": "0.000671845",
+     "gas_basis": "no ETH leg: gas not converted",
+     "profitable": null,
+     "transfer_matches": true,
+     "steps": [
+      {
+       "role": "front",
+       "tx": "0x1d34183d114abcf8a44eb4be28f9b7412c01d5c3e5103d39307ad7a8057984fe",
+       "index": 1,
+       "sender": "0x27c2…2bf2",
+       "contract": "0x1400…7dab",
+       "paid": "95.2637",
+       "paid_symbol": "USDT",
+       "got": "6.70459",
+       "got_symbol": "LINK"
+      },
+      {
+       "role": "victim",
+       "tx": "0xa35c4e0e129663850a1d2230a685e6f34a0a3aedcadb5324ee707210a337533e",
+       "index": 2,
+       "sender": "0x62e4…8c2c",
+       "contract": "0x1231…4eae",
+       "paid": "4.54004",
+       "paid_symbol": "USDT",
+       "got": "0.253258",
+       "got_symbol": "LINK"
+      },
+      {
+       "role": "back",
+       "tx": "0x6184371d246c337896797932e1bc1eaa5e280a2bd61ad3e71d27dce48b58476e",
+       "index": 3,
+       "sender": "0x27c2…2bf2",
+       "contract": "0x1400…7dab",
+       "paid": "6.70459",
+       "paid_symbol": "LINK",
+       "got": "96.8807",
+       "got_symbol": "USDT"
+      }
+     ]
+    },
+    {
+     "block": 26001254,
+     "kind": "uniswap_v2",
+     "market": "0x9909…c5da",
+     "pair": "WETH/AAVE",
+     "base_symbol": "WETH",
+     "attacker": "0x27c2…2bf2",
+     "detected_by": "eoa",
+     "closure": "1",
+     "index_gap": 2,
+     "gain": "0.0000428053",
+     "gas": "0.000127262",
+     "net": "-0.0000844564",
+     "gas_eth": "0.000127262",
+     "gas_basis": "base token is ETH/WETH",
+     "profitable": false,
+     "transfer_matches": false,
+     "steps": [
+      {
+       "role": "front",
+       "tx": "0x27dadc8afb600e4c28493a9e755144e057d2f24a3c0388f5c15799a938c1979a",
+       "index": 40,
+       "sender": "0x27c2…2bf2",
+       "contract": "0x1400…7dab",
+       "paid": "0.00442109",
+       "paid_symbol": "WETH",
+       "got": "0.083027",
+       "got_symbol": "AAVE"
+      },
+      {
+       "role": "victim",
+       "tx": "0x42cc7ce7699a32657990ffb7f1b7a5712e1a26f9f238aaa8b499f35f5a622a75",
+       "index": 41,
+       "sender": "0xb43c…a857",
+       "contract": "0x1111…2a65",
+       "paid": "0.00459783",
+       "paid_symbol": "WETH",
+       "got": "0.0850253",
+       "got_symbol": "AAVE"
+      },
+      {
+       "role": "back",
+       "tx": "0x4de7cc4c9731ffef85a2963c2f4983bd845f613ccc034fc29ca638ba23604041",
+       "index": 42,
+       "sender": "0x27c2…2bf2",
+       "contract": "0x1400…7dab",
+       "paid": "0.083027",
+       "paid_symbol": "AAVE",
+       "got": "0.0044639",
+       "got_symbol": "WETH"
+      }
+     ]
+    },
+    {
+     "block": 26001255,
+     "kind": "uniswap_v2",
+     "market": "0xdb1c…9776",
+     "pair": "WETH/FORK",
+     "base_symbol": "WETH",
+     "attacker": "0xab56…03e2",
+     "detected_by": "eoa",
+     "closure": "0.9999999986",
+     "index_gap": 2,
+     "gain": "0.0000700853",
+     "gas": "0.0000686836",
+     "net": "0.00000140171",
+     "gas_eth": "0.0000686836",
+     "gas_basis": "base token is ETH/WETH",
+     "profitable": true,
+     "transfer_matches": true,
+     "steps": [
+      {
+       "role": "front",
+       "tx": "0xa8c0cb88518cb0cae5d85d99f97c201a18b3a746a3fdec69bb5958c07da19036",
+       "index": 91,
+       "sender": "0xab56…03e2",
+       "contract": "0xb9ce…47aa",
+       "paid": "0.326529",
+       "paid_symbol": "WETH",
+       "got": "3205840000",
+       "got_symbol": "FORK"
+      },
+      {
+       "role": "victim",
+       "tx": "0x98562a5316a22ff26e760d776a2890b95923f71b84138f5d6c226dcd0aeb4e15",
+       "index": 92,
+       "sender": "0xa3e9…5708",
+       "contract": "0x6094…325c",
+       "paid": "0.01988",
+       "paid_symbol": "WETH",
+       "got": "184852000",
+       "got_symbol": "FORK"
+      },
+      {
+       "role": "back",
+       "tx": "0x29366295a818d48739ab74cd12c8d5e3dfa24782f38eef15d2f4623b8c65c297",
+       "index": 93,
+       "sender": "0xab56…03e2",
+       "contract": "0xb9ce…47aa",
+       "paid": "3205840000",
+       "paid_symbol": "FORK",
+       "got": "0.326599",
+       "got_symbol": "WETH"
+      }
+     ]
+    },
+    {
+     "block": 26001262,
+     "kind": "v3_compatible",
+     "market": "0xe744…e888",
+     "pair": "WETH/DOGEGF",
+     "base_symbol": "WETH",
+     "attacker": "0x1111…3911",
+     "detected_by": "eoa",
+     "closure": "0.9999999999",
+     "index_gap": 2,
+     "gain": "0.00749116",
+     "gas": "0.0074409",
+     "net": "0.0000502561",
+     "gas_eth": "0.0074409",
+     "gas_basis": "base token is ETH/WETH",
+     "profitable": true,
+     "transfer_matches": true,
+     "steps": [
+      {
+       "role": "front",
+       "tx": "0x96b7e7eddca254b5bf4d36f7b0e0e8f18e53d112908331c23c55bdc57618fc23",
+       "index": 10,
+       "sender": "0x1111…3911",
+       "contract": "0x6720…31d2",
+       "paid": "0.543982",
+       "paid_symbol": "WETH",
+       "got": "35496400000000",
+       "got_symbol": "DOGEGF"
+      },
+      {
+       "role": "victim",
+       "tx": "0x8351c7afc542d4446ae8129c21234c4d98a3c0f6729428294e0d16ac9485c322",
+       "index": 11,
+       "sender": "0x7cb2…17d1",
+       "contract": "0x0000…2734",
+       "paid": "0.0265733",
+       "paid_symbol": "WETH",
+       "got": "1439220000000",
+       "got_symbol": "DOGEGF"
+      },
+      {
+       "role": "back",
+       "tx": "0xb73a61ac49d8b016a16be76f3286119163906a9086d10a8086484ad35ad676f3",
+       "index": 12,
+       "sender": "0x1111…3911",
+       "contract": "0x6720…31d2",
+       "paid": "35496400000000",
+       "paid_symbol": "DOGEGF",
+       "got": "0.551473",
+       "got_symbol": "WETH"
+      }
+     ]
+    },
+    {
+     "block": 26001265,
+     "kind": "uniswap_v2",
+     "market": "0xc0be…ee6e",
+     "pair": "WETH/Daram",
+     "base_symbol": "WETH",
+     "attacker": "0xc68d…0ea0",
+     "detected_by": "eoa",
+     "closure": "0.9999999994",
+     "index_gap": 2,
+     "gain": "0.000226783",
+     "gas": "0.000226783",
+     "net": "0.000000000114808",
+     "gas_eth": "0.000226783",
+     "gas_basis": "base token is ETH/WETH",
+     "profitable": true,
+     "transfer_matches": true,
+     "steps": [
+      {
+       "role": "front",
+       "tx": "0x44fec9633d1d517df0d5dc61b218c0219604fb833e986b3f8beb900fbaf4c29e",
+       "index": 24,
+       "sender": "0xc68d…0ea0",
+       "contract": "0xbdb9…7fa6",
+       "paid": "0.0123723",
+       "paid_symbol": "WETH",
+       "got": "139474000",
+       "got_symbol": "Daram"
+      },
+      {
+       "role": "victim",
+       "tx": "0x689d55d0eeee64f7d2d1ae9610a0ec75c1b18940b1241b832b8249fa484a74f6",
+       "index": 25,
+       "sender": "0x7c74…324c",
+       "contract": "0x8fea…b4f6",
+       "paid": "0.026865",
+       "paid_symbol": "WETH",
+       "got": "297532000",
+       "got_symbol": "Daram"
+      },
+      {
+       "role": "back",
+       "tx": "0x22e48f14156229ac8180451c5195904598a19dc375aaa46f236102f646b02ba7",
+       "index": 26,
+       "sender": "0xc68d…0ea0",
+       "contract": "0xbdb9…7fa6",
+       "paid": "139474000",
+       "paid_symbol": "Daram",
+       "got": "0.0125991",
+       "got_symbol": "WETH"
+      }
+     ]
+    },
+    {
+     "block": 26001275,
+     "kind": "uniswap_v2",
+     "market": "0xec6a…1b85",
+     "pair": "WETH/TRU",
+     "base_symbol": "WETH",
+     "attacker": "0x478a…afc3",
+     "detected_by": "eoa",
+     "closure": "1",
+     "index_gap": 2,
+     "gain": "0.000159442",
+     "gas": "0.000103852",
+     "net": "0.00005559",
+     "gas_eth": "0.000103852",
+     "gas_basis": "base token is ETH/WETH",
+     "profitable": true,
+     "transfer_matches": true,
+     "steps": [
+      {
+       "role": "front",
+       "tx": "0xaa74120f5b6dc188c6f1acff49d9cd899ec7d8325d899292143516aa3c253664",
+       "index": 12,
+       "sender": "0x478a…afc3",
+       "contract": "0xebe5…aeb2",
+       "paid": "0.0748594",
+       "paid_symbol": "WETH",
+       "got": "246644",
+       "got_symbol": "TRU"
+      },
+      {
+       "role": "victim",
+       "tx": "0xe7dcd8b82b2eca0526042bfe8d19065cafc0765faaa15c24e1ab5c645c807e49",
+       "index": 13,
+       "sender": "0x2f6c…66a1",
+       "contract": "0x6131…37b5",
+       "paid": "0.0122095",
+       "paid_symbol": "WETH",
+       "got": "39068.3",
+       "got_symbol": "TRU"
+      },
+      {
+       "role": "back",
+       "tx": "0x4a27ecc6acbb4aa9a38deccd657c485044b6828bab9d70728dd450de3d894926",
+       "index": 14,
+       "sender": "0x478a…afc3",
+       "contract": "0xebe5…aeb2",
+       "paid": "246644",
+       "paid_symbol": "TRU",
+       "got": "0.0750189",
+       "got_symbol": "WETH"
+      }
+     ]
+    },
+    {
+     "block": 26001277,
+     "kind": "uniswap_v2",
+     "market": "0xfcea…446d",
+     "pair": "WETH/TRU",
+     "base_symbol": "WETH",
+     "attacker": "0x3ee9…c1de",
+     "detected_by": "eoa",
+     "closure": "0.9999989999",
+     "index_gap": 2,
+     "gain": "0.00173314",
+     "gas": "0.00173289",
+     "net": "0.000000246628",
+     "gas_eth": "0.00173289",
+     "gas_basis": "base token is ETH/WETH",
+     "profitable": true,
+     "transfer_matches": true,
+     "steps": [
+      {
+       "role": "front",
+       "tx": "0x15e71508d7ce09caa3820bcc64596b4f42fedfa4f92fe7ff5aa111a5096c5433",
+       "index": 36,
+       "sender": "0x3ee9…c1de",
+       "contract": "0x4101…a4a3",
+       "paid": "0.0368019",
+       "paid_symbol": "WETH",
+       "got": "116520",
+       "got_symbol": "TRU"
+      },
+      {
+       "role": "victim",
+       "tx": "0xd0b9282baf918013bdcdc8ca55e700f4bc7b5142fddd6fc732b3246761ff5697",
+       "index": 37,
+       "sender": "0x0e14…7093",
+       "contract": "0x8fea…b4f6",
+       "paid": "0.0171466",
+       "paid_symbol": "WETH",
+       "got": "49799.7",
+       "got_symbol": "TRU"
+      },
+      {
+       "role": "back",
+       "tx": "0xac6ce2444122a1370cf11a7b20a6922b3f2f791988a25f57fb3473336a7ae51f",
+       "index": 38,
+       "sender": "0x3ee9…c1de",
+       "contract": "0x4101…a4a3",
+       "paid": "116520",
+       "paid_symbol": "TRU",
+       "got": "0.0385351",
+       "got_symbol": "WETH"
+      }
+     ]
+    },
+    {
+     "block": 26001286,
+     "kind": "uniswap_v2",
+     "market": "0x9b53…312d",
+     "pair": "WETH/OXT",
+     "base_symbol": "WETH",
+     "attacker": "0x0000…0111",
+     "detected_by": "eoa",
+     "closure": "0.9999999999",
+     "index_gap": 2,
+     "gain": "0.0000326632",
+     "gas": "0.0000321633",
+     "net": "0.000000499972",
+     "gas_eth": "0.0000321633",
+     "gas_basis": "base token is ETH/WETH",
+     "profitable": true,
+     "transfer_matches": true,
+     "steps": [
+      {
+       "role": "front",
+       "tx": "0xac050d512f09189052275144112cd903b2006ffe995b27c8286e28cd5aeebd56",
+       "index": 305,
+       "sender": "0x0000…0111",
+       "contract": "0x0000…7555",
+       "paid": "0.00139476",
+       "paid_symbol": "WETH",
+       "got": "341.868",
+       "got_symbol": "OXT"
+      },
+      {
+       "role": "victim",
+       "tx": "0x77e2be83c35f420ac7c7e0c87a779e2242d8e9b24bcf9a7114a465b5dd243a4a",
+       "index": 306,
+       "sender": "0x0ba7…f738",
+       "contract": "0x5597…9ce5",
+       "paid": "0.00406317",
+       "paid_symbol": "WETH",
+       "got": "976.54",
+       "got_symbol": "OXT"
+      },
+      {
+       "role": "back",
+       "tx": "0x020e61979e6c20c00471cbd290c92b3648898275df8aa9e0d5255107a755d15f",
+       "index": 307,
+       "sender": "0x0000…0111",
+       "contract": "0x0000…7555",
+       "paid": "341.868",
+       "paid_symbol": "OXT",
+       "got": "0.00142742",
+       "got_symbol": "WETH"
+      }
+     ]
+    },
+    {
+     "block": 26001291,
+     "kind": "uniswap_v4",
+     "market": "0x0000…8a90",
+     "pair": "WETH/USDC",
+     "base_symbol": "WETH",
+     "attacker": "0x0000…0111",
+     "detected_by": "eoa",
+     "closure": "0.9999999958",
+     "index_gap": 2,
+     "gain": "0.000122167",
+     "gas": "0.000119429",
+     "net": "0.00000273757",
+     "gas_eth": "0.000119429",
+     "gas_basis": "base token is ETH/WETH",
+     "profitable": true,
+     "transfer_matches": true,
+     "steps": [
+      {
+       "role": "front",
+       "tx": "0x0f17b8cd1a5d7f6bede2bc0b99a0c8331c4e4298e5ab70b5cc807927ec436c19",
+       "index": 27,
+       "sender": "0x0000…0111",
+       "contract": "0x0000…7555",
+       "paid": "0.497383",
+       "paid_symbol": "WETH",
+       "got": "1211.77",
+       "got_symbol": "USDC"
+      },
+      {
+       "role": "victim",
+       "tx": "0xf2807cb30e6a150b4df5856d751ff643a31c27c50f3cafbf9e81b61f4871f03e",
+       "index": 28,
+       "sender": "0xb43c…a857",
+       "contract": "0x1111…2a65",
+       "paid": "0.0249166",
+       "paid_symbol": "WETH",
+       "got": "60.2267",
+       "got_symbol": "USDC"
+      },
+      {
+       "role": "back",
+       "tx": "0x391a54536531e5d7c9e492c8828faf625207b1e0ae7f1fca578e946e35a69c29",
+       "index": 29,
+       "sender": "0x0000…0111",
+       "contract": "0x0000…7555",
+       "paid": "1211.77",
+       "paid_symbol": "USDC",
+       "got": "0.497505",
+       "got_symbol": "WETH"
+      }
+     ]
+    },
+    {
+     "block": 26001307,
+     "kind": "uniswap_v4",
+     "market": "0x0000…8a90",
+     "pair": "USDC/ETH",
+     "base_symbol": "USDC",
+     "attacker": "0x1111…3911",
+     "detected_by": "eoa",
+     "closure": "0.9999994999",
+     "index_gap": 2,
+     "gain": "0.852471",
+     "gas": "0.779991",
+     "net": "0.0724803",
+     "gas_eth": "0.000317634",
+     "gas_basis": "front execution rate",
+     "profitable": true,
+     "transfer_matches": true,
+     "steps": [
+      {
+       "role": "front",
+       "tx": "0xfefb61b4d0e1163fb4f302d7fb3b8997e71d2b6fc59e0a62b39fc72fcdedf105",
+       "index": 108,
+       "sender": "0x1111…3911",
+       "contract": "0x6720…31d2",
+       "paid": "1664.41",
+       "paid_symbol": "USDC",
+       "got": "0.677793",
+       "got_symbol": "ETH"
+      },
+      {
+       "role": "victim",
+       "tx": "0x1d91ee7c64d023bf0f4d4faf956f5d21583310b0040a9caaa92abf66b10d54bd",
+       "index": 109,
+       "sender": "0xcc57…7ab7",
+       "contract": "0x6131…37b5",
+       "paid": "395.529",
+       "paid_symbol": "USDC",
+       "got": "0.16075",
+       "got_symbol": "ETH"
+      },
+      {
+       "role": "back",
+       "tx": "0x996f6c5589074564b99f7a65ed35d483c2514252a5781d8502d575d74f7eb4cf",
+       "index": 110,
+       "sender": "0x1111…3911",
+       "contract": "0x6720…31d2",
+       "paid": "0.677793",
+       "paid_symbol": "ETH",
+       "got": "1665.26",
+       "got_symbol": "USDC"
+      }
+     ]
+    },
+    {
+     "block": 26001309,
+     "kind": "v3_compatible",
+     "market": "0x1557…0127",
+     "pair": "USDC/CHIP",
+     "base_symbol": "USDC",
+     "attacker": "0x595c…3b2c",
+     "detected_by": "eoa",
+     "closure": "1",
+     "index_gap": 2,
+     "gain": "0.577807",
+     "gas": null,
+     "net": null,
+     "gas_eth": "0.0000277331",
+     "gas_basis": "no ETH leg: gas not converted",
+     "profitable": null,
+     "transfer_matches": false,
+     "steps": [
+      {
+       "role": "front",
+       "tx": "0xd4be4f781b03fa291770ca0a517ddd91bdfd309b70c17a29d10cf67875f11fd8",
+       "index": 20,
+       "sender": "0x595c…3b2c",
+       "contract": "0x6338…41a7",
+       "paid": "299.852",
+       "paid_symbol": "USDC",
+       "got": "7329.38",
+       "got_symbol": "CHIP"
+      },
+      {
+       "role": "victim",
+       "tx": "0x2eb6afdf3c96e27a4d4c85926d69971a9a0755b087dbc45bafa07efc76a92a8a",
+       "index": 21,
+       "sender": "0xf376…29cb",
+       "contract": "0x278d…f8d2",
+       "paid": "62.2823",
+       "paid_symbol": "USDC",
+       "got": "1509.42",
+       "got_symbol": "CHIP"
+      },
+      {
+       "role": "back",
+       "tx": "0xe798ec3ffa8db590c9b70e89da09b3230ff54d8e44fba2b6cf5cdabb013a9215",
+       "index": 22,
+       "sender": "0x595c…3b2c",
+       "contract": "0x6338…41a7",
+       "paid": "7329.38",
+       "paid_symbol": "CHIP",
+       "got": "300.43",
+       "got_symbol": "USDC"
+      }
+     ]
+    },
+    {
+     "block": 26001323,
+     "kind": "uniswap_v4",
+     "market": "0x0000…8a90",
+     "pair": "USDS/SKY",
+     "base_symbol": "USDS",
+     "attacker": "0xae2f…ae13",
+     "detected_by": "eoa",
+     "closure": "1",
+     "index_gap": 2,
+     "gain": "1.71773",
+     "gas": null,
+     "net": null,
+     "gas_eth": "0.0282572",
+     "gas_basis": "no ETH leg: gas not converted",
+     "profitable": null,
+     "transfer_matches": false,
+     "steps": [
+      {
+       "role": "front",
+       "tx": "0x420fd58d5afac1aabda8d3738f982b7df293fb29b425618a4d33588c7f30f0f3",
+       "index": 0,
+       "sender": "0xae2f…ae13",
+       "contract": "0x1f2f…f387",
+       "paid": "389.367",
+       "paid_symbol": "USDS",
+       "got": "6472.04",
+       "got_symbol": "SKY"
+      },
+      {
+       "role": "victim",
+       "tx": "0x1a63dd7e2ddd031603ad0d4c5d4462d8bfb5cf40be65a344dee65b4501677846",
+       "index": 1,
+       "sender": "0x4bf8…221d",
+       "contract": "0x4c82…2cca",
+       "paid": "440.092",
+       "paid_symbol": "USDS",
+       "got": "7276.24",
+       "got_symbol": "SKY"
+      },
+      {
+       "role": "back",
+       "tx": "0xe5af4bde4a160f28d2607c06c1f0f98fef7d811a6f17ce8ed6c3a20eb2f9338e",
+       "index": 2,
+       "sender": "0xae2f…ae13",
+       "contract": "0x1f2f…f387",
+       "paid": "6472.04",
+       "paid_symbol": "SKY",
+       "got": "391.085",
+       "got_symbol": "USDS"
+      }
+     ]
+    },
+    {
+     "block": 26001329,
+     "kind": "uniswap_v4",
+     "market": "0x0000…8a90",
+     "pair": "ETH/ATOS",
+     "base_symbol": "ETH",
+     "attacker": "0x004b…bf1c",
+     "detected_by": "eoa",
+     "closure": "1",
+     "index_gap": 2,
+     "gain": "0.000459862",
+     "gas": "0.000450001",
+     "net": "0.00000986107",
+     "gas_eth": "0.000450001",
+     "gas_basis": "base token is ETH/WETH",
+     "profitable": true,
+     "transfer_matches": false,
+     "steps": [
+      {
+       "role": "front",
+       "tx": "0x934543d7ba63ea98d600f9cf87da10e09faa5bcac8beb54707f7fad5a8ad6496",
+       "index": 19,
+       "sender": "0x004b…bf1c",
+       "contract": "0x009a…1b57",
+       "paid": "0.0352443",
+       "paid_symbol": "ETH",
+       "got": "1931.58",
+       "got_symbol": "ATOS"
+      },
+      {
+       "role": "victim",
+       "tx": "0xa569a0be7b6eacab45fc692de04ae5e221c62c666a2ba8f8debe912b9b208fa5",
+       "index": 20,
+       "sender": "0xbc29…1adc",
+       "contract": "0x4c82…2cca",
+       "paid": "0.0931942",
+       "paid_symbol": "ETH",
+       "got": "5061.15",
+       "got_symbol": "ATOS"
+      },
+      {
+       "role": "back",
+       "tx": "0x8bbfc8ae1df4ad31ef4653ae56b21a802dfc63e6083b5b025e246b5ccef26953",
+       "index": 21,
+       "sender": "0x004b…bf1c",
+       "contract": "0x009a…1b57",
+       "paid": "1931.58",
+       "paid_symbol": "ATOS",
+       "got": "0.0357042",
+       "got_symbol": "ETH"
+      }
+     ]
+    },
+    {
+     "block": 26001334,
+     "kind": "uniswap_v2",
+     "market": "0xdb1c…9776",
+     "pair": "WETH/FORK",
+     "base_symbol": "WETH",
+     "attacker": "0xab56…03e2",
+     "detected_by": "eoa",
+     "closure": "0.9999999882",
+     "index_gap": 2,
+     "gain": "0.000120001",
+     "gas": "0.000117601",
+     "net": "0.00000240003",
+     "gas_eth": "0.000117601",
+     "gas_basis": "base token is ETH/WETH",
+     "profitable": true,
+     "transfer_matches": true,
+     "steps": [
+      {
+       "role": "front",
+       "tx": "0xff8463060bf18e670b1f5c36dcd6e5b5d28207c7576380463a74071457c3afb2",
+       "index": 200,
+       "sender": "0xab56…03e2",
+       "contract": "0xb9ce…47aa",
+       "paid": "0.0399607",
+       "paid_symbol": "WETH",
+       "got": "364845000",
+       "got_symbol": "FORK"
+      },
+      {
+       "role": "victim",
+       "tx": "0x658fcd26b091c5c1030a0e27d05d1a50e2529995db2a01ffc8db34d54ae3491c",
+       "index": 201,
+       "sender": "0x4a52…650e",
+       "contract": "0x8fea…b4f6",
+       "paid": "0.02988",
+       "paid_symbol": "WETH",
+       "got": "269944000",
+       "got_symbol": "FORK"
+      },
+      {
+       "role": "back",
+       "tx": "0xafc869069418d7c843c5019fd12100e0bae38e4e1eb71933b582762f7513a2fb",
+       "index": 202,
+       "sender": "0xab56…03e2",
+       "contract": "0xb9ce…47aa",
+       "paid": "364845000",
+       "paid_symbol": "FORK",
+       "got": "0.0400807",
+       "got_symbol": "WETH"
+      }
+     ]
+    },
+    {
+     "block": 26001337,
+     "kind": "uniswap_v4",
+     "market": "0x0000…8a90",
+     "pair": "USDT/ETH",
+     "base_symbol": "USDT",
+     "attacker": "0x1111…3911",
+     "detected_by": "eoa",
+     "closure": "0.9999994999",
+     "index_gap": 2,
+     "gain": "0.480861",
+     "gas": "0.44242",
+     "net": "0.0384411",
+     "gas_eth": "0.000179818",
+     "gas_basis": "front execution rate",
+     "profitable": true,
+     "transfer_matches": true,
+     "steps": [
+      {
+       "role": "front",
+       "tx": "0x821e815d7b0d0ec8ebca03772fbcfa3f18785e6c525836c4e6229fe28df57ade",
+       "index": 68,
+       "sender": "0x1111…3911",
+       "contract": "0x6720…31d2",
+       "paid": "1455.03",
+       "paid_symbol": "USDT",
+       "got": "0.591383",
+       "got_symbol": "ETH"
+      },
+      {
+       "role": "victim",
+       "tx": "0x7d7c9809abead70cbd650691b5048932525a5f54ad552cf2f32eb1600519b1bd",
+       "index": 69,
+       "sender": "0xcc57…7ab7",
+       "contract": "0x6131…37b5",
+       "paid": "451.373",
+       "paid_symbol": "USDT",
+       "got": "0.183231",
+       "got_symbol": "ETH"
+      },
+      {
+       "role": "back",
+       "tx": "0xacba01f52569a25218e20f660845af64408efeb2b81aa12485af5a2f418df928",
+       "index": 70,
+       "sender": "0x1111…3911",
+       "contract": "0x6720…31d2",
+       "paid": "0.591383",
+       "paid_symbol": "ETH",
+       "got": "1455.51",
+       "got_symbol": "USDT"
+      }
+     ]
+    },
+    {
+     "block": 26001342,
+     "kind": "uniswap_v2",
+     "market": "0x939b…1976",
+     "pair": "WETH/MEMES",
+     "base_symbol": "WETH",
+     "attacker": "0xae2f…ae13",
+     "detected_by": "eoa",
+     "closure": "0.9999999963",
+     "index_gap": 2,
+     "gain": "0.0000986468",
+     "gas": "0.0000986468",
+     "net": "0.000000000000014877",
+     "gas_eth": "0.0000986468",
+     "gas_basis": "base token is ETH/WETH",
+     "profitable": true,
+     "transfer_matches": true,
+     "steps": [
+      {
+       "role": "front",
+       "tx": "0xe5aeddc655a958d92365639a4d3ae34aaccf8e647a86e6b5ac6bb716252d5850",
+       "index": 117,
+       "sender": "0xae2f…ae13",
+       "contract": "0x1f2f…f387",
+       "paid": "0.0354782",
+       "paid_symbol": "WETH",
+       "got": "1180190000",
+       "got_symbol": "MEMES"
+      },
+      {
+       "role": "victim",
+       "tx": "0x2f0ef104a83c2cf0f2772d9d356d57d7612f1e0e3a5690610bddb0d7ac9f615d",
+       "index": 118,
+       "sender": "0xd8c0…afdc",
+       "contract": "0xb300…028d",
+       "paid": "0.032715",
+       "paid_symbol": "WETH",
+       "got": "1078330000",
+       "got_symbol": "MEMES"
+      },
+      {
+       "role": "back",
+       "tx": "0xbf5a26e969ba7d6ca7a2454d21132adadaa9e3ad0fe55c4dee7bc72476ba5dbd",
+       "index": 119,
+       "sender": "0xae2f…ae13",
+       "contract": "0x1f2f…f387",
+       "paid": "1180190000",
+       "paid_symbol": "MEMES",
+       "got": "0.0355769",
+       "got_symbol": "WETH"
+      }
+     ]
+    },
+    {
+     "block": 26001347,
+     "kind": "uniswap_v2",
+     "market": "0xdb1c…9776",
+     "pair": "WETH/FORK",
+     "base_symbol": "WETH",
+     "attacker": "0xab56…03e2",
+     "detected_by": "eoa",
+     "closure": "0.9999999928",
+     "index_gap": 2,
+     "gain": "0.000214194",
+     "gas": "0.00020991",
+     "net": "0.00000428389",
+     "gas_eth": "0.00020991",
+     "gas_basis": "base token is ETH/WETH",
+     "profitable": true,
+     "transfer_matches": true,
+     "steps": [
+      {
+       "role": "front",
+       "tx": "0xa56d7324ac30a9271b3282ff1bfaefeb9a61b91d70be4f870b6392b5a4c37350",
+       "index": 30,
+       "sender": "0xab56…03e2",
+       "contract": "0xb9ce…47aa",
+       "paid": "0.0679421",
+       "paid_symbol": "WETH",
+       "got": "600979000",
+       "got_symbol": "FORK"
+      },
+      {
+       "role": "victim",
+       "tx": "0x0f37c4177dad53b1ced8df0352f3ec582692faebd1ea840cf35aad6047e3df11",
+       "index": 31,
+       "sender": "0x852d…2fb4",
+       "contract": "0x852d…2fb4",
+       "paid": "0.030907",
+       "paid_symbol": "WETH",
+       "got": "269397000",
+       "got_symbol": "FORK"
+      },
+      {
+       "role": "back",
+       "tx": "0x0c268c06e70021970ae069db5ae273fd33c820a34543342e7f2faaaaf5a43a18",
+       "index": 32,
+       "sender": "0xab56…03e2",
+       "contract": "0xb9ce…47aa",
+       "paid": "600979000",
+       "paid_symbol": "FORK",
+       "got": "0.0681563",
+       "got_symbol": "WETH"
+      }
+     ]
+    },
+    {
+     "block": 26001351,
+     "kind": "pancake_v3",
+     "market": "0x1445…0b31",
+     "pair": "WETH/USDC",
+     "base_symbol": "WETH",
+     "attacker": "0xae2f…ae13",
+     "detected_by": "eoa",
+     "closure": "0.9999998877",
+     "index_gap": 2,
+     "gain": "0.00368007",
+     "gas": "0.00412812",
+     "net": "-0.000448055",
+     "gas_eth": "0.00412812",
+     "gas_basis": "base token is ETH/WETH",
+     "profitable": false,
+     "transfer_matches": false,
+     "steps": [
+      {
+       "role": "front",
+       "tx": "0x81590c9fff66f93265d19f8eab2c0aff849494ec58bd9ca64257d05ca5c0e4fc",
+       "index": 0,
+       "sender": "0xae2f…ae13",
+       "contract": "0x1f2f…f387",
+       "paid": "19.7775",
+       "paid_symbol": "WETH",
+       "got": "47174.2",
+       "got_symbol": "USDC"
+      },
+      {
+       "role": "victim",
+       "tx": "0x250a3c62329d9863e1d28389e1b5e440a4626eb0d60fa827e1625f9214b35680",
+       "index": 1,
+       "sender": "0xb99d…f0b2",
+       "contract": "0xccc8…15be",
+       "paid": "0.136518",
+       "paid_symbol": "WETH",
+       "got": "316.39",
+       "got_symbol": "USDC"
+      },
+      {
+       "role": "back",
+       "tx": "0x208a4f8ef1ff33c7e39399762dc5faf6ab489c98882e6a772aa3e6fb78991191",
+       "index": 2,
+       "sender": "0xae2f…ae13",
+       "contract": "0x1f2f…f387",
+       "paid": "47174.2",
+       "paid_symbol": "USDC",
+       "got": "19.7812",
+       "got_symbol": "WETH"
+      }
+     ]
+    },
+    {
+     "block": 26001375,
+     "kind": "v3_compatible",
+     "market": "0xa9de…10d9",
+     "pair": "USDT/UDS",
+     "base_symbol": "USDT",
+     "attacker": "0xae2f…ae13",
+     "detected_by": "eoa",
+     "closure": "0.9999997700",
+     "index_gap": 2,
+     "gain": "0.142941",
+     "gas": null,
+     "net": null,
+     "gas_eth": "0.0000581308",
+     "gas_basis": "no ETH leg: gas not converted",
+     "profitable": null,
+     "transfer_matches": true,
+     "steps": [
+      {
+       "role": "front",
+       "tx": "0x3bc01e0055304d2e38f1668d52e009ef8a35c74210e178e5cbb8fa2c61e3d227",
+       "index": 78,
+       "sender": "0xae2f…ae13",
+       "contract": "0x1f2f…f387",
+       "paid": "8.81278",
+       "paid_symbol": "USDT",
+       "got": "43.3289",
+       "got_symbol": "UDS"
+      },
+      {
+       "role": "victim",
+       "tx": "0xc18971ed293a4635b31d8e55b336b078eb0c6bcb55ff62f1a996fff28556f8ac",
+       "index": 79,
+       "sender": "0x2f6c…66a1",
+       "contract": "0x1111…2a65",
+       "paid": "30",
+       "paid_symbol": "USDT",
+       "got": "145.399",
+       "got_symbol": "UDS"
+      },
+      {
+       "role": "back",
+       "tx": "0x4aa93e28e9243bf1077ebf632a69ebf92a8bfa291e9fa9d61ce450da1ceb36ce",
+       "index": 80,
+       "sender": "0xae2f…ae13",
+       "contract": "0x1f2f…f387",
+       "paid": "43.3289",
+       "paid_symbol": "UDS",
+       "got": "8.95572",
+       "got_symbol": "USDT"
+      }
+     ]
+    },
+    {
+     "block": 26001391,
+     "kind": "uniswap_v4",
+     "market": "0x0000…8a90",
+     "pair": null,
+     "base_symbol": null,
+     "attacker": "0x004b…bf1c",
+     "detected_by": "eoa",
+     "closure": "1",
+     "index_gap": 2,
+     "gain": null,
+     "gas": null,
+     "net": null,
+     "gas_eth": null,
+     "gas_basis": null,
+     "profitable": null,
+     "transfer_matches": null,
+     "steps": [
+      {
+       "role": "front",
+       "tx": "0x3c837c388f1084cb5ba81240b2404809e264e8ad73b5577085ad1752dc503e29",
+       "index": 39,
+       "sender": "0x004b…bf1c",
+       "contract": "0x009a…1b57",
+       "paid": "91981016542719847",
+       "paid_symbol": null,
+       "got": "624015370908394288",
+       "got_symbol": null
+      },
+      {
+       "role": "victim",
+       "tx": "0xa8ad77d1130ea3c3219abbb79dd7560c59d7ae445b42f45ea23bd1d4f1095c9f",
+       "index": 40,
+       "sender": "0x5087…c3e6",
+       "contract": "0x0000…a032",
+       "paid": "1965451485745426",
+       "paid_symbol": null,
+       "got": "6034052506121364",
+       "got_symbol": null
+      },
+      {
+       "role": "back",
+       "tx": "0x57694ecf5bb510674e33767113777f88a82d877bd94cb02425068c9bef478971",
+       "index": 41,
+       "sender": "0x004b…bf1c",
+       "contract": "0x009a…1b57",
+       "paid": "624015370908394288",
+       "paid_symbol": null,
+       "got": "93333072745449953",
+       "got_symbol": null
+      }
+     ]
+    },
+    {
+     "block": 26001392,
+     "kind": "v3_compatible",
+     "market": "0xf026…b1a6",
+     "pair": "USDT/IMD",
+     "base_symbol": "USDT",
+     "attacker": "0xc68d…0ea0",
+     "detected_by": "eoa",
+     "closure": "0.9999999900",
+     "index_gap": 2,
+     "gain": "2.47159",
+     "gas": null,
+     "net": null,
+     "gas_eth": "0.00100455",
+     "gas_basis": "no ETH leg: gas not converted",
+     "profitable": null,
+     "transfer_matches": true,
+     "steps": [
+      {
+       "role": "front",
+       "tx": "0xd462413bdbb86890186f3fb65f51bf39c5a1ac03c3d439110dfc03d282424a8e",
+       "index": 28,
+       "sender": "0xc68d…0ea0",
+       "contract": "0xbdb9…7fa6",
+       "paid": "454.493",
+       "paid_symbol": "USDT",
+       "got": "147.646",
+       "got_symbol": "IMD"
+      },
+      {
+       "role": "victim",
+       "tx": "0x007f5a52e5dd29570fa174103aaf20b9e7f4e0907975ab8c1c071ba954f75d08",
+       "index": 29,
+       "sender": "0x230c…6bb1",
+       "contract": "0x8fea…b4f6",
+       "paid": "230.391",
+       "paid_symbol": "USDT",
+       "got": "73.5728",
+       "got_symbol": "IMD"
+      },
+      {
+       "role": "back",
+       "tx": "0xe79e0a23a4d3a41c2f75cef56828c10aaf41a0e2abc47f25db093e4a24a5e84b",
+       "index": 30,
+       "sender": "0xc68d…0ea0",
+       "contract": "0xbdb9…7fa6",
+       "paid": "147.646",
+       "paid_symbol": "IMD",
+       "got": "456.965",
+       "got_symbol": "USDT"
+      }
+     ]
+    },
+    {
+     "block": 26001393,
+     "kind": "v3_compatible",
+     "market": "0xf026…b1a6",
+     "pair": "USDT/IMD",
+     "base_symbol": "USDT",
+     "attacker": "0x1111…3911",
+     "detected_by": "eoa",
+     "closure": "0.9999923520",
+     "index_gap": 2,
+     "gain": "2.78539",
+     "gas": null,
+     "net": null,
+     "gas_eth": "0.0011381",
+     "gas_basis": "no ETH leg: gas not converted",
+     "profitable": null,
+     "transfer_matches": true,
+     "steps": [
+      {
+       "role": "front",
+       "tx": "0xc4b750563491d8ee13f7e858ad1b3ef77f20d2697ebd159a952922243364c932",
+       "index": 2,
+       "sender": "0x1111…3911",
+       "contract": "0x6720…31d2",
+       "paid": "321.542",
+       "paid_symbol": "USDT",
+       "got": "104.899",
+       "got_symbol": "IMD"
+      },
+      {
+       "role": "victim",
+       "tx": "0xec9588ea4595ecfdd5293ac3394f878077c1fdedb7079b5edf928db378f2b476",
+       "index": 3,
+       "sender": "0x230c…6bb1",
+       "contract": "0x8fea…b4f6",
+       "paid": "294.099",
+       "paid_symbol": "USDT",
+       "got": "94.4779",
+       "got_symbol": "IMD"
+      },
+      {
+       "role": "back",
+       "tx": "0x4c61f21b2abca103261eb03f9187b0ffff37e82bf3ff1c84d15666f7a76226b9",
+       "index": 4,
+       "sender": "0x1111…3911",
+       "contract": "0x6720…31d2",
+       "paid": "104.899",
+       "paid_symbol": "IMD",
+       "got": "324.328",
+       "got_symbol": "USDT"
+      }
+     ]
+    },
+    {
+     "block": 26001408,
+     "kind": "uniswap_v2",
+     "market": "0x81f9…cc20",
+     "pair": "TRADE/USDT",
+     "base_symbol": "TRADE",
+     "attacker": "0xc54b…1097",
+     "detected_by": "eoa",
+     "closure": "1",
+     "index_gap": 2,
+     "gain": "2.37811",
+     "gas": null,
+     "net": null,
+     "gas_eth": "0.000022184",
+     "gas_basis": "no ETH leg: gas not converted",
+     "profitable": null,
+     "transfer_matches": false,
+     "steps": [
+      {
+       "role": "front",
+       "tx": "0xc862c877988d274d6352bc2d1f19bbb68919eb9dccde4220d0448fd22bacb5bb",
+       "index": 76,
+       "sender": "0xc54b…1097",
+       "contract": "0xa462…27a1",
+       "paid": "51.1784",
+       "paid_symbol": "TRADE",
+       "got": "2.17554",
+       "got_symbol": "USDT"
+      },
+      {
+       "role": "victim",
+       "tx": "0xcdcb554d4e7ceb817f206172aebf661449175ca7d2edd54408b9ed33d6ce3c95",
+       "index": 77,
+       "sender": "0x219f…2781",
+       "contract": "0x6a00…1068",
+       "paid": "856.395",
+       "paid_symbol": "TRADE",
+       "got": "35.4258",
+       "got_symbol": "USDT"
+      },
+      {
+       "role": "back",
+       "tx": "0xd049297ff304609af06c5ea69306611450c4f5512d343201b241db08e11cf6cb",
+       "index": 78,
+       "sender": "0xc54b…1097",
+       "contract": "0xa462…27a1",
+       "paid": "2.17554",
+       "paid_symbol": "USDT",
+       "got": "53.5565",
+       "got_symbol": "TRADE"
+      }
+     ]
+    },
+    {
+     "block": 26001409,
+     "kind": "uniswap_v2",
+     "market": "0xc56c…26b6",
+     "pair": "WETH/ETHCAT",
+     "base_symbol": "WETH",
+     "attacker": "0xae2f…ae13",
+     "detected_by": "eoa",
+     "closure": "0.9999999760",
+     "index_gap": 2,
+     "gain": "0.000374659",
+     "gas": "0.000374659",
+     "net": "0.000000000000093264",
+     "gas_eth": "0.000374659",
+     "gas_basis": "base token is ETH/WETH",
+     "profitable": true,
+     "transfer_matches": true,
+     "steps": [
+      {
+       "role": "front",
+       "tx": "0xe409c1e01d20252945c028578ad349e261c3854be20b58866bbca9380ea40e96",
+       "index": 9,
+       "sender": "0xae2f…ae13",
+       "contract": "0x1f2f…f387",
+       "paid": "0.0540417",
+       "paid_symbol": "WETH",
+       "got": "700508",
+       "got_symbol": "ETHCAT"
+      },
+      {
+       "role": "victim",
+       "tx": "0x3e557551111ae239eb9827f5f0582ecadb01ceaadc83f39247721dc8e145b727",
+       "index": 10,
+       "sender": "0xebca…3379",
+       "contract": "0x8fea…b4f6",
+       "paid": "0.06965",
+       "paid_symbol": "WETH",
+       "got": "892505",
+       "got_symbol": "ETHCAT"
+      },
+      {
+       "role": "back",
+       "tx": "0x998ae4a7559e3b79060639d7b73f6ffb47b1b5362a59b1a2ad592b8d25ff0e38",
+       "index": 11,
+       "sender": "0xae2f…ae13",
+       "contract": "0x1f2f…f387",
+       "paid": "700508",
+       "paid_symbol": "ETHCAT",
+       "got": "0.0544164",
+       "got_symbol": "WETH"
+      }
+     ]
+    },
+    {
+     "block": 26001418,
+     "kind": "uniswap_v2",
+     "market": "0xdb1c…9776",
+     "pair": "WETH/FORK",
+     "base_symbol": "WETH",
+     "attacker": "0x1111…3911",
+     "detected_by": "eoa",
+     "closure": "1",
+     "index_gap": 2,
+     "gain": "0.00173596",
+     "gas": "0.00172852",
+     "net": "0.00000743701",
+     "gas_eth": "0.00172852",
+     "gas_basis": "base token is ETH/WETH",
+     "profitable": true,
+     "transfer_matches": true,
+     "steps": [
+      {
+       "role": "front",
+       "tx": "0xe605472aecf5a16e6d07f3f28bfcee2dc3fde866f04afb4f9ea36737d2f5f50d",
+       "index": 1,
+       "sender": "0x1111…3911",
+       "contract": "0x6720…31d2",
+       "paid": "0.0384607",
+       "paid_symbol": "WETH",
+       "got": "355471000",
+       "got_symbol": "FORK"
+      },
+      {
+       "role": "victim",
+       "tx": "0x7da5728e14635a468e469d16d8fd8bf712db2ec378f5b9295958c32ae67559f2",
+       "index": 2,
+       "sender": "0x8ee0…721c",
+       "contract": "0x8fea…b4f6",
+       "paid": "0.167658",
+       "paid_symbol": "WETH",
+       "got": "1502330000",
+       "got_symbol": "FORK"
+      },
+      {
+       "role": "back",
+       "tx": "0x86a93770b94de40682b3c29f5f04660576da69bddf0c9d176d54d1f9439c8a94",
+       "index": 3,
+       "sender": "0x1111…3911",
+       "contract": "0x6720…31d2",
+       "paid": "355471000",
+       "paid_symbol": "FORK",
+       "got": "0.0401966",
+       "got_symbol": "WETH"
+      }
+     ]
+    },
+    {
+     "block": 26001422,
+     "kind": "uniswap_v2",
+     "market": "0xdb1c…9776",
+     "pair": "WETH/FORK",
+     "base_symbol": "WETH",
+     "attacker": "0xc68d…0ea0",
+     "detected_by": "eoa",
+     "closure": "0.9999999935",
+     "index_gap": 2,
+     "gain": "0.00198561",
+     "gas": "0.00198561",
+     "net": "0.0000000000926151",
+     "gas_eth": "0.00198561",
+     "gas_basis": "base token is ETH/WETH",
+     "profitable": true,
+     "transfer_matches": true,
+     "steps": [
+      {
+       "role": "front",
+       "tx": "0xdebd2293e6a8937cb7c173a689daf57dee9a581b840a1dc108640730c041c3a2",
+       "index": 0,
+       "sender": "0xc68d…0ea0",
+       "contract": "0xbdb9…7fa6",
+       "paid": "0.0757086",
+       "paid_symbol": "WETH",
+       "got": "662051000",
+       "got_symbol": "FORK"
+      },
+      {
+       "role": "victim",
+       "tx": "0x3ccb1aa97af3bd29f092df283ef84e76c906c373245de6880557ae05984cac7a",
+       "index": 1,
+       "sender": "0x4a52…650e",
+       "contract": "0x8fea…b4f6",
+       "paid": "0.10956",
+       "paid_symbol": "WETH",
+       "got": "932354000",
+       "got_symbol": "FORK"
+      },
+      {
+       "role": "back",
+       "tx": "0x1b80535900bf54e0e8ca7a40213a8f7c80832266cb819758690c503dcccd595d",
+       "index": 2,
+       "sender": "0xc68d…0ea0",
+       "contract": "0xbdb9…7fa6",
+       "paid": "662051000",
+       "paid_symbol": "FORK",
+       "got": "0.0776942",
+       "got_symbol": "WETH"
+      }
+     ]
+    },
+    {
+     "block": 26001425,
+     "kind": "uniswap_v2",
+     "market": "0x2359…0726",
+     "pair": "WETH/HANDY",
+     "base_symbol": "WETH",
+     "attacker": "0x478a…afc3",
+     "detected_by": "eoa",
+     "closure": "1",
+     "index_gap": 2,
+     "gain": "0.0000276491",
+     "gas": "0.0000208271",
+     "net": "0.00000682202",
+     "gas_eth": "0.0000208271",
+     "gas_basis": "base token is ETH/WETH",
+     "profitable": true,
+     "transfer_matches": true,
+     "steps": [
+      {
+       "role": "front",
+       "tx": "0xdecc7d2f56da4d500cefdd176b01ff4bcbfa1d95c08bcdc9a6f0ba101881b2b4",
+       "index": 400,
+       "sender": "0x478a…afc3",
+       "contract": "0xebe5…aeb2",
+       "paid": "0.00138175",
+       "paid_symbol": "WETH",
+       "got": "2891.72",
+       "got_symbol": "HANDY"
+      },
+      {
+       "role": "victim",
+       "tx": "0x0c22825a129a4c0013515d0850f26559eed4d9f8b213595e148d661fbb4cd866",
+       "index": 401,
+       "sender": "0x0ba7…f738",
+       "contract": "0x5597…9ce5",
+       "paid": "0.00405543",
+       "paid_symbol": "WETH",
+       "got": "8341.14",
+       "got_symbol": "HANDY"
+      },
+      {
+       "role": "back",
+       "tx": "0xc539f4f56403dd5136ba1e86f3647c58e6b3491acb43d881bc0242d7f5296199",
+       "index": 402,
+       "sender": "0x478a…afc3",
+       "contract": "0xebe5…aeb2",
+       "paid": "2891.72",
+       "paid_symbol": "HANDY",
+       "got": "0.0014094",
+       "got_symbol": "WETH"
+      }
+     ]
+    },
+    {
+     "block": 26001427,
+     "kind": "uniswap_v4",
+     "market": "0x0000…8a90",
+     "pair": "ETH/EMT",
+     "base_symbol": "ETH",
+     "attacker": "0xab56…03e2",
+     "detected_by": "eoa",
+     "closure": "0.9999999999",
+     "index_gap": 2,
+     "gain": "0.000194219",
+     "gas": "0.000192277",
+     "net": "0.00000194221",
+     "gas_eth": "0.000192277",
+     "gas_basis": "base token is ETH/WETH",
+     "profitable": true,
+     "transfer_matches": false,
+     "steps": [
+      {
+       "role": "front",
+       "tx": "0x9dce65b30f9ba6720f1efabccaafb7484d8c16021c600b5c7f37a06f96d666d7",
+       "index": 41,
+       "sender": "0xab56…03e2",
+       "contract": "0xb9ce…47aa",
+       "paid": "0.0547176",
+       "paid_symbol": "ETH",
+       "got": "58223.2",
+       "got_symbol": "EMT"
+      },
+      {
+       "role": "victim",
+       "tx": "0x19adbe44ceb3d5589268901693cd91c270c8eafad39238300d3317e345335ed6",
+       "index": 42,
+       "sender": "0x0e5f…1bb7",
+       "contract": "0xb300…028d",
+       "paid": "0.00862333",
+       "paid_symbol": "ETH",
+       "got": "8859.65",
+       "got_symbol": "EMT"
+      },
+      {
+       "role": "back",
+       "tx": "0x5044d380a52921e98cbe695bd0876b7248bd9e5a3681c5d6ee117b9334e73ecb",
+       "index": 43,
+       "sender": "0xab56…03e2",
+       "contract": "0xb9ce…47aa",
+       "paid": "58223.2",
+       "paid_symbol": "EMT",
+       "got": "0.0549118",
+       "got_symbol": "ETH"
+      }
+     ]
+    },
+    {
+     "block": 26001434,
+     "kind": "pancake_v3",
+     "market": "0xacdb…6d07",
+     "pair": "USDT/WETH",
+     "base_symbol": "USDT",
+     "attacker": "0xae2f…ae13",
+     "detected_by": "eoa",
+     "closure": "0.9999999467",
+     "index_gap": 2,
+     "gain": "2.50522",
+     "gas": "2.67575",
+     "net": "-0.170533",
+     "gas_eth": "0.00105874",
+     "gas_basis": "front execution rate",
+     "profitable": false,
+     "transfer_matches": false,
+     "steps": [
+      {
+       "role": "front",
+       "tx": "0x8fdd8194df7e2a7d77b02315e92f036505541927fc86d5196bf36cb415e919ab",
+       "index": 35,
+       "sender": "0xae2f…ae13",
+       "contract": "0x1f2f…f387",
+       "paid": "14404.3",
+       "paid_symbol": "USDT",
+       "got": "5.69949",
+       "got_symbol": "WETH"
+      },
+      {
+       "role": "victim",
+       "tx": "0xa95b51ff6191165a84c5ed0824d455e5f6239868c648acab92c79face2b3a3e9",
+       "index": 36,
+       "sender": "0xacd3…9f1c",
+       "contract": "0x1111…2a65",
+       "paid": "107.816",
+       "paid_symbol": "USDT",
+       "got": "0.0415565",
+       "got_symbol": "WETH"
+      },
+      {
+       "role": "back",
+       "tx": "0x20268f35dc829564d913d1fdc4fb6239eb72298a7b242452a182e2d12189eb41",
+       "index": 37,
+       "sender": "0xae2f…ae13",
+       "contract": "0x1f2f…f387",
+       "paid": "5.69949",
+       "paid_symbol": "WETH",
+       "got": "14406.8",
+       "got_symbol": "USDT"
+      }
+     ]
+    },
+    {
+     "block": 26001437,
+     "kind": "v3_compatible",
+     "market": "0xfe7a…5920",
+     "pair": "JUSTICE/WETH",
+     "base_symbol": "JUSTICE",
+     "attacker": "0x82ed…c472",
+     "detected_by": "eoa",
+     "closure": "0.9999999999",
+     "index_gap": 2,
+     "gain": "11301",
+     "gas": "654.392",
+     "net": "10646.6",
+     "gas_eth": "0.0000344813",
+     "gas_basis": "front execution rate",
+     "profitable": true,
+     "transfer_matches": false,
+     "steps": [
+      {
+       "role": "front",
+       "tx": "0xe772baea23af5f4ee5091639c090fe39362fca62410f2978020694d5deecb8c3",
+       "index": 27,
+       "sender": "0x82ed…c472",
+       "contract": "0xbadc…bdfc",
+       "paid": "485830",
+       "paid_symbol": "JUSTICE",
+       "got": "0.0255994",
+       "got_symbol": "WETH"
+      },
+      {
+       "role": "victim",
+       "tx": "0x179759012e590ab95cbb8218f590fa432ca00dde892a2bdeda53b430bbbe9995",
+       "index": 28,
+       "sender": "0x1815…e9ba",
+       "contract": "0x8fea…b4f6",
+       "paid": "6309450",
+       "paid_symbol": "JUSTICE",
+       "got": "0.324834",
+       "got_symbol": "WETH"
+      },
+      {
+       "role": "back",
+       "tx": "0xcc56cf43be3a7018f1334fbdc26c82a4d833b6bb9b48e4bf3aecbecf0ad583df",
+       "index": 29,
+       "sender": "0x82ed…c472",
+       "contract": "0xbadc…bdfc",
+       "paid": "0.0255994",
+       "paid_symbol": "WETH",
+       "got": "497131",
+       "got_symbol": "JUSTICE"
+      }
+     ]
+    },
+    {
+     "block": 26001439,
+     "kind": "uniswap_v4",
+     "market": "0x0000…8a90",
+     "pair": "ETH/ATOS",
+     "base_symbol": "ETH",
+     "attacker": "0xdee2…0d4e",
+     "detected_by": "eoa",
+     "closure": "1",
+     "index_gap": 2,
+     "gain": "0.00275275",
+     "gas": "0.0000258448",
+     "net": "0.0027269",
+     "gas_eth": "0.0000258448",
+     "gas_basis": "base token is ETH/WETH",
+     "profitable": true,
+     "transfer_matches": false,
+     "steps": [
+      {
+       "role": "front",
+       "tx": "0xe094398665e47c3e1ca0f65dc3ce5fedd9d9324d21ae36f76165bacd4c766044",
+       "index": 0,
+       "sender": "0xdee2…0d4e",
+       "contract": "0x5f1d…0c31",
+       "paid": "0.106217",
+       "paid_symbol": "ETH",
+       "got": "5843.79",
+       "got_symbol": "ATOS"
+      },
+      {
+       "role": "victim",
+       "tx": "0x179b0660a054bd85a98f35f69ac35bcc3315d4a7370cba0bdf9e824e13cde7bb",
+       "index": 1,
+       "sender": "0x8aff…d71f",
+       "contract": "0x8fea…b4f6",
+       "paid": "0.183379",
+       "paid_symbol": "ETH",
+       "got": "9883.74",
+       "got_symbol": "ATOS"
+      },
+      {
+       "role": "back",
+       "tx": "0x9fc617ae21189769209b32a66de490efc13e4d9876d27a7f0e29b345a37d9e3b",
+       "index": 2,
+       "sender": "0xdee2…0d4e",
+       "contract": "0x5f1d…0c31",
+       "paid": "5843.79",
+       "paid_symbol": "ATOS",
+       "got": "0.10897",
+       "got_symbol": "ETH"
+      }
+     ]
+    },
+    {
+     "block": 26001448,
+     "kind": "v3_compatible",
+     "market": "0xc7bb…0e9b",
+     "pair": "WETH/USDT",
+     "base_symbol": "WETH",
+     "attacker": "0x595c…3b2c",
+     "detected_by": "eoa",
+     "closure": "1",
+     "index_gap": 2,
+     "gain": "0.00375844",
+     "gas": "0.0000495199",
+     "net": "0.00370892",
+     "gas_eth": "0.0000495199",
+     "gas_basis": "base token is ETH/WETH",
+     "profitable": true,
+     "transfer_matches": false,
+     "steps": [
+      {
+       "role": "front",
+       "tx": "0xb648142e2ee280ca688e0906bf116933f0b769696d6895f3ddce309a6e65bd5e",
+       "index": 3,
+       "sender": "0x595c…3b2c",
+       "contract": "0x6338…41a7",
+       "paid": "33.8199",
+       "paid_symbol": "WETH",
+       "got": "82560.6",
+       "got_symbol": "USDT"
+      },
+      {
+       "role": "victim",
+       "tx": "0x53553040216ce004222ba49bec8631af3d984e4bf3bb9ca4aeac1e82b660dfaf",
+       "index": 4,
+       "sender": "0x034a…4335",
+       "contract": "0x0000…2734",
+       "paid": "0.524438",
+       "paid_symbol": "WETH",
+       "got": "1267.12",
+       "got_symbol": "USDT"
+      },
+      {
+       "role": "back",
+       "tx": "0x53d61e6871c018f0552d0340e7f44a47b4bcf828b7721c23a6046ebdd1deebc1",
+       "index": 5,
+       "sender": "0x595c…3b2c",
+       "contract": "0x6338…41a7",
+       "paid": "82560.6",
+       "paid_symbol": "USDT",
+       "got": "33.8236",
+       "got_symbol": "WETH"
+      }
+     ]
+    },
+    {
+     "block": 26001449,
+     "kind": "v3_compatible",
+     "market": "0xee8a…16ea",
+     "pair": "USDC/NEAR",
+     "base_symbol": "USDC",
+     "attacker": "0x654f…4be4",
+     "detected_by": "eoa",
+     "closure": "0.9999999999",
+     "index_gap": 2,
+     "gain": "214.275",
+     "gas": null,
+     "net": null,
+     "gas_eth": "0.000031887",
+     "gas_basis": "no ETH leg: gas not converted",
+     "profitable": null,
+     "transfer_matches": false,
+     "steps": [
+      {
+       "role": "front",
+       "tx": "0xd60e75b12f38a3004f9a315e1ab0929e3cdf51e4a36472c8f144da08cb77875c",
+       "index": 0,
+       "sender": "0x654f…4be4",
+       "contract": "0x0000…594e",
+       "paid": "10274.4",
+       "paid_symbol": "USDC",
+       "got": "3000.88",
+       "got_symbol": "NEAR"
+      },
+      {
+       "role": "victim",
+       "tx": "0x231b7a2144b1a4f73115fe4be1b69ab67911c1df40d5e2a8fe63049da3a055d0",
+       "index": 1,
+       "sender": "0xa1a7…c476",
+       "contract": "0x0000…2734",
+       "paid": "3677",
+       "paid_symbol": "USDC",
+       "got": "1019.21",
+       "got_symbol": "NEAR"
+      },
+      {
+       "role": "back",
+       "tx": "0x734a0b78819ca6ec2e075def483c6ba6deb3b4d12444d5b4ab4086a7c0ca90f5",
+       "index": 2,
+       "sender": "0x654f…4be4",
+       "contract": "0x0000…594e",
+       "paid": "3000.88",
+       "paid_symbol": "NEAR",
+       "got": "10488.7",
+       "got_symbol": "USDC"
+      }
+     ]
+    },
+    {
+     "block": 26001474,
+     "kind": "uniswap_v2",
+     "market": "0x56c1…1343",
+     "pair": "WETH/RUBIO",
+     "base_symbol": "WETH",
+     "attacker": "0xae2f…ae13",
+     "detected_by": "eoa",
+     "closure": "0.9999999988",
+     "index_gap": 2,
+     "gain": "0.0000406733",
+     "gas": "0.0000406733",
+     "net": "0.000000000000024641",
+     "gas_eth": "0.0000406733",
+     "gas_basis": "base token is ETH/WETH",
+     "profitable": true,
+     "transfer_matches": true,
+     "steps": [
+      {
+       "role": "front",
+       "tx": "0x863453053866542493e27b8eee638ab575022a33346a4e2819c479dec96b8984",
+       "index": 320,
+       "sender": "0xae2f…ae13",
+       "contract": "0x1f2f…f387",
+       "paid": "0.292969",
+       "paid_symbol": "WETH",
+       "got": "3795520000",
+       "got_symbol": "RUBIO"
+      },
+      {
+       "role": "victim",
+       "tx": "0x45db1561ed637b927a7bf1f9ffc9ec59dd3bf386bc81e412f94d04e42836d6ff",
+       "index": 321,
+       "sender": "0xa64c…2fca",
+       "contract": "0xb300…028d",
+       "paid": "0.018905",
+       "paid_symbol": "WETH",
+       "got": "232787000",
+       "got_symbol": "RUBIO"
+      },
+      {
+       "role": "back",
+       "tx": "0x1199d9ada8cf732795c907d4ee9d615fe4cfc27e1e1255d2240827ac6318ae26",
+       "index": 322,
+       "sender": "0xae2f…ae13",
+       "contract": "0x1f2f…f387",
+       "paid": "3795520000",
+       "paid_symbol": "RUBIO",
+       "got": "0.293009",
+       "got_symbol": "WETH"
+      }
+     ]
+    },
+    {
+     "block": 26001475,
+     "kind": "v3_compatible",
+     "market": "0x5184…cd74",
+     "pair": "USDT/ACN",
+     "base_symbol": "USDT",
+     "attacker": "0x1111…3911",
+     "detected_by": "eoa",
+     "closure": "0.9999993984",
+     "index_gap": 2,
+     "gain": "0.125647",
+     "gas": null,
+     "net": null,
+     "gas_eth": "0.0000479018",
+     "gas_basis": "no ETH leg: gas not converted",
+     "profitable": null,
+     "transfer_matches": true,
+     "steps": [
+      {
+       "role": "front",
+       "tx": "0x9aa8097805554c07c41f9e2d458af8a67e2964cf2cd6d79d33d46c641fc7ec69",
+       "index": 34,
+       "sender": "0x1111…3911",
+       "contract": "0x6720…31d2",
+       "paid": "1121.06",
+       "paid_symbol": "USDT",
+       "got": "257816",
+       "got_symbol": "ACN"
+      },
+      {
+       "role": "victim",
+       "tx": "0x88935d1e048d28987fcf01858c42d7d9a9f160f1458b65ce3b13c9077c729e4e",
+       "index": 35,
+       "sender": "0x0ba7…f738",
+       "contract": "0x5597…9ce5",
+       "paid": "35",
+       "paid_symbol": "USDT",
+       "got": "8007.52",
+       "got_symbol": "ACN"
+      },
+      {
+       "role": "back",
+       "tx": "0x308579b13b7bce904d5efb5441135e96a8daf724290f1db7cf67973c31dc662e",
+       "index": 36,
+       "sender": "0x1111…3911",
+       "contract": "0x6720…31d2",
+       "paid": "257816",
+       "paid_symbol": "ACN",
+       "got": "1121.19",
+       "got_symbol": "USDT"
+      }
+     ]
+    },
+    {
+     "block": 26001504,
+     "kind": "uniswap_v2",
+     "market": "0x2702…fe55",
+     "pair": "USDC/CRU",
+     "base_symbol": "USDC",
+     "attacker": "0xae2f…ae13",
+     "detected_by": "eoa",
+     "closure": "0.9999999869",
+     "index_gap": 2,
+     "gain": "10.2983",
+     "gas": null,
+     "net": null,
+     "gas_eth": "0.00418572",
+     "gas_basis": "no ETH leg: gas not converted",
+     "profitable": null,
+     "transfer_matches": true,
+     "steps": [
+      {
+       "role": "front",
+       "tx": "0x8fddbc2f20c7c27a00c253bbcf0d57540e57cf957b2ff61fa0a374b930a7fa36",
+       "index": 0,
+       "sender": "0xae2f…ae13",
+       "contract": "0x1f2f…f387",
+       "paid": "225.835",
+       "paid_symbol": "USDC",
+       "got": "21572.7",
+       "got_symbol": "CRU"
+      },
+      {
+       "role": "victim",
+       "tx": "0xecf835623bf647b79c34c978c98137b03cb36a5b1dc1663faa3c77eac6cf54b5",
+       "index": 1,
+       "sender": "0x3f65…028a",
+       "contract": "0x0000…2734",
+       "paid": "112.69",
+       "paid_symbol": "USDC",
+       "got": "9939.79",
+       "got_symbol": "CRU"
+      },
+      {
+       "role": "back",
+       "tx": "0x7fcfc073db62509029e89e2525255b5abcc8686caadfacf93a729fd51b729810",
+       "index": 2,
+       "sender": "0xae2f…ae13",
+       "contract": "0x1f2f…f387",
+       "paid": "21572.7",
+       "paid_symbol": "CRU",
+       "got": "236.133",
+       "got_symbol": "USDC"
+      }
+     ]
+    },
+    {
+     "block": 26001504,
+     "kind": "uniswap_v2",
+     "market": "0x7173…b626",
+     "pair": "WETH/COTI",
+     "base_symbol": "WETH",
+     "attacker": "0x1111…3911",
+     "detected_by": "eoa",
+     "closure": "1",
+     "index_gap": 2,
+     "gain": "0.0000212166",
+     "gas": "0.000017312",
+     "net": "0.00000390454",
+     "gas_eth": "0.000017312",
+     "gas_basis": "base token is ETH/WETH",
+     "profitable": true,
+     "transfer_matches": true,
+     "steps": [
+      {
+       "role": "front",
+       "tx": "0x8de20f6091496cae2ef1605a104f27557903a6dd8f15fe338161603f54bbf8ab",
+       "index": 374,
+       "sender": "0x1111…3911",
+       "contract": "0x6720…31d2",
+       "paid": "0.0691707",
+       "paid_symbol": "WETH",
+       "got": "7062.43",
+       "got_symbol": "COTI"
+      },
+      {
+       "role": "victim",
+       "tx": "0x0ee5c1ca68052a4c55c9b7c8f0d64166822af356076d9611f39b855bf03da6c0",
+       "index": 375,
+       "sender": "0x49e1…98d3",
+       "contract": "0x8fea…b4f6",
+       "paid": "0.00954078",
+       "paid_symbol": "WETH",
+       "got": "949.017",
+       "got_symbol": "COTI"
+      },
+      {
+       "role": "back",
+       "tx": "0xcbbac2d64a19f31ccbd498a19d6cef056292d56e260156c2641a4dc449f2a853",
+       "index": 376,
+       "sender": "0x1111…3911",
+       "contract": "0x6720…31d2",
+       "paid": "7062.43",
+       "paid_symbol": "COTI",
+       "got": "0.0691919",
+       "got_symbol": "WETH"
+      }
+     ]
+    },
+    {
+     "block": 26001512,
+     "kind": "v3_compatible",
+     "market": "0xfaa3…ad12",
+     "pair": "WETH/UNI",
+     "base_symbol": "WETH",
+     "attacker": "0xdee2…0d4e",
+     "detected_by": "eoa",
+     "closure": "1",
+     "index_gap": 2,
+     "gain": "0.00294706",
+     "gas": "0.0000191905",
+     "net": "0.00292787",
+     "gas_eth": "0.0000191905",
+     "gas_basis": "base token is ETH/WETH",
+     "profitable": true,
+     "transfer_matches": true,
+     "steps": [
+      {
+       "role": "front",
+       "tx": "0x5efba22fb831b9b1ea1add657a725c83073b7babb1da63ed14b531c7a65b97df",
+       "index": 53,
+       "sender": "0xdee2…0d4e",
+       "contract": "0x5f1d…0c31",
+       "paid": "1.26018",
+       "paid_symbol": "WETH",
+       "got": "387.059",
+       "got_symbol": "UNI"
+      },
+      {
+       "role": "victim",
+       "tx": "0x470dad2b838571fbace2ba7f1c5db4d661a442974bfc3953364e802e2d4b6e71",
+       "index": 54,
+       "sender": "0x0585…e2ff",
+       "contract": "0x0fb6…4089",
+       "paid": "0.223825",
+       "paid_symbol": "WETH",
+       "got": "67.9847",
+       "got_symbol": "UNI"
+      },
+      {
+       "role": "back",
+       "tx": "0xed31f3776be8b953ce2f8686974bd9e9fcb3fc719f523636e4bde945c023c22e",
+       "index": 55,
+       "sender": "0xdee2…0d4e",
+       "contract": "0x5f1d…0c31",
+       "paid": "387.059",
+       "paid_symbol": "UNI",
+       "got": "1.26313",
+       "got_symbol": "WETH"
+      }
+     ]
+    }
+   ],
+   "case": {
+    "block": 26001213,
+    "kind": "pancake_v3",
+    "market": "0x1445…0b31",
+    "pair": "WETH/USDC",
+    "base_symbol": "WETH",
+    "attacker": "0xc54b…1097",
+    "detected_by": "eoa",
+    "closure": "0.9999999999",
+    "index_gap": 2,
+    "gain": "0.00904412",
+    "gas": "0.000123419",
+    "net": "0.00892071",
+    "gas_eth": "0.000123419",
+    "gas_basis": "base token is ETH/WETH",
+    "profitable": true,
+    "transfer_matches": true,
+    "steps": [
+     {
+      "role": "front",
+      "tx": "0x5b9fa9ec17af5a77dac6085297e81137c00436f75c3982302f0f9c70972a5680",
+      "index": 4,
+      "sender": "0xc54b…1097",
+      "contract": "0xa462…27a1",
+      "paid": "23.0056",
+      "paid_symbol": "WETH",
+      "got": "54634.8",
+      "got_symbol": "USDC"
+     },
+     {
+      "role": "victim",
+      "tx": "0x4e5731c0266e7ab79d29a0d688e86edf3537d39e4407ab4a2330dd2006cf30fd",
+      "index": 5,
+      "sender": "0x8c42…b1d7",
+      "contract": "0x663d…c251",
+      "paid": "0.210458",
+      "paid_symbol": "WETH",
+      "got": "483.193",
+      "got_symbol": "USDC"
+     },
+     {
+      "role": "back",
+      "tx": "0xa092948f2b18dd475152f21efcae6d71d3d047d0113aace2ce3c4a726feff0c7",
+      "index": 6,
+      "sender": "0xc54b…1097",
+      "contract": "0xa462…27a1",
+      "paid": "54634.8",
+      "paid_symbol": "USDC",
+      "got": "23.0147",
+      "got_symbol": "WETH"
+     }
+    ]
+   },
+   "weth_net": {
+    "n": 22,
+    "median": "0.00000273757",
+    "total": "0.015166348787555882"
+   }
+  },
+  "random300_validated": {
+   "label": "300개 주소의 검증된 아비트라지 거래가 있는 블록",
+   "chain": "base",
+   "first_block": 52932852,
+   "last_block": 53182348,
+   "start_utc": "2026-10-22 07:44:11",
+   "end_utc": "2026-10-28 02:20:43",
+   "minutes": 8316.5,
+   "blocks": 509,
+   "transactions": 147679,
+   "swap_transactions": 27061,
+   "decoded_swaps": 36276,
+   "decode_errors": 77,
+   "markets": 3138,
+   "opportunities": 5081,
+   "sandwiches": 1,
+   "closed_round_trips_without_gain": 4,
+   "sandwich_attackers": 1,
+   "sandwich_victims": 2,
+   "sandwich_adjacent": 0,
+   "sandwich_front_victim_same_segment": 0,
+   "segments_per_block": {
+    "median": 13,
+    "min": 9,
+    "max": 133,
+    "blocks_with_10": 27
+   },
+   "sandwich_split_eoa": 0,
+   "sandwich_by_key": {
+    "eoa": 1
+   },
+   "sandwich_kinds": {
+    "v3_compatible": 1
+   },
+   "transfer_matches_swaps": 1,
+   "profit_priced": 0,
+   "profitable_after_gas": {
+    "k": 0,
+    "n": 0,
+    "value": null,
+    "ci": null
+   },
+   "loose_round_trips": 107,
+   "backruns_adjacent": 1110,
+   "backrun_arbitrage": 603,
+   "backrun_per_block": 2.1807,
+   "per_block": {
+    "k": 1,
+    "n": 509,
+    "value": 0.001965,
+    "ci": [
+     0.0003,
+     0.011
+    ]
+   },
+   "per_opportunity": {
+    "k": 1,
+    "n": 5081,
+    "value": 0.000197,
+    "ci": [
+     0.0,
+     0.0011
+    ]
+   },
+   "null_model": {
+    "rounds": 10,
+    "seed": 20261114,
+    "counts": [
+     0,
+     0,
+     1,
+     0,
+     0,
+     1,
+     1,
+     1,
+     1,
+     0
+    ],
+    "mean": 0.5
+   },
+   "per_day_upper": 475.2,
+   "hits": [
+    {
+     "block": 53178189,
+     "kind": "v3_compatible",
+     "detected_by": "eoa",
+     "index_gap": 231,
+     "segments": {
+      "front": 3,
+      "victims": [
+       6,
+       11
+      ],
+      "back": 11
+     },
+     "front_victim_same_segment": false,
+     "split_eoa": false,
+     "closure": "1",
+     "gain": "0.01279",
+     "base_symbol": "USDC",
+     "other_symbol": "PROS",
+     "profitable": null,
+     "transfer_matches": true
+    }
+   ],
+   "validated_check": {
+    "transactions": 521,
+    "with_role": 118,
+    "roles": {
+     "backrun_arbitrage": 105,
+     "backrun_target": 9,
+     "loose_back": 1,
+     "loose_front": 1,
+     "loose_victim": 12
+    }
+   }
+  }
+ }
+}
