@@ -6,6 +6,9 @@
 - GET  /api/job/<id>            {"status": "running"|"done"|"error", "result"|"error"}
 - POST /api/screen              {"address": "0x주소"} -> {"job": id} (오늘 계산한 결과가 있으면 바로 결과)
 - GET  /api/screen/<주소>       {"status": "done"|"running"|"none", "result"|"job", "quota"}
+- POST /api/review              사람 검토 라벨 1건 추가 저장 (헤더 X-Review-Token 필요, append-only)
+- GET  /api/review/status       {"enabled", "used", "limit", "guide_version"} (토큰 없이)
+- GET  /api/review/export       저장된 라벨 전체 CSV (헤더 X-Review-Token 필요, evaluate_answer_set --human-labels 입력)
 
 LLM 호출은 전체 LIMIT 회로 제한하고(파일에 누적 기록), 한 번에 하나씩만 돌린다.
 같은 주소·거래는 캐시를 돌려줘서 횟수를 쓰지 않는다.
@@ -14,9 +17,14 @@ LLM 호출은 전체 LIMIT 회로 제한하고(파일에 누적 기록), 한 번
 한 번에 하나씩(나머지는 대기열), 같은 주소는 같은 UTC 날짜 안에서 저장된 결과를 돌려준다.
 새 주소는 UTC 하루 SCREEN_LIMIT 개(기본 200)까지 (state/screen_usage.json). 실패하면 횟수를 돌려준다.
 키: ALCHEMY_API_KEY 또는 RADIUS_ENV_FILE(키가 든 .env 경로). 없으면 판정 요청이 "키 없음"으로 실패한다.
+
+검토 라벨(/api/review)은 REVIEW_TOKEN(환경 변수, 없으면 RADIUS_ENV_FILE 또는 <레포>/.env)이 있을 때만 쓰기·내보내기를
+허용한다(없으면 503). 기록은 state/reviews/<UTC 날짜>.jsonl 끝에 한 줄씩 붙이고 고치거나 지우지 않는다.
+UTC 하루 REVIEW_LIMIT 건(기본 300)까지. 입력 형식은 data-pipeline/review_labels.py.
 """
 import json, os, re, sys, time, uuid, queue, threading, pathlib, urllib.request, urllib.parse, urllib.error
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
+import hmac
 
 ROOT = pathlib.Path(__file__).resolve().parent
 SITE = ROOT.parent / "site"
@@ -346,6 +354,66 @@ def job_view(jid, j):
     return j
 
 
+# ── 사람 검토 라벨 (#/review) ──
+REVIEW_LIMIT = int(os.environ.get("REVIEW_LIMIT", "300"))  # UTC 하루 저장 건수
+REVIEW_MAX_BODY = 4096                                     # 요청 본문 최대 바이트
+REVIEW_LOCK = threading.Lock()                             # 하루 건수 확인과 파일 추가를 한 번에
+ENV_FILE = pathlib.Path(os.environ.get("RADIUS_ENV_FILE") or ROOT.parent / ".env")
+_labels = []
+
+
+def labels():
+    """data-pipeline/review_labels.py (입력 검증·CSV 열)를 처음 쓸 때 불러온다."""
+    if not _labels:
+        sys.path.insert(0, str(ROOT.parent / "data-pipeline"))
+        import review_labels
+        _labels.append(review_labels)
+    return _labels[0]
+
+
+def review_token():
+    """REVIEW_TOKEN: 환경 변수, 없으면 ENV_FILE. 없으면 빈 문자열. 값은 응답·기록에 남기지 않는다."""
+    token = os.environ.get("REVIEW_TOKEN", "").strip()
+    if token or not ENV_FILE.exists():
+        return token
+    for line in ENV_FILE.read_text().splitlines():
+        if line.startswith("REVIEW_TOKEN="):
+            return line.split("=", 1)[1].strip()
+    return ""
+
+
+def review_used(day=None):
+    f = STATE / "reviews" / f"{day or utc_day()}.jsonl"
+    if not f.exists():
+        return 0
+    with open(f, encoding="utf-8") as lines:
+        return sum(1 for _ in lines)
+
+
+def review_append(record):
+    """하루 한도 안이면 기록 한 줄을 그날 파일 끝에 붙이고 붙인 기록을 돌려준다. 한도면 None."""
+    with REVIEW_LOCK:
+        t = time.time()
+        day = utc_day(t)
+        if review_used(day) >= REVIEW_LIMIT:
+            return None
+        rec = dict(record, reviewed_at=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(t)),
+                   record_id=str(uuid.uuid4()), channel="server")
+        (STATE / "reviews").mkdir(parents=True, exist_ok=True)
+        with open(STATE / "reviews" / f"{day}.jsonl", "a", encoding="utf-8") as f:
+            f.write(json.dumps(rec, ensure_ascii=False) + "\n")
+        return rec
+
+
+def review_records():
+    """저장된 기록 전체. 덧붙이는 중인 줄을 읽지 않도록 review_append 와 같은 잠금 안에서 읽는다."""
+    out = []
+    with REVIEW_LOCK:
+        for f in sorted((STATE / "reviews").glob("*.jsonl")):
+            out += [json.loads(line) for line in f.read_text(encoding="utf-8").splitlines() if line.strip()]
+    return out
+
+
 class Handler(SimpleHTTPRequestHandler):
     def __init__(self, *a, **k):
         super().__init__(*a, directory=str(SITE), **k)
@@ -382,13 +450,64 @@ class Handler(SimpleHTTPRequestHandler):
             jid = screen_job_of(v)
             return self.send_json(200, {"status": "running", "job": jid, "quota": screen_quota_view()} if jid
                                   else {"status": "none", "quota": screen_quota_view()})
+        if self.path == "/api/review/status":
+            return self.send_json(200, {"enabled": bool(review_token()), "used": review_used(), "limit": REVIEW_LIMIT,
+                                        "guide_version": labels().GUIDE_VERSION})
+        if self.path == "/api/review/export":
+            if not self.review_auth():
+                return
+            b = labels().to_csv(review_records()).encode()
+            self.send_response(200)
+            self.send_header("Content-Type", "text/csv; charset=utf-8")
+            self.send_header("Content-Disposition", 'attachment; filename="review_labels.csv"')
+            self.send_header("Content-Length", str(len(b)))
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            self.wfile.write(b)
+            return
         if self.path.startswith("/api/"):
             return self.send_json(404, {"error": "not found"})
         return super().do_GET()
 
+    def review_auth(self):
+        """토큰이 서버에 없으면 503, 헤더 X-Review-Token 이 다르면 401 을 보내고 False. 맞으면 True."""
+        token = review_token()
+        if not token:
+            self.send_json(503, {"error": "이 서버는 검토 라벨 저장이 꺼져 있습니다(REVIEW_TOKEN 없음). "
+                                          "화면의 'CSV 내려받기'로 저장해 주세요", "disabled": True})
+            return False
+        if not hmac.compare_digest((self.headers.get("X-Review-Token") or "").encode(), token.encode()):
+            self.send_json(401, {"error": "검토 토큰이 맞지 않습니다"})
+            return False
+        return True
+
+    def post_review(self):
+        if not self.review_auth():
+            return
+        try:
+            n = int(self.headers.get("Content-Length") or "")
+        except ValueError:
+            return self.send_json(411, {"error": "요청 길이(Content-Length)가 필요합니다"})
+        if n > REVIEW_MAX_BODY or n < 0:
+            return self.send_json(413, {"error": f"요청이 너무 큽니다 ({REVIEW_MAX_BODY}바이트 이하)"})
+        try:
+            body = json.loads(self.rfile.read(n) or b"{}")
+        except Exception:
+            return self.send_json(400, {"error": "요청 형식이 잘못됐습니다"})
+        record, error = labels().validate(body)
+        if error:
+            return self.send_json(400, {"error": error})
+        saved = review_append(record)
+        if saved is None:
+            return self.send_json(429, {"error": f"오늘(UTC) 저장 한도 {REVIEW_LIMIT}건을 모두 썼습니다. "
+                                                 "화면의 'CSV 내려받기'로 저장해 주세요", "quota": True})
+        return self.send_json(201, {"ok": True, "record_id": saved["record_id"], "reviewed_at": saved["reviewed_at"]})
+
     def do_POST(self):
         if self.path == "/api/screen":
             return self.post_screen()
+        if self.path == "/api/review":
+            return self.post_review()
         if self.path != "/api/analyze":
             return self.send_json(404, {"error": "not found"})
         try:

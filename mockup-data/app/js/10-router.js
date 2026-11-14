@@ -16,6 +16,7 @@ function route() {
   else if (parts[0] === 'operators' && OP_GRAPH) { renderSide('operators'); renderOperators(); }
   else if (parts[0] === 'verify' && VF) { renderSide('verify'); renderVerify(parts[1] || null); }
   else if (parts[0] === 'calibration' && typeof CB !== 'undefined' && CB) { renderSide('calibration'); renderCalibration(); }
+  else if (parts[0] === 'review' && typeof RV !== 'undefined' && RV) { renderSide('review'); renderReview(parts[1] || null); }
   else if (parts[0] === 'compare') { renderSide('compare'); renderCompare(); }
   else if (parts[0] === 'live' && parts[1]) { renderSide(''); renderLive(parts[1].toLowerCase()); }
   else { renderSide('home'); renderHome(); }
