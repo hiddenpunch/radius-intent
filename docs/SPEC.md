@@ -672,7 +672,7 @@ python3 data-pipeline/liquidation.py --results <검증기 결과> --out <폴더>
 | --- | --- | --- |
 | `--results` | (필수) | `direct_evidence.py` 의 `results.json` 또는 `predictions*.json` |
 | `--out` | (필수) | `results.json`, `masked-summary.md` 를 쓸 폴더 |
-| `--cache` | (필수) | 새 원문 응답을 쓸 폴더 |
+| `--cache` | `<out>/../cache` | 새 원문 응답을 쓸 폴더 |
 | `--base-cache` | 없음 (여러 번 줄 수 있음) | 읽기만 하는 기존 캐시 |
 | `--offline` | 꺼짐 | 네트워크 없이 캐시만 읽음. 캐시에 없으면 오류 |
 | `--min-interval` | 0.25초 | 요청 간격 (초당 4건 이하). `live_screen.Transport(retries=8, backoff=2)` 로 429 에 지수 대기 |

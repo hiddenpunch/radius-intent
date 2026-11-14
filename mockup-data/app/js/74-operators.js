@@ -144,7 +144,7 @@ function renderOperators() {
     <li>첫 ETH 는 금액이 0보다 크면 셉니다. 아주 적은 금액(먼지 송금)도 첫 자금원이 되어, 같은 자금원 묶음 일부는 먼지 송금만으로 생겼습니다.</li>
     <li>자금 흐름 '여러 곳에서 모음'은 받은 상대 수로만 정합니다. 풀·에어드롭처럼 여러 주소에 보내는 공용 상대가 섞여 있어 자금을 한곳에 모은다는 뜻이 아닐 수 있습니다.</li>
     <li>이상 점수는 무작위 300개 기준으로 드문 행동이라는 뜻이고, 위험·불법·아비트라지 판정이 아닙니다. 정답 라벨로 보정하지 않았습니다.</li>
-    <li>GNN 은 하지 않았습니다(팀 합의). 온톨로지는 이 그래프의 스키마 정의(<span class="mono">data-pipeline/ontology.json</span>)까지입니다.</li></ul></div></section>
+    <li>GNN 은 이번 범위에서 하지 않았습니다. 온톨로지는 이 그래프의 스키마 정의(<span class="mono">data-pipeline/ontology.json</span>)까지입니다.</li></ul></div></section>
   <p class="note">출처: <span class="mono">mockup-data/operator_graph.json</span> (${esc(OP_GRAPH.version)} · 생성 ${esc((m.generated_at || '').slice(0, 19))} · 고정 블록 ${nf(m.to_block || 0)} · 수집 때 새 RPC 요청 ${nf(m.collection_requests || 0)}건 · 이번 실행 ${nf(req.new || 0)}건)${OP_PAT ? ` · <span class="mono">mockup-data/patterns.json</span> (${esc(OP_PAT.version)})` : ''} · 전체 결과는 레포 밖 <span class="mono">radius-data/operator/</span></p>`;
 }
 
