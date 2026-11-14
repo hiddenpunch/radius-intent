@@ -119,6 +119,8 @@ def load_template(path):
     return p.read_text(encoding="utf-8")
 
 tpl_path = sys.argv[2] if len(sys.argv) > 2 else "app"
+review_path = pathlib.Path(__file__).resolve().parent / "review_items.json"  # 검토 화면 #/review (review_items.py 출력). 단일 템플릿에는 싣지 않는다
+data["review"] = json.load(open(review_path, encoding="utf-8")) if review_path.exists() and pathlib.Path(tpl_path).is_dir() else None
 if not pathlib.Path(tpl_path).is_dir():
     data["screen"] = data["verify"] = data["criteriaInputs"] = data["direct"] = data["answerEval"] = None  # story.html(단일 템플릿)은 주소 검사·검증 화면이 없어 싣지 않는다
 tpl = load_template(tpl_path)

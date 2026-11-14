@@ -1,7 +1,9 @@
 """evaluate_answer_set: interval math, masking, and the committed mockup-data/answer_set_eval.json."""
+import csv
 import json
 import pathlib
 import re
+import tempfile
 import unittest
 
 import evaluate_answer_set as ev
@@ -106,6 +108,91 @@ class EvalFileTests(unittest.TestCase):
             self.skipTest("radius-data not available")
         fresh = ev.evaluate_all(root)
         self.assertEqual(self.data, json.loads(json.dumps(fresh, ensure_ascii=False)))
+
+
+def toy_inputs(human=None):
+    """build_rows 에 필요한 최소 입력: 정답셋 3건(재판정 1건)과 300개 주소 1건."""
+    h = lambda i: "0x" + str(i) * 64
+    inp = {"key": [{"id": f"B00{i}", "tx_hash": h(i), "source": s} for i, s in
+                   ((1, "answer_set"), (2, "answer_set"), (3, "answer_set"), (4, "r300_other"))],
+           "labels": {f"B00{i}": {"label": l} for i, l in ((1, "arbitrage"), (2, "not_arbitrage"), (3, "lp_redemption"), (4, "arbitrage"))},
+           "adjudicated": {"B002": {"true_label": "arbitrage", "labeler_label": "not_arbitrage", "note": "재판정"}},
+           "predictions": {"episodes": [{"tx_hash": h(i), "status": s} for i, s in
+                                        ((1, "arbitrage_validated"), (2, "hold"), (3, "not_arbitrage"))]},
+           "random300": {"episodes": [{"tx_hash": h(4), "status": "hold", "frame_address": "0x" + "a" * 40}]},
+           "candidates": {"candidates": [{"tx_hash": h(i), "stratum": "S1"} for i in (1, 2, 3)]}}
+    if human is not None:
+        inp["human"] = dict(labels={h(i): {"label": l} for i, l in human.items()}, conflicts={h(9): {"A": "arbitrage", "B": "unclear"}},
+                            records=len(human) + 2, rejected=[(5, "라벨은 ...")])
+    return inp, h
+
+
+class HumanLabelTests(unittest.TestCase):
+    def test_kappa(self):
+        self.assertEqual(ev.kappa([("a", "a"), ("a", "b"), ("b", "b"), ("b", "b")]), 0.5)
+        self.assertEqual(ev.kappa([("a", "b"), ("b", "a")]), -1.0)
+        self.assertIsNone(ev.kappa([]))
+        self.assertIsNone(ev.kappa([("a", "a"), ("a", "a")]))  # 우연 일치가 1이면 정의되지 않는다
+
+    def test_label_source_grades(self):
+        inp, h = toy_inputs()
+        rows = {r["id"]: r for r in ev.build_rows(inp)}
+        self.assertEqual([(rows[i]["label"], rows[i]["label_source"]) for i in ("B001", "B002", "B003")],
+                         [("arbitrage", "labeller"), ("arbitrage", "adjudicated"), ("lp_redemption", "labeller")])
+        inp, h = toy_inputs({2: "unclear", 3: "arbitrage"})
+        rows = {r["id"]: r for r in ev.build_rows(inp)}
+        self.assertEqual([(rows[i]["label"], rows[i]["label_source"], rows[i]["preliminary"]) for i in ("B001", "B002", "B003")],
+                         [("arbitrage", "labeller", "arbitrage"), ("unclear", "human", "arbitrage"), ("arbitrage", "human", "lp_redemption")])
+        self.assertEqual(rows["B002"]["preliminary_source"], "adjudicated")
+
+    def test_human_review_block(self):
+        inp, h = toy_inputs({1: "arbitrage", 2: "not_arbitrage", 3: "arbitrage", 4: "arbitrage"})
+        b = ev.human_review_block(ev.build_rows(inp), inp["human"])
+        self.assertEqual((b["used"], b["used_by_set"]["answer_set"], b["used_by_set"]["r300_other"], b["not_in_key"]), (4, 3, 1, 0))
+        self.assertEqual((b["records"], b["rejected_rows"], b["transactions"]), (6, 1, 5))
+        self.assertEqual(b["conflicts"], [{"tx": ev.mask_tx(h(9)), "labels": ["arbitrage", "unclear"]}])
+        self.assertEqual((b["agreement"]["exact"]["k"], b["agreement"]["exact"]["n"]), (2, 4))
+        self.assertEqual(b["agreement"]["by_preliminary_source"]["adjudicated"]["exact"]["k"], 0)
+        self.assertEqual([(d["id"], d["human"], d["preliminary"]) for d in b["disagreements"]],
+                         [("B002", "not_arbitrage", "arbitrage"), ("B003", "arbitrage", "lp_redemption")])
+        hu = b["human_only"]  # 정답셋 사람 라벨 3건: 검증 1건(맞음), 아비트라지 2건 중 1건 검증
+        self.assertEqual((hu["precision"]["k"], hu["precision"]["n"], hu["recall"]["k"], hu["recall"]["n"]), (1, 1, 1, 2))
+        self.assertEqual(hu["precision"]["ci"], ev.wilson(1, 1))
+        self.assertNotRegex(json.dumps(b), r"0x[0-9a-f]{64}")
+
+    def test_with_real_data_human_labels_come_first(self):
+        root = find_root()
+        if root is None:
+            self.skipTest("radius-data not available")
+        base = ev.evaluate_all(root)
+        self.assertNotIn("human_review", base)
+        self.assertEqual(json.dumps(base, ensure_ascii=False, indent=2) + "\n", EVAL.read_text(encoding="utf-8"))  # 바이트 동일
+        ans = [r["tx_hash"] for r in ev.build_rows(ev.load_inputs(root)[1])
+               if r["source"] == "answer_set" and r["label"] != "unclear"][:3]
+        with tempfile.TemporaryDirectory() as d:
+            p = pathlib.Path(d) / "human.csv"
+            with open(p, "w", encoding="utf-8", newline="") as f:
+                w = csv.writer(f)
+                w.writerow(["tx_hash", "label", "note", "labeler"])
+                w.writerows([[ans[0], "unclear", "로그를 못 읽음", "A"], [ans[1], "arbitrage", "", "A"],
+                             [ans[2], "not_arbitrage", "", "A"], [ans[2], "arbitrage", "", "B"],  # 검토자끼리 충돌
+                             ["0x" + "f" * 64, "arbitrage", "", "A"], [ans[0], "bad", "", "A"]])
+            out = ev.evaluate_all(root, human_labels=p)
+        hr = out["human_review"]
+        self.assertTrue(out["labels_source"].startswith("사람 검토 라벨 2건"))
+        self.assertEqual((hr["records"], hr["rejected_rows"], hr["used"], hr["not_in_key"], len(hr["conflicts"])), (5, 1, 2, 1, 1))
+        self.assertEqual(hr["label_source"]["answer_set"].get("human"), 2)
+        self.assertEqual(sum(hr["label_source"]["answer_set"].values()), 184)
+        self.assertEqual(out["unclear"]["answer_set"], base["unclear"]["answer_set"] + 1)  # 사람이 unclear 로 바꾼 1건
+        self.assertEqual(out["n"], base["n"])
+        self.assertIn("human_labels", out["generated_from"])
+        self.assertIn("blind_v2", out)  # 2차 블라인드는 그대로
+        self.assertEqual(out["blind_v2"], base["blind_v2"])
+        text = json.dumps(out, ensure_ascii=False)
+        for digest in out["generated_from"].values():
+            text = text.replace(digest, "")
+        self.assertIsNone(re.search(r"0x[0-9a-fA-F]{40}", text))
+        self.assertIsNone(re.search(r"[0-9a-fA-F]{64}", text))
 
 
 if __name__ == "__main__":
