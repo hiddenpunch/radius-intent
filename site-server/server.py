@@ -406,9 +406,11 @@ def review_append(record):
 
 
 def review_records():
+    """저장된 기록 전체. 덧붙이는 중인 줄을 읽지 않도록 review_append 와 같은 잠금 안에서 읽는다."""
     out = []
-    for f in sorted((STATE / "reviews").glob("*.jsonl")):
-        out += [json.loads(line) for line in f.read_text(encoding="utf-8").splitlines() if line.strip()]
+    with REVIEW_LOCK:
+        for f in sorted((STATE / "reviews").glob("*.jsonl")):
+            out += [json.loads(line) for line in f.read_text(encoding="utf-8").splitlines() if line.strip()]
     return out
 
 

@@ -29,11 +29,15 @@ class ReviewLabelsTest(unittest.TestCase):
         self.assertIsNone(err)
         self.assertEqual(rec, dict(id="", tx_hash=TX, label="arbitrage", liquidation=1, flash_loan=1, note="두 풀\n순환",
                                    labeler="정", guide_version=rl.GUIDE_VERSION))
+        self.assertEqual(rl.validate(body(note="첫 줄\r\n둘째\r셋째"))[0]["note"], "첫 줄\n둘째\n셋째")  # 엑셀 CRLF
+        self.assertEqual(rl.validate(body(note="가" * rl.NOTE_MAX))[1], None)
+        self.assertIn("자 이하", rl.validate(body(note="가" * (rl.NOTE_MAX + 1)))[1])
+        self.assertIn("쓸 수 없는 글자", rl.validate(body(note="a\x01"))[1])
 
     def test_validate_rejects(self):
         for b in (None, [], body(tx_hash=TX[:-1]), body(label="ARBITRAGE"), body(liquidation=-1), body(flash_loan=1.0),
                   body(label="unclear"), body(note=1), body(labeler=None), body(labeler="\t"), body(guide_version=None),
-                  body(id="x" * 17)):
+                  body(id="x" * 17), body(note="\ud800"), body(note="a\x01b"), body(labeler="정\t아"), body(labeler="\udc00")):
             rec, err = rl.validate(b)
             self.assertIsNone(rec)
             self.assertIsInstance(err, str)
@@ -56,6 +60,20 @@ class ReviewLabelsTest(unittest.TestCase):
         # A 의 늦은 기록(not_arbitrage)과 B 가 같다 -> 사람 라벨. 두 번째 거래는 A·B 가 달라 충돌
         self.assertEqual(labels[TX], dict(label="not_arbitrage", liquidation=0, flash_loan=0, labelers=2, records=3))
         self.assertEqual(conflicts, {"0x" + "cd" * 32: {"A": "arbitrage", "B": "unclear"}})
+
+    def test_excel_saved_csv(self):
+        # 엑셀이 다시 저장한 CSV: 셀 안 줄바꿈과 줄 끝이 CRLF, 한글판 기본 인코딩 cp949. 수식처럼 보이는 메모는 ' 로 감싼다
+        recs = [dict(rl.validate(body(note="=첫 줄\n둘째 줄", labeler="@정"))[0], reviewed_at="2026-11-14T01:00:00Z")]
+        text = rl.to_csv(recs)
+        self.assertIn(",\"'=첫 줄\n둘째 줄\",", text)  # 따옴표로 감싼 셀에서도 ' 가 앞에 붙는다
+        self.assertIn(",'@정,", text)
+        with tempfile.TemporaryDirectory() as d:
+            for enc in ("utf-8", "cp949"):
+                p = pathlib.Path(d) / f"{enc}.csv"
+                p.write_bytes(text.replace("\n", "\r\n").encode(enc))
+                got, bad = rl.read_csv(p)
+                self.assertEqual(bad, [], enc)
+                self.assertEqual((got[0]["note"], got[0]["labeler"]), ("=첫 줄\n둘째 줄", "@정"), enc)
 
     def test_read_csv_needs_columns(self):
         with tempfile.TemporaryDirectory() as d:

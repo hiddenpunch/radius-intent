@@ -25,6 +25,16 @@ NOTE_MAX, NAME_MAX = 500, 40
 TX = re.compile(r"0x[0-9a-f]{64}")
 ITEM_ID = re.compile(r"[A-Za-z0-9_-]{0,16}")
 CONTROL = re.compile(r"[\x00-\x08\x0b-\x1f\x7f]")  # 줄바꿈(\n)·탭(\t) 말고는 제어 문자를 받지 않는다
+FORMULA = "=+-@"  # CSV 셀이 이 글자로 시작하면 엑셀이 수식으로 읽으므로 내보낼 때 ' 를 붙이고 읽을 때 뗀다
+
+
+def utf8_ok(text):
+    """짝 없는 서로게이트(\\ud800 등)처럼 UTF-8 로 쓸 수 없는 글자가 없으면 True."""
+    try:
+        text.encode("utf-8")
+        return True
+    except UnicodeEncodeError:
+        return False
 
 
 def guide_sha256():
@@ -59,17 +69,35 @@ def validate(body):
     if liq is None or flash is None:
         return None, "청산·플래시론 표시는 0 또는 1 이어야 합니다"
     note = body.get("note", "")
-    if not isinstance(note, str) or len(note) > NOTE_MAX or CONTROL.search(note):
-        return None, f"메모는 {NOTE_MAX}자 이하 글자여야 합니다"
+    if not isinstance(note, str):
+        return None, "메모 형식이 잘못됐습니다"
+    note = note.replace("\r\n", "\n").replace("\r", "\n")  # 엑셀이 다시 저장한 CSV 는 셀 안 줄바꿈이 CRLF
+    if len(note) > NOTE_MAX:
+        return None, f"메모는 {NOTE_MAX}자 이하로 적어 주세요"
+    if CONTROL.search(note) or not utf8_ok(note):
+        return None, "메모에 쓸 수 없는 글자(제어 문자 등)가 있습니다"
     if body["label"] == "unclear" and not note.strip():
         return None, "판단 불가(unclear)는 이유를 메모에 적어 주세요"
     name = body.get("labeler")
-    if not isinstance(name, str) or not name.strip() or len(name.strip()) > NAME_MAX or CONTROL.search(name) or "\n" in name:
+    if (not isinstance(name, str) or not name.strip() or len(name.strip()) > NAME_MAX or CONTROL.search(name)
+            or "\n" in name or "\t" in name or not utf8_ok(name)):  # 화면(rvCheck)과 같이 탭·줄바꿈도 받지 않는다
         return None, f"검토자 이름은 1~{NAME_MAX}자로 적어 주세요"
     if body.get("guide_version") != GUIDE_VERSION:
         return None, "라벨 기준 문서가 바뀌었습니다. 화면을 새로 고친 뒤 다시 저장해 주세요"
     return dict(id=item, tx_hash=tx.strip().lower(), label=body["label"], liquidation=liq, flash_loan=flash,
                 note=note.strip(), labeler=name.strip(), guide_version=GUIDE_VERSION), None
+
+
+def csv_cell(value):
+    """내보내는 셀 값. =, +, -, @ 로 시작하면 앞에 ' 를 붙인다(엑셀 수식 방지, read_csv 가 뗀다)."""
+    s = "" if value is None else str(value)
+    return "'" + s if s[:1] in tuple(FORMULA) else s
+
+
+def plain_cell(value):
+    """csv_cell 이 붙인 ' 를 뗀다."""
+    s = value or ""
+    return s[1:] if s[:1] == "'" and s[1:2] in tuple(FORMULA) else s
 
 
 def to_csv(records):
@@ -78,20 +106,28 @@ def to_csv(records):
     w = csv.DictWriter(out, fieldnames=COLUMNS, extrasaction="ignore", lineterminator="\n")
     w.writeheader()
     for r in records:
-        w.writerow({c: r.get(c, "") for c in COLUMNS})
+        w.writerow({c: csv_cell(r.get(c, "")) for c in COLUMNS})
     return out.getvalue()
 
 
 def read_csv(path):
-    """CSV -> (올바른 기록 목록, 버린 행 [(줄 번호, 이유)]). 엑셀이 붙인 BOM 은 무시한다."""
-    with open(path, encoding="utf-8-sig", newline="") as f:
+    """CSV -> (올바른 기록 목록, 버린 행 [(줄 번호, 이유)]). 엑셀이 붙인 BOM 은 무시하고,
+    UTF-8 로 읽히지 않으면 엑셀 한글판 기본 저장 형식(cp949)으로 다시 읽는다."""
+    try:
+        with open(path, encoding="utf-8-sig", newline="") as f:
+            text = f.read()
+    except UnicodeDecodeError:
+        with open(path, encoding="cp949", newline="") as f:
+            text = f.read()
+    with io.StringIO(text, newline="") as f:
         reader = csv.DictReader(f)
         missing = [c for c in ("tx_hash", "label", "labeler") if c not in (reader.fieldnames or [])]
         if missing:
             raise ValueError("사람 라벨 CSV 에 열이 없습니다: " + ", ".join(missing))
         good, bad = [], []
         for line, row in enumerate(reader, start=2):
-            body = dict(row, guide_version=row.get("guide_version") or GUIDE_VERSION)
+            body = dict(row, guide_version=row.get("guide_version") or GUIDE_VERSION,
+                        note=plain_cell(row.get("note")), labeler=plain_cell(row.get("labeler")))
             for k in ("liquidation", "flash_loan"):
                 body[k] = (row.get(k) or "0").strip()
             rec, err = validate(body)

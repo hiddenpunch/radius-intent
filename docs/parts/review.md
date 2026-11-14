@@ -29,8 +29,8 @@
 | `guide_sha256()` | | 문자열 | `docs/LABEL_GUIDE.md` 의 SHA-256. 테스트가 `GUIDE_SHA256` 과 같은지 본다(문서를 고치면 버전을 함께 올리게 한다) |
 | `flag(value)` | 값 | 0, 1 또는 `None` | 0, 1, 불리언, `"0"`, `"1"` 만 받는다 |
 | `validate(body)` | 요청 본문 dict | (기록, `None`) 또는 (`None`, 오류 문구) | 아래 입력 규칙. 기록 키는 `id, tx_hash, label, liquidation, flash_loan, note, labeler, guide_version` |
-| `to_csv(records)` | 기록 목록 | CSV 문자열 | `COLUMNS` 순서, 없는 열은 빈칸 |
-| `read_csv(path)` | CSV 경로 | (올바른 기록, 버린 행 `[(줄, 이유)]`) | BOM 무시. `tx_hash`·`label`·`labeler` 열이 없으면 `ValueError`. `guide_version` 이 비면 현재 판으로 본다. 각 행에 `validate` 를 적용한다 |
+| `to_csv(records)` | 기록 목록 | CSV 문자열 | `COLUMNS` 순서, 없는 열은 빈칸. `=`, `+`, `-`, `@` 로 시작하는 셀은 앞에 `'` 를 붙인다(`csv_cell`, 엑셀 수식 방지) |
+| `read_csv(path)` | CSV 경로 | (올바른 기록, 버린 행 `[(줄, 이유)]`) | UTF-8 로 읽고(BOM 무시), 안 되면 cp949(엑셀 한글판 기본 저장 형식)로 다시 읽는다. `note`·`labeler` 앞에 `to_csv` 가 붙인 `'` 를 뗀다(`plain_cell`). `tx_hash`·`label`·`labeler` 열이 없으면 `ValueError`. `guide_version` 이 비면 현재 판으로 본다. 각 행에 `validate` 를 적용한다 |
 | `resolve(records)` | 기록 목록 | (`{tx_hash: {label, liquidation, flash_loan, labelers, records}}`, `{tx_hash: {검토자: 라벨}}`) | 검토자마다 가장 늦은 기록(`reviewed_at`, 같으면 파일에서 뒤의 행)을 쓴다. 검토자들의 라벨이 모두 같으면 그 라벨, 다르면 충돌로 두고 쓰지 않는다. 청산·플래시론 표시는 검토자 중 하나라도 1이면 1 |
 
 입력 규칙 (`validate`):
@@ -41,8 +41,8 @@
 | `id` | 비어 있거나 `[A-Za-z0-9_-]` 16자 이하 (화면은 `AS###`) | 400 |
 | `label` | `arbitrage`, `not_arbitrage`, `liquidation`, `lp_redemption`, `unclear` | 400 |
 | `liquidation`, `flash_loan` | `flag` 가 받는 값 (없으면 0) | 400 |
-| `note` | 문자열 500자 이하, 줄바꿈·탭 말고 제어 문자 없음. `unclear` 이면 비어 있으면 안 됨 | 400 |
-| `labeler` | 앞뒤 공백을 지운 뒤 1~40자, 제어 문자·줄바꿈 없음 | 400 |
+| `note` | `\r\n`·`\r` 을 `\n` 으로 바꾼 뒤(엑셀이 다시 저장한 CSV) 500자 이하, 줄바꿈·탭 말고 제어 문자 없음, UTF-8 로 쓸 수 없는 글자(짝 없는 서로게이트) 없음. `unclear` 이면 비어 있으면 안 됨 | 400 "메모는 500자 이하…" 또는 "메모에 쓸 수 없는 글자…" |
+| `labeler` | 앞뒤 공백을 지운 뒤 1~40자, 제어 문자·줄바꿈·탭·UTF-8 로 쓸 수 없는 글자 없음 (화면 `rvCheck` 와 같은 규칙) | 400 |
 | `guide_version` | `GUIDE_VERSION` 과 같음 | 400 "라벨 기준 문서가 바뀌었습니다…" |
 
 CSV 열 (`COLUMNS`): `id, tx_hash, label, liquidation, flash_loan, note, labeler, reviewed_at, guide_version, record_id, channel`. 앞 7개는 `answer_set/label_sheet.csv` 와 이름이 같다. `channel` 은 `server`(서버에 저장) 또는 `browser`(화면에서 CSV 용으로 확정).
@@ -87,16 +87,18 @@ CLI: `python3 data-pipeline/review_items.py --out DIR [--data radius-data] [--it
 | 함수 | 설명 |
 | --- | --- |
 | `rvUnits(raw, dec)` | 원시 수량을 자르지 않은 소수로. 자릿수를 모르면 원시 단위 |
-| `rvLoad()`, `rvKeep(s)` | 브라우저 저장소 `radius-review-v1` = `{name, drafts, done}`. 초안과 확정 기록만 둔다. 토큰은 두지 않는다 |
-| `rvCheck(f)` | 서버 `validate` 와 같은 규칙으로 폼 값을 검사 |
+| `rvLoad()`, `rvKeep(s, quiet)` | 브라우저 저장소 `radius-review-v1` = `{name, drafts, done, exported}`. 초안·확정 기록과 내려받은 기록 표시(`exported[tx]` = 내려받은 기록의 `reviewed_at`)만 둔다. 토큰은 두지 않는다. `quiet` 이면 저장 실패 알림을 띄우지 않는다(자동 초안용) |
+| `rvUnsent(s)` | 'CSV 용으로 확정'했지만 아직 내려받지 않은 기록 수. 목록 경고, 확정 알림, 비교 화면의 내려받기 단추에 쓴다 |
+| `rvCheck(f)` | 서버 `validate` 와 같은 규칙으로 폼 값을 검사 (메모·이름의 제어 문자, 짝 없는 서로게이트, 이름의 탭 포함) |
 | `rvBody(it, f)` | `POST /api/review` 본문 |
-| `rvCsv(records)` | `review_items.json` 의 `columns` 순서 CSV |
+| `rvCsv(records)` | `review_items.json` 의 `columns` 순서 CSV. `=`, `+`, `-`, `@` 로 시작하는 셀 앞에 `'` (`review_labels.to_csv` 와 같음) |
+| `rvDownload()` | 확정 기록 전체를 CSV 로 내려받고 `exported` 에 표시한다 |
 | `rvTxHtml(it)` | 거래 요약·스왑 순서·토큰 이동·이벤트·보낸 쪽 순변화 |
 | `rvFormHtml(it, f)` | 라벨 폼 (네 조건·판정 순서 요약 포함) |
 | `rvRevealHtml(it, rec)` | 저장한 뒤의 비교: 내 라벨 · 예비 라벨(출처) · 검증기 판단. 아비트라지 / 아님 / 판단 불가 세 갈래로 같음·다름 표시 |
 | `rvItemHtml(it, s)` | 확정 기록이 없으면 `rvTxHtml + rvFormHtml`, 있으면 `rvTxHtml + rvRevealHtml`. 확정 전 HTML 에는 `reveal` 값이 들어가지 않는다 |
 | `rvSend(it, local)` | `local` 이면 `channel=browser` 로 확정. 아니면 토큰을 헤더에 넣어 `POST /api/review`, 201 이면 `channel=server` 로 확정, 그 밖은 오류 문구와 'CSV 용으로 확정' 안내 |
-| `renderReview(n)` | `n` 이 없으면 목록(사용 순서, 이름·토큰 입력, 서버 상태, CSV 내려받기, 30행), 있으면 그 거래 |
+| `renderReview(n)` | `n` 이 없으면 목록(사용 순서, 이름·토큰 입력, 서버 상태, CSV 내려받기, 내려받지 않은 기록 경고, 30행), 있으면 그 거래. 폼에 입력할 때마다(`input`·`change`) 초안을 조용히 저장해, 창 크기 변경·글꼴 로드로 화면을 다시 그려도(`99-boot.js`) 값이 남는다 |
 
 공유 파일 변경: `00-core.js` 사이드바 한 줄, `10-router.js` 경로 한 줄, `build_mockup.py` 두 줄(`data["review"]`, 단일 템플릿 story.html 에는 싣지 않음).
 
@@ -106,6 +108,7 @@ CLI: `python3 data-pipeline/review_items.py --out DIR [--data radius-data] [--it
 | --- | --- |
 | `load_inputs(..., human_labels=None)` | CSV 를 `review_labels.read_csv` → `resolve` 로 읽어 `inp["human"] = {labels, conflicts, records, rejected}`, 경로 표에 `human_labels` 추가. 주지 않으면 예전과 같다 |
 | `build_rows(inp)` | 행에 `preliminary`(재판정, 없으면 독립 판정기 라벨), `preliminary_source`(`adjudicated`/`labeller`), `label_source`(`human` > `adjudicated` > `labeller`) 추가. 사람 라벨이 있으면 `label` = 사람 라벨 |
+| `precision_counts(rows)` | 분모(검증기가 `arbitrage_validated` 로 낸 행)에서 라벨이 `unclear` 인 행을 뺀다. `subset_metrics`·모듈 설명·EVALUATION.md 의 정의('`unclear` 는 지표에서 뺀다')와 맞춘 것이다. 예비 라벨에는 검증 + `unclear` 행이 0건이라 사람 라벨이 없을 때 출력은 그대로다 |
 | `kappa(pairs)` | Cohen's kappa. 쌍이 없거나 우연 일치가 1이면 `None` |
 | `human_review_block(rows, human)` | 아래 4.2 |
 | `evaluate(inp)` | 사람 라벨이 있을 때만 `labels_source`·`notes` 문구를 바꾸고, `hard_errors[]` 에 `label_source`, 최상위에 `human_review` 를 더한다 |
@@ -177,15 +180,16 @@ CLI: `python3 data-pipeline/review_items.py --out DIR [--data radius-data] [--it
 
 ```bash
 # 검토 대상·화면 자료 다시 만들기 (캐시만, 네트워크·키 없이)
-python3 data-pipeline/review_items.py --out ../radius-data/review --offline
+# 저장소 루트에서 실행. radius-data/ 는 저장소 루트 아래(USER_MANUAL 3.1)
+python3 data-pipeline/review_items.py --data radius-data --out radius-data/review --offline
 # 사람 라벨을 넣어 평가 (사람 라벨이 없으면 --human-labels 를 빼면 지금 결과와 바이트가 같다)
-python3 data-pipeline/evaluate_answer_set.py --human-labels review_labels.csv
+python3 data-pipeline/evaluate_answer_set.py --data radius-data --human-labels review_labels.csv
 bash deploy/build.sh
 ```
 
 ## 6. 한계
 
-- 블라인드는 화면 표시 기준이다. 비교용 값(`reveal`)이 페이지 자료에 들어 있어, 페이지 원문을 열면 미리 볼 수 있다. 서버에서 저장 뒤에만 내려주는 방식은 서버가 꺼진 경우(CSV 경로)를 지원할 수 없어 쓰지 않았다.
+- 블라인드는 화면 표시 기준이다(사이드바에도 '화면 블라인드'로 적는다). 비교용 값(`reveal`)이 페이지 자료에 들어 있어, 페이지 원문을 열면 미리 볼 수 있다. 서버에서 저장 뒤에만 내려주는 방식은 서버가 꺼진 경우(CSV 경로)를 지원할 수 없어 쓰지 않았다.
 - 토큰 하나를 검토자 모두가 쓴다. 검토자 이름은 본인이 적는 값이고 서버가 확인하지 않는다.
 - 화면의 '보낸 쪽 순변화'는 Transfer 로그만 더한 값이다. 네이티브 ETH(내부 전송), 가스비 환산 가격, 그 거래에서만 쓰인 다른 실행 주소는 없다(무료 플랜에서 trace 불가). 이 부분은 Basescan 으로 확인해야 한다.
 - 30건은 정답셋 184건의 표본이다. 사람 라벨만의 정밀도·재현율은 구간이 넓다(예: 8건 중 8건이어도 95% 하한 약 0.68).

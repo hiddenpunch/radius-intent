@@ -38,44 +38,52 @@ function rvAddr(a, it) {
 }
 const rvEth = wei => `${rvUnits(wei, 18)} ETH`;
 
-/* 초안 저장소 {name, drafts: {tx: 폼 값}, done: {tx: 기록}}. 읽지 못하면 빈 값 */
+/* 초안 저장소 {name, drafts: {tx: 폼 값}, done: {tx: 기록}, exported: {tx: 내려받은 기록의 reviewed_at}}. 읽지 못하면 빈 값 */
 function rvLoad() {
-  try { const s = JSON.parse(localStorage.getItem(RV_STORE) || '{}'); return { name: s.name || '', drafts: s.drafts || {}, done: s.done || {} }; }
-  catch (e) { return { name: '', drafts: {}, done: {} }; }
+  try { const s = JSON.parse(localStorage.getItem(RV_STORE) || '{}'); return { name: s.name || '', drafts: s.drafts || {}, done: s.done || {}, exported: s.exported || {} }; }
+  catch (e) { return { name: '', drafts: {}, done: {}, exported: {} }; }
 }
-function rvKeep(s) { try { localStorage.setItem(RV_STORE, JSON.stringify(s)); } catch (e) { toast('브라우저에 초안을 저장하지 못했습니다'); } }
+function rvKeep(s, quiet) { try { localStorage.setItem(RV_STORE, JSON.stringify(s)); } catch (e) { if (!quiet) toast('브라우저에 초안을 저장하지 못했습니다'); } }
+// CSV 용으로 확정했지만 아직 내려받지 않은 기록 수 (이 브라우저에만 있다)
+const rvUnsent = s => RV.items.filter(it => s.done[it.tx] && s.done[it.tx].channel === 'browser' && s.exported[it.tx] !== s.done[it.tx].reviewed_at).length;
+const rvBadText = t => /[\x00-\x08\x0b-\x0c\x0e-\x1f\x7f]/.test(t) || (typeof t.isWellFormed === 'function' && !t.isWellFormed());
 
 // 입력 검사 (서버 review_labels.validate 와 같은 규칙). 통과하면 null, 아니면 오류 문구
 function rvCheck(f) {
   if (!RV_LABEL[f.label]) return '라벨을 하나 고르세요.';
   if (f.label === 'unclear' && !String(f.note || '').trim()) return '판단 불가는 이유를 메모에 적어 주세요.';
   if (String(f.note || '').length > RV_NOTE_MAX) return `메모는 ${RV_NOTE_MAX}자 이하로 적어 주세요.`;
+  if (rvBadText(String(f.note || ''))) return '메모에 쓸 수 없는 글자(제어 문자 등)가 있습니다.';
   const n = String(f.labeler || '').trim();
-  if (!n || n.length > RV_NAME_MAX || /[\x00-\x1f\x7f]/.test(n)) return `검토자 이름을 1~${RV_NAME_MAX}자로 적어 주세요.`;
+  if (!n || n.length > RV_NAME_MAX || /[\x00-\x1f\x7f]/.test(n) || rvBadText(n)) return `검토자 이름을 1~${RV_NAME_MAX}자로 적어 주세요.`;
   return null;
 }
 function rvBody(it, f) {
   return { id: it.id, tx_hash: it.tx, label: f.label, liquidation: f.liquidation ? 1 : 0, flash_loan: f.flash_loan ? 1 : 0,
     note: String(f.note || '').trim(), labeler: String(f.labeler).trim(), guide_version: RV.guide_version };
 }
-// 확정한 기록 → CSV (열은 review_items.json 의 columns = data-pipeline/review_labels.COLUMNS)
+// 확정한 기록 → CSV (열은 review_items.json 의 columns = data-pipeline/review_labels.COLUMNS).
+// =, +, -, @ 로 시작하는 셀은 엑셀이 수식으로 읽지 않게 ' 를 붙인다 (review_labels.read_csv 가 뗀다)
 function rvCsv(records) {
-  const cell = v => { const s = String(v ?? ''); return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+  const cell = v => { let s = String(v ?? ''); if (/^[=+\-@]/.test(s)) s = "'" + s; return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
   return [RV.columns.join(','), ...records.map(r => RV.columns.map(c => cell(r[c])).join(','))].join('\n') + '\n';
 }
 function rvDownload() {
-  const recs = RV.items.map(it => rvLoad().done[it.tx]).filter(Boolean);
+  const s = rvLoad(), recs = RV.items.map(it => s.done[it.tx]).filter(Boolean);
   if (!recs.length) return toast('저장한 라벨이 없습니다');
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([rvCsv(recs)], { type: 'text/csv;charset=utf-8' }));
   a.download = `review_labels_${new Date().toISOString().slice(0, 10)}.csv`;
   document.body.appendChild(a); a.click(); a.remove();
+  recs.forEach(r => { s.exported[r.tx_hash] = r.reviewed_at; });   // 내려받은 기록 표시 (남은 건수 안내용)
+  rvKeep(s);
+  route.keepScroll = true; route();
 }
 
 // 저장한 뒤의 비교: 내 라벨 · 예비 라벨 · 검증기 판단
 const rvGroup = l => l === 'arbitrage' ? '아비트라지' : l === 'unclear' ? '판단 불가' : '아비트라지 아님';
 const rvVGroup = s => s === 'arbitrage_validated' ? '아비트라지' : s === 'hold' ? '보류' : '아비트라지 아님';
-function rvRevealHtml(it, rec) {
+function rvRevealHtml(it, rec, unsent = 0) {
   const r = it.reveal, mine = rvGroup(rec.label), pre = rvGroup(r.preliminary), ver = rvVGroup(r.verifier);
   const same = (a, b) => a === b ? '<span class="flag k">같음</span>' : '<span class="flag r">다름</span>';
   return `<section class="pn" style="margin-top:16px" id="rv-reveal"><div class="pn-h"><h3>저장한 뒤 비교</h3><p>저장 전에는 보이지 않던 값입니다</p></div><div class="pn-b">
@@ -85,7 +93,8 @@ function rvRevealHtml(it, rec) {
       ['검증기 판단', `${esc(RV_STATUS[r.verifier] || r.verifier)} <span class="muted">(직접 근거 검증기 v2)</span> ${ver === '보류' ? '<span class="flag o">보류</span>' : same(mine, ver)}`],
     ].map(([k, v]) => `<tr style="cursor:default"><td style="width:120px" class="nm">${k}</td><td>${v}</td></tr>`).join('')}</table>
     <p class="note">비교는 아비트라지 / 아님 / 판단 불가 세 갈래로 합니다(청산·유동성 회수는 '아님'). 예비 라벨도 자동 판정이라 틀릴 수 있습니다. 내 판단이 다르면 그대로 두면 됩니다. 평가에서는 사람 라벨을 가장 먼저 씁니다.</p>
-    <p class="note">저장 경로: ${rec.channel === 'server' ? `서버에 저장됨 (${esc(rec.reviewed_at)})` : '서버에 보내지 않음. 목록 화면에서 CSV 로 내려받아 전달해 주세요'}.</p></div></section>`;
+    <p class="note">저장 경로: ${rec.channel === 'server' ? `서버에 저장됨 (${esc(rec.reviewed_at)})` : '서버에 보내지 않음. 이 브라우저에만 있으니 CSV 로 내려받아 전달해 주세요'}.</p>
+    ${rec.channel === 'browser' ? `<p style="margin:8px 0 0"><button class="btn ghost" id="rv-csv">CSV 내려받기 (내려받지 않은 기록 ${nf(unsent)}건)</button></p>` : ''}</div></section>`;
 }
 
 // 거래 해석 (판정 없음): 요약 · 스왑 순서 · 토큰 이동 · 이벤트 · 보낸 쪽 순변화
@@ -140,7 +149,7 @@ function rvItemHtml(it, s) {
   const i = RV.items.indexOf(it), prev = RV.items[i - 1], next = RV.items[i + 1], rec = s.done[it.tx];
   const head = `<div class="ahead"><div class="aid"><span class="dotic" style="width:48px;height:48px;border-radius:12px;font-size:20px">${icTx}</span><div><h1>${esc(it.n)} · ${esc(it.id)}</h1><div class="sub"><span class="mono">${short(it.tx)}</span> · <a href="${scanTx(it.tx)}" target="_blank" rel="noopener">Basescan 에서 열기 ↗</a></div></div></div>
     <div style="display:flex;gap:8px;align-items:center"><span class="tag pending">${esc(rvState(it, s))}</span>${prev ? `<a class="btn ghost" href="#/review/${prev.n}">← ${prev.n}</a>` : ''}${next ? `<a class="btn ghost" href="#/review/${next.n}">${next.n} →</a>` : ''}<a class="btn ghost" href="#/review">목록</a></div></div>`;
-  return head + rvTxHtml(it) + (rec ? rvRevealHtml(it, rec) : rvFormHtml(it, s.drafts[it.tx] || { labeler: s.name }));
+  return head + rvTxHtml(it) + (rec ? rvRevealHtml(it, rec, rvUnsent(s)) : rvFormHtml(it, s.drafts[it.tx] || { labeler: s.name }));
 }
 
 // 서버 저장 상태 한 줄 (글자만)
@@ -151,7 +160,7 @@ function rvServerText(srv) {
     : '이 서버는 검토 라벨 저장이 꺼져 있습니다(토큰 미설정). CSV 로 내려받아 주세요.';
 }
 function rvListHtml(s) {
-  const done = RV.items.filter(it => s.done[it.tx]).length;
+  const done = RV.items.filter(it => s.done[it.tx]).length, unsent = rvUnsent(s);
   return `<div class="ahead"><div class="aid"><span class="dotic" style="width:48px;height:48px;border-radius:12px;font-size:20px;background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)">${icGrid}</span><div><h1>검토 · 정답 라벨 남기기</h1><div class="sub">정답셋에서 고른 거래 ${nf(RV.n)}건 · 검증기 결과는 저장한 뒤에 보입니다</div></div></div><div><span class="tag pending">${nf(done)}/${nf(RV.n)} 저장</span></div></div>
   <section class="pn" style="margin-top:16px"><div class="pn-h"><h3>사용 순서</h3><p>한 건에 5~10분</p></div><div class="pn-b"><ol style="margin:0;padding-left:18px;font-size:13.5px;line-height:1.8">
     <li>아래에 이름을 적고, 받은 검토 토큰이 있으면 넣습니다 (토큰은 이 창을 닫으면 지워집니다).</li>
@@ -162,7 +171,8 @@ function rvListHtml(s) {
     <div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:12px;font-size:12.5px;color:var(--ink3)"><label>검토자 이름<input id="rv-who" maxlength="${RV_NAME_MAX}" value="${esc(s.name)}" style="display:block;width:200px;margin-top:4px;padding:7px 8px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:13px"></label>
       <label>검토 토큰 (저장하지 않음)<input id="rv-token" type="password" autocomplete="off" value="${esc(rvToken)}" style="display:block;width:240px;margin-top:4px;padding:7px 8px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:13px"></label></div>
     <p class="note" id="rv-server">${esc(rvServerText(rvServer))}</p>
-    <p style="margin:10px 0 0"><button class="btn ghost" id="rv-csv">CSV 내려받기 (${nf(done)}건)</button></p></div></section>
+    <p style="margin:10px 0 0"><button class="btn ghost" id="rv-csv">CSV 내려받기 (${nf(done)}건)</button></p>
+    ${unsent ? `<p class="note" id="rv-unsent"><b>내려받지 않은 기록 ${nf(unsent)}건</b>이 이 브라우저에만 있습니다. 시크릿 창을 닫거나 브라우저 저장소를 지우면 사라지니 CSV 로 내려받아 두세요.</p>` : ''}</div></section>
   <section class="pn" style="margin-top:16px;overflow:hidden"><div class="pn-h" style="padding-bottom:10px"><h3>거래 ${nf(RV.n)}건</h3><p>순서는 무작위입니다</p></div><div class="xscroll"><table class="tbl"><thead><tr><th>번호</th><th>정답셋 번호</th><th>거래</th><th style="text-align:right">블록</th><th>상태</th></tr></thead><tbody>${RV.items.map(it =>
     `<tr class="row" data-href="#/review/${it.n}"><td><b>${esc(it.n)}</b></td><td class="mono">${esc(it.id)}</td><td class="mono">${short(it.tx)}</td><td class="num" style="text-align:right">${nf(it.block)}</td><td>${esc(rvState(it, s))}</td></tr>`).join('')}</tbody></table></div>
     <div class="pn-b"><p class="note" style="margin:0">고른 방법: 정답셋 ${nf(RV.sampling.strata.arbitrage.pool + RV.sampling.strata.not_arbitrage.pool + RV.sampling.strata.other.pool)}건을 예비 라벨(사람 확인 전) 기준 세 묶음으로 나눠 비율대로 무작위로 골랐습니다(시드 ${RV.seed}). 검증기 결과는 고르는 데 쓰지 않았습니다. 브라우저에는 초안과 확정 기록만 남고, 이 화면의 자료에는 비교용 값이 들어 있으니 저장 전에 페이지 원문을 열어 보지 않습니다.</p></div></section>`;
@@ -177,6 +187,7 @@ function rvFinish(it, rec) {
   const s = rvLoad();
   s.done[it.tx] = rec; delete s.drafts[it.tx]; s.name = rec.labeler;
   rvKeep(s);
+  if (rec.channel === 'browser') toast(`이 브라우저에만 저장했습니다. CSV 로 내려받아 주세요 (내려받지 않은 기록 ${rvUnsent(s)}건)`);
   route.keepScroll = true; route();
 }
 function rvSend(it, local) {
@@ -208,7 +219,11 @@ function renderReview(n) {
       fetch('/api/review/status').then(r => r.json()).then(j => { if (j && 'enabled' in j) { rvServer = j; const e = $('#rv-server'); if (e) e.textContent = rvServerText(j); } }).catch(() => {});
     return;
   }
-  if (s.done[it.tx]) return;
+  if (s.done[it.tx]) { if (s.done[it.tx].channel === 'browser') $('#rv-csv').addEventListener('click', rvDownload); return; }
+  // 입력할 때마다 초안을 조용히 저장한다: 창 크기가 바뀌거나 글꼴이 늦게 와서 화면을 다시 그려도 값이 남는다
+  const auto = () => { const t = rvLoad(); t.drafts[it.tx] = rvForm(); rvKeep(t, true); };
+  $('#rv-form').addEventListener('input', auto);
+  $('#rv-form').addEventListener('change', auto);
   $('#rv-send').addEventListener('click', () => rvSend(it, false));
   $('#rv-local').addEventListener('click', () => rvSend(it, true));
   $('#rv-draft').addEventListener('click', () => { const t = rvLoad(); t.drafts[it.tx] = rvForm(); rvKeep(t); toast('초안을 이 브라우저에 저장했습니다'); });

@@ -40,6 +40,10 @@ const tick = () => new Promise(r => setTimeout(r, 0));
   assert(run("rvCheck({label: 'arbitrage', labeler: ' '})").includes('이름'));
   assert(run("rvCheck({label: 'arbitrage', labeler: 'x'.repeat(41)})").includes('이름'));
   assert.equal(run("rvCheck({label: 'lp_redemption', labeler: '정'})"), null);
+  assert(run("rvCheck({label: 'arbitrage', note: 'a\\x01b', labeler: '정'})").includes('쓸 수 없는 글자'));
+  assert(run("rvCheck({label: 'arbitrage', note: '짝 없는 \\ud800', labeler: '정'})").includes('쓸 수 없는 글자'));
+  assert(run("rvCheck({label: 'arbitrage', labeler: '정\\t아'})").includes('이름'));   // 서버도 탭을 받지 않는다
+  assert.equal(run("rvCheck({label: 'arbitrage', note: '첫 줄\\n둘째\\t칸', labeler: '정'})"), null);
   assert.deepEqual(Object.keys(run('RV_LABEL')), review.labels);
 
   // CSV: 열은 review_items.json 의 columns (= review_labels.COLUMNS), 쉼표·따옴표·줄바꿈은 따옴표로 감싼다
@@ -49,6 +53,10 @@ const tick = () => new Promise(r => setTimeout(r, 0));
   assert(csv.includes('"쉼표, ""따옴표""\n줄"'));
   assert(csv.includes('AS001,0xab,unclear,0,1,'));
   assert(csv.endsWith(',t,g,,browser\n'));
+  ctx.recs = [{ ...ctx.recs[0], note: '=1+2', labeler: '@정' }, { ...ctx.recs[0], note: '-\n"x"' }];
+  const fx = run('rvCsv(recs)').split('\n');
+  assert(fx[1].includes(",'=1+2,'@정,"));     // 엑셀 수식 방지 (review_labels.read_csv 가 뗀다)
+  assert(fx[2].includes(',"\'-'));
 
   // 실제 자료 30건: 저장 전 화면에는 검증기 판단·예비 라벨이 없다 (블라인드)
   assert.equal(review.items.length, 30);
@@ -140,6 +148,24 @@ const tick = () => new Promise(r => setTimeout(r, 0));
   saved = JSON.parse(store['radius-review-v1']);
   assert.equal(saved.done[it1.tx].channel, 'browser');
   assert.match(saved.done[it1.tx].reviewed_at, /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/);
+  assert(toasts.some(t => t.includes('내려받지 않은 기록 1건')));
+  // 확정 뒤 비교 화면에 내려받기 단추, 목록에 남은 건수 경고
+  run(`renderReview('${it1.n}')`);
+  assert(text(main.innerHTML).includes('CSV 내려받기 (내려받지 않은 기록 1건)'));
+  run('renderReview(null)');
+  assert(text(main.innerHTML).includes('내려받지 않은 기록 1건') && main.innerHTML.includes('id="rv-unsent"'));
+  // 내려받으면 남은 건수가 0 이 된다 (내려받은 CSV 에는 두 기록 모두)
+  let blobs = [], clicks = 0;
+  ctx.Blob = function (parts) { blobs.push(parts.join('')); };
+  ctx.URL = { createObjectURL: () => 'blob:x' };
+  ctx.document.body = { appendChild() {} };
+  ctx.document.createElement = () => ({ click() { clicks++; }, remove() {} });
+  run('rvDownload()');
+  assert.equal(clicks, 1);
+  assert.equal(blobs[0].trim().split('\n').length, 3);
+  assert.equal(run('rvUnsent(rvLoad())'), 0);
+  run('renderReview(null)');
+  assert(!main.innerHTML.includes('id="rv-unsent"'));
   ctx.both = [saved.done[it0.tx], saved.done[it1.tx]];
   const out = run('rvCsv(both)').trim().split('\n');
   assert.equal(out.length, 3);
@@ -155,8 +181,17 @@ const tick = () => new Promise(r => setTimeout(r, 0));
   run('renderReview(null)');
   const lt2 = text(main.innerHTML);
   assert(lt2.includes('2/30 저장') && lt2.includes('서버에 저장') && lt2.includes('CSV 용 확정') && lt2.includes('초안'));
+  // 입력하면 초안이 자동 저장되어, 다시 그려도(창 크기 변경·글꼴 로드) 값이 남는다
+  const it3 = review.items[3];
+  run(`renderReview('${it3.n}')`);
+  form('lp_redemption', '적던 메모');
+  els['#rv-form'].listeners.input();
+  saved = JSON.parse(store['radius-review-v1']);
+  assert.deepEqual([saved.drafts[it3.tx].label, saved.drafts[it3.tx].note], ['lp_redemption', '적던 메모']);
+  run(`renderReview('${it3.n}')`);
+  assert(main.innerHTML.includes('value="lp_redemption" checked') && main.innerHTML.includes('>적던 메모</textarea>'));
   // 망가진 저장소도 빈 값으로 읽는다
   store['radius-review-v1'] = '{not json';
-  assert.deepEqual(JSON.parse(JSON.stringify(run('rvLoad()'))), { name: '', drafts: {}, done: {} });
+  assert.deepEqual(JSON.parse(JSON.stringify(run('rvLoad()'))), { name: '', drafts: {}, done: {}, exported: {} });
   console.log('Review page: blind form, comparison after save, CSV, server and no-server paths passed');
 })().catch(e => { console.error(e); process.exit(1); });

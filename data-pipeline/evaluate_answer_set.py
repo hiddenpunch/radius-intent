@@ -157,7 +157,8 @@ def confusion(rows):
 
 
 def precision_counts(rows):
-    pos = [r for r in rows if r["status"] == "arbitrage_validated"]
+    """(arbitrage, validated) over validated rows; `unclear` labels are left out like everywhere else."""
+    pos = [r for r in rows if r["status"] == "arbitrage_validated" and r["label"] != "unclear"]
     return sum(r["label"] == "arbitrage" for r in pos), len(pos)
 
 

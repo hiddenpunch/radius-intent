@@ -112,7 +112,8 @@ class ReviewApiTest(unittest.TestCase):
         bad = [body(tx_hash="0x12"), body(tx_hash="0x" + "g" * 64), body(tx_hash=None), body(label="arb"),
                body(label="unclear", note=" "), body(liquidation=2), body(flash_loan="yes"), body(flash_loan=0.5),
                body(note="x" * (rl.NOTE_MAX + 1)), body(note="a\x00b"), body(labeler=""), body(labeler="x" * 41),
-               body(labeler="a\nb"), body(guide_version="label-guide-v0"), body(id="AS001; DROP"), [1, 2]]
+               body(labeler="a\nb"), body(labeler="a\tb"), body(note="짝 없는 \ud800"), body(labeler="\udc00"),
+               body(guide_version="label-guide-v0"), body(id="AS001; DROP"), [1, 2]]
         for b in bad:
             code, res = self.post(b)
             self.assertEqual(code, 400, b)
@@ -143,7 +144,7 @@ class ReviewApiTest(unittest.TestCase):
         os.environ["REVIEW_TOKEN"] = TOKEN
         self.post(body(label="arbitrage", labeler="A"))
         self.post(body(label="not_arbitrage", labeler="A", note='쉼표, "따옴표"\n둘째 줄'))
-        self.post(body(tx_hash="0x" + "cd" * 32, label="lp_redemption", labeler="B"))
+        self.post(body(tx_hash="0x" + "cd" * 32, label="lp_redemption", labeler="B", note="=1+2 수식 아님"))
         code, b, headers = self.req("GET", "/api/review/export", token=TOKEN)
         self.assertEqual(code, 200)
         self.assertTrue(headers["Content-Type"].startswith("text/csv"))
@@ -151,10 +152,12 @@ class ReviewApiTest(unittest.TestCase):
         self.assertEqual(list(rows[0]), list(rl.COLUMNS))
         self.assertEqual(len(rows), 3)
         self.assertEqual(rows[1]["note"], '쉼표, "따옴표"\n둘째 줄')
+        self.assertEqual(rows[2]["note"], "'=1+2 수식 아님")  # 엑셀이 수식으로 읽지 않게
         p = server.STATE / "export.csv"
         p.write_bytes(b)
         records, rejected = rl.read_csv(p)
         self.assertEqual((len(records), rejected), (3, []))
+        self.assertEqual(records[2]["note"], "=1+2 수식 아님")  # 읽을 때 ' 를 뗀다
         labels, conflicts = rl.resolve(records)
         self.assertEqual((labels[TX]["label"], labels["0x" + "cd" * 32]["label"], conflicts), ("not_arbitrage", "lp_redemption", {}))
         self.assertNotIn(TOKEN.encode(), b)

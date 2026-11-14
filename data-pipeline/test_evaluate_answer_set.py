@@ -42,6 +42,7 @@ class HelperTests(unittest.TestCase):
         rows = [dict(status="arbitrage_validated", label="arbitrage"), dict(status="arbitrage_validated", label="not_arbitrage"),
                 dict(status="hold", label="arbitrage")]
         self.assertEqual(ev.precision_counts(rows), (1, 2))
+        self.assertEqual(ev.precision_counts(rows + [dict(status="arbitrage_validated", label="unclear")]), (1, 2))  # unclear 제외
         c = ev.confusion(rows)
         self.assertEqual((c["arbitrage"]["arbitrage_validated"], c["arbitrage"]["hold"], c["not_arbitrage"]["arbitrage_validated"]), (1, 1, 1))
 
@@ -193,6 +194,28 @@ class HumanLabelTests(unittest.TestCase):
             text = text.replace(digest, "")
         self.assertIsNone(re.search(r"0x[0-9a-fA-F]{40}", text))
         self.assertIsNone(re.search(r"[0-9a-fA-F]{64}", text))
+
+    def test_with_real_data_unclear_on_validated_leaves_precision(self):
+        """검증된 정답셋 거래를 사람이 unclear 로 두면 맨 위 정밀도 분모가 1 줄고, 오류로 세지 않는다."""
+        root = find_root()
+        if root is None:
+            self.skipTest("radius-data not available")
+        base = ev.evaluate_all(root)
+        h = next(r["tx_hash"] for r in ev.build_rows(ev.load_inputs(root)[1])
+                 if r["source"] == "answer_set" and r["status"] == "arbitrage_validated" and r["label"] == "arbitrage")
+        with tempfile.TemporaryDirectory() as d:
+            p = pathlib.Path(d) / "human.csv"
+            with open(p, "w", encoding="utf-8", newline="") as f:
+                csv.writer(f).writerows([["tx_hash", "label", "note", "labeler"], [h, "unclear", "로그만으로는 판단이 어렵다", "A"]])
+            out = ev.evaluate_all(root, human_labels=p)
+        b, o = base["precision_detail"]["answer_set"], out["precision_detail"]["answer_set"]
+        self.assertEqual((o["k"], o["n"]), (b["k"] - 1, b["n"] - 1))
+        self.assertEqual(o["value"], 1.0)
+        v2 = out["versions"]["v2"]["all_labelled"]["precision"]
+        self.assertEqual((o["k"], o["n"]), (v2["k"], v2["n"]))
+        self.assertEqual(out["precision_detail"]["combined"]["n"], base["precision_detail"]["combined"]["n"] - 1)
+        self.assertEqual(sum(s["precision"]["n"] for s in out["by_stratum"].values()), o["n"])
+        self.assertEqual(out["hard_errors"], base["hard_errors"])
 
 
 if __name__ == "__main__":
