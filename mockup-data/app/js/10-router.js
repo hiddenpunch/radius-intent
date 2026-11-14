@@ -11,6 +11,7 @@ function route() {
   else if (parts[0] === 'screen' && SR) { renderSide('screen'); clearInterval(srLiveTimer); if (srByAddr(parts[1])) renderScreenAddr(srByAddr(parts[1])); else if (/^0x[0-9a-f]{40}$/i.test(parts[1] || '')) renderScreenLive(parts[1].toLowerCase()); else renderScreenList(parts[1] === 'f' && (SR_GROUP[parts[2]] || parts[2] === 'rep') ? parts[2] : null); }
   else if (parts[0] === 'evidence' && DE) { renderSide('evidence'); renderEvidence(); }
   else if (parts[0] === 'liquidation' && typeof LQ !== 'undefined' && LQ) { renderSide('liquidation'); renderLiquidation(); }
+  else if (parts[0] === 'sandwich' && SW) { renderSide('sandwich'); renderSandwich(); }
   else if (parts[0] === 'verify' && VF) { renderSide('verify'); renderVerify(parts[1] || null); }
   else if (parts[0] === 'compare') { renderSide('compare'); renderCompare(); }
   else if (parts[0] === 'live' && parts[1]) { renderSide(''); renderLive(parts[1].toLowerCase()); }
