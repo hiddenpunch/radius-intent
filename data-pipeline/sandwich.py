@@ -6,6 +6,9 @@ A sandwich (same block, same market, ordered by transaction index then log index
   B  attacker A swaps Y -> X on M (it sells what it bought)
   closure: the Y sold at B equals the Y bought at F within CLOSURE_TOLERANCE (a closed round trip)
   gain:    A got more X back at B than it paid at F (same-token net increase); gas is then deducted.
+  payout:  ETH that left the attacker group in that block other than as gas (e.g. a direct payment to the block
+           builder after unwrapping WETH; WETH9 Withdrawal emits no Transfer), from the group's native balance
+           before / after the block (eth_getBalance) and its wrap-adjusted WETH change; deducted as well.
 Attacker identity is checked twice, by the sending EOA and by the called contract (front and back may use
 different EOAs behind one bot contract); public routers are never an identity. A back-run is the next
 transaction after a swap on the same market, from another party, trading the opposite direction; it is
@@ -17,7 +20,8 @@ direction inside one market, so it runs on placeholder tokens ("token0"/"token1"
 
 Every RPC response is stored byte-for-byte (direct_evidence.Source format) under <root>/sandwich/cache/<chain>,
 so --offline recomputes the same results without network or API key. Free Alchemy plan: eth_getBlockReceipts,
-eth_getBlockByNumber and eth_call at past blocks work on Base and Ethereum mainnet with the same key.
+eth_getBlockByNumber, eth_call and eth_getBalance at past blocks work on Base and Ethereum mainnet with the same key.
+Online invocations append their request counts to <root>/sandwich/requests_log.jsonl; --offline adds nothing.
 
 Usage:
   RADIUS_ENV_FILE=/path/to/.env python3 data-pipeline/sandwich.py --root <radius-data>
@@ -37,20 +41,21 @@ import urllib.request
 from pathlib import Path
 
 from pipeline import digest, encoded, integer, now, write_json
-from direct_evidence import (PUBLIC_ROUTERS, V4_POSITION_MANAGER, VAULT_SWAP_KINDS, WETH, ZERO, RPCError, Source,
-                             Verifier, classify_logs, decode_any_swap, decode_vault_swap, env_key, find_cycles,
-                             net_deltas)
+from direct_evidence import (PUBLIC_ROUTERS, V4_POSITION_MANAGER, VAULT_SWAP_KINDS, WETH, WETH_DEPOSIT,
+                             WETH_WITHDRAWAL, ZERO, RPCError, Source, Verifier, address_topic, classify_logs,
+                             decode_any_swap, decode_vault_swap, env_key, find_cycles, net_deltas)
 from evaluate_answer_set import wilson
 from verify_atomic import decimal, words
 from verify_pokt import keccak256
 
 ROOT = Path(__file__).resolve().parent.parent
-VERSION = "sandwich-v1"
+VERSION = "sandwich-v2"
 # The Y sold back must equal the Y bought within 1e-4. In the 2026-09-18 Ethereum hour (base-mev-check.md 4.2)
 # the closure ratio of same-block round trips had an empty bin at 1 +/- 1e-3 between closed round trips and
 # large directional traders; the cut sits inside that gap.
 CLOSURE_TOLERANCE = Fraction(1, 10_000)
 LOOSE_TOLERANCE = Fraction(1, 10)  # +/-10%: the "strong signature" of arXiv:2601.19570, reported for comparison only
+NEAR_TOLERANCE = Fraction(1, 1_000)  # loose round trips with 1e-4 < |closure - 1| <= 1e-3: how close the cut is
 MIN_INTERVAL = 0.2  # seconds between request starts over all threads (<= 5 requests per second)
 RETRIES = 10
 PLACEHOLDER = ("token0", "token1")
@@ -75,10 +80,12 @@ ENTRY_POINTS = frozenset(PUBLIC_ROUTERS) | {
 RUNS = {
     "answer_set": dict(chain="base", label="정답셋 3개 구간 (60블록)"),
     "base_1h": dict(chain="base", label="Base 연속 1시간", start=51_454_088, end=51_455_913),
-    "eth_1h": dict(chain="eth", label="이더리움 같은 시간대 1시간", start=26_001_213, end=26_001_512),
+    "eth_1h": dict(chain="eth", label="이더리움 비슷한 시간대 1시간", start=26_001_213, end=26_001_512),
     "random300_validated": dict(chain="base", label="300개 주소의 검증된 아비트라지 거래가 있는 블록"),
 }
 VALIDATED_RESULTS = "direct_evidence/random300_v2/results.json"
+# One JSON line per online invocation of a run (offline reruns add nothing), so request counts survive --offline.
+REQUESTS_LOG = "requests_log.jsonl"
 ANSWER_SET = "answer_set/candidates.json"
 
 
@@ -156,6 +163,11 @@ class ChainVerifier(Verifier):
 
 # ------------------------------------------------------------------ pure detection (tested offline)
 
+def fee_of(r):
+    """Fee the sender paid for one transaction: gasUsed x effectiveGasPrice + l1Fee (OP-stack L1 data fee)."""
+    return integer(r["gasUsed"]) * integer(r.get("effectiveGasPrice") or "0x0") + integer(r.get("l1Fee") or "0x0")
+
+
 def block_swaps(block, receipts):
     """Successful swaps of one block, one record per Swap log, with the sending EOA, the called contract and the
     transaction fee (gasUsed x effectiveGasPrice + l1Fee). Tokens are placeholders (direction inside a market)."""
@@ -170,9 +182,8 @@ def block_swaps(block, receipts):
             continue
         stats["swap_transactions"] += 1
         party = dict(block=block, tx_index=integer(r["transactionIndex"]), tx=r["transactionHash"].lower(),
-                     eoa=r["from"].lower(), contract=(r.get("to") or "").lower(),
-                     fee_wei=integer(r["gasUsed"]) * integer(r.get("effectiveGasPrice") or "0x0")
-                     + integer(r.get("l1Fee") or "0x0"))
+                     eoa=r["from"].lower(), contract=(r.get("to") or "").lower(), fee_wei=fee_of(r),
+                     gas_price_wei=integer(r.get("effectiveGasPrice") or "0x0"))
         for log in logs:
             stats["swap_logs"] += 1
             try:
@@ -241,13 +252,14 @@ def find_sandwiches(swaps, key="eoa", tolerance=CLOSURE_TOLERANCE, excluded=ENTR
 
 
 def union_sandwiches(swaps, tolerance=CLOSURE_TOLERANCE, excluded=ENTRY_POINTS):
-    """EOA pass, then contract pass; a (front tx, back tx, market) found by both is kept once (first key)."""
-    seen, out = set(), []
+    """EOA pass, then contract pass. A swap (tx, log index) is a front or back leg at most once over both passes:
+    a contract-pass triple reusing a leg of an EOA-pass triple is dropped (the same triple found twice included)."""
+    used, out = set(), []
     for key in ("eoa", "contract"):
         for t in find_sandwiches(swaps, key, tolerance, excluded):
-            k = (t["front"]["tx"], t["back"]["tx"], t["market"])
-            if k not in seen:
-                seen.add(k)
+            legs = {(t["front"]["tx"], t["front"]["log_index"]), (t["back"]["tx"], t["back"]["log_index"])}
+            if not legs & used:
+                used |= legs
                 out.append(t)
     return out
 
@@ -325,37 +337,80 @@ def cycle_view_for(swaps, weth):
     return out
 
 
+def eth_in_base(wei, front, weth):
+    """ETH amount in the base token (paid at F): 1:1 when base is (W)ETH, at F's execution rate when the other
+    token is (W)ETH, otherwise None. Returns (amount or None, basis)."""
+    base, other = front["token_in"], front["token_out"]
+    if is_eth(base, weth):
+        return Fraction(wei), "base token is ETH/WETH"
+    if is_eth(other, weth) and front["amount_out"]:
+        return Fraction(wei * front["amount_in"], front["amount_out"]), "front execution rate"
+    return None, "no ETH leg: gas not converted"
+
+
 def money(front, back, weth):
     """Attacker's same-token result with real tokens. base = token paid at F and received at B.
-    gas = both fees. Gas is converted when base is (W)ETH, or when the other token is (W)ETH (at F's execution
-    rate); otherwise net stays None."""
+    gas = both fees, converted by eth_in_base; otherwise net stays None."""
     base, other = front["token_in"], front["token_out"]
     gain = back["amount_out"] - front["amount_in"]
     gas = front["fee_wei"] + back["fee_wei"]
-    if is_eth(base, weth):
-        gas_in_base, basis = Fraction(gas), "base token is ETH/WETH"
-    elif is_eth(other, weth) and front["amount_out"]:
-        gas_in_base, basis = Fraction(gas * front["amount_in"], front["amount_out"]), "front execution rate"
-    else:
-        gas_in_base, basis = None, "no ETH leg: gas not converted"
+    gas_in_base, basis = eth_in_base(gas, front, weth)
     net = None if gas_in_base is None else gain - gas_in_base
     return dict(base_token=base, other_token=other, gain_raw=gain, gas_wei=gas, gas_in_base=gas_in_base,
                 gas_basis=basis, net_raw=net, profitable=None if net is None else net > 0,
                 leftover_other_raw=front["amount_out"] - back["amount_in"])
 
 
-def attacker_delta(receipts, accounts, token):
-    """Token delta of the attacker group over the given receipts from ERC-20 Transfer logs (WETH wraps ignored)."""
-    total = 0
+def weth_wraps(logs, weth, accounts):
+    """(deposit_wei, withdrawal_wei) of the chain's WETH by the given accounts. classify_logs only knows Base WETH,
+    so the chain's WETH is matched here; WETH9 emits no Transfer for either."""
+    deposit = withdrawal = 0
+    for log in logs:
+        topics = [t.lower() for t in log["topics"]]
+        if (log["address"].lower() == weth and len(topics) == 2 and topics[0] in (WETH_DEPOSIT, WETH_WITHDRAWAL)
+                and address_topic(topics[1]) in accounts):
+            if topics[0] == WETH_DEPOSIT:
+                deposit += integer(log["data"])
+            else:
+                withdrawal += integer(log["data"])
+    return deposit, withdrawal
+
+
+def attacker_delta(receipts, accounts, weth):
+    """Attacker group's flows over the given receipts: ERC-20 Transfer deltas by token, and the chain WETH's
+    Deposit / Withdrawal by the group (direct_evidence.wrap_adjusted with the chain's WETH).
+    Returns dict(transfers={token: delta}, deposit_wei, withdrawal_wei, weth_change) where weth_change is the
+    group's WETH balance change: Transfer delta + deposits - withdrawals."""
+    transfers, deposit, withdrawal = Counter(), 0, 0
     for r in receipts:
-        total += net_deltas(classify_logs(r["logs"])["transfers"], accounts).get(token, 0)
-    return total
+        transfers.update(net_deltas(classify_logs(r["logs"])["transfers"], accounts))
+        d, w = weth_wraps(r["logs"], weth, accounts)
+        deposit, withdrawal = deposit + d, withdrawal + w
+    return dict(transfers={k: v for k, v in transfers.items() if v}, deposit_wei=deposit, withdrawal_wei=withdrawal,
+                weth_change=transfers.get(weth, 0) + deposit - withdrawal)
+
+
+def eth_payout(m, delta, flow, weth, legs_only=True):
+    """ETH that left the attacker group in the block other than as gas (wei), or None when it cannot be told.
+
+    expected ETH+WETH change of the group from the swaps = gain if base is (W)ETH, the leftover if the other token
+    is (W)ETH, else 0; observed = native balance change + fees the group's EOAs paid (`flow`) + WETH change in F and
+    B (`delta`). payout = expected - observed. Told only when F and B are the group's only transactions in the
+    block (the balance spans the whole block), each holds no swap but its sandwich leg (`legs_only`; another swap
+    would move ETH/WETH the expectation does not know), and the group's Transfer delta of the base token equals the
+    swap gain. Where the ETH went is not visible without traces."""
+    if (flow is None or not legs_only or flow["group_transactions"] != 2
+            or delta["transfers"].get(m["base_token"], 0) != m["gain_raw"]):
+        return None
+    expected = (m["gain_raw"] if is_eth(m["base_token"], weth) else 0) + \
+        (m["leftover_other_raw"] if is_eth(m["other_token"], weth) else 0)
+    return expected - (flow["kept_wei"] + delta["weth_change"])
 
 
 def swap_view(s):
     return dict(tx=s["tx"], tx_index=s["tx_index"], log_index=s["log_index"], eoa=s["eoa"], contract=s["contract"],
                 token_in=s["token_in"], token_out=s["token_out"], amount_in=str(s["amount_in"]),
-                amount_out=str(s["amount_out"]), fee_wei=str(s["fee_wei"]))
+                amount_out=str(s["amount_out"]), fee_wei=str(s["fee_wei"]), gas_price_wei=str(s["gas_price_wei"]))
 
 
 def ratio(k, n):
@@ -385,6 +440,22 @@ def token_meta(src, token, block, weth):
     if token == weth and meta["symbol"] is None:
         meta["symbol"] = "WETH"
     return meta
+
+
+def balance_flow(src, block, receipts, accounts):
+    """Native ETH of the attacker group over one block: balance after minus before (eth_getBalance at block and
+    block - 1, one pair per account), plus the fees its EOAs paid in the block, = ETH kept (received minus sent,
+    gas excluded). group_transactions counts the block's receipts sent by or to the group. None if a balance
+    cannot be read."""
+    try:
+        change = sum(int(src.call("eth_getBalance", [a, hex(block)]), 16)
+                     - int(src.call("eth_getBalance", [a, hex(block - 1)]), 16) for a in sorted(accounts))
+    except RPCError:
+        return None
+    mine = [r for r in receipts if r["from"].lower() in accounts or (r.get("to") or "").lower() in accounts]
+    fees = sum(fee_of(r) for r in receipts if r["from"].lower() in accounts)
+    return dict(group_transactions=len(mine), balance_change_wei=str(change), fees_wei=str(fees),
+                kept_wei=change + fees)
 
 
 def real_swaps(verifier, receipt):
@@ -445,8 +516,15 @@ def run_blocks(src, chain, blocks, to_block, progress=print, workers=1):
             m = money(real_f, real_b, weth) if real_f and real_b else None
             accounts = {t["front"]["eoa"], t["back"]["eoa"]} | ({t["front"]["contract"], t["back"]["contract"]}
                                                                 - ENTRY_POINTS - {""})
-            delta = (attacker_delta([by_tx[t["front"]["tx"]], by_tx[t["back"]["tx"]]], accounts, m["base_token"])
-                     if m else None)
+            delta = attacker_delta([by_tx[t["front"]["tx"]], by_tx[t["back"]["tx"]]], accounts, weth) if m else None
+            # native balances only for gainful triples with known tokens (2 eth_getBalance per group account)
+            flow = balance_flow(src, block, receipts, accounts) if m and t["is_sandwich"] else None
+            legs_only = all(len(c["swap_logs"]) + len(c["vault_swap_logs"]) == 1
+                            for c in (classify_logs(by_tx[t[k]["tx"]]["logs"]) for k in ("front", "back")))
+            payout = eth_payout(m, delta, flow, weth, legs_only) if m else None
+            payout_in_base = None if payout is None else eth_in_base(max(payout, 0), real_f, weth)[0]
+            net_after = (None if payout_in_base is None or m["net_raw"] is None
+                         else m["net_raw"] - payout_in_base)
             sandwiches.append(dict(
                 block=t["block"], market=t["market"], kind=t["kind"], detected_by=t["detected_by"],
                 attacker=t["attacker"], closure=decimal(t["closure"]), index_gap=t["index_gap"],
@@ -464,9 +542,20 @@ def run_blocks(src, chain, blocks, to_block, progress=print, workers=1):
                     gas_wei=str(m["gas_wei"]), gas_basis=m["gas_basis"],
                     gas_in_base=None if m["gas_in_base"] is None else decimal(m["gas_in_base"]),
                     net_raw=None if m["net_raw"] is None else decimal(m["net_raw"]), profitable=m["profitable"],
-                    leftover_other_raw=str(m["leftover_other_raw"])),
-                transfer_delta_base=None if delta is None else str(delta),
-                transfer_matches_swaps=None if delta is None else delta == m["gain_raw"],
+                    leftover_other_raw=str(m["leftover_other_raw"]),
+                    payout_wei=None if payout is None else str(payout),
+                    payout_in_base=None if payout_in_base is None else decimal(payout_in_base),
+                    net_after_payout_raw=None if net_after is None else decimal(net_after),
+                    profitable_after_payout=None if net_after is None else net_after > 0),
+                # Transfer logs of the base token agree with the swap decoding (a decoding check, not what was kept)
+                transfer_delta_base=None if delta is None else str(delta["transfers"].get(m["base_token"], 0)),
+                transfer_matches_swaps=None if delta is None else delta["transfers"].get(m["base_token"], 0) == m["gain_raw"],
+                # WETH the group wrapped / unwrapped in F and B (chain WETH), its WETH change, native balance check
+                wraps=None if delta is None else dict(deposit_wei=str(delta["deposit_wei"]),
+                                                      withdrawal_wei=str(delta["withdrawal_wei"]),
+                                                      unwrapped_wei=str(delta["withdrawal_wei"] - delta["deposit_wei"]),
+                                                      weth_change_wei=str(delta["weth_change"])),
+                eth_balance=None if flow is None else dict(flow, kept_wei=str(flow["kept_wei"])),
                 explorer=cfg["explorer"]))
         backs = {t["back"]["tx"] for t in found}
         for p in find_backruns(swaps, skip_backs=backs):
@@ -498,6 +587,7 @@ def segment_spread(stats):
 def summarize(chain, blocks, swaps, stats, sandwiches, loose, backruns, null_counts):
     hits = [t for t in sandwiches if t["is_sandwich"]]
     priced = [t for t in hits if t["money"] and t["money"]["profitable"] is not None]
+    paid = [t for t in hits if t["money"] and t["money"]["profitable_after_payout"] is not None]
     nblocks, opp = stats.get("blocks", 0), opportunities(swaps)
     return dict(
         blocks=nblocks, transactions=stats.get("transactions", 0), failed=stats.get("failed", 0),
@@ -515,7 +605,15 @@ def summarize(chain, blocks, swaps, stats, sandwiches, loose, backruns, null_cou
         sandwich_kinds=dict(Counter(t["kind"] for t in hits)),
         transfer_matches_swaps=sum(bool(t["transfer_matches_swaps"]) for t in hits),
         profit_priced=len(priced), profitable_after_gas=ratio(sum(t["money"]["profitable"] for t in priced), len(priced)),
+        unwrapped=sum(int((t["wraps"] or {}).get("unwrapped_wei", "0")) > 0 for t in hits),
+        payout_measured=sum(t["money"] is not None and t["money"]["payout_wei"] is not None for t in hits),
+        payout_positive=sum(t["money"] is not None and int(t["money"]["payout_wei"] or 0) > 0 for t in hits),
+        profit_priced_after_payout=len(paid),
+        profitable_after_payout=ratio(sum(t["money"]["profitable_after_payout"] for t in paid), len(paid)),
+        front_cheaper_than_victims=sum(int(t["front"]["gas_price_wei"]) < min(int(v["gas_price_wei"]) for v in t["victims"])
+                                       for t in hits),
         loose_round_trips=len(loose),
+        loose_near=sum(CLOSURE_TOLERANCE < abs(Fraction(x["closure"]) - 1) <= NEAR_TOLERANCE for x in loose),
         backruns_adjacent=len(backruns), backrun_arbitrage=sum(b["cycle"] for b in backruns),
         per_block=ratio(len(hits), nblocks), per_opportunity=ratio(len(hits), opp),
         backrun_per_block=round(len(backruns) / nblocks, 4) if nblocks else None,
@@ -566,6 +664,14 @@ def plan_blocks(root, name):
     return blocks, d["to_block"], hashes
 
 
+def logged_requests(out, name):
+    """Online invocations of one run recorded in REQUESTS_LOG (oldest first)."""
+    path = out / REQUESTS_LOG
+    if not path.exists():
+        return []
+    return [r for r in map(json.loads, path.read_text().splitlines()) if r["run"] == name]
+
+
 def run(root, name, key, offline, workers, progress=print):
     cfg = RUNS[name]
     out = root / "sandwich"
@@ -573,15 +679,22 @@ def run(root, name, key, offline, workers, progress=print):
     blocks, to_block, hashes = plan_blocks(root, name)
     swaps, stats, sandwiches, loose, backruns = run_blocks(src, cfg["chain"], blocks, to_block, progress, workers)
     null_counts = shuffled_control(swaps)
+    times = block_times(src, blocks)
+    if not offline:
+        with (out / REQUESTS_LOG).open("a") as log:
+            log.write(encoded(dict(run=name, at=now(), new_requests=src.requests, http_requests=src.http_requests,
+                                   source="this module, online invocation")) + "\n")
     result = dict(version=VERSION, generated_at=now(), name=name, label=cfg["label"], chain=cfg["chain"],
-                  first_block=blocks[0], last_block=blocks[-1], to_block=to_block, block_times=block_times(src, blocks),
+                  first_block=blocks[0], last_block=blocks[-1], to_block=to_block, block_times=times,
                   code_sha256=digest(Path(__file__).read_bytes()), new_requests=src.requests,
-                  http_requests=src.http_requests, closure_tolerance=str(CLOSURE_TOLERANCE),
+                  http_requests=src.http_requests, online_requests=logged_requests(out, name),
+                  closure_tolerance=str(CLOSURE_TOLERANCE),
                   loose_tolerance=str(LOOSE_TOLERANCE),
                   summary=summarize(cfg["chain"], blocks, swaps, stats, sandwiches, loose, backruns, null_counts),
                   sandwiches=sandwiches, loose=loose, backruns=backruns,
-                  scope="Same-block, same-market patterns from receipts; not labels. Internal ETH transfers "
-                        "(e.g. builder payments) are not observed.")
+                  scope="Same-block, same-market patterns from receipts; not labels. ETH that left the attacker "
+                        "group (payout_wei) is measured from balances; where it went (e.g. the block builder) is not "
+                        "observed without traces.")
     if hashes is not None:
         result["validated_check"] = membership(hashes, sandwiches, loose, backruns)
     write_json(out / f"{name}.json", result)
@@ -621,6 +734,7 @@ def main():
                                   runs={n: dict(label=r["label"], chain=r["chain"], first_block=r["first_block"],
                                                 last_block=r["last_block"], block_times=r["block_times"],
                                                 new_requests=r["new_requests"], http_requests=r["http_requests"],
+                                                online_requests=r.get("online_requests", []),
                                                 summary=r["summary"]) for n, r in runs.items()},
                                   this_invocation=totals, cache_responses=cache_requests(args.root / "sandwich")))
 

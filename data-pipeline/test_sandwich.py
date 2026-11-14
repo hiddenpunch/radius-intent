@@ -11,7 +11,7 @@ from pathlib import Path
 from unittest import mock
 
 import sandwich as sw
-from direct_evidence import V3, WETH, ZERO
+from direct_evidence import V3, WETH, WETH_DEPOSIT, WETH_WITHDRAWAL, ZERO
 from pipeline import TRANSFER
 
 A_EOA, A_BOT, A_EOA2 = "0x" + "a0" * 20, "0x" + "ab" * 20, "0x" + "a2" * 20
@@ -43,6 +43,15 @@ def receipt(index, sender, to, logs, status=1, gas=100_000, price=10, l1=0):
 def swap(index, sender, to, amount0, amount1, pool=POOL, li=None):
     """token0 into the pool when amount0 > 0 (pool view)."""
     return receipt(index, sender, to, [v3_log(index * 10 if li is None else li, pool, amount0, amount1, to)])
+
+
+def transfer(i, token, a, b, amount):
+    return dict(address=token, topics=[TRANSFER, topic_of(a), topic_of(b)], data="0x" + word(amount), logIndex=hex(i))
+
+
+def wrap_log(i, weth, kind, account, amount):
+    return dict(address=weth, topics=[WETH_DEPOSIT if kind == "deposit" else WETH_WITHDRAWAL, topic_of(account)],
+                data="0x" + word(amount), logIndex=hex(i))
 
 
 def sandwich_block(back_in=50, back_out=105, victim=(200, -90), front_eoa=A_EOA, back_eoa=A_EOA, bot=A_BOT,
@@ -137,6 +146,19 @@ class Detection(unittest.TestCase):
         self.assertEqual(len(found[0]["victims"]), 2)
         self.assertEqual(found[0]["index_gap"], 3)
 
+    def test_union_uses_a_leg_once_over_both_keys(self):
+        # EOA pass pairs F with B2 (same EOA); contract pass would pair the same F with B1 (same bot): dropped
+        rec = [swap(0, A_EOA, A_BOT, 100, -50), swap(1, V_EOA, V_APP, 10, -4), swap(2, A_EOA2, A_BOT, -105, 50),
+               swap(3, A_EOA, B_BOT, -106, 50)]
+        rows = swaps_of(rec)
+        self.assertEqual([t["back"]["tx_index"] for t in sw.find_sandwiches(rows, "eoa")], [3])
+        self.assertEqual([t["back"]["tx_index"] for t in sw.find_sandwiches(rows, "contract")], [2])
+        found = sw.union_sandwiches(rows)
+        self.assertEqual([(t["detected_by"], t["front"]["tx_index"], t["back"]["tx_index"]) for t in found],
+                         [("eoa", 0, 3)])
+        # the same triple from both keys is kept once
+        self.assertEqual(len(sw.union_sandwiches(swaps_of(sandwich_block()))), 1)
+
     def test_backruns(self):
         rec = [swap(4, V_EOA, V_APP, 100, -50), swap(5, B_EOA, B_BOT, -99, 50), swap(7, V_EOA, V_APP, 100, -50),
                swap(9, B_EOA, B_BOT, -99, 50)]
@@ -181,6 +203,62 @@ class Detection(unittest.TestCase):
         self.assertIsNone(m["net_raw"])
         self.assertIsNone(m["profitable"])
 
+    def test_weth_wraps_use_the_chain_weth(self):
+        eth_weth = "0x" + "ee" * 20
+        logs = [wrap_log(1, eth_weth, "withdrawal", A_BOT, 8), wrap_log(2, eth_weth, "deposit", A_EOA, 3),
+                wrap_log(3, WETH, "withdrawal", A_BOT, 100),       # Base WETH on another chain: not this chain's WETH
+                wrap_log(4, eth_weth, "withdrawal", V_EOA, 50)]    # not the attacker group
+        self.assertEqual(sw.weth_wraps(logs, eth_weth, {A_EOA, A_BOT}), (3, 8))
+        self.assertEqual(sw.weth_wraps(logs, WETH, {A_EOA, A_BOT}), (0, 100))
+
+    def test_attacker_delta_counts_unwraps(self):
+        # case-1 shape: the bot gains 9 WETH by Transfers and unwraps 8 of them in the back transaction
+        eth_weth = "0x" + "ee" * 20
+        f = receipt(0, A_EOA, A_BOT, [transfer(1, eth_weth, A_BOT, POOL, 100), transfer(2, TKN, POOL, A_BOT, 50)])
+        b = receipt(2, A_EOA, A_BOT, [transfer(3, TKN, A_BOT, POOL, 50), transfer(4, eth_weth, POOL, A_BOT, 109),
+                                      wrap_log(5, eth_weth, "withdrawal", A_BOT, 8)])
+        d = sw.attacker_delta([f, b], {A_EOA, A_BOT}, eth_weth)
+        self.assertEqual(d["transfers"], {eth_weth: 9})  # Transfer logs alone agree with the swap gain
+        self.assertEqual((d["deposit_wei"], d["withdrawal_wei"], d["weth_change"]), (0, 8, 1))
+
+    def test_eth_payout(self):
+        m = dict(base_token=WETH, other_token=TKN, gain_raw=9, leftover_other_raw=0)
+        delta = dict(transfers={WETH: 9}, deposit_wei=0, withdrawal_wei=8, weth_change=1)
+        paid = dict(group_transactions=2, kept_wei=0)  # the 8 ETH unwrapped did not stay with the group
+        kept = dict(group_transactions=2, kept_wei=8)  # ... or it did
+        self.assertEqual(sw.eth_payout(m, delta, paid, WETH), 8)
+        self.assertEqual(sw.eth_payout(m, delta, kept, WETH), 0)
+        # paid from the bot's own ETH without unwrapping: also a payout
+        self.assertEqual(sw.eth_payout(m, dict(delta, withdrawal_wei=0, weth_change=9), dict(paid, kept_wei=-5), WETH), 5)
+        # not told: another group transaction in the block, another swap in F or B, Transfer delta != gain, no flow
+        self.assertIsNone(sw.eth_payout(m, delta, dict(paid, group_transactions=3), WETH))
+        self.assertIsNone(sw.eth_payout(m, delta, paid, WETH, legs_only=False))
+        self.assertIsNone(sw.eth_payout(m, dict(delta, transfers={WETH: 0}), paid, WETH))
+        self.assertIsNone(sw.eth_payout(m, delta, None, WETH))
+        # base is another token, the other leg is WETH: only the leftover WETH is expected
+        m2 = dict(base_token=TKN, other_token=WETH, gain_raw=4, leftover_other_raw=2)
+        d2 = dict(transfers={TKN: 4, WETH: 2}, deposit_wei=0, withdrawal_wei=0, weth_change=2)
+        self.assertEqual(sw.eth_payout(m2, d2, dict(paid, kept_wei=0), WETH), 0)
+        # no ETH leg: nothing expected, ETH that left is still measured
+        m3 = dict(base_token=TKN, other_token="0x" + "5d" * 20, gain_raw=4, leftover_other_raw=0)
+        self.assertEqual(sw.eth_payout(m3, dict(transfers={TKN: 4}, deposit_wei=0, withdrawal_wei=0, weth_change=0),
+                                       dict(paid, kept_wei=-3), WETH), 3)
+
+    def test_eth_in_base(self):
+        front = dict(token_in=TKN, token_out=WETH, amount_in=100, amount_out=50)
+        self.assertEqual(sw.eth_in_base(5, front, WETH), (Fraction(10), "front execution rate"))
+        self.assertEqual(sw.eth_in_base(5, dict(front, token_in=WETH), WETH)[0], 5)
+        self.assertIsNone(sw.eth_in_base(5, dict(front, token_out=TKN), WETH)[0])
+
+    def test_summary_counts_near_misses_and_cheap_fronts(self):
+        leg = lambda price: dict(tx="t", gas_price_wei=str(price), eoa=A_EOA)
+        hit = dict(is_sandwich=True, detected_by="eoa", attacker=A_EOA, victims=[leg(20)], index_gap=2,
+                   front_victim_same_segment=False, front=leg(10), back=leg(10), kind="v3_compatible", money=None,
+                   transfer_matches_swaps=None, wraps=None)
+        loose = [dict(closure=c) for c in ("1.00005", "1.0005", "0.9993", "1.001", "1.05")]
+        s = sw.summarize("eth", [BLOCK], [], dict(blocks=1), [hit], loose, [], [0])
+        self.assertEqual((s["front_cheaper_than_victims"], s["loose_near"], s["payout_measured"]), (1, 3, 0))
+
     def test_cycle_view_for_chain_weth(self):
         eth_weth = "0x" + "ee" * 20
         legs = [dict(token_in=ZERO, token_out=TKN, log_index=1, market="m1"),
@@ -219,14 +297,17 @@ class Detection(unittest.TestCase):
 class FakeChain:
     """JSON-RPC answers for one synthetic block: receipts, pool tokens, token metadata, block time."""
 
-    def __init__(self, receipts, tokens):
+    def __init__(self, receipts, tokens, balances=None):
         self.receipts, self.tokens, self.calls = receipts, tokens, []
+        self.balances = balances or {}  # (address, block) -> wei
 
     def __call__(self, request):
         self.calls.append(request["method"])
         method, params = request["method"], request["params"]
         if method == "eth_getBlockReceipts":
             result = self.receipts
+        elif method == "eth_getBalance":
+            result = hex(self.balances.get((params[0], int(params[1], 16)), 0))
         elif method == "eth_getBlockByNumber":
             result = dict(timestamp=hex(1_800_000_000))
         elif method == "eth_call":
@@ -245,13 +326,13 @@ class FakeChain:
 class Runs(unittest.TestCase):
     def test_run_blocks_online_then_offline(self):
         rec = sandwich_block()
-        # tokens are WETH (token0) / TKN (token1); the attacker's Transfers match the swap gain
-        def transfer(i, token, a, b, amount):
-            return dict(address=token, topics=[TRANSFER, topic_of(a), topic_of(b)], data="0x" + word(amount),
-                        logIndex=hex(i))
+        # tokens are WETH (token0) / TKN (token1); the attacker's Transfers match the swap gain, and the bot unwraps
+        # 3 of the 5 WETH gained in the back transaction; balances show that ETH left the group (EOA paid gas only)
         rec[0]["logs"] += [transfer(1, WETH, A_BOT, POOL, 100), transfer(2, TKN, POOL, A_BOT, 50)]
-        rec[2]["logs"] += [transfer(21, TKN, A_BOT, POOL, 50), transfer(22, WETH, POOL, A_BOT, 105)]
-        fake = FakeChain(rec, {POOL: (WETH, TKN)})
+        rec[2]["logs"] += [transfer(21, TKN, A_BOT, POOL, 50), transfer(22, WETH, POOL, A_BOT, 105),
+                           wrap_log(23, WETH, "withdrawal", A_BOT, 3)]
+        balances = {(A_EOA, BLOCK - 1): 10_000_000, (A_EOA, BLOCK): 8_000_000}
+        fake = FakeChain(rec, {POOL: (WETH, TKN)}, balances)
         with tempfile.TemporaryDirectory() as tmp:
             src = sw.ChainSource(Path(tmp), "base", transport=fake)
             swaps, stats, found, loose, backruns = sw.run_blocks(src, "base", [BLOCK], BLOCK, progress=None)
@@ -261,6 +342,13 @@ class Runs(unittest.TestCase):
             self.assertEqual((t["front"]["token_in"], t["money"]["gain_raw"], t["money"]["profitable"]), (WETH, "5", False))
             self.assertEqual(t["money"]["gas_wei"], "2000000")
             self.assertTrue(t["transfer_matches_swaps"])
+            self.assertEqual(t["wraps"], dict(deposit_wei="0", withdrawal_wei="3", unwrapped_wei="3", weth_change_wei="2"))
+            self.assertEqual(t["eth_balance"], dict(group_transactions=2, balance_change_wei="-2000000",
+                                                    fees_wei="2000000", kept_wei="0"))
+            self.assertEqual((t["money"]["payout_wei"], t["money"]["payout_in_base"]), ("3", "3"))
+            self.assertEqual(t["money"]["net_after_payout_raw"], str(5 - 2_000_000 - 3))
+            self.assertFalse(t["money"]["profitable_after_payout"])
+            self.assertEqual((t["front"]["gas_price_wei"], t["victims"][0]["gas_price_wei"]), ("10", "10"))
             self.assertEqual(t["money"]["other_token_meta"], dict(symbol="TKN", decimals=18))
             self.assertEqual(backruns, [])
             self.assertEqual(t["segments"], dict(front=0, victims=[0], back=0))  # equal fees: one segment
@@ -269,6 +357,8 @@ class Runs(unittest.TestCase):
             summary = sw.summarize("base", [BLOCK], swaps, stats, found, loose, backruns, [0, 1])
             self.assertEqual((summary["sandwiches"], summary["profit_priced"], summary["opportunities"]), (1, 1, 1))
             self.assertEqual(summary["profitable_after_gas"]["k"], 0)
+            self.assertEqual((summary["unwrapped"], summary["payout_measured"], summary["payout_positive"]), (1, 1, 1))
+            self.assertEqual(summary["profitable_after_payout"]["n"], 1)
             self.assertEqual(summary["sandwich_front_victim_same_segment"], 1)
             self.assertEqual(summary["segments_per_block"]["median"], 1)
             n = len(fake.calls)
@@ -295,6 +385,21 @@ class Runs(unittest.TestCase):
             self.assertEqual(len(waits), sw.RETRIES - 1)
             for attempt, wait in enumerate(waits):  # exponential backoff, capped at 60 s, with jitter
                 self.assertTrue(0.5 * min(60, 2 ** attempt) <= wait <= min(60, 2 ** attempt))
+
+    def test_request_counts_survive_offline_reruns(self):
+        fake = FakeChain(sandwich_block(), {POOL: (WETH, TKN)})
+        tiny = dict(chain="base", label="t", start=BLOCK, end=BLOCK)
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.dict(sw.RUNS, tiny=tiny), \
+                mock.patch.object(sw.ChainSource, "fetch", lambda self, request: fake(request)):
+            root = Path(tmp)
+            online = sw.run(root, "tiny", "K", False, 1, progress=None)
+            self.assertGreater(online["new_requests"], 0)
+            self.assertEqual(len(online["online_requests"]), 1)
+            self.assertEqual(online["online_requests"][0]["new_requests"], online["new_requests"])
+            offline = sw.run(root, "tiny", None, True, 1, progress=None)
+            self.assertEqual((offline["new_requests"], offline["http_requests"]), (0, 0))
+            self.assertEqual(offline["online_requests"], online["online_requests"])  # offline adds no record
+            self.assertEqual(len((root / "sandwich" / sw.REQUESTS_LOG).read_text().splitlines()), 1)
 
     def test_moving_tags_are_refused(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -348,18 +453,34 @@ class ScreenData(unittest.TestCase):
 
     def test_pick_case(self):
         ex = load_exporter()
-        c = lambda net, ok=True, sym="WETH": dict(net=net, profitable=ok, transfer_matches=ok, base_symbol=sym)
-        self.assertEqual(ex.pick_case([c("1"), c("3"), c("9", sym="USDT"), c("5", ok=False)])["net"], "3")
-        self.assertEqual(ex.pick_case([c("5", ok=False)])["net"], "5")
+        c = lambda net, ok=True, sym="WETH": dict(net_after_payout=net, profitable_after_payout=ok, transfer_matches=ok,
+                                                  base_symbol=sym)
+        self.assertEqual(ex.pick_case([c("1"), c("3"), c("9", sym="USDT"), c("5", ok=False)])["net_after_payout"], "3")
+        # payout not measured (None) is never the flow case
+        self.assertEqual(ex.pick_case([c("1"), c("7", ok=None)])["net_after_payout"], "1")
+        self.assertEqual(ex.pick_case([c("5", ok=False)])["net_after_payout"], "5")
         self.assertIsNone(ex.pick_case([]))
+        self.assertEqual(ex.market_label("0x" + "00" * 18 + "8a90:0x" + "cd" * 32), "0xcdcd…cdcd")
+        self.assertEqual(ex.gwei("148435502"), "0.148")
+
+    def test_case_flow_shows_the_unwrap(self):
+        """The flow case (Ethereum block 26,001,213) unwrapped 88.8% of its gain and that ETH left the attacker."""
+        case = self.data["runs"]["eth_1h"]["case"]
+        self.assertEqual((case["block"], case["unwrapped_share"]), (26001213, "0.888"))
+        self.assertEqual(case["payout_eth"], case["unwrapped_eth"])
+        self.assertLess(Fraction(case["net_after_payout"]), Fraction(case["net"]) / 5)
 
     def test_equal_to_fresh_export(self):
+        """Content only: an --offline rerun rewrites generated_at (so file hashes), which is not a content change."""
         root = find_root()
         if root is None:
             self.skipTest("radius-data/sandwich not available")
         fresh = load_exporter().export(root)
         for d in (fresh, self.data):
             d["meta"].pop("exported_at")
+            for i in d["meta"]["inputs"].values():
+                i.pop("sha256")
+                i.pop("generated_at")
         self.assertEqual(fresh, self.data)
 
 

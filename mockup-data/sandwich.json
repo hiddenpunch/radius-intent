@@ -1,32 +1,32 @@
 {
  "meta": {
-  "version": "sandwich-v1",
-  "exported_at": "2026-11-14T11:36:08+00:00",
-  "code_sha256": "f925e56109e704d837d8218ab836d38551b8ac756361cc5c6c2c2af99da85146",
+  "version": "sandwich-v2",
+  "exported_at": "2026-11-14T12:03:35+00:00",
+  "code_sha256": "0c83e82ba8d325f6781fd2593c411bf070659bfd9c50c7da62ceae079943f855",
   "inputs": {
    "answer_set": {
     "file": "radius-data/sandwich/answer_set.json",
-    "sha256": "43f47c1a4d7f468701e81e7eebb789b66297075960dfb2cef7650d1e93b1e4b0",
-    "code_sha256": "f925e56109e704d837d8218ab836d38551b8ac756361cc5c6c2c2af99da85146",
-    "generated_at": "2026-11-14T11:35:51.032803+00:00"
+    "sha256": "52cbaa607e47e0606a97546ac285e76b86d6c914df70ef93cef58d3178700771",
+    "code_sha256": "0c83e82ba8d325f6781fd2593c411bf070659bfd9c50c7da62ceae079943f855",
+    "generated_at": "2026-11-14T12:03:18.991964+00:00"
    },
    "base_1h": {
     "file": "radius-data/sandwich/base_1h.json",
-    "sha256": "b706a65d5fd124ce46c5f09140a6ea35c371e4d202746e07479c2cb542e63370",
-    "code_sha256": "f925e56109e704d837d8218ab836d38551b8ac756361cc5c6c2c2af99da85146",
-    "generated_at": "2026-11-14T11:36:00.336084+00:00"
+    "sha256": "b82dde87164a2999c6353e48516006e4c69fc051c5ed6d1c1f56369e961db731",
+    "code_sha256": "0c83e82ba8d325f6781fd2593c411bf070659bfd9c50c7da62ceae079943f855",
+    "generated_at": "2026-11-14T12:03:27.882415+00:00"
    },
    "eth_1h": {
     "file": "radius-data/sandwich/eth_1h.json",
-    "sha256": "aa282458ad629f4bf5f31be594b073a790cfdcecbf8a27aa6892090ad619c58a",
-    "code_sha256": "f925e56109e704d837d8218ab836d38551b8ac756361cc5c6c2c2af99da85146",
-    "generated_at": "2026-11-14T11:36:02.758067+00:00"
+    "sha256": "d21a40274b92e779274e460d59163815195ec8ca9817c59ec0b0c0103e1a3767",
+    "code_sha256": "0c83e82ba8d325f6781fd2593c411bf070659bfd9c50c7da62ceae079943f855",
+    "generated_at": "2026-11-14T12:03:30.325511+00:00"
    },
    "random300_validated": {
     "file": "radius-data/sandwich/random300_validated.json",
-    "sha256": "3eb952d59b34816660c62d933c8e2235cd09221b16d9b2b7b795b9e1a0c49798",
-    "code_sha256": "f925e56109e704d837d8218ab836d38551b8ac756361cc5c6c2c2af99da85146",
-    "generated_at": "2026-11-14T11:36:07.535843+00:00"
+    "sha256": "3c666db4fb82344769e05aeb9a3c9730f6a457be43749bbf1aae52c0f6568fa3",
+    "code_sha256": "0c83e82ba8d325f6781fd2593c411bf070659bfd9c50c7da62ceae079943f855",
+    "generated_at": "2026-11-14T12:03:35.060485+00:00"
    }
   },
   "closure_tolerance": "1/10000",
@@ -34,11 +34,13 @@
   "cache_responses": {
    "base": {
     "eth_call": 769,
+    "eth_getBalance": 10,
     "eth_getBlockByNumber": 6,
     "eth_getBlockReceipts": 2394
    },
    "eth": {
     "eth_call": 613,
+    "eth_getBalance": 168,
     "eth_getBlockByNumber": 2,
     "eth_getBlockReceipts": 300
    }
@@ -83,7 +85,19 @@
     "value": null,
     "ci": null
    },
+   "unwrapped": 0,
+   "payout_measured": 0,
+   "payout_positive": 0,
+   "profit_priced_after_payout": 0,
+   "profitable_after_payout": {
+    "k": 0,
+    "n": 0,
+    "value": null,
+    "ci": null
+   },
+   "front_cheaper_than_victims": 0,
    "loose_round_trips": 6,
+   "loose_near": 0,
    "backruns_adjacent": 118,
    "backrun_arbitrage": 29,
    "backrun_per_block": 1.9667,
@@ -167,7 +181,19 @@
     "value": null,
     "ci": null
    },
+   "unwrapped": 0,
+   "payout_measured": 0,
+   "payout_positive": 0,
+   "profit_priced_after_payout": 0,
+   "profitable_after_payout": {
+    "k": 0,
+    "n": 0,
+    "value": null,
+    "ci": null
+   },
+   "front_cheaper_than_victims": 1,
    "loose_round_trips": 4,
+   "loose_near": 0,
    "backruns_adjacent": 185,
    "backrun_arbitrage": 141,
    "backrun_per_block": 0.1013,
@@ -232,7 +258,7 @@
    ]
   },
   "eth_1h": {
-   "label": "이더리움 같은 시간대 1시간",
+   "label": "이더리움 비슷한 시간대 1시간",
    "chain": "eth",
    "first_block": 26001213,
    "last_block": 26001512,
@@ -279,7 +305,22 @@
      0.9487
     ]
    },
+   "unwrapped": 8,
+   "payout_measured": 26,
+   "payout_positive": 2,
+   "profit_priced_after_payout": 21,
+   "profitable_after_payout": {
+    "k": 21,
+    "n": 21,
+    "value": 1.0,
+    "ci": [
+     0.8454,
+     1.0
+    ]
+   },
+   "front_cheaper_than_victims": 42,
    "loose_round_trips": 58,
+   "loose_near": 0,
    "backruns_adjacent": 297,
    "backrun_arbitrage": 120,
    "backrun_per_block": 0.99,
@@ -337,6 +378,11 @@
      "gas_basis": "base token is ETH/WETH",
      "profitable": true,
      "transfer_matches": true,
+     "unwrapped_eth": "0.00803488",
+     "unwrapped_share": "0.888",
+     "payout_eth": "0.00803488",
+     "net_after_payout": "0.00088583",
+     "profitable_after_payout": true,
      "steps": [
       {
        "role": "front",
@@ -347,7 +393,8 @@
        "paid": "23.0056",
        "paid_symbol": "WETH",
        "got": "54634.8",
-       "got_symbol": "USDC"
+       "got_symbol": "USDC",
+       "gas_gwei": "0.148"
       },
       {
        "role": "victim",
@@ -358,7 +405,8 @@
        "paid": "0.210458",
        "paid_symbol": "WETH",
        "got": "483.193",
-       "got_symbol": "USDC"
+       "got_symbol": "USDC",
+       "gas_gwei": "1.98"
       },
       {
        "role": "back",
@@ -369,7 +417,8 @@
        "paid": "54634.8",
        "paid_symbol": "USDC",
        "got": "23.0147",
-       "got_symbol": "WETH"
+       "got_symbol": "WETH",
+       "gas_gwei": "0.148"
       }
      ]
     },
@@ -390,6 +439,11 @@
      "gas_basis": "base token is ETH/WETH",
      "profitable": true,
      "transfer_matches": true,
+     "unwrapped_eth": "0",
+     "unwrapped_share": null,
+     "payout_eth": "0",
+     "net_after_payout": "0.00000578051",
+     "profitable_after_payout": true,
      "steps": [
       {
        "role": "front",
@@ -400,7 +454,8 @@
        "paid": "0.250668",
        "paid_symbol": "WETH",
        "got": "707285",
-       "got_symbol": "DOGE"
+       "got_symbol": "DOGE",
+       "gas_gwei": "0.101"
       },
       {
        "role": "victim",
@@ -411,7 +466,8 @@
        "paid": "0.358288",
        "paid_symbol": "WETH",
        "got": "1004810",
-       "got_symbol": "DOGE"
+       "got_symbol": "DOGE",
+       "gas_gwei": "0.218"
       },
       {
        "role": "back",
@@ -422,7 +478,8 @@
        "paid": "707285",
        "paid_symbol": "DOGE",
        "got": "0.250957",
-       "got_symbol": "WETH"
+       "got_symbol": "WETH",
+       "gas_gwei": "2.5"
       }
      ]
     },
@@ -443,6 +500,11 @@
      "gas_basis": "front execution rate",
      "profitable": false,
      "transfer_matches": true,
+     "unwrapped_eth": "0",
+     "unwrapped_share": null,
+     "payout_eth": null,
+     "net_after_payout": null,
+     "profitable_after_payout": null,
      "steps": [
       {
        "role": "front",
@@ -453,7 +515,8 @@
        "paid": "31723.9",
        "paid_symbol": "USDT",
        "got": "12.1969",
-       "got_symbol": "WETH"
+       "got_symbol": "WETH",
+       "gas_gwei": "0.101"
       },
       {
        "role": "victim",
@@ -464,7 +527,8 @@
        "paid": "11.3838",
        "paid_symbol": "USDT",
        "got": "0.00402213",
-       "got_symbol": "WETH"
+       "got_symbol": "WETH",
+       "gas_gwei": "0.383"
       },
       {
        "role": "victim",
@@ -475,7 +539,8 @@
        "paid": "60.7137",
        "paid_symbol": "USDT",
        "got": "0.0214452",
-       "got_symbol": "WETH"
+       "got_symbol": "WETH",
+       "gas_gwei": "0.383"
       },
       {
        "role": "back",
@@ -486,7 +551,8 @@
        "paid": "12.1969",
        "paid_symbol": "WETH",
        "got": "31727.2",
-       "got_symbol": "USDT"
+       "got_symbol": "USDT",
+       "gas_gwei": "0.824"
       }
      ]
     },
@@ -507,6 +573,11 @@
      "gas_basis": "front execution rate",
      "profitable": true,
      "transfer_matches": false,
+     "unwrapped_eth": "0.0000958841",
+     "unwrapped_share": null,
+     "payout_eth": null,
+     "net_after_payout": null,
+     "profitable_after_payout": null,
      "steps": [
       {
        "role": "front",
@@ -517,7 +588,8 @@
        "paid": "596615",
        "paid_symbol": "LUNA",
        "got": "0.0117419",
-       "got_symbol": "WETH"
+       "got_symbol": "WETH",
+       "gas_gwei": "0.0798"
       },
       {
        "role": "victim",
@@ -528,7 +600,8 @@
        "paid": "2016870",
        "paid_symbol": "LUNA",
        "got": "0.0386813",
-       "got_symbol": "WETH"
+       "got_symbol": "WETH",
+       "gas_gwei": "0.18"
       },
       {
        "role": "back",
@@ -539,14 +612,15 @@
        "paid": "0.0117419",
        "paid_symbol": "WETH",
        "got": "608471",
-       "got_symbol": "LUNA"
+       "got_symbol": "LUNA",
+       "gas_gwei": "0.0798"
       }
      ]
     },
     {
      "block": 26001246,
      "kind": "uniswap_v4",
-     "market": "0x0000…8a90",
+     "market": "0x9f56…66f4",
      "pair": "USDT/ONDO",
      "base_symbol": "USDT",
      "attacker": "0xae2f…ae13",
@@ -560,6 +634,11 @@
      "gas_basis": "no ETH leg: gas not converted",
      "profitable": null,
      "transfer_matches": true,
+     "unwrapped_eth": "-0.0150175",
+     "unwrapped_share": null,
+     "payout_eth": null,
+     "net_after_payout": null,
+     "profitable_after_payout": null,
      "steps": [
       {
        "role": "front",
@@ -570,7 +649,8 @@
        "paid": "479.961",
        "paid_symbol": "USDT",
        "got": "1176.67",
-       "got_symbol": "ONDO"
+       "got_symbol": "ONDO",
+       "gas_gwei": "0.0845"
       },
       {
        "role": "victim",
@@ -581,7 +661,8 @@
        "paid": "17.5885",
        "paid_symbol": "USDT",
        "got": "40.8336",
-       "got_symbol": "ONDO"
+       "got_symbol": "ONDO",
+       "gas_gwei": "0.0846"
       },
       {
        "role": "back",
@@ -592,14 +673,15 @@
        "paid": "1176.67",
        "paid_symbol": "ONDO",
        "got": "481.132",
-       "got_symbol": "USDT"
+       "got_symbol": "USDT",
+       "gas_gwei": "2.97"
       }
      ]
     },
     {
      "block": 26001249,
      "kind": "uniswap_v4",
-     "market": "0x0000…8a90",
+     "market": "0xa089…ca2d",
      "pair": "USDT/LINK",
      "base_symbol": "USDT",
      "attacker": "0x27c2…2bf2",
@@ -613,6 +695,11 @@
      "gas_basis": "no ETH leg: gas not converted",
      "profitable": null,
      "transfer_matches": true,
+     "unwrapped_eth": "0",
+     "unwrapped_share": null,
+     "payout_eth": null,
+     "net_after_payout": null,
+     "profitable_after_payout": null,
      "steps": [
       {
        "role": "front",
@@ -623,7 +710,8 @@
        "paid": "95.2637",
        "paid_symbol": "USDT",
        "got": "6.70459",
-       "got_symbol": "LINK"
+       "got_symbol": "LINK",
+       "gas_gwei": "0.0819"
       },
       {
        "role": "victim",
@@ -634,7 +722,8 @@
        "paid": "4.54004",
        "paid_symbol": "USDT",
        "got": "0.253258",
-       "got_symbol": "LINK"
+       "got_symbol": "LINK",
+       "gas_gwei": "0.182"
       },
       {
        "role": "back",
@@ -645,7 +734,8 @@
        "paid": "6.70459",
        "paid_symbol": "LINK",
        "got": "96.8807",
-       "got_symbol": "USDT"
+       "got_symbol": "USDT",
+       "gas_gwei": "1.6"
       }
      ]
     },
@@ -666,6 +756,11 @@
      "gas_basis": "base token is ETH/WETH",
      "profitable": false,
      "transfer_matches": false,
+     "unwrapped_eth": "0.00555218",
+     "unwrapped_share": "129.708",
+     "payout_eth": null,
+     "net_after_payout": null,
+     "profitable_after_payout": null,
      "steps": [
       {
        "role": "front",
@@ -676,7 +771,8 @@
        "paid": "0.00442109",
        "paid_symbol": "WETH",
        "got": "0.083027",
-       "got_symbol": "AAVE"
+       "got_symbol": "AAVE",
+       "gas_gwei": "0.0795"
       },
       {
        "role": "victim",
@@ -687,7 +783,8 @@
        "paid": "0.00459783",
        "paid_symbol": "WETH",
        "got": "0.0850253",
-       "got_symbol": "AAVE"
+       "got_symbol": "AAVE",
+       "gas_gwei": "0.159"
       },
       {
        "role": "back",
@@ -698,7 +795,8 @@
        "paid": "0.083027",
        "paid_symbol": "AAVE",
        "got": "0.0044639",
-       "got_symbol": "WETH"
+       "got_symbol": "WETH",
+       "gas_gwei": "0.101"
       }
      ]
     },
@@ -719,6 +817,11 @@
      "gas_basis": "base token is ETH/WETH",
      "profitable": true,
      "transfer_matches": true,
+     "unwrapped_eth": "0",
+     "unwrapped_share": null,
+     "payout_eth": "0",
+     "net_after_payout": "0.00000140171",
+     "profitable_after_payout": true,
      "steps": [
       {
        "role": "front",
@@ -729,7 +832,8 @@
        "paid": "0.326529",
        "paid_symbol": "WETH",
        "got": "3205840000",
-       "got_symbol": "FORK"
+       "got_symbol": "FORK",
+       "gas_gwei": "0.0796"
       },
       {
        "role": "victim",
@@ -740,7 +844,8 @@
        "paid": "0.01988",
        "paid_symbol": "WETH",
        "got": "184852000",
-       "got_symbol": "FORK"
+       "got_symbol": "FORK",
+       "gas_gwei": "0.0996"
       },
       {
        "role": "back",
@@ -751,7 +856,8 @@
        "paid": "3205840000",
        "paid_symbol": "FORK",
        "got": "0.326599",
-       "got_symbol": "WETH"
+       "got_symbol": "WETH",
+       "gas_gwei": "0.566"
       }
      ]
     },
@@ -772,6 +878,11 @@
      "gas_basis": "base token is ETH/WETH",
      "profitable": true,
      "transfer_matches": true,
+     "unwrapped_eth": "0",
+     "unwrapped_share": null,
+     "payout_eth": "0",
+     "net_after_payout": "0.0000502561",
+     "profitable_after_payout": true,
      "steps": [
       {
        "role": "front",
@@ -782,7 +893,8 @@
        "paid": "0.543982",
        "paid_symbol": "WETH",
        "got": "35496400000000",
-       "got_symbol": "DOGEGF"
+       "got_symbol": "DOGEGF",
+       "gas_gwei": "0.0772"
       },
       {
        "role": "victim",
@@ -793,7 +905,8 @@
        "paid": "0.0265733",
        "paid_symbol": "WETH",
        "got": "1439220000000",
-       "got_symbol": "DOGEGF"
+       "got_symbol": "DOGEGF",
+       "gas_gwei": "0.177"
       },
       {
        "role": "back",
@@ -804,7 +917,8 @@
        "paid": "35496400000000",
        "paid_symbol": "DOGEGF",
        "got": "0.551473",
-       "got_symbol": "WETH"
+       "got_symbol": "WETH",
+       "gas_gwei": "70.9"
       }
      ]
     },
@@ -825,6 +939,11 @@
      "gas_basis": "base token is ETH/WETH",
      "profitable": true,
      "transfer_matches": true,
+     "unwrapped_eth": "0",
+     "unwrapped_share": null,
+     "payout_eth": "0",
+     "net_after_payout": "0.000000000114808",
+     "profitable_after_payout": true,
      "steps": [
       {
        "role": "front",
@@ -835,7 +954,8 @@
        "paid": "0.0123723",
        "paid_symbol": "WETH",
        "got": "139474000",
-       "got_symbol": "Daram"
+       "got_symbol": "Daram",
+       "gas_gwei": "0.0731"
       },
       {
        "role": "victim",
@@ -846,7 +966,8 @@
        "paid": "0.026865",
        "paid_symbol": "WETH",
        "got": "297532000",
-       "got_symbol": "Daram"
+       "got_symbol": "Daram",
+       "gas_gwei": "0.374"
       },
       {
        "role": "back",
@@ -857,7 +978,8 @@
        "paid": "139474000",
        "paid_symbol": "Daram",
        "got": "0.0125991",
-       "got_symbol": "WETH"
+       "got_symbol": "WETH",
+       "gas_gwei": "2.89"
       }
      ]
     },
@@ -878,6 +1000,11 @@
      "gas_basis": "base token is ETH/WETH",
      "profitable": true,
      "transfer_matches": true,
+     "unwrapped_eth": "0",
+     "unwrapped_share": null,
+     "payout_eth": "0",
+     "net_after_payout": "0.00005559",
+     "profitable_after_payout": true,
      "steps": [
       {
        "role": "front",
@@ -888,7 +1015,8 @@
        "paid": "0.0748594",
        "paid_symbol": "WETH",
        "got": "246644",
-       "got_symbol": "TRU"
+       "got_symbol": "TRU",
+       "gas_gwei": "0.0741"
       },
       {
        "role": "victim",
@@ -899,7 +1027,8 @@
        "paid": "0.0122095",
        "paid_symbol": "WETH",
        "got": "39068.3",
-       "got_symbol": "TRU"
+       "got_symbol": "TRU",
+       "gas_gwei": "0.0891"
       },
       {
        "role": "back",
@@ -910,7 +1039,8 @@
        "paid": "246644",
        "paid_symbol": "TRU",
        "got": "0.0750189",
-       "got_symbol": "WETH"
+       "got_symbol": "WETH",
+       "gas_gwei": "1"
       }
      ]
     },
@@ -931,6 +1061,11 @@
      "gas_basis": "base token is ETH/WETH",
      "profitable": true,
      "transfer_matches": true,
+     "unwrapped_eth": "0",
+     "unwrapped_share": null,
+     "payout_eth": "0",
+     "net_after_payout": "0.000000246628",
+     "profitable_after_payout": true,
      "steps": [
       {
        "role": "front",
@@ -941,7 +1076,8 @@
        "paid": "0.0368019",
        "paid_symbol": "WETH",
        "got": "116520",
-       "got_symbol": "TRU"
+       "got_symbol": "TRU",
+       "gas_gwei": "0.0712"
       },
       {
        "role": "victim",
@@ -952,7 +1088,8 @@
        "paid": "0.0171466",
        "paid_symbol": "WETH",
        "got": "49799.7",
-       "got_symbol": "TRU"
+       "got_symbol": "TRU",
+       "gas_gwei": "0.0954"
       },
       {
        "role": "back",
@@ -963,7 +1100,8 @@
        "paid": "116520",
        "paid_symbol": "TRU",
        "got": "0.0385351",
-       "got_symbol": "WETH"
+       "got_symbol": "WETH",
+       "gas_gwei": "17.1"
       }
      ]
     },
@@ -984,6 +1122,11 @@
      "gas_basis": "base token is ETH/WETH",
      "profitable": true,
      "transfer_matches": true,
+     "unwrapped_eth": "0",
+     "unwrapped_share": null,
+     "payout_eth": "0",
+     "net_after_payout": "0.000000499972",
+     "profitable_after_payout": true,
      "steps": [
       {
        "role": "front",
@@ -994,7 +1137,8 @@
        "paid": "0.00139476",
        "paid_symbol": "WETH",
        "got": "341.868",
-       "got_symbol": "OXT"
+       "got_symbol": "OXT",
+       "gas_gwei": "0.0677"
       },
       {
        "role": "victim",
@@ -1005,7 +1149,8 @@
        "paid": "0.00406317",
        "paid_symbol": "WETH",
        "got": "976.54",
-       "got_symbol": "OXT"
+       "got_symbol": "OXT",
+       "gas_gwei": "0.0911"
       },
       {
        "role": "back",
@@ -1016,14 +1161,15 @@
        "paid": "341.868",
        "paid_symbol": "OXT",
        "got": "0.00142742",
-       "got_symbol": "WETH"
+       "got_symbol": "WETH",
+       "gas_gwei": "0.35"
       }
      ]
     },
     {
      "block": 26001291,
      "kind": "uniswap_v4",
-     "market": "0x0000…8a90",
+     "market": "0x5a5c…2060",
      "pair": "WETH/USDC",
      "base_symbol": "WETH",
      "attacker": "0x0000…0111",
@@ -1037,6 +1183,11 @@
      "gas_basis": "base token is ETH/WETH",
      "profitable": true,
      "transfer_matches": true,
+     "unwrapped_eth": "0",
+     "unwrapped_share": null,
+     "payout_eth": "0",
+     "net_after_payout": "0.00000273757",
+     "profitable_after_payout": true,
      "steps": [
       {
        "role": "front",
@@ -1047,7 +1198,8 @@
        "paid": "0.497383",
        "paid_symbol": "WETH",
        "got": "1211.77",
-       "got_symbol": "USDC"
+       "got_symbol": "USDC",
+       "gas_gwei": "0.0602"
       },
       {
        "role": "victim",
@@ -1058,7 +1210,8 @@
        "paid": "0.0249166",
        "paid_symbol": "WETH",
        "got": "60.2267",
-       "got_symbol": "USDC"
+       "got_symbol": "USDC",
+       "gas_gwei": "0.138"
       },
       {
        "role": "back",
@@ -1069,14 +1222,15 @@
        "paid": "1211.77",
        "paid_symbol": "USDC",
        "got": "0.497505",
-       "got_symbol": "WETH"
+       "got_symbol": "WETH",
+       "gas_gwei": "1.03"
       }
      ]
     },
     {
      "block": 26001307,
      "kind": "uniswap_v4",
-     "market": "0x0000…8a90",
+     "market": "0x00b9…22d7",
      "pair": "USDC/ETH",
      "base_symbol": "USDC",
      "attacker": "0x1111…3911",
@@ -1090,6 +1244,11 @@
      "gas_basis": "front execution rate",
      "profitable": true,
      "transfer_matches": true,
+     "unwrapped_eth": "0.000000341708",
+     "unwrapped_share": null,
+     "payout_eth": "0",
+     "net_after_payout": "0.0724803",
+     "profitable_after_payout": true,
      "steps": [
       {
        "role": "front",
@@ -1100,7 +1259,8 @@
        "paid": "1664.41",
        "paid_symbol": "USDC",
        "got": "0.677793",
-       "got_symbol": "ETH"
+       "got_symbol": "ETH",
+       "gas_gwei": "0.0507"
       },
       {
        "role": "victim",
@@ -1111,7 +1271,8 @@
        "paid": "395.529",
        "paid_symbol": "USDC",
        "got": "0.16075",
-       "got_symbol": "ETH"
+       "got_symbol": "ETH",
+       "gas_gwei": "0.0905"
       },
       {
        "role": "back",
@@ -1122,7 +1283,8 @@
        "paid": "0.677793",
        "paid_symbol": "ETH",
        "got": "1665.26",
-       "got_symbol": "USDC"
+       "got_symbol": "USDC",
+       "gas_gwei": "2.23"
       }
      ]
     },
@@ -1143,6 +1305,11 @@
      "gas_basis": "no ETH leg: gas not converted",
      "profitable": null,
      "transfer_matches": false,
+     "unwrapped_eth": "0",
+     "unwrapped_share": null,
+     "payout_eth": null,
+     "net_after_payout": null,
+     "profitable_after_payout": null,
      "steps": [
       {
        "role": "front",
@@ -1153,7 +1320,8 @@
        "paid": "299.852",
        "paid_symbol": "USDC",
        "got": "7329.38",
-       "got_symbol": "CHIP"
+       "got_symbol": "CHIP",
+       "gas_gwei": "0.0497"
       },
       {
        "role": "victim",
@@ -1164,7 +1332,8 @@
        "paid": "62.2823",
        "paid_symbol": "USDC",
        "got": "1509.42",
-       "got_symbol": "CHIP"
+       "got_symbol": "CHIP",
+       "gas_gwei": "0.0997"
       },
       {
        "role": "back",
@@ -1175,14 +1344,15 @@
        "paid": "7329.38",
        "paid_symbol": "CHIP",
        "got": "300.43",
-       "got_symbol": "USDC"
+       "got_symbol": "USDC",
+       "gas_gwei": "0.0497"
       }
      ]
     },
     {
      "block": 26001323,
      "kind": "uniswap_v4",
-     "market": "0x0000…8a90",
+     "market": "0x2d04…7460",
      "pair": "USDS/SKY",
      "base_symbol": "USDS",
      "attacker": "0xae2f…ae13",
@@ -1196,6 +1366,11 @@
      "gas_basis": "no ETH leg: gas not converted",
      "profitable": null,
      "transfer_matches": false,
+     "unwrapped_eth": "0",
+     "unwrapped_share": null,
+     "payout_eth": null,
+     "net_after_payout": null,
+     "profitable_after_payout": null,
      "steps": [
       {
        "role": "front",
@@ -1206,7 +1381,8 @@
        "paid": "389.367",
        "paid_symbol": "USDS",
        "got": "6472.04",
-       "got_symbol": "SKY"
+       "got_symbol": "SKY",
+       "gas_gwei": "0.0465"
       },
       {
        "role": "victim",
@@ -1217,7 +1393,8 @@
        "paid": "440.092",
        "paid_symbol": "USDS",
        "got": "7276.24",
-       "got_symbol": "SKY"
+       "got_symbol": "SKY",
+       "gas_gwei": "1.19"
       },
       {
        "role": "back",
@@ -1228,14 +1405,15 @@
        "paid": "6472.04",
        "paid_symbol": "SKY",
        "got": "391.085",
-       "got_symbol": "USDS"
+       "got_symbol": "USDS",
+       "gas_gwei": "26.1"
       }
      ]
     },
     {
      "block": 26001329,
      "kind": "uniswap_v4",
-     "market": "0x0000…8a90",
+     "market": "0x1567…a1f0",
      "pair": "ETH/ATOS",
      "base_symbol": "ETH",
      "attacker": "0x004b…bf1c",
@@ -1249,6 +1427,11 @@
      "gas_basis": "base token is ETH/WETH",
      "profitable": true,
      "transfer_matches": false,
+     "unwrapped_eth": "0",
+     "unwrapped_share": null,
+     "payout_eth": null,
+     "net_after_payout": null,
+     "profitable_after_payout": null,
      "steps": [
       {
        "role": "front",
@@ -1259,7 +1442,8 @@
        "paid": "0.0352443",
        "paid_symbol": "ETH",
        "got": "1931.58",
-       "got_symbol": "ATOS"
+       "got_symbol": "ATOS",
+       "gas_gwei": "0.0525"
       },
       {
        "role": "victim",
@@ -1270,7 +1454,8 @@
        "paid": "0.0931942",
        "paid_symbol": "ETH",
        "got": "5061.15",
-       "got_symbol": "ATOS"
+       "got_symbol": "ATOS",
+       "gas_gwei": "0.0737"
       },
       {
        "role": "back",
@@ -1281,7 +1466,8 @@
        "paid": "1931.58",
        "paid_symbol": "ATOS",
        "got": "0.0357042",
-       "got_symbol": "ETH"
+       "got_symbol": "ETH",
+       "gas_gwei": "4.9"
       }
      ]
     },
@@ -1302,6 +1488,11 @@
      "gas_basis": "base token is ETH/WETH",
      "profitable": true,
      "transfer_matches": true,
+     "unwrapped_eth": "0",
+     "unwrapped_share": null,
+     "payout_eth": "0",
+     "net_after_payout": "0.00000240003",
+     "profitable_after_payout": true,
      "steps": [
       {
        "role": "front",
@@ -1312,7 +1503,8 @@
        "paid": "0.0399607",
        "paid_symbol": "WETH",
        "got": "364845000",
-       "got_symbol": "FORK"
+       "got_symbol": "FORK",
+       "gas_gwei": "0.0444"
       },
       {
        "role": "victim",
@@ -1323,7 +1515,8 @@
        "paid": "0.02988",
        "paid_symbol": "WETH",
        "got": "269944000",
-       "got_symbol": "FORK"
+       "got_symbol": "FORK",
+       "gas_gwei": "0.33"
       },
       {
        "role": "back",
@@ -1334,14 +1527,15 @@
        "paid": "364845000",
        "paid_symbol": "FORK",
        "got": "0.0400807",
-       "got_symbol": "WETH"
+       "got_symbol": "WETH",
+       "gas_gwei": "1.08"
       }
      ]
     },
     {
      "block": 26001337,
      "kind": "uniswap_v4",
-     "market": "0x0000…8a90",
+     "market": "0x2287…1bba",
      "pair": "USDT/ETH",
      "base_symbol": "USDT",
      "attacker": "0x1111…3911",
@@ -1355,6 +1549,11 @@
      "gas_basis": "front execution rate",
      "profitable": true,
      "transfer_matches": true,
+     "unwrapped_eth": "0.000000294459",
+     "unwrapped_share": null,
+     "payout_eth": "0",
+     "net_after_payout": "0.0384411",
+     "profitable_after_payout": true,
      "steps": [
       {
        "role": "front",
@@ -1365,7 +1564,8 @@
        "paid": "1455.03",
        "paid_symbol": "USDT",
        "got": "0.591383",
-       "got_symbol": "ETH"
+       "got_symbol": "ETH",
+       "gas_gwei": "0.0504"
       },
       {
        "role": "victim",
@@ -1376,7 +1576,8 @@
        "paid": "451.373",
        "paid_symbol": "USDT",
        "got": "0.183231",
-       "got_symbol": "ETH"
+       "got_symbol": "ETH",
+       "gas_gwei": "0.101"
       },
       {
        "role": "back",
@@ -1387,7 +1588,8 @@
        "paid": "0.591383",
        "paid_symbol": "ETH",
        "got": "1455.51",
-       "got_symbol": "USDT"
+       "got_symbol": "USDT",
+       "gas_gwei": "1.23"
       }
      ]
     },
@@ -1408,6 +1610,11 @@
      "gas_basis": "base token is ETH/WETH",
      "profitable": true,
      "transfer_matches": true,
+     "unwrapped_eth": "0",
+     "unwrapped_share": null,
+     "payout_eth": "0",
+     "net_after_payout": "0.000000000000014877",
+     "profitable_after_payout": true,
      "steps": [
       {
        "role": "front",
@@ -1418,7 +1625,8 @@
        "paid": "0.0354782",
        "paid_symbol": "WETH",
        "got": "1180190000",
-       "got_symbol": "MEMES"
+       "got_symbol": "MEMES",
+       "gas_gwei": "0.0487"
       },
       {
        "role": "victim",
@@ -1429,7 +1637,8 @@
        "paid": "0.032715",
        "paid_symbol": "WETH",
        "got": "1078330000",
-       "got_symbol": "MEMES"
+       "got_symbol": "MEMES",
+       "gas_gwei": "0.102"
       },
       {
        "role": "back",
@@ -1440,7 +1649,8 @@
        "paid": "1180190000",
        "paid_symbol": "MEMES",
        "got": "0.0355769",
-       "got_symbol": "WETH"
+       "got_symbol": "WETH",
+       "gas_gwei": "0.904"
       }
      ]
     },
@@ -1461,6 +1671,11 @@
      "gas_basis": "base token is ETH/WETH",
      "profitable": true,
      "transfer_matches": true,
+     "unwrapped_eth": "0",
+     "unwrapped_share": null,
+     "payout_eth": "0",
+     "net_after_payout": "0.00000428389",
+     "profitable_after_payout": true,
      "steps": [
       {
        "role": "front",
@@ -1471,7 +1686,8 @@
        "paid": "0.0679421",
        "paid_symbol": "WETH",
        "got": "600979000",
-       "got_symbol": "FORK"
+       "got_symbol": "FORK",
+       "gas_gwei": "0.0489"
       },
       {
        "role": "victim",
@@ -1482,7 +1698,8 @@
        "paid": "0.030907",
        "paid_symbol": "WETH",
        "got": "269397000",
-       "got_symbol": "FORK"
+       "got_symbol": "FORK",
+       "gas_gwei": "0.0577"
       },
       {
        "role": "back",
@@ -1493,7 +1710,8 @@
        "paid": "600979000",
        "paid_symbol": "FORK",
        "got": "0.0681563",
-       "got_symbol": "WETH"
+       "got_symbol": "WETH",
+       "gas_gwei": "1.96"
       }
      ]
     },
@@ -1514,6 +1732,11 @@
      "gas_basis": "base token is ETH/WETH",
      "profitable": false,
      "transfer_matches": false,
+     "unwrapped_eth": "-0.141994",
+     "unwrapped_share": null,
+     "payout_eth": null,
+     "net_after_payout": null,
+     "profitable_after_payout": null,
      "steps": [
       {
        "role": "front",
@@ -1524,7 +1747,8 @@
        "paid": "19.7775",
        "paid_symbol": "WETH",
        "got": "47174.2",
-       "got_symbol": "USDC"
+       "got_symbol": "USDC",
+       "gas_gwei": "0.0479"
       },
       {
        "role": "victim",
@@ -1535,7 +1759,8 @@
        "paid": "0.136518",
        "paid_symbol": "WETH",
        "got": "316.39",
-       "got_symbol": "USDC"
+       "got_symbol": "USDC",
+       "gas_gwei": "0.198"
       },
       {
        "role": "back",
@@ -1546,7 +1771,8 @@
        "paid": "47174.2",
        "paid_symbol": "USDC",
        "got": "19.7812",
-       "got_symbol": "WETH"
+       "got_symbol": "WETH",
+       "gas_gwei": "8.69"
       }
      ]
     },
@@ -1567,6 +1793,11 @@
      "gas_basis": "no ETH leg: gas not converted",
      "profitable": null,
      "transfer_matches": true,
+     "unwrapped_eth": "0",
+     "unwrapped_share": null,
+     "payout_eth": "0",
+     "net_after_payout": null,
+     "profitable_after_payout": null,
      "steps": [
       {
        "role": "front",
@@ -1577,7 +1808,8 @@
        "paid": "8.81278",
        "paid_symbol": "USDT",
        "got": "43.3289",
-       "got_symbol": "UDS"
+       "got_symbol": "UDS",
+       "gas_gwei": "0.0422"
       },
       {
        "role": "victim",
@@ -1588,7 +1820,8 @@
        "paid": "30",
        "paid_symbol": "USDT",
        "got": "145.399",
-       "got_symbol": "UDS"
+       "got_symbol": "UDS",
+       "gas_gwei": "0.0472"
       },
       {
        "role": "back",
@@ -1599,14 +1832,15 @@
        "paid": "43.3289",
        "paid_symbol": "UDS",
        "got": "8.95572",
-       "got_symbol": "USDT"
+       "got_symbol": "USDT",
+       "gas_gwei": "0.501"
       }
      ]
     },
     {
      "block": 26001391,
      "kind": "uniswap_v4",
-     "market": "0x0000…8a90",
+     "market": "0x5c8a…96e8",
      "pair": null,
      "base_symbol": null,
      "attacker": "0x004b…bf1c",
@@ -1620,6 +1854,11 @@
      "gas_basis": null,
      "profitable": null,
      "transfer_matches": null,
+     "unwrapped_eth": null,
+     "unwrapped_share": null,
+     "payout_eth": null,
+     "net_after_payout": null,
+     "profitable_after_payout": null,
      "steps": [
       {
        "role": "front",
@@ -1630,7 +1869,8 @@
        "paid": "91981016542719847",
        "paid_symbol": null,
        "got": "624015370908394288",
-       "got_symbol": null
+       "got_symbol": null,
+       "gas_gwei": "0.0651"
       },
       {
        "role": "victim",
@@ -1641,7 +1881,8 @@
        "paid": "1965451485745426",
        "paid_symbol": null,
        "got": "6034052506121364",
-       "got_symbol": null
+       "got_symbol": null,
+       "gas_gwei": "0.565"
       },
       {
        "role": "back",
@@ -1652,7 +1893,8 @@
        "paid": "624015370908394288",
        "paid_symbol": null,
        "got": "93333072745449953",
-       "got_symbol": null
+       "got_symbol": null,
+       "gas_gwei": "4.57"
       }
      ]
     },
@@ -1673,6 +1915,11 @@
      "gas_basis": "no ETH leg: gas not converted",
      "profitable": null,
      "transfer_matches": true,
+     "unwrapped_eth": "0",
+     "unwrapped_share": null,
+     "payout_eth": "0",
+     "net_after_payout": null,
+     "profitable_after_payout": null,
      "steps": [
       {
        "role": "front",
@@ -1683,7 +1930,8 @@
        "paid": "454.493",
        "paid_symbol": "USDT",
        "got": "147.646",
-       "got_symbol": "IMD"
+       "got_symbol": "IMD",
+       "gas_gwei": "0.0657"
       },
       {
        "role": "victim",
@@ -1694,7 +1942,8 @@
        "paid": "230.391",
        "paid_symbol": "USDT",
        "got": "73.5728",
-       "got_symbol": "IMD"
+       "got_symbol": "IMD",
+       "gas_gwei": "0.263"
       },
       {
        "role": "back",
@@ -1705,7 +1954,8 @@
        "paid": "147.646",
        "paid_symbol": "IMD",
        "got": "456.965",
-       "got_symbol": "USDT"
+       "got_symbol": "USDT",
+       "gas_gwei": "9.28"
       }
      ]
     },
@@ -1726,6 +1976,11 @@
      "gas_basis": "no ETH leg: gas not converted",
      "profitable": null,
      "transfer_matches": true,
+     "unwrapped_eth": "0",
+     "unwrapped_share": null,
+     "payout_eth": "0",
+     "net_after_payout": null,
+     "profitable_after_payout": null,
      "steps": [
       {
        "role": "front",
@@ -1736,7 +1991,8 @@
        "paid": "321.542",
        "paid_symbol": "USDT",
        "got": "104.899",
-       "got_symbol": "IMD"
+       "got_symbol": "IMD",
+       "gas_gwei": "0.0657"
       },
       {
        "role": "victim",
@@ -1747,7 +2003,8 @@
        "paid": "294.099",
        "paid_symbol": "USDT",
        "got": "94.4779",
-       "got_symbol": "IMD"
+       "got_symbol": "IMD",
+       "gas_gwei": "0.268"
       },
       {
        "role": "back",
@@ -1758,7 +2015,8 @@
        "paid": "104.899",
        "paid_symbol": "IMD",
        "got": "324.328",
-       "got_symbol": "USDT"
+       "got_symbol": "USDT",
+       "gas_gwei": "10.4"
       }
      ]
     },
@@ -1779,6 +2037,11 @@
      "gas_basis": "no ETH leg: gas not converted",
      "profitable": null,
      "transfer_matches": false,
+     "unwrapped_eth": "0.00000770283",
+     "unwrapped_share": null,
+     "payout_eth": null,
+     "net_after_payout": null,
+     "profitable_after_payout": null,
      "steps": [
       {
        "role": "front",
@@ -1789,7 +2052,8 @@
        "paid": "51.1784",
        "paid_symbol": "TRADE",
        "got": "2.17554",
-       "got_symbol": "USDT"
+       "got_symbol": "USDT",
+       "gas_gwei": "0.0644"
       },
       {
        "role": "victim",
@@ -1800,7 +2064,8 @@
        "paid": "856.395",
        "paid_symbol": "TRADE",
        "got": "35.4258",
-       "got_symbol": "USDT"
+       "got_symbol": "USDT",
+       "gas_gwei": "0.0764"
       },
       {
        "role": "back",
@@ -1811,7 +2076,8 @@
        "paid": "2.17554",
        "paid_symbol": "USDT",
        "got": "53.5565",
-       "got_symbol": "TRADE"
+       "got_symbol": "TRADE",
+       "gas_gwei": "0.0644"
       }
      ]
     },
@@ -1832,6 +2098,11 @@
      "gas_basis": "base token is ETH/WETH",
      "profitable": true,
      "transfer_matches": true,
+     "unwrapped_eth": "0",
+     "unwrapped_share": null,
+     "payout_eth": "0",
+     "net_after_payout": "0.000000000000093264",
+     "profitable_after_payout": true,
      "steps": [
       {
        "role": "front",
@@ -1842,7 +2113,8 @@
        "paid": "0.0540417",
        "paid_symbol": "WETH",
        "got": "700508",
-       "got_symbol": "ETHCAT"
+       "got_symbol": "ETHCAT",
+       "gas_gwei": "0.0724"
       },
       {
        "role": "victim",
@@ -1853,7 +2125,8 @@
        "paid": "0.06965",
        "paid_symbol": "WETH",
        "got": "892505",
-       "got_symbol": "ETHCAT"
+       "got_symbol": "ETHCAT",
+       "gas_gwei": "0.377"
       },
       {
        "role": "back",
@@ -1864,7 +2137,8 @@
        "paid": "700508",
        "paid_symbol": "ETHCAT",
        "got": "0.0544164",
-       "got_symbol": "WETH"
+       "got_symbol": "WETH",
+       "gas_gwei": "3.49"
       }
      ]
     },
@@ -1885,6 +2159,11 @@
      "gas_basis": "base token is ETH/WETH",
      "profitable": true,
      "transfer_matches": true,
+     "unwrapped_eth": "0",
+     "unwrapped_share": null,
+     "payout_eth": "0",
+     "net_after_payout": "0.00000743701",
+     "profitable_after_payout": true,
      "steps": [
       {
        "role": "front",
@@ -1895,7 +2174,8 @@
        "paid": "0.0384607",
        "paid_symbol": "WETH",
        "got": "355471000",
-       "got_symbol": "FORK"
+       "got_symbol": "FORK",
+       "gas_gwei": "0.0582"
       },
       {
        "role": "victim",
@@ -1906,7 +2186,8 @@
        "paid": "0.167658",
        "paid_symbol": "WETH",
        "got": "1502330000",
-       "got_symbol": "FORK"
+       "got_symbol": "FORK",
+       "gas_gwei": "0.435"
       },
       {
        "role": "back",
@@ -1917,7 +2198,8 @@
        "paid": "355471000",
        "paid_symbol": "FORK",
        "got": "0.0401966",
-       "got_symbol": "WETH"
+       "got_symbol": "WETH",
+       "gas_gwei": "17.4"
       }
      ]
     },
@@ -1938,6 +2220,11 @@
      "gas_basis": "base token is ETH/WETH",
      "profitable": true,
      "transfer_matches": true,
+     "unwrapped_eth": "0",
+     "unwrapped_share": null,
+     "payout_eth": "0",
+     "net_after_payout": "0.0000000000926151",
+     "profitable_after_payout": true,
      "steps": [
       {
        "role": "front",
@@ -1948,7 +2235,8 @@
        "paid": "0.0757086",
        "paid_symbol": "WETH",
        "got": "662051000",
-       "got_symbol": "FORK"
+       "got_symbol": "FORK",
+       "gas_gwei": "0.0576"
       },
       {
        "role": "victim",
@@ -1959,7 +2247,8 @@
        "paid": "0.10956",
        "paid_symbol": "WETH",
        "got": "932354000",
-       "got_symbol": "FORK"
+       "got_symbol": "FORK",
+       "gas_gwei": "0.441"
       },
       {
        "role": "back",
@@ -1970,7 +2259,8 @@
        "paid": "662051000",
        "paid_symbol": "FORK",
        "got": "0.0776942",
-       "got_symbol": "WETH"
+       "got_symbol": "WETH",
+       "gas_gwei": "19"
       }
      ]
     },
@@ -1991,6 +2281,11 @@
      "gas_basis": "base token is ETH/WETH",
      "profitable": true,
      "transfer_matches": true,
+     "unwrapped_eth": "0",
+     "unwrapped_share": null,
+     "payout_eth": "0",
+     "net_after_payout": "0.00000682202",
+     "profitable_after_payout": true,
      "steps": [
       {
        "role": "front",
@@ -2001,7 +2296,8 @@
        "paid": "0.00138175",
        "paid_symbol": "WETH",
        "got": "2891.72",
-       "got_symbol": "HANDY"
+       "got_symbol": "HANDY",
+       "gas_gwei": "0.0486"
       },
       {
        "role": "victim",
@@ -2012,7 +2308,8 @@
        "paid": "0.00405543",
        "paid_symbol": "WETH",
        "got": "8341.14",
-       "got_symbol": "HANDY"
+       "got_symbol": "HANDY",
+       "gas_gwei": "0.0684"
       },
       {
        "role": "back",
@@ -2023,14 +2320,15 @@
        "paid": "2891.72",
        "paid_symbol": "HANDY",
        "got": "0.0014094",
-       "got_symbol": "WETH"
+       "got_symbol": "WETH",
+       "gas_gwei": "0.185"
       }
      ]
     },
     {
      "block": 26001427,
      "kind": "uniswap_v4",
-     "market": "0x0000…8a90",
+     "market": "0x4e2e…c42a",
      "pair": "ETH/EMT",
      "base_symbol": "ETH",
      "attacker": "0xab56…03e2",
@@ -2044,6 +2342,11 @@
      "gas_basis": "base token is ETH/WETH",
      "profitable": true,
      "transfer_matches": false,
+     "unwrapped_eth": "-0.000194219",
+     "unwrapped_share": null,
+     "payout_eth": null,
+     "net_after_payout": null,
+     "profitable_after_payout": null,
      "steps": [
       {
        "role": "front",
@@ -2054,7 +2357,8 @@
        "paid": "0.0547176",
        "paid_symbol": "ETH",
        "got": "58223.2",
-       "got_symbol": "EMT"
+       "got_symbol": "EMT",
+       "gas_gwei": "0.0556"
       },
       {
        "role": "victim",
@@ -2065,7 +2369,8 @@
        "paid": "0.00862333",
        "paid_symbol": "ETH",
        "got": "8859.65",
-       "got_symbol": "EMT"
+       "got_symbol": "EMT",
+       "gas_gwei": "0.143"
       },
       {
        "role": "back",
@@ -2076,7 +2381,8 @@
        "paid": "58223.2",
        "paid_symbol": "EMT",
        "got": "0.0549118",
-       "got_symbol": "ETH"
+       "got_symbol": "ETH",
+       "gas_gwei": "1.1"
       }
      ]
     },
@@ -2097,6 +2403,11 @@
      "gas_basis": "front execution rate",
      "profitable": false,
      "transfer_matches": false,
+     "unwrapped_eth": "-0.0211699",
+     "unwrapped_share": null,
+     "payout_eth": null,
+     "net_after_payout": null,
+     "profitable_after_payout": null,
      "steps": [
       {
        "role": "front",
@@ -2107,7 +2418,8 @@
        "paid": "14404.3",
        "paid_symbol": "USDT",
        "got": "5.69949",
-       "got_symbol": "WETH"
+       "got_symbol": "WETH",
+       "gas_gwei": "0.0562"
       },
       {
        "role": "victim",
@@ -2118,7 +2430,8 @@
        "paid": "107.816",
        "paid_symbol": "USDT",
        "got": "0.0415565",
-       "got_symbol": "WETH"
+       "got_symbol": "WETH",
+       "gas_gwei": "0.057"
       },
       {
        "role": "back",
@@ -2129,7 +2442,8 @@
        "paid": "5.69949",
        "paid_symbol": "WETH",
        "got": "14406.8",
-       "got_symbol": "USDT"
+       "got_symbol": "USDT",
+       "gas_gwei": "0.843"
       }
      ]
     },
@@ -2150,6 +2464,11 @@
      "gas_basis": "front execution rate",
      "profitable": true,
      "transfer_matches": false,
+     "unwrapped_eth": "0.000406971",
+     "unwrapped_share": null,
+     "payout_eth": null,
+     "net_after_payout": null,
+     "profitable_after_payout": null,
      "steps": [
       {
        "role": "front",
@@ -2160,7 +2479,8 @@
        "paid": "485830",
        "paid_symbol": "JUSTICE",
        "got": "0.0255994",
-       "got_symbol": "WETH"
+       "got_symbol": "WETH",
+       "gas_gwei": "0.0643"
       },
       {
        "role": "victim",
@@ -2171,7 +2491,8 @@
        "paid": "6309450",
        "paid_symbol": "JUSTICE",
        "got": "0.324834",
-       "got_symbol": "WETH"
+       "got_symbol": "WETH",
+       "gas_gwei": "0.398"
       },
       {
        "role": "back",
@@ -2182,14 +2503,15 @@
        "paid": "0.0255994",
        "paid_symbol": "WETH",
        "got": "497131",
-       "got_symbol": "JUSTICE"
+       "got_symbol": "JUSTICE",
+       "gas_gwei": "0.0643"
       }
      ]
     },
     {
      "block": 26001439,
      "kind": "uniswap_v4",
-     "market": "0x0000…8a90",
+     "market": "0x1567…a1f0",
      "pair": "ETH/ATOS",
      "base_symbol": "ETH",
      "attacker": "0xdee2…0d4e",
@@ -2203,6 +2525,11 @@
      "gas_basis": "base token is ETH/WETH",
      "profitable": true,
      "transfer_matches": false,
+     "unwrapped_eth": "-0.000106809",
+     "unwrapped_share": null,
+     "payout_eth": null,
+     "net_after_payout": null,
+     "profitable_after_payout": null,
      "steps": [
       {
        "role": "front",
@@ -2213,7 +2540,8 @@
        "paid": "0.106217",
        "paid_symbol": "ETH",
        "got": "5843.79",
-       "got_symbol": "ATOS"
+       "got_symbol": "ATOS",
+       "gas_gwei": "0.0701"
       },
       {
        "role": "victim",
@@ -2224,7 +2552,8 @@
        "paid": "0.183379",
        "paid_symbol": "ETH",
        "got": "9883.74",
-       "got_symbol": "ATOS"
+       "got_symbol": "ATOS",
+       "gas_gwei": "0.404"
       },
       {
        "role": "back",
@@ -2235,7 +2564,8 @@
        "paid": "5843.79",
        "paid_symbol": "ATOS",
        "got": "0.10897",
-       "got_symbol": "ETH"
+       "got_symbol": "ETH",
+       "gas_gwei": "0.0701"
       }
      ]
     },
@@ -2256,6 +2586,11 @@
      "gas_basis": "base token is ETH/WETH",
      "profitable": true,
      "transfer_matches": false,
+     "unwrapped_eth": "0",
+     "unwrapped_share": null,
+     "payout_eth": null,
+     "net_after_payout": null,
+     "profitable_after_payout": null,
      "steps": [
       {
        "role": "front",
@@ -2266,7 +2601,8 @@
        "paid": "33.8199",
        "paid_symbol": "WETH",
        "got": "82560.6",
-       "got_symbol": "USDT"
+       "got_symbol": "USDT",
+       "gas_gwei": "0.0616"
       },
       {
        "role": "victim",
@@ -2277,7 +2613,8 @@
        "paid": "0.524438",
        "paid_symbol": "WETH",
        "got": "1267.12",
-       "got_symbol": "USDT"
+       "got_symbol": "USDT",
+       "gas_gwei": "0.162"
       },
       {
        "role": "back",
@@ -2288,7 +2625,8 @@
        "paid": "82560.6",
        "paid_symbol": "USDT",
        "got": "33.8236",
-       "got_symbol": "WETH"
+       "got_symbol": "WETH",
+       "gas_gwei": "0.0616"
       }
      ]
     },
@@ -2309,6 +2647,11 @@
      "gas_basis": "no ETH leg: gas not converted",
      "profitable": null,
      "transfer_matches": false,
+     "unwrapped_eth": "0",
+     "unwrapped_share": null,
+     "payout_eth": null,
+     "net_after_payout": null,
+     "profitable_after_payout": null,
      "steps": [
       {
        "role": "front",
@@ -2319,7 +2662,8 @@
        "paid": "10274.4",
        "paid_symbol": "USDC",
        "got": "3000.88",
-       "got_symbol": "NEAR"
+       "got_symbol": "NEAR",
+       "gas_gwei": "0.058"
       },
       {
        "role": "victim",
@@ -2330,7 +2674,8 @@
        "paid": "3677",
        "paid_symbol": "USDC",
        "got": "1019.21",
-       "got_symbol": "NEAR"
+       "got_symbol": "NEAR",
+       "gas_gwei": "0.158"
       },
       {
        "role": "back",
@@ -2341,7 +2686,8 @@
        "paid": "3000.88",
        "paid_symbol": "NEAR",
        "got": "10488.7",
-       "got_symbol": "USDC"
+       "got_symbol": "USDC",
+       "gas_gwei": "0.058"
       }
      ]
     },
@@ -2362,6 +2708,11 @@
      "gas_basis": "base token is ETH/WETH",
      "profitable": true,
      "transfer_matches": true,
+     "unwrapped_eth": "0",
+     "unwrapped_share": null,
+     "payout_eth": "0",
+     "net_after_payout": "0.000000000000024641",
+     "profitable_after_payout": true,
      "steps": [
       {
        "role": "front",
@@ -2372,7 +2723,8 @@
        "paid": "0.292969",
        "paid_symbol": "WETH",
        "got": "3795520000",
-       "got_symbol": "RUBIO"
+       "got_symbol": "RUBIO",
+       "gas_gwei": "0.0501"
       },
       {
        "role": "victim",
@@ -2383,7 +2735,8 @@
        "paid": "0.018905",
        "paid_symbol": "WETH",
        "got": "232787000",
-       "got_symbol": "RUBIO"
+       "got_symbol": "RUBIO",
+       "gas_gwei": "0.0601"
       },
       {
        "role": "back",
@@ -2394,7 +2747,8 @@
        "paid": "3795520000",
        "paid_symbol": "RUBIO",
        "got": "0.293009",
-       "got_symbol": "WETH"
+       "got_symbol": "WETH",
+       "gas_gwei": "0.339"
       }
      ]
     },
@@ -2415,6 +2769,11 @@
      "gas_basis": "no ETH leg: gas not converted",
      "profitable": null,
      "transfer_matches": true,
+     "unwrapped_eth": "0",
+     "unwrapped_share": null,
+     "payout_eth": "0",
+     "net_after_payout": null,
+     "profitable_after_payout": null,
      "steps": [
       {
        "role": "front",
@@ -2425,7 +2784,8 @@
        "paid": "1121.06",
        "paid_symbol": "USDT",
        "got": "257816",
-       "got_symbol": "ACN"
+       "got_symbol": "ACN",
+       "gas_gwei": "0.0523"
       },
       {
        "role": "victim",
@@ -2436,7 +2796,8 @@
        "paid": "35",
        "paid_symbol": "USDT",
        "got": "8007.52",
-       "got_symbol": "ACN"
+       "got_symbol": "ACN",
+       "gas_gwei": "0.0641"
       },
       {
        "role": "back",
@@ -2447,7 +2808,8 @@
        "paid": "257816",
        "paid_symbol": "ACN",
        "got": "1121.19",
-       "got_symbol": "USDT"
+       "got_symbol": "USDT",
+       "gas_gwei": "0.37"
       }
      ]
     },
@@ -2468,6 +2830,11 @@
      "gas_basis": "no ETH leg: gas not converted",
      "profitable": null,
      "transfer_matches": true,
+     "unwrapped_eth": "0",
+     "unwrapped_share": null,
+     "payout_eth": "0",
+     "net_after_payout": null,
+     "profitable_after_payout": null,
      "steps": [
       {
        "role": "front",
@@ -2478,7 +2845,8 @@
        "paid": "225.835",
        "paid_symbol": "USDC",
        "got": "21572.7",
-       "got_symbol": "CRU"
+       "got_symbol": "CRU",
+       "gas_gwei": "0.0513"
       },
       {
        "role": "victim",
@@ -2489,7 +2857,8 @@
        "paid": "112.69",
        "paid_symbol": "USDC",
        "got": "9939.79",
-       "got_symbol": "CRU"
+       "got_symbol": "CRU",
+       "gas_gwei": "0.151"
       },
       {
        "role": "back",
@@ -2500,7 +2869,8 @@
        "paid": "21572.7",
        "paid_symbol": "CRU",
        "got": "236.133",
-       "got_symbol": "USDC"
+       "got_symbol": "USDC",
+       "gas_gwei": "48.1"
       }
      ]
     },
@@ -2521,6 +2891,11 @@
      "gas_basis": "base token is ETH/WETH",
      "profitable": true,
      "transfer_matches": true,
+     "unwrapped_eth": "0",
+     "unwrapped_share": null,
+     "payout_eth": "0",
+     "net_after_payout": "0.00000390454",
+     "profitable_after_payout": true,
      "steps": [
       {
        "role": "front",
@@ -2531,7 +2906,8 @@
        "paid": "0.0691707",
        "paid_symbol": "WETH",
        "got": "7062.43",
-       "got_symbol": "COTI"
+       "got_symbol": "COTI",
+       "gas_gwei": "0.0556"
       },
       {
        "role": "victim",
@@ -2542,7 +2918,8 @@
        "paid": "0.00954078",
        "paid_symbol": "WETH",
        "got": "949.017",
-       "got_symbol": "COTI"
+       "got_symbol": "COTI",
+       "gas_gwei": "0.0513"
       },
       {
        "role": "back",
@@ -2553,7 +2930,8 @@
        "paid": "7062.43",
        "paid_symbol": "COTI",
        "got": "0.0691919",
-       "got_symbol": "WETH"
+       "got_symbol": "WETH",
+       "gas_gwei": "0.162"
       }
      ]
     },
@@ -2574,6 +2952,11 @@
      "gas_basis": "base token is ETH/WETH",
      "profitable": true,
      "transfer_matches": true,
+     "unwrapped_eth": "0.00284072",
+     "unwrapped_share": "0.964",
+     "payout_eth": "0.00284072",
+     "net_after_payout": "0.0000871497",
+     "profitable_after_payout": true,
      "steps": [
       {
        "role": "front",
@@ -2584,7 +2967,8 @@
        "paid": "1.26018",
        "paid_symbol": "WETH",
        "got": "387.059",
-       "got_symbol": "UNI"
+       "got_symbol": "UNI",
+       "gas_gwei": "0.0571"
       },
       {
        "role": "victim",
@@ -2595,7 +2979,8 @@
        "paid": "0.223825",
        "paid_symbol": "WETH",
        "got": "67.9847",
-       "got_symbol": "UNI"
+       "got_symbol": "UNI",
+       "gas_gwei": "0.13"
       },
       {
        "role": "back",
@@ -2606,7 +2991,8 @@
        "paid": "387.059",
        "paid_symbol": "UNI",
        "got": "1.26313",
-       "got_symbol": "WETH"
+       "got_symbol": "WETH",
+       "gas_gwei": "0.0571"
       }
      ]
     }
@@ -2628,6 +3014,11 @@
     "gas_basis": "base token is ETH/WETH",
     "profitable": true,
     "transfer_matches": true,
+    "unwrapped_eth": "0.00803488",
+    "unwrapped_share": "0.888",
+    "payout_eth": "0.00803488",
+    "net_after_payout": "0.00088583",
+    "profitable_after_payout": true,
     "steps": [
      {
       "role": "front",
@@ -2638,7 +3029,8 @@
       "paid": "23.0056",
       "paid_symbol": "WETH",
       "got": "54634.8",
-      "got_symbol": "USDC"
+      "got_symbol": "USDC",
+      "gas_gwei": "0.148"
      },
      {
       "role": "victim",
@@ -2649,7 +3041,8 @@
       "paid": "0.210458",
       "paid_symbol": "WETH",
       "got": "483.193",
-      "got_symbol": "USDC"
+      "got_symbol": "USDC",
+      "gas_gwei": "1.98"
      },
      {
       "role": "back",
@@ -2660,14 +3053,18 @@
       "paid": "54634.8",
       "paid_symbol": "USDC",
       "got": "23.0147",
-      "got_symbol": "WETH"
+      "got_symbol": "WETH",
+      "gas_gwei": "0.148"
      }
     ]
    },
    "weth_net": {
     "n": 22,
     "median": "0.00000273757",
-    "total": "0.015166348787555882"
+    "total": "0.015166348787555882",
+    "paid_n": 19,
+    "paid_total_gas_only": "0.011989940187555882",
+    "paid_total": "0.001114339887555882"
    }
   },
   "random300_validated": {
@@ -2712,7 +3109,19 @@
     "value": null,
     "ci": null
    },
+   "unwrapped": 0,
+   "payout_measured": 0,
+   "payout_positive": 0,
+   "profit_priced_after_payout": 0,
+   "profitable_after_payout": {
+    "k": 0,
+    "n": 0,
+    "value": null,
+    "ci": null
+   },
+   "front_cheaper_than_victims": 1,
    "loose_round_trips": 107,
+   "loose_near": 3,
    "backruns_adjacent": 1110,
    "backrun_arbitrage": 603,
    "backrun_per_block": 2.1807,
