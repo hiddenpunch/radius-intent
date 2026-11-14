@@ -1,0 +1,4845 @@
+{
+  "version": "model-compare-v1",
+  "generated_at": "2026-11-14T11:16:53.843743+00:00",
+  "labels_source": "독립 판정 에이전트 라벨(1차 328건 + 2차 2회차 300건 + 2차 1회차 300건) + 1차 재판정 58건. 사람 라벨 아님",
+  "network_requests": 0,
+  "gbdt_implementation": "lightgbm.LGBMClassifier 4.7.0",
+  "gbdt_alt_implementation": "sklearn.ensemble.HistGradientBoostingClassifier 1.8.0",
+  "logit_implementation": "sklearn LogisticRegression 1.8.0",
+  "excluded_runs": [],
+  "groups": 117,
+  "largest_group": 103,
+  "rows": 782,
+  "positives": 473,
+  "unclear_excluded": 15,
+  "threshold": 0.5,
+  "n_splits": 5,
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "params": {
+    "gbdt": {
+      "learning_rate": 0.05,
+      "n_estimators": 200,
+      "num_leaves": 15,
+      "min_child_samples": 10,
+      "verbose": -1,
+      "n_jobs": 1,
+      "deterministic": true
+    },
+    "logit": {
+      "C": 1.0,
+      "max_iter": 5000
+    }
+  },
+  "label_counts": {
+    "not_arbitrage": 292,
+    "arbitrage": 473,
+    "lp_redemption": 17
+  },
+  "set_counts": {
+    "blind:answer_set": 183,
+    "blind:r300_other": 67,
+    "blind:r300_validated": 72,
+    "blind_v2:r300_not_validated": 138,
+    "blind_v2:r300_new_validated": 142,
+    "blind_v2_run1:r300_not_validated": 101,
+    "blind_v2_run1:r300_new_validated": 79
+  },
+  "subsets": {
+    "answer_set": {
+      "text": "정답셋 (공개 블록에서 검증기와 무관하게 고른 거래)",
+      "n": 183,
+      "groups": 89,
+      "positives": 71,
+      "methods": {
+        "v2": {
+          "n": 183,
+          "positives": 71,
+          "tp": 46,
+          "fp": 0,
+          "fn": 25,
+          "precision": {
+            "k": 46,
+            "n": 46,
+            "value": 1.0,
+            "ci": [
+              0.9229,
+              1.0
+            ]
+          },
+          "recall": {
+            "k": 46,
+            "n": 71,
+            "value": 0.6479,
+            "ci": [
+              0.5318,
+              0.7488
+            ]
+          },
+          "f1": 0.7863,
+          "f1_ci": [
+            0.6353,
+            0.8874
+          ]
+        },
+        "v1": {
+          "n": 183,
+          "positives": 71,
+          "tp": 19,
+          "fp": 0,
+          "fn": 52,
+          "precision": {
+            "k": 19,
+            "n": 19,
+            "value": 1.0,
+            "ci": [
+              0.8318,
+              1.0
+            ]
+          },
+          "recall": {
+            "k": 19,
+            "n": 71,
+            "value": 0.2676,
+            "ci": [
+              0.1785,
+              0.3805
+            ]
+          },
+          "f1": 0.4222,
+          "f1_ci": [
+            0.1579,
+            0.5918
+          ]
+        },
+        "gbdt": {
+          "n": 183,
+          "positives": 71,
+          "tp": 68,
+          "fp": 11,
+          "fn": 3,
+          "precision": {
+            "k": 68,
+            "n": 79,
+            "value": 0.8608,
+            "ci": [
+              0.7676,
+              0.9204
+            ]
+          },
+          "recall": {
+            "k": 68,
+            "n": 71,
+            "value": 0.9577,
+            "ci": [
+              0.883,
+              0.9855
+            ]
+          },
+          "f1": 0.9067,
+          "f1_ci": [
+            0.8211,
+            0.9556
+          ]
+        },
+        "logit": {
+          "n": 183,
+          "positives": 71,
+          "tp": 69,
+          "fp": 9,
+          "fn": 2,
+          "precision": {
+            "k": 69,
+            "n": 78,
+            "value": 0.8846,
+            "ci": [
+              0.795,
+              0.9381
+            ]
+          },
+          "recall": {
+            "k": 69,
+            "n": 71,
+            "value": 0.9718,
+            "ci": [
+              0.903,
+              0.9922
+            ]
+          },
+          "f1": 0.9262,
+          "f1_ci": [
+            0.8462,
+            0.9704
+          ]
+        },
+        "gbdt_alt": {
+          "n": 183,
+          "positives": 71,
+          "tp": 69,
+          "fp": 10,
+          "fn": 2,
+          "precision": {
+            "k": 69,
+            "n": 79,
+            "value": 0.8734,
+            "ci": [
+              0.7824,
+              0.9298
+            ]
+          },
+          "recall": {
+            "k": 69,
+            "n": 71,
+            "value": 0.9718,
+            "ci": [
+              0.903,
+              0.9922
+            ]
+          },
+          "f1": 0.92,
+          "f1_ci": [
+            0.8475,
+            0.9619
+          ]
+        }
+      },
+      "pairs": {
+        "gbdt_vs_v2": {
+          "f1_diff": 0.1204,
+          "f1_diff_ci": [
+            0.0133,
+            0.2503
+          ],
+          "verdict": {
+            "precision": "검증기 v2 (규칙) 쪽이 높음 (95% 구간 안 겹침)",
+            "recall": "GBDT (학습 모델) 쪽이 높음 (95% 구간 안 겹침)",
+            "f1": "차이 없음 (95% 구간 겹침)"
+          }
+        },
+        "logit_vs_v2": {
+          "f1_diff": 0.1399,
+          "f1_diff_ci": [
+            0.0443,
+            0.2739
+          ],
+          "verdict": {
+            "precision": "차이 없음 (95% 구간 겹침)",
+            "recall": "로지스틱 회귀 (학습 기준선) 쪽이 높음 (95% 구간 안 겹침)",
+            "f1": "차이 없음 (95% 구간 겹침)"
+          }
+        },
+        "gbdt_vs_logit": {
+          "f1_diff": -0.0195,
+          "f1_diff_ci": [
+            -0.0731,
+            0.0258
+          ],
+          "verdict": {
+            "precision": "차이 없음 (95% 구간 겹침)",
+            "recall": "차이 없음 (95% 구간 겹침)",
+            "f1": "차이 없음 (95% 구간 겹침)"
+          }
+        },
+        "v2_vs_v1": {
+          "f1_diff": 0.3641,
+          "f1_diff_ci": [
+            0.2376,
+            0.5658
+          ],
+          "verdict": {
+            "precision": "차이 없음 (95% 구간 겹침)",
+            "recall": "검증기 v2 (규칙) 쪽이 높음 (95% 구간 안 겹침)",
+            "f1": "검증기 v2 (규칙) 쪽이 높음 (95% 구간 안 겹침)"
+          }
+        },
+        "gbdt_alt_vs_v2": {
+          "f1_diff": 0.1337,
+          "f1_diff_ci": [
+            0.0394,
+            0.2616
+          ],
+          "verdict": {
+            "precision": "차이 없음 (95% 구간 겹침)",
+            "recall": "GBDT 다른 구현 (참고) 쪽이 높음 (95% 구간 안 겹침)",
+            "f1": "차이 없음 (95% 구간 겹침)"
+          }
+        }
+      },
+      "seed_f1": {
+        "gbdt": {
+          "seeds": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "f1": [
+            0.9067,
+            0.9128,
+            0.9324,
+            0.9333,
+            0.9189
+          ],
+          "min": 0.9067,
+          "max": 0.9333,
+          "precision": [
+            [
+              68,
+              79
+            ],
+            [
+              68,
+              78
+            ],
+            [
+              69,
+              77
+            ],
+            [
+              70,
+              79
+            ],
+            [
+              68,
+              77
+            ]
+          ],
+          "precision_overlaps_v2": [
+            false,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "logit": {
+          "seeds": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "f1": [
+            0.9262,
+            0.9211,
+            0.9139,
+            0.9262,
+            0.9079
+          ],
+          "min": 0.9079,
+          "max": 0.9262,
+          "precision": [
+            [
+              69,
+              78
+            ],
+            [
+              70,
+              81
+            ],
+            [
+              69,
+              80
+            ],
+            [
+              69,
+              78
+            ],
+            [
+              69,
+              81
+            ]
+          ],
+          "precision_overlaps_v2": [
+            true,
+            false,
+            false,
+            true,
+            false
+          ]
+        }
+      }
+    },
+    "answer_set_not_adjudicated": {
+      "text": "정답셋 중 재판정 58건 밖 (v2 규칙이 덜 맞춰진 쪽)",
+      "n": 152,
+      "groups": 82,
+      "positives": 56,
+      "methods": {
+        "v2": {
+          "n": 152,
+          "positives": 56,
+          "tp": 35,
+          "fp": 0,
+          "fn": 21,
+          "precision": {
+            "k": 35,
+            "n": 35,
+            "value": 1.0,
+            "ci": [
+              0.9011,
+              1.0
+            ]
+          },
+          "recall": {
+            "k": 35,
+            "n": 56,
+            "value": 0.625,
+            "ci": [
+              0.4941,
+              0.7399
+            ]
+          },
+          "f1": 0.7692,
+          "f1_ci": [
+            0.5897,
+            0.887
+          ]
+        },
+        "v1": {
+          "n": 152,
+          "positives": 56,
+          "tp": 15,
+          "fp": 0,
+          "fn": 41,
+          "precision": {
+            "k": 15,
+            "n": 15,
+            "value": 1.0,
+            "ci": [
+              0.7961,
+              1.0
+            ]
+          },
+          "recall": {
+            "k": 15,
+            "n": 56,
+            "value": 0.2679,
+            "ci": [
+              0.1696,
+              0.3959
+            ]
+          },
+          "f1": 0.4225,
+          "f1_ci": [
+            0.1852,
+            0.6061
+          ]
+        },
+        "gbdt": {
+          "n": 152,
+          "positives": 56,
+          "tp": 53,
+          "fp": 8,
+          "fn": 3,
+          "precision": {
+            "k": 53,
+            "n": 61,
+            "value": 0.8689,
+            "ci": [
+              0.762,
+              0.932
+            ]
+          },
+          "recall": {
+            "k": 53,
+            "n": 56,
+            "value": 0.9464,
+            "ci": [
+              0.8539,
+              0.9816
+            ]
+          },
+          "f1": 0.906,
+          "f1_ci": [
+            0.8315,
+            0.953
+          ]
+        },
+        "logit": {
+          "n": 152,
+          "positives": 56,
+          "tp": 54,
+          "fp": 7,
+          "fn": 2,
+          "precision": {
+            "k": 54,
+            "n": 61,
+            "value": 0.8852,
+            "ci": [
+              0.7816,
+              0.9433
+            ]
+          },
+          "recall": {
+            "k": 54,
+            "n": 56,
+            "value": 0.9643,
+            "ci": [
+              0.8788,
+              0.9902
+            ]
+          },
+          "f1": 0.9231,
+          "f1_ci": [
+            0.8537,
+            0.966
+          ]
+        },
+        "gbdt_alt": {
+          "n": 152,
+          "positives": 56,
+          "tp": 54,
+          "fp": 8,
+          "fn": 2,
+          "precision": {
+            "k": 54,
+            "n": 62,
+            "value": 0.871,
+            "ci": [
+              0.7655,
+              0.9331
+            ]
+          },
+          "recall": {
+            "k": 54,
+            "n": 56,
+            "value": 0.9643,
+            "ci": [
+              0.8788,
+              0.9902
+            ]
+          },
+          "f1": 0.9153,
+          "f1_ci": [
+            0.8478,
+            0.9595
+          ]
+        }
+      },
+      "pairs": {
+        "gbdt_vs_v2": {
+          "f1_diff": 0.1368,
+          "f1_diff_ci": [
+            0.0171,
+            0.2939
+          ],
+          "verdict": {
+            "precision": "차이 없음 (95% 구간 겹침)",
+            "recall": "GBDT (학습 모델) 쪽이 높음 (95% 구간 안 겹침)",
+            "f1": "차이 없음 (95% 구간 겹침)"
+          }
+        },
+        "logit_vs_v2": {
+          "f1_diff": 0.1539,
+          "f1_diff_ci": [
+            0.0378,
+            0.3076
+          ],
+          "verdict": {
+            "precision": "차이 없음 (95% 구간 겹침)",
+            "recall": "로지스틱 회귀 (학습 기준선) 쪽이 높음 (95% 구간 안 겹침)",
+            "f1": "차이 없음 (95% 구간 겹침)"
+          }
+        },
+        "gbdt_vs_logit": {
+          "f1_diff": -0.0171,
+          "f1_diff_ci": [
+            -0.0638,
+            0.0217
+          ],
+          "verdict": {
+            "precision": "차이 없음 (95% 구간 겹침)",
+            "recall": "차이 없음 (95% 구간 겹침)",
+            "f1": "차이 없음 (95% 구간 겹침)"
+          }
+        },
+        "v2_vs_v1": {
+          "f1_diff": 0.3467,
+          "f1_diff_ci": [
+            0.2128,
+            0.4952
+          ],
+          "verdict": {
+            "precision": "차이 없음 (95% 구간 겹침)",
+            "recall": "검증기 v2 (규칙) 쪽이 높음 (95% 구간 안 겹침)",
+            "f1": "차이 없음 (95% 구간 겹침)"
+          }
+        },
+        "gbdt_alt_vs_v2": {
+          "f1_diff": 0.1461,
+          "f1_diff_ci": [
+            0.0358,
+            0.2971
+          ],
+          "verdict": {
+            "precision": "차이 없음 (95% 구간 겹침)",
+            "recall": "GBDT 다른 구현 (참고) 쪽이 높음 (95% 구간 안 겹침)",
+            "f1": "차이 없음 (95% 구간 겹침)"
+          }
+        }
+      },
+      "seed_f1": {
+        "gbdt": {
+          "seeds": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "f1": [
+            0.906,
+            0.906,
+            0.9231,
+            0.9244,
+            0.906
+          ],
+          "min": 0.906,
+          "max": 0.9244,
+          "precision": [
+            [
+              53,
+              61
+            ],
+            [
+              53,
+              61
+            ],
+            [
+              54,
+              61
+            ],
+            [
+              55,
+              63
+            ],
+            [
+              53,
+              61
+            ]
+          ],
+          "precision_overlaps_v2": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "logit": {
+          "seeds": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "f1": [
+            0.9231,
+            0.9167,
+            0.9076,
+            0.9231,
+            0.9
+          ],
+          "min": 0.9,
+          "max": 0.9231,
+          "precision": [
+            [
+              54,
+              61
+            ],
+            [
+              55,
+              64
+            ],
+            [
+              54,
+              63
+            ],
+            [
+              54,
+              61
+            ],
+            [
+              54,
+              64
+            ]
+          ],
+          "precision_overlaps_v2": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      }
+    },
+    "all": {
+      "text": "라벨 있는 거래 전체 (300개 주소 거래 포함)",
+      "n": 782,
+      "groups": 117,
+      "positives": 473,
+      "methods": {
+        "v2": {
+          "n": 782,
+          "positives": 473,
+          "tp": 364,
+          "fp": 4,
+          "fn": 109,
+          "precision": {
+            "k": 364,
+            "n": 368,
+            "value": 0.9891,
+            "ci": [
+              0.9724,
+              0.9958
+            ]
+          },
+          "recall": {
+            "k": 364,
+            "n": 473,
+            "value": 0.7696,
+            "ci": [
+              0.7295,
+              0.8052
+            ]
+          },
+          "f1": 0.8656,
+          "f1_ci": [
+            0.7438,
+            0.9341
+          ]
+        },
+        "v1": {
+          "n": 782,
+          "positives": 473,
+          "tp": 91,
+          "fp": 0,
+          "fn": 382,
+          "precision": {
+            "k": 91,
+            "n": 91,
+            "value": 1.0,
+            "ci": [
+              0.9595,
+              1.0
+            ]
+          },
+          "recall": {
+            "k": 91,
+            "n": 473,
+            "value": 0.1924,
+            "ci": [
+              0.1594,
+              0.2303
+            ]
+          },
+          "f1": 0.3227,
+          "f1_ci": [
+            0.1053,
+            0.4618
+          ]
+        },
+        "gbdt": {
+          "n": 782,
+          "positives": 473,
+          "tp": 432,
+          "fp": 45,
+          "fn": 41,
+          "precision": {
+            "k": 432,
+            "n": 477,
+            "value": 0.9057,
+            "ci": [
+              0.8761,
+              0.9287
+            ]
+          },
+          "recall": {
+            "k": 432,
+            "n": 473,
+            "value": 0.9133,
+            "ci": [
+              0.8845,
+              0.9355
+            ]
+          },
+          "f1": 0.9095,
+          "f1_ci": [
+            0.8516,
+            0.9423
+          ]
+        },
+        "logit": {
+          "n": 782,
+          "positives": 473,
+          "tp": 453,
+          "fp": 53,
+          "fn": 20,
+          "precision": {
+            "k": 453,
+            "n": 506,
+            "value": 0.8953,
+            "ci": [
+              0.8655,
+              0.919
+            ]
+          },
+          "recall": {
+            "k": 453,
+            "n": 473,
+            "value": 0.9577,
+            "ci": [
+              0.9356,
+              0.9725
+            ]
+          },
+          "f1": 0.9254,
+          "f1_ci": [
+            0.8723,
+            0.9522
+          ]
+        },
+        "gbdt_alt": {
+          "n": 782,
+          "positives": 473,
+          "tp": 434,
+          "fp": 51,
+          "fn": 39,
+          "precision": {
+            "k": 434,
+            "n": 485,
+            "value": 0.8948,
+            "ci": [
+              0.8644,
+              0.9191
+            ]
+          },
+          "recall": {
+            "k": 434,
+            "n": 473,
+            "value": 0.9175,
+            "ci": [
+              0.8893,
+              0.9391
+            ]
+          },
+          "f1": 0.9061,
+          "f1_ci": [
+            0.8423,
+            0.9406
+          ]
+        }
+      },
+      "pairs": {
+        "gbdt_vs_v2": {
+          "f1_diff": 0.0439,
+          "f1_diff_ci": [
+            -0.019,
+            0.1336
+          ],
+          "verdict": {
+            "precision": "검증기 v2 (규칙) 쪽이 높음 (95% 구간 안 겹침)",
+            "recall": "GBDT (학습 모델) 쪽이 높음 (95% 구간 안 겹침)",
+            "f1": "차이 없음 (95% 구간 겹침)"
+          }
+        },
+        "logit_vs_v2": {
+          "f1_diff": 0.0598,
+          "f1_diff_ci": [
+            -0.0187,
+            0.1694
+          ],
+          "verdict": {
+            "precision": "검증기 v2 (규칙) 쪽이 높음 (95% 구간 안 겹침)",
+            "recall": "로지스틱 회귀 (학습 기준선) 쪽이 높음 (95% 구간 안 겹침)",
+            "f1": "차이 없음 (95% 구간 겹침)"
+          }
+        },
+        "gbdt_vs_logit": {
+          "f1_diff": -0.0159,
+          "f1_diff_ci": [
+            -0.0471,
+            0.0113
+          ],
+          "verdict": {
+            "precision": "차이 없음 (95% 구간 겹침)",
+            "recall": "로지스틱 회귀 (학습 기준선) 쪽이 높음 (95% 구간 안 겹침)",
+            "f1": "차이 없음 (95% 구간 겹침)"
+          }
+        },
+        "v2_vs_v1": {
+          "f1_diff": 0.5429,
+          "f1_diff_ci": [
+            0.4177,
+            0.733
+          ],
+          "verdict": {
+            "precision": "차이 없음 (95% 구간 겹침)",
+            "recall": "검증기 v2 (규칙) 쪽이 높음 (95% 구간 안 겹침)",
+            "f1": "검증기 v2 (규칙) 쪽이 높음 (95% 구간 안 겹침)"
+          }
+        },
+        "gbdt_alt_vs_v2": {
+          "f1_diff": 0.0405,
+          "f1_diff_ci": [
+            -0.0393,
+            0.1475
+          ],
+          "verdict": {
+            "precision": "검증기 v2 (규칙) 쪽이 높음 (95% 구간 안 겹침)",
+            "recall": "GBDT 다른 구현 (참고) 쪽이 높음 (95% 구간 안 겹침)",
+            "f1": "차이 없음 (95% 구간 겹침)"
+          }
+        }
+      },
+      "seed_f1": {
+        "gbdt": {
+          "seeds": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "f1": [
+            0.9095,
+            0.9276,
+            0.931,
+            0.9231,
+            0.9301
+          ],
+          "min": 0.9095,
+          "max": 0.931,
+          "precision": [
+            [
+              432,
+              477
+            ],
+            [
+              442,
+              480
+            ],
+            [
+              445,
+              483
+            ],
+            [
+              444,
+              489
+            ],
+            [
+              446,
+              486
+            ]
+          ],
+          "precision_overlaps_v2": [
+            false,
+            false,
+            false,
+            false,
+            false
+          ]
+        },
+        "logit": {
+          "seeds": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "f1": [
+            0.9254,
+            0.9321,
+            0.9325,
+            0.9321,
+            0.931
+          ],
+          "min": 0.9254,
+          "max": 0.9325,
+          "precision": [
+            [
+              453,
+              506
+            ],
+            [
+              460,
+              514
+            ],
+            [
+              456,
+              505
+            ],
+            [
+              460,
+              514
+            ],
+            [
+              459,
+              513
+            ]
+          ],
+          "precision_overlaps_v2": [
+            false,
+            false,
+            false,
+            false,
+            false
+          ]
+        }
+      }
+    }
+  },
+  "hold": {
+    "n": 269,
+    "arbitrage": 108,
+    "gbdt": {
+      "n": 269,
+      "positives": 108,
+      "tp": 79,
+      "fp": 26,
+      "fn": 29,
+      "precision": {
+        "k": 79,
+        "n": 105,
+        "value": 0.7524,
+        "ci": [
+          0.6619,
+          0.8251
+        ]
+      },
+      "recall": {
+        "k": 79,
+        "n": 108,
+        "value": 0.7315,
+        "ci": [
+          0.641,
+          0.8061
+        ]
+      },
+      "f1": 0.7418
+    },
+    "logit": {
+      "n": 269,
+      "positives": 108,
+      "tp": 93,
+      "fp": 27,
+      "fn": 15,
+      "precision": {
+        "k": 93,
+        "n": 120,
+        "value": 0.775,
+        "ci": [
+          0.6924,
+          0.8405
+        ]
+      },
+      "recall": {
+        "k": 93,
+        "n": 108,
+        "value": 0.8611,
+        "ci": [
+          0.7834,
+          0.914
+        ]
+      },
+      "f1": 0.8158
+    },
+    "v2_decided_accuracy": {
+      "k": 508,
+      "n": 513,
+      "value": 0.9903,
+      "ci": [
+        0.9774,
+        0.9958
+      ]
+    }
+  },
+  "importance": [
+    {
+      "feature": "start_token_returns",
+      "text": "처음 내보낸 토큰을 같은 거래에서 받기도 했나 (로그 순서 무관)",
+      "gbdt_drop": 0.0421,
+      "logit_drop": 0.096,
+      "logit_coef": 2.1198
+    },
+    {
+      "feature": "n_transfers",
+      "text": "토큰 전송(Transfer) 수",
+      "gbdt_drop": 0.0253,
+      "logit_drop": 0.0359,
+      "logit_coef": -1.7232
+    },
+    {
+      "feature": "group_tokens_down",
+      "text": "송신자+호출 컨트랙트: 줄어든 토큰 수",
+      "gbdt_drop": 0.0237,
+      "logit_drop": 0.0354,
+      "logit_coef": -0.8009
+    },
+    {
+      "feature": "n_wraps",
+      "text": "WETH 포장·풀기 수",
+      "gbdt_drop": 0.0117,
+      "logit_drop": 0.0063,
+      "logit_coef": -0.3926
+    },
+    {
+      "feature": "n_logs",
+      "text": "로그 수",
+      "gbdt_drop": 0.0114,
+      "logit_drop": 0.0191,
+      "logit_coef": -0.9293
+    },
+    {
+      "feature": "n_emitters",
+      "text": "로그를 낸 서로 다른 컨트랙트 수",
+      "gbdt_drop": 0.0072,
+      "logit_drop": 0.003,
+      "logit_coef": 0.5792
+    },
+    {
+      "feature": "sender_tokens_down",
+      "text": "송신자: 줄어든 토큰 수",
+      "gbdt_drop": 0.0036,
+      "logit_drop": 0.0045,
+      "logit_coef": -1.004
+    },
+    {
+      "feature": "weth_net_after_fee_gwei",
+      "text": "WETH 순증감 - 가스·L1 비용 (gwei)",
+      "gbdt_drop": 0.0025,
+      "logit_drop": -0.001,
+      "logit_coef": 0.3726
+    },
+    {
+      "feature": "to_public_router",
+      "text": "호출 대상이 공개 라우터",
+      "gbdt_drop": 0.0018,
+      "logit_drop": 0.0043,
+      "logit_coef": -1.0059
+    },
+    {
+      "feature": "n_unidentified",
+      "text": "이름을 모르는 이벤트 수",
+      "gbdt_drop": 0.001,
+      "logit_drop": 0.0023,
+      "logit_coef": 0.857
+    },
+    {
+      "feature": "n_v3_swaps",
+      "text": "V3형 풀 스왑 수 (Uniswap V3·Pancake)",
+      "gbdt_drop": 0.0008,
+      "logit_drop": 0.0167,
+      "logit_coef": 0.8725
+    },
+    {
+      "feature": "gas_price_wei",
+      "text": "가스 가격 (wei)",
+      "gbdt_drop": 0.0008,
+      "logit_drop": -0.0013,
+      "logit_coef": 0.3476
+    },
+    {
+      "feature": "usdc_net_raw",
+      "text": "송신자+호출 컨트랙트의 USDC 순증감 (원시 단위)",
+      "gbdt_drop": 0.0004,
+      "logit_drop": 0.021,
+      "logit_coef": -0.0313
+    },
+    {
+      "feature": "to_entrypoint",
+      "text": "호출 대상이 ERC-4337 진입점",
+      "gbdt_drop": 0.0004,
+      "logit_drop": 0.0016,
+      "logit_coef": -0.6224
+    },
+    {
+      "feature": "start_token_net_sign",
+      "text": "처음 내보낸 토큰의 순증감 부호 (+1·0·-1)",
+      "gbdt_drop": 0.0001,
+      "logit_drop": -0.006,
+      "logit_coef": 0.2906
+    },
+    {
+      "feature": "group_tokens_up",
+      "text": "송신자+호출 컨트랙트: 늘어난 토큰 수",
+      "gbdt_drop": 0.0001,
+      "logit_drop": 0.0004,
+      "logit_coef": -0.3537
+    },
+    {
+      "feature": "n_swaps",
+      "text": "스왑 이벤트 수",
+      "gbdt_drop": -0.0,
+      "logit_drop": 0.0053,
+      "logit_coef": -0.2027
+    },
+    {
+      "feature": "n_balancer_v3_swaps",
+      "text": "Balancer V3 스왑 수",
+      "gbdt_drop": 0.0,
+      "logit_drop": 0.0005,
+      "logit_coef": 0.1036
+    },
+    {
+      "feature": "any_token_in_and_out",
+      "text": "주고받은 토큰이 하나라도 있나",
+      "gbdt_drop": -0.0,
+      "logit_drop": -0.0019,
+      "logit_coef": -0.4051
+    },
+    {
+      "feature": "sender_tokens_up",
+      "text": "송신자: 늘어난 토큰 수",
+      "gbdt_drop": 0.0,
+      "logit_drop": 0.0007,
+      "logit_coef": -0.1106
+    },
+    {
+      "feature": "contract_tokens_down",
+      "text": "호출 컨트랙트: 줄어든 토큰 수",
+      "gbdt_drop": 0.0,
+      "logit_drop": -0.0007,
+      "logit_coef": 0.0665
+    },
+    {
+      "feature": "weth_net_gwei",
+      "text": "송신자+호출 컨트랙트의 WETH 순증감 (gwei, 포장·풀기 반영)",
+      "gbdt_drop": 0.0,
+      "logit_drop": -0.0047,
+      "logit_coef": -0.1473
+    },
+    {
+      "feature": "success",
+      "text": "실행 성공",
+      "gbdt_drop": 0.0,
+      "logit_drop": 0.0,
+      "logit_coef": -0.0
+    },
+    {
+      "feature": "has_flash_loan",
+      "text": "플래시론 이벤트",
+      "gbdt_drop": 0.0,
+      "logit_drop": 0.0,
+      "logit_coef": -0.052
+    },
+    {
+      "feature": "has_liquidation",
+      "text": "청산 이벤트",
+      "gbdt_drop": 0.0,
+      "logit_drop": 0.0,
+      "logit_coef": 0.0
+    },
+    {
+      "feature": "has_lending",
+      "text": "대출·이자·보상 이벤트",
+      "gbdt_drop": 0.0,
+      "logit_drop": 0.0,
+      "logit_coef": 0.0
+    },
+    {
+      "feature": "n_pools",
+      "text": "서로 다른 풀 수",
+      "gbdt_drop": -0.0001,
+      "logit_drop": -0.001,
+      "logit_coef": 0.2117
+    },
+    {
+      "feature": "n_tokens",
+      "text": "전송된 토큰 종류 수",
+      "gbdt_drop": -0.0001,
+      "logit_drop": 0.0147,
+      "logit_coef": -0.1873
+    },
+    {
+      "feature": "contract_tokens_up",
+      "text": "호출 컨트랙트: 늘어난 토큰 수",
+      "gbdt_drop": -0.0001,
+      "logit_drop": -0.0001,
+      "logit_coef": -0.3259
+    },
+    {
+      "feature": "n_v4_swaps",
+      "text": "Uniswap V4 스왑 수",
+      "gbdt_drop": -0.0002,
+      "logit_drop": 0.0082,
+      "logit_coef": 0.5453
+    },
+    {
+      "feature": "has_liquidity",
+      "text": "유동성 공급·회수 이벤트",
+      "gbdt_drop": -0.0002,
+      "logit_drop": 0.0056,
+      "logit_coef": -0.3546
+    },
+    {
+      "feature": "n_v2_swaps",
+      "text": "V2형 풀 스왑 수 (Uniswap V2·Aerodrome)",
+      "gbdt_drop": -0.0006,
+      "logit_drop": 0.0045,
+      "logit_coef": 0.4361
+    },
+    {
+      "feature": "l2_fee_gwei",
+      "text": "L2 실행 비용 (gwei)",
+      "gbdt_drop": -0.0016,
+      "logit_drop": -0.0077,
+      "logit_coef": 0.1168
+    },
+    {
+      "feature": "l1_fee_gwei",
+      "text": "L1 데이터 비용 (gwei)",
+      "gbdt_drop": -0.0016,
+      "logit_drop": 0.0034,
+      "logit_coef": -0.2971
+    },
+    {
+      "feature": "gas_used",
+      "text": "사용 가스",
+      "gbdt_drop": -0.0024,
+      "logit_drop": 0.0052,
+      "logit_coef": -0.4462
+    },
+    {
+      "feature": "tx_index",
+      "text": "블록 안 거래 순서",
+      "gbdt_drop": -0.0038,
+      "logit_drop": -0.0009,
+      "logit_coef": 0.2375
+    }
+  ],
+  "top_features": [
+    "start_token_returns",
+    "n_transfers",
+    "group_tokens_down",
+    "n_wraps",
+    "n_logs",
+    "n_emitters"
+  ],
+  "disagreement_causes": {
+    "규칙 보류 · 모델 양성 · 라벨 아비트라지 (모델이 맞음: 규칙은 근거를 다 확인하지 못해 미룸)": 79,
+    "규칙 보류 · 모델 양성 · 라벨 아님 (모델 거짓 양성)": 26,
+    "규칙 아님 · 모델 양성 · 라벨 아님 (모델 거짓 양성)": 16,
+    "규칙 검증 · 모델 음성 · 라벨 아비트라지 (모델 놓침)": 12,
+    "규칙 검증 · 모델 음성 · 라벨 아님 (규칙 거짓 양성)": 1,
+    "규칙 아님 · 모델 양성 · 라벨 아비트라지 (규칙 놓침)": 1
+  },
+  "disagreement_v2_reasons": {
+    "net_profit:pending": 93,
+    "complete_cash_flow:pending": 82,
+    "price_gap_source:pending": 62,
+    "alternatives:pending": 45,
+    "same_asset_quantity:pending": 41,
+    "undecoded_swaps_or_events": 9,
+    "net_profit:not_met": 7,
+    "no_closed_cycle": 7,
+    "same_asset_quantity:not_met": 4,
+    "gain_closes_outside_swaps_via_liquidity_redemption": 1
+  },
+  "features": {
+    "n_logs": "로그 수",
+    "n_transfers": "토큰 전송(Transfer) 수",
+    "n_swaps": "스왑 이벤트 수",
+    "n_v2_swaps": "V2형 풀 스왑 수 (Uniswap V2·Aerodrome)",
+    "n_v3_swaps": "V3형 풀 스왑 수 (Uniswap V3·Pancake)",
+    "n_v4_swaps": "Uniswap V4 스왑 수",
+    "n_balancer_v3_swaps": "Balancer V3 스왑 수",
+    "n_pools": "서로 다른 풀 수",
+    "n_tokens": "전송된 토큰 종류 수",
+    "n_emitters": "로그를 낸 서로 다른 컨트랙트 수",
+    "start_token_returns": "처음 내보낸 토큰을 같은 거래에서 받기도 했나 (로그 순서 무관)",
+    "start_token_net_sign": "처음 내보낸 토큰의 순증감 부호 (+1·0·-1)",
+    "any_token_in_and_out": "주고받은 토큰이 하나라도 있나",
+    "group_tokens_up": "송신자+호출 컨트랙트: 늘어난 토큰 수",
+    "group_tokens_down": "송신자+호출 컨트랙트: 줄어든 토큰 수",
+    "sender_tokens_up": "송신자: 늘어난 토큰 수",
+    "sender_tokens_down": "송신자: 줄어든 토큰 수",
+    "contract_tokens_up": "호출 컨트랙트: 늘어난 토큰 수",
+    "contract_tokens_down": "호출 컨트랙트: 줄어든 토큰 수",
+    "weth_net_gwei": "송신자+호출 컨트랙트의 WETH 순증감 (gwei, 포장·풀기 반영)",
+    "usdc_net_raw": "송신자+호출 컨트랙트의 USDC 순증감 (원시 단위)",
+    "weth_net_after_fee_gwei": "WETH 순증감 - 가스·L1 비용 (gwei)",
+    "gas_used": "사용 가스",
+    "gas_price_wei": "가스 가격 (wei)",
+    "l2_fee_gwei": "L2 실행 비용 (gwei)",
+    "l1_fee_gwei": "L1 데이터 비용 (gwei)",
+    "tx_index": "블록 안 거래 순서",
+    "success": "실행 성공",
+    "has_flash_loan": "플래시론 이벤트",
+    "has_liquidation": "청산 이벤트",
+    "has_liquidity": "유동성 공급·회수 이벤트",
+    "has_lending": "대출·이자·보상 이벤트",
+    "n_unidentified": "이름을 모르는 이벤트 수",
+    "n_wraps": "WETH 포장·풀기 수",
+    "to_public_router": "호출 대상이 공개 라우터",
+    "to_entrypoint": "호출 대상이 ERC-4337 진입점"
+  },
+  "disagreements": [
+    {
+      "run": "blind",
+      "source": "answer_set",
+      "label": "not_arbitrage",
+      "v2": "not_arbitrage",
+      "v1": "not_arbitrage",
+      "gbdt_prob": 0.9996,
+      "logit_prob": 0.9918,
+      "right": "rule",
+      "cause": "규칙 아님 · 모델 양성 · 라벨 아님 (모델 거짓 양성)",
+      "v2_reasons": [
+        "net_profit:not_met",
+        "price_gap_source:pending"
+      ],
+      "hold_reason": "",
+      "features": {
+        "start_token_returns": 1,
+        "n_transfers": 3,
+        "group_tokens_down": 0,
+        "n_wraps": 0,
+        "n_logs": 5,
+        "n_emitters": 4
+      },
+      "tx": "0xf9da6e6d…f6aa"
+    },
+    {
+      "run": "blind",
+      "source": "answer_set",
+      "label": "not_arbitrage",
+      "v2": "not_arbitrage",
+      "v1": "not_arbitrage",
+      "gbdt_prob": 0.8969,
+      "logit_prob": 0.0029,
+      "right": "rule",
+      "cause": "규칙 아님 · 모델 양성 · 라벨 아님 (모델 거짓 양성)",
+      "v2_reasons": [
+        "no_closed_cycle"
+      ],
+      "hold_reason": "",
+      "features": {
+        "start_token_returns": 0,
+        "n_transfers": 4,
+        "group_tokens_down": 0,
+        "n_wraps": 0,
+        "n_logs": 6,
+        "n_emitters": 3
+      },
+      "tx": "0x950d1dde…c986"
+    },
+    {
+      "run": "blind",
+      "source": "answer_set",
+      "label": "arbitrage",
+      "v2": "hold",
+      "v1": "hold",
+      "gbdt_prob": 0.9952,
+      "logit_prob": 0.8887,
+      "right": "model",
+      "cause": "규칙 보류 · 모델 양성 · 라벨 아비트라지 (모델이 맞음: 규칙은 근거를 다 확인하지 못해 미룸)",
+      "v2_reasons": [
+        "complete_cash_flow:pending",
+        "net_profit:pending"
+      ],
+      "hold_reason": "",
+      "features": {
+        "start_token_returns": 1,
+        "n_transfers": 7,
+        "group_tokens_down": 0,
+        "n_wraps": 0,
+        "n_logs": 10,
+        "n_emitters": 6
+      },
+      "tx": "0x9edac9d5…042e"
+    },
+    {
+      "run": "blind",
+      "source": "r300_validated",
+      "label": "arbitrage",
+      "v2": "arbitrage_validated",
+      "v1": "arbitrage_validated",
+      "gbdt_prob": 0.1016,
+      "logit_prob": 0.7749,
+      "right": "rule",
+      "cause": "규칙 검증 · 모델 음성 · 라벨 아비트라지 (모델 놓침)",
+      "v2_reasons": [],
+      "hold_reason": "",
+      "features": {
+        "start_token_returns": 1,
+        "n_transfers": 3,
+        "group_tokens_down": 0,
+        "n_wraps": 0,
+        "n_logs": 5,
+        "n_emitters": 4
+      },
+      "tx": "0x503e83f6…ab89"
+    },
+    {
+      "run": "blind",
+      "source": "r300_other",
+      "label": "not_arbitrage",
+      "v2": "not_arbitrage",
+      "v1": "not_arbitrage",
+      "gbdt_prob": 0.9989,
+      "logit_prob": 0.9434,
+      "right": "rule",
+      "cause": "규칙 아님 · 모델 양성 · 라벨 아님 (모델 거짓 양성)",
+      "v2_reasons": [
+        "net_profit:not_met",
+        "price_gap_source:pending"
+      ],
+      "hold_reason": "",
+      "features": {
+        "start_token_returns": 1,
+        "n_transfers": 4,
+        "group_tokens_down": 0,
+        "n_wraps": 0,
+        "n_logs": 6,
+        "n_emitters": 4
+      },
+      "tx": "0xec6824b6…2932"
+    },
+    {
+      "run": "blind",
+      "source": "r300_validated",
+      "label": "arbitrage",
+      "v2": "arbitrage_validated",
+      "v1": "arbitrage_validated",
+      "gbdt_prob": 0.1939,
+      "logit_prob": 0.8556,
+      "right": "rule",
+      "cause": "규칙 검증 · 모델 음성 · 라벨 아비트라지 (모델 놓침)",
+      "v2_reasons": [],
+      "hold_reason": "",
+      "features": {
+        "start_token_returns": 1,
+        "n_transfers": 3,
+        "group_tokens_down": 0,
+        "n_wraps": 0,
+        "n_logs": 5,
+        "n_emitters": 4
+      },
+      "tx": "0x671339ff…7dac"
+    },
+    {
+      "run": "blind",
+      "source": "r300_validated",
+      "label": "arbitrage",
+      "v2": "arbitrage_validated",
+      "v1": "arbitrage_validated",
+      "gbdt_prob": 0.0451,
+      "logit_prob": 0.739,
+      "right": "rule",
+      "cause": "규칙 검증 · 모델 음성 · 라벨 아비트라지 (모델 놓침)",
+      "v2_reasons": [],
+      "hold_reason": "",
+      "features": {
+        "start_token_returns": 1,
+        "n_transfers": 3,
+        "group_tokens_down": 0,
+        "n_wraps": 0,
+        "n_logs": 5,
+        "n_emitters": 4
+      },
+      "tx": "0x1e929f3a…be4c"
+    },
+    {
+      "run": "blind",
+      "source": "answer_set",
+      "label": "not_arbitrage",
+      "v2": "hold",
+      "v1": "hold",
+      "gbdt_prob": 0.9905,
+      "logit_prob": 0.9419,
+      "right": "rule",
+      "cause": "규칙 보류 · 모델 양성 · 라벨 아님 (모델 거짓 양성)",
+      "v2_reasons": [
+        "complete_cash_flow:pending",
+        "net_profit:pending"
+      ],
+      "hold_reason": "",
+      "features": {
+        "start_token_returns": 0,
+        "n_transfers": 3,
+        "group_tokens_down": 0,
+        "n_wraps": 0,
+        "n_logs": 5,
+        "n_emitters": 4
+      },
+      "tx": "0x5de5fc58…952e"
+    },
+    {
+      "run": "blind",
+      "source": "answer_set",
+      "label": "arbitrage",
+      "v2": "hold",
+      "v1": "hold",
+      "gbdt_prob": 0.9621,
+      "logit_prob": 0.7277,
+      "right": "model",
+      "cause": "규칙 보류 · 모델 양성 · 라벨 아비트라지 (모델이 맞음: 규칙은 근거를 다 확인하지 못해 미룸)",
+      "v2_reasons": [
+        "same_asset_quantity:pending",
+        "complete_cash_flow:pending",
+        "net_profit:pending",
+        "price_gap_source:pending"
+      ],
+      "hold_reason": "",
+      "features": {
+        "start_token_returns": 0,
+        "n_transfers": 3,
+        "group_tokens_down": 0,
+        "n_wraps": 0,
+        "n_logs": 5,
+        "n_emitters": 4
+      },
+      "tx": "0x6a147e29…1b2d"
+    },
+    {
+      "run": "blind",
+      "source": "r300_other",
+      "label": "not_arbitrage",
+      "v2": "hold",
+      "v1": "hold",
+      "gbdt_prob": 0.5878,
+      "logit_prob": 0.5542,
+      "right": "rule",
+      "cause": "규칙 보류 · 모델 양성 · 라벨 아님 (모델 거짓 양성)",
+      "v2_reasons": [
+        "complete_cash_flow:pending",
+        "net_profit:pending"
+      ],
+      "hold_reason": "",
+      "features": {
+        "start_token_returns": 0,
+        "n_transfers": 6,
+        "group_tokens_down": 0,
+        "n_wraps": 0,
+        "n_logs": 12,
+        "n_emitters": 6
+      },
+      "tx": "0x583e2ccd…2f1b"
+    },
+    {
+      "run": "blind",
+      "source": "r300_other",
+      "label": "not_arbitrage",
+      "v2": "hold",
+      "v1": "hold",
+      "gbdt_prob": 1.0,
+      "logit_prob": 0.9889,
+      "right": "rule",
+      "cause": "규칙 보류 · 모델 양성 · 라벨 아님 (모델 거짓 양성)",
+      "v2_reasons": [
+        "same_asset_quantity:pending",
+        "complete_cash_flow:pending",
+        "net_profit:pending",
+        "price_gap_source:pending",
+        "alternatives:pending"
+      ],
+      "hold_reason": "",
+      "features": {
+        "start_token_returns": 0,
+        "n_transfers": 2,
+        "group_tokens_down": 0,
+        "n_wraps": 0,
+        "n_logs": 5,
+        "n_emitters": 4
+      },
+      "tx": "0x9b5cfe04…4212"
+    },
+    {
+      "run": "blind",
+      "source": "answer_set",
+      "label": "arbitrage",
+      "v2": "hold",
+      "v1": "hold",
+      "gbdt_prob": 0.9998,
+      "logit_prob": 0.9633,
+      "right": "model",
+      "cause": "규칙 보류 · 모델 양성 · 라벨 아비트라지 (모델이 맞음: 규칙은 근거를 다 확인하지 못해 미룸)",
+      "v2_reasons": [
+        "complete_cash_flow:pending",
+        "net_profit:pending",
+        "price_gap_source:pending",
+        "alternatives:pending"
+      ],
+      "hold_reason": "pool_fee_transfer_or_price_unsupported",
+      "features": {
+        "start_token_returns": 1,
+        "n_transfers": 5,
+        "group_tokens_down": 0,
+        "n_wraps": 0,
+        "n_logs": 12,
+        "n_emitters": 8
+      },
+      "tx": "0x6fd39675…2430"
+    },
+    {
+      "run": "blind",
+      "source": "r300_validated",
+      "label": "arbitrage",
+      "v2": "arbitrage_validated",
+      "v1": "arbitrage_validated",
+      "gbdt_prob": 0.4694,
+      "logit_prob": 0.8788,
+      "right": "rule",
+      "cause": "규칙 검증 · 모델 음성 · 라벨 아비트라지 (모델 놓침)",
+      "v2_reasons": [],
+      "hold_reason": "",
+      "features": {
+        "start_token_returns": 1,
+        "n_transfers": 3,
+        "group_tokens_down": 0,
+        "n_wraps": 0,
+        "n_logs": 5,
+        "n_emitters": 4
+      },
+      "tx": "0xa6114171…e7f0"
+    },
+    {
+      "run": "blind",
+      "source": "r300_other",
+      "label": "arbitrage",
+      "v2": "hold",
+      "v1": "hold",
+      "gbdt_prob": 0.9655,
+      "logit_prob": 0.8134,
+      "right": "model",
+      "cause": "규칙 보류 · 모델 양성 · 라벨 아비트라지 (모델이 맞음: 규칙은 근거를 다 확인하지 못해 미룸)",
+      "v2_reasons": [
+        "same_asset_quantity:pending",
+        "complete_cash_flow:pending",
+        "net_profit:pending",
+        "price_gap_source:pending"
+      ],
+      "hold_reason": "",
+      "features": {
+        "start_token_returns": 0,
+        "n_transfers": 3,
+        "group_tokens_down": 0,
+        "n_wraps": 0,
+        "n_logs": 5,
+        "n_emitters": 4
+      },
+      "tx": "0xf8ac6327…c935"
+    },
+    {
+      "run": "blind",
+      "source": "answer_set",
+      "label": "arbitrage",
+      "v2": "hold",
+      "v1": "hold",
+      "gbdt_prob": 0.9974,
+      "logit_prob": 0.9219,
+      "right": "model",
+      "cause": "규칙 보류 · 모델 양성 · 라벨 아비트라지 (모델이 맞음: 규칙은 근거를 다 확인하지 못해 미룸)",
+      "v2_reasons": [
+        "net_profit:pending"
+      ],
+      "hold_reason": "",
+      "features": {
+        "start_token_returns": 1,
+        "n_transfers": 4,
+        "group_tokens_down": 0,
+        "n_wraps": 0,
+        "n_logs": 6,
+        "n_emitters": 4
+      },
+      "tx": "0x2c3867dd…a6e8"
+    },
+    {
+      "run": "blind",
+      "source": "answer_set",
+      "label": "not_arbitrage",
+      "v2": "hold",
+      "v1": "hold",
+      "gbdt_prob": 0.5024,
+      "logit_prob": 0.4041,
+      "right": "rule",
+      "cause": "규칙 보류 · 모델 양성 · 라벨 아님 (모델 거짓 양성)",
+      "v2_reasons": [
+        "undecoded_swaps_or_events"
+      ],
+      "hold_reason": "undecoded_event_own_contract",
+      "features": {
+        "start_token_returns": 0,
+        "n_transfers": 5,
+        "group_tokens_down": 1,
+        "n_wraps": 0,
+        "n_logs": 10,
+        "n_emitters": 6
+      },
+      "tx": "0x454efa3f…e305"
+    },
+    {
+      "run": "blind",
+      "source": "answer_set",
+      "label": "arbitrage",
+      "v2": "hold",
+      "v1": "hold",
+      "gbdt_prob": 0.9973,
+      "logit_prob": 0.9982,
+      "right": "model",
+      "cause": "규칙 보류 · 모델 양성 · 라벨 아비트라지 (모델이 맞음: 규칙은 근거를 다 확인하지 못해 미룸)",
+      "v2_reasons": [
+        "same_asset_quantity:pending",
+        "complete_cash_flow:pending",
+        "net_profit:pending",
+        "price_gap_source:pending",
+        "alternatives:pending"
+      ],
+      "hold_reason": "native_eth_v4_or_claims",
+      "features": {
+        "start_token_returns": 0,
+        "n_transfers": 0,
+        "group_tokens_down": 0,
+        "n_wraps": 0,
+        "n_logs": 4,
+        "n_emitters": 1
+      },
+      "tx": "0x1f2d7752…126c"
+    },
+    {
+      "run": "blind",
+      "source": "r300_other",
+      "label": "arbitrage",
+      "v2": "hold",
+      "v1": "hold",
+      "gbdt_prob": 0.9789,
+      "logit_prob": 0.9572,
+      "right": "model",
+      "cause": "규칙 보류 · 모델 양성 · 라벨 아비트라지 (모델이 맞음: 규칙은 근거를 다 확인하지 못해 미룸)",
+      "v2_reasons": [
+        "complete_cash_flow:pending",
+        "net_profit:pending",
+        "alternatives:pending"
+      ],
+      "hold_reason": "",
+      "features": {
+        "start_token_returns": 1,
+        "n_transfers": 5,
+        "group_tokens_down": 0,
+        "n_wraps": 0,
+        "n_logs": 11,
+        "n_emitters": 6
+      },
+      "tx": "0x658e479e…e2ae"
+    },
+    {
+      "run": "blind",
+      "source": "answer_set",
+      "label": "arbitrage",
+      "v2": "hold",
+      "v1": "hold",
+      "gbdt_prob": 0.9992,
+      "logit_prob": 0.9146,
+      "right": "model",
+      "cause": "규칙 보류 · 모델 양성 · 라벨 아비트라지 (모델이 맞음: 규칙은 근거를 다 확인하지 못해 미룸)",
+      "v2_reasons": [
+        "net_profit:pending"
+      ],
+      "hold_reason": "",
+      "features": {
+        "start_token_returns": 1,
+        "n_transfers": 7,
+        "group_tokens_down": 0,
+        "n_wraps": 0,
+        "n_logs": 11,
+        "n_emitters": 6
+      },
+      "tx": "0xb18e41c3…b916"
+    },
+    {
+      "run": "blind",
+      "source": "answer_set",
+      "label": "not_arbitrage",
+      "v2": "hold",
+      "v1": "hold",
+      "gbdt_prob": 0.5708,
+      "logit_prob": 0.9681,
+      "right": "rule",
+      "cause": "규칙 보류 · 모델 양성 · 라벨 아님 (모델 거짓 양성)",
+      "v2_reasons": [
+        "undecoded_swaps_or_events"
+      ],
+      "hold_reason": "",
+      "features": {
+        "start_token_returns": 1,
+        "n_transfers": 6,
+        "group_tokens_down": 0,
+        "n_wraps": 1,
+        "n_logs": 14,
+        "n_emitters": 6
+      },
+      "tx": "0xfa7acb63…b8c2"
+    },
+    {
+      "run": "blind",
+      "source": "answer_set",
+      "label": "arbitrage",
+      "v2": "hold",
+      "v1": "hold",
+      "gbdt_prob": 0.9461,
+      "logit_prob": 0.9657,
+      "right": "model",
+      "cause": "규칙 보류 · 모델 양성 · 라벨 아비트라지 (모델이 맞음: 규칙은 근거를 다 확인하지 못해 미룸)",
+      "v2_reasons": [
+        "same_asset_quantity:pending",
+        "complete_cash_flow:pending",
+        "net_profit:pending",
+        "price_gap_source:pending",
+        "alternatives:pending"
+      ],
+      "hold_reason": "",
+      "features": {
+        "start_token_returns": 0,
+        "n_transfers": 2,
+        "group_tokens_down": 0,
+        "n_wraps": 0,
+        "n_logs": 5,
+        "n_emitters": 4
+      },
+      "tx": "0x965d13ea…f092"
+    },
+    {
+      "run": "blind",
+      "source": "answer_set",
+      "label": "arbitrage",
+      "v2": "hold",
+      "v1": "hold",
+      "gbdt_prob": 0.9932,
+      "logit_prob": 0.2023,
+      "right": "model",
+      "cause": "규칙 보류 · 모델 양성 · 라벨 아비트라지 (모델이 맞음: 규칙은 근거를 다 확인하지 못해 미룸)",
+      "v2_reasons": [
+        "undecoded_swaps_or_events"
+      ],
+      "hold_reason": "",
+      "features": {
+        "start_token_returns": 1,
+        "n_transfers": 8,
+        "group_tokens_down": 0,
+        "n_wraps": 0,
+        "n_logs": 15,
+        "n_emitters": 9
+      },
+      "tx": "0x01d373a1…5900"
+    },
+    {
+      "run": "blind",
+      "source": "r300_other",
+      "label": "arbitrage",
+      "v2": "arbitrage_validated",
+      "v1": "hold",
+      "gbdt_prob": 0.0018,
+      "logit_prob": 0.4221,
+      "right": "rule",
+      "cause": "규칙 검증 · 모델 음성 · 라벨 아비트라지 (모델 놓침)",
+      "v2_reasons": [],
+      "hold_reason": "",
+      "features": {
+        "start_token_returns": 1,
+        "n_transfers": 8,
+        "group_tokens_down": 1,
+        "n_wraps": 0,
+        "n_logs": 13,
+        "n_emitters": 9
+      },
+      "tx": "0xe68f1abf…6d36"
+    },
+    {
+      "run": "blind",
+      "source": "answer_set",
+      "label": "arbitrage",
+      "v2": "hold",
+      "v1": "hold",
+      "gbdt_prob": 0.9992,
+      "logit_prob": 0.9714,
+      "right": "model",
+      "cause": "규칙 보류 · 모델 양성 · 라벨 아비트라지 (모델이 맞음: 규칙은 근거를 다 확인하지 못해 미룸)",
+      "v2_reasons": [
+        "price_gap_source:pending"
+      ],
+      "hold_reason": "undecoded_pool_type",
+      "features": {
+        "start_token_returns": 1,
+        "n_transfers": 6,
+        "group_tokens_down": 0,
+        "n_wraps": 0,
+        "n_logs": 14,
+        "n_emitters": 8
+      },
+      "tx": "0x67e6c219…9c5a"
+    },
+    {
+      "run": "blind",
+      "source": "answer_set",
+      "label": "arbitrage",
+      "v2": "hold",
+      "v1": "hold",
+      "gbdt_prob": 0.9976,
+      "logit_prob": 0.9934,
+      "right": "model",
+      "cause": "규칙 보류 · 모델 양성 · 라벨 아비트라지 (모델이 맞음: 규칙은 근거를 다 확인하지 못해 미룸)",
+      "v2_reasons": [
+        "same_asset_quantity:pending",
+        "complete_cash_flow:pending",
+        "net_profit:pending",
+        "price_gap_source:pending",
+        "alternatives:pending"
+      ],
+      "hold_reason": "",
+      "features": {
+        "start_token_returns": 0,
+        "n_transfers": 2,
+        "group_tokens_down": 0,
+        "n_wraps": 0,
+        "n_logs": 5,
+        "n_emitters": 4
+      },
+      "tx": "0xdd40f2eb…4ed6"
+    },
+    {
+      "run": "blind",
+      "source": "r300_other",
+      "label": "arbitrage",
+      "v2": "hold",
+      "v1": "hold",
+      "gbdt_prob": 0.9956,
+      "logit_prob": 0.9926,
+      "right": "model",
+      "cause": "규칙 보류 · 모델 양성 · 라벨 아비트라지 (모델이 맞음: 규칙은 근거를 다 확인하지 못해 미룸)",
+      "v2_reasons": [
+        "same_asset_quantity:pending",
+        "complete_cash_flow:pending",
+        "net_profit:pending",
+        "price_gap_source:pending",
+        "alternatives:pending"
+      ],
+      "hold_reason": "helper_not_linked",
+      "features": {
+        "start_token_returns": 0,
+        "n_transfers": 0,
+        "group_tokens_down": 0,
+        "n_wraps": 0,
+        "n_logs": 3,
+        "n_emitters": 1
+      },
+      "tx": "0xdbbcf19c…33c7"
+    },
+    {
+      "run": "blind",
+      "source": "answer_set",
+      "label": "not_arbitrage",
+      "v2": "not_arbitrage",
+      "v1": "not_arbitrage",
+      "gbdt_prob": 0.9986,
+      "logit_prob": 0.9926,
+      "right": "rule",
+      "cause": "규칙 아님 · 모델 양성 · 라벨 아님 (모델 거짓 양성)",
+      "v2_reasons": [
+        "net_profit:not_met",
+        "price_gap_source:pending"
+      ],
+      "hold_reason": "",
+      "features": {
+        "start_token_returns": 1,
+        "n_transfers": 3,
+        "group_tokens_down": 0,
+        "n_wraps": 0,
+        "n_logs": 5,
+        "n_emitters": 4
+      },
+      "tx": "0x863fc9fe…13d2"
+    },
+    {
+      "run": "blind",
+      "source": "r300_other",
+      "label": "not_arbitrage",
+      "v2": "hold",
+      "v1": "hold",
+      "gbdt_prob": 0.974,
+      "logit_prob": 0.7556,
+      "right": "rule",
+      "cause": "규칙 보류 · 모델 양성 · 라벨 아님 (모델 거짓 양성)",
+      "v2_reasons": [
+        "complete_cash_flow:pending",
+        "net_profit:pending"
+      ],
+      "hold_reason": "",
+      "features": {
+        "start_token_returns": 0,
+        "n_transfers": 6,
+        "group_tokens_down": 0,
+        "n_wraps": 0,
+        "n_logs": 11,
+        "n_emitters": 8
+      },
+      "tx": "0x9bd6a9cf…0c0c"
+    },
+    {
+      "run": "blind",
+      "source": "answer_set",
+      "label": "arbitrage",
+      "v2": "hold",
+      "v1": "hold",
+      "gbdt_prob": 0.9997,
+      "logit_prob": 0.9865,
+      "right": "model",
+      "cause": "규칙 보류 · 모델 양성 · 라벨 아비트라지 (모델이 맞음: 규칙은 근거를 다 확인하지 못해 미룸)",
+      "v2_reasons": [
+        "same_asset_quantity:pending",
+        "complete_cash_flow:pending",
+        "net_profit:pending",
+        "price_gap_source:pending",
+        "alternatives:pending"
+      ],
+      "hold_reason": "",
+      "features": {
+        "start_token_returns": 0,
+        "n_transfers": 2,
+        "group_tokens_down": 0,
+        "n_wraps": 0,
+        "n_logs": 5,
+        "n_emitters": 4
+      },
+      "tx": "0x3d500770…906a"
+    },
+    {
+      "run": "blind",
+      "source": "answer_set",
+      "label": "not_arbitrage",
+      "v2": "hold",
+      "v1": "hold",
+      "gbdt_prob": 0.9861,
+      "logit_prob": 0.8657,
+      "right": "rule",
+      "cause": "규칙 보류 · 모델 양성 · 라벨 아님 (모델 거짓 양성)",
+      "v2_reasons": [
+        "undecoded_swaps_or_events"
+      ],
+      "hold_reason": "",
+      "features": {
+        "start_token_returns": 1,
+        "n_transfers": 7,
+        "group_tokens_down": 0,
+        "n_wraps": 0,
+        "n_logs": 17,
+        "n_emitters": 7
+      },
+      "tx": "0x44d1fec6…9e2d"
+    },
+    {
+      "run": "blind",
+      "source": "answer_set",
+      "label": "arbitrage",
+      "v2": "hold",
+      "v1": "hold",
+      "gbdt_prob": 0.9997,
+      "logit_prob": 0.9611,
+      "right": "model",
+      "cause": "규칙 보류 · 모델 양성 · 라벨 아비트라지 (모델이 맞음: 규칙은 근거를 다 확인하지 못해 미룸)",
+      "v2_reasons": [
+        "complete_cash_flow:pending",
+        "net_profit:pending"
+      ],
+      "hold_reason": "",
+      "features": {
+        "start_token_returns": 1,
+        "n_transfers": 5,
+        "group_tokens_down": 0,
+        "n_wraps": 0,
+        "n_logs": 9,
+        "n_emitters": 4
+      },
+      "tx": "0xe3ae9e97…bfc8"
+    },
+    {
+      "run": "blind",
+      "source": "answer_set",
+      "label": "not_arbitrage",
+      "v2": "not_arbitrage",
+      "v1": "not_arbitrage",
+      "gbdt_prob": 0.9982,
+      "logit_prob": 0.9639,
+      "right": "rule",
+      "cause": "규칙 아님 · 모델 양성 · 라벨 아님 (모델 거짓 양성)",
+      "v2_reasons": [
+        "net_profit:not_met",
+        "price_gap_source:pending"
+      ],
+      "hold_reason": "",
+      "features": {
+        "start_token_returns": 1,
+        "n_transfers": 4,
+        "group_tokens_down": 0,
+        "n_wraps": 0,
+        "n_logs": 6,
+        "n_emitters": 4
+      },
+      "tx": "0x5315c20e…9670"
+    },
+    {
+      "run": "blind",
+      "source": "answer_set",
+      "label": "not_arbitrage",
+      "v2": "hold",
+      "v1": "hold",
+      "gbdt_prob": 0.9241,
+      "logit_prob": 0.6463,
+      "right": "rule",
+      "cause": "규칙 보류 · 모델 양성 · 라벨 아님 (모델 거짓 양성)",
+      "v2_reasons": [
+        "same_asset_quantity:pending",
+        "complete_cash_flow:pending",
+        "net_profit:pending",
+        "price_gap_source:pending"
+      ],
+      "hold_reason": "helper_not_linked",
+      "features": {
+        "start_token_returns": 0,
+        "n_transfers": 3,
+        "group_tokens_down": 0,
+        "n_wraps": 0,
+        "n_logs": 5,
+        "n_emitters": 4
+      },
+      "tx": "0x586c9367…ac54"
+    },
+    {
+      "run": "blind",
+      "source": "r300_other",
+      "label": "arbitrage",
+      "v2": "hold",
+      "v1": "hold",
+      "gbdt_prob": 0.9969,
+      "logit_prob": 0.7786,
+      "right": "model",
+      "cause": "규칙 보류 · 모델 양성 · 라벨 아비트라지 (모델이 맞음: 규칙은 근거를 다 확인하지 못해 미룸)",
+      "v2_reasons": [
+        "undecoded_swaps_or_events"
+      ],
+      "hold_reason": "",
+      "features": {
+        "start_token_returns": 1,
+        "n_transfers": 5,
+        "group_tokens_down": 0,
+        "n_wraps": 0,
+        "n_logs": 10,
+        "n_emitters": 6
+      },
+      "tx": "0x7207b20d…d19f"
+    },
+    {
+      "run": "blind",
+      "source": "r300_other",
+      "label": "not_arbitrage",
+      "v2": "not_arbitrage",
+      "v1": "not_arbitrage",
+      "gbdt_prob": 0.7531,
+      "logit_prob": 0.9576,
+      "right": "rule",
+      "cause": "규칙 아님 · 모델 양성 · 라벨 아님 (모델 거짓 양성)",
+      "v2_reasons": [
+        "no_closed_cycle"
+      ],
+      "hold_reason": "",
+      "features": {
+        "start_token_returns": 0,
+        "n_transfers": 4,
+        "group_tokens_down": 1,
+        "n_wraps": 0,
+        "n_logs": 6,
+        "n_emitters": 5
+      },
+      "tx": "0x3473bef0…830f"
+    },
+    {
+      "run": "blind",
+      "source": "answer_set",
+      "label": "arbitrage",
+      "v2": "hold",
+      "v1": "hold",
+      "gbdt_prob": 0.9926,
+      "logit_prob": 0.9095,
+      "right": "model",
+      "cause": "규칙 보류 · 모델 양성 · 라벨 아비트라지 (모델이 맞음: 규칙은 근거를 다 확인하지 못해 미룸)",
+      "v2_reasons": [
+        "net_profit:pending"
+      ],
+      "hold_reason": "",
+      "features": {
+        "start_token_returns": 1,
+        "n_transfers": 6,
+        "group_tokens_down": 0,
+        "n_wraps": 0,
+        "n_logs": 11,
+        "n_emitters": 6
+      },
+      "tx": "0xc36ea134…1be5"
+    },
+    {
+      "run": "blind",
+      "source": "answer_set",
+      "label": "arbitrage",
+      "v2": "hold",
+      "v1": "hold",
+      "gbdt_prob": 0.9989,
+      "logit_prob": 0.8977,
+      "right": "model",
+      "cause": "규칙 보류 · 모델 양성 · 라벨 아비트라지 (모델이 맞음: 규칙은 근거를 다 확인하지 못해 미룸)",
+      "v2_reasons": [
+        "complete_cash_flow:pending",
+        "net_profit:pending",
+        "alternatives:pending"
+      ],
+      "hold_reason": "undecoded_pool_type",
+      "features": {
+        "start_token_returns": 1,
+        "n_transfers": 6,
+        "group_tokens_down": 0,
+        "n_wraps": 0,
+        "n_logs": 11,
+        "n_emitters": 6
+      },
+      "tx": "0xb5bd66b1…9ce5"
+    },
+    {
+      "run": "blind",
+      "source": "r300_other",
+      "label": "arbitrage",
+      "v2": "hold",
+      "v1": "hold",
+      "gbdt_prob": 0.9914,
+      "logit_prob": 0.9352,
+      "right": "model",
+      "cause": "규칙 보류 · 모델 양성 · 라벨 아비트라지 (모델이 맞음: 규칙은 근거를 다 확인하지 못해 미룸)",
+      "v2_reasons": [
+        "complete_cash_flow:pending",
+        "net_profit:pending",
+        "alternatives:pending"
+      ],
+      "hold_reason": "native_eth_not_reconciled",
+      "features": {
+        "start_token_returns": 1,
+        "n_transfers": 3,
+        "group_tokens_down": 0,
+        "n_wraps": 0,
+        "n_logs": 8,
+        "n_emitters": 7
+      },
+      "tx": "0xc8fe5500…2be6"
+    },
+    {
+      "run": "blind",
+      "source": "answer_set",
+      "label": "arbitrage",
+      "v2": "hold",
+      "v1": "hold",
+      "gbdt_prob": 0.9988,
+      "logit_prob": 0.9542,
+      "right": "model",
+      "cause": "규칙 보류 · 모델 양성 · 라벨 아비트라지 (모델이 맞음: 규칙은 근거를 다 확인하지 못해 미룸)",
+      "v2_reasons": [
+        "price_gap_source:pending"
+      ],
+      "hold_reason": "",
+      "features": {
+        "start_token_returns": 1,
+        "n_transfers": 6,
+        "group_tokens_down": 0,
+        "n_wraps": 0,
+        "n_logs": 14,
+        "n_emitters": 8
+      },
+      "tx": "0x16128d88…f546"
+    },
+    {
+      "run": "blind",
+      "source": "answer_set",
+      "label": "arbitrage",
+      "v2": "hold",
+      "v1": "hold",
+      "gbdt_prob": 0.9999,
+      "logit_prob": 0.9929,
+      "right": "model",
+      "cause": "규칙 보류 · 모델 양성 · 라벨 아비트라지 (모델이 맞음: 규칙은 근거를 다 확인하지 못해 미룸)",
+      "v2_reasons": [
+        "price_gap_source:pending"
+      ],
+      "hold_reason": "",
+      "features": {
+        "start_token_returns": 1,
+        "n_transfers": 3,
+        "group_tokens_down": 0,
+        "n_wraps": 0,
+        "n_logs": 5,
+        "n_emitters": 4
+      },
+      "tx": "0x1549e853…27b6"
+    },
+    {
+      "run": "blind",
+      "source": "answer_set",
+      "label": "arbitrage",
+      "v2": "hold",
+      "v1": "hold",
+      "gbdt_prob": 0.9976,
+      "logit_prob": 0.9684,
+      "right": "model",
+      "cause": "규칙 보류 · 모델 양성 · 라벨 아비트라지 (모델이 맞음: 규칙은 근거를 다 확인하지 못해 미룸)",
+      "v2_reasons": [
+        "complete_cash_flow:pending",
+        "net_profit:pending",
+        "price_gap_source:pending",
+        "alternatives:pending"
+      ],
+      "hold_reason": "",
+      "features": {
+        "start_token_returns": 1,
+        "n_transfers": 5,
+        "group_tokens_down": 0,
+        "n_wraps": 0,
+        "n_logs": 13,
+        "n_emitters": 6
+      },
+      "tx": "0xa8146e41…f0ac"
+    },
+    {
+      "run": "blind",
+      "source": "r300_other",
+      "label": "arbitrage",
+      "v2": "hold",
+      "v1": "hold",
+      "gbdt_prob": 0.9995,
+      "logit_prob": 0.9968,
+      "right": "model",
+      "cause": "규칙 보류 · 모델 양성 · 라벨 아비트라지 (모델이 맞음: 규칙은 근거를 다 확인하지 못해 미룸)",
+      "v2_reasons": [
+        "price_gap_source:pending"
+      ],
+      "hold_reason": "",
+      "features": {
+        "start_token_returns": 1,
+        "n_transfers": 4,
+        "group_tokens_down": 0,
+        "n_wraps": 0,
+        "n_logs": 7,
+        "n_emitters": 4
+      },
+      "tx": "0x06aa0fe3…964f"
+    },
+    {
+      "run": "blind",
+      "source": "answer_set",
+      "label": "arbitrage",
+      "v2": "hold",
+      "v1": "hold",
+      "gbdt_prob": 0.9978,
+      "logit_prob": 0.9827,
+      "right": "model",
+      "cause": "규칙 보류 · 모델 양성 · 라벨 아비트라지 (모델이 맞음: 규칙은 근거를 다 확인하지 못해 미룸)",
+      "v2_reasons": [
+        "same_asset_quantity:pending",
+        "complete_cash_flow:pending",
+        "net_profit:pending",
+        "price_gap_source:pending",
+        "alternatives:pending"
+      ],
+      "hold_reason": "",
+      "features": {
+        "start_token_returns": 0,
+        "n_transfers": 2,
+        "group_tokens_down": 0,
+        "n_wraps": 0,
+        "n_logs": 5,
+        "n_emitters": 4
+      },
+      "tx": "0xcc59960d…b7e3"
+    },
+    {
+      "run": "blind",
+      "source": "answer_set",
+      "label": "arbitrage",
+      "v2": "hold",
+      "v1": "hold",
+      "gbdt_prob": 0.9999,
+      "logit_prob": 0.7699,
+      "right": "model",
+      "cause": "규칙 보류 · 모델 양성 · 라벨 아비트라지 (모델이 맞음: 규칙은 근거를 다 확인하지 못해 미룸)",
+      "v2_reasons": [
+        "complete_cash_flow:pending",
+        "net_profit:pending",
+        "alternatives:pending"
+      ],
+      "hold_reason": "",
+      "features": {
+        "start_token_returns": 1,
+        "n_transfers": 7,
+        "group_tokens_down": 0,
+        "n_wraps": 0,
+        "n_logs": 13,
+        "n_emitters": 7
+      },
+      "tx": "0xfc24aa88…a0d6"
+    },
+    {
+      "run": "blind",
+      "source": "answer_set",
+      "label": "arbitrage",
+      "v2": "hold",
+      "v1": "hold",
+      "gbdt_prob": 0.9855,
+      "logit_prob": 0.9499,
+      "right": "model",
+      "cause": "규칙 보류 · 모델 양성 · 라벨 아비트라지 (모델이 맞음: 규칙은 근거를 다 확인하지 못해 미룸)",
+      "v2_reasons": [
+        "price_gap_source:pending"
+      ],
+      "hold_reason": "",
+      "features": {
+        "start_token_returns": 1,
+        "n_transfers": 6,
+        "group_tokens_down": 0,
+        "n_wraps": 0,
+        "n_logs": 14,
+        "n_emitters": 8
+      },
+      "tx": "0x74988587…b325"
+    },
+    {
+      "run": "blind",
+      "source": "answer_set",
+      "label": "not_arbitrage",
+      "v2": "not_arbitrage",
+      "v1": "not_arbitrage",
+      "gbdt_prob": 0.9327,
+      "logit_prob": 0.4621,
+      "right": "rule",
+      "cause": "규칙 아님 · 모델 양성 · 라벨 아님 (모델 거짓 양성)",
+      "v2_reasons": [
+        "same_asset_quantity:not_met",
+        "net_profit:pending",
+        "price_gap_source:pending"
+      ],
+      "hold_reason": "",
+      "features": {
+        "start_token_returns": 1,
+        "n_transfers": 8,
+        "group_tokens_down": 0,
+        "n_wraps": 1,
+        "n_logs": 13,
+        "n_emitters": 8
+      },
+      "tx": "0xc9947afe…0faf"
+    },
+    {
+      "run": "blind",
+      "source": "answer_set",
+      "label": "not_arbitrage",
+      "v2": "hold",
+      "v1": "hold",
+      "gbdt_prob": 0.8991,
+      "logit_prob": 0.0006,
+      "right": "rule",
+      "cause": "규칙 보류 · 모델 양성 · 라벨 아님 (모델 거짓 양성)",
+      "v2_reasons": [
+        "gain_closes_outside_swaps_via_liquidity_redemption"
+      ],
+      "hold_reason": "lp_rebalance_events",
+      "features": {
+        "start_token_returns": 1,
+        "n_transfers": 9,
+        "group_tokens_down": 0,
+        "n_wraps": 0,
+        "n_logs": 26,
+        "n_emitters": 6
+      },
+      "tx": "0x1bfff4e5…3c5e"
+    },
+    {
+      "run": "blind",
+      "source": "answer_set",
+      "label": "arbitrage",
+      "v2": "hold",
+      "v1": "hold",
+      "gbdt_prob": 0.9989,
+      "logit_prob": 0.9962,
+      "right": "model",
+      "cause": "규칙 보류 · 모델 양성 · 라벨 아비트라지 (모델이 맞음: 규칙은 근거를 다 확인하지 못해 미룸)",
+      "v2_reasons": [
+        "complete_cash_flow:pending",
+        "net_profit:pending",
+        "alternatives:pending"
+      ],
+      "hold_reason": "",
+      "features": {
+        "start_token_returns": 1,
+        "n_transfers": 5,
+        "group_tokens_down": 0,
+        "n_wraps": 0,
+        "n_logs": 9,
+        "n_emitters": 5
+      },
+      "tx": "0x202f776b…3eb9"
+    },
+    {
+      "run": "blind",
+      "source": "r300_other",
+      "label": "arbitrage",
+      "v2": "hold",
+      "v1": "hold",
+      "gbdt_prob": 0.9999,
+      "logit_prob": 0.9618,
+      "right": "model",
+      "cause": "규칙 보류 · 모델 양성 · 라벨 아비트라지 (모델이 맞음: 규칙은 근거를 다 확인하지 못해 미룸)",
+      "v2_reasons": [
+        "net_profit:pending"
+      ],
+      "hold_reason": "",
+      "features": {
+        "start_token_returns": 1,
+        "n_transfers": 4,
+        "group_tokens_down": 0,
+        "n_wraps": 0,
+        "n_logs": 6,
+        "n_emitters": 4
+      },
+      "tx": "0x810c9c20…6987"
+    },
+    {
+      "run": "blind",
+      "source": "r300_other",
+      "label": "arbitrage",
+      "v2": "hold",
+      "v1": "hold",
+      "gbdt_prob": 0.928,
+      "logit_prob": 0.9451,
+      "right": "model",
+      "cause": "규칙 보류 · 모델 양성 · 라벨 아비트라지 (모델이 맞음: 규칙은 근거를 다 확인하지 못해 미룸)",
+      "v2_reasons": [
+        "same_asset_quantity:pending",
+        "complete_cash_flow:pending",
+        "net_profit:pending",
+        "price_gap_source:pending",
+        "alternatives:pending"
+      ],
+      "hold_reason": "",
+      "features": {
+        "start_token_returns": 0,
+        "n_transfers": 2,
+        "group_tokens_down": 0,
+        "n_wraps": 0,
+        "n_logs": 5,
+        "n_emitters": 4
+      },
+      "tx": "0x1e74a9d1…679c"
+    },
+    {
+      "run": "blind",
+      "source": "r300_other",
+      "label": "arbitrage",
+      "v2": "hold",
+      "v1": "hold",
+      "gbdt_prob": 1.0,
+      "logit_prob": 0.9872,
+      "right": "model",
+      "cause": "규칙 보류 · 모델 양성 · 라벨 아비트라지 (모델이 맞음: 규칙은 근거를 다 확인하지 못해 미룸)",
+      "v2_reasons": [
+        "same_asset_quantity:pending",
+        "complete_cash_flow:pending",
+        "net_profit:pending",
+        "price_gap_source:pending",
+        "alternatives:pending"
+      ],
+      "hold_reason": "",
+      "features": {
+        "start_token_returns": 0,
+        "n_transfers": 2,
+        "group_tokens_down": 0,
+        "n_wraps": 0,
+        "n_logs": 5,
+        "n_emitters": 4
+      },
+      "tx": "0x2ce34deb…272c"
+    },
+    {
+      "run": "blind",
+      "source": "answer_set",
+      "label": "arbitrage",
+      "v2": "arbitrage_validated",
+      "v1": "hold",
+      "gbdt_prob": 0.4289,
+      "logit_prob": 0.9015,
+      "right": "rule",
+      "cause": "규칙 검증 · 모델 음성 · 라벨 아비트라지 (모델 놓침)",
+      "v2_reasons": [],
+      "hold_reason": "",
+      "features": {
+        "start_token_returns": 1,
+        "n_transfers": 3,
+        "group_tokens_down": 0,
+        "n_wraps": 1,
+        "n_logs": 12,
+        "n_emitters": 6
+      },
+      "tx": "0x5ea19981…d367"
+    },
+    {
+      "run": "blind",
+      "source": "answer_set",
+      "label": "arbitrage",
+      "v2": "hold",
+      "v1": "hold",
+      "gbdt_prob": 0.8181,
+      "logit_prob": 0.6676,
+      "right": "model",
+      "cause": "규칙 보류 · 모델 양성 · 라벨 아비트라지 (모델이 맞음: 규칙은 근거를 다 확인하지 못해 미룸)",
+      "v2_reasons": [
+        "complete_cash_flow:pending",
+        "net_profit:pending",
+        "price_gap_source:pending",
+        "alternatives:pending"
+      ],
+      "hold_reason": "",
+      "features": {
+        "start_token_returns": 1,
+        "n_transfers": 7,
+        "group_tokens_down": 0,
+        "n_wraps": 0,
+        "n_logs": 14,
+        "n_emitters": 5
+      },
+      "tx": "0xb00cbea4…59db"
+    },
+    {
+      "run": "blind",
+      "source": "answer_set",
+      "label": "arbitrage",
+      "v2": "hold",
+      "v1": "hold",
+      "gbdt_prob": 0.9893,
+      "logit_prob": 0.8538,
+      "right": "model",
+      "cause": "규칙 보류 · 모델 양성 · 라벨 아비트라지 (모델이 맞음: 규칙은 근거를 다 확인하지 못해 미룸)",
+      "v2_reasons": [
+        "net_profit:pending"
+      ],
+      "hold_reason": "",
+      "features": {
+        "start_token_returns": 1,
+        "n_transfers": 7,
+        "group_tokens_down": 0,
+        "n_wraps": 0,
+        "n_logs": 12,
+        "n_emitters": 6
+      },
+      "tx": "0x189b35ea…986a"
+    },
+    {
+      "run": "blind_v2",
+      "source": "r300_not_validated",
+      "label": "arbitrage",
+      "v2": "hold",
+      "v1": "hold",
+      "gbdt_prob": 0.8785,
+      "logit_prob": 0.9559,
+      "right": "model",
+      "cause": "규칙 보류 · 모델 양성 · 라벨 아비트라지 (모델이 맞음: 규칙은 근거를 다 확인하지 못해 미룸)",
+      "v2_reasons": [
+        "complete_cash_flow:pending",
+        "net_profit:pending",
+        "alternatives:pending"
+      ],
+      "hold_reason": "",
+      "features": {
+        "start_token_returns": 1,
+        "n_transfers": 7,
+        "group_tokens_down": 0,
+        "n_wraps": 1,
+        "n_logs": 14,
+        "n_emitters": 9
+      },
+      "tx": "0xe96f5d8b…f353"
+    },
+    {
+      "run": "blind_v2",
+      "source": "r300_new_validated",
+      "label": "arbitrage",
+      "v2": "arbitrage_validated",
+      "v1": "hold",
+      "gbdt_prob": 0.3775,
+      "logit_prob": 0.8769,
+      "right": "rule",
+      "cause": "규칙 검증 · 모델 음성 · 라벨 아비트라지 (모델 놓침)",
+      "v2_reasons": [],
+      "hold_reason": "",
+      "features": {
+        "start_token_returns": 1,
+        "n_transfers": 6,
+        "group_tokens_down": 0,
+        "n_wraps": 0,
+        "n_logs": 15,
+        "n_emitters": 8
+      },
+      "tx": "0xb4285917…635c"
+    },
+    {
+      "run": "blind_v2",
+      "source": "r300_not_validated",
+      "label": "not_arbitrage",
+      "v2": "not_arbitrage",
+      "v1": "not_arbitrage",
+      "gbdt_prob": 0.815,
+      "logit_prob": 0.9503,
+      "right": "rule",
+      "cause": "규칙 아님 · 모델 양성 · 라벨 아님 (모델 거짓 양성)",
+      "v2_reasons": [
+        "no_closed_cycle"
+      ],
+      "hold_reason": "",
+      "features": {
+        "start_token_returns": 0,
+        "n_transfers": 4,
+        "group_tokens_down": 1,
+        "n_wraps": 0,
+        "n_logs": 6,
+        "n_emitters": 5
+      },
+      "tx": "0xf9fa3ebd…8e2b"
+    },
+    {
+      "run": "blind_v2",
+      "source": "r300_not_validated",
+      "label": "arbitrage",
+      "v2": "hold",
+      "v1": "hold",
+      "gbdt_prob": 0.9951,
+      "logit_prob": 0.992,
+      "right": "model",
+      "cause": "규칙 보류 · 모델 양성 · 라벨 아비트라지 (모델이 맞음: 규칙은 근거를 다 확인하지 못해 미룸)",
+      "v2_reasons": [
+        "same_asset_quantity:pending",
+        "complete_cash_flow:pending",
+        "net_profit:pending",
+        "price_gap_source:pending",
+        "alternatives:pending"
+      ],
+      "hold_reason": "",
+      "features": {
+        "start_token_returns": 0,
+        "n_transfers": 0,
+        "group_tokens_down": 0,
+        "n_wraps": 0,
+        "n_logs": 3,
+        "n_emitters": 1
+      },
+      "tx": "0x10e9cab6…b82d"
+    },
+    {
+      "run": "blind_v2",
+      "source": "r300_not_validated",
+      "label": "arbitrage",
+      "v2": "hold",
+      "v1": "hold",
+      "gbdt_prob": 0.573,
+      "logit_prob": 0.9251,
+      "right": "model",
+      "cause": "규칙 보류 · 모델 양성 · 라벨 아비트라지 (모델이 맞음: 규칙은 근거를 다 확인하지 못해 미룸)",
+      "v2_reasons": [
+        "complete_cash_flow:pending",
+        "net_profit:pending"
+      ],
+      "hold_reason": "",
+      "features": {
+        "start_token_returns": 1,
+        "n_transfers": 4,
+        "group_tokens_down": 0,
+        "n_wraps": 0,
+        "n_logs": 6,
+        "n_emitters": 4
+      },
+      "tx": "0x09f039ee…66d2"
+    },
+    {
+      "run": "blind_v2",
+      "source": "r300_not_validated",
+      "label": "arbitrage",
+      "v2": "hold",
+      "v1": "hold",
+      "gbdt_prob": 0.9291,
+      "logit_prob": 0.8472,
+      "right": "model",
+      "cause": "규칙 보류 · 모델 양성 · 라벨 아비트라지 (모델이 맞음: 규칙은 근거를 다 확인하지 못해 미룸)",
+      "v2_reasons": [
+        "same_asset_quantity:pending",
+        "complete_cash_flow:pending",
+        "net_profit:pending",
+        "price_gap_source:pending"
+      ],
+      "hold_reason": "",
+      "features": {
+        "start_token_returns": 0,
+        "n_transfers": 3,
+        "group_tokens_down": 0,
+        "n_wraps": 0,
+        "n_logs": 5,
+        "n_emitters": 4
+      },
+      "tx": "0x8ba244e4…bd08"
+    },
+    {
+      "run": "blind_v2",
+      "source": "r300_not_validated",
+      "label": "not_arbitrage",
+      "v2": "hold",
+      "v1": "hold",
+      "gbdt_prob": 0.9257,
+      "logit_prob": 0.7658,
+      "right": "rule",
+      "cause": "규칙 보류 · 모델 양성 · 라벨 아님 (모델 거짓 양성)",
+      "v2_reasons": [
+        "complete_cash_flow:pending",
+        "net_profit:pending"
+      ],
+      "hold_reason": "",
+      "features": {
+        "start_token_returns": 0,
+        "n_transfers": 5,
+        "group_tokens_down": 0,
+        "n_wraps": 0,
+        "n_logs": 9,
+        "n_emitters": 6
+      },
+      "tx": "0x48a1622c…aede"
+    },
+    {
+      "run": "blind_v2",
+      "source": "r300_not_validated",
+      "label": "arbitrage",
+      "v2": "hold",
+      "v1": "hold",
+      "gbdt_prob": 0.6753,
+      "logit_prob": 0.95,
+      "right": "model",
+      "cause": "규칙 보류 · 모델 양성 · 라벨 아비트라지 (모델이 맞음: 규칙은 근거를 다 확인하지 못해 미룸)",
+      "v2_reasons": [
+        "same_asset_quantity:pending",
+        "complete_cash_flow:pending",
+        "net_profit:pending",
+        "price_gap_source:pending",
+        "alternatives:pending"
+      ],
+      "hold_reason": "",
+      "features": {
+        "start_token_returns": 0,
+        "n_transfers": 2,
+        "group_tokens_down": 0,
+        "n_wraps": 0,
+        "n_logs": 5,
+        "n_emitters": 4
+      },
+      "tx": "0x315b4061…07c4"
+    },
+    {
+      "run": "blind_v2",
+      "source": "r300_not_validated",
+      "label": "not_arbitrage",
+      "v2": "hold",
+      "v1": "hold",
+      "gbdt_prob": 0.9525,
+      "logit_prob": 0.6286,
+      "right": "rule",
+      "cause": "규칙 보류 · 모델 양성 · 라벨 아님 (모델 거짓 양성)",
+      "v2_reasons": [
+        "complete_cash_flow:pending",
+        "net_profit:pending"
+      ],
+      "hold_reason": "",
+      "features": {
+        "start_token_returns": 0,
+        "n_transfers": 5,
+        "group_tokens_down": 0,
+        "n_wraps": 0,
+        "n_logs": 8,
+        "n_emitters": 6
+      },
+      "tx": "0xf94894e9…f9d2"
+    },
+    {
+      "run": "blind_v2",
+      "source": "r300_not_validated",
+      "label": "arbitrage",
+      "v2": "hold",
+      "v1": "hold",
+      "gbdt_prob": 0.9993,
+      "logit_prob": 0.9258,
+      "right": "model",
+      "cause": "규칙 보류 · 모델 양성 · 라벨 아비트라지 (모델이 맞음: 규칙은 근거를 다 확인하지 못해 미룸)",
+      "v2_reasons": [
+        "net_profit:pending"
+      ],
+      "hold_reason": "",
+      "features": {
+        "start_token_returns": 1,
+        "n_transfers": 7,
+        "group_tokens_down": 0,
+        "n_wraps": 0,
+        "n_logs": 11,
+        "n_emitters": 7
+      },
+      "tx": "0x759abc16…d977"
+    },
+    {
+      "run": "blind_v2",
+      "source": "r300_not_validated",
+      "label": "arbitrage",
+      "v2": "hold",
+      "v1": "hold",
+      "gbdt_prob": 0.9514,
+      "logit_prob": 0.9443,
+      "right": "model",
+      "cause": "규칙 보류 · 모델 양성 · 라벨 아비트라지 (모델이 맞음: 규칙은 근거를 다 확인하지 못해 미룸)",
+      "v2_reasons": [
+        "same_asset_quantity:pending",
+        "complete_cash_flow:pending",
+        "net_profit:pending",
+        "price_gap_source:pending",
+        "alternatives:pending"
+      ],
+      "hold_reason": "",
+      "features": {
+        "start_token_returns": 0,
+        "n_transfers": 2,
+        "group_tokens_down": 0,
+        "n_wraps": 0,
+        "n_logs": 5,
+        "n_emitters": 4
+      },
+      "tx": "0x8a653241…6d62"
+    },
+    {
+      "run": "blind_v2",
+      "source": "r300_new_validated",
+      "label": "arbitrage",
+      "v2": "arbitrage_validated",
+      "v1": "hold",
+      "gbdt_prob": 0.2462,
+      "logit_prob": 0.8418,
+      "right": "rule",
+      "cause": "규칙 검증 · 모델 음성 · 라벨 아비트라지 (모델 놓침)",
+      "v2_reasons": [],
+      "hold_reason": "",
+      "features": {
+        "start_token_returns": 1,
+        "n_transfers": 3,
+        "group_tokens_down": 0,
+        "n_wraps": 0,
+        "n_logs": 6,
+        "n_emitters": 5
+      },
+      "tx": "0x657070c8…c50f"
+    },
+    {
+      "run": "blind_v2",
+      "source": "r300_not_validated",
+      "label": "not_arbitrage",
+      "v2": "hold",
+      "v1": "hold",
+      "gbdt_prob": 0.9211,
+      "logit_prob": 0.7633,
+      "right": "rule",
+      "cause": "규칙 보류 · 모델 양성 · 라벨 아님 (모델 거짓 양성)",
+      "v2_reasons": [
+        "complete_cash_flow:pending",
+        "net_profit:pending"
+      ],
+      "hold_reason": "",
+      "features": {
+        "start_token_returns": 0,
+        "n_transfers": 6,
+        "group_tokens_down": 0,
+        "n_wraps": 0,
+        "n_logs": 11,
+        "n_emitters": 8
+      },
+      "tx": "0x57b5a4cc…fca1"
+    },
+    {
+      "run": "blind_v2",
+      "source": "r300_not_validated",
+      "label": "not_arbitrage",
+      "v2": "hold",
+      "v1": "not_arbitrage",
+      "gbdt_prob": 0.9719,
+      "logit_prob": 0.3686,
+      "right": "rule",
+      "cause": "규칙 보류 · 모델 양성 · 라벨 아님 (모델 거짓 양성)",
+      "v2_reasons": [
+        "same_asset_quantity:pending",
+        "complete_cash_flow:pending",
+        "net_profit:pending",
+        "price_gap_source:pending",
+        "alternatives:pending"
+      ],
+      "hold_reason": "",
+      "features": {
+        "start_token_returns": 1,
+        "n_transfers": 8,
+        "group_tokens_down": 0,
+        "n_wraps": 1,
+        "n_logs": 14,
+        "n_emitters": 9
+      },
+      "tx": "0x1ee11b87…3a6a"
+    },
+    {
+      "run": "blind_v2",
+      "source": "r300_not_validated",
+      "label": "arbitrage",
+      "v2": "hold",
+      "v1": "hold",
+      "gbdt_prob": 0.9892,
+      "logit_prob": 0.8398,
+      "right": "model",
+      "cause": "규칙 보류 · 모델 양성 · 라벨 아비트라지 (모델이 맞음: 규칙은 근거를 다 확인하지 못해 미룸)",
+      "v2_reasons": [
+        "complete_cash_flow:pending",
+        "net_profit:pending",
+        "alternatives:pending"
+      ],
+      "hold_reason": "",
+      "features": {
+        "start_token_returns": 1,
+        "n_transfers": 6,
+        "group_tokens_down": 0,
+        "n_wraps": 0,
+        "n_logs": 11,
+        "n_emitters": 5
+      },
+      "tx": "0x75c79c7f…a96d"
+    },
+    {
+      "run": "blind_v2",
+      "source": "r300_new_validated",
+      "label": "not_arbitrage",
+      "v2": "arbitrage_validated",
+      "v1": "hold",
+      "gbdt_prob": 0.1072,
+      "logit_prob": 0.5834,
+      "right": "model",
+      "cause": "규칙 검증 · 모델 음성 · 라벨 아님 (규칙 거짓 양성)",
+      "v2_reasons": [],
+      "hold_reason": "",
+      "features": {
+        "start_token_returns": 0,
+        "n_transfers": 3,
+        "group_tokens_down": 0,
+        "n_wraps": 1,
+        "n_logs": 8,
+        "n_emitters": 4
+      },
+      "tx": "0x236b55c4…a215"
+    },
+    {
+      "run": "blind_v2",
+      "source": "r300_not_validated",
+      "label": "not_arbitrage",
+      "v2": "hold",
+      "v1": "hold",
+      "gbdt_prob": 0.6935,
+      "logit_prob": 0.5987,
+      "right": "rule",
+      "cause": "규칙 보류 · 모델 양성 · 라벨 아님 (모델 거짓 양성)",
+      "v2_reasons": [
+        "complete_cash_flow:pending",
+        "net_profit:pending"
+      ],
+      "hold_reason": "",
+      "features": {
+        "start_token_returns": 0,
+        "n_transfers": 7,
+        "group_tokens_down": 0,
+        "n_wraps": 0,
+        "n_logs": 14,
+        "n_emitters": 8
+      },
+      "tx": "0xa5cf77b6…a5d9"
+    },
+    {
+      "run": "blind_v2",
+      "source": "r300_not_validated",
+      "label": "not_arbitrage",
+      "v2": "not_arbitrage",
+      "v1": "hold",
+      "gbdt_prob": 0.9947,
+      "logit_prob": 0.8972,
+      "right": "rule",
+      "cause": "규칙 아님 · 모델 양성 · 라벨 아님 (모델 거짓 양성)",
+      "v2_reasons": [
+        "net_profit:not_met",
+        "price_gap_source:pending"
+      ],
+      "hold_reason": "",
+      "features": {
+        "start_token_returns": 1,
+        "n_transfers": 6,
+        "group_tokens_down": 0,
+        "n_wraps": 0,
+        "n_logs": 16,
+        "n_emitters": 8
+      },
+      "tx": "0x99eb81f1…0fb8"
+    },
+    {
+      "run": "blind_v2",
+      "source": "r300_not_validated",
+      "label": "arbitrage",
+      "v2": "hold",
+      "v1": "not_arbitrage",
+      "gbdt_prob": 0.766,
+      "logit_prob": 0.651,
+      "right": "model",
+      "cause": "규칙 보류 · 모델 양성 · 라벨 아비트라지 (모델이 맞음: 규칙은 근거를 다 확인하지 못해 미룸)",
+      "v2_reasons": [
+        "net_profit:pending"
+      ],
+      "hold_reason": "",
+      "features": {
+        "start_token_returns": 1,
+        "n_transfers": 7,
+        "group_tokens_down": 0,
+        "n_wraps": 1,
+        "n_logs": 14,
+        "n_emitters": 7
+      },
+      "tx": "0xa56e7c28…3544"
+    },
+    {
+      "run": "blind_v2",
+      "source": "r300_not_validated",
+      "label": "arbitrage",
+      "v2": "hold",
+      "v1": "hold",
+      "gbdt_prob": 0.8767,
+      "logit_prob": 0.9356,
+      "right": "model",
+      "cause": "규칙 보류 · 모델 양성 · 라벨 아비트라지 (모델이 맞음: 규칙은 근거를 다 확인하지 못해 미룸)",
+      "v2_reasons": [
+        "same_asset_quantity:pending",
+        "complete_cash_flow:pending",
+        "net_profit:pending",
+        "price_gap_source:pending",
+        "alternatives:pending"
+      ],
+      "hold_reason": "",
+      "features": {
+        "start_token_returns": 0,
+        "n_transfers": 2,
+        "group_tokens_down": 0,
+        "n_wraps": 0,
+        "n_logs": 5,
+        "n_emitters": 4
+      },
+      "tx": "0x92763421…2216"
+    },
+    {
+      "run": "blind_v2",
+      "source": "r300_new_validated",
+      "label": "arbitrage",
+      "v2": "arbitrage_validated",
+      "v1": "hold",
+      "gbdt_prob": 0.326,
+      "logit_prob": 0.692,
+      "right": "rule",
+      "cause": "규칙 검증 · 모델 음성 · 라벨 아비트라지 (모델 놓침)",
+      "v2_reasons": [],
+      "hold_reason": "",
+      "features": {
+        "start_token_returns": 1,
+        "n_transfers": 4,
+        "group_tokens_down": 0,
+        "n_wraps": 0,
+        "n_logs": 6,
+        "n_emitters": 4
+      },
+      "tx": "0x574f663d…7de9"
+    },
+    {
+      "run": "blind_v2",
+      "source": "r300_not_validated",
+      "label": "arbitrage",
+      "v2": "hold",
+      "v1": "hold",
+      "gbdt_prob": 0.9993,
+      "logit_prob": 0.9859,
+      "right": "model",
+      "cause": "규칙 보류 · 모델 양성 · 라벨 아비트라지 (모델이 맞음: 규칙은 근거를 다 확인하지 못해 미룸)",
+      "v2_reasons": [
+        "complete_cash_flow:pending",
+        "net_profit:pending"
+      ],
+      "hold_reason": "",
+      "features": {
+        "start_token_returns": 1,
+        "n_transfers": 5,
+        "group_tokens_down": 0,
+        "n_wraps": 0,
+        "n_logs": 10,
+        "n_emitters": 6
+      },
+      "tx": "0x7aeb5235…ec14"
+    },
+    {
+      "run": "blind_v2",
+      "source": "r300_new_validated",
+      "label": "arbitrage",
+      "v2": "arbitrage_validated",
+      "v1": "hold",
+      "gbdt_prob": 0.0009,
+      "logit_prob": 0.7833,
+      "right": "rule",
+      "cause": "규칙 검증 · 모델 음성 · 라벨 아비트라지 (모델 놓침)",
+      "v2_reasons": [],
+      "hold_reason": "",
+      "features": {
+        "start_token_returns": 1,
+        "n_transfers": 9,
+        "group_tokens_down": 0,
+        "n_wraps": 0,
+        "n_logs": 19,
+        "n_emitters": 10
+      },
+      "tx": "0x56b18439…ebc9"
+    },
+    {
+      "run": "blind_v2",
+      "source": "r300_not_validated",
+      "label": "arbitrage",
+      "v2": "hold",
+      "v1": "hold",
+      "gbdt_prob": 0.8471,
+      "logit_prob": 0.7033,
+      "right": "model",
+      "cause": "규칙 보류 · 모델 양성 · 라벨 아비트라지 (모델이 맞음: 규칙은 근거를 다 확인하지 못해 미룸)",
+      "v2_reasons": [
+        "same_asset_quantity:pending",
+        "complete_cash_flow:pending",
+        "net_profit:pending",
+        "price_gap_source:pending"
+      ],
+      "hold_reason": "",
+      "features": {
+        "start_token_returns": 0,
+        "n_transfers": 3,
+        "group_tokens_down": 0,
+        "n_wraps": 0,
+        "n_logs": 5,
+        "n_emitters": 4
+      },
+      "tx": "0x50d70b58…19e4"
+    },
+    {
+      "run": "blind_v2",
+      "source": "r300_not_validated",
+      "label": "arbitrage",
+      "v2": "hold",
+      "v1": "hold",
+      "gbdt_prob": 0.9967,
+      "logit_prob": 0.2604,
+      "right": "model",
+      "cause": "규칙 보류 · 모델 양성 · 라벨 아비트라지 (모델이 맞음: 규칙은 근거를 다 확인하지 못해 미룸)",
+      "v2_reasons": [
+        "undecoded_swaps_or_events"
+      ],
+      "hold_reason": "",
+      "features": {
+        "start_token_returns": 1,
+        "n_transfers": 8,
+        "group_tokens_down": 0,
+        "n_wraps": 0,
+        "n_logs": 14,
+        "n_emitters": 8
+      },
+      "tx": "0x40e646c9…bc0f"
+    },
+    {
+      "run": "blind_v2",
+      "source": "r300_not_validated",
+      "label": "arbitrage",
+      "v2": "hold",
+      "v1": "hold",
+      "gbdt_prob": 0.825,
+      "logit_prob": 0.8315,
+      "right": "model",
+      "cause": "규칙 보류 · 모델 양성 · 라벨 아비트라지 (모델이 맞음: 규칙은 근거를 다 확인하지 못해 미룸)",
+      "v2_reasons": [
+        "same_asset_quantity:pending",
+        "complete_cash_flow:pending",
+        "net_profit:pending",
+        "price_gap_source:pending"
+      ],
+      "hold_reason": "",
+      "features": {
+        "start_token_returns": 0,
+        "n_transfers": 3,
+        "group_tokens_down": 0,
+        "n_wraps": 0,
+        "n_logs": 5,
+        "n_emitters": 4
+      },
+      "tx": "0xea626a98…b13e"
+    },
+    {
+      "run": "blind_v2",
+      "source": "r300_not_validated",
+      "label": "arbitrage",
+      "v2": "hold",
+      "v1": "hold",
+      "gbdt_prob": 0.9999,
+      "logit_prob": 0.9836,
+      "right": "model",
+      "cause": "규칙 보류 · 모델 양성 · 라벨 아비트라지 (모델이 맞음: 규칙은 근거를 다 확인하지 못해 미룸)",
+      "v2_reasons": [
+        "same_asset_quantity:pending",
+        "complete_cash_flow:pending",
+        "net_profit:pending",
+        "price_gap_source:pending",
+        "alternatives:pending"
+      ],
+      "hold_reason": "",
+      "features": {
+        "start_token_returns": 0,
+        "n_transfers": 2,
+        "group_tokens_down": 0,
+        "n_wraps": 0,
+        "n_logs": 5,
+        "n_emitters": 4
+      },
+      "tx": "0xf419ef3b…362d"
+    },
+    {
+      "run": "blind_v2",
+      "source": "r300_not_validated",
+      "label": "arbitrage",
+      "v2": "hold",
+      "v1": "hold",
+      "gbdt_prob": 0.9804,
+      "logit_prob": 0.7939,
+      "right": "model",
+      "cause": "규칙 보류 · 모델 양성 · 라벨 아비트라지 (모델이 맞음: 규칙은 근거를 다 확인하지 못해 미룸)",
+      "v2_reasons": [
+        "net_profit:pending"
+      ],
+      "hold_reason": "",
+      "features": {
+        "start_token_returns": 1,
+        "n_transfers": 7,
+        "group_tokens_down": 0,
+        "n_wraps": 0,
+        "n_logs": 12,
+        "n_emitters": 6
+      },
+      "tx": "0xf808ac7c…9c79"
+    },
+    {
+      "run": "blind_v2",
+      "source": "r300_not_validated",
+      "label": "arbitrage",
+      "v2": "hold",
+      "v1": "hold",
+      "gbdt_prob": 0.7752,
+      "logit_prob": 0.9358,
+      "right": "model",
+      "cause": "규칙 보류 · 모델 양성 · 라벨 아비트라지 (모델이 맞음: 규칙은 근거를 다 확인하지 못해 미룸)",
+      "v2_reasons": [
+        "same_asset_quantity:pending",
+        "complete_cash_flow:pending",
+        "net_profit:pending",
+        "price_gap_source:pending",
+        "alternatives:pending"
+      ],
+      "hold_reason": "",
+      "features": {
+        "start_token_returns": 0,
+        "n_transfers": 2,
+        "group_tokens_down": 0,
+        "n_wraps": 0,
+        "n_logs": 5,
+        "n_emitters": 4
+      },
+      "tx": "0xb7d05686…82cd"
+    },
+    {
+      "run": "blind_v2",
+      "source": "r300_not_validated",
+      "label": "arbitrage",
+      "v2": "hold",
+      "v1": "hold",
+      "gbdt_prob": 0.7672,
+      "logit_prob": 0.9496,
+      "right": "model",
+      "cause": "규칙 보류 · 모델 양성 · 라벨 아비트라지 (모델이 맞음: 규칙은 근거를 다 확인하지 못해 미룸)",
+      "v2_reasons": [
+        "same_asset_quantity:pending",
+        "complete_cash_flow:pending",
+        "net_profit:pending",
+        "price_gap_source:pending",
+        "alternatives:pending"
+      ],
+      "hold_reason": "",
+      "features": {
+        "start_token_returns": 0,
+        "n_transfers": 2,
+        "group_tokens_down": 0,
+        "n_wraps": 0,
+        "n_logs": 5,
+        "n_emitters": 4
+      },
+      "tx": "0xcae1f708…9d00"
+    },
+    {
+      "run": "blind_v2",
+      "source": "r300_not_validated",
+      "label": "arbitrage",
+      "v2": "hold",
+      "v1": "hold",
+      "gbdt_prob": 0.9918,
+      "logit_prob": 0.9943,
+      "right": "model",
+      "cause": "규칙 보류 · 모델 양성 · 라벨 아비트라지 (모델이 맞음: 규칙은 근거를 다 확인하지 못해 미룸)",
+      "v2_reasons": [
+        "same_asset_quantity:pending",
+        "complete_cash_flow:pending",
+        "net_profit:pending",
+        "price_gap_source:pending"
+      ],
+      "hold_reason": "",
+      "features": {
+        "start_token_returns": 0,
+        "n_transfers": 0,
+        "group_tokens_down": 0,
+        "n_wraps": 1,
+        "n_logs": 3,
+        "n_emitters": 2
+      },
+      "tx": "0xe04edfa8…e17c"
+    },
+    {
+      "run": "blind_v2",
+      "source": "r300_not_validated",
+      "label": "arbitrage",
+      "v2": "hold",
+      "v1": "hold",
+      "gbdt_prob": 0.928,
+      "logit_prob": 0.9395,
+      "right": "model",
+      "cause": "규칙 보류 · 모델 양성 · 라벨 아비트라지 (모델이 맞음: 규칙은 근거를 다 확인하지 못해 미룸)",
+      "v2_reasons": [
+        "same_asset_quantity:pending",
+        "complete_cash_flow:pending",
+        "net_profit:pending",
+        "price_gap_source:pending",
+        "alternatives:pending"
+      ],
+      "hold_reason": "",
+      "features": {
+        "start_token_returns": 0,
+        "n_transfers": 2,
+        "group_tokens_down": 0,
+        "n_wraps": 0,
+        "n_logs": 5,
+        "n_emitters": 4
+      },
+      "tx": "0xde4f89a4…69d4"
+    },
+    {
+      "run": "blind_v2",
+      "source": "r300_not_validated",
+      "label": "arbitrage",
+      "v2": "hold",
+      "v1": "hold",
+      "gbdt_prob": 0.9998,
+      "logit_prob": 0.9825,
+      "right": "model",
+      "cause": "규칙 보류 · 모델 양성 · 라벨 아비트라지 (모델이 맞음: 규칙은 근거를 다 확인하지 못해 미룸)",
+      "v2_reasons": [
+        "complete_cash_flow:pending",
+        "net_profit:pending"
+      ],
+      "hold_reason": "",
+      "features": {
+        "start_token_returns": 1,
+        "n_transfers": 5,
+        "group_tokens_down": 0,
+        "n_wraps": 0,
+        "n_logs": 9,
+        "n_emitters": 4
+      },
+      "tx": "0x3d632862…f2fb"
+    },
+    {
+      "run": "blind_v2",
+      "source": "r300_new_validated",
+      "label": "arbitrage",
+      "v2": "arbitrage_validated",
+      "v1": "hold",
+      "gbdt_prob": 0.2252,
+      "logit_prob": 0.9046,
+      "right": "rule",
+      "cause": "규칙 검증 · 모델 음성 · 라벨 아비트라지 (모델 놓침)",
+      "v2_reasons": [],
+      "hold_reason": "",
+      "features": {
+        "start_token_returns": 1,
+        "n_transfers": 7,
+        "group_tokens_down": 0,
+        "n_wraps": 1,
+        "n_logs": 14,
+        "n_emitters": 9
+      },
+      "tx": "0x9baf9395…c226"
+    },
+    {
+      "run": "blind_v2",
+      "source": "r300_not_validated",
+      "label": "not_arbitrage",
+      "v2": "not_arbitrage",
+      "v1": "not_arbitrage",
+      "gbdt_prob": 0.815,
+      "logit_prob": 0.9522,
+      "right": "rule",
+      "cause": "규칙 아님 · 모델 양성 · 라벨 아님 (모델 거짓 양성)",
+      "v2_reasons": [
+        "no_closed_cycle"
+      ],
+      "hold_reason": "",
+      "features": {
+        "start_token_returns": 0,
+        "n_transfers": 4,
+        "group_tokens_down": 1,
+        "n_wraps": 0,
+        "n_logs": 6,
+        "n_emitters": 5
+      },
+      "tx": "0x19fe2ef8…da0f"
+    },
+    {
+      "run": "blind_v2",
+      "source": "r300_not_validated",
+      "label": "arbitrage",
+      "v2": "not_arbitrage",
+      "v1": "not_arbitrage",
+      "gbdt_prob": 0.9965,
+      "logit_prob": 0.9629,
+      "right": "model",
+      "cause": "규칙 아님 · 모델 양성 · 라벨 아비트라지 (규칙 놓침)",
+      "v2_reasons": [
+        "net_profit:not_met",
+        "price_gap_source:pending"
+      ],
+      "hold_reason": "",
+      "features": {
+        "start_token_returns": 1,
+        "n_transfers": 4,
+        "group_tokens_down": 0,
+        "n_wraps": 0,
+        "n_logs": 6,
+        "n_emitters": 4
+      },
+      "tx": "0x335d14bc…b281"
+    },
+    {
+      "run": "blind_v2",
+      "source": "r300_new_validated",
+      "label": "arbitrage",
+      "v2": "arbitrage_validated",
+      "v1": "hold",
+      "gbdt_prob": 0.3171,
+      "logit_prob": 0.5198,
+      "right": "rule",
+      "cause": "규칙 검증 · 모델 음성 · 라벨 아비트라지 (모델 놓침)",
+      "v2_reasons": [],
+      "hold_reason": "",
+      "features": {
+        "start_token_returns": 1,
+        "n_transfers": 6,
+        "group_tokens_down": 0,
+        "n_wraps": 1,
+        "n_logs": 11,
+        "n_emitters": 6
+      },
+      "tx": "0x02957ef3…37d4"
+    },
+    {
+      "run": "blind_v2",
+      "source": "r300_not_validated",
+      "label": "not_arbitrage",
+      "v2": "hold",
+      "v1": "hold",
+      "gbdt_prob": 0.9264,
+      "logit_prob": 0.6399,
+      "right": "rule",
+      "cause": "규칙 보류 · 모델 양성 · 라벨 아님 (모델 거짓 양성)",
+      "v2_reasons": [
+        "complete_cash_flow:pending",
+        "net_profit:pending"
+      ],
+      "hold_reason": "",
+      "features": {
+        "start_token_returns": 0,
+        "n_transfers": 6,
+        "group_tokens_down": 0,
+        "n_wraps": 0,
+        "n_logs": 10,
+        "n_emitters": 8
+      },
+      "tx": "0x273d8919…7f5f"
+    },
+    {
+      "run": "blind_v2",
+      "source": "r300_not_validated",
+      "label": "arbitrage",
+      "v2": "hold",
+      "v1": "hold",
+      "gbdt_prob": 0.9669,
+      "logit_prob": 0.8158,
+      "right": "model",
+      "cause": "규칙 보류 · 모델 양성 · 라벨 아비트라지 (모델이 맞음: 규칙은 근거를 다 확인하지 못해 미룸)",
+      "v2_reasons": [
+        "same_asset_quantity:pending",
+        "complete_cash_flow:pending",
+        "net_profit:pending",
+        "price_gap_source:pending"
+      ],
+      "hold_reason": "",
+      "features": {
+        "start_token_returns": 0,
+        "n_transfers": 3,
+        "group_tokens_down": 0,
+        "n_wraps": 0,
+        "n_logs": 5,
+        "n_emitters": 4
+      },
+      "tx": "0x09e8ef39…070c"
+    },
+    {
+      "run": "blind_v2",
+      "source": "r300_not_validated",
+      "label": "arbitrage",
+      "v2": "hold",
+      "v1": "hold",
+      "gbdt_prob": 0.5999,
+      "logit_prob": 0.9659,
+      "right": "model",
+      "cause": "규칙 보류 · 모델 양성 · 라벨 아비트라지 (모델이 맞음: 규칙은 근거를 다 확인하지 못해 미룸)",
+      "v2_reasons": [
+        "complete_cash_flow:pending",
+        "net_profit:pending",
+        "alternatives:pending"
+      ],
+      "hold_reason": "",
+      "features": {
+        "start_token_returns": 1,
+        "n_transfers": 8,
+        "group_tokens_down": 0,
+        "n_wraps": 0,
+        "n_logs": 15,
+        "n_emitters": 9
+      },
+      "tx": "0xd8ffe001…7f20"
+    },
+    {
+      "run": "blind_v2",
+      "source": "r300_not_validated",
+      "label": "arbitrage",
+      "v2": "hold",
+      "v1": "hold",
+      "gbdt_prob": 0.999,
+      "logit_prob": 0.8032,
+      "right": "model",
+      "cause": "규칙 보류 · 모델 양성 · 라벨 아비트라지 (모델이 맞음: 규칙은 근거를 다 확인하지 못해 미룸)",
+      "v2_reasons": [
+        "complete_cash_flow:pending",
+        "net_profit:pending",
+        "alternatives:pending"
+      ],
+      "hold_reason": "",
+      "features": {
+        "start_token_returns": 1,
+        "n_transfers": 7,
+        "group_tokens_down": 0,
+        "n_wraps": 0,
+        "n_logs": 15,
+        "n_emitters": 9
+      },
+      "tx": "0xa4013a0a…dc09"
+    },
+    {
+      "run": "blind_v2",
+      "source": "r300_not_validated",
+      "label": "arbitrage",
+      "v2": "hold",
+      "v1": "hold",
+      "gbdt_prob": 0.9977,
+      "logit_prob": 0.973,
+      "right": "model",
+      "cause": "규칙 보류 · 모델 양성 · 라벨 아비트라지 (모델이 맞음: 규칙은 근거를 다 확인하지 못해 미룸)",
+      "v2_reasons": [
+        "same_asset_quantity:pending",
+        "complete_cash_flow:pending",
+        "net_profit:pending",
+        "price_gap_source:pending",
+        "alternatives:pending"
+      ],
+      "hold_reason": "",
+      "features": {
+        "start_token_returns": 0,
+        "n_transfers": 2,
+        "group_tokens_down": 0,
+        "n_wraps": 0,
+        "n_logs": 5,
+        "n_emitters": 4
+      },
+      "tx": "0x29f8de85…623a"
+    },
+    {
+      "run": "blind_v2",
+      "source": "r300_not_validated",
+      "label": "not_arbitrage",
+      "v2": "hold",
+      "v1": "hold",
+      "gbdt_prob": 0.9959,
+      "logit_prob": 0.9948,
+      "right": "rule",
+      "cause": "규칙 보류 · 모델 양성 · 라벨 아님 (모델 거짓 양성)",
+      "v2_reasons": [
+        "same_asset_quantity:not_met",
+        "complete_cash_flow:pending",
+        "net_profit:pending",
+        "price_gap_source:pending"
+      ],
+      "hold_reason": "",
+      "features": {
+        "start_token_returns": 1,
+        "n_transfers": 3,
+        "group_tokens_down": 0,
+        "n_wraps": 0,
+        "n_logs": 5,
+        "n_emitters": 3
+      },
+      "tx": "0xa6343f2b…83ba"
+    },
+    {
+      "run": "blind_v2",
+      "source": "r300_not_validated",
+      "label": "not_arbitrage",
+      "v2": "hold",
+      "v1": "hold",
+      "gbdt_prob": 0.8607,
+      "logit_prob": 0.7484,
+      "right": "rule",
+      "cause": "규칙 보류 · 모델 양성 · 라벨 아님 (모델 거짓 양성)",
+      "v2_reasons": [
+        "complete_cash_flow:pending",
+        "net_profit:pending"
+      ],
+      "hold_reason": "",
+      "features": {
+        "start_token_returns": 0,
+        "n_transfers": 6,
+        "group_tokens_down": 0,
+        "n_wraps": 0,
+        "n_logs": 11,
+        "n_emitters": 8
+      },
+      "tx": "0xee712d6c…5716"
+    },
+    {
+      "run": "blind_v2",
+      "source": "r300_not_validated",
+      "label": "not_arbitrage",
+      "v2": "hold",
+      "v1": "hold",
+      "gbdt_prob": 0.9736,
+      "logit_prob": 0.588,
+      "right": "rule",
+      "cause": "규칙 보류 · 모델 양성 · 라벨 아님 (모델 거짓 양성)",
+      "v2_reasons": [
+        "complete_cash_flow:pending",
+        "net_profit:pending"
+      ],
+      "hold_reason": "",
+      "features": {
+        "start_token_returns": 0,
+        "n_transfers": 6,
+        "group_tokens_down": 0,
+        "n_wraps": 0,
+        "n_logs": 10,
+        "n_emitters": 8
+      },
+      "tx": "0xbdf027e8…c869"
+    },
+    {
+      "run": "blind_v2_run1",
+      "source": "r300_new_validated",
+      "label": "not_arbitrage",
+      "v2": "hold",
+      "v1": "hold",
+      "gbdt_prob": 0.9231,
+      "logit_prob": 0.53,
+      "right": "rule",
+      "cause": "규칙 보류 · 모델 양성 · 라벨 아님 (모델 거짓 양성)",
+      "v2_reasons": [
+        "same_asset_quantity:pending",
+        "complete_cash_flow:pending",
+        "net_profit:pending",
+        "price_gap_source:pending",
+        "alternatives:pending"
+      ],
+      "hold_reason": "",
+      "features": {
+        "start_token_returns": 1,
+        "n_transfers": 6,
+        "group_tokens_down": 0,
+        "n_wraps": 1,
+        "n_logs": 11,
+        "n_emitters": 7
+      },
+      "tx": "0x9f8c8e73…858f"
+    },
+    {
+      "run": "blind_v2_run1",
+      "source": "r300_not_validated",
+      "label": "arbitrage",
+      "v2": "hold",
+      "v1": "hold",
+      "gbdt_prob": 0.6898,
+      "logit_prob": 0.9816,
+      "right": "model",
+      "cause": "규칙 보류 · 모델 양성 · 라벨 아비트라지 (모델이 맞음: 규칙은 근거를 다 확인하지 못해 미룸)",
+      "v2_reasons": [
+        "complete_cash_flow:pending",
+        "net_profit:pending",
+        "alternatives:pending"
+      ],
+      "hold_reason": "",
+      "features": {
+        "start_token_returns": 1,
+        "n_transfers": 6,
+        "group_tokens_down": 0,
+        "n_wraps": 0,
+        "n_logs": 15,
+        "n_emitters": 9
+      },
+      "tx": "0x18b0e5d4…1883"
+    },
+    {
+      "run": "blind_v2_run1",
+      "source": "r300_not_validated",
+      "label": "arbitrage",
+      "v2": "hold",
+      "v1": "hold",
+      "gbdt_prob": 0.9997,
+      "logit_prob": 0.8703,
+      "right": "model",
+      "cause": "규칙 보류 · 모델 양성 · 라벨 아비트라지 (모델이 맞음: 규칙은 근거를 다 확인하지 못해 미룸)",
+      "v2_reasons": [
+        "same_asset_quantity:pending",
+        "complete_cash_flow:pending",
+        "net_profit:pending",
+        "price_gap_source:pending"
+      ],
+      "hold_reason": "",
+      "features": {
+        "start_token_returns": 0,
+        "n_transfers": 3,
+        "group_tokens_down": 0,
+        "n_wraps": 0,
+        "n_logs": 5,
+        "n_emitters": 4
+      },
+      "tx": "0x199d6f32…82ce"
+    },
+    {
+      "run": "blind_v2_run1",
+      "source": "r300_new_validated",
+      "label": "not_arbitrage",
+      "v2": "hold",
+      "v1": "hold",
+      "gbdt_prob": 0.8577,
+      "logit_prob": 0.6459,
+      "right": "rule",
+      "cause": "규칙 보류 · 모델 양성 · 라벨 아님 (모델 거짓 양성)",
+      "v2_reasons": [
+        "same_asset_quantity:pending",
+        "complete_cash_flow:pending",
+        "net_profit:pending",
+        "price_gap_source:pending",
+        "alternatives:pending"
+      ],
+      "hold_reason": "",
+      "features": {
+        "start_token_returns": 1,
+        "n_transfers": 6,
+        "group_tokens_down": 0,
+        "n_wraps": 1,
+        "n_logs": 11,
+        "n_emitters": 7
+      },
+      "tx": "0x9087dd71…9e53"
+    },
+    {
+      "run": "blind_v2_run1",
+      "source": "r300_not_validated",
+      "label": "not_arbitrage",
+      "v2": "not_arbitrage",
+      "v1": "hold",
+      "gbdt_prob": 0.9957,
+      "logit_prob": 0.9945,
+      "right": "rule",
+      "cause": "규칙 아님 · 모델 양성 · 라벨 아님 (모델 거짓 양성)",
+      "v2_reasons": [
+        "same_asset_quantity:not_met",
+        "net_profit:pending",
+        "price_gap_source:pending"
+      ],
+      "hold_reason": "",
+      "features": {
+        "start_token_returns": 1,
+        "n_transfers": 3,
+        "group_tokens_down": 0,
+        "n_wraps": 0,
+        "n_logs": 5,
+        "n_emitters": 3
+      },
+      "tx": "0xb9c2f9db…ebbc"
+    },
+    {
+      "run": "blind_v2_run1",
+      "source": "r300_not_validated",
+      "label": "arbitrage",
+      "v2": "hold",
+      "v1": "hold",
+      "gbdt_prob": 0.9788,
+      "logit_prob": 0.8025,
+      "right": "model",
+      "cause": "규칙 보류 · 모델 양성 · 라벨 아비트라지 (모델이 맞음: 규칙은 근거를 다 확인하지 못해 미룸)",
+      "v2_reasons": [
+        "complete_cash_flow:pending",
+        "net_profit:pending",
+        "alternatives:pending"
+      ],
+      "hold_reason": "",
+      "features": {
+        "start_token_returns": 1,
+        "n_transfers": 6,
+        "group_tokens_down": 0,
+        "n_wraps": 0,
+        "n_logs": 12,
+        "n_emitters": 6
+      },
+      "tx": "0x8f1e26cf…e610"
+    },
+    {
+      "run": "blind_v2_run1",
+      "source": "r300_not_validated",
+      "label": "not_arbitrage",
+      "v2": "not_arbitrage",
+      "v1": "not_arbitrage",
+      "gbdt_prob": 0.7902,
+      "logit_prob": 0.9709,
+      "right": "rule",
+      "cause": "규칙 아님 · 모델 양성 · 라벨 아님 (모델 거짓 양성)",
+      "v2_reasons": [
+        "no_closed_cycle"
+      ],
+      "hold_reason": "",
+      "features": {
+        "start_token_returns": 0,
+        "n_transfers": 4,
+        "group_tokens_down": 1,
+        "n_wraps": 0,
+        "n_logs": 6,
+        "n_emitters": 5
+      },
+      "tx": "0x9fc4b5ad…989b"
+    },
+    {
+      "run": "blind_v2_run1",
+      "source": "r300_not_validated",
+      "label": "arbitrage",
+      "v2": "hold",
+      "v1": "not_arbitrage",
+      "gbdt_prob": 0.9328,
+      "logit_prob": 0.3911,
+      "right": "model",
+      "cause": "규칙 보류 · 모델 양성 · 라벨 아비트라지 (모델이 맞음: 규칙은 근거를 다 확인하지 못해 미룸)",
+      "v2_reasons": [
+        "complete_cash_flow:pending",
+        "net_profit:pending"
+      ],
+      "hold_reason": "",
+      "features": {
+        "start_token_returns": 0,
+        "n_transfers": 2,
+        "group_tokens_down": 0,
+        "n_wraps": 1,
+        "n_logs": 5,
+        "n_emitters": 4
+      },
+      "tx": "0xf010f710…26f1"
+    },
+    {
+      "run": "blind_v2_run1",
+      "source": "r300_not_validated",
+      "label": "not_arbitrage",
+      "v2": "not_arbitrage",
+      "v1": "not_arbitrage",
+      "gbdt_prob": 0.8356,
+      "logit_prob": 0.9611,
+      "right": "rule",
+      "cause": "규칙 아님 · 모델 양성 · 라벨 아님 (모델 거짓 양성)",
+      "v2_reasons": [
+        "no_closed_cycle"
+      ],
+      "hold_reason": "",
+      "features": {
+        "start_token_returns": 0,
+        "n_transfers": 4,
+        "group_tokens_down": 1,
+        "n_wraps": 0,
+        "n_logs": 6,
+        "n_emitters": 5
+      },
+      "tx": "0x67430fbd…15f0"
+    },
+    {
+      "run": "blind_v2_run1",
+      "source": "r300_not_validated",
+      "label": "arbitrage",
+      "v2": "hold",
+      "v1": "hold",
+      "gbdt_prob": 0.9998,
+      "logit_prob": 0.9527,
+      "right": "model",
+      "cause": "규칙 보류 · 모델 양성 · 라벨 아비트라지 (모델이 맞음: 규칙은 근거를 다 확인하지 못해 미룸)",
+      "v2_reasons": [
+        "same_asset_quantity:pending",
+        "complete_cash_flow:pending",
+        "net_profit:pending",
+        "price_gap_source:pending",
+        "alternatives:pending"
+      ],
+      "hold_reason": "",
+      "features": {
+        "start_token_returns": 0,
+        "n_transfers": 2,
+        "group_tokens_down": 0,
+        "n_wraps": 0,
+        "n_logs": 5,
+        "n_emitters": 4
+      },
+      "tx": "0x3173dd6f…98b8"
+    },
+    {
+      "run": "blind_v2_run1",
+      "source": "r300_not_validated",
+      "label": "not_arbitrage",
+      "v2": "not_arbitrage",
+      "v1": "not_arbitrage",
+      "gbdt_prob": 0.8267,
+      "logit_prob": 0.9643,
+      "right": "rule",
+      "cause": "규칙 아님 · 모델 양성 · 라벨 아님 (모델 거짓 양성)",
+      "v2_reasons": [
+        "no_closed_cycle"
+      ],
+      "hold_reason": "",
+      "features": {
+        "start_token_returns": 0,
+        "n_transfers": 4,
+        "group_tokens_down": 1,
+        "n_wraps": 0,
+        "n_logs": 6,
+        "n_emitters": 5
+      },
+      "tx": "0x8962a02e…cbf8"
+    },
+    {
+      "run": "blind_v2_run1",
+      "source": "r300_not_validated",
+      "label": "not_arbitrage",
+      "v2": "hold",
+      "v1": "hold",
+      "gbdt_prob": 0.9625,
+      "logit_prob": 0.4911,
+      "right": "rule",
+      "cause": "규칙 보류 · 모델 양성 · 라벨 아님 (모델 거짓 양성)",
+      "v2_reasons": [
+        "complete_cash_flow:pending",
+        "net_profit:pending"
+      ],
+      "hold_reason": "",
+      "features": {
+        "start_token_returns": 0,
+        "n_transfers": 5,
+        "group_tokens_down": 0,
+        "n_wraps": 0,
+        "n_logs": 7,
+        "n_emitters": 4
+      },
+      "tx": "0x8356d468…3734"
+    },
+    {
+      "run": "blind_v2_run1",
+      "source": "r300_not_validated",
+      "label": "arbitrage",
+      "v2": "hold",
+      "v1": "hold",
+      "gbdt_prob": 0.9846,
+      "logit_prob": 0.9182,
+      "right": "model",
+      "cause": "규칙 보류 · 모델 양성 · 라벨 아비트라지 (모델이 맞음: 규칙은 근거를 다 확인하지 못해 미룸)",
+      "v2_reasons": [
+        "same_asset_quantity:pending",
+        "complete_cash_flow:pending",
+        "net_profit:pending",
+        "price_gap_source:pending",
+        "alternatives:pending"
+      ],
+      "hold_reason": "",
+      "features": {
+        "start_token_returns": 0,
+        "n_transfers": 2,
+        "group_tokens_down": 0,
+        "n_wraps": 0,
+        "n_logs": 5,
+        "n_emitters": 4
+      },
+      "tx": "0x8b2da6b3…cb0f"
+    },
+    {
+      "run": "blind_v2_run1",
+      "source": "r300_new_validated",
+      "label": "not_arbitrage",
+      "v2": "hold",
+      "v1": "not_arbitrage",
+      "gbdt_prob": 0.9898,
+      "logit_prob": 0.7534,
+      "right": "rule",
+      "cause": "규칙 보류 · 모델 양성 · 라벨 아님 (모델 거짓 양성)",
+      "v2_reasons": [
+        "same_asset_quantity:pending",
+        "complete_cash_flow:pending",
+        "net_profit:pending",
+        "price_gap_source:pending",
+        "alternatives:pending"
+      ],
+      "hold_reason": "",
+      "features": {
+        "start_token_returns": 1,
+        "n_transfers": 6,
+        "group_tokens_down": 0,
+        "n_wraps": 1,
+        "n_logs": 11,
+        "n_emitters": 7
+      },
+      "tx": "0xcbd4e174…5cdc"
+    },
+    {
+      "run": "blind_v2_run1",
+      "source": "r300_not_validated",
+      "label": "arbitrage",
+      "v2": "hold",
+      "v1": "hold",
+      "gbdt_prob": 0.9975,
+      "logit_prob": 0.9732,
+      "right": "model",
+      "cause": "규칙 보류 · 모델 양성 · 라벨 아비트라지 (모델이 맞음: 규칙은 근거를 다 확인하지 못해 미룸)",
+      "v2_reasons": [
+        "complete_cash_flow:pending",
+        "net_profit:pending"
+      ],
+      "hold_reason": "",
+      "features": {
+        "start_token_returns": 1,
+        "n_transfers": 3,
+        "group_tokens_down": 0,
+        "n_wraps": 0,
+        "n_logs": 5,
+        "n_emitters": 4
+      },
+      "tx": "0xd24e563c…74aa"
+    },
+    {
+      "run": "blind_v2_run1",
+      "source": "r300_not_validated",
+      "label": "arbitrage",
+      "v2": "hold",
+      "v1": "hold",
+      "gbdt_prob": 0.9655,
+      "logit_prob": 0.8139,
+      "right": "model",
+      "cause": "규칙 보류 · 모델 양성 · 라벨 아비트라지 (모델이 맞음: 규칙은 근거를 다 확인하지 못해 미룸)",
+      "v2_reasons": [
+        "same_asset_quantity:pending",
+        "complete_cash_flow:pending",
+        "net_profit:pending",
+        "price_gap_source:pending"
+      ],
+      "hold_reason": "",
+      "features": {
+        "start_token_returns": 0,
+        "n_transfers": 3,
+        "group_tokens_down": 0,
+        "n_wraps": 0,
+        "n_logs": 5,
+        "n_emitters": 4
+      },
+      "tx": "0x8611ed3b…ba36"
+    },
+    {
+      "run": "blind_v2_run1",
+      "source": "r300_not_validated",
+      "label": "arbitrage",
+      "v2": "hold",
+      "v1": "hold",
+      "gbdt_prob": 0.987,
+      "logit_prob": 0.9363,
+      "right": "model",
+      "cause": "규칙 보류 · 모델 양성 · 라벨 아비트라지 (모델이 맞음: 규칙은 근거를 다 확인하지 못해 미룸)",
+      "v2_reasons": [
+        "same_asset_quantity:pending",
+        "complete_cash_flow:pending",
+        "net_profit:pending",
+        "price_gap_source:pending",
+        "alternatives:pending"
+      ],
+      "hold_reason": "",
+      "features": {
+        "start_token_returns": 0,
+        "n_transfers": 2,
+        "group_tokens_down": 0,
+        "n_wraps": 0,
+        "n_logs": 5,
+        "n_emitters": 4
+      },
+      "tx": "0x14363956…1e28"
+    },
+    {
+      "run": "blind_v2_run1",
+      "source": "r300_not_validated",
+      "label": "arbitrage",
+      "v2": "hold",
+      "v1": "hold",
+      "gbdt_prob": 0.9999,
+      "logit_prob": 0.9826,
+      "right": "model",
+      "cause": "규칙 보류 · 모델 양성 · 라벨 아비트라지 (모델이 맞음: 규칙은 근거를 다 확인하지 못해 미룸)",
+      "v2_reasons": [
+        "complete_cash_flow:pending",
+        "net_profit:pending"
+      ],
+      "hold_reason": "",
+      "features": {
+        "start_token_returns": 1,
+        "n_transfers": 5,
+        "group_tokens_down": 0,
+        "n_wraps": 0,
+        "n_logs": 9,
+        "n_emitters": 4
+      },
+      "tx": "0xe2abda51…7cb8"
+    },
+    {
+      "run": "blind_v2_run1",
+      "source": "r300_not_validated",
+      "label": "arbitrage",
+      "v2": "hold",
+      "v1": "hold",
+      "gbdt_prob": 0.9987,
+      "logit_prob": 0.9215,
+      "right": "model",
+      "cause": "규칙 보류 · 모델 양성 · 라벨 아비트라지 (모델이 맞음: 규칙은 근거를 다 확인하지 못해 미룸)",
+      "v2_reasons": [
+        "complete_cash_flow:pending",
+        "net_profit:pending",
+        "price_gap_source:pending"
+      ],
+      "hold_reason": "",
+      "features": {
+        "start_token_returns": 1,
+        "n_transfers": 4,
+        "group_tokens_down": 0,
+        "n_wraps": 0,
+        "n_logs": 8,
+        "n_emitters": 4
+      },
+      "tx": "0xa8ad8a6d…296f"
+    },
+    {
+      "run": "blind_v2_run1",
+      "source": "r300_not_validated",
+      "label": "arbitrage",
+      "v2": "hold",
+      "v1": "hold",
+      "gbdt_prob": 0.9994,
+      "logit_prob": 0.9426,
+      "right": "model",
+      "cause": "규칙 보류 · 모델 양성 · 라벨 아비트라지 (모델이 맞음: 규칙은 근거를 다 확인하지 못해 미룸)",
+      "v2_reasons": [
+        "same_asset_quantity:pending",
+        "complete_cash_flow:pending",
+        "net_profit:pending",
+        "price_gap_source:pending",
+        "alternatives:pending"
+      ],
+      "hold_reason": "",
+      "features": {
+        "start_token_returns": 0,
+        "n_transfers": 2,
+        "group_tokens_down": 0,
+        "n_wraps": 0,
+        "n_logs": 5,
+        "n_emitters": 4
+      },
+      "tx": "0xc32d0dec…8475"
+    },
+    {
+      "run": "blind_v2_run1",
+      "source": "r300_not_validated",
+      "label": "not_arbitrage",
+      "v2": "hold",
+      "v1": "hold",
+      "gbdt_prob": 0.918,
+      "logit_prob": 0.9212,
+      "right": "rule",
+      "cause": "규칙 보류 · 모델 양성 · 라벨 아님 (모델 거짓 양성)",
+      "v2_reasons": [
+        "undecoded_swaps_or_events"
+      ],
+      "hold_reason": "",
+      "features": {
+        "start_token_returns": 1,
+        "n_transfers": 9,
+        "group_tokens_down": 0,
+        "n_wraps": 0,
+        "n_logs": 16,
+        "n_emitters": 6
+      },
+      "tx": "0x5109915c…4376"
+    },
+    {
+      "run": "blind_v2_run1",
+      "source": "r300_not_validated",
+      "label": "arbitrage",
+      "v2": "hold",
+      "v1": "hold",
+      "gbdt_prob": 0.9999,
+      "logit_prob": 0.9684,
+      "right": "model",
+      "cause": "규칙 보류 · 모델 양성 · 라벨 아비트라지 (모델이 맞음: 규칙은 근거를 다 확인하지 못해 미룸)",
+      "v2_reasons": [
+        "complete_cash_flow:pending",
+        "net_profit:pending"
+      ],
+      "hold_reason": "",
+      "features": {
+        "start_token_returns": 1,
+        "n_transfers": 7,
+        "group_tokens_down": 0,
+        "n_wraps": 0,
+        "n_logs": 12,
+        "n_emitters": 6
+      },
+      "tx": "0xe995838b…e153"
+    },
+    {
+      "run": "blind_v2_run1",
+      "source": "r300_not_validated",
+      "label": "arbitrage",
+      "v2": "hold",
+      "v1": "hold",
+      "gbdt_prob": 0.9999,
+      "logit_prob": 0.9892,
+      "right": "model",
+      "cause": "규칙 보류 · 모델 양성 · 라벨 아비트라지 (모델이 맞음: 규칙은 근거를 다 확인하지 못해 미룸)",
+      "v2_reasons": [
+        "same_asset_quantity:pending",
+        "complete_cash_flow:pending",
+        "net_profit:pending",
+        "price_gap_source:pending",
+        "alternatives:pending"
+      ],
+      "hold_reason": "",
+      "features": {
+        "start_token_returns": 0,
+        "n_transfers": 2,
+        "group_tokens_down": 0,
+        "n_wraps": 0,
+        "n_logs": 5,
+        "n_emitters": 4
+      },
+      "tx": "0x29ccfb71…89b2"
+    },
+    {
+      "run": "blind_v2_run1",
+      "source": "r300_not_validated",
+      "label": "arbitrage",
+      "v2": "hold",
+      "v1": "hold",
+      "gbdt_prob": 0.9655,
+      "logit_prob": 0.8104,
+      "right": "model",
+      "cause": "규칙 보류 · 모델 양성 · 라벨 아비트라지 (모델이 맞음: 규칙은 근거를 다 확인하지 못해 미룸)",
+      "v2_reasons": [
+        "same_asset_quantity:pending",
+        "complete_cash_flow:pending",
+        "net_profit:pending",
+        "price_gap_source:pending"
+      ],
+      "hold_reason": "",
+      "features": {
+        "start_token_returns": 0,
+        "n_transfers": 3,
+        "group_tokens_down": 0,
+        "n_wraps": 0,
+        "n_logs": 5,
+        "n_emitters": 4
+      },
+      "tx": "0xf2a36b69…2e65"
+    },
+    {
+      "run": "blind_v2_run1",
+      "source": "r300_not_validated",
+      "label": "arbitrage",
+      "v2": "hold",
+      "v1": "hold",
+      "gbdt_prob": 0.9899,
+      "logit_prob": 0.9883,
+      "right": "model",
+      "cause": "규칙 보류 · 모델 양성 · 라벨 아비트라지 (모델이 맞음: 규칙은 근거를 다 확인하지 못해 미룸)",
+      "v2_reasons": [
+        "same_asset_quantity:pending",
+        "complete_cash_flow:pending",
+        "net_profit:pending",
+        "price_gap_source:pending",
+        "alternatives:pending"
+      ],
+      "hold_reason": "",
+      "features": {
+        "start_token_returns": 0,
+        "n_transfers": 0,
+        "group_tokens_down": 0,
+        "n_wraps": 0,
+        "n_logs": 3,
+        "n_emitters": 1
+      },
+      "tx": "0x33718f7a…2d11"
+    },
+    {
+      "run": "blind_v2_run1",
+      "source": "r300_not_validated",
+      "label": "not_arbitrage",
+      "v2": "hold",
+      "v1": "hold",
+      "gbdt_prob": 0.9991,
+      "logit_prob": 0.8702,
+      "right": "rule",
+      "cause": "규칙 보류 · 모델 양성 · 라벨 아님 (모델 거짓 양성)",
+      "v2_reasons": [
+        "complete_cash_flow:pending",
+        "net_profit:pending",
+        "alternatives:pending"
+      ],
+      "hold_reason": "",
+      "features": {
+        "start_token_returns": 1,
+        "n_transfers": 6,
+        "group_tokens_down": 0,
+        "n_wraps": 1,
+        "n_logs": 14,
+        "n_emitters": 6
+      },
+      "tx": "0x58103e73…9851"
+    },
+    {
+      "run": "blind_v2_run1",
+      "source": "r300_not_validated",
+      "label": "arbitrage",
+      "v2": "hold",
+      "v1": "hold",
+      "gbdt_prob": 0.9542,
+      "logit_prob": 0.936,
+      "right": "model",
+      "cause": "규칙 보류 · 모델 양성 · 라벨 아비트라지 (모델이 맞음: 규칙은 근거를 다 확인하지 못해 미룸)",
+      "v2_reasons": [
+        "same_asset_quantity:pending",
+        "complete_cash_flow:pending",
+        "net_profit:pending",
+        "price_gap_source:pending",
+        "alternatives:pending"
+      ],
+      "hold_reason": "",
+      "features": {
+        "start_token_returns": 0,
+        "n_transfers": 2,
+        "group_tokens_down": 0,
+        "n_wraps": 0,
+        "n_logs": 5,
+        "n_emitters": 4
+      },
+      "tx": "0xc85b14c6…2787"
+    },
+    {
+      "run": "blind_v2_run1",
+      "source": "r300_not_validated",
+      "label": "arbitrage",
+      "v2": "hold",
+      "v1": "hold",
+      "gbdt_prob": 0.9193,
+      "logit_prob": 0.9455,
+      "right": "model",
+      "cause": "규칙 보류 · 모델 양성 · 라벨 아비트라지 (모델이 맞음: 규칙은 근거를 다 확인하지 못해 미룸)",
+      "v2_reasons": [
+        "same_asset_quantity:pending",
+        "complete_cash_flow:pending",
+        "net_profit:pending",
+        "price_gap_source:pending",
+        "alternatives:pending"
+      ],
+      "hold_reason": "",
+      "features": {
+        "start_token_returns": 0,
+        "n_transfers": 2,
+        "group_tokens_down": 0,
+        "n_wraps": 0,
+        "n_logs": 5,
+        "n_emitters": 4
+      },
+      "tx": "0xe0f318f1…ce9e"
+    },
+    {
+      "run": "blind_v2_run1",
+      "source": "r300_not_validated",
+      "label": "not_arbitrage",
+      "v2": "hold",
+      "v1": "hold",
+      "gbdt_prob": 0.8653,
+      "logit_prob": 0.9082,
+      "right": "rule",
+      "cause": "규칙 보류 · 모델 양성 · 라벨 아님 (모델 거짓 양성)",
+      "v2_reasons": [
+        "undecoded_swaps_or_events"
+      ],
+      "hold_reason": "",
+      "features": {
+        "start_token_returns": 1,
+        "n_transfers": 9,
+        "group_tokens_down": 0,
+        "n_wraps": 0,
+        "n_logs": 16,
+        "n_emitters": 6
+      },
+      "tx": "0x72fff556…94a6"
+    },
+    {
+      "run": "blind_v2_run1",
+      "source": "r300_not_validated",
+      "label": "not_arbitrage",
+      "v2": "hold",
+      "v1": "hold",
+      "gbdt_prob": 0.9927,
+      "logit_prob": 0.9957,
+      "right": "rule",
+      "cause": "규칙 보류 · 모델 양성 · 라벨 아님 (모델 거짓 양성)",
+      "v2_reasons": [
+        "undecoded_swaps_or_events"
+      ],
+      "hold_reason": "",
+      "features": {
+        "start_token_returns": 1,
+        "n_transfers": 3,
+        "group_tokens_down": 0,
+        "n_wraps": 1,
+        "n_logs": 10,
+        "n_emitters": 6
+      },
+      "tx": "0x1a0231e6…9e2c"
+    },
+    {
+      "run": "blind_v2_run1",
+      "source": "r300_not_validated",
+      "label": "arbitrage",
+      "v2": "hold",
+      "v1": "hold",
+      "gbdt_prob": 0.9999,
+      "logit_prob": 0.9957,
+      "right": "model",
+      "cause": "규칙 보류 · 모델 양성 · 라벨 아비트라지 (모델이 맞음: 규칙은 근거를 다 확인하지 못해 미룸)",
+      "v2_reasons": [
+        "complete_cash_flow:pending",
+        "net_profit:pending"
+      ],
+      "hold_reason": "",
+      "features": {
+        "start_token_returns": 1,
+        "n_transfers": 3,
+        "group_tokens_down": 0,
+        "n_wraps": 0,
+        "n_logs": 5,
+        "n_emitters": 4
+      },
+      "tx": "0x26cf7ba6…4fdd"
+    },
+    {
+      "run": "blind_v2_run1",
+      "source": "r300_not_validated",
+      "label": "arbitrage",
+      "v2": "hold",
+      "v1": "not_arbitrage",
+      "gbdt_prob": 0.9255,
+      "logit_prob": 0.0419,
+      "right": "model",
+      "cause": "규칙 보류 · 모델 양성 · 라벨 아비트라지 (모델이 맞음: 규칙은 근거를 다 확인하지 못해 미룸)",
+      "v2_reasons": [
+        "complete_cash_flow:pending",
+        "net_profit:pending",
+        "price_gap_source:pending"
+      ],
+      "hold_reason": "",
+      "features": {
+        "start_token_returns": 0,
+        "n_transfers": 3,
+        "group_tokens_down": 0,
+        "n_wraps": 1,
+        "n_logs": 8,
+        "n_emitters": 4
+      },
+      "tx": "0x34198a3b…b2ba"
+    },
+    {
+      "run": "blind_v2_run1",
+      "source": "r300_not_validated",
+      "label": "arbitrage",
+      "v2": "hold",
+      "v1": "hold",
+      "gbdt_prob": 0.9998,
+      "logit_prob": 0.9894,
+      "right": "model",
+      "cause": "규칙 보류 · 모델 양성 · 라벨 아비트라지 (모델이 맞음: 규칙은 근거를 다 확인하지 못해 미룸)",
+      "v2_reasons": [
+        "complete_cash_flow:pending",
+        "net_profit:pending"
+      ],
+      "hold_reason": "",
+      "features": {
+        "start_token_returns": 1,
+        "n_transfers": 3,
+        "group_tokens_down": 0,
+        "n_wraps": 0,
+        "n_logs": 5,
+        "n_emitters": 4
+      },
+      "tx": "0x8f48d119…bbf6"
+    },
+    {
+      "run": "blind_v2_run1",
+      "source": "r300_not_validated",
+      "label": "arbitrage",
+      "v2": "hold",
+      "v1": "hold",
+      "gbdt_prob": 0.747,
+      "logit_prob": 0.4204,
+      "right": "model",
+      "cause": "규칙 보류 · 모델 양성 · 라벨 아비트라지 (모델이 맞음: 규칙은 근거를 다 확인하지 못해 미룸)",
+      "v2_reasons": [
+        "complete_cash_flow:pending",
+        "net_profit:pending"
+      ],
+      "hold_reason": "",
+      "features": {
+        "start_token_returns": 1,
+        "n_transfers": 4,
+        "group_tokens_down": 0,
+        "n_wraps": 0,
+        "n_logs": 8,
+        "n_emitters": 4
+      },
+      "tx": "0xb36658bf…dd63"
+    },
+    {
+      "run": "blind_v2_run1",
+      "source": "r300_not_validated",
+      "label": "not_arbitrage",
+      "v2": "not_arbitrage",
+      "v1": "not_arbitrage",
+      "gbdt_prob": 0.9998,
+      "logit_prob": 0.9638,
+      "right": "rule",
+      "cause": "규칙 아님 · 모델 양성 · 라벨 아님 (모델 거짓 양성)",
+      "v2_reasons": [
+        "net_profit:not_met",
+        "price_gap_source:pending"
+      ],
+      "hold_reason": "",
+      "features": {
+        "start_token_returns": 1,
+        "n_transfers": 4,
+        "group_tokens_down": 0,
+        "n_wraps": 0,
+        "n_logs": 6,
+        "n_emitters": 4
+      },
+      "tx": "0xbcc9e175…e1d1"
+    },
+    {
+      "run": "blind_v2_run1",
+      "source": "r300_not_validated",
+      "label": "not_arbitrage",
+      "v2": "not_arbitrage",
+      "v1": "hold",
+      "gbdt_prob": 0.9974,
+      "logit_prob": 0.9939,
+      "right": "rule",
+      "cause": "규칙 아님 · 모델 양성 · 라벨 아님 (모델 거짓 양성)",
+      "v2_reasons": [
+        "same_asset_quantity:not_met",
+        "net_profit:pending",
+        "price_gap_source:pending"
+      ],
+      "hold_reason": "",
+      "features": {
+        "start_token_returns": 1,
+        "n_transfers": 3,
+        "group_tokens_down": 0,
+        "n_wraps": 0,
+        "n_logs": 5,
+        "n_emitters": 3
+      },
+      "tx": "0x30f210fb…8773"
+    }
+  ],
+  "generated_from": {
+    "key": "fa02ba39c72cfd4a1b8b2f45f851bd566d383e5234a332c5135227624be311f2",
+    "labels": "5f0af73d7c4e8d2a76f90920548ba13cce1f670d219bb8db93c5498a8261454d",
+    "adjudicated": "d929deddd32e8163029cd276828c5193ffbf092cd0088f045e52c8010210295e",
+    "predictions": "c5d1df3c6a6cfa9933475dbc02cb78aad3fd161386e4fb545473f7a4b277778a",
+    "random300": "9c207f44105bec0068352cf9d59dd0d504d328cc793f763b44fc42fbf150f702",
+    "candidates": "5aceec64343c2f42f32d1649a7c16e538a8a1776570aa4688872cdc77cf34148",
+    "blind_v2_key": "a9c7c3db084561d34cb0c74b78a7d6650fd7ffb49e7fb51a608d083f1290f8bf",
+    "blind_v2_labels": "f9726c80beaea61abd4014cc4a959449ce850a66dfd200a4d51abd902c518035",
+    "blind_v2_run1_key": "70da7110f70557a0e97e40a882b9cce84b941a559d1eb40544221ceba400abe0",
+    "blind_v2_run1_labels": "04448a919e52e484db4d18c2702c88de041b3b267c9019498efd9f9f24cd7812"
+  }
+}

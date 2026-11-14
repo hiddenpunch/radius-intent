@@ -112,9 +112,12 @@ liq_path = pathlib.Path(__file__).resolve().parent / "liquidation.json"  # 청�
 liquidation = json.load(open(liq_path, encoding="utf-8")) if liq_path.exists() else None
 sandwich_path = pathlib.Path(__file__).resolve().parent / "sandwich.json"  # 샌드위치 탐지 (export_sandwich.py 출력)
 sandwich = json.load(open(sandwich_path, encoding="utf-8")) if sandwich_path.exists() else None
+# 규칙 vs 학습 모델 비교 (data-pipeline/model_compare.py 출력). 화면은 이 값을 그대로 쓴다.
+model_path = pathlib.Path(__file__).resolve().parent / "model_compare.json"
+model = json.load(open(model_path, encoding="utf-8")) if model_path.exists() else None
 data = {"measuredAt": "2026-09-27", "tx": tx, "profiles": P, "llm": llm, "criteria": criteria, "screen": screen,
         "verify": verify, "criteriaInputs": crit_inputs, "direct": direct, "answerEval": answer_eval, "liquidation": liquidation,
-        "sandwich": sandwich}
+        "sandwich": sandwich, "model": model}
 def load_template(path):
     """app/ 폴더면 shell.html + styles.css + js/*.js(이름순)를 합치고, 파일이면 그대로 읽는다."""
     p = pathlib.Path(path)
@@ -125,7 +128,7 @@ def load_template(path):
 
 tpl_path = sys.argv[2] if len(sys.argv) > 2 else "app"
 if not pathlib.Path(tpl_path).is_dir():
-    data["screen"] = data["verify"] = data["criteriaInputs"] = data["direct"] = data["answerEval"] = data["liquidation"] = data["sandwich"] = None  # story.html(단일 템플릿)은 주소 검사·검증 화면이 없어 싣지 않는다
+    data["screen"] = data["verify"] = data["criteriaInputs"] = data["direct"] = data["answerEval"] = data["liquidation"] = data["sandwich"] = data["model"] = None  # story.html(단일 템플릿)은 주소 검사·검증 화면이 없어 싣지 않는다
 tpl = load_template(tpl_path)
 tpl = tpl.replace("/*__RULES__*/", open("rules.js", encoding="utf-8").read())
 out = tpl.replace("__DATA__", json.dumps(data, ensure_ascii=False, separators=(",",":")).replace("</", "<\\/"))
