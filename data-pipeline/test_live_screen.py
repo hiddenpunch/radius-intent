@@ -36,6 +36,7 @@ class ReproducesBatchRows(unittest.TestCase):
     def setUpClass(cls):
         cls.screen = json.loads((MOCKUP / "screen_review.json").read_text(encoding="utf-8"))
         cls.direct = json.loads((MOCKUP / "direct_evidence.json").read_text(encoding="utf-8"))
+        cls.liquidation = json.loads((MOCKUP / "liquidation.json").read_text(encoding="utf-8"))
 
     def run_one(self, address):
         row = next(a for a in self.screen["addresses"] if a["address"] == address)
@@ -59,13 +60,18 @@ class ReproducesBatchRows(unittest.TestCase):
         self.assertEqual(got["raw_source"]["sha256"], row["raw_source"]["sha256"])
         self.assertEqual(got["direct_evidence"]["verifier"], row["direct_evidence"]["verifier"])
         self.assertEqual(got["direct_evidence"]["validated"], row["direct_evidence"]["validated"])
-        for key in ("raw_source", "direct_evidence"):
+        self.assertEqual(got["liquidation"]["version"], row["liquidation"]["version"])     # sha256 은 문서가 달라 다르다
+        self.assertEqual(got["liquidation"]["validated"], row["liquidation"]["validated"])
+        for key in ("raw_source", "direct_evidence", "liquidation"):
             got.pop(key), row.pop(key)
         self.assertEqual(got, row)
         self.assertEqual(set(res["screen_row"]), set(self.screen["addresses"][0]))  # 모양: 화면 행의 키 전부
         self.assertEqual(res["direct"], self.direct["addresses"][address])
         for ep in res["direct"]["episodes"]:
             self.assertIn(ep["cycle"]["start_token"], res["tokens"])
+        # 청산 판정: 일괄 결과(liquidation.json addresses)와 같은 모양·값. 청산 거래가 없으면 빈 항목
+        empty = dict(transactions=0, counts={s: 0 for s in ls.lq.STATUSES}, episodes=[])
+        self.assertEqual(res["liquidation"], self.liquidation["addresses"].get(address, empty))
         meta = res["meta"]
         self.assertEqual(meta["requests"]["total"], 0)
         self.assertEqual(meta["requests"]["verifier_cache_misses"], 0)

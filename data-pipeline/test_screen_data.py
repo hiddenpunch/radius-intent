@@ -6,7 +6,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 SITE = ROOT / "site" / "index.html"
 RESULTS = ROOT / "data-pipeline" / "criteria_case_results.json"
 SCREEN = ROOT / "mockup-data" / "screen_review.json"
-SOURCE = "radius-data/random300/deliverables-v8-direct/review_report.json"  # gitignore: 레포 밖 원본 (직접 근거 검증기 v2 켠 보고서. 끈 v6 은 deliverables-v6, v1 은 deliverables-v7-direct)
+SOURCE = "radius-data/liquidation/deliverables-v9-liquidation/review_report.json"  # gitignore: 레포 밖 원본 (검증기 v2 + 청산 판정기 켠 보고서. v8 은 random300/deliverables-v8-direct, 끈 v6 은 deliverables-v6, v1 은 deliverables-v7-direct)
 
 
 def embedded_data(html):
@@ -38,6 +38,7 @@ class ScreenReviewFileTest(unittest.TestCase):
     def test_distribution(self):
         # v8-direct: 직접 근거 검증기 v2 가 25개 주소를 아비트라지 단계로 올렸다
         # (v7-direct·검증기 v1 은 127/103/61, 에피소드 5·강함 4. v6 은 132/107/61, 아비트라지 0)
+        # v9-liquidation: 청산 판정기를 켜도 같다 (무작위 300개의 검사 거래에 청산 이벤트가 0건)
         counts = Counter(a["group"] for a in self.data["addresses"])
         self.assertEqual(dict(counts), {"automation_suspect": 123, "insufficient": 91, "pending_data": 61,
                                         "arbitrage_episode": 16, "arbitrage_strong": 9})
@@ -55,18 +56,22 @@ class ScreenReviewFileTest(unittest.TestCase):
         thr = self.data["score_threshold"]
         for a in self.data["addresses"]:
             self.assertAlmostEqual(a["score"], sum(a["components"].values()))
-            # screen_scoring.score: 독립 에피소드(strong: 2건 이상+점수 기준 이상) → 에피소드 1건 이상 → 매도 관측 부족 → 점수 → 그 외
+            # screen_scoring.score: 독립 에피소드(strong: 2건 이상+점수 기준 이상) → 에피소드 1건 이상
+            # → 독립 청산(같은 기준) → 매도 관측 부족 → 점수 → 그 외
             pending = a["trades"]["status"] == "insufficient_observation"
-            n = a["independent_episodes"]
+            n, m = a["independent_episodes"], a.get("independent_liquidation_episodes", 0)
             want = ("arbitrage_strong" if n >= 2 and a["score"] >= thr and not pending else "arbitrage_episode" if n
+                    else "liquidation_strong" if m >= 2 and a["score"] >= thr and not pending else "liquidation_episode" if m
                     else "pending_data" if pending else "automation_suspect" if a["score"] >= thr else "insufficient")
             self.assertEqual(a["group"], want, a["address"])
             if n:  # 독립 에피소드는 검증된 거래 수 이하다 (같은 거래를 겹쳐 세지 않는다)
                 self.assertGreaterEqual(a["direct_evidence"]["validated"], n, a["address"])
+            if m:
+                self.assertGreaterEqual(a["liquidation"]["validated"], m, a["address"])
 
 
 REGEN = ("재생성 순서는 mockup-data/VERIFY.md: 분석 코드가 바뀌었으면 build_screen_report.py → "
-         "python3 mockup-data/export_screen_review.py (기본: deliverables-v8-direct) → python3 mockup-data/export_direct_evidence.py → "
+         "python3 mockup-data/export_screen_review.py (기본: deliverables-v9-liquidation) → python3 mockup-data/export_direct_evidence.py → "
          "python3 mockup-data/verify_expected.py → bash deploy/build.sh")
 
 
@@ -114,7 +119,8 @@ class ScreenReviewSourceTest(unittest.TestCase):
         committed = json.loads(SCREEN.read_text(encoding="utf-8"))
         self.assertEqual(committed["meta"]["source_sha256"], hashlib.sha256(raw).hexdigest(),
                          "원본이 바뀜: python3 mockup-data/export_screen_review.py <원본> 다시 실행")
-        fresh = mod.export(json.loads(raw), raw, SOURCE, find_source().parent.parent)
+        report = json.loads(raw)
+        fresh = mod.export(report, raw, SOURCE, mod.raw_root_of(find_source(), report["population"][0]["address"]))
         fresh["meta"]["exported_at"] = committed["meta"]["exported_at"]
         self.assertEqual(fresh, committed)
 

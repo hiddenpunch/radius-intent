@@ -1,12 +1,12 @@
 {
  "meta": {
-  "source_file": "radius-data/random300/deliverables-v8-direct/review_report.json",
-  "source_sha256": "a0b66a63c953c1e91d86de3b9da39325b4c016c8a46c4704dc6eed4a346460e0",
+  "source_file": "radius-data/liquidation/deliverables-v9-liquidation/review_report.json",
+  "source_sha256": "432f5cc6b96ea91b7969a6e8cf8bf04f3a2e44a781588c4de4ca0082cd2d35c3",
   "criteria_version": "address-screen-v5-scoring",
   "checks_version": "screen-checks-v1",
   "scoring_version": "grouped-score-v2",
-  "source_generated_at": "2026-11-12T18:42:56+09:00",
-  "exported_at": "2026-11-12T18:43:06+09:00",
+  "source_generated_at": "2026-11-14T20:36:21+09:00",
+  "exported_at": "2026-11-14T20:36:25+09:00",
   "collection": {
    "to_block": "0x32bc53b",
    "chain_id": 8453,
@@ -15,9 +15,9 @@
   "scope": "300 address transfer screening; selected ten additionally have balance sources for all available candidates, with ambiguities explicit. No arbitrage ground truth.",
   "system_code_sha256": {
    "data-pipeline/screen_addresses.py": "6bbccfa3e7201ecf748af44b43c9507caeb4960eaf0fb2c5c407054e55429e8d",
-   "data-pipeline/build_screen_report.py": "640f6561ef7e332f0c3be1f136c7edf46de344283b2d1ab6480707ae29a6fb90",
+   "data-pipeline/build_screen_report.py": "4f69cc1834b4c34ba097fc436631a7303d137e44fd7505561da81dafddd9a1de",
    "data-pipeline/screen_checks.py": "f45c0f23ac30b869ba5593c3f993cc2815c8c539cd30a1f51dda7fd00b0b7141",
-   "data-pipeline/screen_scoring.py": "233d9b47703911e72461f0b7e336a9064db77d1117cc9ee4c2c571b4f4bc5c6e",
+   "data-pipeline/screen_scoring.py": "649672aa70e2503790e2ff6ca06fe3d9b02679dce8b3088f88f4aad99a1d86b0",
    "data-pipeline/screen_flows.py": "ce2faac18f8124bf3f77679d698f4072c6d34faf59a86e066aa2fc296bfc67c0",
    "data-pipeline/audit_screen_gains.py": "6e9cda4213afbac34e8f0b04e99604e797fc07f6b3a4d129233c4673dd1f7fbf",
    "llm-baseline/build_packs.py": "d4dd3d5d97163ec7f8d218b2c18a8bfe8e0e7d722d7a85b6c2bb29149bbe3ee8",
@@ -26,7 +26,7 @@
   },
   "generator": {
    "file": "mockup-data/export_screen_review.py",
-   "sha256": "3f987915c4eca3ebc80dced7000a5fea7441b610c1da053448e776812800c1fd"
+   "sha256": "cf13c507cec175a05651efc70250602e7d80fa9b3d462ac22819f731b99abf01"
   },
   "raw_sources": {
    "files": 300,
@@ -632,6 +632,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 1522,
     "peak_day": "2026-10-27",
@@ -721,6 +727,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 21,
     "peak_day": "2026-10-25",
@@ -809,6 +821,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 15
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 8,
     "peak_day": "2026-10-27",
@@ -920,6 +938,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 649,
     "peak_day": "2026-10-24",
@@ -1009,6 +1033,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 676,
     "peak_day": "2026-10-27",
@@ -1320,6 +1350,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 292,
     "peak_day": "2026-10-21",
@@ -1510,6 +1546,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 13
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 637,
     "peak_day": "2026-09-30",
@@ -1599,6 +1641,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 107,
     "peak_day": "2026-10-27",
@@ -1769,6 +1817,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 3294,
     "peak_day": "2026-10-27",
@@ -1857,6 +1911,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 2,
     "peak_day": "2026-05-28",
@@ -1986,6 +2046,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 2129,
     "peak_day": "2026-10-27",
@@ -2076,6 +2142,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 16
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 461,
     "peak_day": "2026-09-30",
@@ -2166,6 +2238,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 184,
     "peak_day": "2026-10-24",
@@ -2255,6 +2333,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 3790,
     "peak_day": "2026-10-27",
@@ -2343,6 +2427,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 7,
     "peak_day": "2026-10-28",
@@ -2434,6 +2524,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 245,
     "peak_day": "2026-10-15",
@@ -2614,6 +2710,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 52,
     "peak_day": "2026-10-26",
@@ -2755,6 +2857,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 685,
     "peak_day": "2026-10-21",
@@ -2844,6 +2952,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 2566,
     "peak_day": "2026-10-27",
@@ -2933,6 +3047,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 1213,
     "peak_day": "2026-10-24",
@@ -3022,6 +3142,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 2061,
     "peak_day": "2026-10-26",
@@ -3110,6 +3236,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 379,
     "peak_day": "2026-10-28",
@@ -3339,6 +3471,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 1986,
     "peak_day": "2026-10-26",
@@ -3428,6 +3566,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 2001,
     "peak_day": "2026-10-26",
@@ -3514,6 +3658,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 3,
     "peak_day": "2026-02-26",
@@ -3621,6 +3771,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 1,
     "peak_day": "2026-10-25",
@@ -3711,6 +3867,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 27
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 668,
     "peak_day": "2026-10-16",
@@ -3801,6 +3963,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 10
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 780,
     "peak_day": "2026-10-23",
@@ -3890,6 +4058,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 3273,
     "peak_day": "2026-10-26",
@@ -4100,6 +4274,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 5999,
     "peak_day": "2026-10-28",
@@ -4190,6 +4370,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 1039,
     "peak_day": "2026-10-21",
@@ -4279,6 +4465,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 3064,
     "peak_day": "2026-10-09",
@@ -4365,6 +4557,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 6,
     "peak_day": "2026-10-25",
@@ -4451,6 +4649,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 19,
     "peak_day": "2026-10-24",
@@ -4762,6 +4966,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 99,
     "peak_day": "2026-09-25",
@@ -4933,6 +5143,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 1325,
     "peak_day": "2026-10-25",
@@ -5022,6 +5238,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 3420,
     "peak_day": "2026-10-27",
@@ -5111,6 +5333,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 730,
     "peak_day": "2026-10-27",
@@ -5242,6 +5470,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 901,
     "peak_day": "2026-10-23",
@@ -5413,6 +5647,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 632,
     "peak_day": "2026-10-26",
@@ -5502,6 +5742,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 4060,
     "peak_day": "2026-10-27",
@@ -5591,6 +5837,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 1511,
     "peak_day": "2026-10-26",
@@ -5680,6 +5932,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 2414,
     "peak_day": "2026-10-26",
@@ -5769,6 +6027,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 1696,
     "peak_day": "2026-10-27",
@@ -5858,6 +6122,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 23
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 1540,
     "peak_day": "2026-10-22",
@@ -5948,6 +6218,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 113,
     "peak_day": "2026-08-20",
@@ -6038,6 +6314,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 545,
     "peak_day": "2026-10-13",
@@ -6128,6 +6410,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 114,
     "peak_day": "2026-08-20",
@@ -6217,6 +6505,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 907,
     "peak_day": "2026-10-27",
@@ -6525,6 +6819,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 152,
     "peak_day": "2026-10-26",
@@ -6635,6 +6935,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 1972,
     "peak_day": "2026-10-26",
@@ -6723,6 +7029,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 9,
     "peak_day": "2026-10-26",
@@ -6922,6 +7234,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 2464,
     "peak_day": "2026-10-27",
@@ -7010,6 +7328,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 2882,
     "peak_day": "2026-10-27",
@@ -7100,6 +7424,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 116,
     "peak_day": "2026-10-27",
@@ -7446,6 +7776,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 5999,
     "peak_day": "2026-10-27",
@@ -7535,6 +7871,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 3407,
     "peak_day": "2026-10-27",
@@ -7625,6 +7967,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 18,
     "peak_day": "2026-08-17",
@@ -8038,6 +8386,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 3463,
     "peak_day": "2026-10-27",
@@ -8127,6 +8481,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 2322,
     "peak_day": "2026-10-26",
@@ -8216,6 +8576,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 2382,
     "peak_day": "2026-10-26",
@@ -8305,6 +8671,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 5510,
     "peak_day": "2026-10-28",
@@ -8394,6 +8766,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 2381,
     "peak_day": "2026-10-26",
@@ -8483,6 +8861,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 2047,
     "peak_day": "2026-10-26",
@@ -8572,6 +8956,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 2172,
     "peak_day": "2026-10-26",
@@ -8661,6 +9051,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 1231,
     "peak_day": "2026-10-27",
@@ -8750,6 +9146,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 3467,
     "peak_day": "2026-10-27",
@@ -8836,6 +9238,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 6,
     "peak_day": "2026-10-26",
@@ -9046,6 +9454,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 2287,
     "peak_day": "2026-10-26",
@@ -9135,6 +9549,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 2673,
     "peak_day": "2026-10-28",
@@ -9276,6 +9696,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 592,
     "peak_day": "2026-10-22",
@@ -9403,6 +9829,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 9,
     "peak_day": "2026-02-18",
@@ -9513,6 +9945,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 2382,
     "peak_day": "2026-10-26",
@@ -9601,6 +10039,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 3,
     "peak_day": "2026-10-27",
@@ -9950,6 +10394,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 929,
     "peak_day": "2026-10-26",
@@ -10220,6 +10670,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 37
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 949,
     "peak_day": "2026-10-23",
@@ -10309,6 +10765,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 1133,
     "peak_day": "2026-10-24",
@@ -10535,6 +10997,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 1,
     "peak_day": "2026-10-25",
@@ -10647,6 +11115,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 40
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 410,
     "peak_day": "2026-06-05",
@@ -10858,6 +11332,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 36
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 950,
     "peak_day": "2026-10-23",
@@ -10946,6 +11426,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 1,
     "peak_day": "2026-10-25",
@@ -11083,6 +11569,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 1,
     "peak_day": "2026-10-28",
@@ -11173,6 +11665,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 1138,
     "peak_day": "2026-05-08",
@@ -11352,6 +11850,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 254,
     "peak_day": "2026-10-22",
@@ -11611,6 +12115,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 2021,
     "peak_day": "2026-10-26",
@@ -11700,6 +12210,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 3295,
     "peak_day": "2026-10-26",
@@ -11786,6 +12302,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 1,
     "peak_day": "2026-10-28",
@@ -11876,6 +12398,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 194,
     "peak_day": "2026-10-19",
@@ -12106,6 +12634,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 2077,
     "peak_day": "2026-10-19",
@@ -12192,6 +12726,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 1,
     "peak_day": "2026-10-24",
@@ -12333,6 +12873,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 113,
     "peak_day": "2026-08-20",
@@ -12423,6 +12969,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 491,
     "peak_day": "2026-10-27",
@@ -12729,6 +13281,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 5055,
     "peak_day": "2026-10-27",
@@ -12818,6 +13376,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 2043,
     "peak_day": "2026-10-26",
@@ -12908,6 +13472,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 324,
     "peak_day": "2026-10-09",
@@ -13186,6 +13756,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 8,
     "peak_day": "2026-10-12",
@@ -13386,6 +13962,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 1688,
     "peak_day": "2026-10-27",
@@ -13474,6 +14056,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 78,
     "peak_day": "2026-09-18",
@@ -13902,6 +14490,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 20
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 16,
     "peak_day": "2026-10-22",
@@ -14051,6 +14645,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 1698,
     "peak_day": "2026-10-28",
@@ -14280,6 +14880,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 8,
     "peak_day": "2026-10-04",
@@ -14509,6 +15115,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 2490,
     "peak_day": "2026-10-26",
@@ -14598,6 +15210,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 759,
     "peak_day": "2026-10-21",
@@ -14768,6 +15386,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 42
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 815,
     "peak_day": "2026-10-23",
@@ -14918,6 +15542,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 3749,
     "peak_day": "2026-10-26",
@@ -15008,6 +15638,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 124,
     "peak_day": "2026-09-19",
@@ -15098,6 +15734,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 3894,
     "peak_day": "2026-10-27",
@@ -15228,6 +15870,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 1844,
     "peak_day": "2026-10-26",
@@ -15318,6 +15966,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 685,
     "peak_day": "2026-10-26",
@@ -15408,6 +16062,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 1038,
     "peak_day": "2026-10-21",
@@ -15497,6 +16157,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 2534,
     "peak_day": "2026-10-27",
@@ -15586,6 +16252,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 1271,
     "peak_day": "2026-10-26",
@@ -15672,6 +16344,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 1,
     "peak_day": "2026-10-25",
@@ -15821,6 +16499,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 4969,
     "peak_day": "2026-10-28",
@@ -15909,6 +16593,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 852,
     "peak_day": "2026-10-24",
@@ -16168,6 +16858,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 1667,
     "peak_day": "2026-10-25",
@@ -16407,6 +17103,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 128,
     "peak_day": "2026-10-27",
@@ -16518,6 +17220,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 133,
     "peak_day": "2026-10-24",
@@ -16873,6 +17581,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 12
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 13,
     "peak_day": "2026-10-26",
@@ -17024,6 +17738,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 13
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 1130,
     "peak_day": "2026-09-30",
@@ -17154,6 +17874,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 3373,
     "peak_day": "2026-10-27",
@@ -17243,6 +17969,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 128,
     "peak_day": "2026-10-26",
@@ -17333,6 +18065,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 3
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 279,
     "peak_day": "2026-10-26",
@@ -17482,6 +18220,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 958,
     "peak_day": "2026-10-23",
@@ -17622,6 +18366,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 3431,
     "peak_day": "2026-10-27",
@@ -17712,6 +18462,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 92,
     "peak_day": "2026-10-15",
@@ -17942,6 +18698,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 113,
     "peak_day": "2026-08-20",
@@ -18032,6 +18794,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 39
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 933,
     "peak_day": "2026-10-22",
@@ -18121,6 +18889,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 1336,
     "peak_day": "2026-10-27",
@@ -18210,6 +18984,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 2329,
     "peak_day": "2026-10-26",
@@ -18298,6 +19078,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 3021,
     "peak_day": "2026-10-27",
@@ -18384,6 +19170,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 13
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 33,
     "peak_day": "2026-10-27",
@@ -18495,6 +19287,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 1527,
     "peak_day": "2026-10-27",
@@ -18893,6 +19691,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 73,
     "peak_day": "2026-10-24",
@@ -19124,6 +19928,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 503,
     "peak_day": "2026-10-24",
@@ -19213,6 +20023,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 2931,
     "peak_day": "2026-10-27",
@@ -19303,6 +20119,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 335,
     "peak_day": "2026-09-07",
@@ -19392,6 +20214,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 3844,
     "peak_day": "2026-10-27",
@@ -19481,6 +20309,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 5583,
     "peak_day": "2026-10-28",
@@ -19570,6 +20404,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 1136,
     "peak_day": "2026-10-24",
@@ -19828,6 +20668,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 161,
     "peak_day": "2026-10-17",
@@ -20136,6 +20982,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 54,
     "peak_day": "2026-06-25",
@@ -20505,6 +21357,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 3804,
     "peak_day": "2026-10-27",
@@ -20595,6 +21453,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 201,
     "peak_day": "2026-10-26",
@@ -20683,6 +21547,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 765,
     "peak_day": "2026-10-23",
@@ -20923,6 +21793,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 705,
     "peak_day": "2026-10-23",
@@ -21009,6 +21885,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 15,
     "peak_day": "2025-02-06",
@@ -21327,6 +22209,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 20,
     "peak_day": "2026-10-25",
@@ -21557,6 +22445,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 278,
     "peak_day": "2026-10-25",
@@ -21706,6 +22600,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 3997,
     "peak_day": "2026-10-22",
@@ -21975,6 +22875,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 1049,
     "peak_day": "2026-10-24",
@@ -22135,6 +23041,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 13,
     "peak_day": "2026-06-21",
@@ -22324,6 +23236,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 1,
     "peak_day": "2026-10-28",
@@ -22412,6 +23330,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 6,
     "peak_day": "2026-10-25",
@@ -22611,6 +23535,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 32,
     "peak_day": "2026-09-21",
@@ -22959,6 +23889,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 6,
     "peak_day": "2026-10-28",
@@ -23048,6 +23984,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 282,
     "peak_day": "2026-10-25",
@@ -23219,6 +24161,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 496,
     "peak_day": "2026-10-12",
@@ -23309,6 +24257,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 1039,
     "peak_day": "2026-10-21",
@@ -23397,6 +24351,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 3,
     "peak_day": "2026-10-25",
@@ -23629,6 +24589,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 437,
     "peak_day": "2026-09-25",
@@ -24088,6 +25054,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 1980,
     "peak_day": "2026-10-26",
@@ -24177,6 +25149,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 2064,
     "peak_day": "2026-10-26",
@@ -24266,6 +25244,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 91,
     "peak_day": "2026-08-22",
@@ -24355,6 +25339,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 4022,
     "peak_day": "2026-10-27",
@@ -24443,6 +25433,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 878,
     "peak_day": "2026-10-23",
@@ -24573,6 +25569,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 4461,
     "peak_day": "2026-10-28",
@@ -24661,6 +25663,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 1204,
     "peak_day": "2026-10-27",
@@ -24801,6 +25809,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 1271,
     "peak_day": "2026-10-26",
@@ -24890,6 +25904,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 5999,
     "peak_day": "2026-10-28",
@@ -24979,6 +25999,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 26
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 380,
     "peak_day": "2026-10-26",
@@ -25068,6 +26094,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 726,
     "peak_day": "2026-09-25",
@@ -25158,6 +26190,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 1088,
     "peak_day": "2026-10-20",
@@ -25308,6 +26346,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 1954,
     "peak_day": "2026-10-26",
@@ -25396,6 +26440,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 26,
     "peak_day": "2026-09-05",
@@ -25536,6 +26586,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 2906,
     "peak_day": "2026-10-27",
@@ -25625,6 +26681,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 3416,
     "peak_day": "2026-10-27",
@@ -25713,6 +26775,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 9,
     "peak_day": "2026-10-25",
@@ -25943,6 +27011,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 2036,
     "peak_day": "2026-10-26",
@@ -26032,6 +27106,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 15,
     "peak_day": "2024-11-28",
@@ -26121,6 +27201,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 8,
     "peak_day": "2026-09-19",
@@ -26272,6 +27358,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 1
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 273,
     "peak_day": "2026-10-26",
@@ -26422,6 +27514,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 259,
     "peak_day": "2026-10-15",
@@ -26508,6 +27606,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 1,
     "peak_day": "2026-10-24",
@@ -26658,6 +27762,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 1272,
     "peak_day": "2026-10-26",
@@ -26748,6 +27858,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 415,
     "peak_day": "2026-09-03",
@@ -26837,6 +27953,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 3628,
     "peak_day": "2026-10-27",
@@ -26926,6 +28048,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 1283,
     "peak_day": "2026-10-27",
@@ -27016,6 +28144,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 590,
     "peak_day": "2026-10-22",
@@ -27147,6 +28281,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 652,
     "peak_day": "2026-10-19",
@@ -27233,6 +28373,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 29,
     "peak_day": "2026-10-25",
@@ -27533,6 +28679,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 1271,
     "peak_day": "2026-10-26",
@@ -27622,6 +28774,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 2090,
     "peak_day": "2026-10-26",
@@ -27711,6 +28869,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 3580,
     "peak_day": "2026-10-27",
@@ -27800,6 +28964,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 2320,
     "peak_day": "2026-10-26",
@@ -27886,6 +29056,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 2,
     "peak_day": "2026-10-25",
@@ -28036,6 +29212,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 3420,
     "peak_day": "2026-10-27",
@@ -28125,6 +29307,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 3363,
     "peak_day": "2026-10-27",
@@ -28215,6 +29403,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 1192,
     "peak_day": "2026-10-24",
@@ -28305,6 +29499,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 694,
     "peak_day": "2026-10-28",
@@ -28614,6 +29814,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 773,
     "peak_day": "2026-10-26",
@@ -28741,6 +29947,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 4,
     "peak_day": "2026-09-11",
@@ -28948,6 +30160,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 5,
     "peak_day": "2026-10-25",
@@ -29055,6 +30273,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 2
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 2,
     "peak_day": "2026-10-25",
@@ -29143,6 +30367,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 1,
     "peak_day": "2026-10-24",
@@ -29283,6 +30513,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 11,
     "peak_day": "2026-02-10",
@@ -29580,6 +30816,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 2,
     "peak_day": "2026-10-24",
@@ -29731,6 +30973,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 2275,
     "peak_day": "2026-10-24",
@@ -29881,6 +31129,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 2303,
     "peak_day": "2026-10-26",
@@ -29970,6 +31224,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 157,
     "peak_day": "2026-10-18",
@@ -30059,6 +31319,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 5353,
     "peak_day": "2026-10-28",
@@ -30145,6 +31411,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 1,
     "peak_day": "2026-10-24",
@@ -30255,6 +31527,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 2085,
     "peak_day": "2026-10-26",
@@ -30344,6 +31622,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 1681,
     "peak_day": "2026-10-27",
@@ -30433,6 +31717,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 2030,
     "peak_day": "2026-10-26",
@@ -30521,6 +31811,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 5,
     "peak_day": "2026-10-12",
@@ -30751,6 +32047,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 2381,
     "peak_day": "2026-10-26",
@@ -30840,6 +32142,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 5999,
     "peak_day": "2026-10-27",
@@ -30929,6 +32237,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 34,
     "peak_day": "2026-09-29",
@@ -31278,6 +32592,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 20,
     "peak_day": "2024-03-29",
@@ -31566,6 +32886,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 5,
     "peak_day": "2026-10-25",
@@ -31743,6 +33069,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 1,
     "peak_day": "2026-10-28",
@@ -31832,6 +33164,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 3985,
     "peak_day": "2026-10-27",
@@ -31924,6 +33262,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 299,
     "peak_day": "2026-10-08",
@@ -32115,6 +33459,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 1341,
     "peak_day": "2026-10-27",
@@ -32201,6 +33551,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 1,
     "peak_day": "2026-10-24",
@@ -32341,6 +33697,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 3447,
     "peak_day": "2026-10-27",
@@ -32430,6 +33792,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 352,
     "peak_day": "2026-09-24",
@@ -32518,6 +33886,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 39,
     "peak_day": "2026-09-21",
@@ -32888,6 +34262,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 396,
     "peak_day": "2026-10-09",
@@ -32974,6 +34354,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 3,
     "peak_day": "2025-09-28",
@@ -33141,6 +34527,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 2,
     "peak_day": "2026-10-24",
@@ -33292,6 +34684,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 187,
     "peak_day": "2026-08-04",
@@ -33472,6 +34870,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 3462,
     "peak_day": "2026-10-27",
@@ -33561,6 +34965,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 2926,
     "peak_day": "2026-10-27",
@@ -33650,6 +35060,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 2013,
     "peak_day": "2026-10-26",
@@ -33739,6 +35155,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 48,
     "peak_day": "2024-10-01",
@@ -33849,6 +35271,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 14,
     "peak_day": "2026-10-20",
@@ -33939,6 +35367,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 1
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 282,
     "peak_day": "2026-10-26",
@@ -34090,6 +35524,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 881,
     "peak_day": "2026-10-23",
@@ -34260,6 +35700,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 1134,
     "peak_day": "2026-10-24",
@@ -34519,6 +35965,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 3412,
     "peak_day": "2026-10-27",
@@ -34609,6 +36061,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 13
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 1136,
     "peak_day": "2026-09-30",
@@ -34739,6 +36197,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 126,
     "peak_day": "2026-10-27",
@@ -34850,6 +36314,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 114,
     "peak_day": "2026-08-20",
@@ -34936,6 +36406,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 2,
     "peak_day": "2025-02-11",
@@ -35086,6 +36562,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 2311,
     "peak_day": "2026-10-26",
@@ -35172,6 +36654,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 1,
     "peak_day": "2026-10-25",
@@ -35282,6 +36770,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 3548,
     "peak_day": "2026-10-27",
@@ -35372,6 +36866,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 980,
     "peak_day": "2026-10-22",
@@ -35581,6 +37081,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 4,
     "peak_day": "2026-09-21",
@@ -35810,6 +37316,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 29,
     "peak_day": "2025-09-07",
@@ -36178,6 +37690,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 2,
     "peak_day": "2026-10-24",
@@ -36309,6 +37827,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 428,
     "peak_day": "2026-10-24",
@@ -36399,6 +37923,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 113,
     "peak_day": "2026-08-20",
@@ -36488,6 +38018,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 27
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 17,
     "peak_day": "2026-10-23",
@@ -36658,6 +38194,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 1124,
     "peak_day": "2026-10-24",
@@ -36888,6 +38430,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 2111,
     "peak_day": "2026-10-26",
@@ -37038,6 +38586,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 4000,
     "peak_day": "2026-10-27",
@@ -37127,6 +38681,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 4008,
     "peak_day": "2026-10-27",
@@ -37217,6 +38777,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 78,
     "peak_day": "2026-10-21",
@@ -37358,6 +38924,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 1039,
     "peak_day": "2026-10-21",
@@ -37447,6 +39019,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 1058,
     "peak_day": "2026-10-26",
@@ -37536,6 +39114,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 3449,
     "peak_day": "2026-10-28",
@@ -37626,6 +39210,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 752,
     "peak_day": "2026-10-17",
@@ -37715,6 +39305,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 26
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 386,
     "peak_day": "2026-10-26",
@@ -37801,6 +39397,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 86,
     "peak_day": "2026-10-24",
@@ -38027,6 +39629,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 1,
     "peak_day": "2026-10-25",
@@ -38158,6 +39766,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 1038,
     "peak_day": "2026-10-21",
@@ -38246,6 +39860,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 203,
     "peak_day": "2026-10-24",
@@ -38472,6 +40092,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 2,
     "peak_day": "2026-10-24",
@@ -38582,6 +40208,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 397,
     "peak_day": "2026-09-25",
@@ -38672,6 +40304,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 26
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 788,
     "peak_day": "2026-10-16",
@@ -38760,6 +40398,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 26,
     "peak_day": "2026-06-17",
@@ -39111,6 +40755,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 629,
     "peak_day": "2026-10-22",
@@ -39270,6 +40920,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 1996,
     "peak_day": "2026-10-25",
@@ -39529,6 +41185,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 40
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 446,
     "peak_day": "2026-05-17",
@@ -39618,6 +41280,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 3061,
     "peak_day": "2026-10-27",
@@ -39707,6 +41375,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 141,
     "peak_day": "2026-10-26",
@@ -39795,6 +41469,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 1675,
     "peak_day": "2026-10-25",
@@ -40054,6 +41734,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 3374,
     "peak_day": "2026-10-27",
@@ -40143,6 +41829,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 403,
     "peak_day": "2026-10-26",
@@ -40280,6 +41972,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 2,
     "peak_day": "2026-10-25",
@@ -40431,6 +42129,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 133,
     "peak_day": "2026-10-24",
@@ -40703,6 +42407,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 208,
     "peak_day": "2026-09-22",
@@ -40813,6 +42523,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 2378,
     "peak_day": "2026-10-26",
@@ -40901,6 +42617,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 8,
     "peak_day": "2026-10-21",
@@ -41120,6 +42842,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 630,
     "peak_day": "2026-04-28",
@@ -41210,6 +42938,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 608,
     "peak_day": "2026-10-28",
@@ -41517,6 +43251,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 942,
     "peak_day": "2026-10-17",
@@ -41606,6 +43346,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 1271,
     "peak_day": "2026-10-26",
@@ -41692,6 +43438,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 2,
     "peak_day": "2026-10-25",
@@ -41841,6 +43593,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 74,
     "peak_day": "2026-10-25",
@@ -42041,6 +43799,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 3385,
     "peak_day": "2026-10-27",
@@ -42130,6 +43894,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 379,
     "peak_day": "2025-11-08",
@@ -42220,6 +43990,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 1039,
     "peak_day": "2026-10-21",
@@ -42309,6 +44085,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 1419,
     "peak_day": "2026-10-26",
@@ -42399,6 +44181,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 586,
     "peak_day": "2026-10-22",
@@ -42529,6 +44317,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 2949,
     "peak_day": "2026-10-27",
@@ -42618,6 +44412,12 @@
     "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
     "validated": 0
    },
+   "liquidation": {
+    "version": "liquidation-v1",
+    "sha256": "5ca8b61e81859d0f4d1aad421166daf5e8c849d99026240180626b3ecab3fdae",
+    "validated": 0
+   },
+   "independent_liquidation_episodes": 0,
    "activity": {
     "peak_daily_outgoing": 406,
     "peak_day": "2026-10-25",
