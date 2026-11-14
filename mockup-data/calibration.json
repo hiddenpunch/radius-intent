@@ -1,35 +1,35 @@
 {
  "meta": {
-  "exported_at": "2026-11-14T20:09:18+09:00",
+  "exported_at": "2026-11-14T21:29:37+09:00",
   "generator": {
    "file": "mockup-data/export_calibration.py",
-   "sha256": "633adff8d68efabacb3ec6e6e040662ffe39facd2d73f79be86baaba05272c7a"
+   "sha256": "0540fc4ecb87c5aa8602a27dbb88c5b490927d958549a2c0bd2986a26f5e3b38"
   },
   "sources": {
-   "radius-data/repro/repro_check.json": "551d2ad99f6085acf84490d5f6a717ccd2b1a2d13659c0721c002ac5c0bf0948",
+   "radius-data/repro/repro_check.json": "3d68d14660cb32ab8dc8c531f7a39d4a0129b8b3ca3acb9cdbee54675b2e1b40",
    "radius-data/repro/calibration_result.json": "efa348c2fa57eae0d15bb6fb85a6cc0e826e9619c21557e89d2af3b3854e8261",
    "radius-data/repro/calibration_labels.json": "bf49ee9434425016634f01b2588e9f9fc443a7a3430515414735af7c9a96f846",
    "radius-data/repro/calibration_sources.json": "ccd7e93da2dced425ee02fc7d42f179eba91e167a7594625f34f322af14a685b",
    "radius-data/repro/calibration_population.json": "d68af232ea83026c4e20f00ba676c3e9a8bc0b18fe6f2991a0679bd76a4da6f8"
   },
-  "repro_generated_at": "2026-11-14T20:09:18+09:00",
+  "repro_generated_at": "2026-11-14T21:29:37+09:00",
   "labels_generated_at": "2026-11-14T19:54:50+09:00",
   "network_requests": 10
  },
  "repro": {
-  "total": 1500,
-  "passed": 1500,
+  "total": 1503,
+  "passed": 1503,
   "all_passed": true,
   "by_category": {
    "report": {
     "name": "주소 선별 보고서 검증",
-    "checks": 1428,
-    "passed": 1428
+    "checks": 1430,
+    "passed": 1430
    },
    "screen": {
     "name": "주소 검사 화면 단계",
-    "checks": 11,
-    "passed": 11
+    "checks": 12,
+    "passed": 12
    },
    "direct": {
     "name": "직접 근거 화면 숫자",
@@ -69,29 +69,32 @@
    {
     "id": "snapshot",
     "title": "서로 다른 시점 데이터 섞임",
-    "how": "300개 주소의 종료 블록이 다르거나, 직접 근거 문서가 둘 이상이거나, 그 문서 없이 검증하거나, 직접 근거 문서가 주소 수집보다 뒤 시점이면 실패. 직접 근거가 더 앞선 경우만 허용",
-    "checks": 17,
-    "passed": 17,
+    "how": "300개 주소의 종료 블록이 다르거나, 직접 근거 문서가 둘 이상이거나, 그 문서 없이 검증하거나, 직접 근거 문서가 주소 수집보다 뒤 시점이면 실패. 직접 근거가 더 앞선 경우만 허용. 청산 판정기 결과 문서도 없거나 다르면 실패",
+    "checks": 19,
+    "passed": 19,
     "negative_tests": [
      "test_mixed_to_block_fails",
      "test_population_to_block_missing_fails",
      "test_two_direct_documents_fail",
      "test_direct_document_required",
-     "test_direct_after_manifest_fails"
+     "test_direct_after_manifest_fails",
+     "test_liquidation_document_required"
     ],
     "note": "실제 자료: 직접 근거 v2 는 블록 53,182,362, 300개 주소 수집은 블록 53,200,187 까지입니다. 두 자료의 시점이 다릅니다 (17,825블록 차이). 직접 근거가 앞서므로 허용합니다."
    },
    {
     "id": "final_stage",
     "title": "최종 표시 판정 대조",
-    "how": "화면 데이터의 단계·점수를 주소 선별 결과 + 직접 근거 결과로 따로 다시 계산해 비교. 보고서의 대표 사례가 같은 주소 행과 다르거나, 표시 단계·문구·점수가 점수 계산 결과와 다르거나, 주소 행이 겹치면 실패",
-    "checks": 14,
-    "passed": 14,
+    "how": "화면 데이터의 단계·점수를 주소 선별 결과 + 직접 근거 결과 + 청산 판정기 결과로 따로 다시 계산해 비교. 보고서의 대표 사례가 같은 주소 행과 다르거나, 표시 단계·문구·점수가 점수 계산 결과와 다르거나, 주소 행이 겹치면 실패",
+    "checks": 15,
+    "passed": 15,
     "negative_tests": [
      "test_screen_stage_tamper_fails",
      "test_screen_count_tamper_fails",
      "test_selected_display_tamper_fails",
-     "test_duplicate_population_row_fails"
+     "test_duplicate_population_row_fails",
+     "test_liquidation_stage_after_arbitrage",
+     "test_liquidation_link_tamper_fails"
     ]
    },
    {
@@ -152,7 +155,8 @@
      "arbitrage_strong": 9,
      "pending_data": 61
     },
-    "arbitrage": 25
+    "arbitrage": 25,
+    "liquidation": 0
    },
    "direct": {
     "transactions": 13251,
@@ -185,8 +189,8 @@
    "categories": [
     "report"
    ],
-   "checks": 1428,
-   "passed": 1428
+   "checks": 1430,
+   "passed": 1430
   },
   "independent": {
    "categories": [
@@ -194,8 +198,8 @@
     "direct",
     "answer_set"
    ],
-   "checks": 72,
-   "passed": 72
+   "checks": 73,
+   "passed": 73
   },
   "failures": [],
   "scope": "화면 숫자가 원본 결과에서 다시 나오는지만 본다. 라벨이 맞는지, 체인 위 사실이 맞는지는 검사하지 않는다."

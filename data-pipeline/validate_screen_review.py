@@ -6,7 +6,7 @@
 - 서로 다른 종료 블록·서로 다른 직접 근거 문서가 섞이거나, 직접 근거 문서가 manifest 보다 뒤 시점이면 실패 (snapshot:*)
 - 주소 행이 겹치거나, 대표 사례가 같은 주소의 주소 행과 다르거나, 표시 단계가 scoring 과 다르면 실패
   (population:*, selected:*, scoring:*)
-- 직접 근거를 쓴 보고서는 그 결과 문서 없이 통과하지 않는다 (direct:*)
+- 직접 근거를 쓴 보고서는 그 결과 문서 없이 통과하지 않는다 (direct:*). 청산 판정기 결과도 같다 (liquidation:*)
 - 이력이 빈 주소는 판정 보류여야 한다 (empty_history_pending)
 - 근거 거래 해시는 0x+64 hex 여야 한다 (hash_format)
 """
@@ -36,7 +36,7 @@ def direct_digest(direct):
     return hashlib.sha256(json.dumps(direct, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
 
 
-def validate(report, raw_dir, direct=None):
+def validate(report, raw_dir, direct=None, liquidation=None):
     checks=[]
     def check(name, passed, address=None): checks.append(dict(check=name,passed=bool(passed),address=address))
     population=report.get('population') or []; selected=report.get('selected') or []
@@ -77,6 +77,11 @@ def validate(report, raw_dir, direct=None):
             # 실제: 직접 근거 v2 53,182,362 < 300개 수집 53,200,187 (시점이 다르고, 앞선 쪽만 허용)
             check('snapshot:direct_not_after_manifest',end is not None and isinstance(dend,int) and dend<=end
                   and all(isinstance(e.get('block_number'),int) and e['block_number']<=end for e in direct.get('episodes',[])))
+    # 청산 판정기(liquidation.py)를 켠 보고서: 행에 적힌 청산 결과 문서가 하나이고, 받은 문서와 해시가 같아야 한다.
+    ldocs={(r['liquidation'].get('version'),r['liquidation'].get('sha256')) for r in live if r.get('liquidation')}
+    if ldocs or liquidation is not None:
+        check('liquidation:document_supplied',liquidation is not None)
+        check('liquidation:digest_matches',liquidation is not None and ldocs=={(liquidation.get('version'),direct_digest(liquidation))})
     check('empty_history_pending',all(r.get('group')=='pending_data' for r in live if r.get('records')==0))
     check('hash_format:population_validated',all(is_tx(h) for r in live for h in (r.get('direct_evidence') or {}).get('validated_tx_hashes',[])))
     from screen_flows import investigate
@@ -104,7 +109,7 @@ def validate(report, raw_dir, direct=None):
             check('reproduce:'+key,now[key]==r[key],a)
         check('reproduce:fund_flow', investigate(raw,path)==r.get('fund_flow'),a)
         try:  # 형식이 틀린 검토 입력·직접 근거 문서는 score 가 거부한다 -> 멈추지 않고 실패로 기록
-            scored=score(now,r.get('episode_review'),direct=direct)
+            scored=score(now,r.get('episode_review'),direct=direct,liquidation=liquidation)
         except ValueError:
             scored=None
         check('reproduce:scoring', scored==r['scoring'],a)
@@ -134,9 +139,11 @@ def main():
     ap=argparse.ArgumentParser(description=__doc__,formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--report',type=Path,required=True); ap.add_argument('--raw-dir',type=Path,required=True)
     ap.add_argument('--direct-evidence',type=Path,help='보고서를 만들 때 쓴 direct_evidence.py results.json (보고서가 직접 근거를 쓰면 필수)')
+    ap.add_argument('--liquidation',type=Path,help='보고서를 만들 때 쓴 liquidation.py results.json (보고서가 청산 판정기를 쓰면 필수)')
     ap.add_argument('--output',type=Path,required=True); args=ap.parse_args()
     direct=json.loads(args.direct_evidence.read_text()) if args.direct_evidence else None
-    result=validate(json.loads(args.report.read_text()),args.raw_dir,direct)
+    liquidation=json.loads(args.liquidation.read_text()) if args.liquidation else None
+    result=validate(json.loads(args.report.read_text()),args.raw_dir,direct,liquidation)
     args.output.write_text(json.dumps(result,ensure_ascii=False,indent=2))
     print('checks:',len(result['checks']),'passed:',result['passed'])
     if not result['passed']:

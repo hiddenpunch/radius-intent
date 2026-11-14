@@ -74,6 +74,7 @@ assert(!run('deEvalHtml(ev2)').includes('NaN') && run('deEvalHtml(ev2)').include
 run('renderEvidence()');
 let t = text();
 assert(t.includes('직접 근거 검증기'));
+assert(t.includes(`고정 종료 블록 #${Number(direct.meta.to_block).toLocaleString('ko-KR')}`));  // 10진 정수 블록을 16진으로 읽지 않는다
 for (const g of direct.gates) assert(t.includes(run('DE_GATE_TEXT')[g]), g);
 for (const s of ['아비트라지 검증', '청산', 'LP 회수', '보류', '비아비트라지']) assert(t.includes(s), s);
 assert(t.includes('알려진 5개') && t.includes('대조군') && t.includes('무작위 300개'));

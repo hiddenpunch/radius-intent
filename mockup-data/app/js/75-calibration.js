@@ -29,7 +29,7 @@ function renderCalibration() {
   const r = CB.repro, c = CB.calibration, s = r.summary, dec = c.decision, st = c.stages;
   const pos = c.sources.reduce((a, x) => a + x.positive, 0), neg = c.sources.reduce((a, x) => a + x.negative, 0);
   const kpi = (name, main, sub) => `<div class="kpi"><span>${name}</span><b>${main}</b><span>${sub}</span></div>`;
-  $('#main').innerHTML = `<div class="ahead"><div class="aid"><span class="dotic" style="width:48px;height:48px;border-radius:12px;font-size:20px;background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)">${icGrid}</span><div><h1>재현 검증 · 점수 보정</h1><div class="sub">화면 숫자를 원본에서 다시 계산해 보고, 자동화 점수의 가중치를 확인 사례로 비교합니다</div></div></div><div><span class="tag pending">저장된 결과 조회 · 새 분석 아님</span></div></div>
+  $('#main').innerHTML = `<div class="ahead"><div class="aid"><span class="dotic" style="width:48px;height:48px;border-radius:12px;font-size:20px;background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)">${icGrid}</span><div><h1>재현 검증 · 점수 보정</h1><div class="sub">화면 숫자를 원본에서 다시 계산해 보고, 자동화 점수의 가중치를 출처가 다른 예비 라벨로 비교합니다</div></div></div><div><span class="tag pending">저장된 결과 조회 · 새 분석 아님</span></div></div>
   <div class="kpis" style="grid-template-columns:repeat(4,minmax(0,1fr))">
     ${kpi('재현 검사 통과', `${nf(r.passed)}/${nf(r.total)}`, r.all_passed ? '모두 통과' : '실패 있음')}
     ${kpi('아비트라지 단계 주소', `${nf(s.screen.arbitrage)}개`, '300개 중 · 다시 계산한 값')}

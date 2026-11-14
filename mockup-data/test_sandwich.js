@@ -72,7 +72,8 @@ for (const s of ['판정 규칙', '한계', '1 ± 0.0001', '그중 연속 3건']
 // Base 블록당 Wilson 구간, 백런은 "모양", 이더리움 설명은 번들·직접 지급, 시간대 차이
 assert(t.includes(`블록당 95% 구간 ${run('swPct(D.sandwich.runs.base_1h.per_block.ci[0])')} ~ ${run('swPct(D.sandwich.runs.base_1h.per_block.ci[1])')}`));
 assert(t.includes('Base 백런 모양') && t.includes('겹치는 시간은 40분'));
-assert(t.includes('따로 ETH 를 주어') && !t.includes('더 높은 수수료로 앞에 끼어들'));
+assert(t.includes('뒤 거래에 붙인 높은 수수료') && t.includes(`잴 수 있었던 ${sandwich.runs.eth_1h.payout_measured}건 중 ${sandwich.runs.eth_1h.payout_positive}건`)
+  && !t.includes('따로 ETH 를 주어') && !t.includes('더 높은 수수료로 앞에 끼어들'));
 assert(t.includes(`${R.eth_1h.front_cheaper_than_victims.toLocaleString('ko-KR')}건은 앞 거래의 수수료 단가가 피해자보다 낮았습니다`));
 // Base 의 규칙에 걸린 건: 단정하지 않는다
 assert(t.includes('보기 어렵습니다') && !t.includes('끼어든 것일 수 없습니다') && t.includes('예측했을 가능성'));

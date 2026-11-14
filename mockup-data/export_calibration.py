@@ -22,16 +22,16 @@ HOLES = [
          prefixes=("manifest:", "cache_range:"), tests=("test_manifest_mismatch_fails", "test_cache_block_beyond_manifest_fails")),
     dict(id="snapshot", title="서로 다른 시점 데이터 섞임",
          how="300개 주소의 종료 블록이 다르거나, 직접 근거 문서가 둘 이상이거나, 그 문서 없이 검증하거나, "
-             "직접 근거 문서가 주소 수집보다 뒤 시점이면 실패. 직접 근거가 더 앞선 경우만 허용",
-         prefixes=("snapshot:", "direct:"),
+             "직접 근거 문서가 주소 수집보다 뒤 시점이면 실패. 직접 근거가 더 앞선 경우만 허용. 청산 판정기 결과 문서도 없거나 다르면 실패",
+         prefixes=("snapshot:", "direct:", "liquidation:"),
          tests=("test_mixed_to_block_fails", "test_population_to_block_missing_fails", "test_two_direct_documents_fail",
-                "test_direct_document_required", "test_direct_after_manifest_fails")),
+                "test_direct_document_required", "test_direct_after_manifest_fails", "test_liquidation_document_required")),
     dict(id="final_stage", title="최종 표시 판정 대조",
-         how="화면 데이터의 단계·점수를 주소 선별 결과 + 직접 근거 결과로 따로 다시 계산해 비교. "
+         how="화면 데이터의 단계·점수를 주소 선별 결과 + 직접 근거 결과 + 청산 판정기 결과로 따로 다시 계산해 비교. "
              "보고서의 대표 사례가 같은 주소 행과 다르거나, 표시 단계·문구·점수가 점수 계산 결과와 다르거나, 주소 행이 겹치면 실패",
          categories=("screen",), prefixes=("selected:", "scoring:", "population:"),
          tests=("test_screen_stage_tamper_fails", "test_screen_count_tamper_fails", "test_selected_display_tamper_fails",
-                "test_duplicate_population_row_fails")),
+                "test_duplicate_population_row_fails", "test_liquidation_stage_after_arbitrage", "test_liquidation_link_tamper_fails")),
     dict(id="empty_history", title="이력이 빈 양성은 보류", how="이력이 빈 주소가 판정 보류가 아니면 실패 (직접 근거가 있어도)",
          prefixes=("empty_history_pending",), tests=("test_empty_history_positive_fails", "test_empty_history_stage_is_pending")),
     dict(id="hash_format", title="근거 해시 형식", how="근거 거래 해시가 0x + 16진수 64자가 아니면 실패 (보정 라벨도 같은 검사)",

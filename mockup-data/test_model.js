@@ -48,4 +48,8 @@ assert.equal((html.match(/<details/g) || []).length, Object.keys(model.disagreem
 assert(!/0x[0-9a-fA-F]{40}/.test(html));
 assert(!/0x[0-9a-fA-F]{64}/.test(html));
 for (const d of model.disagreements) assert(html.includes(d.tx));
+// F1 차이는 퍼센트포인트로 적고 부호를 붙인다 (+12% 가 아니라 +12%p)
+assert.equal(run('mcPp(0.12)'), '+12%p');
+assert.equal(run('mcPp(-0.013)'), '-1.3%p');
+assert(text.includes('F1 차이 +') && text.includes('%p, 짝지은 부트스트랩'));
 console.log('test_model.js ok');

@@ -13,6 +13,7 @@ const MC_SOURCE = { answer_set: '정답셋', r300_validated: '300개 주소 · v
 // 예비 라벨을 붙인 판정 실행. 2차 1회차를 읽은 뒤 v2 규칙 하나(native_outflow_as_cost)를 고쳤다.
 const MC_RUN = { blind: '1차', blind_v2: '2차 2회차', blind_v2_run1: '2차 1회차' };
 const mcPct = v => v == null || !isFinite(v) ? '-' : `${Number((v * 100).toFixed(1))}%`;
+const mcPp = v => v == null || !isFinite(v) ? '-' : `${v >= 0 ? '+' : ''}${Number((v * 100).toFixed(1))}%p`;  // 비율 차이는 퍼센트포인트
 const mcCi = ci => ci ? `${mcPct(ci[0])} ~ ${mcPct(ci[1])}` : '-';
 // 비율 {k, n, value, ci} → '46/46 · 100%' 와 아래 줄 구간
 const mcRatio = r => r && r.n ? `${nf(r.k)}/${nf(r.n)} · ${mcPct(r.value)}<div class="muted" style="font-size:11px">${mcCi(r.ci)}</div>` : '<span class="muted">-</span>';
@@ -24,7 +25,7 @@ function mcMethodTable(s) {
 }
 function mcPairs(s) {
   return `<ul style="margin:8px 0 0;padding-left:18px;font-size:13px;line-height:1.7">${Object.entries(s.pairs).map(([k, p]) =>
-    `<li><b>${MC_PAIR[k] || esc(k)}</b> · ${Object.entries(p.verdict).map(([m, v]) => `${MC_METRIC[m]} ${esc(v)}`).join(' · ')} <span class="muted">(F1 차이 ${p.f1_diff >= 0 ? '+' : ''}${mcPct(p.f1_diff)}, 짝지은 부트스트랩 ${mcCi(p.f1_diff_ci)})</span></li>`).join('')}</ul>`;
+    `<li><b>${MC_PAIR[k] || esc(k)}</b> · ${Object.entries(p.verdict).map(([m, v]) => `${MC_METRIC[m]} ${esc(v)}`).join(' · ')} <span class="muted">(F1 차이 ${mcPp(p.f1_diff)}, 짝지은 부트스트랩 ${p.f1_diff_ci ? `${mcPp(p.f1_diff_ci[0])} ~ ${mcPp(p.f1_diff_ci[1])}` : '-'})</span></li>`).join('')}</ul>`;
 }
 function mcImportance(list, n = 12) {
   const top = list.slice(0, n), max = Math.max(1e-9, ...top.map(x => Math.max(0, x.gbdt_drop || 0)));

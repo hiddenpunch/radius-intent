@@ -107,7 +107,7 @@ function renderSandwich() {
   </div>
   <section class="pn" style="margin-top:16px"><div class="pn-h"><h3>왜 Base 에서는 0에 가까운가</h3><p>앞서기는 막혀 있고 뒤따르기만 남습니다</p></div><div class="pn-b" style="font-size:13.5px;line-height:1.7">
     <p style="margin:0 0 6px">샌드위치를 하려면 남의 거래가 블록에 들어가기 <b>전에</b> 그 거래를 보고, 그 <b>앞</b>에 내 거래를 끼워 넣어야 합니다.</p>
-    <p style="margin:0 0 6px"><b>이더리움</b>은 대기 중인 거래가 누구나 볼 수 있는 대기실(공개 멤풀)에 올라옵니다. 공격자는 남의 거래를 보고 "내 거래 → 그 거래 → 내 거래" 묶음(번들)을 블록 생산자에게 보내고, 블록 생산자에게 따로 ETH 를 주어 그 순서를 삽니다.${e ? ` 이 1시간 ${nf(e.sandwiches)}건 중 ${nf(e.front_cheaper_than_victims)}건은 앞 거래의 수수료 단가가 피해자보다 낮았습니다. 수수료 경쟁이 아니라 묶음으로 순서를 샀다는 뜻입니다.` : ''}</p>
+    <p style="margin:0 0 6px"><b>이더리움</b>은 대기 중인 거래가 누구나 볼 수 있는 대기실(공개 멤풀)에 올라옵니다. 공격자는 남의 거래를 보고 "내 거래 → 그 거래 → 내 거래" 묶음(번들)을 블록 생산자에게 보내 순서를 정합니다. 그 대가는 대개 뒤 거래에 붙인 높은 수수료로 내고, 일부는 블록 생산자에게 ETH 를 따로 보냅니다${e ? `(밖으로 나간 ETH 를 잴 수 있었던 ${nf(e.payout_measured)}건 중 ${nf(e.payout_positive)}건)` : ''}.${e ? ` 이 1시간 ${nf(e.sandwiches)}건 중 ${nf(e.front_cheaper_than_victims)}건은 앞 거래의 수수료 단가가 피해자보다 낮았습니다. 수수료 경쟁이 아니라 묶음으로 순서를 샀다는 뜻입니다.` : ''}</p>
     <p style="margin:0 0 6px"><b>Base</b>는 시퀀서 한 곳(Coinbase 운영)이 순서를 정하고, 대기 중인 거래를 밖에 보여 주지 않습니다(비공개 멤풀). 남의 거래가 보이는 때는 이미 순서가 정해져 블록 조각이 나온 뒤라, 그 앞에 끼어들 수 없습니다. 바로 뒤에 붙는 것(백런)만 할 수 있습니다.</p>
     ${b ? swBaseHitsHtml(b, e) : ''}
     <p class="note" style="margin:0">같은 탐지기가 이더리움에서는 ${e ? `1시간에 ${nf(e.sandwiches)}건` : '샌드위치'}을 잡습니다. 탐지기가 고장 나서 Base 가 0인 것이 아니라는 확인(양성 대조군)입니다. 이 설명은 구조에 대한 것이고, 시퀀서 자신이 순서를 바꾸지 않는다는 보장은 이 데이터로 확인할 수 없습니다.</p></div></section>

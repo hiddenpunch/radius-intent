@@ -1,6 +1,6 @@
 """재현 대조: 화면 데이터 세 개를 원본 결과에서 따로 다시 계산해 같은지 본다 (네트워크 없음).
 
-- screen_review.json: 주소 선별 결과(review-v3·selected-v4 results.json) + 직접 근거 v2 결과로 단계·점수를 다시 계산
+- screen_review.json: 주소 선별 결과(review-v3·selected-v4 results.json) + 직접 근거 v2 결과 + 청산 판정기 결과로 단계·점수를 다시 계산
 - direct_evidence.json: 검증기 결과(results.json)에서 상태별 개수·검증 거래를 다시 셈
 - answer_set_eval.json: 블라인드 키·라벨·재판정·예측에서 정밀도·재현율·보류율을 다시 계산
 - 주소 선별 보고서 검증기(validate_screen_review.validate) 결과도 함께 모은다
@@ -29,7 +29,10 @@ SEVEN = ('successful_execution', 'distinct_markets', 'same_asset_quantity', 'com
 STATUS = ('arbitrage_validated', 'liquidation', 'lp_redemption', 'hold', 'not_arbitrage')
 DETAILED = ('arbitrage_validated', 'liquidation', 'lp_redemption')
 NOT_ARB = ('not_arbitrage', 'lp_redemption', 'liquidation')
-REPORT = 'random300/deliverables-v8-direct/review_report.json'
+REPORT = 'liquidation/deliverables-v9-liquidation/review_report.json'  # 화면 원본 (검증기 v2 + 청산 판정기). v8 은 random300/deliverables-v8-direct
+LIQUIDATION = 'liquidation/random300/results.json'
+LIQ_GATES = ('successful_execution', 'liquidation_event', 'repay_seize_recovered', 'complete_cash_flow',
+             'net_profit', 'bonus_source', 'alternatives')
 DIRECT = {'random300': 'direct_evidence/random300_v2/results.json', 'known_arb5': 'direct_evidence/known_arb5_v2/results.json',
           'controls': 'direct_evidence/controls_v2/results.json'}
 DIRECT_V1 = {'random300': 'direct_evidence/random300/results.json', 'known_arb5': 'direct_evidence/known_arb5/results.json',
@@ -69,8 +72,21 @@ def validated_txs(direct):
     return out
 
 
-def stage(row, n_validated):
-    """주소 결과 1개 + 독립 검증 거래 수 -> (단계, 점수, 항목별 점수). 이력이 비면 점수 없이 판정 보류."""
+def validated_liquidations(liquidation):
+    """청산 판정기 결과에서 주소(eoa)별로, 청산 근거 7개가 모두 met 이고 근거가 붙은 청산 검증 거래 해시."""
+    out = {}
+    for e in (liquidation or {}).get('episodes', []):
+        if e.get('status') != 'liquidation_validated':
+            continue
+        g = e.get('gates', {})
+        if set(g) == set(LIQ_GATES) and all(g[k].get('status') == 'met' and g[k].get('evidence') for k in LIQ_GATES):
+            out.setdefault((e.get('eoa') or '').lower(), set()).add(e['tx_hash'].lower())
+    return out
+
+
+def stage(row, n_validated, n_liquidation=0):
+    """주소 결과 1개 + 독립 검증 거래 수 (+ 아비트라지와 겹치지 않는 청산 검증 거래 수)
+    -> (단계, 점수, 항목별 점수). 이력이 비면 점수 없이 판정 보류. 청산 단계는 아비트라지 단계 다음 순서다."""
     if not row.get('records'):
         return 'pending_data', None, None
     f, rules = row.get('flags', {}), row.get('rules', {})
@@ -83,6 +99,10 @@ def stage(row, n_validated):
         g = 'arbitrage_strong'
     elif n_validated:
         g = 'arbitrage_episode'
+    elif n_liquidation >= 2 and total >= 2 and not short:
+        g = 'liquidation_strong'
+    elif n_liquidation:
+        g = 'liquidation_episode'
     elif short:
         g = 'pending_data'
     elif total >= 2:
@@ -92,8 +112,8 @@ def stage(row, n_validated):
     return g, total, dict(activity=act, concentration=con, alternating_trades=alt)
 
 
-def check_screen(screen, report_bytes, base_results, selected_results, direct, direct_bytes=None):
-    """screen_review.json 의 단계·점수를 주소 선별 results + 직접 근거 결과로 다시 계산해 대조한다."""
+def check_screen(screen, report_bytes, base_results, selected_results, direct, direct_bytes=None, liquidation=None):
+    """screen_review.json 의 단계·점수를 주소 선별 results + 직접 근거 결과(+ 청산 판정기 결과)로 다시 계산해 대조한다."""
     c = Checks('screen')
     report = json.loads(report_bytes)
     c('source_sha256', screen['meta']['source_sha256'] == sha(report_bytes), 'screen_review.json 이 가리키는 보고서와 파일 해시')
@@ -102,10 +122,13 @@ def check_screen(screen, report_bytes, base_results, selected_results, direct, d
     shown = {a['address']: a for a in screen['addresses']}
     c('address_set', set(shown) == set(rows) == {r['address'] for r in report['population']}, f'{len(shown)}개')
     val = validated_txs(direct)
+    liq = validated_liquidations(liquidation)
+    n_liq = lambda a: len(liq.get(a, set()) - val.get(a, set()))  # 아비트라지 검증 거래와 겹치면 세지 않는다
     digest = hashlib.sha256(json.dumps(direct, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
-    groups, wrong, score_wrong, de_wrong = Counter(), [], [], []
+    liq_digest = liquidation and hashlib.sha256(json.dumps(liquidation, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
+    groups, wrong, score_wrong, de_wrong, lq_wrong = Counter(), [], [], [], []
     for a, r in rows.items():
-        g, total, comp = stage(r, len(val.get(a, ())))
+        g, total, comp = stage(r, len(val.get(a, ())), n_liq(a))
         groups[g] += 1
         s = shown.get(a)
         if s is None or s['group'] != g:
@@ -115,15 +138,22 @@ def check_screen(screen, report_bytes, base_results, selected_results, direct, d
         de = (s or {}).get('direct_evidence') or {}
         if de.get('sha256') != digest or de.get('validated') != len(val.get(a, ())):
             de_wrong.append(a)
+        if liquidation is not None:
+            lq = (s or {}).get('liquidation') or {}
+            if (lq.get('sha256') != liq_digest or lq.get('validated') != len(liq.get(a, ()))
+                    or (s or {}).get('independent_liquidation_episodes') != n_liq(a)):
+                lq_wrong.append(a)
     c('stage_per_address', not wrong, f'다른 주소 {len(wrong)}개' + (': ' + ', '.join(map(masked, wrong[:5])) if wrong else ''))
     c('score_per_address', not score_wrong, f'다른 주소 {len(score_wrong)}개')
     c('direct_link_per_address', not de_wrong, f'직접 근거 문서 해시·검증 거래 수가 다른 주소 {len(de_wrong)}개')
+    if liquidation is not None:
+        c('liquidation_link_per_address', not lq_wrong, f'청산 결과 문서 해시·청산 검증 거래 수가 다른 주소 {len(lq_wrong)}개')
     c('stage_counts', screen['counts'] == {k: groups[k] for k in screen['counts']} and sum(screen['counts'].values()) == len(rows),
       json.dumps(dict(groups), ensure_ascii=False))
     c('arbitrage_stage_total', groups['arbitrage_strong'] + groups['arbitrage_episode'] ==
       screen['counts'].get('arbitrage_strong', 0) + screen['counts'].get('arbitrage_episode', 0),
       f"{groups['arbitrage_strong'] + groups['arbitrage_episode']}개")
-    c('report_matches_recomputed', all(stage(r, len(val.get(r['address'], ())))[0] == r['group']
+    c('report_matches_recomputed', all(stage(r, len(val.get(r['address'], ())), n_liq(r['address']))[0] == r['group']
                                        for r in report['population']), '보고서 population 의 group')
     # 이력이 빈 주소는 직접 근거가 있어도 판정 보류
     empty = [a for a, r in rows.items() if not r.get('records')]
@@ -133,7 +163,8 @@ def check_screen(screen, report_bytes, base_results, selected_results, direct, d
     if direct_bytes is not None:
         c('direct_source_sha256', all(r.get('direct_evidence', {}).get('sha256') == digest for r in report['population']),
           '보고서 행의 직접 근거 문서 해시')
-    return c.items, dict(counts=dict(groups), arbitrage=groups['arbitrage_strong'] + groups['arbitrage_episode'])
+    return c.items, dict(counts=dict(groups), arbitrage=groups['arbitrage_strong'] + groups['arbitrage_episode'],
+                         liquidation=groups['liquidation_strong'] + groups['liquidation_episode'])
 
 
 # ------------------------------------------------------------------ 직접 근거 화면 (direct_evidence.json)
@@ -294,12 +325,13 @@ def run(data, mockup):
     report = json.loads(report_bytes)
     docs_bytes = {k: (data / p).read_bytes() for k, p in DIRECT.items()}
     docs = {k: json.loads(b) for k, b in docs_bytes.items()}
+    liquidation = load(data / LIQUIDATION)
     # 1) 보고서 검증기 (원문 캐시·코드 해시·수치 재현 + 7.6 허점 검사)
     # 보고서의 자금 흐름 원문 경로는 radius-data 의 상위 폴더 기준 상대 경로라, 그 폴더에서 같은 경로로 다시 계산한다.
     here = os.getcwd()
     os.chdir(data.resolve().parent)
     try:
-        v = vsr.validate(report, Path(data.resolve().name) / 'random300/selected-v4/raw', docs['random300'])
+        v = vsr.validate(report, Path(data.resolve().name) / 'random300/selected-v4/raw', docs['random300'], liquidation)
     finally:
         os.chdir(here)
     items += [dict(category='report', check=x['check'], passed=x['passed'],
@@ -311,7 +343,7 @@ def run(data, mockup):
     screen = load(mockup / 'screen_review.json')
     it, summary['screen'] = check_screen(screen, report_bytes, load(data / 'random300/review-v3/results.json')['results'],
                                          load(data / 'random300/selected-v4/results.json')['results'], docs['random300'],
-                                         docs_bytes['random300'])
+                                         docs_bytes['random300'], liquidation)
     items += it
     # 3) 직접 근거 화면
     it, summary['direct'] = check_direct(load(mockup / 'direct_evidence.json'), docs, docs_bytes,
@@ -334,7 +366,7 @@ def run(data, mockup):
     items += it
     by = {k: dict(name=v, checks=sum(i['category'] == k for i in items), passed=sum(i['category'] == k and i['passed'] for i in items))
           for k, v in CATEGORIES.items()}
-    sources = {p: sha((data / p).read_bytes()) for p in [REPORT, *DIRECT.values(), *DIRECT_V1.values(),
+    sources = {p: sha((data / p).read_bytes()) for p in [REPORT, LIQUIDATION, *DIRECT.values(), *DIRECT_V1.values(),
                                                            'random300/deliverables-v6/review_report.json',
                                                            'random300/review-v3/results.json', 'random300/selected-v4/results.json']}
     sources.update({'mockup-data/' + n: sha((mockup / n).read_bytes())

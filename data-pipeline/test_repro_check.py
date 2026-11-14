@@ -152,6 +152,19 @@ class ValidatorHoles(unittest.TestCase):
         self.assertIn('direct:document_supplied', bad)
         self.assertIn('direct:digest_matches', failed(f.run(direct=dict(d1, to_block=15))))
 
+    def test_liquidation_document_required(self):
+        # 청산 판정기를 켠 보고서는 그 결과 문서 없이, 또는 다른 문서로는 통과하지 않는다 (통합 뒤 v9 보고서)
+        liq = dict(version='liquidation-v1', episodes=[])
+        rep = copy.deepcopy(self.f.report)
+        for r in (rep['population'][0], rep['selected'][0]['current']):
+            apply(r, None, liquidation=liq)
+        rep['selected'][0]['current'] = rep['population'][0]
+        run = lambda doc: failed(vsr.validate(rep, self.f.dir / 'raw', None, doc))
+        self.assertEqual(run(liq), set())
+        self.assertIn('liquidation:document_supplied', run(None))
+        self.assertIn('reproduce:scoring', run(None))  # 청산 입력 없이 점수를 다시 내면 행과 다르다
+        self.assertIn('liquidation:digest_matches', run(dict(liq, rules={})))
+
     # (5) 이력이 빈 양성은 보류
     def test_empty_history_positive_fails(self):
         rep = copy.deepcopy(self.f.report)
@@ -257,6 +270,31 @@ class ScreenStage(unittest.TestCase):
         self.assertIn('source_sha256', self.check(screen))
         screen = copy.deepcopy(self.screen); screen['score_threshold'] = 1.5
         self.assertIn('weights_shown', self.check(screen))
+
+    def test_liquidation_stage_after_arbitrage(self):
+        a, e = self.rows[0], self.rows[4]  # 둘 다 2점
+        self.assertEqual(rc.stage(e, 0, 2)[0], 'liquidation_strong')
+        self.assertEqual(rc.stage(e, 0, 1)[0], 'liquidation_episode')
+        self.assertEqual(rc.stage(a, 1, 2)[0], 'arbitrage_episode')  # 아비트라지 단계가 먼저
+        self.assertEqual(rc.stage(self.rows[2], 0, 3)[0], 'liquidation_episode')  # 매도 관측 부족이면 강함으로 올리지 않는다
+        gates = {g: dict(status='met', evidence=[1]) for g in rc.LIQ_GATES}
+        liq = dict(episodes=[dict(eoa=e['address'], tx_hash=H(7), status='liquidation_validated', gates=gates),
+                             dict(eoa=e['address'], tx_hash=H(8), status='liquidation_validated',
+                                  gates=dict(gates, net_profit=dict(status='met', evidence=[]))),
+                             dict(eoa=a['address'], tx_hash=H(9), status='hold', gates=gates)])
+        self.assertEqual(rc.validated_liquidations(liq), {e['address']: {H(7)}})
+
+    def test_liquidation_link_tamper_fails(self):
+        liq = dict(version='liquidation-v1', episodes=[])
+        digest = hashlib.sha256(json.dumps(liq, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
+        screen = copy.deepcopy(self.screen)
+        for x in screen['addresses']:
+            x.update(liquidation=dict(version='liquidation-v1', sha256=digest, validated=0), independent_liquidation_episodes=0)
+        run = lambda sc: {i['check'] for i in rc.check_screen(sc, self.report_bytes, self.rows, [], self.direct, b'', liq)[0]
+                          if not i['passed']}
+        self.assertEqual(run(screen), set())
+        screen['addresses'][0]['liquidation']['validated'] = 1
+        self.assertIn('liquidation_link_per_address', run(screen))
 
     def test_gate_without_evidence_is_not_validated(self):
         ep = episode(self.rows[4]['address'], H(9)); ep['gates']['net_profit']['evidence'] = []
