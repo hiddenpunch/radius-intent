@@ -115,9 +115,11 @@ sandwich = json.load(open(sandwich_path, encoding="utf-8")) if sandwich_path.exi
 # 규칙 vs 학습 모델 비교 (data-pipeline/model_compare.py 출력). 화면은 이 값을 그대로 쓴다.
 model_path = pathlib.Path(__file__).resolve().parent / "model_compare.json"
 model = json.load(open(model_path, encoding="utf-8")) if model_path.exists() else None
+calib_path = pathlib.Path(__file__).resolve().parent / "calibration.json"  # 재현 검증·점수 보정 (export_calibration.py 출력)
+calib = json.load(open(calib_path, encoding="utf-8")) if calib_path.exists() else None
 data = {"measuredAt": "2026-09-27", "tx": tx, "profiles": P, "llm": llm, "criteria": criteria, "screen": screen,
         "verify": verify, "criteriaInputs": crit_inputs, "direct": direct, "answerEval": answer_eval, "liquidation": liquidation,
-        "sandwich": sandwich, "model": model}
+        "sandwich": sandwich, "model": model, "calib": calib}
 def load_template(path):
     """app/ 폴더면 shell.html + styles.css + js/*.js(이름순)를 합치고, 파일이면 그대로 읽는다."""
     p = pathlib.Path(path)
@@ -128,7 +130,7 @@ def load_template(path):
 
 tpl_path = sys.argv[2] if len(sys.argv) > 2 else "app"
 if not pathlib.Path(tpl_path).is_dir():
-    data["screen"] = data["verify"] = data["criteriaInputs"] = data["direct"] = data["answerEval"] = data["liquidation"] = data["sandwich"] = data["model"] = None  # story.html(단일 템플릿)은 주소 검사·검증 화면이 없어 싣지 않는다
+    data["screen"] = data["verify"] = data["criteriaInputs"] = data["direct"] = data["answerEval"] = data["liquidation"] = data["sandwich"] = data["model"] = data["calib"] = None  # story.html(단일 템플릿)은 주소 검사·검증 화면이 없어 싣지 않는다
 # 운영 주체 그래프·행동 패턴 (operator_graph.py, patterns.py 의 --public 출력). 앱 템플릿일 때만 싣고, 화면은 이 값을 그대로 쓴다.
 for key, name in (("operatorGraph", "operator_graph.json"), ("patterns", "patterns.json")):
     p = pathlib.Path(__file__).resolve().parent / name
