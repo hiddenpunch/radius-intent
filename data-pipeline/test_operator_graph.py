@@ -1,6 +1,7 @@
 """operator_graph.py 오프라인 테스트: 네트워크 없이 합성 입력으로 간선·묶음 규칙·캐시·공개 범위를 확인한다."""
 import io
 import json
+import re
 import tempfile
 import unittest
 import urllib.error
@@ -246,8 +247,12 @@ class PublicTest(unittest.TestCase):
     def test_public_export_masks_private_edges(self):
         owners = {C: dict(owner=X, status="ok", block=1, source={})}
         fund = {E1: funding(X)}
-        views = {E1: view(E1, {C: 30}), E2: view(E2, {C: 25})}
+        views = {E1: view(E1, {C: 30}), E2: view(E2, {C: 25, E1: 1})}
         sets = {"random300": [E2], "known_arb5": [E1], "controls_automation": [], "controls_human": [], "other_callers": []}
+        g, cl, groups = og.build(views, sets, {C: CODE}, owners, fund, {(X, E1): fund[E1]}, {}, {C}, set())
+        with self.assertRaises(ValueError):                             # 300개 주소도 사례 컨트랙트를 호출 -> 검토 필요
+            og.public_export(og.full_result(dict(sets=sets, bot={C}, owners=owners, funding=fund), g, cl, groups, {}), {E1, C, X})
+        views[E2] = view(E2, {E1: 25})                                  # 사례 컨트랙트를 호출하지 않으면 통과
         g, cl, groups = og.build(views, sets, {C: CODE}, owners, fund, {(X, E1): fund[E1]}, {}, {C}, set())
         full = og.full_result(dict(sets=sets, bot={C}, owners=owners, funding=fund), g, cl, groups, {})
         private = {E1, C, X}
@@ -255,11 +260,84 @@ class PublicTest(unittest.TestCase):
         text = json.dumps(pub, ensure_ascii=False)
         for a in private:
             self.assertNotIn(a[2:], text)
-        self.assertIn(E2, text)                                         # 무작위 300개는 전체 주소
         self.assertIn(de.mask_hash("0x" + "22" * 32), text)             # 비공개 간선의 거래 해시는 가림
         self.assertEqual(pub["case"]["callers"][0]["id"], og.mask(E1))
         self.assertTrue(pub["case"]["callers"][0]["funder_is_owner"])
         self.assertEqual(pub["case"]["cluster"], "OP-001")
+
+    def test_public_export_withholds_mixed_groups_and_hides_times(self):
+        Y = "0x" + "a9" * 20
+        views = {E1: view(E1, {C: 30}, hours=[1, 2] + [0] * 22), E2: view(E2, {X: 25}), E3: view(E3, {C: 40}, hours=[1, 2] + [0] * 22)}
+        fund = {E1: dict(funding(Y), timestamp="2026-01-01T12:34:56.000Z"), E3: dict(funding(F), timestamp="2026-01-02T01:02:03.000Z"),
+                E2: funding(Y)}
+        sets = {"random300": [E2], "known_arb5": [E1, E3], "controls_automation": [], "controls_human": [], "other_callers": []}
+        g, cl, groups = og.build(views, sets, {C: CODE}, {}, fund, {}, {}, {C}, set())
+        full = og.full_result(dict(sets=sets, bot={C}, owners={}, funding=fund), g, cl, groups, {})
+        pub = og.public_export(full, {E1, E3, C, Y, F})
+        # 같은 자금원 Y 묶음 = 가린 E1 + 전체 주소 E2 -> 싣지 않음 (E2 의 자금원에서 E1 을 되찾을 수 있음).
+        # 같은 컨트랙트 C 묶음 = 모두 가림 -> 싣는다
+        self.assertEqual(pub["withheld"]["inferred"], {"same_funder": 1})
+        self.assertEqual([(x["kind"], [m["id"] for m in x["members"]]) for x in pub["inferred"]],
+                         [("shared_contract", [og.mask(E1), og.mask(E3)])])
+        self.assertNotIn(E2[2:], json.dumps(pub))
+        case = pub["case"]
+        self.assertEqual({r["funded_on"] for r in case["callers"] if r["group"] == "known_arb5"}, {"2026-01-01", "2026-01-02"})
+        self.assertNotRegex(json.dumps(case), r"T\d\d:\d\d")         # 초 단위 시각 -> 블록 -> 가린 주소 복원 방지
+        self.assertEqual({r["first_funder"] for r in case["callers"]}, {"자금원 1", "자금원 2"})  # 자금원은 이름만
+        self.assertNotIn(og.mask(Y), json.dumps(case, ensure_ascii=False))
+        self.assertNotIn(og.mask(F), json.dumps(case, ensure_ascii=False))
+        self.assertEqual([(x["kind"], x["withheld"]) for x in case["inferred"]], [("shared_contract", False), ("same_funder", True)])
+
+    def test_hour_baseline(self):
+        day, night = [1] + [0] * 23, [0] * 23 + [1]
+        views = {E1: view(E1, {C: 1}, hours=day), E2: view(E2, {C: 1}, hours=day), E3: view(E3, {C: 1}, hours=night),
+                 X: view(X, {C: 1}, hours=[0] * 24)}                     # 송신 없는 주소는 빠짐
+        b = og.hour_baseline(views, [E1, E2, E3, X], {E1: "a", E2: "a", E3: "b"})
+        self.assertEqual(b["addresses"], 3)
+        self.assertEqual(b["pairs"]["all"], dict(pairs=3, high=1, share=round(1 / 3, 4)))
+        self.assertEqual(b["pairs"]["a"], dict(pairs=1, high=1, share=1.0))
+        self.assertNotIn("b", b["pairs"])                                 # 같은 단계 쌍이 없음
+
+
+class PublishedFilesTest(unittest.TestCase):
+    """레포에 들어가는 화면 데이터(mockup-data/operator_graph.json, patterns.json)의 공개 범위 검사."""
+    MASK = re.compile(r"0x[0-9a-fA-F]{4}…[0-9a-fA-F]{4}")
+    FULL = re.compile(r"0x[0-9a-fA-F]{40}")
+
+    def setUp(self):
+        paths = [og.ROOT / "mockup-data" / f for f in ("operator_graph.json", "patterns.json")]
+        if not all(p.exists() for p in paths):
+            self.skipTest("화면 데이터 없음")
+        self.og, self.pt = (json.loads(p.read_text()) for p in paths)
+
+    def found(self, rx, obj):
+        return set(rx.findall(json.dumps(obj, ensure_ascii=False)))
+
+    def test_no_mixed_groups(self):
+        for rec in self.og["clusters"] + self.og["inferred"]:
+            self.assertFalse(self.found(self.MASK, rec) and self.found(self.FULL, rec), rec.get("id") or rec["kind"])
+
+    def test_no_times_next_to_masked_addresses(self):
+        self.assertNotRegex(json.dumps(self.og["case"]), r"T\d\d:\d\d")
+        for k, r in self.pt["addresses"].items():
+            if self.MASK.fullmatch(k):
+                self.assertNotRegex(json.dumps(r), r"T\d\d:\d\d")
+        for r in self.pt["others"]:
+            self.assertNotRegex(json.dumps(r), r"T\d\d:\d\d")
+
+    def test_hidden_masks_not_reachable_from_open_rows(self):
+        """가린 사례(기업 제공 쪽)에만 나오는 가린 주소가 300개 주소 행의 상대로도 나오면, 그 300개 주소의 이력에서
+        전체 주소를 찾을 수 있다. 대조군은 300개 안의 주소라 따로 본다(SPEC 공개 범위)."""
+        hidden = self.found(self.MASK, self.og["case"])
+        for rec in self.og["clusters"] + self.og["inferred"]:
+            if not self.found(self.FULL, rec):
+                hidden |= self.found(self.MASK, rec)
+        hidden |= {r["id"] for r in self.pt["others"] if not r["group"].startswith("controls")}
+        open_ctx = set()
+        for k, r in self.pt["addresses"].items():
+            if not self.MASK.fullmatch(k):
+                open_ctx |= self.found(self.MASK, r)
+        self.assertEqual(hidden & open_ctx, set())
 
 
 class OntologyTest(unittest.TestCase):

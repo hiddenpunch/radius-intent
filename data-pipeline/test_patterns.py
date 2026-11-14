@@ -115,7 +115,7 @@ class AnomalyTest(unittest.TestCase):
         ref = pt.analyse(rows)
         for name, rs in rows.items():
             for r in rs:
-                r.update(group=name, span_days=1.0, out_tx=1, window=None, top_call=A,
+                r.update(group=name, span_days=1.0, out_tx=1, window=["2026-10-01T00:00:01.000Z", "2026-10-02T00:00:01.000Z"], top_call=A,
                          flow=dict(shape="mixed", out_moves=1, in_moves=1, out_top=B, out_top_share=1.0, in_top=None, in_top_share=None),
                          path=dict(episodes=0, with_path=0, distinct=0, reuse=None, top_path=["0x" + "ee" * 20], top_share=None, status={}))
         private = {rows["known_arb5"][0]["address"], B}
@@ -125,6 +125,8 @@ class AnomalyTest(unittest.TestCase):
         self.assertNotIn("b2" * 20, text)                                # 300개의 상대라도 비공개면 가림
         self.assertEqual(pub["others"][0]["id"], og.mask("0x" + "ff" * 20))
         self.assertNotIn("top_path", pub["others"][0]["path"])           # 비공개 주소는 경로 없음
+        self.assertIsNone(pub["others"][0]["window"])                    # 가린 주소 행은 관측 구간 시각 없음 (블록 복원 방지)
+        self.assertTrue(all(r["window"] for r in pub["addresses"].values()))  # 300개 주소는 그대로
         self.assertEqual(len(pub["addresses"]), 20)
         self.assertEqual(len(pub["top"]), 15)
         self.assertTrue(math.isclose(sum(1 for f in pub["features"]), len(pt.FEATURES)))

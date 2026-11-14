@@ -256,10 +256,12 @@ def public_export(rows_by_set, ref, summ, private, meta, screen_groups=None, ope
     rd = lambda v: None if v is None else round(v, 4) if isinstance(v, float) else v
 
     def row(r, full):
+        # 가린 주소 행에는 관측 구간 시각을 싣지 않는다 (Base 는 2초 블록이라 시각에서 블록이 정해진다)
+        masked = show(r["address"]) != r["address"]
         out = dict(id=show(r["address"]), group=r["group"], score=r["score"], rank=r.get("rank"),
                    percentile=r.get("percentile"), flagged=r["flagged"], reasons=r["reasons"],
                    f={k: rd(v) for k, v in r["features"].items()}, z=r["z"], span_days=r["span_days"], out_tx=r["out_tx"],
-                   window=r["window"], flow=dict(shape=r["flow"]["shape"], out_moves=r["flow"]["out_moves"],
+                   window=None if masked else r["window"], flow=dict(shape=r["flow"]["shape"], out_moves=r["flow"]["out_moves"],
                                                  in_moves=r["flow"]["in_moves"], out_top_share=r["flow"]["out_top_share"],
                                                  in_top_share=r["flow"]["in_top_share"]),
                    path={k: v for k, v in r["path"].items() if k != "top_path"})

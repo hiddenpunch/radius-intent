@@ -1,11 +1,11 @@
 {
  "version": "operator-graph-v1",
  "meta": {
-  "generated_at": "2026-11-14T11:01:57.068321+00:00",
+  "generated_at": "2026-11-14T11:32:09.006425+00:00",
   "to_block": 53182362,
   "offline": true,
   "code_sha256": {
-   "operator_graph.py": "d2d584e03981ef1b682eee590e7ca930963249ad27e188f6470f16427269f615",
+   "operator_graph.py": "ce905d28a295d66d42fef11bc0c7b2826bd099be3c53566f5d32ce26280e48d7",
    "direct_evidence.py": "5d147868d9b1846a44528a9218ceb45386cf20deb0f198d5b2b3adb95d295c0a",
    "pipeline.py": "7482b8ab34ad356ecb9adb11ec84ef9b3235c5bd65189ed9a513cdf88992d02d"
   },
@@ -19,13 +19,14 @@
    "http": 0,
    "retried": 0
   },
-  "seconds": 8.1,
+  "seconds": 8.9,
   "parameters": {
    "repeat_share": 0.8,
    "repeat_min_sends": 20,
    "top_peers": 3,
    "common_funder": 10,
-   "pair_limit": 30
+   "pair_limit": 30,
+   "hour_sim_high": 0.98
   },
   "scope": "확인 간선(confirmed)과 CLUSTER_RULES 로만 묶음을 만든다. 같은 운영자로 확정하지 않는다. 내부 거래(trace)를 볼 수 없어 컨트랙트가 보낸 ETH·배포자는 보지 않았다.",
   "collection_runs": [
@@ -2646,57 +2647,6 @@
   {
    "kind": "shared_contract",
    "via": {
-    "id": "0x4752…ad24",
-    "masked": true,
-    "kind": "contract",
-    "group": null,
-    "code_bytes": 17891,
-    "public_name": null
-   },
-   "size": 3,
-   "members": [
-    {
-     "id": "0x187b41e3068f634a9ce0b2355afd80c8ade30a83",
-     "masked": false,
-     "kind": "eoa",
-     "group": "random300",
-     "code_bytes": null,
-     "public_name": null
-    },
-    {
-     "id": "0x8dbb0651b91695c61f704bfebcbf2ecfb244aecd",
-     "masked": false,
-     "kind": "eoa",
-     "group": "random300",
-     "code_bytes": null,
-     "public_name": null
-    },
-    {
-     "id": "0xf8e19c76b14b0af0c58d105f482c701e46832730",
-     "masked": false,
-     "kind": "eoa",
-     "group": "random300",
-     "code_bytes": null,
-     "public_name": null
-    }
-   ],
-   "hour_similarity": {
-    "min": 0.0143,
-    "median": 0.3938,
-    "max": 0.6627
-   },
-   "calls": {
-    "0x187b41e3068f634a9ce0b2355afd80c8ade30a83": 1481,
-    "0x8dbb0651b91695c61f704bfebcbf2ecfb244aecd": 972,
-    "0xf8e19c76b14b0af0c58d105f482c701e46832730": 87
-   },
-   "common_funder": null,
-   "funder_kind": null,
-   "pairs_omitted": false
-  },
-  {
-   "kind": "shared_contract",
-   "via": {
     "id": "0x563203867b12cf2405f415042db11f6fa9fb937b",
     "masked": false,
     "kind": "contract",
@@ -2862,48 +2812,6 @@
   {
    "kind": "shared_contract",
    "via": {
-    "id": "0x5f63…13ac",
-    "masked": true,
-    "kind": "contract",
-    "group": null,
-    "code_bytes": 4167,
-    "public_name": null
-   },
-   "size": 2,
-   "members": [
-    {
-     "id": "0x4c15…d7fa",
-     "masked": true,
-     "kind": "eoa",
-     "group": "controls_human",
-     "code_bytes": null,
-     "public_name": null
-    },
-    {
-     "id": "0x6311150329959ff8f4058f56afeef10d925626f9",
-     "masked": false,
-     "kind": "eoa",
-     "group": "random300",
-     "code_bytes": null,
-     "public_name": null
-    }
-   ],
-   "hour_similarity": {
-    "min": 0.8829,
-    "median": 0.8829,
-    "max": 0.8829
-   },
-   "calls": {
-    "0x4c15…d7fa": 140,
-    "0x6311150329959ff8f4058f56afeef10d925626f9": 1119
-   },
-   "common_funder": null,
-   "funder_kind": null,
-   "pairs_omitted": false
-  },
-  {
-   "kind": "shared_contract",
-   "via": {
     "id": "0x61040e143a77f165ba44543af4a079f2c809d14b",
     "masked": false,
     "kind": "contract",
@@ -2956,48 +2864,6 @@
     "0x326e6a8b66ef51b24c140c874aebe9e5248d494b": 6000,
     "0x40867d22fa962c1809d55af3bc0922b2e7bd8c4c": 6000,
     "0x5135db8386cede378a2d94c00440952ea5dac0c7": 6000
-   },
-   "common_funder": null,
-   "funder_kind": null,
-   "pairs_omitted": false
-  },
-  {
-   "kind": "shared_contract",
-   "via": {
-    "id": "0x6ccc…24f7",
-    "masked": true,
-    "kind": "contract",
-    "group": null,
-    "code_bytes": 13649,
-    "public_name": null
-   },
-   "size": 2,
-   "members": [
-    {
-     "id": "0x5055…f639",
-     "masked": true,
-     "kind": "eoa",
-     "group": "controls_automation",
-     "code_bytes": null,
-     "public_name": null
-    },
-    {
-     "id": "0x63001350d5789a8ab680ad242ff4a4f3d0dddbb8",
-     "masked": false,
-     "kind": "eoa",
-     "group": "random300",
-     "code_bytes": null,
-     "public_name": null
-    }
-   ],
-   "hour_similarity": {
-    "min": 0.9986,
-    "median": 0.9986,
-    "max": 0.9986
-   },
-   "calls": {
-    "0x5055…f639": 5974,
-    "0x63001350d5789a8ab680ad242ff4a4f3d0dddbb8": 5973
    },
    "common_funder": null,
    "funder_kind": null,
@@ -4163,41 +4029,6 @@
   {
    "kind": "same_funder",
    "via": {
-    "id": "0x21e1…2fb7",
-    "masked": true,
-    "kind": "eoa",
-    "group": "funder",
-    "code_bytes": null,
-    "public_name": null
-   },
-   "size": 2,
-   "members": [
-    {
-     "id": "0x0c596c3327153b8584137b6a1b89aeb137127915",
-     "masked": false,
-     "kind": "eoa",
-     "group": "random300",
-     "code_bytes": null,
-     "public_name": null
-    },
-    {
-     "id": "0xe34f…50c1",
-     "masked": true,
-     "kind": "eoa",
-     "group": "other_callers",
-     "code_bytes": null,
-     "public_name": null
-    }
-   ],
-   "hour_similarity": null,
-   "calls": {},
-   "common_funder": false,
-   "funder_kind": "eoa",
-   "pairs_omitted": false
-  },
-  {
-   "kind": "same_funder",
-   "via": {
     "id": "0x25b9d186a368db5867c50b56f43b2f08cd3a016d",
     "masked": false,
     "kind": "eoa",
@@ -4370,89 +4201,6 @@
     },
     {
      "id": "0x333333333393b5e4e944b454a25de43ae6cf6098",
-     "masked": false,
-     "kind": "eoa",
-     "group": "random300",
-     "code_bytes": null,
-     "public_name": null
-    }
-   ],
-   "hour_similarity": null,
-   "calls": {},
-   "common_funder": false,
-   "funder_kind": "eoa",
-   "pairs_omitted": false
-  },
-  {
-   "kind": "same_funder",
-   "via": {
-    "id": "0x4337…8680",
-    "masked": true,
-    "kind": "eoa",
-    "group": "funder",
-    "code_bytes": null,
-    "public_name": null
-   },
-   "size": 8,
-   "members": [
-    {
-     "id": "0x4337001fff419768e088ce247456c1b892888084",
-     "masked": false,
-     "kind": "eoa",
-     "group": "random300",
-     "code_bytes": null,
-     "public_name": null
-    },
-    {
-     "id": "0x4337004ec9c1417f1c7a26ebd4b4fbed6acf9e5d",
-     "masked": false,
-     "kind": "eoa",
-     "group": "random300",
-     "code_bytes": null,
-     "public_name": null
-    },
-    {
-     "id": "0x4337012eaf1f862b8dbdc6b62a01782ae01ef038",
-     "masked": false,
-     "kind": "eoa",
-     "group": "random300",
-     "code_bytes": null,
-     "public_name": null
-    },
-    {
-     "id": "0x4337016838785634c63fce393bfc6222564436c4",
-     "masked": false,
-     "kind": "eoa",
-     "group": "random300",
-     "code_bytes": null,
-     "public_name": null
-    },
-    {
-     "id": "0x433702873e33d4846d399a75aaf96eacf181d0b2",
-     "masked": false,
-     "kind": "eoa",
-     "group": "random300",
-     "code_bytes": null,
-     "public_name": null
-    },
-    {
-     "id": "0x4337…abf5",
-     "masked": true,
-     "kind": "eoa",
-     "group": "controls_automation",
-     "code_bytes": null,
-     "public_name": null
-    },
-    {
-     "id": "0x4337044e8b7a221d141fe622eb2460f050a6b6c2",
-     "masked": false,
-     "kind": "eoa",
-     "group": "random300",
-     "code_bytes": null,
-     "public_name": null
-    },
-    {
-     "id": "0x433704940ad127f33b441418a3c17e4c47e45393",
      "masked": false,
      "kind": "eoa",
      "group": "random300",
@@ -5221,73 +4969,6 @@
   {
    "kind": "same_funder",
    "via": {
-    "id": "0xcdee…aa24",
-    "masked": true,
-    "kind": "eoa",
-    "group": "funder",
-    "code_bytes": null,
-    "public_name": null
-   },
-   "size": 6,
-   "members": [
-    {
-     "id": "0x2ce35ef41fb3a0a651923b17057fbca372860cdb",
-     "masked": false,
-     "kind": "eoa",
-     "group": "random300",
-     "code_bytes": null,
-     "public_name": null
-    },
-    {
-     "id": "0x5a50bf2d8e4adf439a7ebfad851b4155dba0c82c",
-     "masked": false,
-     "kind": "eoa",
-     "group": "random300",
-     "code_bytes": null,
-     "public_name": null
-    },
-    {
-     "id": "0x6fec…af40",
-     "masked": true,
-     "kind": "eoa",
-     "group": "controls_automation",
-     "code_bytes": null,
-     "public_name": null
-    },
-    {
-     "id": "0x705f…8eed",
-     "masked": true,
-     "kind": "eoa",
-     "group": "controls_automation",
-     "code_bytes": null,
-     "public_name": null
-    },
-    {
-     "id": "0x84eaf9a63a1d7dcf971eecd9376c39faeb7a0e47",
-     "masked": false,
-     "kind": "eoa",
-     "group": "random300",
-     "code_bytes": null,
-     "public_name": null
-    },
-    {
-     "id": "0xdcd9044dd137358eb9fe945b7375668c1969b01a",
-     "masked": false,
-     "kind": "eoa",
-     "group": "random300",
-     "code_bytes": null,
-     "public_name": null
-    }
-   ],
-   "hour_similarity": null,
-   "calls": {},
-   "common_funder": false,
-   "funder_kind": "eoa",
-   "pairs_omitted": false
-  },
-  {
-   "kind": "same_funder",
-   "via": {
     "id": "0xd34ea7278e6bd48defe656bbe263aef11101469c",
     "masked": false,
     "kind": "eoa",
@@ -5444,81 +5125,6 @@
     },
     {
      "id": "0x7ff65be27f2055b33c1a8ccb725a695b87354cd1",
-     "masked": false,
-     "kind": "eoa",
-     "group": "random300",
-     "code_bytes": null,
-     "public_name": null
-    }
-   ],
-   "hour_similarity": null,
-   "calls": {},
-   "common_funder": false,
-   "funder_kind": "eoa",
-   "pairs_omitted": false
-  },
-  {
-   "kind": "same_funder",
-   "via": {
-    "id": "0xe69d…39e6",
-    "masked": true,
-    "kind": "eoa",
-    "group": "funder",
-    "code_bytes": null,
-    "public_name": null
-   },
-   "size": 7,
-   "members": [
-    {
-     "id": "0x0e74f8176b034076714d541b825a3a647409d21c",
-     "masked": false,
-     "kind": "eoa",
-     "group": "random300",
-     "code_bytes": null,
-     "public_name": null
-    },
-    {
-     "id": "0x666c43552d4c1a8a7fcbc37ed00917d3a62bd9b7",
-     "masked": false,
-     "kind": "eoa",
-     "group": "random300",
-     "code_bytes": null,
-     "public_name": null
-    },
-    {
-     "id": "0x666d2d59604495f64e16591a3108ed09e8a3846b",
-     "masked": false,
-     "kind": "eoa",
-     "group": "random300",
-     "code_bytes": null,
-     "public_name": null
-    },
-    {
-     "id": "0x9c4116b9a87b8cc85d3ade79fbcdd475a75101e9",
-     "masked": false,
-     "kind": "eoa",
-     "group": "random300",
-     "code_bytes": null,
-     "public_name": null
-    },
-    {
-     "id": "0xa9904173954bec4acfe0516a4bb3ce00a58de779",
-     "masked": false,
-     "kind": "eoa",
-     "group": "random300",
-     "code_bytes": null,
-     "public_name": null
-    },
-    {
-     "id": "0xb360413e033070bd498d1c819d81cdc78e294d19",
-     "masked": false,
-     "kind": "eoa",
-     "group": "random300",
-     "code_bytes": null,
-     "public_name": null
-    },
-    {
-     "id": "0xe0aaed77879c424457c1d026f1b53b1bdc243f88",
      "masked": false,
      "kind": "eoa",
      "group": "random300",
@@ -5792,117 +5398,130 @@
     "group": "other_callers",
     "calls": 6000,
     "share": 1.0,
-    "first_funder": "0x507a…198f",
+    "share_all": 1.0,
+    "first_funder": "자금원 1",
     "funder_is_owner": false,
-    "funded_at": "2025-05-21T19:13:03.000Z"
+    "funded_on": "2025-05-21"
    },
    {
     "id": "0x2554…3bd9",
     "group": "other_callers",
     "calls": 3474,
     "share": 1.0,
-    "first_funder": "0x9ccb…d3d1",
+    "share_all": 0.5793,
+    "first_funder": "자금원 2",
     "funder_is_owner": false,
-    "funded_at": "2025-05-22T02:24:27.000Z"
+    "funded_on": "2025-05-22"
    },
    {
     "id": "0x3c29…cba9",
     "group": "known_arb5",
     "calls": 1397,
     "share": 1.0,
-    "first_funder": "0x3fb4…5768",
+    "share_all": 1.0,
+    "first_funder": "자금원 3",
     "funder_is_owner": false,
-    "funded_at": "2026-06-05T08:35:19.000Z"
+    "funded_on": "2026-06-05"
    },
    {
     "id": "0x47cc…ad6e",
     "group": "other_callers",
     "calls": 5,
     "share": 0.1389,
-    "first_funder": "0xb7c5…1664",
+    "share_all": 0.0667,
+    "first_funder": "자금원 4",
     "funder_is_owner": false,
-    "funded_at": "2026-08-07T12:11:23.000Z"
+    "funded_on": "2026-08-07"
    },
    {
     "id": "0x6159…4746",
     "group": "other_callers",
     "calls": 4208,
     "share": 1.0,
-    "first_funder": "0xb5b1…5090",
+    "share_all": 0.7016,
+    "first_funder": "자금원 5",
     "funder_is_owner": false,
-    "funded_at": "2025-05-21T19:28:03.000Z"
+    "funded_on": "2025-05-21"
    },
    {
     "id": "0x92e8…0190",
     "group": "other_callers",
     "calls": 5999,
     "share": 1.0,
-    "first_funder": "0x7974…02ad",
+    "share_all": 0.9998,
+    "first_funder": "자금원 6",
     "funder_is_owner": false,
-    "funded_at": "2025-05-22T11:52:41.000Z"
+    "funded_on": "2025-05-22"
    },
    {
     "id": "0xa5a1…20cc",
     "group": "other_callers",
     "calls": 5,
     "share": 0.8333,
+    "share_all": 0.8333,
     "first_funder": "0x47cc…ad6e",
     "funder_is_owner": false,
-    "funded_at": "2026-10-07T18:29:37.000Z"
+    "funded_on": "2026-10-07"
    },
    {
     "id": "0xacb1…94e0",
     "group": "other_callers",
     "calls": 4695,
     "share": 1.0,
-    "first_funder": "0x564c…9ecf",
+    "share_all": 0.7826,
+    "first_funder": "자금원 7",
     "funder_is_owner": false,
-    "funded_at": "2025-05-27T13:46:37.000Z"
+    "funded_on": "2025-05-27"
    },
    {
     "id": "0xd863…0541",
     "group": "known_arb5",
     "calls": 3610,
     "share": 1.0,
-    "first_funder": "0x1591…cc44",
+    "share_all": 0.6018,
+    "first_funder": "자금원 8",
     "funder_is_owner": false,
-    "funded_at": "2025-05-22T18:24:09.000Z"
+    "funded_on": "2025-05-22"
    },
    {
     "id": "0xd9ff…76c3",
     "group": "known_arb5",
     "calls": 5,
     "share": 0.0115,
-    "first_funder": "0x4eea…7f3d",
+    "share_all": 0.0115,
+    "first_funder": "자금원 9",
     "funder_is_owner": false,
-    "funded_at": "2026-10-02T22:04:49.000Z"
+    "funded_on": "2026-10-02"
    },
    {
     "id": "0xdcd7…d6f1",
     "group": "known_arb5",
     "calls": 5541,
     "share": 1.0,
-    "first_funder": "0x4dc8…a3a8",
+    "share_all": 0.9237,
+    "first_funder": "자금원 10",
     "funder_is_owner": false,
-    "funded_at": "2025-05-21T19:28:23.000Z"
+    "funded_on": "2025-05-21"
    },
    {
     "id": "0xe34f…50c1",
     "group": "other_callers",
     "calls": 5997,
     "share": 0.9998,
-    "first_funder": "0x21e1…2fb7",
+    "share_all": 0.9998,
+    "first_funder": "자금원 11",
     "funder_is_owner": false,
-    "funded_at": "2025-11-24T16:44:13.000Z"
+    "funded_on": "2025-11-24"
    },
    {
     "id": "0xeeac…c41d",
     "group": "other_callers",
     "calls": 5999,
     "share": 1.0,
-    "first_funder": "0xc51d…908d",
+    "share_all": 0.9998,
+    "first_funder": "자금원 12",
     "funder_is_owner": false,
-    "funded_at": "2025-05-21T19:26:43.000Z"
+    "funded_on": "2025-05-21"
    }
   ],
   "cluster": null,
@@ -5914,13 +5533,54 @@
      "min": 0.9817,
      "median": 0.9921,
      "max": 0.9977
-    }
+    },
+    "withheld": false
    },
    {
     "kind": "same_funder",
     "size": 2,
-    "hour_similarity": null
+    "hour_similarity": null,
+    "withheld": true
    }
-  ]
+  ],
+  "hour_baseline": {
+   "threshold": 0.98,
+   "addresses": 300,
+   "pairs": {
+    "all": {
+     "pairs": 44850,
+     "high": 960,
+     "share": 0.0214
+    },
+    "arbitrage": {
+     "pairs": 300,
+     "high": 51,
+     "share": 0.17
+    },
+    "automation_suspect": {
+     "pairs": 7503,
+     "high": 442,
+     "share": 0.0589
+    },
+    "insufficient": {
+     "pairs": 4095,
+     "high": 92,
+     "share": 0.0225
+    },
+    "pending_data": {
+     "pairs": 1830,
+     "high": 13,
+     "share": 0.0071
+    }
+   }
+  }
+ },
+ "withheld": {
+  "clusters": 0,
+  "inferred": {
+   "shared_contract": 3,
+   "same_funder": 4
+  },
+  "rule": "가린 주소와 전체 주소가 함께 든 묶음은 공개 범위 때문에 싣지 않음 (개수만)"
  }
 }

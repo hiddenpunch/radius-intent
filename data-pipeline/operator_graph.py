@@ -37,6 +37,7 @@ REPEAT_MIN_SENDS = 20   # 같은 곳 (송신 20건 이상)
 TOP_PEERS = 3           # 주소마다 코드를 확인할 호출 상대 수. 요청량 제한, 탐색값
 COMMON_FUNDER = 10      # 이 수 이상의 주소에 처음 ETH 를 보낸 자금원은 거래소·브리지 같은 공용 자금원일 수 있다고 표시. 탐색값
 PAIR_LIMIT = 30         # 추정 묶음이 이보다 크면 쌍 간선을 만들지 않는다 (묶음만 기록)
+HOUR_SIM_HIGH = 0.98    # 시간대 유사도 기준값을 셀 때의 경계 (기업 제공 봇 사례의 최솟값 근처). 탐색값
 SAMPLE_TX = 3           # 간선마다 남기는 거래 해시 수
 ZERO = de.ZERO
 OWNER_SELECTOR = de.OWNER  # owner()
@@ -407,6 +408,24 @@ def hour_similarity(a, b):
     return None if not na or not nb else round(sum(x * y for x, y in zip(a, b)) / (na * nb), 4)
 
 
+def hour_baseline(views, addresses, groups_by_addr=None, threshold=HOUR_SIM_HIGH):
+    """시간대 유사도의 기준값: 무작위 300개 주소 쌍 중 유사도가 threshold 이상인 비율 (전체, 그리고 같은 주소 검사
+    단계끼리). 24시간 도는 봇끼리는 원래 유사도가 높으므로 추정 묶음의 유사도를 이 값과 함께 읽는다."""
+    addrs = sorted(a for a in addresses if a in views and any(views[a]["hours"]))
+    cnt = defaultdict(lambda: [0, 0])
+    for i, x in enumerate(addrs):
+        for y in addrs[i + 1:]:
+            s = hour_similarity(views[x]["hours"], views[y]["hours"])
+            keys = ["all"]
+            if groups_by_addr and groups_by_addr.get(x) and groups_by_addr.get(x) == groups_by_addr.get(y):
+                keys.append(groups_by_addr[x])
+            for k in keys:
+                cnt[k][0] += 1
+                cnt[k][1] += s >= threshold
+    return dict(threshold=threshold, addresses=len(addrs),
+                pairs={k: dict(pairs=n, high=h, share=round(h / n, 4) if n else None) for k, (n, h) in sorted(cnt.items())})
+
+
 def inferred_groups(views, funding, bot_contracts, funder_kind):
     """추정 관계: 같은 봇 후보 컨트랙트를 주로 호출 / 같은 첫 자금원. 묶음과 (작으면) 쌍 간선."""
     groups = []
@@ -456,6 +475,7 @@ def build(views, sets, codes, owners, funding, owner_eth, episodes_by_set, bot_c
             if peer not in codes or code_kind(codes[peer]["code"]) != "contract":
                 continue  # 코드를 확인한 상대만 '호출' 간선 (나머지는 자금 이동으로만 남는다)
             g.edge("calls", a, peer, count=n, share=round(n / v["counted_sends"], 4) if v["counted_sends"] else None,
+                   share_all=round(n / v["sends"], 4) if v["sends"] else None,  # 전체 송신 중 비중 (share 는 0 주소 송신 제외)
                    tx=v["call_tx"].get(peer, []), source=v["source"])
         for (s, d, asset), f in sorted(v["funds"].items()):
             if (s != a and d != a) or (s, d, asset) in seen_funds:
@@ -750,33 +770,58 @@ def public_export(full, private):
                     tx=[display_tx(h, p) for h in e.get("tx", [])], source_sha256=sha,
                     hour_similarity=e.get("hour_similarity"))
 
+    hidden = lambda a: bool(a) and show(a) != a
+
+    def mixed(addrs):
+        """가린 주소와 전체 주소가 한 묶음에 함께 있으면, 전체 주소의 이력(자금원·송금 목록)에서 앞뒤 글자가 맞는
+        주소를 찾아 가린 주소를 되찾을 수 있다. 그런 묶음은 화면 데이터에 싣지 않고 개수만 남긴다."""
+        addrs = [a for a in addrs if a]
+        return any(hidden(a) for a in addrs) and any(not hidden(a) for a in addrs)
+
+    withheld = dict(clusters=0, inferred=Counter())
     clusters_out = []
     for c in full["clusters"]:
         ids = sorted({i for x in c["links"] for i in x["edges"]}, key=lambda i: int(i[1:]))
+        if mixed(list(c["members"]) + [y for x in c["links"] for y in (x["a"], x["b"])]
+                 + [y for i in ids for y in (edges[i]["src"], edges[i]["dst"])]):
+            withheld["clusters"] += 1
+            continue
         clusters_out.append(dict(id=c["id"], rules=c["rules"], members=[node_view(a) for a in c["members"]],
                                  links=[dict(rule=x["rule"], a=show(x["a"]), b=show(x["b"]), edges=x["edges"]) for x in c["links"]],
                                  edges=[edge_view(edges[i]) for i in ids]))
-    inferred_out = []
-    for grp in full["inferred"]:
+    inferred_out, withheld_groups = [], set()
+    for n, grp in enumerate(full["inferred"]):
+        if mixed(list(grp["members"]) + [grp["via"]]):
+            withheld["inferred"][grp["kind"]] += 1
+            withheld_groups.add(n)
+            continue
         inferred_out.append(dict(kind=grp["kind"], via=node_view(grp["via"]), size=len(grp["members"]),
                                  members=[node_view(a) for a in grp["members"]], hour_similarity=grp.get("hour_similarity"),
                                  calls={show(k): v for k, v in (grp.get("calls") or {}).items()},
                                  common_funder=grp.get("common_funder"), funder_kind=grp.get("funder_kind"),
                                  pairs_omitted=grp.get("pairs_omitted", False)))
+    case = known_case(full, withheld_groups)
+    if case and set(case.pop("_callers")) & r300:
+        raise ValueError("기업 제공 봇 사례의 컨트랙트를 300개 주소도 호출합니다. 그 주소 이력에서 컨트랙트를 찾을 수 있어 공개 범위 검토가 필요합니다")
     out = dict(version=full["version"], meta=full["meta"], node_kinds=full["node_kinds"], edge_counts=full["edge_counts"],
                rules=full["rules"], edge_kinds=full["edge_kinds"],
                sets={k: len(v) for k, v in full["sets"].items()},
                bot_contracts=len(full["bot_contracts"]),
                owners=dict(Counter(o["status"] for o in full["owners"].values())),
                funding=dict(found=sum(1 for f in full["funding"].values() if f), total=len(full["funding"])),
-               clusters=clusters_out, inferred=inferred_out, case=known_case(full, private))
+               clusters=clusters_out, inferred=inferred_out, case=case,
+               withheld=dict(clusters=withheld["clusters"], inferred=dict(withheld["inferred"]),
+                             rule="가린 주소와 전체 주소가 함께 든 묶음은 공개 범위 때문에 싣지 않음 (개수만)"))
     text = json.dumps(out, ensure_ascii=False)
     leak_check(text, set(private) - r300)  # 300개 주소(대조군 제외)는 비공개 주소의 상대여도 전체 주소로 둘 수 있다
     return out
 
 
-def known_case(full, private):
-    """기업 제공 봇 중 같은 컨트랙트를 호출한 EOA 묶음 (중간보고서 7.4 관찰). 주소는 모두 가린다."""
+def known_case(full, withheld_groups=()):
+    """기업 제공 봇 중 같은 컨트랙트를 호출한 EOA 묶음 (중간보고서 7.4 관찰). 주소는 모두 가린다.
+    시각은 날짜까지만 싣는다 (Base 는 2초 블록이라 초 단위 시각이면 블록이 정해져 가린 주소를 되찾을 수 있다).
+    첫 ETH 자금원은 가린 주소 대신 '자금원 1, 2…' 이름만 쓴다 (자금원이 300개 주소에도 ETH 를 보냈다면
+    300개의 자금원 목록과 앞뒤 글자를 맞춰 되찾을 수 있다). 자금원이 표의 송신 EOA 이면 그 가린 주소를 쓴다."""
     known = set(full["sets"]["known_arb5"])
     edges = full["edges"]
     calls = [e for e in edges if e["kind"] == "calls" and e["src"] in known]
@@ -791,21 +836,27 @@ def known_case(full, private):
     groups_of = group_of(full["sets"])
     fund = full["funding"]
     owner = (full["owners"].get(contract) or {})
+    labels = {}
+    for a in callers:
+        f = (fund.get(a) or {}).get("funder")
+        if f and f not in labels:
+            labels[f] = mask(f) if f in callers else f"자금원 {sum(1 for x in labels if x not in callers) + 1}"
     rows = []
     for a in callers:
         e = next(e for e in edges if e["kind"] == "calls" and e["src"] == a and e["dst"] == contract)
         f = fund.get(a)
-        rows.append(dict(id=mask(a), group=groups_of.get(a), calls=e["count"], share=e.get("share"),
-                         first_funder=mask(f["funder"]) if f and f["funder"] else None,
+        rows.append(dict(id=mask(a), group=groups_of.get(a), calls=e["count"], share=e.get("share"), share_all=e.get("share_all"),
+                         first_funder=labels[f["funder"]] if f and f["funder"] else None,
                          funder_is_owner=bool(f and owner.get("owner") and f["funder"] == owner["owner"]),
-                         funded_at=f["timestamp"] if f else None))
+                         funded_on=f["timestamp"][:10] if f and f.get("timestamp") else None))
     cluster = next((c["id"] for c in full["clusters"] if contract in c["members"]), None)
-    inferred = [dict(kind=g["kind"], size=len(g["members"]), hour_similarity=g.get("hour_similarity"))
-                for g in full["inferred"] if g["via"] == contract or (g["kind"] == "same_funder" and set(g["members"]) & set(callers))]
+    inferred = [dict(kind=g["kind"], size=len(g["members"]), hour_similarity=g.get("hour_similarity"), withheld=n in withheld_groups)
+                for n, g in enumerate(full["inferred"])
+                if g["via"] == contract or (g["kind"] == "same_funder" and set(g["members"]) & set(callers))]
     return dict(contract=mask(contract), code_bytes=nodes.get(contract, {}).get("code_bytes"),
                 owner_status=owner.get("status"), owner=mask(owner["owner"]) if owner.get("owner") else None,
                 owner_is_caller=bool(owner.get("owner") in callers) if owner.get("owner") else False,
-                callers=rows, cluster=cluster, inferred=inferred)
+                callers=rows, cluster=cluster, inferred=inferred, hour_baseline=full.get("hour_baseline"), _callers=callers)
 
 
 def code_hashes():
@@ -820,6 +871,8 @@ def main():
     ap.add_argument("--to-block", type=lambda x: int(x, 0), default=DEFAULT_TO_BLOCK)
     ap.add_argument("--offline", action="store_true", help="캐시만 읽음 (네트워크·키 없음)")
     ap.add_argument("--public", default=None, help="가린 화면 데이터 경로 (예: mockup-data/operator_graph.json)")
+    ap.add_argument("--screen", default=str(ROOT / "mockup-data" / "screen_review.json"),
+                    help="시간대 유사도 기준값을 단계별로 나눌 screen_review.json (없으면 전체만)")
     args = ap.parse_args()
     data = Path(args.data) if args.data else find_data()
     out = Path(args.out) if args.out else data / "operator"
@@ -837,7 +890,7 @@ def main():
                               retried=(transport.state["retried"] if transport else 0)),
                 seconds=round(time.monotonic() - started, 1),
                 parameters=dict(repeat_share=REPEAT_SHARE, repeat_min_sends=REPEAT_MIN_SENDS, top_peers=TOP_PEERS,
-                                common_funder=COMMON_FUNDER, pair_limit=PAIR_LIMIT),
+                                common_funder=COMMON_FUNDER, pair_limit=PAIR_LIMIT, hour_sim_high=HOUR_SIM_HIGH),
                 scope="확인 간선(confirmed)과 CLUSTER_RULES 로만 묶음을 만든다. 같은 운영자로 확정하지 않는다. "
                       "내부 거래(trace)를 볼 수 없어 컨트랙트가 보낸 ETH·배포자는 보지 않았다.")
     log_path = out / "requests_log.json"  # 온라인 실행마다 요청 수를 쌓아 두고, 오프라인 재실행 결과에도 싣는다
@@ -849,6 +902,11 @@ def main():
     meta["collection_runs"] = runs
     meta["collection_requests"] = sum(r["new"] for r in runs)
     full = full_result(inp, graph, cl, groups, meta)
+    screen_groups = None
+    if Path(args.screen).exists():
+        screen_groups = {a["address"].lower(): "arbitrage" if a["group"].startswith("arbitrage") else a["group"]
+                         for a in json.loads(Path(args.screen).read_text())["addresses"]}  # 아비트라지 두 단계는 합쳐 센다
+    full["hour_baseline"] = hour_baseline(inp["views"], inp["sets"]["random300"], screen_groups)
     full["private"] = sorted(private)
     write_json(out / "graph.json", full)
     print(f"nodes {len(graph.nodes)} edges {len(graph.edges)} clusters {len(cl)} inferred {len(groups)} "
