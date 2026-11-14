@@ -6,15 +6,19 @@ const SR_REP = new Map(SR ? SR.representatives.map((r, i) => [r.address.toLowerC
 const SR_GROUP = {
   automation_suspect: ['자동화 의심', ''], insufficient: ['근거 부족', ' human'], pending_data: ['판정 보류', ' pending'],
   arbitrage_episode: ['아비트라지 에피소드 근거', ''], arbitrage_strong: ['아비트라지 정황 강함', ''],
+  liquidation_episode: ['청산 에피소드 근거', ''], liquidation_strong: ['청산 봇 정황 강함', ''],
 };
 const SR_ORDER = ['automation_suspect', 'insufficient', 'pending_data'];
 const SR_ARB = ['arbitrage_strong', 'arbitrage_episode'];
+const SR_LIQ = ['liquidation_strong', 'liquidation_episode'];  // 청산 판정기(71-liquidation.js) 결과로 정해지는 단계
 const SR_NEXT = {
   automation_suspect: '점수 구성과 반복 거래를 확인하고, 실제 거래 근거(호출 컨트랙트의 거래)를 검토한다.',
   insufficient: '관측 기간·수집 범위와 근거 항목을 확인한다. 정상 주소로 단정하지 않는다.',
   pending_data: '표시된 보류 사유(예: 매도 후 ETH 수령 미관측)를 추가 확인한다.',
   arbitrage_episode: '아래 거래 근거의 검증된 거래를 BaseScan에서 확인한다. 봇인지는 아직 판단하지 않는다.',
   arbitrage_strong: '아래 거래 근거의 검증된 거래를 BaseScan에서 확인한다. 정답 라벨은 사람이 붙여야 한다.',
+  liquidation_episode: '아래 청산 근거의 검증된 청산을 BaseScan에서 확인한다. 청산 봇인지는 아직 판단하지 않는다.',
+  liquidation_strong: '아래 청산 근거의 검증된 청산을 BaseScan에서 확인한다. 정답 라벨은 사람이 붙여야 한다.',
 };
 const SR_EV = { gain: '한 거래 안 같은 토큰 순증가 (수익 미검증)', buy: '매수 추정', sell: '매도 추정', relay_in: '수신 (수신 후 송신 쌍)', relay_out: '송신 (수신 후 송신 쌍)', fixed: '같은 금액 반복', lookalike: '유사 주소 접촉' };
 const SR_GATE = { successful_execution: '실행 성공', distinct_markets: '서로 다른 시장', same_asset_quantity: '같은 자산·수량', complete_cash_flow: '전체 자금 흐름', net_profit: '순수익', price_gap_source: '가격차 수익원', alternatives: '대안 설명' };
@@ -78,7 +82,7 @@ function srItemDetail(a, item) {
 }
 
 // 판정 순서: screen_scoring.score 의 if/elif 순서와 같다. 단계는 저장된 group 을 그대로 쓴다.
-const srDecided = a => /^arbitrage/.test(a.group) ? 0 : a.group === 'pending_data' ? 1 : a.group === 'automation_suspect' ? 2 : 3;
+const srDecided = a => /^(arbitrage|liquidation)/.test(a.group) ? 0 : a.group === 'pending_data' ? 1 : a.group === 'automation_suspect' ? 2 : 3;
 
 function srHoldReasons(a) {
   const c = a.eth_back_coverage || {}, out = [], of = c.candidates == null ? '' : `매도 후보 ${nf(c.candidates)}건 중 `;
@@ -109,7 +113,7 @@ function srSteps(a) {
   const d = srDecided(a), gates = SR.gates.map(g => [g.id, a.gates[g.id] || 'pending']);  // 이 주소의 검사 요약. 거래별 7개 근거는 거래 근거 구역
   const gateSum = Object.entries(gates.reduce((m, [, s]) => (m[s] = (m[s] || 0) + 1, m), {})).map(([s, n]) => `${SR_GATE_ST[s] ? SR_GATE_ST[s][0] : esc(s)} ${n}`).join(' · ');
   const steps = [
-    ['에피소드 근거', `검증된 독립 에피소드 ${srOv(a.independent_episodes)}건 · 필수 근거 ${gates.length}개: ${gateSum}<br><span class="muted">${a.independent_episodes ? '직접 근거 검증기가 검증한 거래입니다. 아래 거래 근거에 7개 근거가 있습니다.' : '직접 근거 검증기가 검증한 거래가 없어 이 단계로는 판정되지 않습니다.'}</span>
+    ['에피소드 근거', `검증된 독립 에피소드 ${srOv(a.independent_episodes)}건 · 필수 근거 ${gates.length}개: ${gateSum}<br><span class="muted">${a.independent_episodes ? '직접 근거 검증기가 검증한 거래입니다. 아래 거래 근거에 7개 근거가 있습니다.' : '직접 근거 검증기가 검증한 거래가 없어 이 단계로는 판정되지 않습니다.'}</span>${a.independent_liquidation_episodes != null ? `<br>청산 판정기가 검증한 독립 청산 ${nf(a.independent_liquidation_episodes)}건 <span class="muted">· 아비트라지 단계가 없을 때 2건 이상이고 점수 기준을 넘으면 청산 봇 정황 강함</span>` : ''}
       <details class="rules-d"><summary>필수 근거 항목</summary><table class="rules">${gates.map(([id, s]) => `<tr><td style="width:96px"><span class="flag ${(SR_GATE_ST[s] || ['', ''])[1]}">${(SR_GATE_ST[s] || [esc(s)])[0]}</span></td><td><div class="nm">${SR_GATE[id] || esc(id)}</div><div class="th">${esc(SR.gates.find(g => g.id === id).required_evidence)}</div></td></tr>`).join('')}</table></details>`],
     ['매도 관측 부족이면 보류', a.trades.status === 'insufficient_observation' ? '매도 후보의 ETH 수령을 다 확인하지 못함' : '매도 관측 부족 아님'],
     [`점수 ${SR.score_threshold}점 이상이면 자동화 의심`, `점수 합계 ${srPt(a.score)}`],
@@ -157,6 +161,7 @@ function renderScreenAddr(a, live) {
     ['분석 수준', esc(SR_LEVEL[a.analysis_level] || a.analysis_level || '전송 이력 선별')],
     ['평가하지 못한 규칙', esc(SR.unevaluable.join(' · '))]])}</div></section>
   ${live ? deAddressSection(a.address, live.direct, live.meta.n_per_target) : deAddressSection(a.address)}
+  ${typeof lqAddressSection === 'undefined' ? '' : live ? lqAddressSection(a.address, live.liquidation) : lqAddressSection(a.address)}
   <section class="pn" style="margin-top:16px"><div class="pn-h"><h3>근거 거래</h3><p>${rep ? '대표 10건 · 잔고 원문 보충분 포함' : '전송 이력 선별에서 남긴 예시'}</p></div><div class="pn-b">${srEvidence(a, rep)}</div></section>
   <section class="pn" style="margin-top:16px"><div class="pn-h"><h3>이 결과의 한계</h3><p>모든 주소 공통</p></div><div class="pn-b"><ul style="margin:0;padding-left:18px;font-size:13px;color:var(--ink2);line-height:1.7">${SR.limitations.map(x => `<li>${esc(x)}</li>`).join('')}<li>아비트라지 여부와 정답 라벨은 이 결과로 정하지 않습니다.</li></ul></div></section>
   ${live ? `<p class="note">출처: 실시간 계산 (<span class="mono">/api/screen</span> · <span class="mono">data-pipeline/live_screen.py</span> · ${esc(live.meta.versions.criteria)} · 검증기 ${esc(live.meta.versions.verifier)}) · <a href="#/live/${esc(a.address)}">LLM 분석(기준선) 보기 →</a> · <a href="#/screen">저장된 300개 목록 →</a></p>` : `<p class="note">출처: <span class="mono">mockup-data/screen_review.json</span> (${esc(SR.meta.criteria_version)} · 원본 SHA-256 <span class="mono">${esc(SR.meta.source_sha256.slice(0, 12))}…</span>) <a href="#/screen">주소 목록 →</a>${typeof vfRelated !== 'undefined' && vfRelated(a.address.toLowerCase()).length ? ` · <a href="#/verify/${esc(a.address.toLowerCase())}">이 주소의 점수 검증 (기대값 ↔ 출력) →</a>` : ''}</p>`}`;
@@ -178,7 +183,7 @@ function renderScreenList(g) {
   <section class="pn" style="margin-top:16px;overflow:hidden"><div class="pn-h" style="padding-bottom:10px"><h3>대표 10건</h3><p>이전 문서 단계 → 이번 재검토 단계</p></div><div class="xscroll"><table class="tbl"><thead><tr><th>번호</th><th>주소</th><th>이전 단계</th><th></th><th>현재 단계</th><th style="text-align:right">점수 합계</th></tr></thead><tbody>
   ${SR.representatives.map((r, i) => { const a = srByAddr(r.address); return `<tr class="row" data-href="#/screen/${a.address}"><td class="num">${i + 1}</td><td><span class="mono" style="font-size:12.5px">${short(a.address)}</span></td><td>${esc(r.previous_stage)}</td><td class="muted">→</td><td>${srTag(r.current_group, 1)}</td><td class="num" style="text-align:right">${srPt(a.score)}</td></tr>`; }).join('')}
   </tbody></table></div></section>
-  <section class="pn" style="margin-top:16px;overflow:hidden"><div class="pn-h" style="padding-bottom:10px"><h3>주소 ${nf(SR_ADDRS.length)}개</h3><div class="filters" style="margin:0"><div class="grp">${[['', '전체'], ...SR_ARB.filter(k => cnt(k)).map(k => [k, SR_GROUP[k][0]]), ...SR_ORDER.map(k => [k, SR_GROUP[k][0]]), ['rep', '대표 10건']].map(([k, l]) => `<button data-g="${k}" class="${(g || '') === k ? 'on' : ''}">${l}</button>`).join('')}</div><span class="cnt">${nf(shown.length)}개 표시 · 점수 높은 순</span></div></div>
+  <section class="pn" style="margin-top:16px;overflow:hidden"><div class="pn-h" style="padding-bottom:10px"><h3>주소 ${nf(SR_ADDRS.length)}개</h3><div class="filters" style="margin:0"><div class="grp">${[['', '전체'], ...SR_ARB.filter(k => cnt(k)).map(k => [k, SR_GROUP[k][0]]), ...SR_LIQ.filter(k => cnt(k)).map(k => [k, SR_GROUP[k][0]]), ...SR_ORDER.map(k => [k, SR_GROUP[k][0]]), ['rep', '대표 10건']].map(([k, l]) => `<button data-g="${k}" class="${(g || '') === k ? 'on' : ''}">${l}</button>`).join('')}</div><span class="cnt">${nf(shown.length)}개 표시 · 점수 높은 순</span></div></div>
   <div class="xscroll"><table class="tbl"><thead><tr><th>주소</th><th>단계</th><th style="text-align:right">점수 합계</th><th style="text-align:right">활동</th><th style="text-align:right">집중</th><th style="text-align:right">교대</th><th style="text-align:right">송신</th></tr></thead><tbody>
   ${shown.map(a => `<tr class="row" data-href="#/screen/${a.address}"><td><span style="display:inline-flex;align-items:center;gap:8px">${identicon(a.address, 22)}<span class="mono" style="font-size:12.5px">${short(a.address)}</span>${isRep(a) ? `<span class="flag">대표 ${SR_REP.get(a.address.toLowerCase()).n}</span>` : ''}</span></td><td>${srTag(a.group, 1)}</td><td class="num" style="text-align:right"><b>${srPt(a.score)}</b></td>${comp(a.components.activity)}${comp(a.components.concentration)}${comp(a.components.alternating_trades)}<td class="num" style="text-align:right">${srOv(a.outgoing, nf)}</td></tr>`).join('')}
   </tbody></table></div></section>

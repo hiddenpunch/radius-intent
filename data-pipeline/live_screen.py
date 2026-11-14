@@ -2,8 +2,9 @@
 
 수집(screen_addresses.fetch) -> 점수(screen_addresses.screen, screen_scoring.apply)
 -> 직접 근거 검증기(direct_evidence.plan_targets --eoa-only 틀, direct_evidence.run)
--> 같은 검증기 결과로 단계 다시 매김(screen_scoring.apply(direct=...))
--> 화면 행(export_screen_review.address_row, export_direct_evidence.address_entry).
+-> 청산 이벤트가 있는 거래는 청산 판정기(liquidation.judge_result, 같은 원문 캐시)
+-> 같은 검증기·청산 판정 결과로 단계 다시 매김(screen_scoring.apply(direct=..., liquidation=...))
+-> 화면 행(export_screen_review.address_row, export_direct_evidence.address_entry, export_liquidation.address_entry).
 판정 코드는 고치지 않고 불러 쓴다. 300개와 다른 점은 종료 블록(호출 시점의 safe 블록)뿐이다.
 
 일괄 처리와 같게 맞춘 값:
@@ -37,6 +38,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 sys.path.insert(0, str(HERE))
 import direct_evidence as de  # noqa: E402
+import liquidation as lq  # noqa: E402
 import screen_addresses as sa  # noqa: E402
 import screen_checks  # noqa: E402
 import screen_scoring  # noqa: E402
@@ -48,7 +50,8 @@ KST = timezone(timedelta(hours=9))
 CODE_FILES = ["data-pipeline/screen_addresses.py", "data-pipeline/screen_checks.py", "data-pipeline/screen_scoring.py",
               "llm-baseline/build_packs.py", "llm-baseline/run_rules.js", "mockup-data/rules.js",
               "data-pipeline/direct_evidence.py", "data-pipeline/live_screen.py",
-              "mockup-data/export_screen_review.py", "mockup-data/export_direct_evidence.py"]
+              "mockup-data/export_screen_review.py", "mockup-data/export_direct_evidence.py",
+              "data-pipeline/liquidation.py", "mockup-data/export_liquidation.py"]
 
 
 def _load(name, path):
@@ -60,6 +63,7 @@ def _load(name, path):
 
 esr = _load("export_screen_review", ROOT / "mockup-data" / "export_screen_review.py")
 ede = _load("export_direct_evidence", ROOT / "mockup-data" / "export_direct_evidence.py")
+elq = _load("export_liquidation", ROOT / "mockup-data" / "export_liquidation.py")
 
 
 class LiveError(RuntimeError):
@@ -232,11 +236,12 @@ def shown_path(path):
 
 def screen_address(address, *, n=50, to_block=None, progress=None, cache_dir=None, transport=None,
                    rpc_cache=None, verifier_to_block=None, eth_back_limit=0, offline=False):
-    """주소 한 개의 실시간 판정. 반환: {screen_row, direct, tokens, meta}.
+    """주소 한 개의 실시간 판정. 반환: {screen_row, direct, tokens, liquidation, meta}.
 
     screen_row: mockup-data/screen_review.json addresses 한 줄과 같은 모양
     direct:     mockup-data/direct_evidence.json addresses 값 하나와 같은 모양
     tokens:     direct 의 토큰 기호·소수 자릿수 (direct_evidence.json tokens 와 같은 모양)
+    liquidation: mockup-data/liquidation.json addresses 값 하나와 같은 모양 (청산 거래가 없으면 transactions 0)
     to_block 기본값은 호출 시점의 safe 블록. verifier_to_block 은 일괄 결과 재현용(300개는 수집 블록과 검증기 블록이 달랐다).
     offline=True 면 네트워크 없이 캐시만 쓴다 (테스트).
     """
@@ -309,11 +314,16 @@ def screen_address(address, *, n=50, to_block=None, progress=None, cache_dir=Non
     direct_doc = dict(verifier=de.VERSION, generated_at=datetime.now(timezone.utc).isoformat(), to_block=v_block,
                       n_per_target=n, frames=frames, summary=de.summarize(episodes, frames), episodes=episodes,
                       scope="Live screen of one address; atomic one-transaction episodes from receipts; not ground truth.")
+    # 3b. 청산 판정기: 청산 이벤트가 있는 거래만 (일괄 처리 liquidation.py 와 같은 함수, 같은 원문 캐시)
+    if lq.liquidation_episodes(direct_doc):
+        say("청산 판정")
+    liq_records = lq.judge_result(src, dict(direct_doc, shared_helpers=de.excluded_shared(episodes)))
+    liq_doc = dict(version=lq.VERSION, episodes=liq_records)
     seconds["verify"] = round(time.monotonic() - t, 1)
 
-    # 4. 검증기 결과로 단계 다시 매김 (build_screen_report.assemble 과 같은 호출) 후 화면 행
+    # 4. 검증기·청산 판정 결과로 단계 다시 매김 (build_screen_report.assemble 과 같은 호출) 후 화면 행
     say("결과 정리")
-    screen_scoring.apply(result, None, direct=direct_doc)
+    screen_scoring.apply(result, None, direct=direct_doc, liquidation=liq_doc)
     result = json.loads(json.dumps(result))  # 일괄 처리는 results.json 을 거쳐 읽는다
     screen_row = esr.address_row(result, d, dict(file=shown_path(raw_path), sha256=result["source_sha256"]))
     rows = [e for e in episodes if e["frame_address"] == address]
@@ -324,17 +334,19 @@ def screen_address(address, *, n=50, to_block=None, progress=None, cache_dir=Non
         tokens |= {start} | {leg[k] for leg in legs for k in ("token_in", "token_out")}
     token_info = ede.token_meta(None, tokens - {None}, paths=[raw_path])
     direct = ede.address_entry(rows, token_info)
+    liquidation = json.loads(json.dumps(elq.address_entry([r for r in liq_records if r["frame_address"] == address])))
     if not offline:
         out = cache / "direct" / to_hex
         out.mkdir(parents=True, exist_ok=True)
-        (out / f"{address}.json").write_text(json.dumps(direct_doc, ensure_ascii=False))
+        (out / f"{address}.json").write_text(json.dumps(dict(direct_doc, liquidation=liq_doc), ensure_ascii=False))
     seconds["total"] = round(time.monotonic() - clock, 1)
     meta = dict(
         kind="live_screen", address=address, to_block=to_block, to_block_hex=to_hex,
         to_block_time=to_time.isoformat().replace("+00:00", "Z") if to_time else None,
         verifier_to_block=v_block, computed_at=started.isoformat(timespec="seconds"),
         n_per_target=n, eth_back_limit=eth_back_limit, offline=offline,
-        versions=dict(criteria=sa.VERSION, checks=screen_checks.VERSION, scoring=screen_scoring.VERSION, verifier=de.VERSION),
+        versions=dict(criteria=sa.VERSION, checks=screen_checks.VERSION, scoring=screen_scoring.VERSION, verifier=de.VERSION,
+                      liquidation=lq.VERSION),
         code_sha256=code_sha256(), seconds=seconds,
         requests=dict(total=sum(transport.counts.values()) if transport else 0,
                       http=transport.http_requests if transport else 0,
@@ -343,7 +355,7 @@ def screen_address(address, *, n=50, to_block=None, progress=None, cache_dir=Non
                       verifier_cache_misses=src.requests),
         cache=dict(screen_raw="hit" if cached_raw else "fetched"),
         sample=len(rows))
-    return json.loads(json.dumps(dict(screen_row=screen_row, direct=direct, tokens=token_info, meta=meta),
+    return json.loads(json.dumps(dict(screen_row=screen_row, direct=direct, tokens=token_info, liquidation=liquidation, meta=meta),
                                  ensure_ascii=False))
 
 
@@ -363,6 +375,8 @@ def main():
     row, direct, meta = res["screen_row"], res["direct"], res["meta"]
     print(f"{row['address']}  단계 {row['group']} ({row['label']}) · 점수 {row['score']} · 송신 {row['outgoing']}건")
     print("검증기 " + " · ".join(f"{k} {v}" for k, v in direct["counts"].items()) + f" (거래 {direct['transactions']}건)")
+    print("청산 판정 " + " · ".join(f"{k} {v}" for k, v in res["liquidation"]["counts"].items())
+          + f" (청산 거래 {res['liquidation']['transactions']}건)")
     print(f"기준 블록 {meta['to_block']} ({meta['to_block_time']}) · {meta['seconds']['total']}초 · "
           f"요청 {meta['requests']['total']}건 {meta['requests']['by_method']}")
     if args.json:
