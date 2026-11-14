@@ -60,6 +60,11 @@ assert(c.callers.every(r => r.funded_on == null || /^\d{4}-\d\d-\d\d$/.test(r.fu
 assert(!/T\d\d:\d\d/.test(JSON.stringify(c)));
 assert(c.callers.every(r => r.first_funder == null || /^자금원 \d+$/.test(r.first_funder) || c.callers.some(x => x.id === r.first_funder)));
 assert(t.includes('0 주소로 보낸 송신을 뺀 비중') && t.includes('전체 송신 기준'));
+// 점선 테두리(같은 컨트랙트 추정 묶음)는 묶음에 든 행 수만큼만
+const sharedG = (c.inferred || []).find(g => g.kind === 'shared_contract' && !g.withheld);
+if (sharedG) assert.equal(c.callers.filter(r => r.in_shared).length, sharedG.size);
+assert(t.includes(`같은 컨트랙트를 주로 호출 (${c.callers.filter(r => r.in_shared).length}개)`));
+for (const r of c.callers.filter(r => r.group === 'known_arb5' && r.share_all != null)) assert(t.includes(`${(r.share_all * 100).toFixed(1)}%`));
 if (c.hour_baseline) assert(t.includes('하루 내내 도는 봇끼리는 이 지표로 잘 구분되지 않습니다'));
 if ((c.inferred || []).some(g => g.withheld)) assert(t.includes('공개 범위 때문에 화면 데이터에 싣지 않았습니다'));
 assert(t.includes(`수집 때 새 RPC 요청 ${Number(operatorGraph.meta.collection_requests).toLocaleString('ko-KR')}건`));

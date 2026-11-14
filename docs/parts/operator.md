@@ -40,7 +40,7 @@ radius-data 원문 + 검증기 v2 결과 + RPC 캐시 -> operator_graph.py -> gr
 | `ChainSource.call(method, params)`, `.ref(method, params)` | | 결과 / `{cache, method, response, sha256}` | `by_method`(새 요청 메서드별), `hits`(캐시별 조회 수), `requests`(새 요청 수) |
 | `transfer_params(direction, address, to_block, page_key=None, categories=("external","erc20"))` | | 요청 인자 | 1쪽 1,000건, 최신순, 고정 `toBlock` |
 | `collect_history(src, address, to_block, more_pages=5)` | | 원문 dict(`out`, `in`, `truncated`, `pages`, `responses`) | `screen_addresses.fetch` 와 같은 방식(첫 쪽 + 짧게 끝난 쪽만 최대 5쪽). 잔고 보충은 안 함 |
-| `first_funding(src, address, to_block)` | | `{funder, tx_hash, block, timestamp, value_wei, source}` 또는 None | `toAddress`, external, 값 > 0, 오래된 순 1건, `fromBlock 0x0` |
+| `first_funding(src, address, to_block)` | | `{funder, tx_hash, block, timestamp, value_wei, source}` 또는 None | `toAddress`, external, 값 > 0, 오래된 순 1건, `fromBlock 0x0`. 최소 금액 기준이 없어 먼지 송금(10^12 wei 미만, 이번 데이터 297개 중 16개)도 첫 자금원이 된다 |
 | `direct_eth(src, sender, recipient, to_block)` | | 같은 모양 또는 None | `sender → recipient` ETH 외부 거래 중 가장 이른 1건 |
 | `read_owner(src, contract, to_block)` | | (owner 또는 None, 상태, 원문 위치) | `eth_call owner()`(`0x8da5cb5b`). 상태 `ok`, `zero_owner`, `not_an_address`(32바이트 주소 아님), `reverted_or_error:<코드>` |
 
@@ -58,7 +58,7 @@ radius-data 원문 + 검증기 v2 결과 + RPC 캐시 -> operator_graph.py -> gr
 | `hour_similarity(a, b)` | 24칸 분포 2개 | 코사인 또는 None | 시간 패턴(추정 속성) |
 | `hour_baseline(views, addresses, groups_by_addr=None, threshold=0.98)` | 주소 요약, 기준 주소(무작위 300개), 주소 → 주소 검사 단계 | `{threshold, addresses, pairs{all, <단계>: {pairs, high, share}}}` | 기준 주소 쌍 중 시간대 유사도가 `threshold` 이상인 비율. 같은 단계끼리도 센다(아비트라지 두 단계는 합침). 추정 묶음의 유사도를 읽는 기준값 |
 | `inferred_groups(views, funding, bot_contracts, funder_kind)` | | 추정 묶음 목록 | `shared_contract`(같은 봇 후보 컨트랙트를 2개 이상이 주로 호출, `hour_similarity{min, median, max}`, `calls`), `same_funder`(첫 ETH 자금원이 같은 2개 이상, `common_funder` = 10개 이상) |
-| `build(views, sets, codes, owners, funding, owner_eth, episodes_by_set, bot_contracts, token_set)` | 요약 입력 | (Graph, 묶음, 추정 묶음) | 호출 간선은 코드를 확인한 컨트랙트만(`share` = 0 주소를 뺀 송신 중 비중, `share_all` = 전체 송신 중 비중). 두 분석 주소 사이 이동은 한 번만. 첫 자금 거래와 같은 owner→EOA 이동은 `gas_funding` 하나로. 추정 묶음이 30개 이하면 쌍 간선도 만든다 |
+| `build(views, sets, codes, owners, funding, owner_eth, episodes_by_set, bot_contracts, token_set)` | 요약 입력 | (Graph, 묶음, 추정 묶음) | 호출 간선은 코드를 확인한 컨트랙트만(`share` = 0 주소를 뺀 송신 중 비중, `share_all` = 전체 송신 중 비중). 두 분석 주소 사이 이동은 한 번만. 첫 자금 거래와 같은 owner→EOA 이동은 `gas_funding` 하나로. 풀 사용·풀 토큰은 `unique_episodes` 로 겹친 에피소드를 한 번만 센다. 추정 묶음이 30개 이하면 쌍 간선도 만든다 |
 
 입력과 출력:
 
@@ -66,13 +66,14 @@ radius-data 원문 + 검증기 v2 결과 + RPC 캐시 -> operator_graph.py -> gr
 | --- | --- | --- | --- |
 | `find_data(start)` | | 경로 | 상위 폴더에서 `radius-data` 를 찾음 |
 | `load_sets(data)`, `load_results(data)`, `other_callers(results, sets)` | | | 주소 목록 4종, 검증기 v2 결과 3개, 기업 제공 봇의 컨트랙트 틀 표본에 보인 다른 송신 EOA |
+| `unique_episodes(lists)` | 에피소드 목록 여러 개 | 에피소드(생성기) | (EOA 소문자, `tx_hash`)가 같으면 먼저 나온 것 하나만. 대조군·v6_gain_signal 11개 주소는 random300_v2 와 controls_v2 에 같은 거래가 50건씩 있다(상태·스왑 같음, `target_group` 만 다름) |
 | `histories(data, sets, extra, src, to_block)` | | 주소 → (원문 경로 또는 dict, 출처) | 300개 = `random300/review-v3/raw`, 기업 제공 = `known_arb5/raw`(파일 SHA-256), 그 밖 = `collect_history` |
 | `collect(data, src, to_block)` | | `build` 입력 dict | 코드 확인 대상 = 주소마다 호출 상위 3곳 + 검증기 호출 컨트랙트 + 자금원·owner |
 | `private_set(inp, graph)` | | 주소 집합 | 기업 제공 5개, 대조군, 다른 송신 EOA, 그들의 호출·자금 상대(공개 상수·토큰 제외), 그들의 첫 자금원, 검증기 틀·주체·보조 주소, 그 컨트랙트들의 owner |
 | `group_of(sets)`, `open_addresses(sets)` | | | 대표 집단(대조군 우선), 전체 주소로 보여도 되는 주소 = 300개 - 기업 제공 - 대조군 |
 | `display(address, private, open_set)`, `display_tx(h, private_edge)`, `mask(a)` | | 문자열 | 비공개면 앞 6자…끝 4자, 비공개 간선의 해시는 앞 10자…끝 4자 |
 | `leak_check(text, private)` | 공개 JSON 문자열 | 없음 또는 `ValueError` | 비공개 주소의 40자리(0x 유무·대소문자 무관)가 있으면 오류 |
-| `full_result(inp, graph, cl, groups, meta)`, `public_export(full, private)`, `known_case(full, withheld_groups=())` | | dict | 4.7절. `public_export` 는 가린 주소와 전체 주소가 함께 든 묶음을 빼고(`withheld`), 사례 컨트랙트를 300개 주소도 호출하면 `ValueError`(공개 범위 검토 필요), 끝에 `leak_check`. `known_case` 는 시각을 날짜까지만, 첫 ETH 자금원을 이름(`자금원 1`…)으로 싣는다 |
+| `full_result(inp, graph, cl, groups, meta)`, `public_export(full, private)`, `known_case(full, withheld_groups=())` | | dict | 4.7절. `public_export` 는 가린 주소와 전체 주소가 함께 든 묶음을 빼고(`withheld`), 사례 컨트랙트를 300개 주소도 호출하면 `ValueError`(공개 범위 검토 필요), 끝에 `leak_check`. `known_case` 는 시각을 날짜까지만, 첫 ETH 자금원을 이름(`자금원 1`…)으로 싣고, 행마다 같은 컨트랙트 추정 묶음에 들었는지(`in_shared`)를 붙인다 |
 | `main()` | 아래 CLI | 파일 | |
 
 CLI: `operator_graph.py [--data DIR] [--out DIR] [--to-block N] [--offline] [--public PATH] [--screen PATH]`. `--screen`(기본 `mockup-data/screen_review.json`)은 시간대 유사도 기준값을 단계별로 나눌 때만 쓴다. 기본 `--out <data>/operator`, `--to-block 0x32B7F9A`(검증기와 같음). 온라인 실행은 `RADIUS_ENV_FILE`(또는 저장소 루트 `.env`)의 `ALCHEMY_API_KEY` 를 쓰고 `requests_log.json` 에 실행별 요청 수를 쌓는다.
@@ -94,7 +95,7 @@ CLI: `operator_graph.py [--data DIR] [--out DIR] [--to-block N] [--offline] [--p
 | `common_start(raw)` | 이력 원문 | 시각 또는 None | `screen_addresses.common_start` 와 같음. 이 시각 이후(엄격히)만 쓴다 |
 | `hhi(counter)`, `entropy_evenness(hours)` | | 0~1 또는 None | 상대별 건수 HHI, 24칸 정규화 엔트로피 |
 | `path_stats(episodes)` | 한 EOA 의 검증기 에피소드 | `{episodes, with_path, distinct, reuse, top_path, top_count, top_share, status}` | 경로 = 스왑(+Vault 스왑)의 `market` 을 로그 순서대로. 재사용 = 1 - 서로 다른 경로 / 경로 있는 에피소드 |
-| `flow_shape(fan_in, fan_out, out_top_share, out_moves)` | | `sink`/`collect`/`distribute`/`mixed` | 위에서부터: 송신 이동 5건 이상이고 80% 이상이 한 곳 / 받은 상대 10곳 이상이고 보낸 상대의 5배 이상 / 그 반대 / 그 밖 |
+| `flow_shape(fan_in, fan_out, out_top_share, out_moves)` | | `sink`/`collect`/`distribute`/`mixed` | 위에서부터: 송신 이동 5건 이상이고 80% 이상이 한 곳 / 받은 상대 10곳 이상이고 보낸 상대의 5배 이상 / 그 반대 / 그 밖. 공용 상대(풀·에어드롭)를 거르지 않아 `collect` 가 자금 집결을 뜻하지 않을 수 있다 |
 | `features(address, raw, episodes)` | | 행 dict | 지표 12개(`FEATURES`), `flow`, `path`, `window`, `span_days`(최소 1시간) |
 | `transform(name, value)` | | 수 | 비율 지표는 그대로, 건수 지표는 log10(1+x) |
 | `reference(rows)` | 기준 집단 행 | 지표별 `{n, median, mad, meanad}` | 값 없는 지표(경로 없음 등)는 뺀다 |
@@ -102,7 +103,7 @@ CLI: `operator_graph.py [--data DIR] [--out DIR] [--to-block N] [--offline] [--p
 | `score(row, ref)` | | (z dict, 점수, 이유 3개) | 이유 = \|z\| 큰 순 3개 `[지표, z]` |
 | `analyse(rows_by_set, reference_set="random300")` | 집단별 행 | 기준 통계 | 모든 행에 `z`, `score`, `reasons`, `flagged`(점수 ≥ 3.5), `percentile`(기준 점수 중 낮은 비율), 기준 집단에만 `rank` |
 | `summary(rows_by_set, ref)` | | 집단별 요약 | `n`, `flagged`, `score_median`, `flow`, `with_path`, `path_reuse_median`, `reasons` |
-| `collect(data)` | | 집단별 행 | 대조군·다른 송신 EOA 이력은 그래프 단계 캐시를 오프라인으로 읽는다 |
+| `collect(data)` | | 집단별 행 | 대조군·다른 송신 EOA 이력은 그래프 단계 캐시를 오프라인으로 읽는다. 에피소드는 `og.unique_episodes` 로 한 번만 센다 |
 | `public_export(rows_by_set, ref, summ, private, meta, screen_groups=None, open_set=None)` | | dict | 4.8절. 가린 주소 행은 `window` 를 싣지 않는다(초 단위 시각 → 블록 → 주소 복원 방지). 끝에 `leak_check` |
 | `main()` | `--data`, `--graph`(기본 `<data>/operator/graph.json`), `--out`(기본 `<data>/operator/patterns.json`), `--public`, `--screen`(기본 `mockup-data/screen_review.json`, 단계 대조용) | 파일 | 네트워크 없음 |
 
@@ -149,7 +150,7 @@ CLI: `operator_graph.py [--data DIR] [--out DIR] [--to-block N] [--offline] [--p
 | `bot_contracts`, `owners`, `funding` | 봇 후보 수, owner() 상태별 수, 첫 자금원 `{found, total}` |
 | `clusters[]` | `id`, `rules`, `members[]{id, masked, kind, group, code_bytes, public_name}`, `links[]{rule, a, b, edges}`, `edges[]{id, kind, level, src, dst, count, share, asset, tx, source_sha256, hour_similarity}` |
 | `inferred[]` | `kind`, `via`(노드), `size`, `members[]`, `hour_similarity`, `calls`, `common_funder`, `funder_kind`, `pairs_omitted` |
-| `case` | 기업 제공 봇이 가장 많이 함께 호출한 컨트랙트: `contract`, `code_bytes`, `owner_status`, `owner`, `owner_is_caller`, `callers[]{id, group, calls, share, share_all, first_funder, funder_is_owner, funded_on}`, `cluster`, `inferred[]{kind, size, hour_similarity, withheld}`, `hour_baseline`. 주소는 모두 가림. `first_funder` 는 이름(`자금원 1`…, 표의 송신 EOA 이면 그 가린 주소), `funded_on` 은 날짜(YYYY-MM-DD)만 |
+| `case` | 기업 제공 봇이 가장 많이 함께 호출한 컨트랙트: `contract`, `code_bytes`, `owner_status`, `owner`, `owner_is_caller`, `callers[]{id, group, calls, share, share_all, first_funder, funder_is_owner, funded_on, in_shared}`, `cluster`, `inferred[]{kind, size, hour_similarity, withheld}`, `hour_baseline`. 주소는 모두 가림. `first_funder` 는 이름(`자금원 1`…, 표의 송신 EOA 이면 그 가린 주소), `funded_on` 은 날짜(YYYY-MM-DD)만 |
 | `withheld` | `{clusters, inferred{종류: 수}, rule}` 화면에서 뺀 묶음 수 |
 
 레포 밖 `graph.json` 은 같은 키에 전체 `nodes`, `edges`, `funding`, `owners`, `private`(비공개 주소 목록)를 더 갖는다.

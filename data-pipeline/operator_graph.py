@@ -508,23 +508,22 @@ def build(views, sets, codes, owners, funding, owner_eth, episodes_by_set, bot_c
                    block=t["block"], source=t["source"], rule_query="owner_to_caller")
     # 검증기 결과: 풀과 토큰
     pool_use, pool_tok = defaultdict(lambda: dict(n=0, receipts=[])), defaultdict(int)
-    for name, eps in episodes_by_set.items():
-        for e in eps:
-            actor = e["contract"] if e.get("contract") and e["contract"] in codes and \
-                code_kind(codes[e["contract"]]["code"]) == "contract" else e["eoa"]
-            for s in (e.get("swaps") or []) + (e.get("vault_swaps") or []):
-                m = s.get("market")
-                if not m:
-                    continue
-                g.node(m, "pool", protocol=s.get("kind"))
-                u = pool_use[(actor, m)]
-                u["n"] += 1
-                if len(u["receipts"]) < SAMPLE_TX:
-                    u["receipts"].append(dict(tx=e["tx_hash"], **e["receipt"]))
-                for t in (s.get("token_in"), s.get("token_out")):
-                    if t:
-                        g.node(t, "token", public_name=PUBLIC.get(t))
-                        pool_tok[(m, t)] += 1
+    for e in unique_episodes(episodes_by_set.values()):
+        actor = e["contract"] if e.get("contract") and e["contract"] in codes and \
+            code_kind(codes[e["contract"]]["code"]) == "contract" else e["eoa"]
+        for s in (e.get("swaps") or []) + (e.get("vault_swaps") or []):
+            m = s.get("market")
+            if not m:
+                continue
+            g.node(m, "pool", protocol=s.get("kind"))
+            u = pool_use[(actor, m)]
+            u["n"] += 1
+            if len(u["receipts"]) < SAMPLE_TX:
+                u["receipts"].append(dict(tx=e["tx_hash"], **e["receipt"]))
+            for t in (s.get("token_in"), s.get("token_out")):
+                if t:
+                    g.node(t, "token", public_name=PUBLIC.get(t))
+                    pool_tok[(m, t)] += 1
     for (actor, m), u in sorted(pool_use.items()):
         g.node(actor)
         g.edge("uses_pool", actor, m, count=u["n"], receipts=u["receipts"])
@@ -560,6 +559,18 @@ def load_results(data):
     de_dir = data / "direct_evidence"
     return {name: json.loads((de_dir / f"{name}_v2" / "results.json").read_text())
             for name in ("random300", "known_arb5", "controls")}
+
+
+def unique_episodes(lists):
+    """여러 결과의 에피소드를 (eoa, tx_hash) 로 한 번씩만. 대조군과 v6_gain_signal 주소는 random300_v2 와
+    controls_v2 에 같은 거래가 두 번 들어 있다 (상태·스왑은 같고 target_group 만 다르다). 먼저 나온 쪽을 쓴다."""
+    seen = set()
+    for eps in lists:
+        for e in eps:
+            k = (e["eoa"].lower(), e["tx_hash"])
+            if k not in seen:
+                seen.add(k)
+                yield e
 
 
 def other_callers(results, sets):
@@ -841,6 +852,7 @@ def known_case(full, withheld_groups=()):
         f = (fund.get(a) or {}).get("funder")
         if f and f not in labels:
             labels[f] = mask(f) if f in callers else f"자금원 {sum(1 for x in labels if x not in callers) + 1}"
+    shared = {m for g in full["inferred"] if g["kind"] == "shared_contract" and g["via"] == contract for m in g["members"]}
     rows = []
     for a in callers:
         e = next(e for e in edges if e["kind"] == "calls" and e["src"] == a and e["dst"] == contract)
@@ -848,7 +860,7 @@ def known_case(full, withheld_groups=()):
         rows.append(dict(id=mask(a), group=groups_of.get(a), calls=e["count"], share=e.get("share"), share_all=e.get("share_all"),
                          first_funder=labels[f["funder"]] if f and f["funder"] else None,
                          funder_is_owner=bool(f and owner.get("owner") and f["funder"] == owner["owner"]),
-                         funded_on=f["timestamp"][:10] if f and f.get("timestamp") else None))
+                         funded_on=f["timestamp"][:10] if f and f.get("timestamp") else None, in_shared=a in shared))
     cluster = next((c["id"] for c in full["clusters"] if contract in c["members"]), None)
     inferred = [dict(kind=g["kind"], size=len(g["members"]), hour_similarity=g.get("hour_similarity"), withheld=n in withheld_groups)
                 for n, g in enumerate(full["inferred"])

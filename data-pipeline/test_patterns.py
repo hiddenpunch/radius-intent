@@ -37,6 +37,16 @@ class MetricTest(unittest.TestCase):
         self.assertEqual((s["top_path"], s["top_count"]), (["p1", "p2"], 2))  # 순서가 다르면 다른 경로
         self.assertIsNone(pt.path_stats([ep("0x9", 1, [])])["reuse"])
 
+    def test_episodes_deduped_across_results(self):
+        # 대조군 주소는 random300_v2 와 controls_v2 에 같은 거래가 두 번 있다. 두 번 세면 경로 재사용이 0 -> 0.5 로 부푼다
+        a = [dict(ep("0x1", 1, ["p1"]), eoa=A), dict(ep("0x2", 2, ["p2"]), eoa=A)]
+        b = [dict(e, eoa=A.upper().replace("0X", "0x"), target_group="controls") for e in a] + [dict(ep("0x1", 1, ["p1"]), eoa=B)]
+        u = list(og.unique_episodes([a, b]))
+        self.assertEqual([(e["eoa"].lower(), e["tx_hash"]) for e in u], [(A, "0x1"), (A, "0x2"), (B, "0x1")])
+        self.assertIs(u[0], a[0])                                    # 먼저 나온 결과(random300_v2)를 쓴다
+        s = pt.path_stats([e for e in u if e["eoa"].lower() == A])
+        self.assertEqual((s["episodes"], s["with_path"], s["reuse"]), (2, 2, 0.0))
+
     def test_flow_shape(self):
         self.assertEqual(pt.flow_shape(3, 2, 0.9, 10), "sink")
         self.assertEqual(pt.flow_shape(3, 2, 0.9, 4), "mixed")        # 송신 이동이 적으면 sink 아님

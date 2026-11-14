@@ -172,7 +172,8 @@ def reference(rows):
 def robust_z(x, stat):
     """수정 z = (x - 중앙값) / 흩어짐. 흩어짐 = max(1.4826·MAD, 1.2533·평균 절대 편차). 둘 다 0 이면 같으면 0, 다르면 ±상한.
     값이 한쪽에 몰린 지표(시간대 균등도 중앙값 0.98, 최다 호출 비중 중앙값 1 등)는 MAD 가 0 에 가까워 z 가 과하게
-    커지므로 평균 절대 편차 쪽을 함께 본다. MAD 만 쓰면 300개 중 108개가 이상으로 나왔다 (OPERATOR_PATTERNS.md)."""
+    커지므로 평균 절대 편차 쪽을 함께 본다. 300개 중 이상 표시: MAD 만 177개, MAD 가 0 일 때만 평균 절대 편차로
+    대체 108개, 지금 식 19개(평균 절대 편차만 쓴 것과 같은 결과) (OPERATOR_PATTERNS.md 7절)."""
     if x is None or stat["median"] is None:
         return None
     d = x - stat["median"]
@@ -227,9 +228,8 @@ def collect(data, private_src=None, progress=print):
     results = og.load_results(data)
     extra = og.other_callers(results, sets)
     eps = defaultdict(list)
-    for res in results.values():
-        for e in res["episodes"]:
-            eps[e["eoa"].lower()].append(e)
+    for e in og.unique_episodes(res["episodes"] for res in results.values()):
+        eps[e["eoa"].lower()].append(e)
     src = private_src or og.ChainSource([data / "direct_evidence" / "cache"], data / "operator" / "cache", offline=True)
     hist = og.histories(data, sets, extra, src, og.DEFAULT_TO_BLOCK, progress=lambda m: None)
     groups = {"random300": sets["random300"], "known_arb5": sets["known_arb5"],

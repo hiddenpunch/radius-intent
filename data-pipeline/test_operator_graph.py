@@ -123,6 +123,12 @@ class ClusterTest(unittest.TestCase):
         self.assertEqual((use[0]["src"], use[0]["count"]), (C, 1))   # 호출 컨트랙트가 거래 주체
         self.assertEqual(g.nodes["0x" + "b1" * 20]["kind"], "pool")
         self.assertEqual(len([e for e in g.edges if e["kind"] == "pool_token"]), 2)
+        # 같은 거래가 두 결과(random300_v2, controls_v2)에 다 있으면 한 번만 센다
+        dup = dict(ep, target_group="controls")
+        g = og.build({E1: view(E1, {C: 30})}, {"random300": [E1]}, {C: CODE}, {}, {}, {},
+                     {"random300": [ep], "controls": [dup]}, {C}, set())[0]
+        self.assertEqual([e["count"] for e in g.edges if e["kind"] == "uses_pool"], [1])
+        self.assertEqual([e["count"] for e in g.edges if e["kind"] == "pool_token"], [1, 1])
 
 
 class SourceTest(unittest.TestCase):
@@ -287,6 +293,17 @@ class PublicTest(unittest.TestCase):
         self.assertNotIn(og.mask(Y), json.dumps(case, ensure_ascii=False))
         self.assertNotIn(og.mask(F), json.dumps(case, ensure_ascii=False))
         self.assertEqual([(x["kind"], x["withheld"]) for x in case["inferred"]], [("shared_contract", False), ("same_funder", True)])
+
+    def test_case_marks_rows_in_shared_contract_group(self):
+        # 사례 표의 송신 EOA 중 같은 컨트랙트 추정 묶음에 든 행만 표시 (송신 20건 미만·80% 미만은 묶음 밖)
+        E4 = "0x" + "a8" * 20
+        views = {E1: view(E1, {C: 30}), E3: view(E3, {C: 40}), E4: view(E4, {C: 5}), E2: view(E2, {X: 25})}
+        sets = {"random300": [E2], "known_arb5": [E1, E3, E4], "controls_automation": [], "controls_human": [], "other_callers": []}
+        g, cl, groups = og.build(views, sets, {C: CODE}, {}, {}, {}, {}, {C}, set())
+        full = og.full_result(dict(sets=sets, bot={C}, owners={}, funding={}), g, cl, groups, {})
+        case = og.public_export(full, {E1, E3, E4, C})["case"]
+        self.assertEqual({r["id"]: r["in_shared"] for r in case["callers"]}, {og.mask(E1): True, og.mask(E3): True, og.mask(E4): False})
+        self.assertEqual([x["size"] for x in case["inferred"] if x["kind"] == "shared_contract"], [2])
 
     def test_hour_baseline(self):
         day, night = [1] + [0] * 23, [0] * 23 + [1]

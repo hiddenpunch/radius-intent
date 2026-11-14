@@ -1,11 +1,11 @@
 {
  "version": "operator-graph-v1",
  "meta": {
-  "generated_at": "2026-11-14T11:32:09.006425+00:00",
+  "generated_at": "2026-11-14T11:53:51.526319+00:00",
   "to_block": 53182362,
   "offline": true,
   "code_sha256": {
-   "operator_graph.py": "ce905d28a295d66d42fef11bc0c7b2826bd099be3c53566f5d32ce26280e48d7",
+   "operator_graph.py": "a0baba993d2bf95bcc1023165d942b8411f5917fec70b1501b72eab13d311bf2",
    "direct_evidence.py": "5d147868d9b1846a44528a9218ceb45386cf20deb0f198d5b2b3adb95d295c0a",
    "pipeline.py": "7482b8ab34ad356ecb9adb11ec84ef9b3235c5bd65189ed9a513cdf88992d02d"
   },
@@ -19,7 +19,7 @@
    "http": 0,
    "retried": 0
   },
-  "seconds": 8.9,
+  "seconds": 8.7,
   "parameters": {
    "repeat_share": 0.8,
    "repeat_min_sends": 20,
@@ -5401,7 +5401,8 @@
     "share_all": 1.0,
     "first_funder": "자금원 1",
     "funder_is_owner": false,
-    "funded_on": "2025-05-21"
+    "funded_on": "2025-05-21",
+    "in_shared": true
    },
    {
     "id": "0x2554…3bd9",
@@ -5411,7 +5412,8 @@
     "share_all": 0.5793,
     "first_funder": "자금원 2",
     "funder_is_owner": false,
-    "funded_on": "2025-05-22"
+    "funded_on": "2025-05-22",
+    "in_shared": true
    },
    {
     "id": "0x3c29…cba9",
@@ -5421,7 +5423,8 @@
     "share_all": 1.0,
     "first_funder": "자금원 3",
     "funder_is_owner": false,
-    "funded_on": "2026-06-05"
+    "funded_on": "2026-06-05",
+    "in_shared": true
    },
    {
     "id": "0x47cc…ad6e",
@@ -5431,7 +5434,8 @@
     "share_all": 0.0667,
     "first_funder": "자금원 4",
     "funder_is_owner": false,
-    "funded_on": "2026-08-07"
+    "funded_on": "2026-08-07",
+    "in_shared": false
    },
    {
     "id": "0x6159…4746",
@@ -5441,7 +5445,8 @@
     "share_all": 0.7016,
     "first_funder": "자금원 5",
     "funder_is_owner": false,
-    "funded_on": "2025-05-21"
+    "funded_on": "2025-05-21",
+    "in_shared": true
    },
    {
     "id": "0x92e8…0190",
@@ -5451,7 +5456,8 @@
     "share_all": 0.9998,
     "first_funder": "자금원 6",
     "funder_is_owner": false,
-    "funded_on": "2025-05-22"
+    "funded_on": "2025-05-22",
+    "in_shared": true
    },
    {
     "id": "0xa5a1…20cc",
@@ -5461,7 +5467,8 @@
     "share_all": 0.8333,
     "first_funder": "0x47cc…ad6e",
     "funder_is_owner": false,
-    "funded_on": "2026-10-07"
+    "funded_on": "2026-10-07",
+    "in_shared": false
    },
    {
     "id": "0xacb1…94e0",
@@ -5471,7 +5478,8 @@
     "share_all": 0.7826,
     "first_funder": "자금원 7",
     "funder_is_owner": false,
-    "funded_on": "2025-05-27"
+    "funded_on": "2025-05-27",
+    "in_shared": true
    },
    {
     "id": "0xd863…0541",
@@ -5481,7 +5489,8 @@
     "share_all": 0.6018,
     "first_funder": "자금원 8",
     "funder_is_owner": false,
-    "funded_on": "2025-05-22"
+    "funded_on": "2025-05-22",
+    "in_shared": true
    },
    {
     "id": "0xd9ff…76c3",
@@ -5491,7 +5500,8 @@
     "share_all": 0.0115,
     "first_funder": "자금원 9",
     "funder_is_owner": false,
-    "funded_on": "2026-10-02"
+    "funded_on": "2026-10-02",
+    "in_shared": false
    },
    {
     "id": "0xdcd7…d6f1",
@@ -5501,7 +5511,8 @@
     "share_all": 0.9237,
     "first_funder": "자금원 10",
     "funder_is_owner": false,
-    "funded_on": "2025-05-21"
+    "funded_on": "2025-05-21",
+    "in_shared": true
    },
    {
     "id": "0xe34f…50c1",
@@ -5511,7 +5522,8 @@
     "share_all": 0.9998,
     "first_funder": "자금원 11",
     "funder_is_owner": false,
-    "funded_on": "2025-11-24"
+    "funded_on": "2025-11-24",
+    "in_shared": true
    },
    {
     "id": "0xeeac…c41d",
@@ -5521,7 +5533,8 @@
     "share_all": 0.9998,
     "first_funder": "자금원 12",
     "funder_is_owner": false,
-    "funded_on": "2025-05-21"
+    "funded_on": "2025-05-21",
+    "in_shared": true
    }
   ],
   "cluster": null,
