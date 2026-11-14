@@ -5,7 +5,7 @@ import screen_addresses as sa
 import validate_screen_review as vsr
 import repro_check as rc
 import calibration_labels as cl
-from calibrate_screen import evaluate, metrics, decide
+from calibrate_screen import evaluate, metrics, decide, stage_counts
 from screen_flows import investigate
 from screen_scoring import apply, DEFAULT, ENTRYPOINTS, GATES
 from test_screen_addresses import A, BOB, POOL, t, ts
@@ -53,6 +53,10 @@ class ValidatorHoles(unittest.TestCase):
     def tearDown(self):
         self.tmp.cleanup()
 
+    def direct_fixture(self, direct):
+        tmp = tempfile.TemporaryDirectory(); self.addCleanup(tmp.cleanup)
+        return Fixture(tmp.name, direct=direct)
+
     def test_baseline_passes(self):
         r = self.f.run()
         self.assertTrue(r['passed'], failed(r))
@@ -74,6 +78,14 @@ class ValidatorHoles(unittest.TestCase):
         self.assertIn('required_hash:reference_sha256', bad)
         rep = copy.deepcopy(self.f.report); rep['code_sha256'] = {}
         self.assertFalse(self.f.run(rep)['passed'])
+
+    def test_missing_review_and_population_hash_fails(self):
+        rep = copy.deepcopy(self.f.report)
+        rep['selected'][0]['current']['episode_review_sha256'] = None
+        self.assertIn('required_hash:episode_review_sha256', failed(self.f.run(rep)))
+        rep = copy.deepcopy(self.f.report)
+        rep['population'][0]['source_sha256'] = 'abc'  # 64자 16진수가 아님
+        self.assertIn('required_hash:population_source_sha256', failed(self.f.run(rep)))
 
     # (2) 캐시와 manifest 범위 불일치
     def test_manifest_mismatch_fails(self):
@@ -100,9 +112,29 @@ class ValidatorHoles(unittest.TestCase):
         rep = copy.deepcopy(self.f.report); rep['selected'][0]['current']['to_block'] = '0xf'
         self.assertIn('snapshot:selected_to_block', failed(self.f.run(rep)))
 
+    def test_population_to_block_missing_fails(self):
+        rep = copy.deepcopy(self.f.report)
+        del rep['population'][0]['to_block']  # 이력이 있는데 종료 블록이 없으면 어느 시점 자료인지 모른다
+        self.assertIn('snapshot:population_to_block_recorded', failed(self.f.run(rep)))
+
+    def test_direct_after_manifest_fails(self):
+        # 직접 근거 문서가 주소 수집(manifest 0x10 = 16)보다 뒤 시점이면 실패. 자기 종료 블록 안에 있어도 마찬가지.
+        late = dict(verifier='direct-evidence-v2', to_block=999,
+                    episodes=[dict(eoa='0x' + 'e' * 40, tx_hash=H(1), block_number=900, status='hold', gates={})])
+        bad = failed(self.direct_fixture(late).run(direct=late))
+        self.assertIn('snapshot:direct_not_after_manifest', bad)
+        self.assertNotIn('snapshot:direct_within_to_block', bad)
+        # 종료 블록은 앞서지만 거래가 manifest 뒤에 있는 문서도 실패
+        odd = dict(late, to_block=16, episodes=[dict(late['episodes'][0], block_number=17)])
+        self.assertIn('snapshot:direct_not_after_manifest', failed(self.direct_fixture(odd).run(direct=odd)))
+        # 직접 근거가 더 앞선 시점(실제 데이터: 53,182,362 < 53,200,187)은 허용
+        early = dict(late, to_block=15, episodes=[dict(late['episodes'][0], block_number=15)])
+        r = self.direct_fixture(early).run(direct=early)
+        self.assertTrue(r['passed'], failed(r))
+
     def test_two_direct_documents_fail(self):
         d1 = dict(verifier='direct-evidence-v2', to_block=16, episodes=[])
-        f = Fixture(tempfile.mkdtemp(), direct=d1)
+        f = self.direct_fixture(d1)
         self.assertTrue(f.run(direct=d1)['passed'])
         rep = copy.deepcopy(f.report)
         other = copy.deepcopy(rep['population'][0]); other['address'] = '0x' + 'b' * 40
@@ -115,7 +147,7 @@ class ValidatorHoles(unittest.TestCase):
 
     def test_direct_document_required(self):
         d1 = dict(verifier='direct-evidence-v2', to_block=16, episodes=[])
-        f = Fixture(tempfile.mkdtemp(), direct=d1)
+        f = self.direct_fixture(d1)
         bad = failed(f.run())
         self.assertIn('direct:document_supplied', bad)
         self.assertIn('direct:digest_matches', failed(f.run(direct=dict(d1, to_block=15))))
@@ -127,6 +159,21 @@ class ValidatorHoles(unittest.TestCase):
         self.assertIn('empty_history_pending', failed(self.f.run(rep)))
         rep['population'][-1]['group'] = 'pending_data'
         self.assertNotIn('empty_history_pending', failed(self.f.run(rep)))
+
+    # 대표 사례·표시 단계 변조 (PDF·CSV 산출물 쪽)
+    def test_selected_display_tamper_fails(self):
+        rep = copy.deepcopy(self.f.report)
+        rep['selected'][0]['current']['group'] = 'arbitrage_strong'
+        rep['selected'][0]['current']['assessment'] = '아비트라지 봇 확정'
+        bad = failed(self.f.run(rep))
+        self.assertIn('selected:matches_population', bad)
+        rep['population'][0] = copy.deepcopy(rep['selected'][0]['current'])  # 둘 다 바꿔도 scoring 과 다르면 실패
+        self.assertIn('scoring:display_fields', failed(self.f.run(rep)))
+
+    def test_duplicate_population_row_fails(self):
+        rep = copy.deepcopy(self.f.report)
+        rep['population'].append(copy.deepcopy(rep['population'][0]))
+        self.assertIn('population:unique_addresses', failed(self.f.run(rep)))
 
     # (6) 근거 해시 형식
     def test_bad_review_hash_fails(self):
@@ -259,6 +306,10 @@ class DirectNumbers(unittest.TestCase):
         s = copy.deepcopy(self.shown); s['stage_changes'] = [dict(address='0x' + 'a' * 40)]
         self.assertIn('stage_changes_v6', self.bad(s))
 
+    def test_unknown_detail_tx_fails_not_crashes(self):
+        s = copy.deepcopy(self.shown); s['addresses']['0x' + 'a' * 40]['episodes'][0]['tx'] = H(99)
+        self.assertIn('detail_gate_status', self.bad(s))
+
 
 class AnswerSetNumbers(unittest.TestCase):
     def setUp(self):
@@ -338,6 +389,17 @@ class CalibrationInputs(unittest.TestCase):
         d = decide(worse, better, dict(positive=6, negative=6), other)
         self.assertTrue(d['apply']); self.assertEqual(d['config'], other)
         self.assertFalse(decide(worse, dict(f1=1.0, fp=1), dict(positive=6, negative=6), other)['apply'])
+        # 이유에는 실제로 모자란 쪽만 적는다
+        reason = decide(worse, better, dict(positive=10, negative=1), other)['reason']
+        self.assertIn('음성 1개', reason); self.assertNotIn('양성', reason)
+
+    def test_stage_counts_applies_config_and_keeps_empty_pending(self):
+        a, e, x = '0x' + 'a' * 40, '0x' + 'e' * 40, '0x' + 'f' * 40
+        pop = [dict(row(a, days=2, repeat=True, top='0x' + '9' * 40), scoring={}),  # 활동 1 + 집중 1 = 2점
+               dict(address=e, records=0, group='pending_data'), dict(address=x, group='error')]
+        self.assertEqual(stage_counts(pop, DEFAULT), {a: 'automation_suspect', e: 'pending_data'})
+        high = dict(DEFAULT, threshold=2.5)
+        self.assertEqual(stage_counts(pop, high), {a: 'insufficient', e: 'pending_data'})
 
     def test_bundler_needs_many_senders_and_entrypoint_events(self):
         ep = sorted(ENTRYPOINTS)[0]; me = '0x' + 'a' * 40

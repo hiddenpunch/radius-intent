@@ -6,7 +6,8 @@ const CB_STAGE = { arbitrage_strong: '아비트라지 봇 정황 강함', arbitr
   pending_data: '판정 보류', insufficient: '근거 부족' };
 const CB_STAGE_ORDER = ['arbitrage_strong', 'arbitrage_episode', 'automation_suspect', 'pending_data', 'insufficient'];
 const CB_PART = { activity: '활동', concentration: '상대 집중', alternating_trades: '매매 교대' };
-const CB_CAT = { report: '보고서 검증기 (원문·코드 해시·수치 재현)', screen: '주소 검사 화면의 단계·점수', direct: '직접 근거 화면의 개수', answer_set: '정답셋 평가 숫자' };
+const CB_CAT = { report: '보고서 검증기 (원문·코드 해시·수치 재현) · 원래 계산 함수로 다시 돌림', screen: '주소 검사 화면의 단계·점수 · 따로 다시 계산',
+  direct: '직접 근거 화면의 개수 · 따로 다시 계산', answer_set: '정답셋 평가 숫자 · 따로 다시 계산' };
 const cbPct = v => v == null || !isFinite(v) ? '<span class="muted">계산 안 됨</span>' : `${Number((v * 100).toFixed(1))}%`;
 const cbCi = ci => ci ? `<div class="muted" style="font-size:11px">95% ${Number((ci[0] * 100).toFixed(1))}~${Number((ci[1] * 100).toFixed(1))}%</div>` : '';
 // 설정 한 줄 요약: '활동 1 · 상대 집중 1 · 매매 교대 1 / 기준 2점'
@@ -17,7 +18,7 @@ function cbMetricRow(name, m) {
   return `<tr><td>${name}</td>${n(m.tp)}${n(m.fp)}${n(m.tn)}${n(m.fn)}${n(m.abstain)}<td class="num" style="text-align:right">${cbPct(m.precision)}${cbCi(m.precision_ci)}</td><td class="num" style="text-align:right">${cbPct(m.recall)}${cbCi(m.recall_ci)}</td><td class="num" style="text-align:right">${cbPct(m.f1)}</td><td class="num" style="text-align:right">${cbPct(m.abstain_rate)}</td></tr>`;
 }
 // 허점별 검사 표 한 줄
-const cbHoleRow = (h, i) => `<tr><td class="num">${i + 1}</td><td><b>${esc(h.title)}</b><div class="muted" style="font-size:12px">${esc(h.how)}</div></td><td class="num" style="text-align:right">${nf(h.passed)}/${nf(h.checks)}</td><td style="font-size:12px">${h.negative_tests.length}개 <span class="muted mono" style="font-size:11px">${h.negative_tests.map(esc).join(', ')}</span></td></tr>`;
+const cbHoleRow = (h, i) => `<tr><td class="num">${i + 1}</td><td><b>${esc(h.title)}</b><div class="muted" style="font-size:12px">${esc(h.how)}</div>${h.note ? `<div style="font-size:12px;margin-top:2px">${esc(h.note)}</div>` : ''}</td><td class="num" style="text-align:right">${nf(h.passed)}/${nf(h.checks)}</td><td style="font-size:12px">${h.negative_tests.length}개 <span class="muted mono" style="font-size:11px">${h.negative_tests.map(esc).join(', ')}</span></td></tr>`;
 // 단계별 개수 비교 (지금 ↔ 학습 분할 최고 설정을 적용했다면)
 function cbStageRows(st) {
   return CB_STAGE_ORDER.map(g => `<tr><td>${CB_STAGE[g]}</td><td class="num" style="text-align:right">${nf(st.current[g] || 0)}</td><td class="num" style="text-align:right">${nf(st.proposal[g] || 0)}</td></tr>`).join('');
@@ -36,7 +37,7 @@ function renderCalibration() {
     ${kpi('정답셋 정밀도 · 재현율', `${s.answer_set.v2.precision.join('/')} · ${s.answer_set.v2.recall.join('/')}`, '예비 라벨 기준')}
   </div>
   <section class="pn" style="margin-top:16px"><div class="pn-h"><h3>1. 재현 검증</h3><p>저장된 원문과 결과만으로 화면 숫자가 다시 나오는지 봅니다 (네트워크 없음)</p></div><div class="pn-b">
-    <p style="margin:0 0 8px;font-size:13.5px">검사 ${nf(r.total)}개 중 ${nf(r.passed)}개 통과. 대조용 계산은 원래 계산 함수를 쓰지 않고 따로 짰습니다. 같은 함수를 다시 쓰면 같은 실수를 못 잡기 때문입니다.</p>
+    <p style="margin:0 0 8px;font-size:13.5px">검사 ${nf(r.total)}개 중 ${nf(r.passed)}개 통과. 이 중 <b>${nf(r.independent.checks)}개</b>(${r.independent.categories.map(k => `${esc(CB_CAT[k].split(' · ')[0])} ${nf(r.by_category[k].checks)}`).join(' · ')})는 원래 계산 함수를 쓰지 않고 따로 짠 계산으로 다시 셌습니다. 같은 함수를 다시 쓰면 같은 실수를 못 잡기 때문입니다. 나머지 <b>${nf(r.reused.checks)}개</b>(보고서 검증기)는 원래 계산 함수를 다시 돌려 원문·코드 해시·수치가 맞는지 본 것입니다.</p>
     <div class="xscroll"><table class="tbl" style="font-size:13px"><thead><tr><th>묶음</th><th style="text-align:right">통과/검사</th></tr></thead><tbody>${Object.entries(r.by_category).map(([k, v]) => `<tr><td>${esc(CB_CAT[k] || v.name)}</td><td class="num" style="text-align:right">${nf(v.passed)}/${nf(v.checks)}</td></tr>`).join('')}</tbody></table></div>
     <div style="margin-top:14px;font-size:13.5px"><b>중간보고서에서 남긴 허점과 막은 방법</b> <span class="muted">(음성 테스트 = 일부러 망가뜨린 입력을 넣으면 실패하는지 보는 테스트)</span></div>
     <div class="xscroll"><table class="tbl" style="margin-top:6px;font-size:13px"><thead><tr><th>#</th><th>허점 · 막은 방법</th><th style="text-align:right">통과/검사</th><th>음성 테스트</th></tr></thead><tbody>${r.holes.map(cbHoleRow).join('')}</tbody></table></div>
@@ -64,6 +65,7 @@ function renderCalibration() {
     <li>음성 라벨은 우리 규칙이 '사람에 가까움'으로 고른 대조군입니다. 그중 1개는 직접 근거 검증기가 아비트라지 거래를 찾아 뺐습니다.</li>
     <li>번들러는 공식 EntryPoint 를 부르기 때문에 상대 집중 점수가 0으로 정해져 있어, 지금 설정에서는 활동 1점만 받습니다. 번들러를 자동화로 세면 재현율이 낮게 나옵니다.</li>
     <li>${esc(c.known_time_point)}. 같은 시점 자료가 아닙니다.</li>
-    <li>재현 검증은 계산이 다시 나오는지만 봅니다. 체인 위 사실이나 라벨이 맞는지는 보지 않습니다.</li></ul>
+    <li>재현 검증은 계산이 다시 나오는지만 봅니다. 체인 위 사실이나 라벨이 맞는지는 보지 않습니다.</li>
+    <li>보고서 검증기 ${nf(r.reused.checks)}개는 원래 계산 함수를 다시 부르므로, 그 함수 자체에 있는 오류(공통 구현 오류)는 잡지 못합니다. 따로 계산한 ${nf(r.independent.checks)}개도 같은 명세를 보고 옮긴 것이라 명세가 틀렸다면 함께 틀립니다.</li></ul>
     <p class="note">출처: <span class="mono">mockup-data/calibration.json</span> (변환 ${esc(CB.meta.exported_at)}, 재현 검증 ${esc(CB.meta.repro_generated_at)}, 라벨 ${esc(CB.meta.labels_generated_at)}, 새 네트워크 요청 누적 ${nf(CB.meta.network_requests)}건)</p></div></section>`;
 }

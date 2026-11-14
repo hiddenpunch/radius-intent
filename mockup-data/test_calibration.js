@@ -27,6 +27,15 @@ const t = text(), r = calib.repro, c = calib.calibration;
 // 검사 수와 허점 목록은 JSON 값 그대로
 assert(t.includes(`검사 ${Number(r.total).toLocaleString('ko-KR')}개 중 ${Number(r.passed).toLocaleString('ko-KR')}개 통과`));
 for (const h of r.holes) assert(t.includes(h.title) && t.includes(`${h.passed}/${h.checks}`));
+// 독립 재계산과 원래 함수 재실행을 나눠 적는다 (전체가 독립 재계산인 것처럼 쓰지 않음)
+assert.equal(r.independent.checks + r.reused.checks, r.total);
+assert.deepEqual(r.reused.categories, ['report']);
+assert(t.includes(`이 중 ${Number(r.independent.checks).toLocaleString('ko-KR')}개`) && t.includes(`나머지 ${Number(r.reused.checks).toLocaleString('ko-KR')}개(보고서 검증기)는 원래 계산 함수를 다시 돌려`));
+assert(t.includes('공통 구현 오류'));
+// 시점 허점에는 실제 두 종료 블록과 허용 방향을 적는다
+const snap = r.holes.find(h => h.id === 'snapshot');
+assert(snap.note && t.includes(snap.note) && snap.note.includes(r.summary.time_points.direct_to_block.toLocaleString('en-US')));
+assert(r.summary.time_points.direct_to_block <= r.summary.time_points.manifest_to_block);
 assert.equal(r.holes.length, 8);
 // 기존 결과 숫자 (다시 계산한 값)
 assert(t.includes(`${r.summary.screen.arbitrage}개`) && t.includes(`${r.summary.direct.validated}건`));

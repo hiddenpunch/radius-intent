@@ -169,7 +169,8 @@ def check_direct(shown, docs, docs_bytes, v1_docs, v6_report, screen):
                              for s in shown['addresses'].values()) == validated, f'{validated}건')
     # 검증 거래 상세의 근거 7개 상태가 원본과 같음
     src = {e['tx_hash']: e for e in r300['episodes']}
-    c('detail_gate_status', all([g['status'] for g in x['gates']] == [src[x['tx']]['gates'][k]['status'] for k in SEVEN]
+    # 원본에 없는 거래가 화면에 있으면 멈추지 않고 실패로 남긴다
+    c('detail_gate_status', all(x['tx'] in src and [g['status'] for g in x['gates']] == [src[x['tx']]['gates'][k]['status'] for k in SEVEN]
                                 for s in shown['addresses'].values() for x in s['episodes']))
     for name in ('known_arb5', 'controls'):
         d, run = docs[name], shown['runs'][name]
@@ -303,6 +304,9 @@ def run(data, mockup):
         os.chdir(here)
     items += [dict(category='report', check=x['check'], passed=x['passed'],
                    detail=masked(x['address']) if x.get('address') else None) for x in v['checks']]
+    # 두 자료의 시점: 직접 근거는 주소 수집보다 같거나 앞서야 한다 (snapshot:direct_not_after_manifest)
+    summary['time_points'] = dict(direct_to_block=docs['random300'].get('to_block'),
+                                  manifest_to_block=int(report['collection']['to_block'], 16))
     # 2) 주소 검사 화면
     screen = load(mockup / 'screen_review.json')
     it, summary['screen'] = check_screen(screen, report_bytes, load(data / 'random300/review-v3/results.json')['results'],

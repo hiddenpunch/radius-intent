@@ -45,6 +45,10 @@ known_arb5 원문·대조군·영수증 캐시 ─> calibration_labels.py ─> c
 | `snapshot:one_direct_document` | 주소 행이 서로 다른 검증기 문서를 가리키거나 일부 행만 가리킴 | 시점 섞임 |
 | `direct:document_supplied`, `direct:digest_matches` | 보고서가 직접 근거를 썼는데 `direct` 가 없음, 해시가 다름 | 시점 섞임 |
 | `snapshot:direct_within_to_block` | 검증기 거래 블록이 검증기 `to_block` 보다 뒤 | 시점 섞임 |
+| `snapshot:direct_not_after_manifest` | 검증기 `to_block` 이나 그 거래 블록이 manifest 종료 블록보다 뒤 (수집 뒤 정보가 판정에 들어감). 앞선 경우만 허용한다. 실제: 직접 근거 v2 53,182,362 ≤ 300개 수집 53,200,187 | 시점 섞임 |
+| `population:unique_addresses` | 주소 행에 같은 주소가 둘 이상 | 최종 표시 판정 |
+| `selected:matches_population` | 대표 사례 `current` 가 같은 주소의 주소 행과 다름 (PDF·CSV 쪽 단계·문구 변조) | 최종 표시 판정 |
+| `scoring:display_fields` | 주소 행의 `group`·`assessment`·`automation_score` 가 `scoring` 의 `level`·`label`·`score` 와 다름 | 최종 표시 판정 |
 | `empty_history_pending` | `records=0` 인 주소가 `pending_data` 가 아님 | 빈 이력 양성 |
 | `hash_format`, `hash_format:population_validated` | 검토 입력·검증 거래·순증가 감사·잔고 근거 해시가 `0x`+64 hex 가 아님 | 해시 형식 |
 
@@ -65,7 +69,7 @@ CLI: `validate_screen_review.py --report PATH --raw-dir DIR [--direct-evidence P
 | `counts(rows, drop_unclear)` | 행, `unclear` 제외 여부 | `precision`·`recall`·`hold` 의 (k, n), 거짓 검증, 확정 놓침 | 보류는 재현율에서 놓친 것으로 센다 |
 | `wilson95(k, n)` | 정수 | `[하한, 상한]` (소수 4자리) 또는 None | Wilson 95% 구간 |
 | `check_answer_set(shown, inputs, file_hashes)` | `answer_set_eval.json`, 입력 dict, 입력 파일 해시 | (검사 목록, 요약) | v1·v2 의 (a) 전체·(b) 재판정 밖 정밀도·재현율·구간·보류율·오류 수, 최상위 값, 2차 블라인드 정밀도, 라벨 출처 문구 |
-| `run(data, mockup)` | radius-data 경로, mockup-data 경로 | 결과 dict | 위 넷과 `validate_screen_review.validate` 를 모두 돌림. 보고서 검증은 radius-data 의 상위 폴더에서 상대 경로로 돌린다(자금 흐름 원문 경로가 그 기준이라서) |
+| `run(data, mockup)` | radius-data 경로, mockup-data 경로 | 결과 dict | 위 넷과 `validate_screen_review.validate` 를 모두 돌림. `summary.time_points{direct_to_block, manifest_to_block}` 에 두 자료의 종료 블록을 적는다. 보고서 검증은 radius-data 의 상위 폴더에서 상대 경로로 돌린다(자금 흐름 원문 경로가 그 기준이라서) |
 
 CLI: `repro_check.py [--data DIR] [--mockup DIR] [--out PATH]`. 기본 출력 `<data>/repro/repro_check.json`. 하나라도 실패하면 종료 코드 1.
 
@@ -101,9 +105,11 @@ CLI: `calibration_labels.py [--data DIR] [--out DIR] [--offline]`. 기본 출력
 | `metrics(rows, config)` | (주소 결과, 라벨) 목록, 설정 | 지표 dict | `records=0` 인 주소는 점수 없이 보류로 셈. `abstain_rate`, `precision_ci`, `recall_ci`(Wilson 95%) 추가 |
 | `evaluate(population, labels)` | 주소 결과, 라벨 행 | 결과 dict | 근거 해시가 `0x`+64 hex 가 아니면, 같은 `group` 이 두 분할에 있으면 `ValueError`. `current`(현재 값의 학습·보류 지표), `label_counts`, `ties`, `decision` 추가 |
 | `decide(validation_current, validation_proposal, counts, proposal_config)` | 보류 분할 지표 둘, 보류 분할 양성·음성 수, 학습 최고 설정 | `{apply, config, reason}` | 보류 분할에 양성·음성이 각각 `MIN_PER_CLASS`(5) 이상이고, 학습 최고 설정이 F1 이 더 높고 오탐이 늘지 않을 때만 적용. 아니면 `DEFAULT` |
-| `stage_counts(population, config, direct=None)` | 주소 결과, 설정, 검증기 결과 | `{주소: 단계}` | 이력이 빈 행은 그대로 `pending_data` |
+| `stage_counts(population, config, direct=None)` | 주소 결과, 설정, 검증기 결과 | `{주소: 단계}` | 이력이 빈 행은 그대로 `pending_data`, `group='error'` 행은 뺀다 |
 
-CLI: `calibrate_screen.py --report PATH --labels PATH --output PATH [--stage-report PATH] [--direct-evidence PATH]`. `--stage-report` 를 주면 `stages{report_counts, current, proposal, applied, transitions}` 를 더한다.
+`decide` 의 `reason` 에는 실제로 모자란 계급만 적는다(예: "보류 분할의 음성 1개가 5개 미만이라 …").
+
+CLI: `calibrate_screen.py --report PATH --labels PATH --output PATH [--stage-report PATH --direct-evidence PATH]`. `--stage-report` 와 `--direct-evidence` 는 함께 줘야 한다(하나만 주면 인자 오류). 주면 `stages{report_counts, current, proposal, applied, transitions}` 를 더하고, 현재 값으로 다시 센 단계가 보고서 단계와 다르면 종료한다(잘못된 직접 근거 문서를 주면 아비트라지 단계가 사라지기 때문).
 설정을 자동으로 바꾸지 않는다(`auto_applied=False`, `calibrated=False`). 적용하려면 `screen_scoring.DEFAULT` 를 사람이 고쳐야 한다.
 
 ### 2.5 `mockup-data/export_calibration.py` (새 파일)
@@ -160,7 +166,7 @@ CLI: `export_calibration.py [--root DIR] [출력]`.
 | 키 | 담은 내용 |
 | --- | --- |
 | `meta` | `exported_at`, `generator`, `sources`(위 5개 파일 SHA-256), `repro_generated_at`, `labels_generated_at`, `network_requests` |
-| `repro` | `total`, `passed`, `all_passed`, `by_category`, `holes[]`, `summary`, `failures[]`, `scope` |
+| `repro` | `total`, `passed`, `all_passed`, `by_category`, `holes[]{id, title, how, checks, passed, negative_tests, note?}`(시점 허점의 `note` 에 실제 두 종료 블록), `summary`, `reused{categories, checks, passed}`(원래 계산 함수를 다시 부른 묶음 = `report`), `independent{…}`(따로 짠 계산 = `screen`·`direct`·`answer_set`), `failures[]`, `scope` |
 | `calibration` | `sources[]{source, name, basis, positive, negative, excluded, found?}`, `splits`, `ties`, `excluded[]{address(가림), source, reason}`, `current`·`proposal`{`config`, `train`, `validation`: TP·FP·TN·FN·보류·정밀도·재현율·F1·보류율·구간}, `candidates`, `decision`, `stages`, `labels[]{address(가림), source, label, split, stage, score, components, proposal_score, proposal_positive}`, `bundler_rule`, `known_time_point`, `human_labels` |
 
 ## 5. 사용법 (오프라인 재현)
@@ -171,8 +177,10 @@ CLI: `export_calibration.py [--root DIR] [출력]`.
 | --- | --- | --- |
 | 1 | `python3 data-pipeline/calibration_labels.py --data $R --offline` | 라벨 양성 20 · 음성 2, 학습 10+1 · 보류 10+1, 제외 4, 새 요청 0 |
 | 2 | `python3 data-pipeline/calibrate_screen.py --report $R/repro/calibration_population.json --labels $R/repro/calibration_labels.json --output $R/repro/calibration_result.json --stage-report $R/random300/deliverables-v8-direct/review_report.json --direct-evidence $R/direct_evidence/random300_v2/results.json` | `evaluated_proposal`, 결론 현재 값 유지 |
-| 3 | `python3 data-pipeline/repro_check.py --data $R` | 검사 1,496개 통과 |
+| 3 | `python3 data-pipeline/repro_check.py --data $R` | 검사 1,500개 통과 (독립 재계산 72 + 원래 함수 재실행 1,428) |
 | 4 | `python3 mockup-data/export_calibration.py` | `mockup-data/calibration.json` |
-| 5 | `python3 data-pipeline/validate_screen_review.py --report $R/random300/deliverables-v8-direct/review_report.json --raw-dir $R/random300/selected-v4/raw --direct-evidence $R/direct_evidence/random300_v2/results.json --output <출력>` | 검사 1,424개 통과 (radius-data 의 상위 폴더에서 실행) |
+| 5 | `python3 data-pipeline/validate_screen_review.py --report $R/random300/deliverables-v8-direct/review_report.json --raw-dir $R/random300/selected-v4/raw --direct-evidence $R/direct_evidence/random300_v2/results.json --output <출력>` | 검사 1,428개 통과 (radius-data 의 상위 폴더에서 실행) |
 
 1번에서 `--offline` 을 빼면 캐시에 없는 요청만 Alchemy 로 보낸다. 지금 캐시로는 새 요청이 없다.
+
+통합 뒤 다른 갈래가 `REQUIRED_CODE` 9개 파일(`screen_scoring.py`, `mockup-data/rules.js` 등)을 고치면 v8 보고서의 `code_sha256:*` 검사가 실패한다(의도한 동작). 그때는 300개 보고서를 새 코드로 다시 만든 뒤 3 → 4 순서로 다시 돌린다. `USER_MANUAL.md` 3.3절과 `mockup-data/VERIFY.md` 의 `validate_screen_review.py` 명령(v6 보고서, `--direct-evidence` 없음)은 지금 코드와 맞지 않으므로 위 5번 명령으로 바꿔야 한다.

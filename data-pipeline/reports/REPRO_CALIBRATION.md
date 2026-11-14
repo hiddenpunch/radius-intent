@@ -5,7 +5,8 @@
 요약:
 
 - 중간보고서 7.6 이 남긴 검증기 허점 6개를 막고, 각 허점마다 "변조한 입력이면 실패" 하는 음성 테스트를 넣었다. 원래 검증기는 빈 보고서를 검사 0개·통과로 냈다.
-- 지금 화면 데이터(300개 주소 `deliverables-v8-direct`, 직접 근거 v2, 정답셋 평가)에 돌려 **검사 1,496개가 모두 통과**했다. 대조용 계산은 원래 함수를 쓰지 않고 따로 짰다.
+- 지금 화면 데이터(300개 주소 `deliverables-v8-direct`, 직접 근거 v2, 정답셋 평가)에 돌려 **검사 1,500개가 모두 통과**했다. 이 중 **독립 재계산은 72개**(화면 단계 11 · 직접 근거 18 · 정답셋 43)로, 원래 계산 함수를 쓰지 않고 따로 짠 계산이다. 나머지 **1,428개는 보고서 검증기**로, 원래 계산 함수(`screen_addresses.screen`, `screen_flows.investigate`, `screen_scoring.score`, `audit_screen_gains.assess`)를 다시 돌려 원문·코드 해시·수치를 맞춰 본 것이라 공통 구현 오류는 잡지 못한다.
+- 직접 근거 v2(블록 53,182,362)와 300개 주소 수집(블록 53,200,187)은 **시점이 다르다**(17,825블록, 약 10시간). 직접 근거가 앞선 경우만 허용하고, 뒤면 실패하도록 검사를 더했다.
 - 자동화 점수 보정은 라벨이 양성 20 · 음성 2 뿐이고 음성도 사람 확인 라벨이 아니어서, **현재 값(가중치 1·1·1, 기준점 2)을 유지**했다.
 - 기존 결과(정답셋 정밀도 46/46, 재현율 46/71, 300개 중 아비트라지 단계 25개, 검증된 거래 521건)는 바뀌지 않았다. 이번 작업은 판정 코드를 고치지 않았고, 이 숫자들을 원본에서 다시 계산해 같음을 확인했다.
 
@@ -15,13 +16,13 @@
 
 | # | 허점 (중간보고서 7.6) | 막은 방법 | 실제 데이터 검사 | 음성 테스트 (`test_repro_check.py`) |
 | --- | --- | --- | --- | --- |
-| 1 | 빈 보고서·필수 해시 누락이어도 통과 | 주소·대표 사례가 비면 실패. 코드 9개 파일·기준 문서·원문·검토 입력 해시가 없으면 실패 (예전에는 해시가 없으면 멈췄다) | 33/33 | `test_empty_report_fails`, `test_missing_required_hash_fails` |
+| 1 | 빈 보고서·필수 해시 누락이어도 통과 | 주소·대표 사례가 비면 실패. 코드 9개 파일·기준 문서·원문·검토 입력 해시가 없으면 실패 (예전에는 해시가 없으면 멈췄다) | 33/33 | `test_empty_report_fails`, `test_missing_required_hash_fails`, `test_missing_review_and_population_hash_fails` |
 | 2 | 원문 캐시와 manifest 범위 불일치 | manifest 가 보고서 `collection` 과 같아야 하고, 원문의 `to_block` 이 같아야 하며, 원문 전송·잔고 근거 블록이 종료 블록을 넘으면 실패 | 22/22 | `test_manifest_mismatch_fails`, `test_cache_block_beyond_manifest_fails` |
-| 3 | 서로 다른 시점 데이터가 섞여도 통과 | 300개 행과 대표 사례의 종료 블록이 manifest 와 같아야 함. 주소 행이 가리키는 직접 근거 문서가 하나여야 하고, 그 문서를 주지 않으면 실패(점수 재현에도 그 문서를 씀). 검증기 거래가 검증기 종료 블록을 넘으면 실패 | 16/16 | `test_mixed_to_block_fails`, `test_two_direct_documents_fail`, `test_direct_document_required` |
-| 4 | 최종 표시 판정을 대조하지 않음 | `screen_review.json` 의 300개 단계·점수·검증 거래 수를, 주소 선별 결과(`review-v3`, `selected-v4` `results.json`)와 직접 근거 v2 결과로 따로 다시 계산해 비교 | 11/11 | `test_screen_stage_tamper_fails`, `test_screen_count_tamper_fails` |
+| 3 | 서로 다른 시점 데이터가 섞여도 통과 | 300개 행과 대표 사례의 종료 블록이 manifest 와 같아야 함. 주소 행이 가리키는 직접 근거 문서가 하나여야 하고, 그 문서를 주지 않으면 실패(점수 재현에도 그 문서를 씀). 검증기 거래가 검증기 종료 블록을 넘으면 실패. **직접 근거 문서의 종료 블록이나 그 거래가 manifest 종료 블록보다 뒤면 실패**(`snapshot:direct_not_after_manifest`). 실제 자료는 직접 근거 v2 가 53,182,362, 주소 수집이 53,200,187 이라 시점이 다르며, 직접 근거가 앞선 이 경우만 허용한다 | 17/17 | `test_mixed_to_block_fails`, `test_population_to_block_missing_fails`, `test_two_direct_documents_fail`, `test_direct_document_required`, `test_direct_after_manifest_fails` |
+| 4 | 최종 표시 판정을 대조하지 않음 | `screen_review.json` 의 300개 단계·점수·검증 거래 수를, 주소 선별 결과(`review-v3`, `selected-v4` `results.json`)와 직접 근거 v2 결과로 따로 다시 계산해 비교. 보고서 안에서도 대표 사례가 같은 주소 행과 다르거나(`selected:matches_population`), 표시 단계·문구·점수가 `scoring` 과 다르거나(`scoring:display_fields`), 주소 행이 겹치면(`population:unique_addresses`) 실패 | 14/14 | `test_screen_stage_tamper_fails`, `test_screen_count_tamper_fails`, `test_selected_display_tamper_fails`, `test_duplicate_population_row_fails` |
 | 5 | 이력이 빈 양성의 보류 처리 | 이력이 빈 주소(`records=0`)가 판정 보류가 아니면 실패. 독립 재계산도 직접 근거가 있어도 보류로 둔다. 보정 평가에서도 빈 이력은 음성이 아니라 보류로 센다 | 2/2 | `test_empty_history_positive_fails`, `test_empty_history_stage_is_pending`, `test_empty_history_positive_is_abstain_not_negative` |
 | 6 | 라벨 근거 해시 형식 미검사 | 검토 입력·검증 거래·순증가 감사·잔고 근거 해시가 `0x`+64 hex 가 아니면 실패. 보정 라벨(`calibrate_screen.evaluate`)도 같은 형식이 아니면 거부 | 11/11 | `test_bad_review_hash_fails`, `test_bad_label_hash_rejected` |
-| + | 직접 근거 화면 숫자 | `direct_evidence.json` 의 상태별 개수(전체·주소별·대상별), 상세 거래, 근거 상태, 가린 주소, v1 개수, v6→v8 단계 변화를 검증기 결과에서 다시 셈 | 18/18 | `test_direct_count_tamper_fails` |
+| + | 직접 근거 화면 숫자 | `direct_evidence.json` 의 상태별 개수(전체·주소별·대상별), 상세 거래, 근거 상태, 가린 주소, v1 개수, v6→v8 단계 변화를 검증기 결과에서 다시 셈. 원본에 없는 상세 거래는 멈추지 않고 실패로 남김 | 18/18 | `test_direct_count_tamper_fails`, `test_unknown_detail_tx_fails_not_crashes` |
 | + | 정답셋 평가 숫자 | `answer_set_eval.json` 의 v1·v2 정밀도·재현율·Wilson 구간·보류율·오류 수, 최상위 값, 2차 블라인드 정밀도를 키·예비 라벨·재판정·예측에서 다시 계산 | 43/43 | `test_answer_set_precision_tamper_fails`, `test_answer_set_ci_tamper_fails` |
 
 한 검사가 두 줄에 함께 셀 수 있다(5번의 화면 쪽 검사는 4번에도 셈).
@@ -32,27 +33,28 @@
 
 | 묶음 | 통과/검사 |
 | --- | --- |
-| 보고서 검증기 (`validate_screen_review.validate`, 원문·코드 해시·수치 재현·잔고 공식 + 위 허점 검사) | 1,424/1,424 |
-| 주소 검사 화면의 단계·점수 | 11/11 |
-| 직접 근거 화면의 개수 | 18/18 |
-| 정답셋 평가 숫자 | 43/43 |
-| 합계 | **1,496/1,496** |
+| 보고서 검증기 (`validate_screen_review.validate`, 원문·코드 해시·수치 재현·잔고 공식 + 위 허점 검사) · 원래 계산 함수로 다시 돌림 | 1,428/1,428 |
+| 주소 검사 화면의 단계·점수 · 독립 재계산 | 11/11 |
+| 직접 근거 화면의 개수 · 독립 재계산 | 18/18 |
+| 정답셋 평가 숫자 · 독립 재계산 | 43/43 |
+| 합계 (독립 재계산 72 + 원래 함수 재실행 1,428) | **1,500/1,500** |
 
 다시 계산한 값: 300개 단계 = 자동화 의심 123 · 근거 부족 91 · 판정 보류 61 · 에피소드 근거 16 · 정황 강함 9 (아비트라지 단계 25), 검증기 v2 13,251건 중 검증 521건, 정답셋 v2 정밀도 46/46 · 재현율 46/71 (재판정 58건 밖 35/35 · 35/56), v1 19/19 · 19/71, 판정 정확도 95/95, 2차 블라인드 146/150.
 
-보고서 검증기만 보면, 같은 v8 보고서에 예전 검증기는 검사 1,341개를 냈고 고친 검증기는 1,424개(83개 추가)를 낸다. v8 보고서는 직접 근거를 썼으므로 이제 `--direct-evidence` 없이 돌리면 `direct:*` 2개가 실패한다(의도한 동작).
+보고서 검증기만 보면, 같은 v8 보고서에 예전 검증기는 검사 1,341개를 냈고 고친 검증기는 1,428개(87개 추가)를 낸다. v8 보고서는 직접 근거를 썼으므로 이제 `--direct-evidence` 없이 돌리면 `direct:*` 2개가 실패한다(의도한 동작).
 
 ### 1.3 발견한 것
 
 - **원래 검증기는 빈 보고서(`selected=[]`, `code_sha256={}`)를 검사 0개로 통과시켰다.** 고친 뒤에는 실패한다.
 - **v6 보고서(`deliverables-v6`)는 지금 코드로 검증하면 `code_sha256:data-pipeline/screen_scoring.py` 1개가 실패한다.** 고치기 전 검증기로 돌려도 같다(1,341개 중 1개 실패). 직접 근거 v2 연결 때 `screen_scoring.py` 가 바뀌었기 때문이다. `USER_MANUAL.md` 3.3절 5번 "검사 1,341개 통과"는 지금 코드 기준으로는 맞지 않는다. 이번 갈래에서는 문서를 고치지 않았다(통합 때 반영할 것).
+- **직접 근거 v2 와 300개 주소 수집은 시점이 다르다.** 직접 근거 v2 의 종료 블록은 53,182,362(`0x32b7f9a`), 300개 수집 manifest 는 53,200,187(`0x32bc53b`)로 17,825블록(약 10시간) 차이다. 고치기 전 검사(`snapshot:direct_within_to_block`)는 검증기 거래가 검증기 자신의 종료 블록 안에 있는지만 봐서, 직접 근거가 수집보다 뒤(미래 정보)여도 통과했다. 이제 `snapshot:direct_not_after_manifest` 가 이를 막는다. 지금 자료는 직접 근거가 앞서므로 통과한다. 다만 직접 근거가 보지 못한 마지막 17,825블록의 거래는 아비트라지 단계 판정에 들어가지 않는다.
 - **5번(빈 이력) 검사는 지금 데이터에서는 빈 검사다.** 300개 중 이력이 빈 주소가 0개라 통과는 "어긴 행이 없음"일 뿐이다. 음성 테스트로만 동작을 확인했다.
 - 원래 검증기의 `reproduce:scoring` 은 직접 근거 문서 없이 점수를 다시 계산했다. 대표 10건에 검증 거래가 없어서 우연히 맞았다. 이제 문서를 받아 같은 입력으로 다시 계산한다.
 
 ### 1.4 독립성의 한계
 
 - 대조용 계산은 따로 짰지만, 규칙(점수 항목, 단계 조건, 라벨 우선순위)은 같은 명세(SPEC 5.1, `evaluate_answer_set.py` 머리말)를 보고 옮겼다. 명세 자체가 틀렸다면 둘 다 틀린다.
-- 보고서 검증기의 수치 재현(`reproduce:*`)은 예전처럼 `screen_addresses.screen` 등 원래 함수를 다시 부른다. 독립 재계산은 단계·점수까지이고, 규칙 엔진(`rules.js`) 출력은 다시 짜지 않았다.
+- 보고서 검증기 1,428개는 예전처럼 `screen_addresses.screen`, `screen_flows.investigate`, `screen_scoring.score`, `audit_screen_gains.assess` 등 원래 함수를 다시 부른다. 이 검사들은 원문·코드가 그대로인지와 계산이 다시 나오는지를 보지만, 그 함수 자체에 있는 오류(공통 구현 오류)는 잡지 못한다. 독립 재계산은 72개(화면 단계·점수, 직접 근거 개수, 정답셋 숫자)뿐이고, 규칙 엔진(`rules.js`) 출력은 다시 짜지 않았다.
 - 재현 검증은 "화면 숫자가 원본에서 다시 나오는가"만 본다. 라벨이 맞는지, 체인 위 사실이 맞는지는 보지 않는다.
 
 ## 2. 자동화 점수 보정 (B)
@@ -71,7 +73,7 @@
 
 ### 2.2 분할
 
-같은 컨트랙트를 주로 부르는 주소(known_arb5 중 3개가 같은 컨트랙트)와 같은 앞자리(`0x4337…`)를 쓰는 번들러 9개는 같은 운영자일 수 있어 한 묶음으로 같은 쪽에 넣었다. 같은 운영자라는 주장은 아니고, 섞이지 않게 하려는 보수적 묶음이다. 그 밖의 운영 관계는 확인하지 않았다.
+같은 컨트랙트를 주로 부르는 주소(known_arb5 중 3개가 같은 컨트랙트)와 같은 앞자리(`0x4337…`)를 쓰는 번들러 8개는 같은 운영자일 수 있어 한 묶음으로 같은 쪽에 넣었다. 같은 운영자라는 주장은 아니고, 섞이지 않게 하려는 보수적 묶음이다. 그 밖의 운영 관계는 확인하지 않았다.
 
 | 분할 | 양성 | 음성 |
 | --- | --- | --- |
@@ -98,7 +100,7 @@
 
 ### 2.4 결정: 현재 값 유지
 
-보류 분할에 양성·음성이 각각 5개 이상 있고, 학습 최고 설정이 보류 분할에서 F1 이 더 높으면서 오탐이 늘지 않을 때만 새 설정을 적용하기로 정했다(`calibrate_screen.decide`). 보류 분할 음성이 1개라 이 조건을 못 채워 **현재 값(가중치 1·1·1, 기준점 2)을 유지**한다. `screen_scoring.DEFAULT` 와 300개 결과는 바꾸지 않았다.
+보류 분할에 양성·음성이 각각 5개 이상 있고, 학습 최고 설정이 보류 분할에서 F1 이 더 높으면서 오탐이 늘지 않을 때만 새 설정을 적용하기로 정했다(`calibrate_screen.decide`). 보류 분할 음성이 1개라(양성 10개는 충분) 이 조건을 못 채워 **현재 값(가중치 1·1·1, 기준점 2)을 유지**한다. `screen_scoring.DEFAULT` 와 300개 결과는 바꾸지 않았다.
 
 참고로, 학습 최고 설정을 300개에 적용했다면(적용하지 않음):
 
@@ -110,7 +112,7 @@
 | 판정 보류 | 61 | 61 |
 | 근거 부족 | 91 | 41 |
 
-근거 부족 → 자동화 의심 50개, 에피소드 근거 → 정황 강함 8개. 아비트라지 단계 합(25)은 그대로다. 근거 부족 91개 중 50개가 자동화 의심으로 오르는데, 이것이 맞는지 판단할 음성 라벨이 없다.
+근거 부족 → 자동화 의심 50개, 에피소드 근거 → 정황 강함 8개. 기준점은 정황 강함 조건에도 쓰이므로 아비트라지 단계 안의 구성도 바뀐다(합 25 는 그대로). 근거 부족 91개 중 50개가 자동화 의심으로 오르는데, 이것이 맞는지 판단할 음성 라벨이 없다.
 
 ### 2.5 보정을 끝내려면
 
@@ -137,5 +139,7 @@ python3 data-pipeline/calibrate_screen.py --report $R/repro/calibration_populati
 python3 data-pipeline/repro_check.py --data $R
 python3 mockup-data/export_calibration.py
 ```
+
+`calibrate_screen.py` 는 `--stage-report` 와 `--direct-evidence` 를 함께 줘야 하고, 현재 값으로 다시 센 단계가 보고서와 다르면 멈춘다. 다른 갈래가 판정 코드(`REQUIRED_CODE` 9개 파일)를 고치면 v8 보고서의 코드 해시 검사가 실패하므로, 통합 뒤에는 보고서를 다시 만든 다음 `repro_check.py` → `export_calibration.py` 순서로 다시 돌린다.
 
 결과 파일은 `radius-data/repro/`(레포 밖), 화면 데이터는 `mockup-data/calibration.json`(주소를 가림, 거래 해시 없음)이다.

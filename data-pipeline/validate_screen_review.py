@@ -3,7 +3,9 @@
 검사 묶음 (중간보고서 7.6 이 남긴 허점 보완 포함):
 - 빈 보고서·필수 해시 누락이면 실패 (nonempty:*, required_hash:*)
 - 원문 캐시와 manifest 의 수집 범위(종료 블록)가 다르면 실패 (manifest:*, cache_range:*)
-- 서로 다른 종료 블록·서로 다른 직접 근거 문서가 섞이면 실패 (snapshot:*)
+- 서로 다른 종료 블록·서로 다른 직접 근거 문서가 섞이거나, 직접 근거 문서가 manifest 보다 뒤 시점이면 실패 (snapshot:*)
+- 주소 행이 겹치거나, 대표 사례가 같은 주소의 주소 행과 다르거나, 표시 단계가 scoring 과 다르면 실패
+  (population:*, selected:*, scoring:*)
 - 직접 근거를 쓴 보고서는 그 결과 문서 없이 통과하지 않는다 (direct:*)
 - 이력이 빈 주소는 판정 보류여야 한다 (empty_history_pending)
 - 근거 거래 해시는 0x+64 hex 여야 한다 (hash_format)
@@ -46,6 +48,13 @@ def validate(report, raw_dir, direct=None):
         check('code_sha256:'+file,hashlib.sha256((sa.ROOT/file).read_bytes()).hexdigest()==expected)
     check('required_hash:reference_sha256',is_sha(report.get('reference_sha256')))
     live=[r for r in population if r.get('group')!='error']
+    # 주소 행이 겹치면 단계별 개수가 부풀어도 모른다. 대표 사례는 같은 주소의 주소 행과 같아야 하고,
+    # 표시용 단계·문구·점수(group·assessment·automation_score)는 scoring 에서 나온 값이어야 한다.
+    check('population:unique_addresses',len({r.get('address') for r in population})==len(population))
+    by_address={r.get('address'):r for r in population}
+    check('selected:matches_population',all(case.get('current')==by_address.get((case.get('current') or {}).get('address')) for case in selected))
+    check('scoring:display_fields',all(r['group']==r['scoring'].get('level') and r.get('assessment')==r['scoring'].get('label')
+                                       and r.get('automation_score')==r['scoring'].get('score') for r in live if 'scoring' in r))
     check('required_hash:population_source_sha256',all(is_sha(r.get('source_sha256')) for r in live if r.get('records')))
     # manifest: 원문 캐시를 받은 범위. 보고서에 적힌 범위와 폴더의 manifest 가 같아야 한다.
     manifest_path=raw_dir.parent/'collection_manifest.json'
@@ -64,6 +73,10 @@ def validate(report, raw_dir, direct=None):
         if direct is not None:
             dend=direct.get('to_block')
             check('snapshot:direct_within_to_block',isinstance(dend,int) and all(e.get('block_number',dend+1)<=dend for e in direct.get('episodes',[])))
+            # 직접 근거 문서는 주소 수집(manifest)보다 같거나 앞선 시점이어야 한다. 뒤면 수집 뒤의 거래(미래 정보)가 판정에 들어간다.
+            # 실제: 직접 근거 v2 53,182,362 < 300개 수집 53,200,187 (시점이 다르고, 앞선 쪽만 허용)
+            check('snapshot:direct_not_after_manifest',end is not None and isinstance(dend,int) and dend<=end
+                  and all(isinstance(e.get('block_number'),int) and e['block_number']<=end for e in direct.get('episodes',[])))
     check('empty_history_pending',all(r.get('group')=='pending_data' for r in live if r.get('records')==0))
     check('hash_format:population_validated',all(is_tx(h) for r in live for h in (r.get('direct_evidence') or {}).get('validated_tx_hashes',[])))
     from screen_flows import investigate

@@ -48,7 +48,8 @@ def decide(validation_current, validation_proposal, counts, proposal_config):
     """보류(검증) 분할 근거가 있을 때만 새 설정을 권한다. 아니면 현재 값을 유지한다."""
     pos,neg=counts['positive'],counts['negative']
     if pos<MIN_PER_CLASS or neg<MIN_PER_CLASS:
-        return dict(apply=False,config=DEFAULT,reason=f'보류 분할의 양성 {pos}개·음성 {neg}개로 각각 {MIN_PER_CLASS}개 미만이라 비교 근거가 부족함. 현재 값 유지')
+        short='·'.join(f'{name} {n}개' for name,n in (('양성',pos),('음성',neg)) if n<MIN_PER_CLASS)  # 실제로 모자란 쪽만 적는다
+        return dict(apply=False,config=DEFAULT,reason=f'보류 분할의 {short}가 {MIN_PER_CLASS}개 미만이라 비교 근거가 부족함. 현재 값 유지')
     if proposal_config==DEFAULT:
         return dict(apply=False,config=DEFAULT,reason='학습 분할에서 고른 설정이 현재 값과 같음')
     better=validation_proposal['f1']>validation_current['f1'] and validation_proposal['fp']<=validation_current['fp']
@@ -92,7 +93,7 @@ def evaluate(population, labels):
                 proposal=best,validation=validation,candidates=candidates,current=current,label_counts=counts,
                 ties=sum(c['train']['f1']==best['train']['f1'] and c['train']['fp']==best['train']['fp'] for c in candidates),
                 decision=decide(current['validation'],validation,counts['validation'],best['config']),
-                note='Automation evaluation only. Reviewer labels and sample size must be assessed before adopting weights; arbitrage gates unchanged.')
+                note='Automation evaluation only. Reviewer labels and sample size must be assessed before adopting weights. The threshold also gates arbitrage_strong, so a new config can move addresses between arbitrage stages (see stages).')
 
 
 def main():
@@ -100,15 +101,21 @@ def main():
     ap.add_argument('--labels',type=Path,required=True);ap.add_argument('--output',type=Path,required=True)
     ap.add_argument('--stage-report',type=Path,help='단계 변화를 볼 review_report.json (예: deliverables-v8-direct)')
     ap.add_argument('--direct-evidence',type=Path,help='그 보고서를 만들 때 쓴 direct_evidence.py results.json')
-    args=ap.parse_args();r=json.loads(args.report.read_text());population=r.get('population',r.get('results',[]))
+    args=ap.parse_args()
+    if bool(args.stage_report)!=bool(args.direct_evidence):  # 직접 근거 없이 단계를 다시 세면 아비트라지 단계가 사라진다
+        ap.error('--stage-report 와 --direct-evidence 는 함께 줘야 함')
+    r=json.loads(args.report.read_text());population=r.get('population',r.get('results',[]))
     if not args.labels.exists():
         args.labels.write_text(json.dumps([dict(address=x['address'],automation_label=None,split=None,
             reviewer=None,evidence_tx_hashes=[],rationale=None) for x in population],ensure_ascii=False,indent=2))
     result=evaluate(population,json.loads(args.labels.read_text()))
     if args.stage_report and result['status']=='evaluated_proposal':
         stage_pop=json.loads(args.stage_report.read_text())['population']
-        direct=json.loads(args.direct_evidence.read_text()) if args.direct_evidence else None
+        direct=json.loads(args.direct_evidence.read_text())
         now=stage_counts(stage_pop,DEFAULT,direct); new=stage_counts(stage_pop,result['proposal']['config'],direct)
+        reported=Counter(x['group'] for x in stage_pop if x.get('group')!='error')
+        if Counter(now.values())!=reported:  # 현재 값으로 다시 센 단계가 보고서와 다르면 비교 자체가 틀린다
+            raise SystemExit(f'current stages {dict(Counter(now.values()))} != report {dict(reported)}; wrong --direct-evidence?')
         result['stages']=dict(report_counts=dict(Counter(x['group'] for x in stage_pop)),current=dict(Counter(now.values())),
                               proposal=dict(Counter(new.values())),applied=dict(Counter((now if result['decision']['config']==DEFAULT else new).values())),
                               transitions={f'{a}->{b}':n for (a,b),n in sorted(Counter((now[x],new[x]) for x in now if now[x]!=new[x]).items())})
