@@ -129,6 +129,10 @@ def load_template(path):
 tpl_path = sys.argv[2] if len(sys.argv) > 2 else "app"
 if not pathlib.Path(tpl_path).is_dir():
     data["screen"] = data["verify"] = data["criteriaInputs"] = data["direct"] = data["answerEval"] = data["liquidation"] = data["sandwich"] = data["model"] = None  # story.html(단일 템플릿)은 주소 검사·검증 화면이 없어 싣지 않는다
+# 운영 주체 그래프·행동 패턴 (operator_graph.py, patterns.py 의 --public 출력). 앱 템플릿일 때만 싣고, 화면은 이 값을 그대로 쓴다.
+for key, name in (("operatorGraph", "operator_graph.json"), ("patterns", "patterns.json")):
+    p = pathlib.Path(__file__).resolve().parent / name
+    data[key] = json.load(open(p, encoding="utf-8")) if p.exists() and pathlib.Path(tpl_path).is_dir() else None
 tpl = load_template(tpl_path)
 tpl = tpl.replace("/*__RULES__*/", open("rules.js", encoding="utf-8").read())
 out = tpl.replace("__DATA__", json.dumps(data, ensure_ascii=False, separators=(",",":")).replace("</", "<\\/"))

@@ -1,0 +1,5599 @@
+{
+ "version": "operator-graph-v1",
+ "meta": {
+  "generated_at": "2026-11-14T11:53:51.526319+00:00",
+  "to_block": 53182362,
+  "offline": true,
+  "code_sha256": {
+   "operator_graph.py": "a0baba993d2bf95bcc1023165d942b8411f5917fec70b1501b72eab13d311bf2",
+   "direct_evidence.py": "5d147868d9b1846a44528a9218ceb45386cf20deb0f198d5b2b3adb95d295c0a",
+   "pipeline.py": "7482b8ab34ad356ecb9adb11ec84ef9b3235c5bd65189ed9a513cdf88992d02d"
+  },
+  "requests": {
+   "new": 0,
+   "by_method": {},
+   "cache_lookups": {
+    "own": 1207,
+    "shared": 142
+   },
+   "http": 0,
+   "retried": 0
+  },
+  "seconds": 8.7,
+  "parameters": {
+   "repeat_share": 0.8,
+   "repeat_min_sends": 20,
+   "top_peers": 3,
+   "common_funder": 10,
+   "pair_limit": 30,
+   "hour_sim_high": 0.98
+  },
+  "scope": "확인 간선(confirmed)과 CLUSTER_RULES 로만 묶음을 만든다. 같은 운영자로 확정하지 않는다. 내부 거래(trace)를 볼 수 없어 컨트랙트가 보낸 ETH·배포자는 보지 않았다.",
+  "collection_runs": [
+   {
+    "run": 1,
+    "new": 158,
+    "by_method": null,
+    "http": null,
+    "retried": null,
+    "note": "eth_getCode 에서 429 재시도(6회) 소진으로 중단. 그때 캐시에 남은 429 오류 응답 1건은 지움. 나머지 응답은 그대로 재사용",
+    "at": "2026-11-14T10:39Z"
+   },
+   {
+    "run": 2,
+    "new": 1047,
+    "by_method": {
+     "eth_getCode": 617,
+     "eth_call": 77,
+     "alchemy_getAssetTransfers": 353
+    },
+    "http": 1212,
+    "retried": 165,
+    "note": "완료",
+    "at": "2026-11-14T10:57:10.524879+00:00"
+   }
+  ],
+  "collection_requests": 1205
+ },
+ "node_kinds": {
+  "token": 6257,
+  "unknown": 16306,
+  "contract": 405,
+  "eoa": 760,
+  "pool": 1019
+ },
+ "edge_counts": {
+  "calls:confirmed": 643,
+  "gas_funding:confirmed": 297,
+  "hardcoded:confirmed": 24,
+  "owner:confirmed": 24,
+  "pool_token:confirmed": 2041,
+  "same_funder:inferred": 409,
+  "shared_contract:inferred": 270,
+  "transfer:confirmed": 74721,
+  "uses_pool:confirmed": 1977
+ },
+ "rules": {
+  "K1_owner": "컨트랙트의 owner() 값이 그 주소 (owner 간선)",
+  "K2_hardcoded_caller": "EOA 가 컨트랙트를 호출하고, 그 EOA 주소가 컨트랙트 바이트코드에 박혀 있음 (calls + hardcoded)",
+  "K3_funded_by_owner": "EOA 가 컨트랙트를 호출하고, 그 컨트랙트 owner 에게서 ETH 를 직접 받음 (calls + owner + transfer)"
+ },
+ "edge_kinds": {
+  "calls": {
+   "level": "confirmed",
+   "text": "EOA 가 주소로 거래를 보냄 (호출). 횟수 = 서로 다른 거래 해시 수"
+  },
+  "transfer": {
+   "level": "confirmed",
+   "text": "주소 간 ETH·토큰 이동 (거래 해시)"
+  },
+  "gas_funding": {
+   "level": "confirmed",
+   "text": "이 EOA 가 처음 받은 ETH 를 보낸 주소 (외부 거래 기준)"
+  },
+  "owner": {
+   "level": "confirmed",
+   "text": "컨트랙트 owner() 를 고정 블록에서 읽은 값"
+  },
+  "hardcoded": {
+   "level": "confirmed",
+   "text": "컨트랙트 바이트코드에 EOA 주소 20바이트가 박혀 있음"
+  },
+  "uses_pool": {
+   "level": "confirmed",
+   "text": "검증기가 영수증 로그로 해석한 스왑이 이 풀을 지남"
+  },
+  "pool_token": {
+   "level": "confirmed",
+   "text": "풀의 스왑 다리가 이 토큰을 주고받음"
+  },
+  "shared_contract": {
+   "level": "inferred",
+   "text": "두 EOA 가 같은 봇 후보 컨트랙트를 송신의 80% 이상 호출"
+  },
+  "same_funder": {
+   "level": "inferred",
+   "text": "두 EOA 가 처음 받은 ETH 의 송신자가 같음"
+  }
+ },
+ "sets": {
+  "random300": 300,
+  "known_arb5": 5,
+  "controls_automation": 5,
+  "controls_human": 3,
+  "other_callers": 9
+ },
+ "bot_contracts": 77,
+ "owners": {
+  "reverted_or_error:3": 40,
+  "ok": 24,
+  "not_an_address": 13
+ },
+ "funding": {
+  "found": 297,
+  "total": 314
+ },
+ "clusters": [
+  {
+   "id": "OP-001",
+   "rules": [
+    "K1_owner",
+    "K2_hardcoded_caller",
+    "K3_funded_by_owner"
+   ],
+   "members": [
+    {
+     "id": "0x1f6791653247bf9c8c09598e6b1a1aec3aaec957",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0x35286f064dc568b9e42ea6e9ffc322c6e295b04d",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0x375d2724ef4ba9fc95b5fac5e0f17b12d80ea179",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0xa042c9e0e7a9465a11593a8884dd42b22003745d",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0xa24d2af7b9d58579225800b32111d71fb34643c9",
+     "masked": false,
+     "kind": "eoa",
+     "group": "funder",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0xadf2a19b7cb2a8902ff34eec56fa12cc84694b5c",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0xbb82a19549d5c8164c7f8be677ba899d3585de69",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0xbdf95f4b3a080ca6399eccef4c5d5de0324e3687",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0xc0b9104433cbc965962c7bd8eb5447a09b4009f6",
+     "masked": false,
+     "kind": "contract",
+     "group": null,
+     "code_bytes": 24418,
+     "public_name": null
+    },
+    {
+     "id": "0xf5b79776b7396daf86aebc04fe7a1dbc8c151413",
+     "masked": false,
+     "kind": "contract",
+     "group": null,
+     "code_bytes": 12409,
+     "public_name": null
+    }
+   ],
+   "links": [
+    {
+     "rule": "K1_owner",
+     "a": "0xa24d2af7b9d58579225800b32111d71fb34643c9",
+     "b": "0xc0b9104433cbc965962c7bd8eb5447a09b4009f6",
+     "edges": [
+      "e75679"
+     ]
+    },
+    {
+     "rule": "K1_owner",
+     "a": "0xa24d2af7b9d58579225800b32111d71fb34643c9",
+     "b": "0xf5b79776b7396daf86aebc04fe7a1dbc8c151413",
+     "edges": [
+      "e75684"
+     ]
+    },
+    {
+     "rule": "K3_funded_by_owner",
+     "a": "0x1f6791653247bf9c8c09598e6b1a1aec3aaec957",
+     "b": "0xf5b79776b7396daf86aebc04fe7a1dbc8c151413",
+     "edges": [
+      "e13413",
+      "e75684",
+      "e75408"
+     ]
+    },
+    {
+     "rule": "K2_hardcoded_caller",
+     "a": "0x35286f064dc568b9e42ea6e9ffc322c6e295b04d",
+     "b": "0xc0b9104433cbc965962c7bd8eb5447a09b4009f6",
+     "edges": [
+      "e19638",
+      "e75702"
+     ]
+    },
+    {
+     "rule": "K2_hardcoded_caller",
+     "a": "0x375d2724ef4ba9fc95b5fac5e0f17b12d80ea179",
+     "b": "0xc0b9104433cbc965962c7bd8eb5447a09b4009f6",
+     "edges": [
+      "e20338",
+      "e75703"
+     ]
+    },
+    {
+     "rule": "K2_hardcoded_caller",
+     "a": "0xa042c9e0e7a9465a11593a8884dd42b22003745d",
+     "b": "0xc0b9104433cbc965962c7bd8eb5447a09b4009f6",
+     "edges": [
+      "e53212",
+      "e75704"
+     ]
+    },
+    {
+     "rule": "K2_hardcoded_caller",
+     "a": "0xadf2a19b7cb2a8902ff34eec56fa12cc84694b5c",
+     "b": "0xc0b9104433cbc965962c7bd8eb5447a09b4009f6",
+     "edges": [
+      "e55283",
+      "e75705"
+     ]
+    },
+    {
+     "rule": "K2_hardcoded_caller",
+     "a": "0xbb82a19549d5c8164c7f8be677ba899d3585de69",
+     "b": "0xc0b9104433cbc965962c7bd8eb5447a09b4009f6",
+     "edges": [
+      "e59579",
+      "e75706"
+     ]
+    },
+    {
+     "rule": "K3_funded_by_owner",
+     "a": "0xbdf95f4b3a080ca6399eccef4c5d5de0324e3687",
+     "b": "0xf5b79776b7396daf86aebc04fe7a1dbc8c151413",
+     "edges": [
+      "e60121",
+      "e75684",
+      "e75709"
+     ]
+    }
+   ],
+   "edges": [
+    {
+     "id": "e13413",
+     "kind": "calls",
+     "level": "confirmed",
+     "src": "0x1f6791653247bf9c8c09598e6b1a1aec3aaec957",
+     "dst": "0xf5b79776b7396daf86aebc04fe7a1dbc8c151413",
+     "count": 6000,
+     "share": 1.0,
+     "asset": null,
+     "tx": [
+      "0x788a8c1024b1fdebdd5a5d2c0b2b8b8c89e9393d03533f29ec0c052745d640ce",
+      "0x624a419c28f2d1ab98f3d2f2f420e2b9fca88a0bbb003fe7ae9b36f8070d86e9",
+      "0xd698e1daaedfcf2ae487524cc7fc98029dba9bb9bb47fbfadd842e001ceaa23a"
+     ],
+     "source_sha256": "0fb6711fa6fda2f71578fab200a8f315cd292de812330bab559175389e839d10",
+     "hour_similarity": null
+    },
+    {
+     "id": "e19638",
+     "kind": "calls",
+     "level": "confirmed",
+     "src": "0x35286f064dc568b9e42ea6e9ffc322c6e295b04d",
+     "dst": "0xc0b9104433cbc965962c7bd8eb5447a09b4009f6",
+     "count": 6000,
+     "share": 1.0,
+     "asset": null,
+     "tx": [
+      "0x0c2b20f9fe034ef918744c059c52b25188ceccfefd3a18c5b6006ed045066fc1",
+      "0xdfc173dc293906a7d7566d3f599d424efaf285f907c98b2aa45c014127767a41",
+      "0x45cc615267bec9cf16248959d7a266d1060390db7dc16b42203df4d4b33d9b60"
+     ],
+     "source_sha256": "24705deb7561978453dcbce05b46ccd445f5a13c2f108e95b9077ea23d74a613",
+     "hour_similarity": null
+    },
+    {
+     "id": "e20338",
+     "kind": "calls",
+     "level": "confirmed",
+     "src": "0x375d2724ef4ba9fc95b5fac5e0f17b12d80ea179",
+     "dst": "0xc0b9104433cbc965962c7bd8eb5447a09b4009f6",
+     "count": 6000,
+     "share": 1.0,
+     "asset": null,
+     "tx": [
+      "0x39b47aa4bdb57eecc439a920fbeabcc3fcdfa862393e4cc5b9f3b8fb7228527e",
+      "0x729f0e91807b2358d30f570b0060635a6c697bc8bb1e4912c13641a2ea0a11ff",
+      "0xbd6922eb5c8b983990acc37b0c9e8098cb3f4226243806861a8e24cd2cd1ca0e"
+     ],
+     "source_sha256": "7a44e64ecb99d4d93ff7b158e114bdca9d1c6a36686e1a273947ca0d3f6d7eb0",
+     "hour_similarity": null
+    },
+    {
+     "id": "e53212",
+     "kind": "calls",
+     "level": "confirmed",
+     "src": "0xa042c9e0e7a9465a11593a8884dd42b22003745d",
+     "dst": "0xc0b9104433cbc965962c7bd8eb5447a09b4009f6",
+     "count": 6000,
+     "share": 1.0,
+     "asset": null,
+     "tx": [
+      "0x69dd95d94ace92e3302273da9626ef2101d36c7785a0bb4cf3f567e8fe0114ba",
+      "0x4279b2c542cd3282cf311046d9f6a647dabd3dc0a5367c4043023bb02ed4db39",
+      "0x4679d152c0a43ddd3077c688def5e3f7195cd4bbdd80980fa84534e65663c5f5"
+     ],
+     "source_sha256": "a31b048be5cf3cdeda7c30f795bb72068faa6adcf45f2fd9ddfc4f5b25951cf2",
+     "hour_similarity": null
+    },
+    {
+     "id": "e55283",
+     "kind": "calls",
+     "level": "confirmed",
+     "src": "0xadf2a19b7cb2a8902ff34eec56fa12cc84694b5c",
+     "dst": "0xc0b9104433cbc965962c7bd8eb5447a09b4009f6",
+     "count": 6000,
+     "share": 1.0,
+     "asset": null,
+     "tx": [
+      "0xa3e9d3d23f6a19e00ec53f3c27c0e4db0296775a2af64f1f75e5979cde480d7f",
+      "0xc3afc6e6091872e33624dc08bb11f8641514f83e61d500507f4c52f919ee3f98",
+      "0xc2672b8b1238446516319eb923a739153bac446eed38ebf37bb13e0ad266264c"
+     ],
+     "source_sha256": "08cdb0d7579698c0ed2230414c38bd1105bb1ae754ad06cf133a6fcc1563d3bd",
+     "hour_similarity": null
+    },
+    {
+     "id": "e59579",
+     "kind": "calls",
+     "level": "confirmed",
+     "src": "0xbb82a19549d5c8164c7f8be677ba899d3585de69",
+     "dst": "0xc0b9104433cbc965962c7bd8eb5447a09b4009f6",
+     "count": 6000,
+     "share": 1.0,
+     "asset": null,
+     "tx": [
+      "0x9da2e46c9081527240feef86bc524c26c8e42abe4b65c18b2533da6e90d35724",
+      "0x145257a61e13e58d6ddb89155dcc2b5dcc73fddc7094ee0c119c00b4aca301b9",
+      "0x9057408e2516b2d51932c5f88692cdb080b8ca85ce3fcbb7ffe25dfaf2c0b5cb"
+     ],
+     "source_sha256": "d8a0644756d2c1bca0803a1ec6ca54655fecff6daadd09434a932c13ceff1495",
+     "hour_similarity": null
+    },
+    {
+     "id": "e60121",
+     "kind": "calls",
+     "level": "confirmed",
+     "src": "0xbdf95f4b3a080ca6399eccef4c5d5de0324e3687",
+     "dst": "0xf5b79776b7396daf86aebc04fe7a1dbc8c151413",
+     "count": 6000,
+     "share": 1.0,
+     "asset": null,
+     "tx": [
+      "0xc64e08c8cef6ac7a127483223f41cb6644fd94cc908807f99f13e6dacbf360c9",
+      "0x8560bfcd8b1094568e75bfa97dc5e0713669582f6c721da7755598669db21de4",
+      "0x983055c54b6930d876fc64be920e43ac2a99d7fa0f4747dd26f02d3c621da150"
+     ],
+     "source_sha256": "175d21aa608f90575232ae98f588eafd0c230855afca9ae4193ba873b8ef288b",
+     "hour_similarity": null
+    },
+    {
+     "id": "e75408",
+     "kind": "gas_funding",
+     "level": "confirmed",
+     "src": "0xa24d2af7b9d58579225800b32111d71fb34643c9",
+     "dst": "0x1f6791653247bf9c8c09598e6b1a1aec3aaec957",
+     "count": null,
+     "share": null,
+     "asset": "eth",
+     "tx": [
+      "0x244fcc805e2fed626553e66429dc6e993b9576dea3b35340fe66c7c8db8f81cc"
+     ],
+     "source_sha256": "ce8f143505948b583e68f85c06d5f5cd0ad85be7cf08ff8b926a241af414fe05",
+     "hour_similarity": null
+    },
+    {
+     "id": "e75679",
+     "kind": "owner",
+     "level": "confirmed",
+     "src": "0xa24d2af7b9d58579225800b32111d71fb34643c9",
+     "dst": "0xc0b9104433cbc965962c7bd8eb5447a09b4009f6",
+     "count": null,
+     "share": null,
+     "asset": null,
+     "tx": [],
+     "source_sha256": "81b3fad7f96eed9f45db62c189470ee94032c2bfa9ba35b53a75ff0b3293d2c1",
+     "hour_similarity": null
+    },
+    {
+     "id": "e75684",
+     "kind": "owner",
+     "level": "confirmed",
+     "src": "0xa24d2af7b9d58579225800b32111d71fb34643c9",
+     "dst": "0xf5b79776b7396daf86aebc04fe7a1dbc8c151413",
+     "count": null,
+     "share": null,
+     "asset": null,
+     "tx": [],
+     "source_sha256": "81b3fad7f96eed9f45db62c189470ee94032c2bfa9ba35b53a75ff0b3293d2c1",
+     "hour_similarity": null
+    },
+    {
+     "id": "e75702",
+     "kind": "hardcoded",
+     "level": "confirmed",
+     "src": "0xc0b9104433cbc965962c7bd8eb5447a09b4009f6",
+     "dst": "0x35286f064dc568b9e42ea6e9ffc322c6e295b04d",
+     "count": null,
+     "share": null,
+     "asset": null,
+     "tx": [],
+     "source_sha256": "711f6ed4b9dfdba8b2d80a84cf24ddfc06ef05206962e1a648b005e8fc303463",
+     "hour_similarity": null
+    },
+    {
+     "id": "e75703",
+     "kind": "hardcoded",
+     "level": "confirmed",
+     "src": "0xc0b9104433cbc965962c7bd8eb5447a09b4009f6",
+     "dst": "0x375d2724ef4ba9fc95b5fac5e0f17b12d80ea179",
+     "count": null,
+     "share": null,
+     "asset": null,
+     "tx": [],
+     "source_sha256": "711f6ed4b9dfdba8b2d80a84cf24ddfc06ef05206962e1a648b005e8fc303463",
+     "hour_similarity": null
+    },
+    {
+     "id": "e75704",
+     "kind": "hardcoded",
+     "level": "confirmed",
+     "src": "0xc0b9104433cbc965962c7bd8eb5447a09b4009f6",
+     "dst": "0xa042c9e0e7a9465a11593a8884dd42b22003745d",
+     "count": null,
+     "share": null,
+     "asset": null,
+     "tx": [],
+     "source_sha256": "711f6ed4b9dfdba8b2d80a84cf24ddfc06ef05206962e1a648b005e8fc303463",
+     "hour_similarity": null
+    },
+    {
+     "id": "e75705",
+     "kind": "hardcoded",
+     "level": "confirmed",
+     "src": "0xc0b9104433cbc965962c7bd8eb5447a09b4009f6",
+     "dst": "0xadf2a19b7cb2a8902ff34eec56fa12cc84694b5c",
+     "count": null,
+     "share": null,
+     "asset": null,
+     "tx": [],
+     "source_sha256": "711f6ed4b9dfdba8b2d80a84cf24ddfc06ef05206962e1a648b005e8fc303463",
+     "hour_similarity": null
+    },
+    {
+     "id": "e75706",
+     "kind": "hardcoded",
+     "level": "confirmed",
+     "src": "0xc0b9104433cbc965962c7bd8eb5447a09b4009f6",
+     "dst": "0xbb82a19549d5c8164c7f8be677ba899d3585de69",
+     "count": null,
+     "share": null,
+     "asset": null,
+     "tx": [],
+     "source_sha256": "711f6ed4b9dfdba8b2d80a84cf24ddfc06ef05206962e1a648b005e8fc303463",
+     "hour_similarity": null
+    },
+    {
+     "id": "e75709",
+     "kind": "transfer",
+     "level": "confirmed",
+     "src": "0xa24d2af7b9d58579225800b32111d71fb34643c9",
+     "dst": "0xbdf95f4b3a080ca6399eccef4c5d5de0324e3687",
+     "count": 1,
+     "share": null,
+     "asset": "eth",
+     "tx": [
+      "0xa2809ebc4a2c394562f25328c2e063a37c69f93752ca9ab33de08467548172ec"
+     ],
+     "source_sha256": "b76c815df2bd7402d6edb16d3016e03cda801d09004ec6619964eb81ee0ad883",
+     "hour_similarity": null
+    }
+   ]
+  },
+  {
+   "id": "OP-002",
+   "rules": [
+    "K2_hardcoded_caller"
+   ],
+   "members": [
+    {
+     "id": "0x0e74f8176b034076714d541b825a3a647409d21c",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0x33544423350f6ab2cfc3e146ac5ca4e4e1d56f86",
+     "masked": false,
+     "kind": "contract",
+     "group": null,
+     "code_bytes": 24057,
+     "public_name": null
+    },
+    {
+     "id": "0x95243345a01faec425893445c03c97ac36ac220b",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0xb360413e033070bd498d1c819d81cdc78e294d19",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0xe0aaed77879c424457c1d026f1b53b1bdc243f88",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    }
+   ],
+   "links": [
+    {
+     "rule": "K2_hardcoded_caller",
+     "a": "0x0e74f8176b034076714d541b825a3a647409d21c",
+     "b": "0x33544423350f6ab2cfc3e146ac5ca4e4e1d56f86",
+     "edges": [
+      "e7789",
+      "e75686"
+     ]
+    },
+    {
+     "rule": "K2_hardcoded_caller",
+     "a": "0x95243345a01faec425893445c03c97ac36ac220b",
+     "b": "0x33544423350f6ab2cfc3e146ac5ca4e4e1d56f86",
+     "edges": [
+      "e51416",
+      "e75687"
+     ]
+    },
+    {
+     "rule": "K2_hardcoded_caller",
+     "a": "0xb360413e033070bd498d1c819d81cdc78e294d19",
+     "b": "0x33544423350f6ab2cfc3e146ac5ca4e4e1d56f86",
+     "edges": [
+      "e56750",
+      "e75688"
+     ]
+    },
+    {
+     "rule": "K2_hardcoded_caller",
+     "a": "0xe0aaed77879c424457c1d026f1b53b1bdc243f88",
+     "b": "0x33544423350f6ab2cfc3e146ac5ca4e4e1d56f86",
+     "edges": [
+      "e70179",
+      "e75689"
+     ]
+    }
+   ],
+   "edges": [
+    {
+     "id": "e7789",
+     "kind": "calls",
+     "level": "confirmed",
+     "src": "0x0e74f8176b034076714d541b825a3a647409d21c",
+     "dst": "0x33544423350f6ab2cfc3e146ac5ca4e4e1d56f86",
+     "count": 6000,
+     "share": 1.0,
+     "asset": null,
+     "tx": [
+      "0x496be5e5f7763b7614c8c9b24013449a33b32bbe97221dd4538b4094870208e0",
+      "0x749163acae86db00318a9d982d8211815cf58b907bef1b35a354ebd8e5ee1daf",
+      "0x6be3c2bca2a24808c3838bf43f3ab5ef973e32d7015419862979ca97cc39103e"
+     ],
+     "source_sha256": "3d528a7e4cf5c1a5d7fdab1a14f130cc96c48e8473e2d394a78d9cceeda1e9df",
+     "hour_similarity": null
+    },
+    {
+     "id": "e51416",
+     "kind": "calls",
+     "level": "confirmed",
+     "src": "0x95243345a01faec425893445c03c97ac36ac220b",
+     "dst": "0x33544423350f6ab2cfc3e146ac5ca4e4e1d56f86",
+     "count": 6000,
+     "share": 1.0,
+     "asset": null,
+     "tx": [
+      "0x2274e18e566c3d90711037958287976b7116e0212ea11c7f02a14389dfbbc9a3",
+      "0x4e9a881d4034ccbbf166b36eba70f64dc4e0bbacafc6d3d17c10a7f0a2fc0941",
+      "0xd40a1afbd250f90f1befa2a98bad51ba174d574d1c687353184b5525ae2c33ab"
+     ],
+     "source_sha256": "a8b4eb333f5617088feb22fa7d1cb82a301c55bc461c310f891e0950d31f8b84",
+     "hour_similarity": null
+    },
+    {
+     "id": "e56750",
+     "kind": "calls",
+     "level": "confirmed",
+     "src": "0xb360413e033070bd498d1c819d81cdc78e294d19",
+     "dst": "0x33544423350f6ab2cfc3e146ac5ca4e4e1d56f86",
+     "count": 6000,
+     "share": 1.0,
+     "asset": null,
+     "tx": [
+      "0xe435e32c774fb7e8f7e8785ed0ba5ebfcd8d3a1c84b7472e9173f35a48c4c106",
+      "0x5644e25b47620f17996b13906c64480fe9a736c167045c60fca753077e93c31a",
+      "0x1c767bc9c70b3d0d68235cc25c7b16d8e9273342fa985fc9ec90b5aecf1a54a7"
+     ],
+     "source_sha256": "c851e57f642f231b90ca7a7651ea4a03819d61d948ea553e71fbf7b4bded72b2",
+     "hour_similarity": null
+    },
+    {
+     "id": "e70179",
+     "kind": "calls",
+     "level": "confirmed",
+     "src": "0xe0aaed77879c424457c1d026f1b53b1bdc243f88",
+     "dst": "0x33544423350f6ab2cfc3e146ac5ca4e4e1d56f86",
+     "count": 6000,
+     "share": 1.0,
+     "asset": null,
+     "tx": [
+      "0xa8d1f43d7427d00fc94ac30d5242d90aedfbe51a1d939f17d463b33ba60b286b",
+      "0xc357e22954cbc1455cd77f2c76867562facd3fa9fde4a4320147c5419db300ef",
+      "0xe9dcd784cdd4797a181b9d53a794f9ac44da31cb2678ff2dde991d6ca77bf4f9"
+     ],
+     "source_sha256": "c417c9fdfc9107751bf068be3cf0e002d7efc2cefddd5ecf1715f6c7178aec57",
+     "hour_similarity": null
+    },
+    {
+     "id": "e75686",
+     "kind": "hardcoded",
+     "level": "confirmed",
+     "src": "0x33544423350f6ab2cfc3e146ac5ca4e4e1d56f86",
+     "dst": "0x0e74f8176b034076714d541b825a3a647409d21c",
+     "count": null,
+     "share": null,
+     "asset": null,
+     "tx": [],
+     "source_sha256": "207d5b3994c665f8abe4acaaac6ba818e5e213da5bea741f99ea67c581a0217f",
+     "hour_similarity": null
+    },
+    {
+     "id": "e75687",
+     "kind": "hardcoded",
+     "level": "confirmed",
+     "src": "0x33544423350f6ab2cfc3e146ac5ca4e4e1d56f86",
+     "dst": "0x95243345a01faec425893445c03c97ac36ac220b",
+     "count": null,
+     "share": null,
+     "asset": null,
+     "tx": [],
+     "source_sha256": "207d5b3994c665f8abe4acaaac6ba818e5e213da5bea741f99ea67c581a0217f",
+     "hour_similarity": null
+    },
+    {
+     "id": "e75688",
+     "kind": "hardcoded",
+     "level": "confirmed",
+     "src": "0x33544423350f6ab2cfc3e146ac5ca4e4e1d56f86",
+     "dst": "0xb360413e033070bd498d1c819d81cdc78e294d19",
+     "count": null,
+     "share": null,
+     "asset": null,
+     "tx": [],
+     "source_sha256": "207d5b3994c665f8abe4acaaac6ba818e5e213da5bea741f99ea67c581a0217f",
+     "hour_similarity": null
+    },
+    {
+     "id": "e75689",
+     "kind": "hardcoded",
+     "level": "confirmed",
+     "src": "0x33544423350f6ab2cfc3e146ac5ca4e4e1d56f86",
+     "dst": "0xe0aaed77879c424457c1d026f1b53b1bdc243f88",
+     "count": null,
+     "share": null,
+     "asset": null,
+     "tx": [],
+     "source_sha256": "207d5b3994c665f8abe4acaaac6ba818e5e213da5bea741f99ea67c581a0217f",
+     "hour_similarity": null
+    }
+   ]
+  },
+  {
+   "id": "OP-003",
+   "rules": [
+    "K2_hardcoded_caller"
+   ],
+   "members": [
+    {
+     "id": "0x0274430f4f368b4b556552e4fe506accd4e3d8ce",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0x34af6f3bb250476a1ce71c24aa425c6a752f2c1b",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0x402e0d314fd6f55348df7cc478bab811826e3e91",
+     "masked": false,
+     "kind": "contract",
+     "group": null,
+     "code_bytes": 1971,
+     "public_name": null
+    },
+    {
+     "id": "0xcc105087eaae1b85f0d18732975ebcb20b7e4805",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    }
+   ],
+   "links": [
+    {
+     "rule": "K2_hardcoded_caller",
+     "a": "0x0274430f4f368b4b556552e4fe506accd4e3d8ce",
+     "b": "0x402e0d314fd6f55348df7cc478bab811826e3e91",
+     "edges": [
+      "e1373",
+      "e75690"
+     ]
+    },
+    {
+     "rule": "K2_hardcoded_caller",
+     "a": "0x34af6f3bb250476a1ce71c24aa425c6a752f2c1b",
+     "b": "0x402e0d314fd6f55348df7cc478bab811826e3e91",
+     "edges": [
+      "e19233",
+      "e75691"
+     ]
+    },
+    {
+     "rule": "K2_hardcoded_caller",
+     "a": "0xcc105087eaae1b85f0d18732975ebcb20b7e4805",
+     "b": "0x402e0d314fd6f55348df7cc478bab811826e3e91",
+     "edges": [
+      "e63990",
+      "e75692"
+     ]
+    }
+   ],
+   "edges": [
+    {
+     "id": "e1373",
+     "kind": "calls",
+     "level": "confirmed",
+     "src": "0x0274430f4f368b4b556552e4fe506accd4e3d8ce",
+     "dst": "0x402e0d314fd6f55348df7cc478bab811826e3e91",
+     "count": 6000,
+     "share": 1.0,
+     "asset": null,
+     "tx": [
+      "0xa5b3f636beaf53006ffd6f2092c6959fbe2e2e13f5ca36b49d1a4cb4d8910283",
+      "0x701aecb764827f6946c96b53e1d074cd688b14d98c24a1b555f4391dd730cb30",
+      "0xb3f0738181d127c873ff91de8888b848bfffc45edb7cea6cc58b795e4a6d9fa4"
+     ],
+     "source_sha256": "60f060366facbee5b45228afa3af5edc0ffc9b54233d89601679d7ec07dc1523",
+     "hour_similarity": null
+    },
+    {
+     "id": "e19233",
+     "kind": "calls",
+     "level": "confirmed",
+     "src": "0x34af6f3bb250476a1ce71c24aa425c6a752f2c1b",
+     "dst": "0x402e0d314fd6f55348df7cc478bab811826e3e91",
+     "count": 6000,
+     "share": 1.0,
+     "asset": null,
+     "tx": [
+      "0xf74add86cb5944c2c71fde005a85ea143dc0fbf70e7afed5b48d4c28e08cf613",
+      "0x6b40aeebaf8db8cf7aed93c809b59c91f403d85155a905c173d4a59349862d68",
+      "0xb9cf42518c9469c9fd583c193ac7eeda303c6a281e577f4346984151796d5e16"
+     ],
+     "source_sha256": "45779a1127fd9bba9b590a838084ea63e52a7dac331ab6c32f0eaeb48cbafb91",
+     "hour_similarity": null
+    },
+    {
+     "id": "e63990",
+     "kind": "calls",
+     "level": "confirmed",
+     "src": "0xcc105087eaae1b85f0d18732975ebcb20b7e4805",
+     "dst": "0x402e0d314fd6f55348df7cc478bab811826e3e91",
+     "count": 6000,
+     "share": 1.0,
+     "asset": null,
+     "tx": [
+      "0x6185b6a2d89b5198011dd235eae786e34f1eaecfcb4af799d9053837bf8294db",
+      "0xe6e9b2c2ade0595b5b19b82b7766b504ad2ffc3084447ea708af97d879e02900",
+      "0x6e97b6b9dab24f2d3da9a8bfb71282326c87404a004fdc70e74865f738574684"
+     ],
+     "source_sha256": "fd207c9cf1e6d06b25aab2bb2ae51136edcd08a82bff4a5b2553a47c0a2872b0",
+     "hour_similarity": null
+    },
+    {
+     "id": "e75690",
+     "kind": "hardcoded",
+     "level": "confirmed",
+     "src": "0x402e0d314fd6f55348df7cc478bab811826e3e91",
+     "dst": "0x0274430f4f368b4b556552e4fe506accd4e3d8ce",
+     "count": null,
+     "share": null,
+     "asset": null,
+     "tx": [],
+     "source_sha256": "c6055dcbab7a9060bb4e8503095aa584bd3f6186aec16f6b6f075aa57a5f987c",
+     "hour_similarity": null
+    },
+    {
+     "id": "e75691",
+     "kind": "hardcoded",
+     "level": "confirmed",
+     "src": "0x402e0d314fd6f55348df7cc478bab811826e3e91",
+     "dst": "0x34af6f3bb250476a1ce71c24aa425c6a752f2c1b",
+     "count": null,
+     "share": null,
+     "asset": null,
+     "tx": [],
+     "source_sha256": "c6055dcbab7a9060bb4e8503095aa584bd3f6186aec16f6b6f075aa57a5f987c",
+     "hour_similarity": null
+    },
+    {
+     "id": "e75692",
+     "kind": "hardcoded",
+     "level": "confirmed",
+     "src": "0x402e0d314fd6f55348df7cc478bab811826e3e91",
+     "dst": "0xcc105087eaae1b85f0d18732975ebcb20b7e4805",
+     "count": null,
+     "share": null,
+     "asset": null,
+     "tx": [],
+     "source_sha256": "c6055dcbab7a9060bb4e8503095aa584bd3f6186aec16f6b6f075aa57a5f987c",
+     "hour_similarity": null
+    }
+   ]
+  },
+  {
+   "id": "OP-004",
+   "rules": [
+    "K1_owner",
+    "K3_funded_by_owner"
+   ],
+   "members": [
+    {
+     "id": "0x15f65bebc4a160a7d4bb29c76dbc69d01c17cb2f",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0xd3f4a65e1f8a087fdd351cbcfeafa9da6bdd9fd7",
+     "masked": false,
+     "kind": "eoa",
+     "group": "funder",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0xda83cbf90a93dc763f0d9100c58046e278f8ce30",
+     "masked": false,
+     "kind": "contract",
+     "group": null,
+     "code_bytes": 9843,
+     "public_name": null
+    }
+   ],
+   "links": [
+    {
+     "rule": "K1_owner",
+     "a": "0xd3f4a65e1f8a087fdd351cbcfeafa9da6bdd9fd7",
+     "b": "0xda83cbf90a93dc763f0d9100c58046e278f8ce30",
+     "edges": [
+      "e75681"
+     ]
+    },
+    {
+     "rule": "K3_funded_by_owner",
+     "a": "0x15f65bebc4a160a7d4bb29c76dbc69d01c17cb2f",
+     "b": "0xda83cbf90a93dc763f0d9100c58046e278f8ce30",
+     "edges": [
+      "e10807",
+      "e75681",
+      "e10820"
+     ]
+    }
+   ],
+   "edges": [
+    {
+     "id": "e10807",
+     "kind": "calls",
+     "level": "confirmed",
+     "src": "0x15f65bebc4a160a7d4bb29c76dbc69d01c17cb2f",
+     "dst": "0xda83cbf90a93dc763f0d9100c58046e278f8ce30",
+     "count": 5999,
+     "share": 1.0,
+     "asset": null,
+     "tx": [
+      "0xdfd4e9c0fcd970b223de85d3fae3d1c985750901331d807faea68983b3ea5039",
+      "0x2de9b84c8f7cfae522842f0fde86d348dd6764534e1938a7461019ab418c02ba",
+      "0x10f69b5e820f4232a8c03c589b379181f815365c8e2ceeb7e210aa3c2354f32a"
+     ],
+     "source_sha256": "1221834c5514c072163858c3936a549a56f5f8781ac1e53c53e82108ede28073",
+     "hour_similarity": null
+    },
+    {
+     "id": "e10820",
+     "kind": "transfer",
+     "level": "confirmed",
+     "src": "0xd3f4a65e1f8a087fdd351cbcfeafa9da6bdd9fd7",
+     "dst": "0x15f65bebc4a160a7d4bb29c76dbc69d01c17cb2f",
+     "count": 2,
+     "share": null,
+     "asset": "eth",
+     "tx": [
+      "0xa08a9ad870eba679ddf890062a66d8c6b90e957d5b2fe33f2a4dcc42ef75b7e9",
+      "0x0e350c5d274ee6591acbbabe700fcaf4ba021a827edf1f135a3de603d1e6d8d4"
+     ],
+     "source_sha256": "1221834c5514c072163858c3936a549a56f5f8781ac1e53c53e82108ede28073",
+     "hour_similarity": null
+    },
+    {
+     "id": "e75681",
+     "kind": "owner",
+     "level": "confirmed",
+     "src": "0xd3f4a65e1f8a087fdd351cbcfeafa9da6bdd9fd7",
+     "dst": "0xda83cbf90a93dc763f0d9100c58046e278f8ce30",
+     "count": null,
+     "share": null,
+     "asset": null,
+     "tx": [],
+     "source_sha256": "b4f6118a979c15abbda7fac2a08b34ade5d2e8fbd2a83a95e91417fbdb5077f3",
+     "hour_similarity": null
+    }
+   ]
+  },
+  {
+   "id": "OP-005",
+   "rules": [
+    "K2_hardcoded_caller"
+   ],
+   "members": [
+    {
+     "id": "0x2be7d2635875f73e70de0a21d311bf99b30e9dcd",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0x44176a6c2e3c0a83c5b96a6a76a65fdcd1a50203",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0x8d012fd2da10442b73a4f930a8e43003cf4a3f8f",
+     "masked": false,
+     "kind": "contract",
+     "group": null,
+     "code_bytes": 22936,
+     "public_name": null
+    }
+   ],
+   "links": [
+    {
+     "rule": "K2_hardcoded_caller",
+     "a": "0x2be7d2635875f73e70de0a21d311bf99b30e9dcd",
+     "b": "0x8d012fd2da10442b73a4f930a8e43003cf4a3f8f",
+     "edges": [
+      "e16454",
+      "e75695"
+     ]
+    },
+    {
+     "rule": "K2_hardcoded_caller",
+     "a": "0x44176a6c2e3c0a83c5b96a6a76a65fdcd1a50203",
+     "b": "0x8d012fd2da10442b73a4f930a8e43003cf4a3f8f",
+     "edges": [
+      "e26012",
+      "e75696"
+     ]
+    }
+   ],
+   "edges": [
+    {
+     "id": "e16454",
+     "kind": "calls",
+     "level": "confirmed",
+     "src": "0x2be7d2635875f73e70de0a21d311bf99b30e9dcd",
+     "dst": "0x8d012fd2da10442b73a4f930a8e43003cf4a3f8f",
+     "count": 2957,
+     "share": 1.0,
+     "asset": null,
+     "tx": [
+      "0x057656dfd69e55c8bb17d41e7a3702b85f86dc9818c5b63a28ebdf7c63d4139c",
+      "0xee9b9fa05b7595a2591ff4f91ededd4515eab0558a94d2c1eaa2ae18d0a36adf",
+      "0xa547fb550abc96f5e849201be02a1b0dac018c0d72d8b116bf7125d5690b87fe"
+     ],
+     "source_sha256": "181ab43510c0955adca9d8977cc06c497e0d89fbbd22126818b8b13f11590fe6",
+     "hour_similarity": null
+    },
+    {
+     "id": "e26012",
+     "kind": "calls",
+     "level": "confirmed",
+     "src": "0x44176a6c2e3c0a83c5b96a6a76a65fdcd1a50203",
+     "dst": "0x8d012fd2da10442b73a4f930a8e43003cf4a3f8f",
+     "count": 2961,
+     "share": 1.0,
+     "asset": null,
+     "tx": [
+      "0x11b2da2edf14f37ff8019237c76a5f272a9bd821bfb9caf0b75906dab538e11e",
+      "0xd20250adb245f525ccbedf93a1819cfcb1b6bc89c67a814802508361b96bb408",
+      "0x3ed4854918822fd18cc7fe95fa4690adda6af9580efb6868a869c87f633302a0"
+     ],
+     "source_sha256": "a41afdcf50a30487cd1a9d46559ab3572294fdcfdff9a4ba17267b0c87cf7beb",
+     "hour_similarity": null
+    },
+    {
+     "id": "e75695",
+     "kind": "hardcoded",
+     "level": "confirmed",
+     "src": "0x8d012fd2da10442b73a4f930a8e43003cf4a3f8f",
+     "dst": "0x2be7d2635875f73e70de0a21d311bf99b30e9dcd",
+     "count": null,
+     "share": null,
+     "asset": null,
+     "tx": [],
+     "source_sha256": "412b49a4086bdd611671c85714162352842d4e0a3cb1fab18e6855f9ac8091f0",
+     "hour_similarity": null
+    },
+    {
+     "id": "e75696",
+     "kind": "hardcoded",
+     "level": "confirmed",
+     "src": "0x8d012fd2da10442b73a4f930a8e43003cf4a3f8f",
+     "dst": "0x44176a6c2e3c0a83c5b96a6a76a65fdcd1a50203",
+     "count": null,
+     "share": null,
+     "asset": null,
+     "tx": [],
+     "source_sha256": "412b49a4086bdd611671c85714162352842d4e0a3cb1fab18e6855f9ac8091f0",
+     "hour_similarity": null
+    }
+   ]
+  },
+  {
+   "id": "OP-006",
+   "rules": [
+    "K1_owner",
+    "K3_funded_by_owner"
+   ],
+   "members": [
+    {
+     "id": "0x315c82fcd0ed93a0b0d87557877c3b030ea70b5a",
+     "masked": false,
+     "kind": "contract",
+     "group": null,
+     "code_bytes": 13842,
+     "public_name": null
+    },
+    {
+     "id": "0x6dbc87ec5e6d4b9f1a75076ba728dcddb8d875b2",
+     "masked": false,
+     "kind": "eoa",
+     "group": "funder",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0xf66746e8a82e0bd2b4e88621ac7ce86b801fdb02",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    }
+   ],
+   "links": [
+    {
+     "rule": "K1_owner",
+     "a": "0x6dbc87ec5e6d4b9f1a75076ba728dcddb8d875b2",
+     "b": "0x315c82fcd0ed93a0b0d87557877c3b030ea70b5a",
+     "edges": [
+      "e75665"
+     ]
+    },
+    {
+     "rule": "K3_funded_by_owner",
+     "a": "0xf66746e8a82e0bd2b4e88621ac7ce86b801fdb02",
+     "b": "0x315c82fcd0ed93a0b0d87557877c3b030ea70b5a",
+     "edges": [
+      "e73390",
+      "e75665",
+      "e73400"
+     ]
+    }
+   ],
+   "edges": [
+    {
+     "id": "e73390",
+     "kind": "calls",
+     "level": "confirmed",
+     "src": "0xf66746e8a82e0bd2b4e88621ac7ce86b801fdb02",
+     "dst": "0x315c82fcd0ed93a0b0d87557877c3b030ea70b5a",
+     "count": 6000,
+     "share": 1.0,
+     "asset": null,
+     "tx": [
+      "0xabddbb0ed97dc8c7564210f19b7c08f62e433a67a59f85407b1bb52bb43730dc",
+      "0x1fa3bad264192f62ce9647d386bf08c1a144a06913224857c578af91b43083ee",
+      "0xf440ef3eae30204c19436806cadbf043743fa8e55233bf030321ec520dda67ba"
+     ],
+     "source_sha256": "1531281123363a05e30404b2b932f152437783175a0e142159f1792db9381a79",
+     "hour_similarity": null
+    },
+    {
+     "id": "e73400",
+     "kind": "transfer",
+     "level": "confirmed",
+     "src": "0x6dbc87ec5e6d4b9f1a75076ba728dcddb8d875b2",
+     "dst": "0xf66746e8a82e0bd2b4e88621ac7ce86b801fdb02",
+     "count": 13,
+     "share": null,
+     "asset": "eth",
+     "tx": [
+      "0xedf9e5051d11285f72849e1777d05f8771fc796292cf8fd3bbad81861a21a11f",
+      "0xcfeb2a8adfb6b8d51779894b2c16168bbf6de7a8772bea04053884d48b312272",
+      "0x44d650884b41a041cc08d69ac7b089a943e3586c0f02e69df0d4ac926277bda3"
+     ],
+     "source_sha256": "1531281123363a05e30404b2b932f152437783175a0e142159f1792db9381a79",
+     "hour_similarity": null
+    },
+    {
+     "id": "e75665",
+     "kind": "owner",
+     "level": "confirmed",
+     "src": "0x6dbc87ec5e6d4b9f1a75076ba728dcddb8d875b2",
+     "dst": "0x315c82fcd0ed93a0b0d87557877c3b030ea70b5a",
+     "count": null,
+     "share": null,
+     "asset": null,
+     "tx": [],
+     "source_sha256": "a0db7f284fd75651e319b3ab135c093576e4425d4c5c33bccab90bec587f0e2e",
+     "hour_similarity": null
+    }
+   ]
+  },
+  {
+   "id": "OP-007",
+   "rules": [
+    "K1_owner",
+    "K3_funded_by_owner"
+   ],
+   "members": [
+    {
+     "id": "0x3ddd02b6cace826bfd77de3c211d5bd38318de46",
+     "masked": false,
+     "kind": "eoa",
+     "group": "funder",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0xe6b3baa4d7573624a0dd76585dc72a12d195c000",
+     "masked": false,
+     "kind": "contract",
+     "group": null,
+     "code_bytes": 10946,
+     "public_name": null
+    },
+    {
+     "id": "0xfbec865c08335b4e080661c978e4670d894d4e83",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    }
+   ],
+   "links": [
+    {
+     "rule": "K1_owner",
+     "a": "0x3ddd02b6cace826bfd77de3c211d5bd38318de46",
+     "b": "0xe6b3baa4d7573624a0dd76585dc72a12d195c000",
+     "edges": [
+      "e75683"
+     ]
+    },
+    {
+     "rule": "K3_funded_by_owner",
+     "a": "0xfbec865c08335b4e080661c978e4670d894d4e83",
+     "b": "0xe6b3baa4d7573624a0dd76585dc72a12d195c000",
+     "edges": [
+      "e74810",
+      "e75683",
+      "e74814"
+     ]
+    }
+   ],
+   "edges": [
+    {
+     "id": "e74810",
+     "kind": "calls",
+     "level": "confirmed",
+     "src": "0xfbec865c08335b4e080661c978e4670d894d4e83",
+     "dst": "0xe6b3baa4d7573624a0dd76585dc72a12d195c000",
+     "count": 5510,
+     "share": 1.0,
+     "asset": null,
+     "tx": [
+      "0xe47ae0641b0bf57264a12ecad9c29780e9604ff9884ddc65e5865ce9fc3be6fa",
+      "0x9af2a15b0193f98ee36a185963f5c7b04cb27a76d2f4ac15aed3548278f9c30e",
+      "0x5d9f369c917cfdc1b421cd052b2b303e7b9f1d167d93b99b20d14af45b707434"
+     ],
+     "source_sha256": "15e4afd75d5a25da85314daa6d84c50241df8fc860b69dc9312a709ed3a66527",
+     "hour_similarity": null
+    },
+    {
+     "id": "e74814",
+     "kind": "transfer",
+     "level": "confirmed",
+     "src": "0x3ddd02b6cace826bfd77de3c211d5bd38318de46",
+     "dst": "0xfbec865c08335b4e080661c978e4670d894d4e83",
+     "count": 5,
+     "share": null,
+     "asset": "eth",
+     "tx": [
+      "0x9c28c540f228874e5ba7f1fb4430c9d27859897edbac887c36e08127263f3f7e",
+      "0x38fbe0fa9dfabf847b2091fc491eb6187f1c06c5947f13aa70307e64fdb2403d",
+      "0xe94f3c9823943e25bddfbf1dcef68777052362f2de120a4d09f76789eedaae92"
+     ],
+     "source_sha256": "15e4afd75d5a25da85314daa6d84c50241df8fc860b69dc9312a709ed3a66527",
+     "hour_similarity": null
+    },
+    {
+     "id": "e75683",
+     "kind": "owner",
+     "level": "confirmed",
+     "src": "0x3ddd02b6cace826bfd77de3c211d5bd38318de46",
+     "dst": "0xe6b3baa4d7573624a0dd76585dc72a12d195c000",
+     "count": null,
+     "share": null,
+     "asset": null,
+     "tx": [],
+     "source_sha256": "16ba554781dcafc875b3b04bdaeb696a3d31e4bf78992556f278a39b5d749c22",
+     "hour_similarity": null
+    }
+   ]
+  },
+  {
+   "id": "OP-008",
+   "rules": [
+    "K2_hardcoded_caller"
+   ],
+   "members": [
+    {
+     "id": "0x5cc333a8f92689e60d142e24ce1e76555106a611",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0x769feddf7d19b79919bd0c9e424c742223c9552c",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0xb6ca530ac312b4286c8da6b2c01996ce23e3f309",
+     "masked": false,
+     "kind": "contract",
+     "group": null,
+     "code_bytes": 6476,
+     "public_name": null
+    }
+   ],
+   "links": [
+    {
+     "rule": "K2_hardcoded_caller",
+     "a": "0x5cc333a8f92689e60d142e24ce1e76555106a611",
+     "b": "0xb6ca530ac312b4286c8da6b2c01996ce23e3f309",
+     "edges": [
+      "e32554",
+      "e75697"
+     ]
+    },
+    {
+     "rule": "K2_hardcoded_caller",
+     "a": "0x769feddf7d19b79919bd0c9e424c742223c9552c",
+     "b": "0xb6ca530ac312b4286c8da6b2c01996ce23e3f309",
+     "edges": [
+      "e42716",
+      "e75698"
+     ]
+    }
+   ],
+   "edges": [
+    {
+     "id": "e32554",
+     "kind": "calls",
+     "level": "confirmed",
+     "src": "0x5cc333a8f92689e60d142e24ce1e76555106a611",
+     "dst": "0xb6ca530ac312b4286c8da6b2c01996ce23e3f309",
+     "count": 6000,
+     "share": 1.0,
+     "asset": null,
+     "tx": [
+      "0x0e8daab4baa298870eac9d6a205b171ecb05342856ff1ae3f5048214f4960ef2",
+      "0xf18f714380c771bba429b7b96e1285c5cea7a0c086fcf1bbc7e1776ab2479d60",
+      "0xbacda480e1e5e6cb847e7f16a0c3c10c726ffcb879505538adae2bf7d21a1448"
+     ],
+     "source_sha256": "5faf572059a43c16ca1c1b498a0da2497e3bb06d7ae2a12cd1788ba7df605343",
+     "hour_similarity": null
+    },
+    {
+     "id": "e42716",
+     "kind": "calls",
+     "level": "confirmed",
+     "src": "0x769feddf7d19b79919bd0c9e424c742223c9552c",
+     "dst": "0xb6ca530ac312b4286c8da6b2c01996ce23e3f309",
+     "count": 6000,
+     "share": 1.0,
+     "asset": null,
+     "tx": [
+      "0x0f3287e36929fedab9a085250a84c752148eefaf1c7b27cec70aee94e19c094f",
+      "0x1dec8b6f0faf0fb750975c1047ee7ed2e76887c7d6599a2917add091abae890b",
+      "0x8c462b6da8255a2aa5d65bdd2389784a44faedf821da6965eb3cc667b2313088"
+     ],
+     "source_sha256": "b1962a4626962b782963449fe8eedc4d3a981e8dacb6cbf90f9455abfcd0300b",
+     "hour_similarity": null
+    },
+    {
+     "id": "e75697",
+     "kind": "hardcoded",
+     "level": "confirmed",
+     "src": "0xb6ca530ac312b4286c8da6b2c01996ce23e3f309",
+     "dst": "0x5cc333a8f92689e60d142e24ce1e76555106a611",
+     "count": null,
+     "share": null,
+     "asset": null,
+     "tx": [],
+     "source_sha256": "f157354c7766d4735f3c84b0414f2d0a5db24c135b0c461f072f541f873c6618",
+     "hour_similarity": null
+    },
+    {
+     "id": "e75698",
+     "kind": "hardcoded",
+     "level": "confirmed",
+     "src": "0xb6ca530ac312b4286c8da6b2c01996ce23e3f309",
+     "dst": "0x769feddf7d19b79919bd0c9e424c742223c9552c",
+     "count": null,
+     "share": null,
+     "asset": null,
+     "tx": [],
+     "source_sha256": "f157354c7766d4735f3c84b0414f2d0a5db24c135b0c461f072f541f873c6618",
+     "hour_similarity": null
+    }
+   ]
+  },
+  {
+   "id": "OP-009",
+   "rules": [
+    "K1_owner",
+    "K3_funded_by_owner"
+   ],
+   "members": [
+    {
+     "id": "0xa8ff33c8d72ec08d14852464c2c54b6cfd105774",
+     "masked": false,
+     "kind": "contract",
+     "group": null,
+     "code_bytes": 16430,
+     "public_name": null
+    },
+    {
+     "id": "0xb80d90fcf2ed0e4febe02d2a209109bf1f62df95",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0xece24c9d93e0f5f47d82ab15afa8911bc69131ac",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    }
+   ],
+   "links": [
+    {
+     "rule": "K1_owner",
+     "a": "0xb80d90fcf2ed0e4febe02d2a209109bf1f62df95",
+     "b": "0xa8ff33c8d72ec08d14852464c2c54b6cfd105774",
+     "edges": [
+      "e75675"
+     ]
+    },
+    {
+     "rule": "K3_funded_by_owner",
+     "a": "0xece24c9d93e0f5f47d82ab15afa8911bc69131ac",
+     "b": "0xa8ff33c8d72ec08d14852464c2c54b6cfd105774",
+     "edges": [
+      "e71997",
+      "e75675",
+      "e72436"
+     ]
+    }
+   ],
+   "edges": [
+    {
+     "id": "e71997",
+     "kind": "calls",
+     "level": "confirmed",
+     "src": "0xece24c9d93e0f5f47d82ab15afa8911bc69131ac",
+     "dst": "0xa8ff33c8d72ec08d14852464c2c54b6cfd105774",
+     "count": 5647,
+     "share": 0.9412,
+     "asset": null,
+     "tx": [
+      "0xec1ab8b82bcb5a398411e1c70a77bcf7245366751028a0adfb53cce7f89563fd",
+      "0xb6a9c6e7e57ddde5dfdd0f118e0e434cd56e8c7be000d2012a7ad0b329be056e",
+      "0xb6b51cf5b54f203229b3d31345c8fc507fb145f3793e21f2e3882f7960ee985c"
+     ],
+     "source_sha256": "b3107ff122f4846b05d36928f5c959aea8d3a4a99d24d5dd064f011ae2fd62ef",
+     "hour_similarity": null
+    },
+    {
+     "id": "e72436",
+     "kind": "transfer",
+     "level": "confirmed",
+     "src": "0xb80d90fcf2ed0e4febe02d2a209109bf1f62df95",
+     "dst": "0xece24c9d93e0f5f47d82ab15afa8911bc69131ac",
+     "count": 48,
+     "share": null,
+     "asset": "eth",
+     "tx": [
+      "0x16c729e522e2eb6439c56a689de037cbaedc4d0417c9a945424e45ec28162f79",
+      "0xa73f6025008c557b5287a0c6d242acaefb875204c43ea28c6566bb10e3d47948",
+      "0xf46bdc6801b055f787ead01b01983241cf23a2c0c7d85fb281b6edf59971e39a"
+     ],
+     "source_sha256": "b3107ff122f4846b05d36928f5c959aea8d3a4a99d24d5dd064f011ae2fd62ef",
+     "hour_similarity": null
+    },
+    {
+     "id": "e75675",
+     "kind": "owner",
+     "level": "confirmed",
+     "src": "0xb80d90fcf2ed0e4febe02d2a209109bf1f62df95",
+     "dst": "0xa8ff33c8d72ec08d14852464c2c54b6cfd105774",
+     "count": null,
+     "share": null,
+     "asset": null,
+     "tx": [],
+     "source_sha256": "953b49c41b7b5a7c61ebd0a3340a4caa2b8d6a8804f94d5111e588f53ce2ca25",
+     "hour_similarity": null
+    }
+   ]
+  },
+  {
+   "id": "OP-010",
+   "rules": [
+    "K1_owner",
+    "K3_funded_by_owner"
+   ],
+   "members": [
+    {
+     "id": "0xb378…cc80",
+     "masked": true,
+     "kind": "eoa",
+     "group": "funder",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0xbfba…73c4",
+     "masked": true,
+     "kind": "contract",
+     "group": null,
+     "code_bytes": 45,
+     "public_name": null
+    },
+    {
+     "id": "0xca83…4018",
+     "masked": true,
+     "kind": "eoa",
+     "group": "controls_human",
+     "code_bytes": null,
+     "public_name": null
+    }
+   ],
+   "links": [
+    {
+     "rule": "K1_owner",
+     "a": "0xb378…cc80",
+     "b": "0xbfba…73c4",
+     "edges": [
+      "e75678"
+     ]
+    },
+    {
+     "rule": "K3_funded_by_owner",
+     "a": "0xca83…4018",
+     "b": "0xbfba…73c4",
+     "edges": [
+      "e63888",
+      "e75678",
+      "e63965"
+     ]
+    }
+   ],
+   "edges": [
+    {
+     "id": "e63888",
+     "kind": "calls",
+     "level": "confirmed",
+     "src": "0xca83…4018",
+     "dst": "0xbfba…73c4",
+     "count": 798,
+     "share": 1.0,
+     "asset": null,
+     "tx": [
+      "0xdd0a4706…5f8f",
+      "0xb15f718e…d77f",
+      "0xf34606ee…4931"
+     ],
+     "source_sha256": "1d71242a5d38592448e39a66d6abf51608952c27575853815715774ab3839d1f",
+     "hour_similarity": null
+    },
+    {
+     "id": "e63965",
+     "kind": "transfer",
+     "level": "confirmed",
+     "src": "0xb378…cc80",
+     "dst": "0xca83…4018",
+     "count": 2,
+     "share": null,
+     "asset": "eth",
+     "tx": [
+      "0xf0ee10e3…6226",
+      "0x37b0a22f…95b4"
+     ],
+     "source_sha256": "1d71242a5d38592448e39a66d6abf51608952c27575853815715774ab3839d1f",
+     "hour_similarity": null
+    },
+    {
+     "id": "e75678",
+     "kind": "owner",
+     "level": "confirmed",
+     "src": "0xb378…cc80",
+     "dst": "0xbfba…73c4",
+     "count": null,
+     "share": null,
+     "asset": null,
+     "tx": [],
+     "source_sha256": "68424dc0696bffdb898f43791d2efc6826d1b790ab4b110502f34d62c992b9f0",
+     "hour_similarity": null
+    }
+   ]
+  },
+  {
+   "id": "OP-011",
+   "rules": [
+    "K2_hardcoded_caller"
+   ],
+   "members": [
+    {
+     "id": "0xb9a6ec042da44553a7f7f0b4cb86edbd91d1d8f8",
+     "masked": false,
+     "kind": "contract",
+     "group": null,
+     "code_bytes": 13902,
+     "public_name": null
+    },
+    {
+     "id": "0xbd5c10fdf9d8d016cafce0bc6306a96ed454d378",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0xc8a7f0ae86cf4b80acce79a567e36e6be3419750",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    }
+   ],
+   "links": [
+    {
+     "rule": "K2_hardcoded_caller",
+     "a": "0xbd5c10fdf9d8d016cafce0bc6306a96ed454d378",
+     "b": "0xb9a6ec042da44553a7f7f0b4cb86edbd91d1d8f8",
+     "edges": [
+      "e59818",
+      "e75699"
+     ]
+    },
+    {
+     "rule": "K2_hardcoded_caller",
+     "a": "0xc8a7f0ae86cf4b80acce79a567e36e6be3419750",
+     "b": "0xb9a6ec042da44553a7f7f0b4cb86edbd91d1d8f8",
+     "edges": [
+      "e63595",
+      "e75700"
+     ]
+    }
+   ],
+   "edges": [
+    {
+     "id": "e59818",
+     "kind": "calls",
+     "level": "confirmed",
+     "src": "0xbd5c10fdf9d8d016cafce0bc6306a96ed454d378",
+     "dst": "0xb9a6ec042da44553a7f7f0b4cb86edbd91d1d8f8",
+     "count": 6000,
+     "share": 1.0,
+     "asset": null,
+     "tx": [
+      "0xdb6e07698145288c1f675c27c6fab9e4aed44257edd3f941a2c04d506fb74431",
+      "0xf4a2f373be11431ee9fb801c3994604c7f5397d727402550519355d4df33cc7f",
+      "0x44aab556d48652e4daff155a3a8fa871ed932817fefb2dd0b90f4e8b17f85adb"
+     ],
+     "source_sha256": "705575719c0354a1b070473b8d2d253214cf157590e9d66db38eb167f9f448fd",
+     "hour_similarity": null
+    },
+    {
+     "id": "e63595",
+     "kind": "calls",
+     "level": "confirmed",
+     "src": "0xc8a7f0ae86cf4b80acce79a567e36e6be3419750",
+     "dst": "0xb9a6ec042da44553a7f7f0b4cb86edbd91d1d8f8",
+     "count": 6000,
+     "share": 1.0,
+     "asset": null,
+     "tx": [
+      "0xa352c09b99140e6482ba25b69bb1bf80c92a249d98ba68a949fb6330a03bf124",
+      "0x7e4d89f65d49e166f0322ded487fff1928c0ee54cbd003944b8c7805d1c06bb0",
+      "0x70eb23a5ace052a52697e0e4e19e844755e8cfe13b07e0c0b9459084b5a039a1"
+     ],
+     "source_sha256": "639aebdd4130793541a4b2e47b8debe0fb9de42e1e0875cd5ef20f87f7549c7a",
+     "hour_similarity": null
+    },
+    {
+     "id": "e75699",
+     "kind": "hardcoded",
+     "level": "confirmed",
+     "src": "0xb9a6ec042da44553a7f7f0b4cb86edbd91d1d8f8",
+     "dst": "0xbd5c10fdf9d8d016cafce0bc6306a96ed454d378",
+     "count": null,
+     "share": null,
+     "asset": null,
+     "tx": [],
+     "source_sha256": "aa617b14febcd5a8d720509e1801336ab3bac0e53fa45a01f9f124f09bca20c6",
+     "hour_similarity": null
+    },
+    {
+     "id": "e75700",
+     "kind": "hardcoded",
+     "level": "confirmed",
+     "src": "0xb9a6ec042da44553a7f7f0b4cb86edbd91d1d8f8",
+     "dst": "0xc8a7f0ae86cf4b80acce79a567e36e6be3419750",
+     "count": null,
+     "share": null,
+     "asset": null,
+     "tx": [],
+     "source_sha256": "aa617b14febcd5a8d720509e1801336ab3bac0e53fa45a01f9f124f09bca20c6",
+     "hour_similarity": null
+    }
+   ]
+  },
+  {
+   "id": "OP-012",
+   "rules": [
+    "K2_hardcoded_caller"
+   ],
+   "members": [
+    {
+     "id": "0x16e4…7b19",
+     "masked": true,
+     "kind": "contract",
+     "group": null,
+     "code_bytes": 6957,
+     "public_name": null
+    },
+    {
+     "id": "0xc0ff…9671",
+     "masked": true,
+     "kind": "eoa",
+     "group": "known_arb5",
+     "code_bytes": null,
+     "public_name": null
+    }
+   ],
+   "links": [
+    {
+     "rule": "K2_hardcoded_caller",
+     "a": "0xc0ff…9671",
+     "b": "0x16e4…7b19",
+     "edges": [
+      "e61148",
+      "e75685"
+     ]
+    }
+   ],
+   "edges": [
+    {
+     "id": "e61148",
+     "kind": "calls",
+     "level": "confirmed",
+     "src": "0xc0ff…9671",
+     "dst": "0x16e4…7b19",
+     "count": 6000,
+     "share": 1.0,
+     "asset": null,
+     "tx": [
+      "0xb6728b6b…541c",
+      "0x616138ef…eaf3",
+      "0x12dbcbb6…c561"
+     ],
+     "source_sha256": "70868454f105b54b522b63e36363ac4d53574c01b03a6915f091c84e6eebf94a",
+     "hour_similarity": null
+    },
+    {
+     "id": "e75685",
+     "kind": "hardcoded",
+     "level": "confirmed",
+     "src": "0x16e4…7b19",
+     "dst": "0xc0ff…9671",
+     "count": null,
+     "share": null,
+     "asset": null,
+     "tx": [],
+     "source_sha256": "96dcb3f628f1ff5bbbcd78780d1ca628a981c0315a0cd094569e2a14a6b391c8",
+     "hour_similarity": null
+    }
+   ]
+  },
+  {
+   "id": "OP-013",
+   "rules": [
+    "K2_hardcoded_caller"
+   ],
+   "members": [
+    {
+     "id": "0x2744e8f08cd7f0ba46530420bf38fc7476e9e754",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0x4b963fb4a26f082d94f964fa3c2764821cc06bd4",
+     "masked": false,
+     "kind": "contract",
+     "group": null,
+     "code_bytes": 1971,
+     "public_name": null
+    }
+   ],
+   "links": [
+    {
+     "rule": "K2_hardcoded_caller",
+     "a": "0x2744e8f08cd7f0ba46530420bf38fc7476e9e754",
+     "b": "0x4b963fb4a26f082d94f964fa3c2764821cc06bd4",
+     "edges": [
+      "e15203",
+      "e75693"
+     ]
+    }
+   ],
+   "edges": [
+    {
+     "id": "e15203",
+     "kind": "calls",
+     "level": "confirmed",
+     "src": "0x2744e8f08cd7f0ba46530420bf38fc7476e9e754",
+     "dst": "0x4b963fb4a26f082d94f964fa3c2764821cc06bd4",
+     "count": 6000,
+     "share": 1.0,
+     "asset": null,
+     "tx": [
+      "0x8c0342cced765f78b5716e99f77068f3afcfd4bbca7447121253879033187e57",
+      "0x7313dcc211752bf4ad2b278d57dc41251a7e6a7ba15ca63e54c439d29ad093b8",
+      "0x1331d45a3d4c5afadb7b764c95dd7af8483e84f4eb81c04e9657e221e37e124c"
+     ],
+     "source_sha256": "6f4fa08f7d8dc83b52deed490eed73757c976f87f4580fc4426da1086aed3ab2",
+     "hour_similarity": null
+    },
+    {
+     "id": "e75693",
+     "kind": "hardcoded",
+     "level": "confirmed",
+     "src": "0x4b963fb4a26f082d94f964fa3c2764821cc06bd4",
+     "dst": "0x2744e8f08cd7f0ba46530420bf38fc7476e9e754",
+     "count": null,
+     "share": null,
+     "asset": null,
+     "tx": [],
+     "source_sha256": "cb6c17b041d7d16fe51c0da439fbe652e5be6567de31fec6b9c8420f063d45c8",
+     "hour_similarity": null
+    }
+   ]
+  },
+  {
+   "id": "OP-014",
+   "rules": [
+    "K1_owner"
+   ],
+   "members": [
+    {
+     "id": "0x34108076d36a8b387d491be19647f168687f9649",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0x8dbb10560c237a7590555b5d767add9b2bd73211",
+     "masked": false,
+     "kind": "contract",
+     "group": null,
+     "code_bytes": 45,
+     "public_name": null
+    }
+   ],
+   "links": [
+    {
+     "rule": "K1_owner",
+     "a": "0x34108076d36a8b387d491be19647f168687f9649",
+     "b": "0x8dbb10560c237a7590555b5d767add9b2bd73211",
+     "edges": [
+      "e75672"
+     ]
+    }
+   ],
+   "edges": [
+    {
+     "id": "e75672",
+     "kind": "owner",
+     "level": "confirmed",
+     "src": "0x34108076d36a8b387d491be19647f168687f9649",
+     "dst": "0x8dbb10560c237a7590555b5d767add9b2bd73211",
+     "count": null,
+     "share": null,
+     "asset": null,
+     "tx": [],
+     "source_sha256": "2e415c286675cfcd77c225585919ec1fe3d670f42d4907cda87f5a487c8f9eac",
+     "hour_similarity": null
+    }
+   ]
+  },
+  {
+   "id": "OP-015",
+   "rules": [
+    "K2_hardcoded_caller"
+   ],
+   "members": [
+    {
+     "id": "0x4fda06b1da35e8faedfe19f3f4cd3d780ad158ec",
+     "masked": false,
+     "kind": "contract",
+     "group": null,
+     "code_bytes": 6375,
+     "public_name": null
+    },
+    {
+     "id": "0xab23d6f80326da131436ae15324f388a08a44a1b",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    }
+   ],
+   "links": [
+    {
+     "rule": "K2_hardcoded_caller",
+     "a": "0xab23d6f80326da131436ae15324f388a08a44a1b",
+     "b": "0x4fda06b1da35e8faedfe19f3f4cd3d780ad158ec",
+     "edges": [
+      "e54819",
+      "e75694"
+     ]
+    }
+   ],
+   "edges": [
+    {
+     "id": "e54819",
+     "kind": "calls",
+     "level": "confirmed",
+     "src": "0xab23d6f80326da131436ae15324f388a08a44a1b",
+     "dst": "0x4fda06b1da35e8faedfe19f3f4cd3d780ad158ec",
+     "count": 6000,
+     "share": 1.0,
+     "asset": null,
+     "tx": [
+      "0x395b4242f2e1a89c2f4f8ed050d7b3b154f5db4795abec6b2e16cc23861659b8",
+      "0x67c4d12662a9e24b7005d19e4fb80faa8b74f13bf6e66f7e4ba9a4ceaf7200e1",
+      "0xca8a095ea6a629f27a0ad777861aa32154d14aca0913e940e7534f1d08220325"
+     ],
+     "source_sha256": "c019045359f9ec6020ff51887703fe0bcc1b9190f1530ee542bc0097aae77c5b",
+     "hour_similarity": null
+    },
+    {
+     "id": "e75694",
+     "kind": "hardcoded",
+     "level": "confirmed",
+     "src": "0x4fda06b1da35e8faedfe19f3f4cd3d780ad158ec",
+     "dst": "0xab23d6f80326da131436ae15324f388a08a44a1b",
+     "count": null,
+     "share": null,
+     "asset": null,
+     "tx": [],
+     "source_sha256": "e470ebb67c8738bcd389244e15e77f5bbbadc06aa836ffc4f53acd20f2130fc6",
+     "hour_similarity": null
+    }
+   ]
+  },
+  {
+   "id": "OP-016",
+   "rules": [
+    "K2_hardcoded_caller"
+   ],
+   "members": [
+    {
+     "id": "0xb4e338565f0813ea924743afebc26fe301b9a8c0",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0xed57bacdc2a990b631f8817853935791c122c356",
+     "masked": false,
+     "kind": "contract",
+     "group": null,
+     "code_bytes": 1971,
+     "public_name": null
+    }
+   ],
+   "links": [
+    {
+     "rule": "K2_hardcoded_caller",
+     "a": "0xb4e338565f0813ea924743afebc26fe301b9a8c0",
+     "b": "0xed57bacdc2a990b631f8817853935791c122c356",
+     "edges": [
+      "e57282",
+      "e75708"
+     ]
+    }
+   ],
+   "edges": [
+    {
+     "id": "e57282",
+     "kind": "calls",
+     "level": "confirmed",
+     "src": "0xb4e338565f0813ea924743afebc26fe301b9a8c0",
+     "dst": "0xed57bacdc2a990b631f8817853935791c122c356",
+     "count": 6000,
+     "share": 1.0,
+     "asset": null,
+     "tx": [
+      "0xd7c788b1edcd52ad90e236517e572b12415f825b6c68f6aba0c6f13bf8f7752b",
+      "0xb6ece1da481e3b04b5d351a686d1531f5542b6d5e9f474e24a887f59bb5b1c87",
+      "0x1f9c2aca40c368cd6a3601bba11e23756a596de7ff8d5f1e82392f781b98b87d"
+     ],
+     "source_sha256": "4ff10ca1904ecf9b0568b768146df1ba0f48129ce12da7a65323a3d48080faea",
+     "hour_similarity": null
+    },
+    {
+     "id": "e75708",
+     "kind": "hardcoded",
+     "level": "confirmed",
+     "src": "0xed57bacdc2a990b631f8817853935791c122c356",
+     "dst": "0xb4e338565f0813ea924743afebc26fe301b9a8c0",
+     "count": null,
+     "share": null,
+     "asset": null,
+     "tx": [],
+     "source_sha256": "b262eaa23d4669132996b633360971e2ec765c5d6ec699bb30bdc8ac398f4ed6",
+     "hour_similarity": null
+    }
+   ]
+  },
+  {
+   "id": "OP-017",
+   "rules": [
+    "K2_hardcoded_caller"
+   ],
+   "members": [
+    {
+     "id": "0xb6cc827f1f87bc8662603f3ac58774b225778a4b",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0xd92a702f54a17bbf278bbe8ab22cb4ba004c9f24",
+     "masked": false,
+     "kind": "contract",
+     "group": null,
+     "code_bytes": 22355,
+     "public_name": null
+    }
+   ],
+   "links": [
+    {
+     "rule": "K2_hardcoded_caller",
+     "a": "0xb6cc827f1f87bc8662603f3ac58774b225778a4b",
+     "b": "0xd92a702f54a17bbf278bbe8ab22cb4ba004c9f24",
+     "edges": [
+      "e58410",
+      "e75707"
+     ]
+    }
+   ],
+   "edges": [
+    {
+     "id": "e58410",
+     "kind": "calls",
+     "level": "confirmed",
+     "src": "0xb6cc827f1f87bc8662603f3ac58774b225778a4b",
+     "dst": "0xd92a702f54a17bbf278bbe8ab22cb4ba004c9f24",
+     "count": 5989,
+     "share": 0.999,
+     "asset": null,
+     "tx": [
+      "0x98521edfc44c72574a1aafbbcde50944b2221b5d8e5a1c2599bf396467f9ac0b",
+      "0x91ffec55d074d82cc7bc1683352dbc193f843132938f9e6db7063fecb353c28b",
+      "0x8e3585c7de8861851311a2a2a7c30cc94ba076ce0fadb6671dcef647b4994252"
+     ],
+     "source_sha256": "94155265a322107d052beab96ec9628572a106fd7414c465945ce1435a97631a",
+     "hour_similarity": null
+    },
+    {
+     "id": "e75707",
+     "kind": "hardcoded",
+     "level": "confirmed",
+     "src": "0xd92a702f54a17bbf278bbe8ab22cb4ba004c9f24",
+     "dst": "0xb6cc827f1f87bc8662603f3ac58774b225778a4b",
+     "count": null,
+     "share": null,
+     "asset": null,
+     "tx": [],
+     "source_sha256": "61093a485448c218565dc66647cc35b92357069dcbf037eb60635aa85bc9279a",
+     "hour_similarity": null
+    }
+   ]
+  },
+  {
+   "id": "OP-018",
+   "rules": [
+    "K2_hardcoded_caller"
+   ],
+   "members": [
+    {
+     "id": "0xbdf481d046f6d87c9eebfc15c72b23a069b30e42",
+     "masked": false,
+     "kind": "contract",
+     "group": null,
+     "code_bytes": 1971,
+     "public_name": null
+    },
+    {
+     "id": "0xbe767fd57125432a896bdc6c99c8ca5f0908b46b",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    }
+   ],
+   "links": [
+    {
+     "rule": "K2_hardcoded_caller",
+     "a": "0xbe767fd57125432a896bdc6c99c8ca5f0908b46b",
+     "b": "0xbdf481d046f6d87c9eebfc15c72b23a069b30e42",
+     "edges": [
+      "e60679",
+      "e75701"
+     ]
+    }
+   ],
+   "edges": [
+    {
+     "id": "e60679",
+     "kind": "calls",
+     "level": "confirmed",
+     "src": "0xbe767fd57125432a896bdc6c99c8ca5f0908b46b",
+     "dst": "0xbdf481d046f6d87c9eebfc15c72b23a069b30e42",
+     "count": 6000,
+     "share": 1.0,
+     "asset": null,
+     "tx": [
+      "0x4161d72e54b8ddb37f16b0592c38c00fa9885cc09d2663eaa93f88ebecc3b2fe",
+      "0xda1cd6e9707514da72dcfc91dd6f21b802b7c8a09d527aa8c93888b3fc7be061",
+      "0x96310e002e5381abca63d1cf89770b70a3aeed09e86d56a6744c0832ee412a87"
+     ],
+     "source_sha256": "a61ff51cacfa2ab8668b00f88caa62ccd9928cb0dd8b889d6eac2140f83b9fcf",
+     "hour_similarity": null
+    },
+    {
+     "id": "e75701",
+     "kind": "hardcoded",
+     "level": "confirmed",
+     "src": "0xbdf481d046f6d87c9eebfc15c72b23a069b30e42",
+     "dst": "0xbe767fd57125432a896bdc6c99c8ca5f0908b46b",
+     "count": null,
+     "share": null,
+     "asset": null,
+     "tx": [],
+     "source_sha256": "c0cc61c21b9c4de53bd94007f39fc22d0b3f17aa79cf94e9fe87089d7c654c96",
+     "hour_similarity": null
+    }
+   ]
+  }
+ ],
+ "inferred": [
+  {
+   "kind": "shared_contract",
+   "via": {
+    "id": "0x0000456dfe5bfaa72076a4e89a6999a7e60c0000",
+    "masked": false,
+    "kind": "contract",
+    "group": null,
+    "code_bytes": 2840,
+    "public_name": null
+   },
+   "size": 2,
+   "members": [
+    {
+     "id": "0x26f2bc2f7d7f24418c9dbd85d2837456cfa766a6",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0xb5b631ecfe0417e2f035eb34b6a0d2ab65242a1c",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    }
+   ],
+   "hour_similarity": {
+    "min": 0.8283,
+    "median": 0.8283,
+    "max": 0.8283
+   },
+   "calls": {
+    "0x26f2bc2f7d7f24418c9dbd85d2837456cfa766a6": 2618,
+    "0xb5b631ecfe0417e2f035eb34b6a0d2ab65242a1c": 6000
+   },
+   "common_funder": null,
+   "funder_kind": null,
+   "pairs_omitted": false
+  },
+  {
+   "kind": "shared_contract",
+   "via": {
+    "id": "0x08fb33543ad633db94282df364ad80feb8d9fc35",
+    "masked": false,
+    "kind": "contract",
+    "group": null,
+    "code_bytes": 9816,
+    "public_name": null
+   },
+   "size": 3,
+   "members": [
+    {
+     "id": "0x9c4116b9a87b8cc85d3ade79fbcdd475a75101e9",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0xa9904173954bec4acfe0516a4bb3ce00a58de779",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0xdc251ec95c99971739eed1f93e4c10f8f0821037",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    }
+   ],
+   "hour_similarity": {
+    "min": 0.9963,
+    "median": 0.9963,
+    "max": 0.9969
+   },
+   "calls": {
+    "0x9c4116b9a87b8cc85d3ade79fbcdd475a75101e9": 6000,
+    "0xa9904173954bec4acfe0516a4bb3ce00a58de779": 6000,
+    "0xdc251ec95c99971739eed1f93e4c10f8f0821037": 6000
+   },
+   "common_funder": null,
+   "funder_kind": null,
+   "pairs_omitted": false
+  },
+  {
+   "kind": "shared_contract",
+   "via": {
+    "id": "0x278d858f05b94576c1e6f73285886876ff6ef8d2",
+    "masked": false,
+    "kind": "contract",
+    "group": null,
+    "code_bytes": 687,
+    "public_name": null
+   },
+   "size": 14,
+   "members": [
+    {
+     "id": "0x0293ee6923b0b2fda2712d0b3965477ee60426ff",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0x04b5e74a68869dcd5e79e9851720ea3927e243d0",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0x297627e998fe3ffbe31b1151be98d331c2b77cea",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0x48221b1a79e552528896d185ba17dc18726e65e4",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0x68cdc74d8376c10dc2eb0990cdcc505091005b8e",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0x96053d94831601992f9aaa27998455c48b357bb5",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0xa27fb16e8f09a94cdc1c9cd4267a7c7d407d2b74",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0xb7a491d83812eb81b27f112126f34dead6ba8422",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0xc156ce8beb40318418082bde4f0b0e263da76602",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0xd3eef6f7e4e10e9a50a4372699bb4d52ffda23c3",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0xf09571326ba2eacf584082cb44fed3edf488fc64",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0xfa0b4c53dc160fdd369e4a27b2d1c25375fc2b8b",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0xfda9a12cc3f0f11680284a85912816e58fe649dc",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0xfe21c98e9a59e655355ad90a1e040b390184d6b2",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    }
+   ],
+   "hour_similarity": {
+    "min": 0.5793,
+    "median": 0.8834,
+    "max": 0.9818
+   },
+   "calls": {
+    "0x0293ee6923b0b2fda2712d0b3965477ee60426ff": 5999,
+    "0x04b5e74a68869dcd5e79e9851720ea3927e243d0": 5999,
+    "0x297627e998fe3ffbe31b1151be98d331c2b77cea": 5999,
+    "0x48221b1a79e552528896d185ba17dc18726e65e4": 5999,
+    "0x68cdc74d8376c10dc2eb0990cdcc505091005b8e": 5999,
+    "0x96053d94831601992f9aaa27998455c48b357bb5": 5999,
+    "0xa27fb16e8f09a94cdc1c9cd4267a7c7d407d2b74": 6000,
+    "0xb7a491d83812eb81b27f112126f34dead6ba8422": 6000,
+    "0xc156ce8beb40318418082bde4f0b0e263da76602": 5999,
+    "0xd3eef6f7e4e10e9a50a4372699bb4d52ffda23c3": 6000,
+    "0xf09571326ba2eacf584082cb44fed3edf488fc64": 5999,
+    "0xfa0b4c53dc160fdd369e4a27b2d1c25375fc2b8b": 5999,
+    "0xfda9a12cc3f0f11680284a85912816e58fe649dc": 5999,
+    "0xfe21c98e9a59e655355ad90a1e040b390184d6b2": 5999
+   },
+   "common_funder": null,
+   "funder_kind": null,
+   "pairs_omitted": false
+  },
+  {
+   "kind": "shared_contract",
+   "via": {
+    "id": "0x29be31e7ef434a74d69da1cb6b51ad65c83e9a7b",
+    "masked": false,
+    "kind": "contract",
+    "group": null,
+    "code_bytes": 23839,
+    "public_name": null
+   },
+   "size": 5,
+   "members": [
+    {
+     "id": "0x1690500e5a8d68b50ffc5970b3938a00e43f8dc4",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0x2ba1c0d2d3de334773c77fbb1b2fda0dbac0c8cb",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0x6f8632f14057ba2239bd907647a12894dc29d89c",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0xa2fc5b6becbf6c4accc6e86121a627d672aeb553",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0xc3fff65a32cc106c82295be83ad7dfd310045f02",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    }
+   ],
+   "hour_similarity": {
+    "min": 0.9771,
+    "median": 0.9959,
+    "max": 0.9974
+   },
+   "calls": {
+    "0x1690500e5a8d68b50ffc5970b3938a00e43f8dc4": 6000,
+    "0x2ba1c0d2d3de334773c77fbb1b2fda0dbac0c8cb": 6000,
+    "0x6f8632f14057ba2239bd907647a12894dc29d89c": 6000,
+    "0xa2fc5b6becbf6c4accc6e86121a627d672aeb553": 6000,
+    "0xc3fff65a32cc106c82295be83ad7dfd310045f02": 6000
+   },
+   "common_funder": null,
+   "funder_kind": null,
+   "pairs_omitted": false
+  },
+  {
+   "kind": "shared_contract",
+   "via": {
+    "id": "0x33544423350f6ab2cfc3e146ac5ca4e4e1d56f86",
+    "masked": false,
+    "kind": "contract",
+    "group": null,
+    "code_bytes": 24057,
+    "public_name": null
+   },
+   "size": 4,
+   "members": [
+    {
+     "id": "0x0e74f8176b034076714d541b825a3a647409d21c",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0x95243345a01faec425893445c03c97ac36ac220b",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0xb360413e033070bd498d1c819d81cdc78e294d19",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0xe0aaed77879c424457c1d026f1b53b1bdc243f88",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    }
+   ],
+   "hour_similarity": {
+    "min": 1.0,
+    "median": 1.0,
+    "max": 1.0
+   },
+   "calls": {
+    "0x0e74f8176b034076714d541b825a3a647409d21c": 6000,
+    "0x95243345a01faec425893445c03c97ac36ac220b": 6000,
+    "0xb360413e033070bd498d1c819d81cdc78e294d19": 6000,
+    "0xe0aaed77879c424457c1d026f1b53b1bdc243f88": 6000
+   },
+   "common_funder": null,
+   "funder_kind": null,
+   "pairs_omitted": false
+  },
+  {
+   "kind": "shared_contract",
+   "via": {
+    "id": "0x402e0d314fd6f55348df7cc478bab811826e3e91",
+    "masked": false,
+    "kind": "contract",
+    "group": null,
+    "code_bytes": 1971,
+    "public_name": null
+   },
+   "size": 3,
+   "members": [
+    {
+     "id": "0x0274430f4f368b4b556552e4fe506accd4e3d8ce",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0x34af6f3bb250476a1ce71c24aa425c6a752f2c1b",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0xcc105087eaae1b85f0d18732975ebcb20b7e4805",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    }
+   ],
+   "hour_similarity": {
+    "min": 0.999,
+    "median": 0.9993,
+    "max": 0.9994
+   },
+   "calls": {
+    "0x0274430f4f368b4b556552e4fe506accd4e3d8ce": 6000,
+    "0x34af6f3bb250476a1ce71c24aa425c6a752f2c1b": 6000,
+    "0xcc105087eaae1b85f0d18732975ebcb20b7e4805": 6000
+   },
+   "common_funder": null,
+   "funder_kind": null,
+   "pairs_omitted": false
+  },
+  {
+   "kind": "shared_contract",
+   "via": {
+    "id": "0x563203867b12cf2405f415042db11f6fa9fb937b",
+    "masked": false,
+    "kind": "contract",
+    "group": null,
+    "code_bytes": 21941,
+    "public_name": null
+   },
+   "size": 3,
+   "members": [
+    {
+     "id": "0x0e2a5a09ae0028b797c2a7172cd6f50d3ea62f4c",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0x477fd98c600c36f46e135376d1e276afc3472ed3",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0xa8be888c28d0a81b624bc9937f51293b0f63ffc1",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    }
+   ],
+   "hour_similarity": {
+    "min": 0.9971,
+    "median": 0.9973,
+    "max": 0.9979
+   },
+   "calls": {
+    "0x0e2a5a09ae0028b797c2a7172cd6f50d3ea62f4c": 6000,
+    "0x477fd98c600c36f46e135376d1e276afc3472ed3": 6000,
+    "0xa8be888c28d0a81b624bc9937f51293b0f63ffc1": 6000
+   },
+   "common_funder": null,
+   "funder_kind": null,
+   "pairs_omitted": false
+  },
+  {
+   "kind": "shared_contract",
+   "via": {
+    "id": "0x583d…9b77",
+    "masked": true,
+    "kind": "contract",
+    "group": null,
+    "code_bytes": 24562,
+    "public_name": null
+   },
+   "size": 10,
+   "members": [
+    {
+     "id": "0x01f9…63f6",
+     "masked": true,
+     "kind": "eoa",
+     "group": "other_callers",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0x2554…3bd9",
+     "masked": true,
+     "kind": "eoa",
+     "group": "other_callers",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0x3c29…cba9",
+     "masked": true,
+     "kind": "eoa",
+     "group": "known_arb5",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0x6159…4746",
+     "masked": true,
+     "kind": "eoa",
+     "group": "other_callers",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0x92e8…0190",
+     "masked": true,
+     "kind": "eoa",
+     "group": "other_callers",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0xacb1…94e0",
+     "masked": true,
+     "kind": "eoa",
+     "group": "other_callers",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0xd863…0541",
+     "masked": true,
+     "kind": "eoa",
+     "group": "known_arb5",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0xdcd7…d6f1",
+     "masked": true,
+     "kind": "eoa",
+     "group": "known_arb5",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0xe34f…50c1",
+     "masked": true,
+     "kind": "eoa",
+     "group": "other_callers",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0xeeac…c41d",
+     "masked": true,
+     "kind": "eoa",
+     "group": "other_callers",
+     "code_bytes": null,
+     "public_name": null
+    }
+   ],
+   "hour_similarity": {
+    "min": 0.9817,
+    "median": 0.9921,
+    "max": 0.9977
+   },
+   "calls": {
+    "0x01f9…63f6": 6000,
+    "0x2554…3bd9": 3474,
+    "0x3c29…cba9": 1397,
+    "0x6159…4746": 4208,
+    "0x92e8…0190": 5999,
+    "0xacb1…94e0": 4695,
+    "0xd863…0541": 3610,
+    "0xdcd7…d6f1": 5541,
+    "0xe34f…50c1": 5997,
+    "0xeeac…c41d": 5999
+   },
+   "common_funder": null,
+   "funder_kind": null,
+   "pairs_omitted": false
+  },
+  {
+   "kind": "shared_contract",
+   "via": {
+    "id": "0x61040e143a77f165ba44543af4a079f2c809d14b",
+    "masked": false,
+    "kind": "contract",
+    "group": null,
+    "code_bytes": 130,
+    "public_name": null
+   },
+   "size": 4,
+   "members": [
+    {
+     "id": "0x063d1a004fe245b47032292c49a683345cb31ffc",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0x326e6a8b66ef51b24c140c874aebe9e5248d494b",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0x40867d22fa962c1809d55af3bc0922b2e7bd8c4c",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0x5135db8386cede378a2d94c00440952ea5dac0c7",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    }
+   ],
+   "hour_similarity": {
+    "min": 0.974,
+    "median": 0.9758,
+    "max": 0.9999
+   },
+   "calls": {
+    "0x063d1a004fe245b47032292c49a683345cb31ffc": 6000,
+    "0x326e6a8b66ef51b24c140c874aebe9e5248d494b": 6000,
+    "0x40867d22fa962c1809d55af3bc0922b2e7bd8c4c": 6000,
+    "0x5135db8386cede378a2d94c00440952ea5dac0c7": 6000
+   },
+   "common_funder": null,
+   "funder_kind": null,
+   "pairs_omitted": false
+  },
+  {
+   "kind": "shared_contract",
+   "via": {
+    "id": "0x76923cdde21928ddbec4b8bfdc8143bb6d0841a8",
+    "masked": false,
+    "kind": "contract",
+    "group": null,
+    "code_bytes": 1159,
+    "public_name": null
+   },
+   "size": 2,
+   "members": [
+    {
+     "id": "0x42fa56307c5d939a482317c49339f535ff5797cf",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0x4f8bf4edd46f9e1f3a1a5f9672b5d2056b181b72",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    }
+   ],
+   "hour_similarity": {
+    "min": 0.9435,
+    "median": 0.9435,
+    "max": 0.9435
+   },
+   "calls": {
+    "0x42fa56307c5d939a482317c49339f535ff5797cf": 6000,
+    "0x4f8bf4edd46f9e1f3a1a5f9672b5d2056b181b72": 6000
+   },
+   "common_funder": null,
+   "funder_kind": null,
+   "pairs_omitted": false
+  },
+  {
+   "kind": "shared_contract",
+   "via": {
+    "id": "0x780aa57ad37f6e4a92b333b65048fabe24d21c9a",
+    "masked": false,
+    "kind": "contract",
+    "group": null,
+    "code_bytes": 4960,
+    "public_name": null
+   },
+   "size": 2,
+   "members": [
+    {
+     "id": "0x6e7951c24f40ec57e39cfd01c1e4c00a2d710cf7",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0x7c30a9592f59c19c7495b0619849aa389100e771",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    }
+   ],
+   "hour_similarity": {
+    "min": 0.3504,
+    "median": 0.3504,
+    "max": 0.3504
+   },
+   "calls": {
+    "0x6e7951c24f40ec57e39cfd01c1e4c00a2d710cf7": 6000,
+    "0x7c30a9592f59c19c7495b0619849aa389100e771": 6000
+   },
+   "common_funder": null,
+   "funder_kind": null,
+   "pairs_omitted": false
+  },
+  {
+   "kind": "shared_contract",
+   "via": {
+    "id": "0x83d55acdc72027ed339d267eebaf9a41e47490d5",
+    "masked": false,
+    "kind": "contract",
+    "group": null,
+    "code_bytes": 22679,
+    "public_name": null
+   },
+   "size": 8,
+   "members": [
+    {
+     "id": "0x39c30ab9da0edfd7ef2e293714ae69b9b6cb0d68",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0x4fc08b528b0880d5e6ff99646565d8cc1438d1ac",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0x987c979c9e8e3d2b136e334b05f64f7562f28531",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0xb21c1f3429de13abdc5095132ba8e92c94d6614d",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0xcc1312ef7cc2896c503fa7bb2b2615db253f89d0",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0xce1a1b1881ba114bca2781a18f41e7d715dbb11c",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0xd59a679e7f509062556288c6cd2be55afb7305a9",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0xdbe83aaceb8dcc1c4ae9f330e074f2c7a5a692ae",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    }
+   ],
+   "hour_similarity": {
+    "min": 0.9905,
+    "median": 0.9953,
+    "max": 0.998
+   },
+   "calls": {
+    "0x39c30ab9da0edfd7ef2e293714ae69b9b6cb0d68": 6000,
+    "0x4fc08b528b0880d5e6ff99646565d8cc1438d1ac": 6000,
+    "0x987c979c9e8e3d2b136e334b05f64f7562f28531": 6000,
+    "0xb21c1f3429de13abdc5095132ba8e92c94d6614d": 6000,
+    "0xcc1312ef7cc2896c503fa7bb2b2615db253f89d0": 6000,
+    "0xce1a1b1881ba114bca2781a18f41e7d715dbb11c": 6000,
+    "0xd59a679e7f509062556288c6cd2be55afb7305a9": 6000,
+    "0xdbe83aaceb8dcc1c4ae9f330e074f2c7a5a692ae": 6000
+   },
+   "common_funder": null,
+   "funder_kind": null,
+   "pairs_omitted": false
+  },
+  {
+   "kind": "shared_contract",
+   "via": {
+    "id": "0x8d012fd2da10442b73a4f930a8e43003cf4a3f8f",
+    "masked": false,
+    "kind": "contract",
+    "group": null,
+    "code_bytes": 22936,
+    "public_name": null
+   },
+   "size": 2,
+   "members": [
+    {
+     "id": "0x2be7d2635875f73e70de0a21d311bf99b30e9dcd",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0x44176a6c2e3c0a83c5b96a6a76a65fdcd1a50203",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    }
+   ],
+   "hour_similarity": {
+    "min": 0.9959,
+    "median": 0.9959,
+    "max": 0.9959
+   },
+   "calls": {
+    "0x2be7d2635875f73e70de0a21d311bf99b30e9dcd": 2957,
+    "0x44176a6c2e3c0a83c5b96a6a76a65fdcd1a50203": 2961
+   },
+   "common_funder": null,
+   "funder_kind": null,
+   "pairs_omitted": false
+  },
+  {
+   "kind": "shared_contract",
+   "via": {
+    "id": "0x8ea5ad2a58c1dae75394b1e8636e6518eb6dac50",
+    "masked": false,
+    "kind": "contract",
+    "group": null,
+    "code_bytes": 24506,
+    "public_name": null
+   },
+   "size": 2,
+   "members": [
+    {
+     "id": "0x3818b583420203cf41354e2e3b4cb5f4488d6bd8",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0x40dbb02be852d7dd666face1098cda21000e9b35",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    }
+   ],
+   "hour_similarity": {
+    "min": 0.967,
+    "median": 0.967,
+    "max": 0.967
+   },
+   "calls": {
+    "0x3818b583420203cf41354e2e3b4cb5f4488d6bd8": 6000,
+    "0x40dbb02be852d7dd666face1098cda21000e9b35": 1851
+   },
+   "common_funder": null,
+   "funder_kind": null,
+   "pairs_omitted": false
+  },
+  {
+   "kind": "shared_contract",
+   "via": {
+    "id": "0x977667ac285b71da0cc4dc32f590d272d44fd6ef",
+    "masked": false,
+    "kind": "contract",
+    "group": null,
+    "code_bytes": 1159,
+    "public_name": null
+   },
+   "size": 3,
+   "members": [
+    {
+     "id": "0x2397bff00bd81748c80c8b9e052222a96a3ae515",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0x3a3e20ef61008e3b2cdf1a264fec5b915366cf6d",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0x3d25d4fa128ee77a64fc9602fb9edaa004c6f2fa",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    }
+   ],
+   "hour_similarity": {
+    "min": 0.983,
+    "median": 0.9904,
+    "max": 0.9915
+   },
+   "calls": {
+    "0x2397bff00bd81748c80c8b9e052222a96a3ae515": 3156,
+    "0x3a3e20ef61008e3b2cdf1a264fec5b915366cf6d": 2784,
+    "0x3d25d4fa128ee77a64fc9602fb9edaa004c6f2fa": 6000
+   },
+   "common_funder": null,
+   "funder_kind": null,
+   "pairs_omitted": false
+  },
+  {
+   "kind": "shared_contract",
+   "via": {
+    "id": "0xae629bf1cf17cbdd1b8e9a462519f678d8b40b3f",
+    "masked": false,
+    "kind": "contract",
+    "group": null,
+    "code_bytes": 9677,
+    "public_name": null
+   },
+   "size": 5,
+   "members": [
+    {
+     "id": "0x666516400ffd0b833d8b023bf10131a524666d28",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0x6665733cd4b58943480cd5e4e04f842300ad87cb",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0x666bd41ce5d184035e6b3d681b9ee72c8abd005a",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0x666c43552d4c1a8a7fcbc37ed00917d3a62bd9b7",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0x666d2d59604495f64e16591a3108ed09e8a3846b",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    }
+   ],
+   "hour_similarity": {
+    "min": 0.9945,
+    "median": 0.997,
+    "max": 0.9987
+   },
+   "calls": {
+    "0x666516400ffd0b833d8b023bf10131a524666d28": 6000,
+    "0x6665733cd4b58943480cd5e4e04f842300ad87cb": 6000,
+    "0x666bd41ce5d184035e6b3d681b9ee72c8abd005a": 6000,
+    "0x666c43552d4c1a8a7fcbc37ed00917d3a62bd9b7": 6000,
+    "0x666d2d59604495f64e16591a3108ed09e8a3846b": 6000
+   },
+   "common_funder": null,
+   "funder_kind": null,
+   "pairs_omitted": false
+  },
+  {
+   "kind": "shared_contract",
+   "via": {
+    "id": "0xae821ff41b0de0e6701f74d339350a9380ab4038",
+    "masked": false,
+    "kind": "contract",
+    "group": null,
+    "code_bytes": 654,
+    "public_name": null
+   },
+   "size": 6,
+   "members": [
+    {
+     "id": "0x00eb92bdbb628118c72a086ae702d3d602bf7a3f",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0x2b9d5ee187892af23ddd328ce0774de81465800d",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0x604e76e8d204fefc6f28b3f9234e1d1aba14c2bf",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0x7a7629eb3f69b32a5347a75aef238f86a4c6b285",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0x9142042e7d0c1df8471579ea9566fba2a132fe30",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0xf92718abfabbb8a93ed36f073e86d36c0c629f14",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    }
+   ],
+   "hour_similarity": {
+    "min": 0.9999,
+    "median": 0.9999,
+    "max": 1.0
+   },
+   "calls": {
+    "0x00eb92bdbb628118c72a086ae702d3d602bf7a3f": 6000,
+    "0x2b9d5ee187892af23ddd328ce0774de81465800d": 6000,
+    "0x604e76e8d204fefc6f28b3f9234e1d1aba14c2bf": 6000,
+    "0x7a7629eb3f69b32a5347a75aef238f86a4c6b285": 6000,
+    "0x9142042e7d0c1df8471579ea9566fba2a132fe30": 6000,
+    "0xf92718abfabbb8a93ed36f073e86d36c0c629f14": 6000
+   },
+   "common_funder": null,
+   "funder_kind": null,
+   "pairs_omitted": false
+  },
+  {
+   "kind": "shared_contract",
+   "via": {
+    "id": "0xb61bc7487424172cb9fa9dd381a9ec06c7067dcd",
+    "masked": false,
+    "kind": "contract",
+    "group": null,
+    "code_bytes": 20542,
+    "public_name": null
+   },
+   "size": 2,
+   "members": [
+    {
+     "id": "0x7f1fc127897efcd52bbb14a60b5168298358806c",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0xc18da4da659ed8dac23864c3b464cedc7d45812f",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    }
+   ],
+   "hour_similarity": {
+    "min": 0.9985,
+    "median": 0.9985,
+    "max": 0.9985
+   },
+   "calls": {
+    "0x7f1fc127897efcd52bbb14a60b5168298358806c": 5997,
+    "0xc18da4da659ed8dac23864c3b464cedc7d45812f": 5997
+   },
+   "common_funder": null,
+   "funder_kind": null,
+   "pairs_omitted": false
+  },
+  {
+   "kind": "shared_contract",
+   "via": {
+    "id": "0xb6ca530ac312b4286c8da6b2c01996ce23e3f309",
+    "masked": false,
+    "kind": "contract",
+    "group": null,
+    "code_bytes": 6476,
+    "public_name": null
+   },
+   "size": 2,
+   "members": [
+    {
+     "id": "0x5cc333a8f92689e60d142e24ce1e76555106a611",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0x769feddf7d19b79919bd0c9e424c742223c9552c",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    }
+   ],
+   "hour_similarity": {
+    "min": 0.9993,
+    "median": 0.9993,
+    "max": 0.9993
+   },
+   "calls": {
+    "0x5cc333a8f92689e60d142e24ce1e76555106a611": 6000,
+    "0x769feddf7d19b79919bd0c9e424c742223c9552c": 6000
+   },
+   "common_funder": null,
+   "funder_kind": null,
+   "pairs_omitted": false
+  },
+  {
+   "kind": "shared_contract",
+   "via": {
+    "id": "0xb9a6ec042da44553a7f7f0b4cb86edbd91d1d8f8",
+    "masked": false,
+    "kind": "contract",
+    "group": null,
+    "code_bytes": 13902,
+    "public_name": null
+   },
+   "size": 2,
+   "members": [
+    {
+     "id": "0xbd5c10fdf9d8d016cafce0bc6306a96ed454d378",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0xc8a7f0ae86cf4b80acce79a567e36e6be3419750",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    }
+   ],
+   "hour_similarity": {
+    "min": 1.0,
+    "median": 1.0,
+    "max": 1.0
+   },
+   "calls": {
+    "0xbd5c10fdf9d8d016cafce0bc6306a96ed454d378": 6000,
+    "0xc8a7f0ae86cf4b80acce79a567e36e6be3419750": 6000
+   },
+   "common_funder": null,
+   "funder_kind": null,
+   "pairs_omitted": false
+  },
+  {
+   "kind": "shared_contract",
+   "via": {
+    "id": "0xba66d3b4fbcf472f6f11d6f9f96aace96516f09d",
+    "masked": false,
+    "kind": "contract",
+    "group": null,
+    "code_bytes": 10060,
+    "public_name": null
+   },
+   "size": 2,
+   "members": [
+    {
+     "id": "0x472f6914375a83fc827499612f5673e3780469fd",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0x948a72bfce653e3e4d8bafa9b30cf73e5fa1a000",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    }
+   ],
+   "hour_similarity": {
+    "min": 0.9231,
+    "median": 0.9231,
+    "max": 0.9231
+   },
+   "calls": {
+    "0x472f6914375a83fc827499612f5673e3780469fd": 1710,
+    "0x948a72bfce653e3e4d8bafa9b30cf73e5fa1a000": 524
+   },
+   "common_funder": null,
+   "funder_kind": null,
+   "pairs_omitted": false
+  },
+  {
+   "kind": "shared_contract",
+   "via": {
+    "id": "0xc0b9104433cbc965962c7bd8eb5447a09b4009f6",
+    "masked": false,
+    "kind": "contract",
+    "group": null,
+    "code_bytes": 24418,
+    "public_name": null
+   },
+   "size": 5,
+   "members": [
+    {
+     "id": "0x35286f064dc568b9e42ea6e9ffc322c6e295b04d",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0x375d2724ef4ba9fc95b5fac5e0f17b12d80ea179",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0xa042c9e0e7a9465a11593a8884dd42b22003745d",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0xadf2a19b7cb2a8902ff34eec56fa12cc84694b5c",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0xbb82a19549d5c8164c7f8be677ba899d3585de69",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    }
+   ],
+   "hour_similarity": {
+    "min": 1.0,
+    "median": 1.0,
+    "max": 1.0
+   },
+   "calls": {
+    "0x35286f064dc568b9e42ea6e9ffc322c6e295b04d": 6000,
+    "0x375d2724ef4ba9fc95b5fac5e0f17b12d80ea179": 6000,
+    "0xa042c9e0e7a9465a11593a8884dd42b22003745d": 6000,
+    "0xadf2a19b7cb2a8902ff34eec56fa12cc84694b5c": 6000,
+    "0xbb82a19549d5c8164c7f8be677ba899d3585de69": 6000
+   },
+   "common_funder": null,
+   "funder_kind": null,
+   "pairs_omitted": false
+  },
+  {
+   "kind": "shared_contract",
+   "via": {
+    "id": "0xe844701934d9c6085b292e428f41b911cc0b3872",
+    "masked": false,
+    "kind": "contract",
+    "group": null,
+    "code_bytes": 8662,
+    "public_name": null
+   },
+   "size": 7,
+   "members": [
+    {
+     "id": "0x11c32b64d0bacba9e0e7cd1126bb42a07a8fc65d",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0x231a188fc8b4ecd9ff0cd3e8f616b4d7f571a3f4",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0x7d076c40ee54ab623c10cfee2aaf48e9be4c35c6",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0xa1fdabcad455d4d82dcf3eda0c5accdf3d972280",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0xb61f5bc84d55844ea342807d36a21d2d0e27982b",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0xeacf7022384bd1a51f596bc29815f367845d8a34",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0xf5c823f9862d0fa66f671f1ea4b0d509883a09a7",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    }
+   ],
+   "hour_similarity": {
+    "min": 0.993,
+    "median": 0.9979,
+    "max": 0.9993
+   },
+   "calls": {
+    "0x11c32b64d0bacba9e0e7cd1126bb42a07a8fc65d": 6000,
+    "0x231a188fc8b4ecd9ff0cd3e8f616b4d7f571a3f4": 6000,
+    "0x7d076c40ee54ab623c10cfee2aaf48e9be4c35c6": 6000,
+    "0xa1fdabcad455d4d82dcf3eda0c5accdf3d972280": 6000,
+    "0xb61f5bc84d55844ea342807d36a21d2d0e27982b": 6000,
+    "0xeacf7022384bd1a51f596bc29815f367845d8a34": 6000,
+    "0xf5c823f9862d0fa66f671f1ea4b0d509883a09a7": 6000
+   },
+   "common_funder": null,
+   "funder_kind": null,
+   "pairs_omitted": false
+  },
+  {
+   "kind": "shared_contract",
+   "via": {
+    "id": "0xf5b79776b7396daf86aebc04fe7a1dbc8c151413",
+    "masked": false,
+    "kind": "contract",
+    "group": null,
+    "code_bytes": 12409,
+    "public_name": null
+   },
+   "size": 2,
+   "members": [
+    {
+     "id": "0x1f6791653247bf9c8c09598e6b1a1aec3aaec957",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0xbdf95f4b3a080ca6399eccef4c5d5de0324e3687",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    }
+   ],
+   "hour_similarity": {
+    "min": 1.0,
+    "median": 1.0,
+    "max": 1.0
+   },
+   "calls": {
+    "0x1f6791653247bf9c8c09598e6b1a1aec3aaec957": 6000,
+    "0xbdf95f4b3a080ca6399eccef4c5d5de0324e3687": 6000
+   },
+   "common_funder": null,
+   "funder_kind": null,
+   "pairs_omitted": false
+  },
+  {
+   "kind": "shared_contract",
+   "via": {
+    "id": "0xfa248e9b5d3c0564ccf9295db32cb83e4ed2180a",
+    "masked": false,
+    "kind": "contract",
+    "group": null,
+    "code_bytes": 16716,
+    "public_name": null
+   },
+   "size": 2,
+   "members": [
+    {
+     "id": "0x683a6d5e1efa0726e25ad722549dc4ec186fefbb",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0xf28b9f734e0b43e65f9ff13c46018bd9a40d04f8",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    }
+   ],
+   "hour_similarity": {
+    "min": 0.974,
+    "median": 0.974,
+    "max": 0.974
+   },
+   "calls": {
+    "0x683a6d5e1efa0726e25ad722549dc4ec186fefbb": 5694,
+    "0xf28b9f734e0b43e65f9ff13c46018bd9a40d04f8": 6000
+   },
+   "common_funder": null,
+   "funder_kind": null,
+   "pairs_omitted": false
+  },
+  {
+   "kind": "same_funder",
+   "via": {
+    "id": "0x04aca0e5237c0aa949d1ad5f6b3950fedd7ca50a",
+    "masked": false,
+    "kind": "eoa",
+    "group": "funder",
+    "code_bytes": null,
+    "public_name": null
+   },
+   "size": 15,
+   "members": [
+    {
+     "id": "0x0293ee6923b0b2fda2712d0b3965477ee60426ff",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0x04b5e74a68869dcd5e79e9851720ea3927e243d0",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0x297627e998fe3ffbe31b1151be98d331c2b77cea",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0x3dfee4b09230bfeead000d9d095e6dca40c168e2",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0x48221b1a79e552528896d185ba17dc18726e65e4",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0x68cdc74d8376c10dc2eb0990cdcc505091005b8e",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0x96053d94831601992f9aaa27998455c48b357bb5",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0xa27fb16e8f09a94cdc1c9cd4267a7c7d407d2b74",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0xb7a491d83812eb81b27f112126f34dead6ba8422",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0xc156ce8beb40318418082bde4f0b0e263da76602",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0xd3eef6f7e4e10e9a50a4372699bb4d52ffda23c3",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0xf09571326ba2eacf584082cb44fed3edf488fc64",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0xfa0b4c53dc160fdd369e4a27b2d1c25375fc2b8b",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0xfda9a12cc3f0f11680284a85912816e58fe649dc",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0xfe21c98e9a59e655355ad90a1e040b390184d6b2",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    }
+   ],
+   "hour_similarity": null,
+   "calls": {},
+   "common_funder": true,
+   "funder_kind": "eoa",
+   "pairs_omitted": false
+  },
+  {
+   "kind": "same_funder",
+   "via": {
+    "id": "0x07348bb52a3859eedf404f0679759d61c48de9bd",
+    "masked": false,
+    "kind": "eoa",
+    "group": "funder",
+    "code_bytes": null,
+    "public_name": null
+   },
+   "size": 2,
+   "members": [
+    {
+     "id": "0x4d38ac388c4d8a1bc3b2045981ae05e41b1c7c17",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0x7fed248fa23625e7d34091ac172f344e0100be2a",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    }
+   ],
+   "hour_similarity": null,
+   "calls": {},
+   "common_funder": false,
+   "funder_kind": "eoa",
+   "pairs_omitted": false
+  },
+  {
+   "kind": "same_funder",
+   "via": {
+    "id": "0x0ea85013b631d211bfa31acf4f141679a95857ed",
+    "masked": false,
+    "kind": "eoa",
+    "group": "funder",
+    "code_bytes": null,
+    "public_name": null
+   },
+   "size": 2,
+   "members": [
+    {
+     "id": "0x5cc333a8f92689e60d142e24ce1e76555106a611",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0x769feddf7d19b79919bd0c9e424c742223c9552c",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    }
+   ],
+   "hour_similarity": null,
+   "calls": {},
+   "common_funder": false,
+   "funder_kind": "eoa",
+   "pairs_omitted": false
+  },
+  {
+   "kind": "same_funder",
+   "via": {
+    "id": "0x1c5ebb794335b72d773df2fd8f80f3d1afbb75dd",
+    "masked": false,
+    "kind": "eoa",
+    "group": "funder",
+    "code_bytes": null,
+    "public_name": null
+   },
+   "size": 3,
+   "members": [
+    {
+     "id": "0x19f51ebbdf27711a757917e80860901cdad7b93f",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0x2cb774bfa9e4e594f77f8f973e9d88af36909329",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0xd119c6bf1e6b423599c7f8f79a5d4030ce723733",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    }
+   ],
+   "hour_similarity": null,
+   "calls": {},
+   "common_funder": false,
+   "funder_kind": "eoa",
+   "pairs_omitted": false
+  },
+  {
+   "kind": "same_funder",
+   "via": {
+    "id": "0x20fe51a9229eef2cf8ad9e89d91cab9312cf3b7a",
+    "masked": false,
+    "kind": "eoa",
+    "group": "funder",
+    "code_bytes": null,
+    "public_name": null
+   },
+   "size": 2,
+   "members": [
+    {
+     "id": "0x07ae8551be970cb1cca11dd7a11f47ae82e70e67",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0x8844591d47f17bca6f5df8f6b64f4a739f1c0080",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    }
+   ],
+   "hour_similarity": null,
+   "calls": {},
+   "common_funder": false,
+   "funder_kind": "eoa",
+   "pairs_omitted": false
+  },
+  {
+   "kind": "same_funder",
+   "via": {
+    "id": "0x25b9d186a368db5867c50b56f43b2f08cd3a016d",
+    "masked": false,
+    "kind": "eoa",
+    "group": "funder",
+    "code_bytes": null,
+    "public_name": null
+   },
+   "size": 2,
+   "members": [
+    {
+     "id": "0x031d3eeb4f2781942b44550714c1db8ae9be6a95",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0xe3302ad9e4509499166f2637b53d45d8d4951dba",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    }
+   ],
+   "hour_similarity": null,
+   "calls": {},
+   "common_funder": false,
+   "funder_kind": "eoa",
+   "pairs_omitted": false
+  },
+  {
+   "kind": "same_funder",
+   "via": {
+    "id": "0x25fa992d6d67bc9c0e2c0df288f40251d9ef16e7",
+    "masked": false,
+    "kind": "eoa",
+    "group": "funder",
+    "code_bytes": null,
+    "public_name": null
+   },
+   "size": 2,
+   "members": [
+    {
+     "id": "0x6176952f39d9cc00f353ca92d422f96f7dbc2375",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0x93b6cf0f759de75130fdbaccbd4aebfd3f32e6fa",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    }
+   ],
+   "hour_similarity": null,
+   "calls": {},
+   "common_funder": false,
+   "funder_kind": "eoa",
+   "pairs_omitted": false
+  },
+  {
+   "kind": "same_funder",
+   "via": {
+    "id": "0x3304e22ddaa22bcdc5fca2269b418046ae7b566a",
+    "masked": false,
+    "kind": "eoa",
+    "group": "funder",
+    "code_bytes": null,
+    "public_name": null
+   },
+   "size": 7,
+   "members": [
+    {
+     "id": "0x0d582aa90afe4294e596966b5d99fe4be951c6f9",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0x191acf33eade16d7257a6cd9705fb3e3327b9b3c",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0x3ab5d432294ef9070fd296bb0cd723a80caec9f1",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0x4ce1abc895a62c1ff63ef9f105d8d61998e62415",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0x85164eb90b7582307299d08f090c165f71e1c6c6",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0xaa2ad4ff369361caa8e7587e913166b2838e0657",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0xb80d90fcf2ed0e4febe02d2a209109bf1f62df95",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    }
+   ],
+   "hour_similarity": null,
+   "calls": {},
+   "common_funder": false,
+   "funder_kind": "eoa",
+   "pairs_omitted": false
+  },
+  {
+   "kind": "same_funder",
+   "via": {
+    "id": "0x333333333326073260f19d9351c8562864b9a8ad",
+    "masked": false,
+    "kind": "eoa",
+    "group": "funder",
+    "code_bytes": null,
+    "public_name": null
+   },
+   "size": 3,
+   "members": [
+    {
+     "id": "0x33333333337bd2738b2efb50752f2ebdb89c1017",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0x33333333338e23973d836a9eaf15dfd6e0d6ad6e",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0x333333333393b5e4e944b454a25de43ae6cf6098",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    }
+   ],
+   "hour_similarity": null,
+   "calls": {},
+   "common_funder": false,
+   "funder_kind": "eoa",
+   "pairs_omitted": false
+  },
+  {
+   "kind": "same_funder",
+   "via": {
+    "id": "0x4c2c0f0bb2631b02ac9299c59690914ee7a200b8",
+    "masked": false,
+    "kind": "eoa",
+    "group": "funder",
+    "code_bytes": null,
+    "public_name": null
+   },
+   "size": 2,
+   "members": [
+    {
+     "id": "0x10ff27bbf160fb2c363a2f398916ebda5df4a9aa",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0xf788f898e0f6bd0b240cdf5bde43934f67caf878",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    }
+   ],
+   "hour_similarity": null,
+   "calls": {},
+   "common_funder": false,
+   "funder_kind": "eoa",
+   "pairs_omitted": false
+  },
+  {
+   "kind": "same_funder",
+   "via": {
+    "id": "0x507485d8df03d523e56f994d1a663c0bcd962118",
+    "masked": false,
+    "kind": "eoa",
+    "group": "funder",
+    "code_bytes": null,
+    "public_name": null
+   },
+   "size": 4,
+   "members": [
+    {
+     "id": "0x063d1a004fe245b47032292c49a683345cb31ffc",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0x326e6a8b66ef51b24c140c874aebe9e5248d494b",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0x40867d22fa962c1809d55af3bc0922b2e7bd8c4c",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0x5135db8386cede378a2d94c00440952ea5dac0c7",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    }
+   ],
+   "hour_similarity": null,
+   "calls": {},
+   "common_funder": false,
+   "funder_kind": "eoa",
+   "pairs_omitted": false
+  },
+  {
+   "kind": "same_funder",
+   "via": {
+    "id": "0x560689d93f0e4f5863feb51c1a02bd66a5a9a9b0",
+    "masked": false,
+    "kind": "eoa",
+    "group": "funder",
+    "code_bytes": null,
+    "public_name": null
+   },
+   "size": 2,
+   "members": [
+    {
+     "id": "0xbd5c10fdf9d8d016cafce0bc6306a96ed454d378",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0xc8a7f0ae86cf4b80acce79a567e36e6be3419750",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    }
+   ],
+   "hour_similarity": null,
+   "calls": {},
+   "common_funder": false,
+   "funder_kind": "eoa",
+   "pairs_omitted": false
+  },
+  {
+   "kind": "same_funder",
+   "via": {
+    "id": "0x69de6e2c142b55bc450a628b6ef4cf971814930f",
+    "masked": false,
+    "kind": "eoa",
+    "group": "funder",
+    "code_bytes": null,
+    "public_name": null
+   },
+   "size": 2,
+   "members": [
+    {
+     "id": "0x412f7f484bb56c50766a0fb16587909c130775e9",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0xe38bc7b47558668567abdff1f406ca5ed513da1c",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    }
+   ],
+   "hour_similarity": null,
+   "calls": {},
+   "common_funder": false,
+   "funder_kind": "eoa",
+   "pairs_omitted": false
+  },
+  {
+   "kind": "same_funder",
+   "via": {
+    "id": "0x714d75577883d54072b888ce9e6d80278f9fa741",
+    "masked": false,
+    "kind": "eoa",
+    "group": "funder",
+    "code_bytes": null,
+    "public_name": null
+   },
+   "size": 15,
+   "members": [
+    {
+     "id": "0x0274430f4f368b4b556552e4fe506accd4e3d8ce",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0x2744e8f08cd7f0ba46530420bf38fc7476e9e754",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0x34af6f3bb250476a1ce71c24aa425c6a752f2c1b",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0x39c30ab9da0edfd7ef2e293714ae69b9b6cb0d68",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0x4fc08b528b0880d5e6ff99646565d8cc1438d1ac",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0x987c979c9e8e3d2b136e334b05f64f7562f28531",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0xb21c1f3429de13abdc5095132ba8e92c94d6614d",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0xb4e338565f0813ea924743afebc26fe301b9a8c0",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0xbe767fd57125432a896bdc6c99c8ca5f0908b46b",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0xc86af583c5000d500116887248beec77d8713abd",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0xcc105087eaae1b85f0d18732975ebcb20b7e4805",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0xcc1312ef7cc2896c503fa7bb2b2615db253f89d0",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0xce1a1b1881ba114bca2781a18f41e7d715dbb11c",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0xd59a679e7f509062556288c6cd2be55afb7305a9",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0xdbe83aaceb8dcc1c4ae9f330e074f2c7a5a692ae",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    }
+   ],
+   "hour_similarity": null,
+   "calls": {},
+   "common_funder": true,
+   "funder_kind": "eoa",
+   "pairs_omitted": false
+  },
+  {
+   "kind": "same_funder",
+   "via": {
+    "id": "0x82fd313dbfdda28d13a6367214a0eca85a3f620c",
+    "masked": false,
+    "kind": "eoa",
+    "group": "funder",
+    "code_bytes": null,
+    "public_name": null
+   },
+   "size": 2,
+   "members": [
+    {
+     "id": "0x079c2442d1062723c3c255f42632b8e59c3454b9",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0x2c643941e56c5ec419e9cffdb593b0dc54db6553",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    }
+   ],
+   "hour_similarity": null,
+   "calls": {},
+   "common_funder": false,
+   "funder_kind": "eoa",
+   "pairs_omitted": false
+  },
+  {
+   "kind": "same_funder",
+   "via": {
+    "id": "0x898b11e741ef3c8e1da08bed2419c79f5252d315",
+    "masked": false,
+    "kind": "eoa",
+    "group": "funder",
+    "code_bytes": null,
+    "public_name": null
+   },
+   "size": 2,
+   "members": [
+    {
+     "id": "0x2be7d2635875f73e70de0a21d311bf99b30e9dcd",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0x44176a6c2e3c0a83c5b96a6a76a65fdcd1a50203",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    }
+   ],
+   "hour_similarity": null,
+   "calls": {},
+   "common_funder": false,
+   "funder_kind": "eoa",
+   "pairs_omitted": false
+  },
+  {
+   "kind": "same_funder",
+   "via": {
+    "id": "0x8d89081b260325fcfc886437fde88095a672558d",
+    "masked": false,
+    "kind": "eoa",
+    "group": "funder",
+    "code_bytes": null,
+    "public_name": null
+   },
+   "size": 4,
+   "members": [
+    {
+     "id": "0x47cabeb806188fd6bfc07248e797dc0c2d3a4983",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0x889e0663cc8c436539560ab45f23aa9bca315af6",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0x945ab5a2ee3b1738986893e5e5ab7de975d3ea9d",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0xa33ae041bb3d0d1a3da16d91ff522fb9b35b93cd",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    }
+   ],
+   "hour_similarity": null,
+   "calls": {},
+   "common_funder": false,
+   "funder_kind": "eoa",
+   "pairs_omitted": false
+  },
+  {
+   "kind": "same_funder",
+   "via": {
+    "id": "0x8dfdc825dd0453e7c80b1c1d32ae910e35d6efe9",
+    "masked": false,
+    "kind": "eoa",
+    "group": "funder",
+    "code_bytes": null,
+    "public_name": null
+   },
+   "size": 8,
+   "members": [
+    {
+     "id": "0x0679beaf4ad43a266bb7e08249e474cad0b97744",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0x11c32b64d0bacba9e0e7cd1126bb42a07a8fc65d",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0x231a188fc8b4ecd9ff0cd3e8f616b4d7f571a3f4",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0x7d076c40ee54ab623c10cfee2aaf48e9be4c35c6",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0xa1fdabcad455d4d82dcf3eda0c5accdf3d972280",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0xb61f5bc84d55844ea342807d36a21d2d0e27982b",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0xeacf7022384bd1a51f596bc29815f367845d8a34",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0xf5c823f9862d0fa66f671f1ea4b0d509883a09a7",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    }
+   ],
+   "hour_similarity": null,
+   "calls": {},
+   "common_funder": false,
+   "funder_kind": "eoa",
+   "pairs_omitted": false
+  },
+  {
+   "kind": "same_funder",
+   "via": {
+    "id": "0x8f735c285d903d5b9bb6ab981efed7fe8aa79c64",
+    "masked": false,
+    "kind": "eoa",
+    "group": "funder",
+    "code_bytes": null,
+    "public_name": null
+   },
+   "size": 2,
+   "members": [
+    {
+     "id": "0x6e7951c24f40ec57e39cfd01c1e4c00a2d710cf7",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0x7c30a9592f59c19c7495b0619849aa389100e771",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    }
+   ],
+   "hour_similarity": null,
+   "calls": {},
+   "common_funder": false,
+   "funder_kind": "eoa",
+   "pairs_omitted": false
+  },
+  {
+   "kind": "same_funder",
+   "via": {
+    "id": "0x933e97b3521fe1f9bff486986ec086eafd1b3375",
+    "masked": false,
+    "kind": "eoa",
+    "group": "funder",
+    "code_bytes": null,
+    "public_name": null
+   },
+   "size": 2,
+   "members": [
+    {
+     "id": "0x116e147d48ce12a20aab5ffb1c1ea687448a614a",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0x74ffc1fdd9f8fb45b2ad588b2c9a4cdcdc78a7b3",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    }
+   ],
+   "hour_similarity": null,
+   "calls": {},
+   "common_funder": false,
+   "funder_kind": "eoa",
+   "pairs_omitted": false
+  },
+  {
+   "kind": "same_funder",
+   "via": {
+    "id": "0x98b747002d19b9630a04a497d46dc7df32647e61",
+    "masked": false,
+    "kind": "eoa",
+    "group": "funder",
+    "code_bytes": null,
+    "public_name": null
+   },
+   "size": 2,
+   "members": [
+    {
+     "id": "0x683a6d5e1efa0726e25ad722549dc4ec186fefbb",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0xf28b9f734e0b43e65f9ff13c46018bd9a40d04f8",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    }
+   ],
+   "hour_similarity": null,
+   "calls": {},
+   "common_funder": false,
+   "funder_kind": "eoa",
+   "pairs_omitted": false
+  },
+  {
+   "kind": "same_funder",
+   "via": {
+    "id": "0x9d1c18e085059c9dfe5fa960137517eb30895d73",
+    "masked": false,
+    "kind": "eoa",
+    "group": "funder",
+    "code_bytes": null,
+    "public_name": null
+   },
+   "size": 2,
+   "members": [
+    {
+     "id": "0x0e2a5a09ae0028b797c2a7172cd6f50d3ea62f4c",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0xa8be888c28d0a81b624bc9937f51293b0f63ffc1",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    }
+   ],
+   "hour_similarity": null,
+   "calls": {},
+   "common_funder": false,
+   "funder_kind": "eoa",
+   "pairs_omitted": false
+  },
+  {
+   "kind": "same_funder",
+   "via": {
+    "id": "0xac9da6761ef80644a3bb9ab7e590cf4e64be084f",
+    "masked": false,
+    "kind": "eoa",
+    "group": "funder",
+    "code_bytes": null,
+    "public_name": null
+   },
+   "size": 2,
+   "members": [
+    {
+     "id": "0x3818b583420203cf41354e2e3b4cb5f4488d6bd8",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0x40dbb02be852d7dd666face1098cda21000e9b35",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    }
+   ],
+   "hour_similarity": null,
+   "calls": {},
+   "common_funder": false,
+   "funder_kind": "eoa",
+   "pairs_omitted": false
+  },
+  {
+   "kind": "same_funder",
+   "via": {
+    "id": "0xc27fa199cac81c666005639ebc892b208a90d682",
+    "masked": false,
+    "kind": "eoa",
+    "group": "funder",
+    "code_bytes": null,
+    "public_name": null
+   },
+   "size": 2,
+   "members": [
+    {
+     "id": "0xe58c6015c36258071afbe83a415fa5230898daf2",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0xfe5501bdc82e3d9e92f011862b50025e1c673e1f",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    }
+   ],
+   "hour_similarity": null,
+   "calls": {},
+   "common_funder": false,
+   "funder_kind": "eoa",
+   "pairs_omitted": false
+  },
+  {
+   "kind": "same_funder",
+   "via": {
+    "id": "0xc2a7c29ba86a06a04607d2b32800c4b356f645ec",
+    "masked": false,
+    "kind": "eoa",
+    "group": "funder",
+    "code_bytes": null,
+    "public_name": null
+   },
+   "size": 3,
+   "members": [
+    {
+     "id": "0x565e08a3d560de0dfc1904547cdb1209c65463a9",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0x98253e0a135e26a476cd9c16d2eedd0167cd964c",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0xbb4c38960522f8557860363468c11b2348758d13",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    }
+   ],
+   "hour_similarity": null,
+   "calls": {},
+   "common_funder": false,
+   "funder_kind": "eoa",
+   "pairs_omitted": false
+  },
+  {
+   "kind": "same_funder",
+   "via": {
+    "id": "0xd34ea7278e6bd48defe656bbe263aef11101469c",
+    "masked": false,
+    "kind": "eoa",
+    "group": "funder",
+    "code_bytes": null,
+    "public_name": null
+   },
+   "size": 2,
+   "members": [
+    {
+     "id": "0x8d47ba07ff9ccccf58c7e8810ee42c0dc8b8b123",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0xb73ddecd604fcb4216eb7f9dfe72f73cc0e91fe4",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    }
+   ],
+   "hour_similarity": null,
+   "calls": {},
+   "common_funder": false,
+   "funder_kind": "eoa",
+   "pairs_omitted": false
+  },
+  {
+   "kind": "same_funder",
+   "via": {
+    "id": "0xd79d421b195fa6af77c587557e6a56239bcec975",
+    "masked": false,
+    "kind": "eoa",
+    "group": "funder",
+    "code_bytes": null,
+    "public_name": null
+   },
+   "size": 6,
+   "members": [
+    {
+     "id": "0x00eb92bdbb628118c72a086ae702d3d602bf7a3f",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0x2b9d5ee187892af23ddd328ce0774de81465800d",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0x604e76e8d204fefc6f28b3f9234e1d1aba14c2bf",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0x7a7629eb3f69b32a5347a75aef238f86a4c6b285",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0x9142042e7d0c1df8471579ea9566fba2a132fe30",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0xf92718abfabbb8a93ed36f073e86d36c0c629f14",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    }
+   ],
+   "hour_similarity": null,
+   "calls": {},
+   "common_funder": false,
+   "funder_kind": "eoa",
+   "pairs_omitted": false
+  },
+  {
+   "kind": "same_funder",
+   "via": {
+    "id": "0xd8f57e26695dd9d4af124ce637cea99d7d1cb4f4",
+    "masked": false,
+    "kind": "eoa",
+    "group": "funder",
+    "code_bytes": null,
+    "public_name": null
+   },
+   "size": 2,
+   "members": [
+    {
+     "id": "0x42fa56307c5d939a482317c49339f535ff5797cf",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0x4f8bf4edd46f9e1f3a1a5f9672b5d2056b181b72",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    }
+   ],
+   "hour_similarity": null,
+   "calls": {},
+   "common_funder": false,
+   "funder_kind": "eoa",
+   "pairs_omitted": false
+  },
+  {
+   "kind": "same_funder",
+   "via": {
+    "id": "0xd9a9d9b44bda299ef07827de00aacb50580dc379",
+    "masked": false,
+    "kind": "eoa",
+    "group": "funder",
+    "code_bytes": null,
+    "public_name": null
+   },
+   "size": 2,
+   "members": [
+    {
+     "id": "0x54e7caec2c8aabb5bc77c902ed6c7e5224195e09",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0x7ff65be27f2055b33c1a8ccb725a695b87354cd1",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    }
+   ],
+   "hour_similarity": null,
+   "calls": {},
+   "common_funder": false,
+   "funder_kind": "eoa",
+   "pairs_omitted": false
+  },
+  {
+   "kind": "same_funder",
+   "via": {
+    "id": "0xe87916949d762bf8b2cf3e6e0667923a956cb0a5",
+    "masked": false,
+    "kind": "eoa",
+    "group": "funder",
+    "code_bytes": null,
+    "public_name": null
+   },
+   "size": 5,
+   "members": [
+    {
+     "id": "0x526c8fa49584b0d0c03e0d123231ad112bcfe7ac",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0x5a204705c69c8f4bb9084ea6d3109b74b46c3da6",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0x60c9691af608223a88408e77bd15b0ca3e7eff19",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0xb4a2a46011a858bbfc45efe08a718cbac76e17af",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0xbcb1becf4a125568277af832b254bbfe84848f47",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    }
+   ],
+   "hour_similarity": null,
+   "calls": {},
+   "common_funder": false,
+   "funder_kind": "eoa",
+   "pairs_omitted": false
+  },
+  {
+   "kind": "same_funder",
+   "via": {
+    "id": "0xf70da97812cb96acdf810712aa562db8dfa3dbef",
+    "masked": false,
+    "kind": "eoa",
+    "group": "funder",
+    "code_bytes": null,
+    "public_name": null
+   },
+   "size": 2,
+   "members": [
+    {
+     "id": "0x4e06288dbe3c10c46d6deed73a8c7a5f5f9a12fe",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0x8583297605d996da21b5f47d69bf56a0f7fb74f4",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    }
+   ],
+   "hour_similarity": null,
+   "calls": {},
+   "common_funder": false,
+   "funder_kind": "eoa",
+   "pairs_omitted": false
+  },
+  {
+   "kind": "same_funder",
+   "via": {
+    "id": "0xfac8908bfe1b2e0dff3c3ed8172b479d2a636976",
+    "masked": false,
+    "kind": "eoa",
+    "group": "funder",
+    "code_bytes": null,
+    "public_name": null
+   },
+   "size": 5,
+   "members": [
+    {
+     "id": "0x35286f064dc568b9e42ea6e9ffc322c6e295b04d",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0x375d2724ef4ba9fc95b5fac5e0f17b12d80ea179",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0xa042c9e0e7a9465a11593a8884dd42b22003745d",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0xadf2a19b7cb2a8902ff34eec56fa12cc84694b5c",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0xbb82a19549d5c8164c7f8be677ba899d3585de69",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    }
+   ],
+   "hour_similarity": null,
+   "calls": {},
+   "common_funder": false,
+   "funder_kind": "eoa",
+   "pairs_omitted": false
+  },
+  {
+   "kind": "same_funder",
+   "via": {
+    "id": "0xfd92f4e91d54b9ef91cc3f97c011a6af0c2a7eda",
+    "masked": false,
+    "kind": "eoa",
+    "group": "funder",
+    "code_bytes": null,
+    "public_name": null
+   },
+   "size": 4,
+   "members": [
+    {
+     "id": "0x586182a875b4dd2bc2aa8ced87adf8b78c0c226f",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0x675e6b7cf28355afcd20776f8c5740d06e3e755f",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0xc8802feab2fafb48b7d1ade77e197002c210f391",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0xff1daa21e08ecbee2407a76f996103d9dce4245f",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    }
+   ],
+   "hour_similarity": null,
+   "calls": {},
+   "common_funder": false,
+   "funder_kind": "eoa",
+   "pairs_omitted": false
+  },
+  {
+   "kind": "same_funder",
+   "via": {
+    "id": "0xff13438d3284812af306b065b379f8a303e88e31",
+    "masked": false,
+    "kind": "eoa",
+    "group": "funder",
+    "code_bytes": null,
+    "public_name": null
+   },
+   "size": 3,
+   "members": [
+    {
+     "id": "0x421d2a37991e2e32ba38e518787020916f0e5656",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0x5ab93ddc5ec0fb1d6a69574d38c77bb8a762e430",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    },
+    {
+     "id": "0xaea2f764c17c5e97d70381fc9dd82be9bf5bbe7b",
+     "masked": false,
+     "kind": "eoa",
+     "group": "random300",
+     "code_bytes": null,
+     "public_name": null
+    }
+   ],
+   "hour_similarity": null,
+   "calls": {},
+   "common_funder": false,
+   "funder_kind": "eoa",
+   "pairs_omitted": false
+  }
+ ],
+ "case": {
+  "contract": "0x583d…9b77",
+  "code_bytes": 24562,
+  "owner_status": "reverted_or_error:3",
+  "owner": null,
+  "owner_is_caller": false,
+  "callers": [
+   {
+    "id": "0x01f9…63f6",
+    "group": "other_callers",
+    "calls": 6000,
+    "share": 1.0,
+    "share_all": 1.0,
+    "first_funder": "자금원 1",
+    "funder_is_owner": false,
+    "funded_on": "2025-05-21",
+    "in_shared": true
+   },
+   {
+    "id": "0x2554…3bd9",
+    "group": "other_callers",
+    "calls": 3474,
+    "share": 1.0,
+    "share_all": 0.5793,
+    "first_funder": "자금원 2",
+    "funder_is_owner": false,
+    "funded_on": "2025-05-22",
+    "in_shared": true
+   },
+   {
+    "id": "0x3c29…cba9",
+    "group": "known_arb5",
+    "calls": 1397,
+    "share": 1.0,
+    "share_all": 1.0,
+    "first_funder": "자금원 3",
+    "funder_is_owner": false,
+    "funded_on": "2026-06-05",
+    "in_shared": true
+   },
+   {
+    "id": "0x47cc…ad6e",
+    "group": "other_callers",
+    "calls": 5,
+    "share": 0.1389,
+    "share_all": 0.0667,
+    "first_funder": "자금원 4",
+    "funder_is_owner": false,
+    "funded_on": "2026-08-07",
+    "in_shared": false
+   },
+   {
+    "id": "0x6159…4746",
+    "group": "other_callers",
+    "calls": 4208,
+    "share": 1.0,
+    "share_all": 0.7016,
+    "first_funder": "자금원 5",
+    "funder_is_owner": false,
+    "funded_on": "2025-05-21",
+    "in_shared": true
+   },
+   {
+    "id": "0x92e8…0190",
+    "group": "other_callers",
+    "calls": 5999,
+    "share": 1.0,
+    "share_all": 0.9998,
+    "first_funder": "자금원 6",
+    "funder_is_owner": false,
+    "funded_on": "2025-05-22",
+    "in_shared": true
+   },
+   {
+    "id": "0xa5a1…20cc",
+    "group": "other_callers",
+    "calls": 5,
+    "share": 0.8333,
+    "share_all": 0.8333,
+    "first_funder": "0x47cc…ad6e",
+    "funder_is_owner": false,
+    "funded_on": "2026-10-07",
+    "in_shared": false
+   },
+   {
+    "id": "0xacb1…94e0",
+    "group": "other_callers",
+    "calls": 4695,
+    "share": 1.0,
+    "share_all": 0.7826,
+    "first_funder": "자금원 7",
+    "funder_is_owner": false,
+    "funded_on": "2025-05-27",
+    "in_shared": true
+   },
+   {
+    "id": "0xd863…0541",
+    "group": "known_arb5",
+    "calls": 3610,
+    "share": 1.0,
+    "share_all": 0.6018,
+    "first_funder": "자금원 8",
+    "funder_is_owner": false,
+    "funded_on": "2025-05-22",
+    "in_shared": true
+   },
+   {
+    "id": "0xd9ff…76c3",
+    "group": "known_arb5",
+    "calls": 5,
+    "share": 0.0115,
+    "share_all": 0.0115,
+    "first_funder": "자금원 9",
+    "funder_is_owner": false,
+    "funded_on": "2026-10-02",
+    "in_shared": false
+   },
+   {
+    "id": "0xdcd7…d6f1",
+    "group": "known_arb5",
+    "calls": 5541,
+    "share": 1.0,
+    "share_all": 0.9237,
+    "first_funder": "자금원 10",
+    "funder_is_owner": false,
+    "funded_on": "2025-05-21",
+    "in_shared": true
+   },
+   {
+    "id": "0xe34f…50c1",
+    "group": "other_callers",
+    "calls": 5997,
+    "share": 0.9998,
+    "share_all": 0.9998,
+    "first_funder": "자금원 11",
+    "funder_is_owner": false,
+    "funded_on": "2025-11-24",
+    "in_shared": true
+   },
+   {
+    "id": "0xeeac…c41d",
+    "group": "other_callers",
+    "calls": 5999,
+    "share": 1.0,
+    "share_all": 0.9998,
+    "first_funder": "자금원 12",
+    "funder_is_owner": false,
+    "funded_on": "2025-05-21",
+    "in_shared": true
+   }
+  ],
+  "cluster": null,
+  "inferred": [
+   {
+    "kind": "shared_contract",
+    "size": 10,
+    "hour_similarity": {
+     "min": 0.9817,
+     "median": 0.9921,
+     "max": 0.9977
+    },
+    "withheld": false
+   },
+   {
+    "kind": "same_funder",
+    "size": 2,
+    "hour_similarity": null,
+    "withheld": true
+   }
+  ],
+  "hour_baseline": {
+   "threshold": 0.98,
+   "addresses": 300,
+   "pairs": {
+    "all": {
+     "pairs": 44850,
+     "high": 960,
+     "share": 0.0214
+    },
+    "arbitrage": {
+     "pairs": 300,
+     "high": 51,
+     "share": 0.17
+    },
+    "automation_suspect": {
+     "pairs": 7503,
+     "high": 442,
+     "share": 0.0589
+    },
+    "insufficient": {
+     "pairs": 4095,
+     "high": 92,
+     "share": 0.0225
+    },
+    "pending_data": {
+     "pairs": 1830,
+     "high": 13,
+     "share": 0.0071
+    }
+   }
+  }
+ },
+ "withheld": {
+  "clusters": 0,
+  "inferred": {
+   "shared_contract": 3,
+   "same_funder": 4
+  },
+  "rule": "가린 주소와 전체 주소가 함께 든 묶음은 공개 범위 때문에 싣지 않음 (개수만)"
+ }
+}

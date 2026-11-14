@@ -13,6 +13,7 @@ function route() {
   else if (parts[0] === 'liquidation' && typeof LQ !== 'undefined' && LQ) { renderSide('liquidation'); renderLiquidation(); }
   else if (parts[0] === 'sandwich' && SW) { renderSide('sandwich'); renderSandwich(); }
   else if (parts[0] === 'model' && MC) { renderSide('model'); renderModel(); }
+  else if (parts[0] === 'operators' && OP_GRAPH) { renderSide('operators'); renderOperators(); }
   else if (parts[0] === 'verify' && VF) { renderSide('verify'); renderVerify(parts[1] || null); }
   else if (parts[0] === 'compare') { renderSide('compare'); renderCompare(); }
   else if (parts[0] === 'live' && parts[1]) { renderSide(''); renderLive(parts[1].toLowerCase()); }
