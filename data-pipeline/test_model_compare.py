@@ -1,6 +1,7 @@
 """model_compare: raw receipt features, operator groups, metrics, label merge and the committed screen file.
 No network; the real-data run is only checked through the committed mockup-data/model_compare.json."""
 import csv
+import importlib.util
 import json
 import pathlib
 import random
@@ -20,6 +21,9 @@ EOA = "0x" + "e1" * 20
 BOT = "0x" + "b0" * 20
 P1, P2 = "0x" + "a1" * 20, "0x" + "a2" * 20
 ROUTER = next(iter(PUBLIC_ROUTERS))
+# numpy / scikit-learn are only needed for folds, bootstrap and the models; the rest runs on the standard library.
+HAS_SKLEARN = all(importlib.util.find_spec(m) for m in ("numpy", "sklearn"))
+NEEDS_SKLEARN = unittest.skipUnless(HAS_SKLEARN, "numpy / scikit-learn not installed")
 
 
 def word(n):
@@ -96,6 +100,7 @@ class GroupAndMetricTests(unittest.TestCase):
         self.assertNotEqual(g[2], g[3])
         self.assertEqual(len(set(g)), 4)
 
+    @NEEDS_SKLEARN
     def test_folds_keep_groups_together(self):
         rng = random.Random(1)
         groups = [f"g{rng.randrange(25)}" for _ in range(200)]
@@ -123,6 +128,7 @@ class GroupAndMetricTests(unittest.TestCase):
         none = dict(a, precision=mc.ratio(0, 0))  # no positive prediction: precision has no denominator
         self.assertEqual(mc.verdict(none, b, "규칙", "모델")["precision"], "비교 불가 (한쪽 분모 0)")
 
+    @NEEDS_SKLEARN
     def test_bootstrap_identical_methods_have_zero_difference(self):
         import numpy as np
         p = [True, False, True, True, False, False]
@@ -142,7 +148,8 @@ def toy_rows(n=120, seed=3):
         f.update(n_logs=rng.randrange(3, 30), n_swaps=rng.randrange(1, 5), n_transfers=rng.randrange(1, 10),
                  start_token_returns=int(arb if rng.random() < 0.9 else not arb), group_tokens_down=int(not arb))
         status = "arbitrage_validated" if arb and rng.random() < 0.6 else "hold" if rng.random() < 0.5 else "not_arbitrage"
-        rows.append(dict(tx_hash="0x%064x" % i, source="answer_set" if i % 3 else "r300_other", adjudicated=i % 7 == 0,
+        rows.append(dict(tx_hash="0x%064x" % i, run="blind", source="answer_set" if i % 3 else "r300_other",
+                         adjudicated=i % 7 == 0,
                          label="arbitrage" if arb else "not_arbitrage", v2=status, v1="hold", hold_reason="",
                          v2_reasons=[] if status == "arbitrage_validated" else ["net_profit:pending"],
                          sender="0x%040x" % (i % 30), to="0x%040x" % (1000 + i % 30)))
@@ -150,6 +157,7 @@ def toy_rows(n=120, seed=3):
     return rows, feats
 
 
+@NEEDS_SKLEARN
 class CompareTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -159,12 +167,24 @@ class CompareTests(unittest.TestCase):
     def test_shape(self):
         r = self.r
         self.assertEqual(set(r["subsets"]), set(mc.SUBSETS))
+        alt = r["gbdt_alt_implementation"]
         for s in r["subsets"].values():
-            self.assertEqual(set(s["methods"]), set(mc.METHODS))
+            self.assertEqual(set(s["methods"]), set(mc.METHODS) | ({"gbdt_alt"} if alt else set()))
+            self.assertEqual("gbdt_alt_vs_v2" in s["pairs"], bool(alt))
             self.assertEqual(len(s["seed_f1"]["gbdt"]["f1"]), 2)
+            self.assertEqual(len(s["seed_f1"]["gbdt"]["precision_overlaps_v2"]), 2)
+            k, n = s["seed_f1"]["gbdt"]["precision"][0]
+            self.assertEqual((k, n), (s["methods"]["gbdt"]["precision"]["k"], s["methods"]["gbdt"]["precision"]["n"]))
         self.assertEqual(len(r["importance"]), len(mc.FEATURE_NAMES))
         self.assertEqual(r["groups"], 30)
         self.assertTrue(r["gbdt_implementation"].startswith(("lightgbm", "sklearn")))
+        if alt:  # the other implementation, never the same one twice
+            self.assertNotEqual(alt.split(".")[0], r["gbdt_implementation"].split(".")[0])
+
+    def test_alternative_is_the_other_implementation(self):
+        self.assertTrue(mc.alternative_gbdt("lightgbm.LGBMClassifier x")[0].startswith("sklearn.ensemble"))
+        other = mc.alternative_gbdt("sklearn.ensemble.HistGradientBoostingClassifier x")
+        self.assertTrue(other is None or other[0].startswith("lightgbm"))
 
     def test_rule_scores_are_plain_counts(self):
         m = self.r["subsets"]["all"]["methods"]["v2"]
@@ -186,6 +206,7 @@ class CompareTests(unittest.TestCase):
     def test_screen_view_is_masked(self):
         view = mc.screen_view(dict(self.r, version=mc.VERSION, generated_at="t", labels_source=mc.LABELS_SOURCE,
                                    network_requests=0, logit_implementation="x", unclear_excluded=0, threshold=0.5,
+                                   excluded_runs=[],
                                    n_splits=5, seeds=[0, 1], params={}, label_counts={}, set_counts={},
                                    features=mc.FEATURES))
         text = json.dumps(view, ensure_ascii=False)
@@ -193,6 +214,7 @@ class CompareTests(unittest.TestCase):
         self.assertNotIn("per_row", view)
         for d in view["disagreements"]:
             self.assertRegex(d["tx"], r"^0x[0-9a-f]{8}…[0-9a-f]{4}$")
+            self.assertIn("run", d)
 
 
 def write_csv(path, rows):
@@ -210,7 +232,7 @@ def write_json(path, value):
 
 class LabelMergeTests(unittest.TestCase):
     def test_adjudication_first_and_first_run_wins(self):
-        h = {k: "0x" + k * 64 for k in "abcd"}
+        h = {k: "0x" + k * 64 for k in "abcdef"}
         with tempfile.TemporaryDirectory() as tmp:
             d = pathlib.Path(tmp)
             a = d / "answer_set"
@@ -229,14 +251,27 @@ class LabelMergeTests(unittest.TestCase):
                 write_json(a / name, {"verifier": name, "episodes": [dict(tx_hash=h["a"], status=st)]})
             for name, st in (("random300", "hold"), ("random300_v2", "arbitrage_validated")):
                 write_json(d / "direct_evidence" / name / "results.json",
-                           {"episodes": [dict(tx_hash=h[k], status=st) for k in "bcd"]})
+                           {"episodes": [dict(tx_hash=h[k], status=st) for k in "bcdef"]})
             write_json(a / "blind_v2" / "_key_DO_NOT_GIVE_LABELER.json", [
                 dict(id="B001", tx_hash=h["b"], source="r300_new_validated"),
                 dict(id="B002", tx_hash=h["d"], source="r300_not_validated")])
             write_csv(a / "blind_v2" / "labeler" / "labels.csv", [dict(id="B001", label="not_arbitrage"),
                                                                   dict(id="B002", label="lp_redemption")])
+            # first run of the second blind: same ids, other hashes; d is already read from blind_v2
+            write_json(a / "blind_v2_run1" / "_key_DO_NOT_GIVE_LABELER.json", [
+                dict(id="B001", tx_hash=h["d"], source="r300_not_validated"),
+                dict(id="B002", tx_hash=h["e"], source="r300_new_validated"),
+                dict(id="B003", tx_hash=h["f"], source="r300_not_validated")])
+            write_csv(a / "blind_v2_run1" / "labeler" / "labels.csv", [dict(id="B001", label="arbitrage"),
+                                                                       dict(id="B002", label="not_arbitrage"),
+                                                                       dict(id="B003", label="unclear")])
             rows = {r["tx_hash"]: r for r in mc.labelled_transactions(d)}
-        self.assertEqual(len(rows), 4)
+            without = {r["tx_hash"] for r in mc.labelled_transactions(d, exclude=("blind_v2_run1",))}
+        self.assertEqual(len(rows), 6)
+        self.assertEqual(without, {h[k] for k in "abcd"})
+        self.assertEqual((rows[h["e"]]["label"], rows[h["e"]]["run"], rows[h["e"]]["source"], rows[h["e"]]["v2"]),
+                         ("not_arbitrage", "blind_v2_run1", "r300_new_validated", "arbitrage_validated"))
+        self.assertEqual(rows[h["f"]]["label"], "unclear")
         self.assertEqual((rows[h["a"]]["label"], rows[h["a"]]["adjudicated"], rows[h["a"]]["hold_reason"]),
                          ("arbitrage", True, "v4_hooked_pool"))
         self.assertEqual((rows[h["a"]]["v2"], rows[h["a"]]["v1"]), ("arbitrage_validated", "hold"))
@@ -275,6 +310,13 @@ class ScreenFileTests(unittest.TestCase):
         self.assertIn("사람 라벨 아님", d["labels_source"])
         self.assertTrue(d["gbdt_implementation"].startswith(("lightgbm.LGBMClassifier", "sklearn.ensemble.HistGradient")))
         self.assertEqual(d["network_requests"], 0)
+        self.assertIn("1회차", d["labels_source"])
+
+    def test_every_labeller_run_is_in(self):
+        d = self.data
+        self.assertEqual(d["excluded_runs"], [])
+        self.assertEqual({k.split(":")[0] for k in d["set_counts"]}, {"blind", *mc.BLIND_RUNS})
+        self.assertEqual(sum(d["set_counts"].values()), d["rows"])
         self.assertEqual(len(d["importance"]), len(mc.FEATURE_NAMES))
         for name in d["features"]:
             self.assertNotIn(name, ("status", "gates", "reasons"))

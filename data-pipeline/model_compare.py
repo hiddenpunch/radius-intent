@@ -1,26 +1,29 @@
 """Rule baseline vs learned model on transaction-level arbitrage labels (mid-term report F-08).
 
-Every transaction with a preliminary label (answer_set/blind + adjudication, answer_set/blind_v2) gets raw features
+Every transaction with a preliminary label (answer_set/blind + adjudication, answer_set/blind_v2 and its first run
+answer_set/blind_v2_run1) gets raw features
 read from its cached receipt only (no verifier output: status, gates and reasons are never features). The models are
 trained and evaluated out of fold with group cross-validation: a group is a connected set of transactions that share a
 sender or a called contract (public routers and ERC-4337 entry points do not join groups), so the same operator never
 sits on both sides of a split. Compared on the same rows: verifier v2 and v1 (rules; hold = not positive), a gradient
 boosted tree model (LightGBM if it can be imported, else sklearn HistGradientBoostingClassifier, the same
-histogram-based method) and a logistic regression baseline.
+histogram-based method; the other one too, seed 0 only, when both import) and a logistic regression baseline.
 
 Inputs (radius-data/, outside the repository; read only):
   answer_set/blind/..., answer_set/adjudication/adjudicated.csv, answer_set/predictions{,_v2}.json,
   direct_evidence/random300{,_v2}/results.json   (through evaluate_answer_set.load_inputs / build_rows)
-  answer_set/blind_v2/{_key_DO_NOT_GIVE_LABELER.json, labeler/labels.csv}
+  answer_set/blind_v2{,_run1}/{_key_DO_NOT_GIVE_LABELER.json, labeler/labels.csv}
   receipts: answer_set/raw/responses, direct_evidence/cache/responses (direct_evidence.Source, offline only)
-Final label = evaluate_answer_set's rule (adjudicated true_label first, else the labeller). A transaction in both blind
-runs keeps the first run's label (it may be adjudicated). `unclear` is left out.
+Final label = evaluate_answer_set's rule (adjudicated true_label first, else the labeller). A transaction in several
+labeller runs keeps the label of the first run read (blind, blind_v2, blind_v2_run1: the adjudicated one first, then the
+second-blind run read after the verifier was frozen). `unclear` is left out. blind_v2_run1 is the run whose 3 false
+positives made v2 add the full-block check to native_outflow_as_cost; --exclude-run blind_v2_run1 shows its effect.
 
 Outputs: <out>/results.json, predictions.csv, features.csv (full hashes, stay outside the repository) and the masked
 screen file mockup-data/model_compare.json. No network request is made.
 
 Usage: python3 data-pipeline/model_compare.py [--data <radius-data>] [--out <radius-data>/model]
-       [--screen mockup-data/model_compare.json | -] [--gbdt auto|lightgbm|sklearn]
+       [--screen mockup-data/model_compare.json | -] [--gbdt auto|lightgbm|sklearn] [--exclude-run blind_v2_run1]
 """
 import argparse
 import csv
@@ -31,8 +34,8 @@ from pathlib import Path
 
 from direct_evidence import (BALANCER_V3_VAULT, PUBLIC_ROUTERS, USDC, WETH, Source, address_topic, classify_logs,
                              net_deltas, subject_of, wrap_adjusted)
-from evaluate_answer_set import (build_rows, label_class, load_inputs, mask_addr, mask_tx, read_csv, sha256_file,
-                                 verifier_class, wilson)
+from evaluate_answer_set import (build_rows, label_class, load_inputs, mask_tx, ratio, read_csv, sha256_file,
+                                 verifier_class)
 from pipeline import integer, now
 from screen_scoring import ENTRYPOINTS
 
@@ -48,7 +51,10 @@ LGBM_PARAMS = dict(learning_rate=0.05, n_estimators=200, num_leaves=15, min_chil
                    deterministic=True)
 LOGIT_PARAMS = dict(C=1.0, max_iter=5000)
 THRESHOLD = 0.5
-LABELS_SOURCE = "독립 판정 에이전트 라벨(1차 328건 + 2차 300건) + 1차 재판정 58건. 사람 라벨 아님"
+# Second blind labeller runs, in the order read (a transaction already read keeps its label). blind_v2_run1 came first
+# in time, but v2 was adjusted after reading it, so the run read after the verifier was frozen goes first.
+BLIND_RUNS = ("blind_v2", "blind_v2_run1")
+LABELS_SOURCE = "독립 판정 에이전트 라벨(1차 328건 + 2차 2회차 300건 + 2차 1회차 300건) + 1차 재판정 58건. 사람 라벨 아님"
 
 # Raw receipt features: name -> plain description (screen and report use these words).
 FEATURES = {
@@ -94,8 +100,9 @@ FEATURE_NAMES = tuple(FEATURES)
 
 # ------------------------------------------------------------------ labels
 
-def labelled_transactions(data):
-    """One row per transaction with a preliminary label: hash, set, final label, v1/v2 verifier status."""
+def labelled_transactions(data, exclude=()):
+    """One row per transaction with a preliminary label: hash, run, set, final label, v1/v2 verifier status.
+    exclude: names in BLIND_RUNS to leave out (sensitivity only)."""
     _, v2 = load_inputs(data, version="v2")
     _, v1 = load_inputs(data, version="v1")
     v1_status = {r["tx_hash"]: r["status"] for r in build_rows(v1)}
@@ -104,17 +111,19 @@ def labelled_transactions(data):
         rows[r["tx_hash"]] = dict(tx_hash=r["tx_hash"], run="blind", source=r["source"], label=r["label"],
                                   adjudicated=bool(r["adj"]), hold_reason=(r["adj"] or {}).get("hold_reason_category") or "",
                                   v2=r["status"], v1=v1_status[r["tx_hash"]])
-    b = Path(data) / "answer_set" / "blind_v2"
-    key_path = b / "_key_DO_NOT_GIVE_LABELER.json"
-    if key_path.exists():
+    st2 = {e["tx_hash"].lower(): e["status"] for e in v2["random300"]["episodes"]}
+    st1 = {e["tx_hash"].lower(): e["status"] for e in v1["random300"]["episodes"]}
+    for run in BLIND_RUNS:
+        b = Path(data) / "answer_set" / run
+        key_path = b / "_key_DO_NOT_GIVE_LABELER.json"
+        if run in exclude or not key_path.exists():
+            continue
         labels = {r["id"]: r["label"] for r in read_csv(b / "labeler" / "labels.csv")}
-        st2 = {e["tx_hash"].lower(): e["status"] for e in v2["random300"]["episodes"]}
-        st1 = {e["tx_hash"].lower(): e["status"] for e in v1["random300"]["episodes"]}
         for k in json.loads(key_path.read_text(encoding="utf-8")):
             h = k["tx_hash"].lower()
-            if h in rows:  # first run wins (it may be adjudicated)
+            if h in rows:  # the run read first wins (the first blind may be adjudicated)
                 continue
-            rows[h] = dict(tx_hash=h, run="blind_v2", source=k["source"], label=labels[k["id"]], adjudicated=False,
+            rows[h] = dict(tx_hash=h, run=run, source=k["source"], label=labels[k["id"]], adjudicated=False,
                            hold_reason="", v2=st2[h], v1=st1[h])
     return list(rows.values())
 
@@ -232,10 +241,6 @@ def operator_groups(pairs):
 
 # ------------------------------------------------------------------ metrics
 
-def ratio(k, n):
-    return {"k": k, "n": n, "value": round(k / n, 4) if n else None, "ci": wilson(k, n)}
-
-
 def f1_of(tp, fp, fn):
     return round(2 * tp / (2 * tp + fp + fn), 4) if tp else 0.0
 
@@ -313,6 +318,17 @@ def gbdt(choice="auto"):
             lambda seed: HistGradientBoostingClassifier(random_state=seed, **GBDT_PARAMS))
 
 
+def alternative_gbdt(impl):
+    """The other GBDT implementation than impl, or None when it cannot be imported (run on seed 0 only, so the screen
+    shows how much the reported numbers depend on whether lightgbm is installed)."""
+    if impl.startswith("lightgbm"):
+        return gbdt("sklearn")
+    try:
+        return gbdt("lightgbm")
+    except SystemExit:
+        return None
+
+
 def logit(seed):
     from sklearn.linear_model import LogisticRegression
     from sklearn.pipeline import make_pipeline
@@ -358,7 +374,8 @@ def logit_coefficients(X, y, seed=0):
 # ------------------------------------------------------------------ comparison
 
 METHODS = ("v2", "v1", "gbdt", "logit")
-METHOD_TEXT = {"v2": "검증기 v2 (규칙)", "v1": "검증기 v1 (규칙)", "gbdt": "GBDT (학습 모델)", "logit": "로지스틱 회귀 (학습 기준선)"}
+METHOD_TEXT = {"v2": "검증기 v2 (규칙)", "v1": "검증기 v1 (규칙)", "gbdt": "GBDT (학습 모델)", "logit": "로지스틱 회귀 (학습 기준선)",
+               "gbdt_alt": "GBDT 다른 구현 (참고)"}
 SUBSETS = {
     "answer_set": ("정답셋 (공개 블록에서 검증기와 무관하게 고른 거래)", lambda r: r["source"] == "answer_set"),
     "answer_set_not_adjudicated": ("정답셋 중 재판정 58건 밖 (v2 규칙이 덜 맞춰진 쪽)",
@@ -381,6 +398,7 @@ def compare(rows, feats, seeds=SEEDS, gbdt_choice="auto"):
     X, y = matrix(feats), [int(label_class(r["label"]) == "positive") for r in rows]
     groups = operator_groups([(r["sender"], r["to"]) for r in rows])
     impl, make_gbdt = gbdt(gbdt_choice)
+    alt = alternative_gbdt(impl)
     runs = {}
     for seed in seeds:
         fold = folds(y, groups, seed)
@@ -388,31 +406,43 @@ def compare(rows, feats, seeds=SEEDS, gbdt_choice="auto"):
         l, li = out_of_fold(X, y, fold, logit, seed, importance=seed == seeds[0])
         runs[seed] = dict(fold=fold, gbdt=g, logit=l, gbdt_importance=gi, logit_importance=li)
     main = runs[seeds[0]]
+    methods = METHODS
+    if alt:
+        main["gbdt_alt"], _ = out_of_fold(X, y, main["fold"], alt[1], seeds[0])
+        methods = METHODS + ("gbdt_alt",)
     pred = {"v2": [verifier_class(r["v2"]) == "positive" for r in rows],
             "v1": [verifier_class(r["v1"]) == "positive" for r in rows],
-            "gbdt": [p >= THRESHOLD for p in main["gbdt"]], "logit": [p >= THRESHOLD for p in main["logit"]]}
+            **{m: [p >= THRESHOLD for p in main[m]] for m in methods[2:]}}
     truth = [bool(v) for v in y]
     rng = np.random.default_rng(0)
 
     subsets = {}
     for name, (text, keep) in SUBSETS.items():
         idx = [i for i, r in enumerate(rows) if keep(r)]
-        sub = {m: [pred[m][i] for i in idx] for m in METHODS}
+        sub = {m: [pred[m][i] for i in idx] for m in methods}
         t, g = [truth[i] for i in idx], [groups[i] for i in idx]
         draws, f1_ci = bootstrap_f1(sub, t, g, rng)
-        block = {m: dict(scores(sub[m], t), f1_ci=f1_ci[m]) for m in METHODS}
+        block = {m: dict(scores(sub[m], t), f1_ci=f1_ci[m]) for m in methods}
         diffs = {}
-        for a, b in (("gbdt", "v2"), ("logit", "v2"), ("gbdt", "logit"), ("v2", "v1")):
+        pairs = (("gbdt", "v2"), ("logit", "v2"), ("gbdt", "logit"), ("v2", "v1"))
+        pairs += (("gbdt_alt", "v2"),) if alt else ()
+        for a, b in pairs:
             d = [x - z for x, z in zip(draws[a], draws[b])]
             lo, hi = _percentiles(d)
             diffs[f"{a}_vs_{b}"] = {"f1_diff": round(block[a]["f1"] - block[b]["f1"], 4),
                                     "f1_diff_ci": [round(lo, 4), round(hi, 4)],
                                     "verdict": verdict(block[a], block[b], METHOD_TEXT[a], METHOD_TEXT[b])}
-        stab = {m: [scores([p >= THRESHOLD for p in (runs[s][m][i] for i in idx)], t)["f1"] for s in seeds]
+        stab = {m: [scores([p >= THRESHOLD for p in (runs[s][m][i] for i in idx)], t) for s in seeds]
                 for m in ("gbdt", "logit")}
+        # Per seed also the precision against v2's: the precision verdict sits near the overlap edge.
         subsets[name] = {"text": text, "n": len(idx), "groups": len(set(g)), "positives": sum(t), "methods": block,
-                         "pairs": diffs, "seed_f1": {m: {"seeds": list(seeds), "f1": v, "min": min(v), "max": max(v)}
-                                                    for m, v in stab.items()}}
+                         "pairs": diffs,
+                         "seed_f1": {m: {"seeds": list(seeds), "f1": [x["f1"] for x in v],
+                                         "min": min(x["f1"] for x in v), "max": max(x["f1"] for x in v),
+                                         "precision": [[x["precision"]["k"], x["precision"]["n"]] for x in v],
+                                         "precision_overlaps_v2": [
+                                             overlap(x["precision"]["ci"], block["v2"]["precision"]["ci"]) for x in v]}
+                                     for m, v in stab.items()}}
 
     # Holds of v2: how many are arbitrage, and what the model says about them.
     hold = [i for i, r in enumerate(rows) if r["v2"] == "hold"]
@@ -436,28 +466,30 @@ def compare(rows, feats, seeds=SEEDS, gbdt_choice="auto"):
             continue
         vc = verifier_class(r["v2"])
         disagreements.append({
-            "i": i, "tx_hash": r["tx_hash"], "source": r["source"], "label": r["label"], "v2": r["v2"], "v1": r["v1"],
+            "i": i, "tx_hash": r["tx_hash"], "run": r["run"], "source": r["source"], "label": r["label"],
+            "v2": r["v2"], "v1": r["v1"],
             "gbdt_prob": main["gbdt"][i], "logit_prob": main["logit"][i],
             "right": "rule" if pred["v2"][i] == truth[i] else "model",
             "cause": CAUSES[(vc if vc != "abstain" else "hold", pred["gbdt"][i], truth[i])],
             "v2_reasons": r.get("v2_reasons", []), "hold_reason": r["hold_reason"],
             "features": {n: feats[i][n] for n in top}})
     return {
-        "gbdt_implementation": impl, "groups": len(set(groups)),
+        "gbdt_implementation": impl, "gbdt_alt_implementation": alt[0] if alt else None, "groups": len(set(groups)),
         "largest_group": max(Counter(groups).values()),
         "rows": len(rows), "positives": sum(y),
         "subsets": subsets, "hold": hold_block, "importance": importance, "top_features": top,
         "disagreements": disagreements,
         "disagreement_causes": dict(Counter(d["cause"] for d in disagreements).most_common()),
         "disagreement_v2_reasons": dict(Counter(x for d in disagreements for x in d["v2_reasons"]).most_common()),
-        "per_row": {"groups": groups, "fold": main["fold"], "gbdt": main["gbdt"], "logit": main["logit"]},
+        "per_row": {"groups": groups, "fold": main["fold"], "gbdt": main["gbdt"], "logit": main["logit"],
+                    "gbdt_alt": main.get("gbdt_alt")},
     }
 
 
 # ------------------------------------------------------------------ run and export
 
-def run(data, gbdt_choice="auto"):
-    rows = labelled_transactions(data)
+def run(data, gbdt_choice="auto", exclude=()):
+    rows = labelled_transactions(data, exclude)
     unclear = [r for r in rows if label_class(r["label"]) == "excluded"]
     rows = [r for r in rows if label_class(r["label"]) != "excluded"]
     rc = receipts(data, [r["tx_hash"] for r in rows])
@@ -473,7 +505,7 @@ def run(data, gbdt_choice="auto"):
                   unclear_excluded=len(unclear), threshold=THRESHOLD, n_splits=N_SPLITS, seeds=list(SEEDS),
                   params={"gbdt": LGBM_PARAMS if result["gbdt_implementation"].startswith("lightgbm") else GBDT_PARAMS,
                           "logit": LOGIT_PARAMS}, logit_implementation=f"sklearn LogisticRegression {_sklearn_version()}",
-                  label_counts=dict(Counter(r["label"] for r in rows)),
+                  excluded_runs=list(exclude), label_counts=dict(Counter(r["label"] for r in rows)),
                   set_counts=dict(Counter(f'{r["run"]}:{r["source"]}' for r in rows)),
                   features=FEATURES)
     return rows, feats, result
@@ -487,12 +519,13 @@ def _sklearn_version():
 def screen_view(result):
     """Masked copy for mockup-data/model_compare.json: no full hash or address."""
     keep = ("version", "generated_at", "labels_source", "network_requests", "gbdt_implementation",
-            "logit_implementation", "groups", "largest_group", "rows", "positives", "unclear_excluded", "threshold", "n_splits", "seeds", "params",
+            "gbdt_alt_implementation", "logit_implementation", "excluded_runs", "groups", "largest_group", "rows",
+            "positives", "unclear_excluded", "threshold", "n_splits", "seeds", "params",
             "label_counts", "set_counts", "subsets", "hold", "importance", "top_features", "disagreement_causes",
             "disagreement_v2_reasons", "features")
     out = {k: result[k] for k in keep}
-    out["disagreements"] = [dict({k: d[k] for k in ("source", "label", "v2", "v1", "gbdt_prob", "logit_prob", "right",
-                                                     "cause", "v2_reasons", "hold_reason", "features")},
+    out["disagreements"] = [dict({k: d[k] for k in ("run", "source", "label", "v2", "v1", "gbdt_prob", "logit_prob",
+                                                     "right", "cause", "v2_reasons", "hold_reason", "features")},
                                  tx=mask_tx(d["tx_hash"])) for d in result["disagreements"]]
     return out
 
@@ -505,10 +538,11 @@ def write_outputs(out_dir, rows, feats, result, generated_from):
     with open(out_dir / "predictions.csv", "w", encoding="utf-8", newline="") as f:
         w = csv.writer(f)
         w.writerow(["tx_hash", "run", "source", "label", "adjudicated", "sender", "to", "group", "fold", "v2", "v1",
-                    "gbdt_prob", "logit_prob"])
+                    "gbdt_prob", "logit_prob", "gbdt_alt_prob"])
         for i, r in enumerate(rows):
             w.writerow([r["tx_hash"], r["run"], r["source"], r["label"], int(r["adjudicated"]), r["sender"], r["to"],
-                        pr["groups"][i], pr["fold"][i], r["v2"], r["v1"], pr["gbdt"][i], pr["logit"][i]])
+                        pr["groups"][i], pr["fold"][i], r["v2"], r["v1"], pr["gbdt"][i], pr["logit"][i],
+                        pr["gbdt_alt"][i] if pr["gbdt_alt"] else ""])
     with open(out_dir / "features.csv", "w", encoding="utf-8", newline="") as f:
         w = csv.writer(f)
         w.writerow(["tx_hash", *FEATURE_NAMES])
@@ -524,15 +558,19 @@ def main():
                     help="masked screen file; '-' to skip")
     ap.add_argument("--gbdt", choices=("auto", "lightgbm", "sklearn"), default="auto",
                     help="auto: LightGBM if importable, else sklearn HistGradientBoostingClassifier")
+    ap.add_argument("--exclude-run", action="append", default=[], choices=BLIND_RUNS,
+                    help="leave a second-blind run out (sensitivity only)")
     args = ap.parse_args()
     data = Path(args.data)
-    rows, feats, result = run(data, args.gbdt)
+    rows, feats, result = run(data, args.gbdt, tuple(args.exclude_run))
     paths, _ = load_inputs(data)
     generated_from = {k: sha256_file(p) for k, p in paths.items()}
-    b2 = data / "answer_set" / "blind_v2"
-    for k, p in (("blind_v2_key", b2 / "_key_DO_NOT_GIVE_LABELER.json"), ("blind_v2_labels", b2 / "labeler" / "labels.csv")):
-        if p.exists():
-            generated_from[k] = sha256_file(p)
+    for name in BLIND_RUNS:
+        b2 = data / "answer_set" / name
+        for k, p in ((f"{name}_key", b2 / "_key_DO_NOT_GIVE_LABELER.json"),
+                     (f"{name}_labels", b2 / "labeler" / "labels.csv")):
+            if p.exists() and name not in args.exclude_run:
+                generated_from[k] = sha256_file(p)
     write_outputs(Path(args.out) if args.out else data / "model", rows, feats, result, generated_from)
     if args.screen != "-":
         view = screen_view(result)
@@ -542,9 +580,10 @@ def main():
     for name, s in result["subsets"].items():
         line = " · ".join(f'{m} P {s["methods"][m]["precision"]["k"]}/{s["methods"][m]["precision"]["n"]} '
                           f'R {s["methods"][m]["recall"]["k"]}/{s["methods"][m]["recall"]["n"]} F1 {s["methods"][m]["f1"]}'
-                          for m in METHODS)
+                          for m in s["methods"])
         print(f"{name} (n={s['n']}, groups={s['groups']}): {line}")
-    print(f"gbdt={result['gbdt_implementation']} rows={result['rows']} groups={result['groups']} "
+    print(f"gbdt={result['gbdt_implementation']} alt={result['gbdt_alt_implementation']} "
+          f"rows={result['rows']} groups={result['groups']} "
           f"disagreements={len(result['disagreements'])} network_requests=0")
 
 

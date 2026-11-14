@@ -21,7 +21,7 @@ assert(run('mcRatio({k: 46, n: 46, value: 1, ci: [0.9229, 1]})').startsWith('46/
 assert(run('mcRatio({k: 0, n: 0, value: null, ci: null})').includes('-'));
 
 // 방법·부분집합 이름이 데이터의 키와 1:1
-assert.deepEqual(Object.keys(model.subsets.answer_set.methods).sort(), [...run('MC_METHOD_ORDER')].sort());
+for (const k of Object.keys(model.subsets.answer_set.methods)) assert(run('MC_METHOD_ORDER').includes(k), k);
 for (const k of Object.keys(model.subsets)) assert(run('MC_SUBSET_ORDER').includes(k));
 for (const k of Object.keys(model.subsets.answer_set.pairs)) assert(run(`MC_PAIR['${k}']`));
 
@@ -35,6 +35,14 @@ assert(text.includes(`${a.gbdt.precision.k}/${a.gbdt.precision.n}`) && text.incl
 assert(text.includes('특징 중요도') && text.includes('거래별 근거를 보여 주지 못하고'));
 assert(text.includes(model.gbdt_implementation) && text.includes(model.logit_implementation));
 assert(text.includes(`규칙과 모델이 갈린 거래 ${model.disagreements.length}건`));
+// 한 줄 요약은 데이터의 판정 문구를 그대로 쓴다 (손으로 쓴 결론 없음)
+const pv = model.subsets.answer_set.pairs.gbdt_vs_v2.verdict;
+assert(text.includes(`재현율: ${pv.recall}`) && text.includes(`정밀도: ${pv.precision}`) && text.includes(`F1: ${pv.f1}`));
+assert(text.includes(`규칙 ${a.v2.fp}건, 모델 ${a.gbdt.fp}건`));
+if (model.gbdt_alt_implementation) assert(text.includes(model.gbdt_alt_implementation) && text.includes('GBDT 다른 구현'));
+// 판정 실행 3개 모두 표시 이름이 있고, 1회차 뒤 규칙을 고친 사실이 한계에 있다
+for (const d of model.disagreements) assert(run(`MC_RUN['${d.run}']`), d.run);
+assert(text.includes('2차 1회차') && text.includes('F-08'));
 for (const [cause, n] of Object.entries(model.disagreement_causes)) assert(text.includes(cause.replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`)) || text.includes(cause), cause);
 assert.equal((html.match(/<details/g) || []).length, Object.keys(model.disagreement_causes).length);
 assert(!/0x[0-9a-fA-F]{40}/.test(html));
