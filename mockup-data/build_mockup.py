@@ -108,8 +108,10 @@ direct_path = pathlib.Path(__file__).resolve().parent / "direct_evidence.json"
 direct = json.load(open(direct_path, encoding="utf-8")) if direct_path.exists() else None
 eval_path = pathlib.Path(__file__).resolve().parent / "answer_set_eval.json"
 answer_eval = json.load(open(eval_path, encoding="utf-8")) if eval_path.exists() else None
+calib_path = pathlib.Path(__file__).resolve().parent / "calibration.json"  # 재현 검증·점수 보정 (export_calibration.py 출력)
+calib = json.load(open(calib_path, encoding="utf-8")) if calib_path.exists() else None
 data = {"measuredAt": "2026-09-27", "tx": tx, "profiles": P, "llm": llm, "criteria": criteria, "screen": screen,
-        "verify": verify, "criteriaInputs": crit_inputs, "direct": direct, "answerEval": answer_eval}
+        "verify": verify, "criteriaInputs": crit_inputs, "direct": direct, "answerEval": answer_eval, "calib": calib}
 def load_template(path):
     """app/ 폴더면 shell.html + styles.css + js/*.js(이름순)를 합치고, 파일이면 그대로 읽는다."""
     p = pathlib.Path(path)
@@ -121,6 +123,7 @@ def load_template(path):
 tpl_path = sys.argv[2] if len(sys.argv) > 2 else "app"
 if not pathlib.Path(tpl_path).is_dir():
     data["screen"] = data["verify"] = data["criteriaInputs"] = data["direct"] = data["answerEval"] = None  # story.html(단일 템플릿)은 주소 검사·검증 화면이 없어 싣지 않는다
+    data["calib"] = None
 tpl = load_template(tpl_path)
 tpl = tpl.replace("/*__RULES__*/", open("rules.js", encoding="utf-8").read())
 out = tpl.replace("__DATA__", json.dumps(data, ensure_ascii=False, separators=(",",":")).replace("</", "<\\/"))
