@@ -34,7 +34,7 @@ class ReviewApiTest(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.saved = dict(STATE=server.STATE, ENV_FILE=server.ENV_FILE, LIMIT=server.REVIEW_LIMIT,
-                          env=os.environ.pop("REVIEW_TOKEN", None))
+                          env=os.environ.pop("REVIEW_TOKEN", None), open=os.environ.pop("REVIEW_OPEN", None))
         server.STATE = pathlib.Path(self.tmp.name)
         server.ENV_FILE = pathlib.Path(self.tmp.name) / "missing.env"
         server.REVIEW_LIMIT = 5
@@ -46,6 +46,9 @@ class ReviewApiTest(unittest.TestCase):
         self.httpd.shutdown()
         self.httpd.server_close()
         server.STATE, server.ENV_FILE, server.REVIEW_LIMIT = self.saved["STATE"], self.saved["ENV_FILE"], self.saved["LIMIT"]
+        os.environ.pop("REVIEW_OPEN", None)
+        if self.saved["open"] is not None:
+            os.environ["REVIEW_OPEN"] = self.saved["open"]
         os.environ.pop("REVIEW_TOKEN", None)
         if self.saved["env"] is not None:
             os.environ["REVIEW_TOKEN"] = self.saved["env"]
@@ -75,8 +78,44 @@ class ReviewApiTest(unittest.TestCase):
         code, b, _ = self.req("GET", "/api/review/export", token=TOKEN)
         self.assertEqual(code, 503)
         code, b, _ = self.req("GET", "/api/review/status")
-        self.assertEqual(json.loads(b), {"enabled": False, "used": 0, "limit": 5, "guide_version": rl.GUIDE_VERSION})
+        self.assertEqual(json.loads(b), {"enabled": False, "open": False, "used": 0, "limit": 5, "guide_version": rl.GUIDE_VERSION})
         self.assertFalse((server.STATE / "reviews").exists())
+
+    def test_open_mode_saves_without_token(self):
+        os.environ["REVIEW_OPEN"] = "Yes"
+        code, b, _ = self.req("GET", "/api/review/status")
+        st = json.loads(b)
+        self.assertEqual((st["open"], st["enabled"], st["used"]), (True, True, 0))
+        self.assertEqual(self.post(token=None)[0], 201)
+        self.assertEqual(len(self.lines()), 1)
+        self.assertEqual(self.post(body(tx_hash="0x12"), token=None)[0], 400)   # 검증은 그대로
+        code, b, _ = self.req("GET", "/api/review/export")
+        self.assertEqual(code, 200)
+        self.assertIn(TX, b.decode())
+        server.REVIEW_LIMIT = 1
+        self.assertEqual(self.post(token=None)[0], 429)                          # 하루 한도도 그대로
+        self.assertEqual(len(self.lines()), 1)
+
+    def test_open_mode_wins_over_token_and_reads_env_file(self):
+        os.environ["REVIEW_TOKEN"] = TOKEN
+        server.ENV_FILE.write_text("REVIEW_OPEN=true\n")
+        self.assertEqual(self.post(token=None)[0], 201)
+        self.assertEqual(self.post(token="wrong")[0], 201)
+
+    def test_open_zero_or_unset_stays_closed(self):
+        for v in ("0", "false", "", "no"):
+            os.environ["REVIEW_OPEN"] = v
+            self.assertEqual(self.post(token=None)[0], 503, v)
+            os.environ["REVIEW_TOKEN"] = TOKEN
+            self.assertEqual(self.post(token=None)[0], 401, v)
+            self.assertEqual(self.post(token=TOKEN)[0], 201, v)
+            os.environ.pop("REVIEW_TOKEN")
+            self.assertEqual(json.loads(self.req("GET", "/api/review/status")[1])["open"], False)
+            self.tmp_reset()
+
+    def tmp_reset(self):
+        for f in (server.STATE / "reviews").glob("*.jsonl"):
+            f.unlink()
 
     def test_token_from_env_file(self):
         server.ENV_FILE.write_text("ALCHEMY_API_KEY=zzz\nREVIEW_TOKEN=" + TOKEN + "\n")

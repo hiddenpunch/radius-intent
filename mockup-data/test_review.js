@@ -118,6 +118,7 @@ const tick = () => new Promise(r => setTimeout(r, 0));
   form('');
   els['#rv-send'].listeners.click();
   assert.equal(els['#rv-msg'].textContent, '라벨을 하나 고르세요.');
+  run('rvServer = { enabled: true, open: false }');   // 닫힌 서버로 확인된 상태 (상태를 모르면 보내 보고 서버 답을 보여 준다)
   form('arbitrage');
   els['#rv-send'].listeners.click();   // 토큰 없음
   assert(els['#rv-msg'].textContent.includes('검토 토큰이 없습니다') && !requests.length);
@@ -198,6 +199,29 @@ const tick = () => new Promise(r => setTimeout(r, 0));
   assert.deepEqual([saved.drafts[it3.tx].label, saved.drafts[it3.tx].note], ['lp_redemption', '적던 메모']);
   run(`renderReview('${it3.n}')`);
   assert(main.innerHTML.includes('value="lp_redemption" checked') && main.innerHTML.includes('>적던 메모</textarea>'));
+  // 열린 모드(서버 REVIEW_OPEN): 토큰 칸이 숨겨지고, 토큰 없이도 저장 요청이 나간다 (헤더 없음)
+  run("rvToken = ''");
+  requests = [];
+  replies.push([200, { enabled: true, open: true, used: 3, limit: 300, guide_version: review.guide_version }]);
+  run('renderReview(null)');
+  await tick(); await tick();
+  assert(main.innerHTML.includes('id="rv-token-label"') && !main.innerHTML.includes('id="rv-token-label" hidden'));   // 상태 응답 전에는 그대로
+  assert.equal(els['#rv-token-label'].hidden, true);
+  assert(els['#rv-server'].textContent.includes('서버 저장 켜짐 (토큰 없이)') && els['#rv-server'].textContent.includes('3/300'));
+  run('renderReview(null)');
+  assert(main.innerHTML.includes('id="rv-token-label" hidden'));
+  const it4 = review.items[4];
+  run(`renderReview('${it4.n}')`);
+  form('arbitrage');
+  requests = [];
+  replies.push([201, { ok: true, record_id: 'r-9', reviewed_at: '2026-11-14T00:00:00Z' }]);
+  els['#rv-send'].listeners.click();
+  await tick(); await tick();
+  assert.equal(requests.length, 1);
+  assert.equal(requests[0][0], '/api/review');
+  assert(!('X-Review-Token' in requests[0][1].headers));
+  assert.equal(JSON.parse(store['radius-review-v1']).done[it4.tx].record_id, 'r-9');
+  run('rvServer = null');
   // 망가진 저장소도 빈 값으로 읽는다
   store['radius-review-v1'] = '{not json';
   assert.deepEqual(JSON.parse(JSON.stringify(run('rvLoad()'))), { name: '', drafts: {}, done: {}, exported: {} });

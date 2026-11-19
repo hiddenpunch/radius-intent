@@ -244,6 +244,7 @@ Base 와 이더리움에서 같은 블록·같은 풀의 샌드위치와 백런 
 운영자(서버):
 
 1. 운영 폴더의 `.env`(또는 `RADIUS_ENV_FILE` 이 가리키는 파일)에 `REVIEW_TOKEN=<긴 무작위 문자열>` 한 줄을 넣고, 값은 검토자에게만 따로 전합니다. 없으면 저장 API 는 503 이고 화면은 CSV 경로만 씁니다.
+   - 비밀번호 없이 저장하게 하려면 대신 `REVIEW_OPEN=1` 을 넣습니다(환경 변수도 됩니다). 화면의 토큰 칸이 사라지고, 누구나 저장·내려받기를 할 수 있으므로 공개 서버에서는 잠깐만 쓰고 끝나면 지웁니다. 하루 한도·입력 검증은 그대로입니다.
 2. 서버를 다시 시작합니다(`launchctl kickstart -k gui/$(id -u)/com.radius-poc.web` 또는 `deploy/server-install.sh`). 토큰은 요청마다 다시 읽습니다.
 3. 검토가 끝나면 `curl -H "X-Review-Token: $REVIEW_TOKEN" https://<사이트>/api/review/export -o review_labels.csv` 로 받습니다(또는 운영 PC 의 `site-server/state/reviews/*.jsonl`).
 
