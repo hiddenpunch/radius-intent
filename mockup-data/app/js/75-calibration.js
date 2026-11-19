@@ -34,7 +34,7 @@ function renderCalibration() {
     ${kpi('재현 검사 통과', `${nf(r.passed)}/${nf(r.total)}`, r.all_passed ? '모두 통과' : '실패 있음')}
     ${kpi('아비트라지 단계 주소', `${nf(s.screen.arbitrage)}개`, '300개 중 · 다시 계산한 값')}
     ${kpi('검증된 거래', `${nf(s.direct.validated)}건`, `검사한 ${nf(s.direct.transactions)}건 중`)}
-    ${kpi('정답셋 정밀도 · 재현율', `${s.answer_set.v2.precision.join('/')} · ${s.answer_set.v2.recall.join('/')}`, '예비 라벨 기준')}
+    ${kpi('정답셋 예비 라벨 일치(통과 중) · 예비 라벨 아비트라지 중 찾은 비율', `${s.answer_set.v2.precision.join('/')} · ${s.answer_set.v2.recall.join('/')}`, '예비 라벨 기준')}
   </div>
   <section class="pn" style="margin-top:16px"><div class="pn-h"><h3>1. 재현 검증</h3><p>저장된 원문과 결과만으로 화면 숫자가 다시 나오는지 봅니다 (네트워크 없음)</p></div><div class="pn-b">
     <p style="margin:0 0 8px;font-size:13.5px">검사 ${nf(r.total)}개 중 ${nf(r.passed)}개 통과. 이 중 <b>${nf(r.independent.checks)}개</b>(${r.independent.categories.map(k => `${esc(CB_CAT[k].split(' · ')[0])} ${nf(r.by_category[k].checks)}`).join(' · ')})는 원래 계산 함수를 쓰지 않고 따로 짠 계산으로 다시 셌습니다. 같은 함수를 다시 쓰면 같은 실수를 못 잡기 때문입니다. 나머지 <b>${nf(r.reused.checks)}개</b>(보고서 검증기)는 원래 계산 함수를 다시 돌려 원문·코드 해시·수치가 맞는지 본 것입니다.</p>

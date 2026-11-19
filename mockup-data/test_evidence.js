@@ -56,7 +56,7 @@ const ansEval = read('answer_set_eval.json');
 ctx.ev = ansEval;
 const eh = run('deEvalHtml(ev)'), et = eh.replace(/<[^>]+>/g, '');
 assert(et.includes('예비 라벨, 사람 확인 전') && et.includes('사람 라벨 아님') && et.includes(`정답셋 ${ansEval.n}건`));
-assert(et.includes('정밀도') && et.includes('아비트라지라고 한 것 중 맞은 비율') && et.includes('150/150 · 100%') && et.includes('95% 구간 97.5% ~ 100%'));
+assert(et.includes('예비 라벨 일치(통과 중)') && et.includes('예비 라벨도 아비트라지인 비율') && et.includes('성능이 아니라 AI 라벨과의 일치') && et.includes('150/150 · 100%') && et.includes('95% 구간 97.5% ~ 100%'));
 assert(et.includes('46/71 · 64.8%') && et.includes('보류 비율48.4%') && et.includes('판정 정확도') && et.includes('95/95'));
 assert(et.includes('S1') && et.includes('S2') && et.includes('검증기 보류'));
 // 혼동표: S1 아비트라지 행은 검증 46 · 보류 24 · 아님 0, 아비트라지 아님 행은 보류 38 · 아님 41 (lp_redemption 라벨 포함)

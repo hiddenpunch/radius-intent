@@ -65,7 +65,7 @@
 | 2. 주소 선별 | 1단계 `results.json`, 선정 10건 원문, 기준 문서 | 규칙 엔진 결과로 3개 항목 점수를 매기고 단계를 붙임. 선정 10건은 자금 흐름과 순증가 원문 검사를 덧붙임 | `review_report.json`, CSV, PDF, 검사표 | `screen_checks.py`, `screen_scoring.py`, `screen_flows.py`, `build_screen_report.py` |
 | 3. 직접 근거 검증 | 대상 목록 (`targets_*.json`) 또는 거래 해시 목록 | 거래마다 영수증·직전 블록 상태·잔고를 받아 필수 근거 7개를 판정하고 5개 상태 중 하나를 붙임 | `results.json` 또는 `predictions.json`, `masked-summary.md`, 원문 캐시 | `data-pipeline/direct_evidence.py` |
 | 3-1. 정답셋 후보 | 공개 블록 구간 3개 | 검증기와 무관한 규칙으로 거래를 골라 빈 라벨 시트를 만듦 | `candidates.json`, `tx_hashes.txt`, `label_sheet.csv` | `data-pipeline/collect_answer_set.py` |
-| 3-2. 정답셋 평가 | 정답셋 `predictions_v2.json`(+ v1 `predictions.json`), 독립 라벨·재판정 CSV, 300개 주소 `results.json`(v2, v1), 2차 블라인드 키·라벨 | 최종 라벨(재판정이 우선)과 검증기 상태를 대조해 정밀도·재현율·신뢰구간 계산, v1·v2 나란히((a) 전체, (b) 재판정 58건 밖), 새로 검증한 300개 주소 거래의 라벨러 일치율 | `mockup-data/answer_set_eval.json` | `data-pipeline/evaluate_answer_set.py`, `data-pipeline/build_blind_v2.py` |
+| 3-2. 정답셋 평가 | 정답셋 `predictions_v2.json`(+ v1 `predictions.json`), 독립 라벨·재판정 CSV, 300개 주소 `results.json`(v2, v1), 2차 블라인드 키·라벨 | 최종 라벨(재판정이 우선)과 검증기 상태를 대조해 예비 라벨 일치(통과 중)·예비 라벨 아비트라지 중 찾은 비율·신뢰구간 계산(JSON 키는 `precision`·`recall`. 예비 라벨은 AI 가 붙였고 사람이 확인하지 않았다. 이 숫자는 성능이 아니라 AI 라벨과의 일치다), v1·v2 나란히((a) 전체, (b) 재판정 58건 밖), 새로 검증한 300개 주소 거래의 라벨러 일치율 | `mockup-data/answer_set_eval.json` | `data-pipeline/evaluate_answer_set.py`, `data-pipeline/build_blind_v2.py` |
 | 4. 판정 기준 v2 | 사례 입력 `criteria_case_inputs.json` | 매수·매도 짝을 고르고(`link_candidates`), 손익을 나눠(`decompose`) 수치 조건과 근거 조건을 평가 | `criteria_case_results.json`, `CRITERIA_CASE_RESULTS.md` | `apply_criteria.py`, `criteria_v2.py`, `link_candidates.py`, `prices.py` |
 | 3-3. 청산 판정 | 검증기 결과(`results.json`, `predictions*.json`) 중 청산 이벤트가 있는 거래 | 거래마다 상환·압류 다리, 직전 블록 오라클 가격, 자금 흐름으로 청산 근거 7개와 상태 4개 중 하나 | `radius-data/liquidation/<실행>/results.json`, `mockup-data/liquidation.json` | `data-pipeline/liquidation.py`, `mockup-data/export_liquidation.py` (2.16) |
 | 3-4. 샌드위치 탐지 | 블록 번호 목록(Base 1시간, 이더리움 1시간, 정답셋 60블록, 검증 거래 509블록) | 블록 영수증으로 같은 블록·같은 풀의 샌드위치와 백런을 찾고 손익·밖으로 나간 ETH 를 잼 | `radius-data/sandwich/<실행>.json`, `mockup-data/sandwich.json` | `data-pipeline/sandwich.py`, `mockup-data/export_sandwich.py` (2.17) |
@@ -326,7 +326,7 @@ return "hold"
 | `confusion(rows)` | | 라벨 x 상태 건수 | |
 | `precision_counts(rows)` | | (맞은 양성, 양성) | |
 | `evaluate(inp)` | | 평가 dict | 4.6 의 최상위 지표 키 |
-| `subset_metrics(rows)` | 거래별 행 | 지표 dict | `unclear` 를 뺀 행의 정밀도·재현율·보류 비율·거짓 검증·확정 놓침 |
+| `subset_metrics(rows)` | 거래별 행 | 지표 dict | `unclear` 를 뺀 행의 예비 라벨 일치(통과 중)·예비 라벨 아비트라지 중 찾은 비율·보류 비율·거짓 검증·확정 놓침 |
 | `version_block(inp)` | | `{all_labelled, not_adjudicated}` | 정답셋 (a) 라벨 있는 전체, (b) 재판정 58건 밖 |
 | `blind_v2_block(data, current, baseline, name="blind_v2")` | radius-data, 현재·v1 300개 주소 결과 | (블록, 경로) | 2차 블라인드 키·라벨로 새 검증 거래의 라벨러 일치율. 입력이 없으면 `None` |
 | `evaluate_all(data, predictions=None, random300=None, baseline=True)` | | 평가 dict | `evaluate` + `versions` + `blind_v2`(+`run1`) + `generated_from`(입력별 SHA-256) |
@@ -946,7 +946,7 @@ CLI: `export_sandwich.py [--root RADIUS_DATA] [출력 경로]`. 기본 출력 `m
 | `folds(y, groups, seed, n_splits=5)` | 라벨, 묶음, 시드 | 행별 폴드 번호 | `StratifiedGroupKFold(shuffle=True)`. 한 묶음은 한 폴드 |
 | `out_of_fold(X, y, fold, make, seed, importance=False)` | 입력, 라벨, 폴드, 모델 함수 | (밖-폴드 확률, 특징 중요도 또는 None) | 폴드마다 나머지로 학습해 그 폴드를 예측. 중요도는 평가 폴드에서 `permutation_importance(scoring="average_precision", n_repeats=10)` 의 폴드 평균 |
 | `logit_coefficients(X, y, seed=0)` | | 계수 목록 | 전체로 학습한 로지스틱 회귀의 표준화 계수 (읽기용) |
-| `compare(rows, feats, seeds=SEEDS, gbdt_choice="auto")` | 거래(`unclear` 뺀, `run`·`sender`·`to`·`v2_reasons` 포함), 특징 | 결과 dict (4절) | 시드마다 교차검증, 시드 0 으로 부분집합별 지표·짝 비교·보류 분석·중요도·갈린 거래. 다른 GBDT 구현이 import 되면 같은 시드 0 폴드로 `gbdt_alt` 도 계산한다. 시드별로 모델 정밀도가 v2 와 구간이 겹치는지 적는다 |
+| `compare(rows, feats, seeds=SEEDS, gbdt_choice="auto")` | 거래(`unclear` 뺀, `run`·`sender`·`to`·`v2_reasons` 포함), 특징 | 결과 dict (4절) | 시드마다 교차검증, 시드 0 으로 부분집합별 지표·짝 비교·보류 분석·중요도·갈린 거래. 다른 GBDT 구현이 import 되면 같은 시드 0 폴드로 `gbdt_alt` 도 계산한다. 시드별로 모델 예비 라벨 일치(통과 중)가 v2 와 구간이 겹치는지 적는다 |
 | `run(data, gbdt_choice="auto", exclude=())` | 경로 | (거래, 특징, 결과) | 위를 이어 실행하고 실행 정보(버전, 시각, 구현, 설정, 뺀 실행, 라벨 수)를 붙인다 |
 | `screen_view(result)` | 결과 | 화면용 dict | 전체 해시·주소를 빼고 갈린 거래의 해시를 `mask_tx` 로 가린다 |
 | `write_outputs(out_dir, rows, feats, result, generated_from)` | | 파일 3개 | `results.json`(전체 해시 포함), `predictions.csv`, `features.csv` |
@@ -955,10 +955,10 @@ CLI: `export_sandwich.py [--root RADIUS_DATA] [출력 경로]`. 기본 출력 `m
 판정 규칙:
 
 - 라벨 양성 = `arbitrage`. 음성 = `not_arbitrage`·`lp_redemption`·`liquidation`. `unclear` 는 뺀다.
-- 검증기 양성 = `arbitrage_validated`. **보류(`hold`)는 양성이 아니다**(재현율에서 놓친 것으로 센다). 보류만 따로 본 값은 결과의 `hold`.
+- 검증기 양성 = `arbitrage_validated`. **보류(`hold`)는 양성이 아니다**(예비 라벨 아비트라지 중 찾은 비율에서 놓친 것으로 센다). 보류만 따로 본 값은 결과의 `hold`.
 - 모델 양성 = 밖-폴드 확률 ≥ 0.5.
 - 여러 판정 실행에 있는 거래 = 먼저 읽은 실행의 라벨(1차 → 2차 2회차 → 2차 1회차). 현재 자료에서는 겹치는 거래의 라벨이 모두 같다.
-- 차이 판정 = 두 방법의 95% 구간(정밀도·재현율은 Wilson, F1 은 묶음 부트스트랩)이 겹치면 "차이 없음".
+- 차이 판정 = 두 방법의 95% 구간(예비 라벨 일치(통과 중)·예비 라벨 아비트라지 중 찾은 비율은 Wilson, F1 은 묶음 부트스트랩)이 겹치면 "차이 없음".
 
 CLI:
 
@@ -991,7 +991,7 @@ numpy·scikit-learn 이 없으면 폴드·부트스트랩·모델이 필요한 �
 
 #### 4. 출력 `model_compare.json` (화면 `#/model` 입력)
 
-예비 라벨 기준이다. 전체 주소·해시는 싣지 않는다.
+예비 라벨 기준이다. 전체 주소·해시는 싣지 않는다. 화면 `#/model` 맨 위에는 "이 비교는 AI 가 붙인 예비 라벨로 학습하고 채점한 예비 비교이고 이 결과로 성능을 주장하지 않는다"는 안내를 둔다(`73-model.js`, `test_model.js` 가 확인).
 
 | 키 | 담은 내용 |
 | --- | --- |
@@ -1243,9 +1243,9 @@ CLI: `validate_screen_review.py --report PATH --raw-dir DIR [--direct-evidence P
 | `check_screen(screen, report_bytes, base_results, selected_results, direct, direct_bytes=None, liquidation=None)` | `screen_review.json`, 보고서 바이트, `review-v3`·`selected-v4` 결과 행, 검증기 결과, 청산 판정 결과 | (검사 목록, 요약) | 주소별 단계·점수·검증기 링크·청산 링크(`liquidation_link_per_address`), 단계별 개수, 아비트라지 단계 합, 보고서 `group`, 빈 이력 보류, 화면 가중치 |
 | `check_direct(shown, docs, docs_bytes, v1_docs, v6_report, screen)` | `direct_evidence.json`, 검증기 v2 결과 3개(+바이트), v1 결과, v6 보고서, `screen_review.json` | (검사 목록, 요약) | 원본 해시, 상태별 개수(전체·주소별·대상별), 상세 거래 목록, 근거 상태, 가린 주소, v1 개수, v6→v8 단계 변화 |
 | `label_rows(key, labels, adjudicated, predictions, random300)` | 블라인드 키, 라벨 CSV 행, 재판정 행, 예측, 300개 결과 | 행 목록 | 재판정 `true_label` 이 라벨러 라벨보다 우선, 정답셋 예측이 300개 결과보다 우선 |
-| `counts(rows, drop_unclear)` | 행, `unclear` 제외 여부 | `precision`·`recall`·`hold` 의 (k, n), 거짓 검증, 확정 놓침 | 보류는 재현율에서 놓친 것으로 센다 |
+| `counts(rows, drop_unclear)` | 행, `unclear` 제외 여부 | `precision`·`recall`·`hold` 의 (k, n), 거짓 검증, 확정 놓침 | 보류는 예비 라벨 아비트라지 중 찾은 비율에서 놓친 것으로 센다 |
 | `wilson95(k, n)` | 정수 | `[하한, 상한]` (소수 4자리) 또는 None | Wilson 95% 구간 |
-| `check_answer_set(shown, inputs, file_hashes)` | `answer_set_eval.json`, 입력 dict, 입력 파일 해시 | (검사 목록, 요약) | v1·v2 의 (a) 전체·(b) 재판정 밖 정밀도·재현율·구간·보류율·오류 수, 최상위 값, 2차 블라인드 정밀도, 라벨 출처 문구 |
+| `check_answer_set(shown, inputs, file_hashes)` | `answer_set_eval.json`, 입력 dict, 입력 파일 해시 | (검사 목록, 요약) | v1·v2 의 (a) 전체·(b) 재판정 밖 예비 라벨 일치(통과 중)·예비 라벨 아비트라지 중 찾은 비율·구간·보류율·오류 수, 최상위 값, 2차 블라인드 예비 라벨 일치(통과 중), 라벨 출처 문구 |
 | `run(data, mockup)` | radius-data 경로, mockup-data 경로 | 결과 dict | 위 넷과 `validate_screen_review.validate` 를 모두 돌림. `summary.time_points{direct_to_block, manifest_to_block}` 에 두 자료의 종료 블록을 적는다. 보고서 검증은 radius-data 의 상위 폴더에서 상대 경로로 돌린다(자금 흐름 원문 경로가 그 기준이라서) |
 
 CLI: `repro_check.py [--data DIR] [--mockup DIR] [--out PATH]`. 기본 출력 `<data>/repro/repro_check.json`. 하나라도 실패하면 종료 코드 1.
@@ -1706,8 +1706,8 @@ CLI: `python3 data-pipeline/review_items.py --out DIR [--data radius-data] [--it
 | `n` | 정답셋 거래 수(184, `unclear` 포함). 집합별 수는 `n_by_set`, `unclear` 수는 `unclear` |
 | `by_stratum` | S1·S2 별 `n`, `pool`, `weight`, `final_arbitrage`, `validated`, `precision`, `recall`(`{k,n,value,ci}`), `hold_rate` |
 | `confusion` | `S1`·`S2`·`r300_validated`·`r300_other` 별 `{최종 라벨: {검증기 상태: 건수}}` (라벨 5개 x 상태 5개) |
-| `precision` | 정답셋+300개 주소 거래 합계의 정밀도(v2 150/150, v1 91/91). `precision_detail` 에 `answer_set`·`r300`·`combined` 각각 `{k,n,value,ci}` |
-| `recall` | 정답셋 가중 없는 재현율(v2 46/71, v1 19/71). 보류는 미검출. `recall_detail`(`weighted` 포함), `recall_weighted`(S1 에 풀/표본 가중치 1.953 적용) |
+| `precision` | 정답셋+300개 주소 거래 합계의 예비 라벨 일치(통과 중)(v2 150/150, v1 91/91). `precision_detail` 에 `answer_set`·`r300`·`combined` 각각 `{k,n,value,ci}` |
+| `recall` | 정답셋 가중 없는 예비 라벨 아비트라지 중 찾은 비율(v2 46/71, v1 19/71). 보류는 미검출. `recall_detail`(`weighted` 포함), `recall_weighted`(S1 에 풀/표본 가중치 1.953 적용) |
 | `hold_rate` | 정답셋에서 검증기 `hold` 비율 |
 | `decisive_accuracy` | 정답셋에서 보류와 `unclear` 를 뺀 거래 중 맞은 비율 `{k,n,value,ci}` |
 | `ci` | `precision`(합계), `recall`, `decisive_accuracy` 의 Wilson 95% 구간 |

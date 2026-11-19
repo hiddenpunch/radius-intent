@@ -141,7 +141,7 @@
 
 | 기존 결과 | 바뀌었나 | 확인 |
 | --- | --- | --- |
-| 정답셋 정밀도 46/46, 재현율 46/71 | 아니오 | 검증기 코드·결과·`answer_set_eval.json` 을 건드리지 않음 |
+| 정답셋 예비 라벨 일치(통과 중) 46/46, 예비 라벨 아비트라지 중 찾은 비율 46/71 (예비 라벨 기준) | 아니오 | 검증기 코드·결과·`answer_set_eval.json` 을 건드리지 않음 |
 | 무작위 300개 아비트라지 단계 25개 | 아니오 | v8 보고서와 새 v9 보고서(`deliverables-v9-liquidation`)의 주소별 행이 청산 키(`liquidation`, `scoring.independent_liquidation_episodes`)를 빼면 같음 (300개 + 선정 10건) |
 | 무작위 300개 검증 거래 521건 | 아니오 | `export_direct_evidence.py` 를 다시 돌려도 `direct_evidence.json` 은 변환 시각만 다름 |
 | `mockup-data/screen_review.json` | 키 추가 | 원본이 v9 보고서로 바뀌어 `meta` 의 원본 경로·해시·코드 해시와 주소별 청산 키 2개가 더해짐. 단계·점수·근거는 같음. 검토 반영(9절) 뒤 v9 보고서를 다시 만들어 주소별 `liquidation.sha256`(청산 결과 파일 해시)과 원본·생성기 해시만 바뀌었다 |

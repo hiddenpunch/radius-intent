@@ -49,8 +49,8 @@ VERIFIER_NEGATIVE = ("not_arbitrage", "liquidation", "lp_redemption")
 SETS = ("answer_set", "r300_validated", "r300_other")
 LABELS = ("arbitrage", "not_arbitrage", "liquidation", "lp_redemption", "unclear")
 STATUSES = ("arbitrage_validated", "hold", "not_arbitrage", "liquidation", "lp_redemption")
-NOTES = ("예비 라벨(자동 판정, 사람 확인 전). 관측 창은 20블록 3개, 층 S1 에는 여러 단계 경로가 섞여 있다. "
-         "재현율은 보류를 미검출로 센다. 가중 재현율은 S1 을 풀 크기/표본 크기로 환산한 값이다.")
+NOTES = ("예비 라벨(AI 자동 판정, 사람 확인 전). 아래 숫자는 성능이 아니라 AI 라벨과의 일치다. 관측 창은 20블록 3개, 층 S1 에는 여러 단계 경로가 섞여 있다. "
+         "예비 라벨 아비트라지 중 찾은 비율은 보류를 미검출로 센다. 가중 비율은 S1 을 풀 크기/표본 크기로 환산한 값이다.")
 HUMAN_LABELS_SOURCE = ("사람 검토 라벨 {n}건(최우선) + 원문 재판정 + 독립 판정 에이전트 라벨. "
                        "사람 라벨이 없는 거래는 예비 라벨(사람 확인 전)")
 HUMAN_NOTES = ("사람 라벨이 있는 거래는 그 라벨을 쓰고, 나머지는 예비 라벨(자동 판정, 사람 확인 전)이다. 관측 창은 20블록 3개, "
@@ -346,7 +346,7 @@ def blind_v2_block(data, current, baseline, name="blind_v2"):
             "not_validated_by_verifier": {lab: dict(Counter(r["status"] for r in other if r["label"] == lab))
                                           for lab in LABELS if any(r["label"] == lab for r in other)},
             "note": "새로 검증된 거래와 검증되지 않은 거래를 섞어 라벨러에게 검증기 결과 없이 보냈다. 라벨도 자동 판정이라 "
-                    "정밀도는 '라벨러와 일치하는 비율'이다."}, {f"{name}_key": key_path, f"{name}_labels": labels_path}
+                    "예비 라벨 일치(통과 중)는 '라벨러와 일치하는 비율'이며 성능이 아니다."}, {f"{name}_key": key_path, f"{name}_labels": labels_path}
 
 
 def evaluate_all(data, predictions=None, random300=None, baseline=True, human_labels=None):

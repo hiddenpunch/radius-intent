@@ -116,13 +116,14 @@ function deEvalHtml(e) {
   const kpi = (name, expl, main, sub) => `<div class="kpi"><span>${name}</span><b>${main}</b><span>${sub}</span><span style="font-size:11.5px">${expl}</span></div>`;
   const conf = e.confusion || {}, hr = Object.entries(e.hold_reasons || {}), ri = e.r300_implication, lc = e.labeller_check;
   return `<p style="margin:0 0 8px;font-size:13.5px"><span class="tag pending">예비 라벨, 사람 확인 전</span> 라벨 출처 ${esc(e.labels_source)} · 정답셋 ${nf(e.n)}건 (아비트라지 여부를 판단할 수 없는 ${nf(((e.unclear || {}).answer_set) || 0)}건 포함)</p>
+    <p class="note" style="margin:0 0 8px">예비 라벨은 AI 가 붙였고 사람이 확인하지 않았습니다. 아래 숫자는 성능이 아니라 AI 라벨과의 일치입니다.</p>
     <div class="kpis" style="grid-template-columns:repeat(2,minmax(0,1fr));margin-top:0">
-      ${kpi('정밀도', '아비트라지라고 한 것 중 맞은 비율', pd.combined ? deRatioTxt(pd.combined) : dePct(e.precision), deCi(ci.precision))}
-      ${kpi('재현율', '실제 아비트라지 중 검증기가 확인한 비율 (보류는 놓친 것으로 셈)', rd.n != null ? deRatioTxt(rd) : dePct(e.recall), deCi(ci.recall))}
+      ${kpi('예비 라벨 일치(통과 중)', '검증기가 아비트라지라고 한 것 중 예비 라벨도 아비트라지인 비율', pd.combined ? deRatioTxt(pd.combined) : dePct(e.precision), deCi(ci.precision))}
+      ${kpi('예비 라벨 아비트라지 중 찾은 비율', '예비 라벨 아비트라지 중 검증기가 확인한 비율 (보류는 놓친 것으로 셈)', rd.n != null ? deRatioTxt(rd) : dePct(e.recall), deCi(ci.recall))}
       ${kpi('보류 비율', '검증기가 판단을 미룬 거래의 비율', dePct(e.hold_rate), '')}
       ${kpi('판정 정확도', '검증기가 판단을 낸 것 중 맞은 비율', deRatioTxt(da) || deMiss, deCi(ci.decisive_accuracy))}
     </div>
-    ${pd.combined ? `<p class="note">정밀도는 정답셋 ${deRatioTxt(pd.answer_set)}과 무작위 300개 주소의 거래 ${deRatioTxt(pd.r300)}을 합친 값입니다. 재현율은 정답셋만으로 셉니다.</p>` : ''}
+    ${pd.combined ? `<p class="note">예비 라벨 일치(통과 중)는 정답셋 ${deRatioTxt(pd.answer_set)}과 무작위 300개 주소의 거래 ${deRatioTxt(pd.r300)}을 합친 값입니다. 예비 라벨 아비트라지 중 찾은 비율은 정답셋만으로 셉니다.</p>` : ''}
     ${conf.S1 ? `<div class="xscroll"><table class="tbl" style="margin-top:12px;font-size:12.5px"><thead><tr><th>층</th><th>예비 라벨</th>${DE_COL.map(([, n]) => `<th style="text-align:right">검증기 ${n}</th>`).join('')}</tr></thead><tbody>${deConfRows(conf.S1, 'S1 (여러 풀을 지나는 거래)')}${deConfRows(conf.S2, 'S2 (그 밖)')}</tbody></table></div>
     <p class="note">'아님'은 검증기가 비아비트라지·청산·LP 회수로 판정한 경우이고, 아비트라지 아님 라벨에는 청산·LP 회수 라벨도 포함됩니다.</p>` : ''}
     ${hr.length ? `<div style="margin-top:12px;font-size:13.5px"><b>검증기가 놓친 이유</b> <span class="muted">(재판정한 거래 중 실제 아비트라지인데 보류된 ${nf(hr.reduce((a, [, n]) => a + n, 0))}건)</span><ul style="margin:4px 0 0;padding-left:18px;line-height:1.7">${hr.map(([k, n]) => `<li>${esc(DE_HOLD_REASON[k] || k)} ${nf(n)}건</li>`).join('')}</ul></div>` : ''}
@@ -154,7 +155,7 @@ function deVersionHtml(D_, e) {
   const cols = ['arbitrage_validated', 'hold', 'not_arbitrage', 'liquidation', 'lp_redemption'];
   const runRows = Object.keys(names).map(k => `<tr><td>${names[k]}</td><td class="num" style="text-align:right">${nf(pv.runs[k].transactions)}</td>${cols.map(c => `<td class="num" style="text-align:right">${nf(pv.runs[k].counts[c] || 0)} → <b>${nf(now[k].counts[c] || 0)}</b></td>`).join('')}</tr>`).join('');
   const vs = (e && e.versions) || {}, bl = e && e.blind_v2;
-  const verTable = vs.v1 && vs.v2 ? `<div class="xscroll"><table class="tbl" style="margin-top:12px;font-size:12.5px"><thead><tr><th>정답셋 (예비 라벨)</th><th style="text-align:right">거래</th><th style="text-align:right">정밀도</th><th style="text-align:right">재현율</th><th style="text-align:right">보류 비율</th><th style="text-align:right">거짓 검증</th><th style="text-align:right">아비트라지를 아님으로</th></tr></thead><tbody>
+  const verTable = vs.v1 && vs.v2 ? `<div class="xscroll"><table class="tbl" style="margin-top:12px;font-size:12.5px"><thead><tr><th>정답셋 (예비 라벨)</th><th style="text-align:right">거래</th><th style="text-align:right">예비 라벨 일치(통과 중)</th><th style="text-align:right">예비 라벨 아비트라지 중 찾은 비율</th><th style="text-align:right">보류 비율</th><th style="text-align:right">거짓 검증</th><th style="text-align:right">아비트라지를 아님으로</th></tr></thead><tbody>
       ${deVerRow('v1 · (a) 라벨 있는 전체', vs.v1.all_labelled)}${deVerRow('v2 · (a) 라벨 있는 전체', vs.v2.all_labelled)}
       ${deVerRow('v1 · (b) 재판정 58건 밖', vs.v1.not_adjudicated)}${deVerRow('v2 · (b) 재판정 58건 밖', vs.v2.not_adjudicated)}</tbody></table></div>
     <p class="note">v2 규칙은 재판정한 58건을 읽고 만들었습니다. 그래서 (a)는 맞춘 쪽으로 기울 수 있고, 덜 맞춘 숫자는 (b)입니다. 판단 불가 라벨은 뺐습니다.</p>` : '';
@@ -180,7 +181,7 @@ function renderEvidence() {
   <section class="pn" style="margin-top:16px;overflow:hidden"><div class="pn-h" style="padding-bottom:10px"><h3>검증기를 켜고 단계가 바뀐 주소 ${nf(strongN)}개</h3><p>검증기 도입 전(v6) → 지금(v8, 검증기 ${esc(String(m.verifier).replace('direct-evidence-', ''))})</p></div><div class="xscroll"><table class="tbl"><thead><tr><th>주소</th><th>이전 단계</th><th></th><th>현재 단계</th><th style="text-align:right">검증된 거래</th></tr></thead><tbody>${DE.stage_changes.map(c => `<tr class="row" data-href="#/screen/${c.address}"><td><span class="mono" style="font-size:12.5px">${short(c.address)}</span></td><td>${srTag(c.v6_group, 1)}</td><td class="muted">→</td><td>${srTag(c.group, 1)}</td><td class="num" style="text-align:right">${nf(c.validated)}</td></tr>`).join('')}</tbody></table></div></section>
   ${DE.previous ? `<section class="pn" style="margin-top:16px"><div class="pn-h"><h3>검증기 v1 → v2</h3><p>무엇을 왜 바꿨고, 숫자가 어떻게 달라졌나</p></div><div class="pn-b">${deVersionHtml(DE, DE_EVAL)}</div></section>` : ''}
   <section class="pn" style="margin-top:16px"><div class="pn-h"><h3>정답셋 평가</h3><p>예비 라벨(자동 판정)과 검증기 판단의 대조</p></div><div class="pn-b">${deEvalHtml(DE_EVAL)}</div></section>
-  <section class="pn" style="margin-top:16px"><div class="pn-h"><h3>한계</h3><p>이 결과를 읽을 때</p></div><div class="pn-b"><ul style="margin:0;padding-left:18px;font-size:13px;color:var(--ink2);line-height:1.7"><li>한 거래 안에서 끝나는 아비트라지만 봅니다. 여러 거래에 걸친 아비트라지는 보지 않습니다.</li><li>주소마다 최근 거래 최대 ${nf(m.n_per_target)}건만 검사했습니다. 그 밖의 거래는 모릅니다.</li><li>보류가 많습니다. 해석하지 못한 스왑이 있으면 판단을 미룹니다. 보류는 '아니다'가 아닙니다.</li><li>정답 라벨은 사람이 붙인 것이 아니라 자동 판정한 예비 라벨입니다. 사람이 확인하기 전까지 정밀도·재현율은 잠정값입니다.</li></ul>
+  <section class="pn" style="margin-top:16px"><div class="pn-h"><h3>한계</h3><p>이 결과를 읽을 때</p></div><div class="pn-b"><ul style="margin:0;padding-left:18px;font-size:13px;color:var(--ink2);line-height:1.7"><li>한 거래 안에서 끝나는 아비트라지만 봅니다. 여러 거래에 걸친 아비트라지는 보지 않습니다.</li><li>주소마다 최근 거래 최대 ${nf(m.n_per_target)}건만 검사했습니다. 그 밖의 거래는 모릅니다.</li><li>보류가 많습니다. 해석하지 못한 스왑이 있으면 판단을 미룹니다. 보류는 '아니다'가 아닙니다.</li><li>정답 라벨은 사람이 붙인 것이 아니라 자동 판정한 예비 라벨입니다. 사람이 확인하기 전까지 예비 라벨 일치(통과 중)와 예비 라벨 아비트라지 중 찾은 비율은 AI 라벨과의 일치일 뿐 성능이 아닙니다.</li></ul>
     <p class="note">출처: <span class="mono">mockup-data/direct_evidence.json</span> ← <span class="mono">${esc(m.source_file)}</span> (SHA-256 <span class="mono">${esc(m.source_sha256.slice(0, 12))}…</span>, 검증기 ${esc(m.verifier)}, 변환 ${esc(m.exported_at)}) <a href="#/screen">주소 목록 →</a></p></div></section>`;
   $$('#main tr.row[data-href]').forEach(tr => tr.addEventListener('click', () => { location.hash = tr.dataset.href.slice(1); }));
 }
