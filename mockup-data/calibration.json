@@ -1,9 +1,9 @@
 {
  "meta": {
-  "exported_at": "2026-11-14T21:29:37+09:00",
+  "exported_at": "2026-11-19T20:32:54+09:00",
   "generator": {
    "file": "mockup-data/export_calibration.py",
-   "sha256": "0540fc4ecb87c5aa8602a27dbb88c5b490927d958549a2c0bd2986a26f5e3b38"
+   "sha256": "90b94752103e860d978b04eabc7ce01469fdfb4a47a6a879a7f802c194468ac0"
   },
   "sources": {
    "radius-data/repro/repro_check.json": "3d68d14660cb32ab8dc8c531f7a39d4a0129b8b3ca3acb9cdbee54675b2e1b40",
@@ -133,7 +133,7 @@
    {
     "id": "answer_set",
     "title": "정답셋 평가 숫자 재계산",
-    "how": "블라인드 키·예비 라벨·재판정·예측에서 정밀도·재현율·구간을 다시 계산해 비교",
+    "how": "블라인드 키·예비 라벨·재판정·예측에서 예비 라벨 일치(통과 중)·예비 라벨 아비트라지 중 찾은 비율·구간을 다시 계산해 비교",
     "checks": 43,
     "passed": 43,
     "negative_tests": [

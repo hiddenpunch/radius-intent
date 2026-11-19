@@ -65,13 +65,13 @@
 | 2. 주소 선별 | 1단계 `results.json`, 선정 10건 원문, 기준 문서 | 규칙 엔진 결과로 3개 항목 점수를 매기고 단계를 붙임. 선정 10건은 자금 흐름과 순증가 원문 검사를 덧붙임 | `review_report.json`, CSV, PDF, 검사표 | `screen_checks.py`, `screen_scoring.py`, `screen_flows.py`, `build_screen_report.py` |
 | 3. 직접 근거 검증 | 대상 목록 (`targets_*.json`) 또는 거래 해시 목록 | 거래마다 영수증·직전 블록 상태·잔고를 받아 필수 근거 7개를 판정하고 5개 상태 중 하나를 붙임 | `results.json` 또는 `predictions.json`, `masked-summary.md`, 원문 캐시 | `data-pipeline/direct_evidence.py` |
 | 3-1. 정답셋 후보 | 공개 블록 구간 3개 | 검증기와 무관한 규칙으로 거래를 골라 빈 라벨 시트를 만듦 | `candidates.json`, `tx_hashes.txt`, `label_sheet.csv` | `data-pipeline/collect_answer_set.py` |
-| 3-2. 정답셋 평가 | 정답셋 `predictions_v2.json`(+ v1 `predictions.json`), 독립 라벨·재판정 CSV, 300개 주소 `results.json`(v2, v1), 2차 블라인드 키·라벨 | 최종 라벨(재판정이 우선)과 검증기 상태를 대조해 정밀도·재현율·신뢰구간 계산, v1·v2 나란히((a) 전체, (b) 재판정 58건 밖), 새로 검증한 300개 주소 거래의 라벨러 일치율 | `mockup-data/answer_set_eval.json` | `data-pipeline/evaluate_answer_set.py`, `data-pipeline/build_blind_v2.py` |
+| 3-2. 정답셋 평가 | 정답셋 `predictions_v2.json`(+ v1 `predictions.json`), 독립 라벨·재판정 CSV, 300개 주소 `results.json`(v2, v1), 2차 블라인드 키·라벨 | 최종 라벨(재판정이 우선)과 검증기 상태를 대조해 예비 라벨 일치(통과 중)·예비 라벨 아비트라지 중 찾은 비율·신뢰구간 계산(JSON 키는 `precision`·`recall`. 예비 라벨은 AI 가 붙였고 사람이 확인하지 않았다. 이 숫자는 성능이 아니라 AI 라벨과의 일치다), v1·v2 나란히((a) 전체, (b) 재판정 58건 밖), 새로 검증한 300개 주소 거래의 라벨러 일치율 | `mockup-data/answer_set_eval.json` | `data-pipeline/evaluate_answer_set.py`, `data-pipeline/build_blind_v2.py` |
 | 4. 판정 기준 v2 | 사례 입력 `criteria_case_inputs.json` | 매수·매도 짝을 고르고(`link_candidates`), 손익을 나눠(`decompose`) 수치 조건과 근거 조건을 평가 | `criteria_case_results.json`, `CRITERIA_CASE_RESULTS.md` | `apply_criteria.py`, `criteria_v2.py`, `link_candidates.py`, `prices.py` |
 | 3-3. 청산 판정 | 검증기 결과(`results.json`, `predictions*.json`) 중 청산 이벤트가 있는 거래 | 거래마다 상환·압류 다리, 직전 블록 오라클 가격, 자금 흐름으로 청산 근거 7개와 상태 4개 중 하나 | `radius-data/liquidation/<실행>/results.json`, `mockup-data/liquidation.json` | `data-pipeline/liquidation.py`, `mockup-data/export_liquidation.py` (2.16) |
 | 3-4. 샌드위치 탐지 | 블록 번호 목록(Base 1시간, 이더리움 1시간, 정답셋 60블록, 검증 거래 509블록) | 블록 영수증으로 같은 블록·같은 풀의 샌드위치와 백런을 찾고 손익·밖으로 나간 ETH 를 잼 | `radius-data/sandwich/<실행>.json`, `mockup-data/sandwich.json` | `data-pipeline/sandwich.py`, `mockup-data/export_sandwich.py` (2.17) |
 | 3-5. 규칙 vs 학습 모델 | 예비 라벨(1차·2차 블라인드, 재판정), 검증기 v1·v2 예측, 영수증 캐시 | 영수증 특징 36개로 GBDT·로지스틱 회귀를 묶음 단위 5겹 교차검증하고 검증기와 같은 거래에서 비교 | `radius-data/model/`, `mockup-data/model_compare.json` | `data-pipeline/model_compare.py` (2.18) |
 | 3-6. 운영 주체·행동 패턴 | 주소 목록 5종, 전송 이력 원문, 검증기 v2 결과, RPC(코드·owner·첫 자금) | 확인 간선으로만 운영 주체 후보를 묶고, 주소별 지표 12개의 robust z 로 드문 행동을 표시 | `radius-data/operator/`, `mockup-data/operator_graph.json`, `patterns.json` | `data-pipeline/operator_graph.py`, `patterns.py` (2.19) |
-| 3-7. 검토 루프 | 정답셋 184건과 예비 라벨 | 층화 무작위 30건을 화면에서 블라인드로 보여 주고 사람 라벨을 받아 평가에 반영 | `mockup-data/review_items.json`, `site-server/state/reviews/*.jsonl`, `answer_set_eval.json` 의 `human_review` | `data-pipeline/review_items.py`, `review_labels.py`, `site-server/server.py` (2.21) |
+| 3-7. 검토 루프 | 무작위 300개 주소 거래 13,251건(검증기 v2 결과)과 보류 우선순위 `hold_ranking_v2.json` | 네 층 118건(검증 통과 59, 해당 없음 29, 보류 모델 상위 15, 보류 무작위 15)을 화면에서 블라인드로 보여 주고 사람 라벨을 받아 층별로 채점 | `mockup-data/review_items.json`, `site-server/state/reviews/*.jsonl`, `radius-data/review/review_eval.json` | `data-pipeline/review_items.py`, `review_labels.py`, `review_eval.py`, `site-server/server.py` (2.21) |
 | 5. 화면 | 위 산출물 JSON | 사이트용 JSON 으로 옮기고, 기대값을 따로 계산해 대조한 뒤 한 HTML 파일에 넣음 | `mockup-data/screen_review.json`, `mockup-data/verify_expected.json`, `site/index.html` | `mockup-data/export_screen_review.py`, `verify_expected.py`, `build_mockup.py`, `deploy/build.sh` |
 | 6. 재현 검증·점수 보정 | 주소 선별 보고서(v9), 검증기·청산 판정 결과, 정답셋 입력, 화면 JSON 3개, 보정 라벨 | 화면 숫자를 원본에서 따로 다시 계산해 대조하고(1,503개 검사), 출처가 다른 예비 라벨로 점수 가중치를 비교 | `radius-data/repro/repro_check.json`, `calibration_result.json`, `mockup-data/calibration.json` | `data-pipeline/repro_check.py`, `validate_screen_review.py`, `calibration_labels.py`, `calibrate_screen.py`, `mockup-data/export_calibration.py` (2.20) |
 
@@ -326,7 +326,7 @@ return "hold"
 | `confusion(rows)` | | 라벨 x 상태 건수 | |
 | `precision_counts(rows)` | | (맞은 양성, 양성) | |
 | `evaluate(inp)` | | 평가 dict | 4.6 의 최상위 지표 키 |
-| `subset_metrics(rows)` | 거래별 행 | 지표 dict | `unclear` 를 뺀 행의 정밀도·재현율·보류 비율·거짓 검증·확정 놓침 |
+| `subset_metrics(rows)` | 거래별 행 | 지표 dict | `unclear` 를 뺀 행의 예비 라벨 일치(통과 중)·예비 라벨 아비트라지 중 찾은 비율·보류 비율·거짓 검증·확정 놓침 |
 | `version_block(inp)` | | `{all_labelled, not_adjudicated}` | 정답셋 (a) 라벨 있는 전체, (b) 재판정 58건 밖 |
 | `blind_v2_block(data, current, baseline, name="blind_v2")` | radius-data, 현재·v1 300개 주소 결과 | (블록, 경로) | 2차 블라인드 키·라벨로 새 검증 거래의 라벨러 일치율. 입력이 없으면 `None` |
 | `evaluate_all(data, predictions=None, random300=None, baseline=True)` | | 평가 dict | `evaluate` + `versions` + `blind_v2`(+`run1`) + `generated_from`(입력별 SHA-256) |
@@ -946,7 +946,7 @@ CLI: `export_sandwich.py [--root RADIUS_DATA] [출력 경로]`. 기본 출력 `m
 | `folds(y, groups, seed, n_splits=5)` | 라벨, 묶음, 시드 | 행별 폴드 번호 | `StratifiedGroupKFold(shuffle=True)`. 한 묶음은 한 폴드 |
 | `out_of_fold(X, y, fold, make, seed, importance=False)` | 입력, 라벨, 폴드, 모델 함수 | (밖-폴드 확률, 특징 중요도 또는 None) | 폴드마다 나머지로 학습해 그 폴드를 예측. 중요도는 평가 폴드에서 `permutation_importance(scoring="average_precision", n_repeats=10)` 의 폴드 평균 |
 | `logit_coefficients(X, y, seed=0)` | | 계수 목록 | 전체로 학습한 로지스틱 회귀의 표준화 계수 (읽기용) |
-| `compare(rows, feats, seeds=SEEDS, gbdt_choice="auto")` | 거래(`unclear` 뺀, `run`·`sender`·`to`·`v2_reasons` 포함), 특징 | 결과 dict (4절) | 시드마다 교차검증, 시드 0 으로 부분집합별 지표·짝 비교·보류 분석·중요도·갈린 거래. 다른 GBDT 구현이 import 되면 같은 시드 0 폴드로 `gbdt_alt` 도 계산한다. 시드별로 모델 정밀도가 v2 와 구간이 겹치는지 적는다 |
+| `compare(rows, feats, seeds=SEEDS, gbdt_choice="auto")` | 거래(`unclear` 뺀, `run`·`sender`·`to`·`v2_reasons` 포함), 특징 | 결과 dict (4절) | 시드마다 교차검증, 시드 0 으로 부분집합별 지표·짝 비교·보류 분석·중요도·갈린 거래. 다른 GBDT 구현이 import 되면 같은 시드 0 폴드로 `gbdt_alt` 도 계산한다. 시드별로 모델 예비 라벨 일치(통과 중)가 v2 와 구간이 겹치는지 적는다 |
 | `run(data, gbdt_choice="auto", exclude=())` | 경로 | (거래, 특징, 결과) | 위를 이어 실행하고 실행 정보(버전, 시각, 구현, 설정, 뺀 실행, 라벨 수)를 붙인다 |
 | `screen_view(result)` | 결과 | 화면용 dict | 전체 해시·주소를 빼고 갈린 거래의 해시를 `mask_tx` 로 가린다 |
 | `write_outputs(out_dir, rows, feats, result, generated_from)` | | 파일 3개 | `results.json`(전체 해시 포함), `predictions.csv`, `features.csv` |
@@ -955,10 +955,10 @@ CLI: `export_sandwich.py [--root RADIUS_DATA] [출력 경로]`. 기본 출력 `m
 판정 규칙:
 
 - 라벨 양성 = `arbitrage`. 음성 = `not_arbitrage`·`lp_redemption`·`liquidation`. `unclear` 는 뺀다.
-- 검증기 양성 = `arbitrage_validated`. **보류(`hold`)는 양성이 아니다**(재현율에서 놓친 것으로 센다). 보류만 따로 본 값은 결과의 `hold`.
+- 검증기 양성 = `arbitrage_validated`. **보류(`hold`)는 양성이 아니다**(예비 라벨 아비트라지 중 찾은 비율에서 놓친 것으로 센다). 보류만 따로 본 값은 결과의 `hold`.
 - 모델 양성 = 밖-폴드 확률 ≥ 0.5.
 - 여러 판정 실행에 있는 거래 = 먼저 읽은 실행의 라벨(1차 → 2차 2회차 → 2차 1회차). 현재 자료에서는 겹치는 거래의 라벨이 모두 같다.
-- 차이 판정 = 두 방법의 95% 구간(정밀도·재현율은 Wilson, F1 은 묶음 부트스트랩)이 겹치면 "차이 없음".
+- 차이 판정 = 두 방법의 95% 구간(예비 라벨 일치(통과 중)·예비 라벨 아비트라지 중 찾은 비율은 Wilson, F1 은 묶음 부트스트랩)이 겹치면 "차이 없음".
 
 CLI:
 
@@ -991,7 +991,7 @@ numpy·scikit-learn 이 없으면 폴드·부트스트랩·모델이 필요한 �
 
 #### 4. 출력 `model_compare.json` (화면 `#/model` 입력)
 
-예비 라벨 기준이다. 전체 주소·해시는 싣지 않는다.
+예비 라벨 기준이다. 전체 주소·해시는 싣지 않는다. 화면 `#/model` 맨 위에는 "이 비교는 AI 가 붙인 예비 라벨로 학습하고 채점한 예비 비교이고 이 결과로 성능을 주장하지 않는다"는 안내를 둔다(`73-model.js`, `test_model.js` 가 확인).
 
 | 키 | 담은 내용 |
 | --- | --- |
@@ -1243,9 +1243,9 @@ CLI: `validate_screen_review.py --report PATH --raw-dir DIR [--direct-evidence P
 | `check_screen(screen, report_bytes, base_results, selected_results, direct, direct_bytes=None, liquidation=None)` | `screen_review.json`, 보고서 바이트, `review-v3`·`selected-v4` 결과 행, 검증기 결과, 청산 판정 결과 | (검사 목록, 요약) | 주소별 단계·점수·검증기 링크·청산 링크(`liquidation_link_per_address`), 단계별 개수, 아비트라지 단계 합, 보고서 `group`, 빈 이력 보류, 화면 가중치 |
 | `check_direct(shown, docs, docs_bytes, v1_docs, v6_report, screen)` | `direct_evidence.json`, 검증기 v2 결과 3개(+바이트), v1 결과, v6 보고서, `screen_review.json` | (검사 목록, 요약) | 원본 해시, 상태별 개수(전체·주소별·대상별), 상세 거래 목록, 근거 상태, 가린 주소, v1 개수, v6→v8 단계 변화 |
 | `label_rows(key, labels, adjudicated, predictions, random300)` | 블라인드 키, 라벨 CSV 행, 재판정 행, 예측, 300개 결과 | 행 목록 | 재판정 `true_label` 이 라벨러 라벨보다 우선, 정답셋 예측이 300개 결과보다 우선 |
-| `counts(rows, drop_unclear)` | 행, `unclear` 제외 여부 | `precision`·`recall`·`hold` 의 (k, n), 거짓 검증, 확정 놓침 | 보류는 재현율에서 놓친 것으로 센다 |
+| `counts(rows, drop_unclear)` | 행, `unclear` 제외 여부 | `precision`·`recall`·`hold` 의 (k, n), 거짓 검증, 확정 놓침 | 보류는 예비 라벨 아비트라지 중 찾은 비율에서 놓친 것으로 센다 |
 | `wilson95(k, n)` | 정수 | `[하한, 상한]` (소수 4자리) 또는 None | Wilson 95% 구간 |
-| `check_answer_set(shown, inputs, file_hashes)` | `answer_set_eval.json`, 입력 dict, 입력 파일 해시 | (검사 목록, 요약) | v1·v2 의 (a) 전체·(b) 재판정 밖 정밀도·재현율·구간·보류율·오류 수, 최상위 값, 2차 블라인드 정밀도, 라벨 출처 문구 |
+| `check_answer_set(shown, inputs, file_hashes)` | `answer_set_eval.json`, 입력 dict, 입력 파일 해시 | (검사 목록, 요약) | v1·v2 의 (a) 전체·(b) 재판정 밖 예비 라벨 일치(통과 중)·예비 라벨 아비트라지 중 찾은 비율·구간·보류율·오류 수, 최상위 값, 2차 블라인드 예비 라벨 일치(통과 중), 라벨 출처 문구 |
 | `run(data, mockup)` | radius-data 경로, mockup-data 경로 | 결과 dict | 위 넷과 `validate_screen_review.validate` 를 모두 돌림. `summary.time_points{direct_to_block, manifest_to_block}` 에 두 자료의 종료 블록을 적는다. 보고서 검증은 radius-data 의 상위 폴더에서 상대 경로로 돌린다(자금 흐름 원문 경로가 그 기준이라서) |
 
 CLI: `repro_check.py [--data DIR] [--mockup DIR] [--out PATH]`. 기본 출력 `<data>/repro/repro_check.json`. 하나라도 실패하면 종료 코드 1.
@@ -1355,17 +1355,19 @@ CLI: `export_calibration.py [--root DIR] [출력]`.
 #### 1. 흐름
 
 ```
-정답셋 184건 + 예비 라벨 -> 층화 무작위 30건(review_items.py) -> 화면 #/review(블라인드) -> POST /api/review 또는 CSV
-  -> GET /api/review/export(CSV) -> evaluate_answer_set.py --human-labels -> answer_set_eval.json 의 human_review
+무작위 300개 주소 거래 13,251건(v2) + 보류 순위 -> 네 층 118건(review_items.py) -> 화면 #/review(블라인드) -> POST /api/review 또는 CSV
+  -> GET /api/review/export(CSV) -> review_eval.py(+ review_key.json) -> 층별 채점 JSON
+  (정답셋에 든 거래가 섞여 있으면 evaluate_answer_set.py --human-labels 의 human_review 에도 그 거래만 들어간다)
 ```
 
 | 단계 | 입력 | 처리 | 출력 | 파일 |
 | --- | --- | --- | --- | --- |
-| 1. 검토 대상 고르기·해석 | 정답셋 키·독립 라벨·재판정(`evaluate_answer_set.load_inputs`), 정답셋 원문 캐시 | 예비 라벨 세 층에 비례 배분해 30건을 고르고, 영수증·블록 원문에서 토큰 이동·스왑 순서·가스비·이벤트를 뽑는다. 판정은 하지 않는다 | `mockup-data/review_items.json`, `radius-data/review/{review_list.csv, review_key.json, run.json, cache/}` | `data-pipeline/review_items.py` |
-| 2. 라벨 남기기 | `review_items.json` | 검토자가 거래를 보고 라벨을 고른다. 저장 전에는 검증기 판단·예비 라벨을 그리지 않는다 | 서버 기록 1줄 또는 브라우저의 확정 기록 | `mockup-data/app/js/76-review.js` |
+| 1. 검토 대상 고르기·해석 | `direct_evidence/random300_v2/results.json`, `model/hold_ranking_v2.json`, 기존 원문 캐시 | 네 층(59/29/15/15)을 고르되 보류 두 층만 송신 주소당 층마다 3건 이내로 제한하고, 영수증·블록 원문에서 토큰 이동·스왑 순서·가스비·이벤트를 뽑는다. 판정은 하지 않는다 | `mockup-data/review_items.json`, `radius-data/review/{review_list.csv, review_key.json, run.json, cache/}` | `data-pipeline/review_items.py` |
+| 2. 라벨 남기기 | `review_items.json` | 검토자가 거래를 보고 라벨을 고른다. 자료에도 화면에도 검증기 판단·층·모델 점수가 없다 | 서버 기록 1줄 또는 브라우저의 확정 기록 | `mockup-data/app/js/76-review.js` |
 | 3. 저장 | 라벨 1건(JSON) | 토큰·입력 검증 후 그날 파일 끝에 한 줄 추가 | `site-server/state/reviews/<UTC 날짜>.jsonl` | `site-server/server.py`, `data-pipeline/review_labels.py` |
 | 4. 내보내기 | 저장된 기록 전체 | CSV 로 바꾼다 | CSV (`review_labels.COLUMNS`) | `server.py` `GET /api/review/export`, 화면의 'CSV 내려받기' |
-| 5. 평가 반영 | CSV | 사람 라벨을 최우선으로 쓰고, 예비 라벨과의 일치율·kappa, 사람 라벨만의 정밀도·재현율을 낸다 | `answer_set_eval.json` 의 `human_review` | `data-pipeline/evaluate_answer_set.py` |
+| 5. 채점 | CSV, `review_key.json` | 층별 라벨 분포, 검증 통과 층의 사람 기준 정밀도(Wilson 구간과 Clopper-Pearson 한쪽 95% 하한), 해당 없음 층에서 사람이 arbitrage 라고 한 건수와 그 비율의 한쪽 95% 상한, 보류 모델 상위 대 무작위의 비율 차이(Fisher), 검토자 간 일치·kappa. 라벨 0건이면 '검토 대기' | `radius-data/review/review_eval.json` | `data-pipeline/review_eval.py` |
+| 5'. 평가 반영(정답셋) | CSV | 사람 라벨을 최우선으로 쓰고, 예비 라벨과의 일치율·kappa, 사람 라벨만의 정밀도·재현율을 낸다. 118건 중 정답셋 키에 든 거래(19건)만 여기에 들어가고 나머지는 `not_in_key` 로 센다 | `answer_set_eval.json` 의 `human_review` | `data-pipeline/evaluate_answer_set.py` |
 
 #### 2. 모듈별 명세
 
@@ -1396,24 +1398,36 @@ CLI: `export_calibration.py [--root DIR] [출력]`.
 
 CSV 열 (`COLUMNS`): `id, tx_hash, label, liquidation, flash_loan, note, labeler, reviewed_at, guide_version, record_id, channel`. 앞 7개는 `answer_set/label_sheet.csv` 와 이름이 같다. `channel` 은 `server`(서버에 저장) 또는 `browser`(화면에서 CSV 용으로 확정).
 
-##### 2.2 `data-pipeline/review_items.py` (버전 `review-items-v1`)
+##### 2.2 `data-pipeline/review_items.py` (버전 `review-items-v2`)
 
 | 함수 | 입력 | 출력 | 설명 |
 | --- | --- | --- | --- |
-| `group_of(label)` | 예비 라벨 | `arbitrage`, `not_arbitrage`, `other` | `other` = `lp_redemption`·`liquidation`·`unclear` |
-| `quotas(sizes, n)` | 층별 크기, 뽑을 수 | 층별 수 | 크기에 비례, 최대 잉여 방식. 잉여가 같으면 `GROUPS` 순서 |
-| `choose(rows, n=30, seed=SEED)` | `evaluate_answer_set.build_rows` 의 `answer_set` 행 | (화면 순서 행, 층별 `{pool, picked}`) | 층마다 해시 순으로 정렬한 뒤 `random.Random(seed).sample`. 순서는 `seed+1` 로 섞는다. 검증기 상태는 쓰지 않는다 |
+| `swap_count(receipt)` | 영수증 | 스왑 이벤트 수 | `classify_logs` 의 `swap_logs` + `vault_swap_logs` (해석 성공 여부와 무관). `model_compare.receipts` 로 기존 캐시에서 읽은 영수증에 쓴다 |
+| `take(candidates, quota, seen, prior, limit=PER_SENDER)` | 순서 있는 후보 | 담은 후보 | 순서대로 내려가며 담되, 송신 주소가 이미 `limit`(기본 `PER_SENDER` = 3)건이거나 거래가 `seen` 에 있으면 건너뛴다. `limit=None` 이면 주소 제한 없음 |
+| `choose(episodes, ranking, swaps, seed=SEED)` | v2 `episodes`, `hold_ranking_v2.json` 의 `rows`, `{해시: 스왑 수}` | (화면 순서 목록 `{tx_hash, layer, sender, verifier, rank, score}`, 층별 요약) | 층 `validated` 59(`arbitrage_validated` 에서 주소 제한 없는 단순 무작위), `not_arbitrage` 29(스왑 2개 이상에서 주소 제한 없는 단순 무작위, 모자라면 스왑 1개에서 채우고 요약에 `picked_swaps_1` 로 남김), `hold_top` 15(순위 순으로 내려가며 3건 제한에 걸리면 건너뜀), `hold_random` 15(`hold` 에서 무작위, 3건 제한, `hold_top` 과 겹치지 않게). 후보는 해시 순으로 정렬한 뒤 `seed+층 번호` 로 섞고, 화면 순서는 `seed+100` 으로 섞는다 |
 | `abi_string(result)` | `symbol()` 응답 | 문자열 또는 `None` | ABI string 또는 bytes32. 인쇄 가능한 24자 이하만 |
 | `token_meta(src, token)` | 원문 접근, 토큰 | `{symbol, decimals}` | 고정 블록 `TO_BLOCK` 의 `eth_call`. 읽지 못하면 `None`(화면은 원시 단위로 보인다). 네이티브 ETH(`0x0`)는 ETH, 18 |
 | `ReviewSource(read_only, cache, transport=None, offline=False)` | 읽기 전용 캐시 폴더 목록, 이 모듈 캐시 폴더 | 객체 (`call`, `requests`) | 기존 캐시(`answer_set/raw`, `direct_evidence/cache`)를 `direct_evidence.Source(offline=True)` 로 먼저 찾고, 없으면 `<out>/cache` 에서 찾거나 요청해 바이트 그대로 저장한다 |
-| `item(verifier, tx_hash, private=frozenset())` | `direct_evidence.Verifier`, 거래 해시, 가릴 주소 | (해석 자료, 토큰 집합, 나온 주소 집합) | 아래 4.1 의 `items[]` 에서 `n`, `id`, `reveal` 을 뺀 것. 스왑 해석은 `Verifier.decode_swaps`·`decode_vault_swaps`, 로그 분류는 `classify_logs` 를 그대로 쓴다. 순환·근거·상태는 계산하지 않는다 |
+| `item(verifier, tx_hash, private=frozenset())` | `direct_evidence.Verifier`, 거래 해시, 가릴 주소 | (해석 자료, 토큰 집합, 나온 주소 집합) | 아래 4.1 의 `items[]` 에서 `n`, `id` 를 뺀 것. 스왑 해석은 `Verifier.decode_swaps`·`decode_vault_swaps`, 로그 분류는 `classify_logs` 를 그대로 쓴다. 순환·근거·상태는 계산하지 않는다 |
 | `private_addresses(data)` | radius-data | 주소 집합 | `known_arb5/addresses.txt`, `controls_*.txt`, `targets_*known_arb5*`·`*controls*` 의 주소·EOA, `known_arb5(_v2)/results.json` 의 EOA·호출 컨트랙트. 공개 라우터·WETH·USDC 는 뺀다 |
-| `build(data, src, n=N, seed=SEED, progress=print)` | | (화면 자료, 검토 키, 검토 목록 행, 요약) | |
+| `build(data, src, seed=SEED, progress=print)` | | (화면 자료, 검토 키, 검토 목록 행, 요약) | 번호 `R01`~`R118` 은 화면 순서, `id`(`RV001`~)는 해시 순으로 매긴다 |
 | `main()` | 명령행 | 파일 | 아래 CLI |
 
-CLI: `python3 data-pipeline/review_items.py --out DIR [--data radius-data] [--items mockup-data/review_items.json] [--n 30] [--seed 20261114] [--offline]`.
+CLI: `python3 data-pipeline/review_items.py --out DIR [--data radius-data] [--items mockup-data/review_items.json] [--seed 20261120] [--offline]`.
 `--data` 를 주지 않으면 저장소 위쪽 폴더에서 `radius-data/answer_set` 을 찾는다(워크트리에서도 원래 체크아웃의 것을 쓴다). 온라인은 `live_screen.Transport`(지수 대기 재시도)를 0.25초 간격으로 쓰고 키는 `ALCHEMY_API_KEY` 또는 `RADIUS_ENV_FILE`.
-출력: `<out>/review_list.csv`(검토자용: `n, id, tx_hash, block, basescan_url` + 빈 라벨 칸. 채우면 그대로 `--human-labels` 입력이 된다), `<out>/review_key.json`(`n, id, blind_id, tx_hash, stratum, group, preliminary, preliminary_source, verifier`), `<out>/run.json`(오프라인이면 `run_offline.json`: `new_requests`, `cache_requests_by_method`, `items_sha256`, `strata`, `masked_private`), `<out>/cache/responses/`.
+출력: `<out>/review_list.csv`(검토자용: `n, id, tx_hash, block, basescan_url` + 빈 라벨 칸. 채우면 그대로 `--human-labels` 입력이 된다), `<out>/review_key.json`(`n, id, tx_hash, layer, verifier, sender, model_rank, model_score`. 레포 밖), `<out>/run.json`(오프라인이면 `run_offline.json`: `new_requests`, `cache_requests_by_method`, `items_sha256`, `layers`(층별 `pool`·`picked`·`senders` 등), `population`, `senders`, `masked_private`), `<out>/cache/responses/`.
+
+##### 2.2b `data-pipeline/review_eval.py` (채점)
+
+| 함수 | 입력 | 출력 | 설명 |
+| --- | --- | --- | --- |
+| `fisher_exact(a, b, c, d)` | 2x2 표 | 양쪽 p 값 | 관측보다 확률이 같거나 작은 표를 모두 더한다(`math.comb`) |
+| `per_labeler(records)` | `review_labels.read_csv` 기록 | `{해시: {검토자: 가장 늦은 기록}}` | |
+| `agreement(latest, key_hashes)` | | `{reviewers, pairs[{reviewers, overlap, agree, kappa}]}` 또는 검토자 1명 | 검토자 쌍마다 겹친 건수·일치 건수·Cohen kappa(`evaluate_answer_set.kappa`) |
+| `evaluate(records, key)` | 기록, `review_key.json` | 결과 dict | 층별 `reviewed`·`unreviewed`·`conflicts`·라벨 분포·`unclear`·`human_arbitrage`(`unclear` 를 뺀 분모, Wilson 95%), `validated_precision`(+어긋난 건), `not_arbitrage_missed`, `hold_top_vs_random`(비율 차이, Fisher p), `agreement`. 키에 있는 거래의 라벨이 0건이면 `status` 가 '검토 대기'. 거래 해시는 가려서 싣는다. 검토자끼리 라벨이 다른 거래는 `review_labels.resolve` 처럼 충돌로 두고 비율에서 뺀다 |
+| `summary(res)` | 결과 | 한국어 요약 줄 | |
+
+CLI: `python3 data-pipeline/review_eval.py --labels CSV --key radius-data/review/review_key.json [--out radius-data/review/review_eval.json]`.
 
 ##### 2.3 `site-server/server.py` 검토 라벨 API
 
@@ -1431,23 +1445,23 @@ CLI: `python3 data-pipeline/review_items.py --out DIR [--data radius-data] [--it
 | `review_records()` | 모든 날짜 파일의 기록(파일 이름 순, 줄 순) |
 | `Handler.review_auth()` | 토큰 비교는 `hmac.compare_digest`(타이밍 안전) |
 
-##### 2.4 `mockup-data/app/js/76-review.js` (화면 `#/review`, `#/review/R01`~`R30`)
+##### 2.4 `mockup-data/app/js/76-review.js` (화면 `#/review`, `#/review/R01`~`R118`)
 
 | 함수 | 설명 |
 | --- | --- |
 | `rvUnits(raw, dec)` | 원시 수량을 자르지 않은 소수로. 자릿수를 모르면 원시 단위 |
 | `rvLoad()`, `rvKeep(s, quiet)` | 브라우저 저장소 `radius-review-v1` = `{name, drafts, done, exported}`. 초안·확정 기록과 내려받은 기록 표시(`exported[tx]` = 내려받은 기록의 `reviewed_at`)만 둔다. 토큰은 두지 않는다. `quiet` 이면 저장 실패 알림을 띄우지 않는다(자동 초안용) |
-| `rvUnsent(s)` | 'CSV 용으로 확정'했지만 아직 내려받지 않은 기록 수. 목록 경고, 확정 알림, 비교 화면의 내려받기 단추에 쓴다 |
+| `rvUnsent(s)` | 'CSV 용으로 확정'했지만 아직 내려받지 않은 기록 수. 목록 경고, 확정 알림, 저장 화면의 내려받기 단추에 쓴다 |
 | `rvCheck(f)` | 서버 `validate` 와 같은 규칙으로 폼 값을 검사 (메모·이름의 제어 문자, 짝 없는 서로게이트, 이름의 탭 포함) |
 | `rvBody(it, f)` | `POST /api/review` 본문 |
 | `rvCsv(records)` | `review_items.json` 의 `columns` 순서 CSV. `=`, `+`, `-`, `@` 로 시작하는 셀 앞에 `'` (`review_labels.to_csv` 와 같음) |
 | `rvDownload()` | 확정 기록 전체를 CSV 로 내려받고 `exported` 에 표시한다 |
 | `rvTxHtml(it)` | 거래 요약·스왑 순서·토큰 이동·이벤트·보낸 쪽 순변화 |
 | `rvFormHtml(it, f)` | 라벨 폼 (네 조건·판정 순서 요약 포함) |
-| `rvRevealHtml(it, rec)` | 저장한 뒤의 비교: 내 라벨 · 예비 라벨(출처) · 검증기 판단. 아비트라지 / 아님 / 판단 불가 세 갈래로 같음·다름 표시 |
-| `rvItemHtml(it, s)` | 확정 기록이 없으면 `rvTxHtml + rvFormHtml`, 있으면 `rvTxHtml + rvRevealHtml`. 확정 전 HTML 에는 `reveal` 값이 들어가지 않는다 |
+| `rvSavedHtml(it, rec, unsent)` | 저장한 뒤: 내 라벨과 저장 경로만. 비교 값(검증기 판단 등)은 자료에 없어 그리지 않는다 |
+| `rvItemHtml(it, s)` | 확정 기록이 없으면 `rvTxHtml + rvFormHtml`, 있으면 `rvTxHtml + rvSavedHtml` |
 | `rvSend(it, local)` | `local` 이면 `channel=browser` 로 확정. 아니면 토큰을 헤더에 넣어 `POST /api/review`, 201 이면 `channel=server` 로 확정, 그 밖은 오류 문구와 'CSV 용으로 확정' 안내 |
-| `renderReview(n)` | `n` 이 없으면 목록(사용 순서, 이름·토큰 입력, 서버 상태, CSV 내려받기, 내려받지 않은 기록 경고, 30행), 있으면 그 거래. 폼에 입력할 때마다(`input`·`change`) 초안을 조용히 저장해, 창 크기 변경·글꼴 로드로 화면을 다시 그려도(`99-boot.js`) 값이 남는다 |
+| `renderReview(n)` | `n` 이 없으면 목록(사용 순서, 이름·토큰 입력, 서버 상태, CSV 내려받기, 내려받지 않은 기록 경고, `n/118 저장`, 118행), 있으면 그 거래. 폼에 입력할 때마다(`input`·`change`) 초안을 조용히 저장해, 창 크기 변경·글꼴 로드로 화면을 다시 그려도(`99-boot.js`) 값이 남는다 |
 
 공유 파일 변경: `00-core.js` 사이드바 한 줄, `10-router.js` 경로 한 줄, `build_mockup.py` 두 줄(`data["review"]`, 단일 템플릿 story.html 에는 싣지 않음).
 
@@ -1469,29 +1483,30 @@ CLI: `python3 data-pipeline/review_items.py --out DIR [--data radius-data] [--it
 
 | 이름 | 값 | 단위 | 위치 | 근거 |
 | --- | --- | --- | --- | --- |
-| 검토 건수 | 30 | 건 | `review_items.py:37` | 검토자 한 명이 하루 안에 볼 수 있는 양(건당 5~10분). 탐색값, 근거 없음 |
-| 시드 | 20261114 (순서는 +1) | | `review_items.py:36` | 작성 날짜 |
-| 층 | 아비트라지 / not_arbitrage / 기타(lp_redemption·liquidation·unclear) | | `review_items.py:39` | 과제 요구(예비 라벨 기준 비율 유지) |
-| 토큰 정보 블록 | 53,182,362 | 블록 | `review_items.py:38` | 검증기 고정 종료 블록 = 정답셋 W1 끝. 움직이는 태그는 캐시할 수 없다 |
-| 요청 간격 | 0.25 | 초 | `review_items.py:42` | 초당 5요청 이하(다른 작업과 키를 나눠 씀) |
+| 검토 건수 | 118 = 59 + 29 + 15 + 15 | 건 | `review_items.py` `LAYERS` | 주장에서 거꾸로 구한 값(한쪽 95%). 59: 단순 무작위 59건이 모두 맞으면 0.95^59 ≈ 0.0485 < 0.05 라 통과 중 맞는 비율 95% 이상(2건 틀리면 하한 약 89.7%). 29: 놓친 것이 0건이면 0.9^29 ≈ 0.047 < 0.05 라 스왑 2개 이상 해당 없음 거래(232건) 중 놓친 비율 10% 이하. 15+15: Fisher 정확 검정, 80% 검정력으로 잡는 차이는 약 41~56%p 이상(무작위 쪽 비율 0~20%). 보류 시험 81% 대 8.6% 는 v2 검증기 기준이고 사람 기준이 아니다 |
+| 시드 | 20261120 (층은 +층 번호, 화면 순서는 +100) | | `review_items.py` `SEED` | 작성 날짜 |
+| 층 | validated / not_arbitrage(스왑 2개 이상) / hold_top / hold_random | | `review_items.py` `LAYERS` | 검증기 정밀도, 놓친 것, 우선순위 모델을 따로 보려는 구성 |
+| 송신 주소당 최대 | 3 (보류 두 층만, 층마다) | 건 | `review_items.py` `PER_SENDER` | 한 봇의 거래로 층이 채워지지 않게. 검증 통과·해당 없음 층은 위 통계 주장이 단순 무작위를 전제로 해서 제한 없음 |
+| 토큰 정보 블록 | 53,182,362 | 블록 | `review_items.py` `TO_BLOCK` | 검증기 고정 종료 블록 = 정답셋 W1 끝. 움직이는 태그는 캐시할 수 없다 |
+| 요청 간격 | 0.25 | 초 | `review_items.py` `MIN_INTERVAL` | 초당 5요청 이하(다른 작업과 키를 나눠 씀) |
 | 메모·이름 길이 | 500, 40 | 자 | `review_labels.py:24`, `76-review.js:18` | 탐색값, 근거 없음 |
 | 요청 본문 상한 | 4096 | 바이트 | `server.py:359` | 라벨 1건(메모 500자 한글 1500바이트) 여유. 탐색값 |
-| 하루 저장 한도 | 300 (`REVIEW_LIMIT`) | 건/UTC 하루 | `server.py:358` | 30건 × 검토자 여러 명 + 여유. 탐색값 |
+| 하루 저장 한도 | 300 (`REVIEW_LIMIT`) | 건/UTC 하루 | `server.py:358` | 118건 × 검토자 여러 명 + 여유. 탐색값 |
 | 라벨 기준 판 | `label-guide-v1`, SHA-256 `e97e8d2f…02fb` | | `review_labels.py:17-18` | `docs/LABEL_GUIDE.md` 현재 판 |
 
 #### 4. 데이터 형식
 
 ##### 4.1 `mockup-data/review_items.json` (`review_items.py` 출력, 화면 `#/review` 입력)
 
-시각을 싣지 않아 같은 입력이면 다시 돌려도 바이트가 같다. 정답셋 거래 해시와 그 거래의 주소는 전체를 싣고, 비공개 주소(`private_addresses`)는 `0x1234…abcd` 로 가린다.
+시각을 싣지 않아 같은 입력이면 다시 돌려도 바이트가 같다. 무작위 300개 주소의 거래 해시와 그 거래의 주소는 전체를 싣고, 비공개 주소(`private_addresses`)는 `0x1234…abcd` 로 가린다.
 
 | 키 | 담은 내용 |
 | --- | --- |
-| `version`, `seed`, `n`, `guide_version`, `columns`, `labels` | 버전, 시드, 건수(30), 라벨 기준 판, CSV 열, 라벨 값 |
-| `sampling` | `rule`, `strata{arbitrage, not_arbitrage, other}{pool, picked}`, `adjudicated`(재판정 58건에 든 수), `by_stratum`(S1·S2 수) |
+| `version`, `seed`, `n`, `guide_version`, `columns`, `labels` | 버전, 시드, 건수(118), 라벨 기준 판, CSV 열, 라벨 값 |
+| `sampling` | `population`(모집단 설명), `rule`(고른 방법 설명). 층별 건수·검증기 상태는 싣지 않는다 |
 | `tokens` | `{토큰: {symbol, decimals}}` (모르면 `null`) |
-| `items[]` | `n`(R01~), `id`(AS###), `tx`, `block`, `tx_index`, `time`(UTC), `status`(1/0), `sender`, `to`, `value_wei`, `method`(선택자 10자), `gas{l2_wei, l1_wei, total_wei}`, `transfers[]{i, token, sender, recipient, raw}`, `swaps[]{i, kind, market, token_in, raw_in, token_out, raw_out}`(로그 순서), `undecoded_swaps[]{i, kind}`, `events{liquidation, flash, liquidity, lending, unidentified, non_erc20_transfer, logs}`, `sender_net[]{token, raw}`(보낸 EOA + 호출 컨트랙트의 Transfer 순변화), `reveal{verifier, preliminary, preliminary_source}`(저장한 뒤에만 그린다) |
-| `source` | `inputs`(입력 SHA-256), `to_block`, `masked_private`(30건에 나온 비공개 주소 수) |
+| `items[]` | `n`(R01~R76), `id`(RV###), `tx`, `block`, `tx_index`, `time`(UTC), `status`(1/0), `sender`, `to`, `value_wei`, `method`(선택자 10자), `gas{l2_wei, l1_wei, total_wei}`, `transfers[]{i, token, sender, recipient, raw}`, `swaps[]{i, kind, market, token_in, raw_in, token_out, raw_out}`(로그 순서), `undecoded_swaps[]{i, kind}`, `events{liquidation, flash, liquidity, lending, unidentified, non_erc20_transfer, logs}`, `sender_net[]{token, raw}`(보낸 EOA + 호출 컨트랙트의 Transfer 순변화). 층·검증기 상태·모델 점수·순위·예비 라벨 키는 없다 |
+| `source` | `inputs`(입력 SHA-256), `to_block`, `masked_private`(118건에 나온 비공개 주소 수) |
 
 ##### 4.2 `answer_set_eval.json` 의 `human_review` (`--human-labels` 를 줄 때만)
 
@@ -1511,10 +1526,11 @@ CLI: `python3 data-pipeline/review_items.py --out DIR [--data radius-data] [--it
 
 #### 6. 한계
 
-- 블라인드는 화면 표시 기준이다(사이드바에도 '화면 블라인드'로 적는다). 비교용 값(`reveal`)이 페이지 자료에 들어 있어, 페이지 원문을 열면 미리 볼 수 있다. 서버에서 저장 뒤에만 내려주는 방식은 서버가 꺼진 경우(CSV 경로)를 지원할 수 없어 쓰지 않았다.
+- 블라인드는 화면 표시 기준이다(사이드바에도 '화면 블라인드'로 적는다). v2 부터 비교용 값(검증기 상태·층·모델 점수)이 화면 자료에 없어 페이지 원문을 열어도 볼 수 없다. 그 값은 레포 밖 `review_key.json` 에만 있다.
 - 토큰 하나를 검토자 모두가 쓴다. 검토자 이름은 본인이 적는 값이고 서버가 확인하지 않는다.
 - 화면의 '보낸 쪽 순변화'는 Transfer 로그만 더한 값이다. 네이티브 ETH(내부 전송), 가스비 환산 가격, 그 거래에서만 쓰인 다른 실행 주소는 없다(무료 플랜에서 trace 불가). 이 부분은 Basescan 으로 확인해야 한다.
-- 30건은 정답셋 184건의 표본이다. 사람 라벨만의 정밀도·재현율은 구간이 넓다(예: 8건 중 8건이어도 95% 하한 약 0.68).
+- 보류 두 층은 15건씩이라 구간이 넓다. 59건·29건 층의 하한·상한은 단순 무작위 가정에서만 성립하고 틀린 건이 나오면 그 수로 다시 계산한다. 무작위 300개 주소의 거래에만 해당한다. 검토자는 `LABEL_GUIDE.md` 기준을 쓰므로 '검증기가 그 기준을 맞게 적용했는가'만 확인된다.
+- 118건 중 19건은 정답셋 키에도 들어 있다(300개 주소 쪽 18건, 정답셋 1건). 사람 라벨이 들어오면 `evaluate_answer_set.py --human-labels` 에서는 그 19건의 예비 라벨을 사람 라벨이 대신한다.
 
 ## 3. 파라미터 표
 
@@ -1706,8 +1722,8 @@ CLI: `python3 data-pipeline/review_items.py --out DIR [--data radius-data] [--it
 | `n` | 정답셋 거래 수(184, `unclear` 포함). 집합별 수는 `n_by_set`, `unclear` 수는 `unclear` |
 | `by_stratum` | S1·S2 별 `n`, `pool`, `weight`, `final_arbitrage`, `validated`, `precision`, `recall`(`{k,n,value,ci}`), `hold_rate` |
 | `confusion` | `S1`·`S2`·`r300_validated`·`r300_other` 별 `{최종 라벨: {검증기 상태: 건수}}` (라벨 5개 x 상태 5개) |
-| `precision` | 정답셋+300개 주소 거래 합계의 정밀도(v2 150/150, v1 91/91). `precision_detail` 에 `answer_set`·`r300`·`combined` 각각 `{k,n,value,ci}` |
-| `recall` | 정답셋 가중 없는 재현율(v2 46/71, v1 19/71). 보류는 미검출. `recall_detail`(`weighted` 포함), `recall_weighted`(S1 에 풀/표본 가중치 1.953 적용) |
+| `precision` | 정답셋+300개 주소 거래 합계의 예비 라벨 일치(통과 중)(v2 150/150, v1 91/91). `precision_detail` 에 `answer_set`·`r300`·`combined` 각각 `{k,n,value,ci}` |
+| `recall` | 정답셋 가중 없는 예비 라벨 아비트라지 중 찾은 비율(v2 46/71, v1 19/71). 보류는 미검출. `recall_detail`(`weighted` 포함), `recall_weighted`(S1 에 풀/표본 가중치 1.953 적용) |
 | `hold_rate` | 정답셋에서 검증기 `hold` 비율 |
 | `decisive_accuracy` | 정답셋에서 보류와 `unclear` 를 뺀 거래 중 맞은 비율 `{k,n,value,ci}` |
 | `ci` | `precision`(합계), `recall`, `decisive_accuracy` 의 Wilson 95% 구간 |

@@ -38,7 +38,7 @@ HOLES = [
          prefixes=("hash_format",), tests=("test_bad_review_hash_fails", "test_bad_label_hash_rejected")),
     dict(id="direct", title="직접 근거 화면 숫자 재계산", how="검증기 결과 원본에서 상태별 개수·검증 거래를 다시 세어 비교",
          categories=("direct",), tests=("test_direct_count_tamper_fails", "test_unknown_detail_tx_fails_not_crashes")),
-    dict(id="answer_set", title="정답셋 평가 숫자 재계산", how="블라인드 키·예비 라벨·재판정·예측에서 정밀도·재현율·구간을 다시 계산해 비교",
+    dict(id="answer_set", title="정답셋 평가 숫자 재계산", how="블라인드 키·예비 라벨·재판정·예측에서 예비 라벨 일치(통과 중)·예비 라벨 아비트라지 중 찾은 비율·구간을 다시 계산해 비교",
          categories=("answer_set",), tests=("test_answer_set_precision_tamper_fails", "test_answer_set_ci_tamper_fails")),
 ]
 SOURCE_KO = {"known_arb5": "기업 담당자가 알려 준 봇 EOA", "erc4337_bundler": "ERC-4337 번들러 (영수증 확인)",

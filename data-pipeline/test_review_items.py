@@ -1,4 +1,4 @@
-"""review_items: 층화 배분·고르기, 원문 해석(가짜 영수증), 토큰 정보, 가리기, 커밋된 mockup-data/review_items.json."""
+"""review_items: 네 층 고르기, 원문 해석(가짜 영수증), 토큰 정보, 가리기, 커밋된 mockup-data/review_items.json."""
 import json
 import pathlib
 import re
@@ -75,23 +75,84 @@ def answers():
     return out
 
 
+def synthetic(n_two=40, senders=30):
+    """v2 결과 episode·순위·스왑 수를 흉내 낸 입력: 검증 통과 100, 해당 없음(스왑 2개 이상 n_two + 1개 60), 보류 80."""
+    eps, swaps, ranking = [], {}, []
+    sid = lambda i: "0x%040x" % (i % senders)
+    add = lambda i, status: eps.append(dict(tx_hash="0x%064x" % i, eoa=sid(i), status=status))
+    for i in range(100):
+        add(i, "arbitrage_validated")
+    for i in range(100, 100 + n_two + 60):
+        add(i, "not_arbitrage")
+        swaps["0x%064x" % i] = 2 if i < 100 + n_two else 1
+    for i in range(300, 380):
+        add(i, "hold")
+    for r, i in enumerate(range(379, 299, -1), start=1):  # 해시가 큰 쪽이 순위 위
+        ranking.append(dict(rank=r, tx_hash="0x%064x" % i, sender=sid(i), score=1 - r / 100))
+    return eps, ranking, swaps
+
+
+class ChooseTest(unittest.TestCase):
+    def test_layer_counts_cap_overlap_and_order(self):
+        eps, ranking, swaps = synthetic()
+        picked, summary = ri.choose(eps, ranking, swaps, seed=1)
+        self.assertEqual(Counter(p["layer"] for p in picked), Counter(validated=59, not_arbitrage=29, hold_top=15, hold_random=15))
+        self.assertEqual(len(picked), ri.N)
+        self.assertEqual(len({p["tx_hash"] for p in picked}), 118)  # 층 사이·층 안 겹침 없음
+        for layer, _ in ri.LAYERS:
+            per = Counter(p["sender"] for p in picked if p["layer"] == layer)
+            if layer.startswith("hold"):  # 보류 두 층만 주소 제한 (검증 통과·해당 없음은 제한 없는 단순 무작위)
+                self.assertLessEqual(max(per.values()), ri.PER_SENDER, layer)
+            self.assertEqual(summary[layer]["senders"], len(per))
+        status = {e["tx_hash"]: e["status"] for e in eps}
+        want = dict(validated="arbitrage_validated", not_arbitrage="not_arbitrage", hold_top="hold", hold_random="hold")
+        self.assertTrue(all(status[p["tx_hash"]] == want[p["layer"]] and p["verifier"] == want[p["layer"]] for p in picked))
+        self.assertTrue(all(swaps[p["tx_hash"]] >= 2 for p in picked if p["layer"] == "not_arbitrage"))
+        self.assertEqual(summary["not_arbitrage"]["pool_swaps_2plus"], 40)
+        self.assertEqual(summary["not_arbitrage"]["picked_swaps_1"], 0)
+        self.assertEqual(summary["validated"]["pool"], 100)
+
+    def test_hold_top_follows_rank_and_skips_capped_senders(self):
+        eps, ranking, swaps = synthetic(senders=2)  # 송신 주소 2개뿐이라 보류 층마다 최대 6건
+        for e in eps:
+            e["eoa"] = "0x%040x" % (int(e["tx_hash"], 16) % 2)
+        for r in ranking:
+            r["sender"] = "0x%040x" % (int(r["tx_hash"], 16) % 2)
+        picked, summary = ri.choose(eps, ranking, swaps, seed=1)
+        top = sorted((p for p in picked if p["layer"] == "hold_top"), key=lambda p: p["rank"])
+        self.assertEqual(len(top), 6)  # 주소당 3건 x 2
+        self.assertEqual([p["rank"] for p in top], [1, 2, 3, 4, 5, 6])  # 순위 순으로 내려가며 담는다 (홀짝 번갈아 3건씩)
+        self.assertEqual(summary["hold_top"]["picked"], 6)
+        self.assertEqual(summary["validated"]["picked"], 59)  # 제한 없음: 송신 주소 2개에서 59건
+
+    def test_hold_random_avoids_hold_top(self):
+        eps, ranking, swaps = synthetic()
+        picked, _ = ri.choose(eps, ranking, swaps, seed=5)
+        top = {p["tx_hash"] for p in picked if p["layer"] == "hold_top"}
+        rnd = {p["tx_hash"] for p in picked if p["layer"] == "hold_random"}
+        self.assertFalse(top & rnd)
+        self.assertEqual(len(rnd), 15)
+
+    def test_not_arbitrage_falls_back_to_one_swap_and_records_it(self):
+        eps, ranking, swaps = synthetic(n_two=10)
+        picked, summary = ri.choose(eps, ranking, swaps, seed=1)
+        na = [p for p in picked if p["layer"] == "not_arbitrage"]
+        self.assertEqual(len(na), 29)
+        self.assertEqual((summary["not_arbitrage"]["picked_swaps_2plus"], summary["not_arbitrage"]["picked_swaps_1"]), (10, 19))
+        self.assertEqual(sum(swaps[p["tx_hash"]] >= 2 for p in na), 10)
+
+    def test_deterministic_and_independent_of_input_order(self):
+        eps, ranking, swaps = synthetic()
+        a, _ = ri.choose(eps, ranking, swaps, seed=1)
+        b, _ = ri.choose(list(reversed(eps)), list(reversed(ranking)), swaps, seed=1)
+        self.assertEqual(a, b)
+        c, _ = ri.choose(eps, ranking, swaps, seed=2)
+        self.assertNotEqual([p["tx_hash"] for p in a], [p["tx_hash"] for p in c])
+        # 화면 순서는 층이 드러나지 않게 섞인다: 처음 10건이 한 층으로만 이뤄지지 않는다
+        self.assertGreater(len({p["layer"] for p in a[:10]}), 1)
+
+
 class PureTest(unittest.TestCase):
-    def test_quotas_largest_remainder(self):
-        self.assertEqual(ri.quotas({"arbitrage": 71, "not_arbitrage": 97, "other": 16}, 30),
-                         {"arbitrage": 11, "not_arbitrage": 16, "other": 3})
-        self.assertEqual(ri.quotas({"arbitrage": 1, "not_arbitrage": 1, "other": 1}, 2), {"arbitrage": 1, "not_arbitrage": 1, "other": 0})
-        self.assertEqual(sum(ri.quotas({"arbitrage": 5, "not_arbitrage": 0, "other": 2}, 7).values()), 7)
-
-    def test_choose_is_seeded_proportional_and_ignores_the_verifier(self):
-        rows = [dict(tx_hash="0x%064x" % i, label=l, status=s) for i, (l, s) in enumerate(
-            [("arbitrage", "arbitrage_validated")] * 20 + [("not_arbitrage", "hold")] * 25 + [("lp_redemption", "hold")] * 4 + [("unclear", "hold")])]
-        a, strata = ri.choose(rows, 10, seed=1)
-        b, _ = ri.choose([dict(r, status="not_arbitrage") for r in reversed(rows)], 10, seed=1)
-        self.assertEqual([r["tx_hash"] for r in a], [r["tx_hash"] for r in b])  # 입력 순서·검증기 상태와 무관
-        self.assertEqual(Counter(ri.group_of(r["label"]) for r in a), Counter(arbitrage=4, not_arbitrage=5, other=1))
-        self.assertEqual(strata["other"], dict(pool=5, picked=1))
-        self.assertNotEqual([r["tx_hash"] for r in a], [r["tx_hash"] for r in ri.choose(rows, 10, seed=2)[0]])
-
     def test_abi_string(self):
         self.assertEqual(ri.abi_string("0x" + word(32) + word(4) + b"USDC".hex().ljust(64, "0")), "USDC")
         self.assertEqual(ri.abi_string("0x" + b"MKR".hex().ljust(64, "0")), "MKR")  # bytes32
@@ -133,18 +194,15 @@ class ItemsFileTest(unittest.TestCase):
 
     def test_shape_and_sampling(self):
         d = self.d
-        self.assertEqual((d["version"], d["n"], len(d["items"]), d["seed"]), (ri.VERSION, 30, 30, ri.SEED))
+        self.assertEqual((d["version"], d["n"], len(d["items"]), d["seed"]), (ri.VERSION, 118, 118, ri.SEED))
         self.assertEqual((d["columns"], d["labels"], d["guide_version"]), (list(rl.COLUMNS), list(rl.LABELS), rl.GUIDE_VERSION))
-        self.assertEqual(d["sampling"]["strata"], {"arbitrage": {"pool": 71, "picked": 11},
-                                                   "not_arbitrage": {"pool": 97, "picked": 16}, "other": {"pool": 16, "picked": 3}})
-        self.assertEqual(d["sampling"]["adjudicated"], 4)
-        self.assertEqual(Counter(ri.group_of(i["reveal"]["preliminary"]) for i in d["items"]), Counter(arbitrage=11, not_arbitrage=16, other=3))
-        self.assertEqual([i["n"] for i in d["items"]], [f"R{j:02d}" for j in range(1, 31)])
-        self.assertEqual(len({i["tx"] for i in d["items"]}), 30)
+        self.assertEqual([i["n"] for i in d["items"]], [f"R{j:02d}" for j in range(1, 119)])
+        self.assertEqual(len({i["tx"] for i in d["items"]}), 118)
+        self.assertEqual(len({i["id"] for i in d["items"]}), 118)
+        self.assertIn("13,251", d["sampling"]["population"])
         for i in d["items"]:
             self.assertRegex(i["tx"], r"^0x[0-9a-f]{64}$")
-            self.assertRegex(i["id"], r"^AS\d{3}$")
-            self.assertIn(i["reveal"]["verifier"], ("arbitrage_validated", "hold", "not_arbitrage", "liquidation", "lp_redemption"))
+            self.assertRegex(i["id"], r"^RV\d{3}$")
             self.assertEqual(int(i["gas"]["total_wei"]), int(i["gas"]["l2_wei"]) + int(i["gas"]["l1_wei"]))
             for t in i["transfers"] + i["swaps"]:
                 for key in ("token", "token_in", "token_out"):
@@ -152,25 +210,64 @@ class ItemsFileTest(unittest.TestCase):
                         self.assertIn(t[key], d["tokens"])
         self.assertNotIn("generated_at", d)  # 다시 돌려도 바이트가 같도록 시각을 싣지 않는다
 
+    def test_screen_data_has_no_layer_status_or_score(self):
+        banned = {"reveal", "preliminary", "layer", "group", "stratum", "strata", "verifier", "model_rank", "model_score",
+                  "score", "rank", "hold_reasons", "sender_count"}
+        keys = set()
+
+        def walk(v):
+            if isinstance(v, dict):
+                keys.update(v)
+                for k, x in v.items():
+                    if k != "tokens":
+                        walk(x)
+            elif isinstance(v, list):
+                for x in v:
+                    walk(x)
+        walk(self.d)
+        self.assertFalse(keys & banned, keys & banned)
+        for word in ("arbitrage_validated", "hold_top", "hold_random", '"hold"'):
+            self.assertNotIn(word, self.text)
+        for i in self.d["items"]:
+            self.assertEqual(set(i), {"n", "id", "tx", "block", "tx_index", "time", "status", "sender", "to", "value_wei", "method",
+                                      "gas", "transfers", "swaps", "undecoded_swaps", "events", "sender_net"})
+            self.assertIn(i["status"], (0, 1))  # 거래 성공 여부 (검증기 상태가 아니다)
+
+    def test_key_when_data_exists(self):
+        data = find_data()
+        if data is None or not (data / "review" / "review_key.json").exists():
+            self.skipTest("review_key.json not available")
+        key = json.loads((data / "review" / "review_key.json").read_text())
+        self.assertEqual([k["n"] for k in key], [i["n"] for i in self.d["items"]])
+        self.assertEqual([k["tx_hash"] for k in key], [i["tx"] for i in self.d["items"]])
+        self.assertEqual(Counter(k["layer"] for k in key), Counter(validated=59, not_arbitrage=29, hold_top=15, hold_random=15))
+        self.assertEqual(len({k["tx_hash"] for k in key}), 118)
+        for layer in ("hold_top", "hold_random"):  # 주소 제한은 보류 두 층만
+            self.assertLessEqual(max(Counter(k["sender"] for k in key if k["layer"] == layer).values()), ri.PER_SENDER)
+        self.assertTrue(all(k["model_rank"] is not None for k in key if k["layer"] in ("hold_top", "hold_random")))
+        self.assertTrue(all(k["model_rank"] is None for k in key if k["layer"] in ("validated", "not_arbitrage")))
+        self.assertEqual({k["layer"]: k["verifier"] for k in key},
+                         dict(validated="arbitrage_validated", not_arbitrage="not_arbitrage", hold_top="hold", hold_random="hold"))
+
     def test_private_addresses_masked_when_data_exists(self):
         data = find_data()
         if data is None:
             self.skipTest("radius-data/review not available")
-        private = ri.private_addresses(data)
+        public = {l.strip().lower() for l in (data / "random300" / "addresses.txt").read_text().splitlines() if l.strip()}
+        private = ri.private_addresses(data) - public  # the 300 random addresses are public, see build()
         full = set(re.findall(r"0x[0-9a-f]{40}", self.text.lower()))
         self.assertFalse(full & private)
         self.assertNotIn(de.WETH, private)
 
     def test_offline_rebuild_is_identical_when_data_exists(self):
         data = find_data()
-        if data is None:
+        if data is None or not (data / "direct_evidence" / "random300_v2" / "results.json").exists():
             self.skipTest("radius-data/review not available")
         src = ri.ReviewSource([data / "answer_set" / "raw", data / "direct_evidence" / "cache"], data / "review" / "cache", offline=True)
         review, key, sheet, _ = ri.build(data, src, progress=lambda s: None)
         self.assertEqual(json.dumps(review, ensure_ascii=False, indent=1) + "\n", self.text)
         self.assertEqual(src.requests, 0)
         self.assertEqual([s["tx_hash"] for s in sheet], [i["tx"] for i in self.d["items"]])
-        self.assertEqual(sum(x["preliminary_source"] == "adjudicated" for x in key), 4)
 
 
 if __name__ == "__main__":
