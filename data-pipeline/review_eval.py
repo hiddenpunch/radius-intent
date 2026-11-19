@@ -3,8 +3,10 @@
 입력: 사람 라벨 CSV (GET /api/review/export 또는 #/review 의 CSV, review_labels.COLUMNS), review_key.json (review_items.py 가 만든 키).
 층: validated(검증 통과) / not_arbitrage(해당 없음) / hold_top(모델 점수 높은 보류) / hold_random(무작위 보류).
 읽는 법:
-  validated 층에서 사람도 arbitrage 라고 한 비율이 사람 기준 정밀도다 (Wilson 95% 구간).
-  not_arbitrage 층에서 사람이 arbitrage 라고 한 건수는 검증기가 놓쳤거나 잘못 뺀 것이다.
+  validated 층에서 사람도 arbitrage 라고 한 비율이 사람 기준 정밀도다 (Wilson 95% 구간). 59건이 단순 무작위로 뽑혔으므로
+  Clopper-Pearson 한쪽 95% 하한도 낸다 (59건 모두 맞으면 약 95.1%, 2건 틀리면 약 89.7%).
+  not_arbitrage 층에서 사람이 arbitrage 라고 한 건수는 검증기가 놓쳤거나 잘못 뺀 것이다. 그 비율의 Clopper-Pearson 한쪽 95% 상한도 낸다
+  (29건에서 0건이면 약 9.8%). 이 층의 모집단은 스왑 2개 이상인 해당 없음 거래다.
   hold_top 과 hold_random 에서 사람이 arbitrage 라고 한 비율의 차이(Fisher 정확 검정, 양쪽)가
   우선순위 모델을 검증기와 독립적으로 확인하는 숫자다.
   unclear 는 비율의 분모에서 빼고 따로 센다. 검토자 두 명이 같은 거래를 다르게 봤으면 충돌로 두고 비율에 넣지 않는다.
@@ -38,6 +40,25 @@ def fisher_exact(a, b, c, d):
     lo, hi = max(0, col1 - row2), min(row1, col1)
     observed = prob(a)
     return round(min(1.0, sum(p for p in map(prob, range(lo, hi + 1)) if p <= observed * (1 + 1e-9))), 4)
+
+
+def clopper_pearson(k, n, alpha=0.05):
+    """Clopper-Pearson 한쪽 구간 (표준 라이브러리 이분법). -> (하한, 상한): 각각 한쪽 1-alpha 신뢰수준, n 이 0 이면 None.
+    하한: P(X>=k | p) = alpha 인 p (k=0 이면 0), 상한: P(X<=k | p) = alpha 인 p (k=n 이면 1)."""
+    if n == 0:
+        return None, None
+    cdf = lambda p: sum(math.comb(n, i) * p ** i * (1 - p) ** (n - i) for i in range(k + 1))  # P(X<=k)
+
+    def solve(f):  # f 는 p 에 대해 줄어드는 함수, f(p) = alpha 인 p
+        lo, hi = 0.0, 1.0
+        for _ in range(60):
+            mid = (lo + hi) / 2
+            lo, hi = (mid, hi) if f(mid) > alpha else (lo, mid)
+        return (lo + hi) / 2
+
+    upper = 1.0 if k == n else solve(cdf)
+    lower = 0.0 if k == 0 else 1 - solve(lambda q: sum(math.comb(n, i) * q ** i * (1 - q) ** (n - i) for i in range(n - k + 1)))
+    return round(lower, 4), round(upper, 4)
 
 
 def per_labeler(records):
@@ -95,12 +116,16 @@ def evaluate(records, key):
     out.update(
         status="채점됨", layers=layers,
         validated_precision=dict(layers["validated"]["human_arbitrage"],
+                                 lower95_one_sided=clopper_pearson(layers["validated"]["human_arbitrage"]["k"],
+                                                                   layers["validated"]["human_arbitrage"]["n"])[0],
                                  mismatches=pick("validated", lambda l: l not in ("arbitrage", "unclear"))),
-        not_arbitrage_missed=dict(count=layers["not_arbitrage"]["labels"]["arbitrage"], items=pick("not_arbitrage", lambda l: l == "arbitrage")),
+        not_arbitrage_missed=dict(count=layers["not_arbitrage"]["labels"]["arbitrage"],
+                                  upper95_one_sided=clopper_pearson(layers["not_arbitrage"]["human_arbitrage"]["k"],
+                                                                    layers["not_arbitrage"]["human_arbitrage"]["n"])[1], items=pick("not_arbitrage", lambda l: l == "arbitrage")),
         hold_top_vs_random=dict(hold_top=top, hold_random=rnd, **(diff or {"top_minus_random": None, "fisher_p": None})),
         agreement=agreement(latest, set(by_tx)),
         note="사람 라벨은 docs/LABEL_GUIDE.md 기준을 적용한 값이라, 이 숫자는 검증기가 그 기준을 맞게 적용했는지만 말해 준다. "
-             "층별 15~30건이라 구간이 넓고, 무작위 300개 주소의 거래에만 해당한다.")
+             "보류 두 층은 15건씩이라 구간이 넓고, 무작위 300개 주소의 거래에만 해당한다. 해당 없음 층은 스왑 2개 이상인 거래만 해당한다.")
     return out
 
 
@@ -119,7 +144,11 @@ def summary(res):
         out.append(f"[{LAYER_NAME[layer]}] {v['n']}건 중 검토 {v['reviewed']}, 미검토 {v['unreviewed']}, 충돌 {v['conflicts']}: {dist} (판단 불가 {v['unclear']}건은 분모 제외)")
     p = res["validated_precision"]
     out.append(f"검증 통과 중 사람도 arbitrage: {pct(p)}; 어긋난 건 {len(p['mismatches'])}건 " + ", ".join(f"{m['n']}({m['human']})" for m in p["mismatches"]))
+    if p["lower95_one_sided"] is not None:
+        out.append(f"검증 통과 중 맞는 비율 한쪽 95% 하한 (Clopper-Pearson): {p['lower95_one_sided']:.1%}")
     out.append(f"해당 없음 중 사람이 arbitrage 라고 한 건: {res['not_arbitrage_missed']['count']}건 " + ", ".join(m["n"] for m in res["not_arbitrage_missed"]["items"]))
+    if res["not_arbitrage_missed"]["upper95_one_sided"] is not None:
+        out.append(f"해당 없음 중 놓친 arbitrage 비율 한쪽 95% 상한 (Clopper-Pearson, 스왑 2개 이상 거래 기준): {res['not_arbitrage_missed']['upper95_one_sided']:.1%}")
     h = res["hold_top_vs_random"]
     out.append(f"보류 모델 상위 arbitrage 비율: {pct(h['hold_top'])}")
     out.append(f"보류 무작위 arbitrage 비율: {pct(h['hold_random'])}")

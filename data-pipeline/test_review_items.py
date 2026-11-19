@@ -96,12 +96,13 @@ class ChooseTest(unittest.TestCase):
     def test_layer_counts_cap_overlap_and_order(self):
         eps, ranking, swaps = synthetic()
         picked, summary = ri.choose(eps, ranking, swaps, seed=1)
-        self.assertEqual(Counter(p["layer"] for p in picked), Counter(validated=30, not_arbitrage=16, hold_top=15, hold_random=15))
+        self.assertEqual(Counter(p["layer"] for p in picked), Counter(validated=59, not_arbitrage=29, hold_top=15, hold_random=15))
         self.assertEqual(len(picked), ri.N)
-        self.assertEqual(len({p["tx_hash"] for p in picked}), 76)  # 층 사이·층 안 겹침 없음
+        self.assertEqual(len({p["tx_hash"] for p in picked}), 118)  # 층 사이·층 안 겹침 없음
         for layer, _ in ri.LAYERS:
             per = Counter(p["sender"] for p in picked if p["layer"] == layer)
-            self.assertLessEqual(max(per.values()), ri.PER_SENDER, layer)
+            if layer.startswith("hold"):  # 보류 두 층만 주소 제한 (검증 통과·해당 없음은 제한 없는 단순 무작위)
+                self.assertLessEqual(max(per.values()), ri.PER_SENDER, layer)
             self.assertEqual(summary[layer]["senders"], len(per))
         status = {e["tx_hash"]: e["status"] for e in eps}
         want = dict(validated="arbitrage_validated", not_arbitrage="not_arbitrage", hold_top="hold", hold_random="hold")
@@ -112,7 +113,7 @@ class ChooseTest(unittest.TestCase):
         self.assertEqual(summary["validated"]["pool"], 100)
 
     def test_hold_top_follows_rank_and_skips_capped_senders(self):
-        eps, ranking, swaps = synthetic(senders=2)  # 송신 주소 2개뿐이라 층마다 최대 6건
+        eps, ranking, swaps = synthetic(senders=2)  # 송신 주소 2개뿐이라 보류 층마다 최대 6건
         for e in eps:
             e["eoa"] = "0x%040x" % (int(e["tx_hash"], 16) % 2)
         for r in ranking:
@@ -122,7 +123,7 @@ class ChooseTest(unittest.TestCase):
         self.assertEqual(len(top), 6)  # 주소당 3건 x 2
         self.assertEqual([p["rank"] for p in top], [1, 2, 3, 4, 5, 6])  # 순위 순으로 내려가며 담는다 (홀짝 번갈아 3건씩)
         self.assertEqual(summary["hold_top"]["picked"], 6)
-        self.assertEqual(summary["validated"]["picked"], 6)
+        self.assertEqual(summary["validated"]["picked"], 59)  # 제한 없음: 송신 주소 2개에서 59건
 
     def test_hold_random_avoids_hold_top(self):
         eps, ranking, swaps = synthetic()
@@ -136,8 +137,8 @@ class ChooseTest(unittest.TestCase):
         eps, ranking, swaps = synthetic(n_two=10)
         picked, summary = ri.choose(eps, ranking, swaps, seed=1)
         na = [p for p in picked if p["layer"] == "not_arbitrage"]
-        self.assertEqual(len(na), 16)
-        self.assertEqual((summary["not_arbitrage"]["picked_swaps_2plus"], summary["not_arbitrage"]["picked_swaps_1"]), (10, 6))
+        self.assertEqual(len(na), 29)
+        self.assertEqual((summary["not_arbitrage"]["picked_swaps_2plus"], summary["not_arbitrage"]["picked_swaps_1"]), (10, 19))
         self.assertEqual(sum(swaps[p["tx_hash"]] >= 2 for p in na), 10)
 
     def test_deterministic_and_independent_of_input_order(self):
@@ -193,11 +194,11 @@ class ItemsFileTest(unittest.TestCase):
 
     def test_shape_and_sampling(self):
         d = self.d
-        self.assertEqual((d["version"], d["n"], len(d["items"]), d["seed"]), (ri.VERSION, 76, 76, ri.SEED))
+        self.assertEqual((d["version"], d["n"], len(d["items"]), d["seed"]), (ri.VERSION, 118, 118, ri.SEED))
         self.assertEqual((d["columns"], d["labels"], d["guide_version"]), (list(rl.COLUMNS), list(rl.LABELS), rl.GUIDE_VERSION))
-        self.assertEqual([i["n"] for i in d["items"]], [f"R{j:02d}" for j in range(1, 77)])
-        self.assertEqual(len({i["tx"] for i in d["items"]}), 76)
-        self.assertEqual(len({i["id"] for i in d["items"]}), 76)
+        self.assertEqual([i["n"] for i in d["items"]], [f"R{j:02d}" for j in range(1, 119)])
+        self.assertEqual(len({i["tx"] for i in d["items"]}), 118)
+        self.assertEqual(len({i["id"] for i in d["items"]}), 118)
         self.assertIn("13,251", d["sampling"]["population"])
         for i in d["items"]:
             self.assertRegex(i["tx"], r"^0x[0-9a-f]{64}$")
@@ -239,9 +240,9 @@ class ItemsFileTest(unittest.TestCase):
         key = json.loads((data / "review" / "review_key.json").read_text())
         self.assertEqual([k["n"] for k in key], [i["n"] for i in self.d["items"]])
         self.assertEqual([k["tx_hash"] for k in key], [i["tx"] for i in self.d["items"]])
-        self.assertEqual(Counter(k["layer"] for k in key), Counter(validated=30, not_arbitrage=16, hold_top=15, hold_random=15))
-        self.assertEqual(len({k["tx_hash"] for k in key}), 76)
-        for layer in ("validated", "not_arbitrage", "hold_top", "hold_random"):
+        self.assertEqual(Counter(k["layer"] for k in key), Counter(validated=59, not_arbitrage=29, hold_top=15, hold_random=15))
+        self.assertEqual(len({k["tx_hash"] for k in key}), 118)
+        for layer in ("hold_top", "hold_random"):  # 주소 제한은 보류 두 층만
             self.assertLessEqual(max(Counter(k["sender"] for k in key if k["layer"] == layer).values()), ri.PER_SENDER)
         self.assertTrue(all(k["model_rank"] is not None for k in key if k["layer"] in ("hold_top", "hold_random")))
         self.assertTrue(all(k["model_rank"] is None for k in key if k["layer"] in ("validated", "not_arbitrage")))

@@ -25,6 +25,14 @@ def rec(i, label, labeler="가", at="2026-11-20T00:00:00Z", line=None):
                 labeler=labeler, guide_version=rl.GUIDE_VERSION, reviewed_at=at, record_id="", channel="server", line=line or i)
 
 
+class ClopperPearsonTest(unittest.TestCase):
+    def test_known_values(self):
+        self.assertEqual(rv.clopper_pearson(59, 59), (0.9505, 1.0))  # 0.05 ** (1/59) 의 보수
+        self.assertEqual(rv.clopper_pearson(57, 59)[0], 0.8971)
+        self.assertEqual(rv.clopper_pearson(0, 29), (0.0, 0.0981))  # 1 - 0.05 ** (1/29)
+        self.assertEqual(rv.clopper_pearson(0, 0), (None, None))
+
+
 class FisherTest(unittest.TestCase):
     def test_known_values(self):
         self.assertEqual(rv.fisher_exact(8, 2, 1, 5), 0.0350)   # 표준 예: p = 0.03497
@@ -58,6 +66,9 @@ class EvaluateTest(unittest.TestCase):
         self.assertEqual(res["layers"]["not_arbitrage"]["unreviewed"], 4)
         self.assertEqual(res["not_arbitrage_missed"]["count"], 1)
         self.assertEqual([m["n"] for m in res["not_arbitrage_missed"]["items"]], ["R11"])
+        self.assertEqual(p["lower95_one_sided"], 0.5709)  # 8/9 의 Clopper-Pearson 한쪽 95% 하한 (scipy beta.ppf(0.05, 8, 2))
+        na = res["layers"]["not_arbitrage"]["human_arbitrage"]
+        self.assertEqual(res["not_arbitrage_missed"]["upper95_one_sided"], rv.clopper_pearson(na["k"], na["n"])[1])
         h = res["hold_top_vs_random"]
         self.assertEqual((h["hold_top"]["k"], h["hold_top"]["n"]), (4, 8))
         self.assertEqual((h["hold_random"]["k"], h["hold_random"]["n"]), (1, 7))   # unclear 는 분모 밖

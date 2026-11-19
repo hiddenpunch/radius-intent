@@ -1,12 +1,23 @@
-"""검토 루프(G): 사람 검토자에게 줄 거래 76건을 고르고, 화면 #/review 가 쓸 거래 해석 자료를 만든다.
+"""검토 루프(G): 사람 검토자에게 줄 거래 118건을 고르고, 화면 #/review 가 쓸 거래 해석 자료를 만든다.
 
 모집단: 무작위 300개 주소의 거래 13,251건 (직접 근거 검증기 v2 결과 random300_v2/results.json).
-고르기 (`choose`): 네 층에서 뽑는다. 송신 주소 하나에서 한 층에 최대 PER_SENDER 건까지만 (한 봇의 거래로 채우지 않는다).
-  validated     30  v2 `arbitrage_validated` 에서 무작위
-  not_arbitrage 16  v2 `not_arbitrage` 중 스왑 이벤트 2개 이상인 거래에서 무작위 (송금 같은 뻔한 거래를 피한다).
-                    모자라면 있는 만큼 뽑고 나머지는 스왑 1개 이상에서 (run 기록에 남긴다)
+고르기 (`choose`): 네 층에서 뽑는다. 건수는 말하려는 주장에서 거꾸로 구했다 (아래 근거).
+  validated     59  v2 `arbitrage_validated` 에서 단순 무작위 (송신 주소 제한 없음)
+  not_arbitrage 29  v2 `not_arbitrage` 중 스왑 이벤트 2개 이상인 거래에서 단순 무작위 (송금 같은 뻔한 거래를 피한다. 송신 주소 제한 없음).
+                    모자라면 있는 만큼 뽑고 나머지는 스왑 1개에서 (run 기록에 남긴다)
   hold_top      15  보류 거래 우선순위 모델(radius-data/model/hold_ranking_v2.json)의 순위 위에서부터
   hold_random   15  v2 `hold` 에서 무작위 (hold_top 과 겹치지 않게)
+  보류 두 층은 송신 주소 하나에서 한 층에 최대 PER_SENDER 건까지만 (한 봇의 거래로 채우지 않는다).
+  검증 통과·해당 없음 층은 아래 통계 주장이 단순 무작위를 전제로 하므로 주소 제한을 두지 않는다.
+건수의 근거 (직접 계산, 한쪽 95%):
+  59건 (validated): 단순 무작위 59건이 모두 사람 라벨과 맞으면 0.95^59 = 0.0485 < 0.05 이므로 "통과 중 맞는 비율이 95% 이상"이라고
+    말할 수 있다. 틀린 건이 나오면 그 수로 구간을 다시 계산해 그대로 보고한다 (2건 틀리면 Clopper-Pearson 한쪽 95% 하한 약 89.7%).
+    이 주장은 무작위 300개 주소의 v2 통과 521건에만 해당한다.
+  29건 (not_arbitrage): 사람이 arbitrage 라고 한 것이 0건이면 0.9^29 = 0.047 < 0.05 이므로 "스왑 2개 이상인 해당 없음 거래 중 놓친
+    아비트라지가 10% 이하"라고 말할 수 있다 (한쪽 상한 9.8%). 모집단은 스왑 2개 이상인 not_arbitrage 로 한정된다.
+  15건 + 15건 (hold): 두 층의 아비트라지 비율 차이를 Fisher 정확 검정(유의수준 5%)으로 볼 때, 15건씩이면 80% 검정력으로 잡는 차이는
+    무작위 쪽 비율이 0~5% 일 때 약 41~49%p, 10~20% 일 때 약 54~56%p 이상이다. 차이가 더 작으면 건수를 늘려야 한다.
+    HOLD_RANKER.md 의 v1→v2 시험(상위 100건 81% 대 무작위 8.6%)에서 큰 차이를 기대했다. 다만 그 시험은 v2 검증기 기준이고 사람 기준이 아니다.
   시드는 SEED(층마다 SEED+층 번호), 화면 순서는 SEED+100 으로 섞어 층이 드러나지 않게 한다.
 해석 (`item`): 거래 영수증·블록 원문에서 토큰 이동(로그 순서), 스왑 순서, 가스비(L2 실행비 + L1 데이터비),
   이벤트 이름을 뽑는다. 순환·근거·상태 같은 판정은 하지 않는다 (라벨 작성자가 직접 판단한다).
@@ -42,9 +53,9 @@ from pipeline import digest, integer, now, write_json
 
 VERSION = "review-items-v2"
 SEED = 20261120
-LAYERS = (("validated", 30), ("not_arbitrage", 16), ("hold_top", 15), ("hold_random", 15))
+LAYERS = (("validated", 59), ("not_arbitrage", 29), ("hold_top", 15), ("hold_random", 15))
 N = sum(q for _, q in LAYERS)
-PER_SENDER = 3  # 송신 주소 하나에서 한 층에 최대
+PER_SENDER = 3  # 보류 두 층에서 송신 주소 하나가 한 층에 낼 수 있는 최대 (검증 통과·해당 없음 층은 제한 없음)
 TO_BLOCK = de.DEFAULT_TO_BLOCK  # 토큰 symbol·decimals 를 읽는 고정 블록 (정답셋 구간의 끝 블록)
 SYMBOL, DECIMALS = "0x95d89b41", "0x313ce567"
 NATIVE = {"symbol": "ETH", "decimals": 18}
@@ -57,14 +68,14 @@ def swap_count(receipt):
     return len(c["swap_logs"]) + len(c["vault_swap_logs"])
 
 
-def take(candidates, quota, seen=frozenset(), prior=()):
-    """순서대로 내려가며 quota 건을 담는다. 송신 주소가 이미 PER_SENDER 건(prior 로 받은 건 포함)이거나
-    거래가 seen 에 있으면 건너뛴다."""
+def take(candidates, quota, seen=frozenset(), prior=(), limit=PER_SENDER):
+    """순서대로 내려가며 quota 건을 담는다. 송신 주소가 이미 limit 건(prior 로 받은 건 포함)이거나
+    거래가 seen 에 있으면 건너뛴다. limit=None 이면 주소 제한이 없다."""
     out, per = [], Counter(c["sender"] for c in prior)
     for c in candidates:
         if len(out) >= quota:
             break
-        if c["tx_hash"] in seen or per[c["sender"]] >= PER_SENDER:
+        if c["tx_hash"] in seen or limit is not None and per[c["sender"]] >= limit:
             continue
         per[c["sender"]] += 1
         out.append(c)
@@ -86,22 +97,22 @@ def choose(episodes, ranking, swaps, seed=SEED):
     shuffled = lambda cands, i: random.Random(seed + i).sample(cands, len(cands))
     picks, summary = {}, {}
     pool = by("arbitrage_validated")
-    picks["validated"] = take(shuffled(pool, 0), dict(LAYERS)["validated"])
+    picks["validated"] = take(shuffled(pool, 0), dict(LAYERS)["validated"], limit=None)
     summary["validated"] = dict(pool=len(pool))
     na = by("not_arbitrage")
     two = [c for c in na if swaps[c["tx_hash"]] >= 2]
     one = [c for c in na if swaps[c["tx_hash"]] == 1]
     quota = dict(LAYERS)["not_arbitrage"]
-    got = take(shuffled(two, 1), quota)
-    fill = take(shuffled(one, 2), quota - len(got), prior=got) if len(got) < quota else []
-    # 스왑 1개 쪽은 모자랄 때만 쓴다 (송신 주소 제한은 두 묶음을 합쳐 센다)
+    got = take(shuffled(two, 1), quota, limit=None)
+    fill = take(shuffled(one, 2), quota - len(got), prior=got, limit=None) if len(got) < quota else []
+    # 스왑 1개 쪽은 모자랄 때만 쓴다
     picks["not_arbitrage"] = got + fill
     summary["not_arbitrage"] = dict(pool=len(na), pool_swaps_2plus=len(two), pool_swaps_1=len(one), picked_swaps_2plus=len(got),
                                     picked_swaps_1=len(fill))
     hold = by("hold")
     ranked = sorted((c for c in hold if c["rank"] is not None), key=lambda c: c["rank"])
     picks["hold_top"] = take(ranked, dict(LAYERS)["hold_top"])
-    # hold_top 에 든 거래는 빼지만 hold_random 의 송신 주소 제한은 따로 센다 (층마다 최대 3건)
+    # hold_top 에 든 거래는 빼지만 hold_random 의 송신 주소 제한은 따로 센다 (층마다 최대 PER_SENDER 건)
     picks["hold_random"] = take(shuffled(hold, 4), dict(LAYERS)["hold_random"], {c["tx_hash"] for c in picks["hold_top"]})
     summary["hold_top"] = dict(pool=len(ranked), deepest_rank=max((c["rank"] for c in picks["hold_top"]), default=None))
     summary["hold_random"] = dict(pool=len(hold))
@@ -266,12 +277,12 @@ def build(data, src, seed=SEED, progress=print):
     for t in sorted(tokens):
         info = token_meta(src, t)
         meta[masker(private)(t)] = info
-    masked = len(seen & private)  # 76건에 나온 비공개 주소 수 (모두 가려 적었다)
+    masked = len(seen & private)  # 고른 거래에 나온 비공개 주소 수 (모두 가려 적었다)
     review = dict(
         version=VERSION, seed=seed, n=len(items), guide_version=rl.GUIDE_VERSION,
         columns=list(rl.COLUMNS), labels=list(rl.LABELS),
         sampling=dict(population=f"무작위 300개 주소의 거래 {len(episodes):,}건 (검증기 v2 결과)",
-                      rule=f"여러 조건으로 나눈 묶음에서 무작위·순위 순으로 골랐습니다. 송신 주소 하나에서 묶음마다 최대 {PER_SENDER}건. "
+                      rule=f"여러 조건으로 나눈 묶음에서 무작위·순위 순으로 골랐습니다. 일부 묶음은 송신 주소 하나에서 최대 {PER_SENDER}건까지만 골랐습니다. "
                            "어느 거래가 어느 묶음인지, 검증기가 무엇이라 했는지는 검토가 끝날 때까지 적지 않습니다"),
         tokens=meta, items=items,
         source=dict(inputs=dict(results=ev.sha256_file(results_path), ranking=ev.sha256_file(ranking_path)), to_block=TO_BLOCK,
