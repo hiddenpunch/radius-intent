@@ -1440,6 +1440,7 @@ CLI: `python3 data-pipeline/review_eval.py --labels CSV --key radius-data/review
 | 함수 | 설명 |
 | --- | --- |
 | `review_token()` | `REVIEW_TOKEN` 환경 변수, 없으면 `ENV_FILE`(`RADIUS_ENV_FILE`, 없으면 `<레포>/.env`)의 `REVIEW_TOKEN=` 줄. 없으면 빈 문자열. 값은 응답·기록·로그에 남기지 않는다 |
+| `review_open()` | `REVIEW_OPEN` 환경 변수, 없으면 `ENV_FILE` 의 `REVIEW_OPEN=` 줄. `1`/`true`/`yes`(대소문자 무시)이면 True. 열린 모드에서는 `review_auth()` 가 토큰 없이 통과하고(`REVIEW_TOKEN` 이 있어도), `/api/review/status` 는 `open: true`, `enabled: true`. 누구나 저장·내려받기를 할 수 있으므로 공개 서버에서는 잠깐만 쓴다 |
 | `review_used(day=None)` | 그날 파일의 줄 수 |
 | `review_append(record)` | 잠금 안에서 한도 확인 후 `reviewed_at`(서버 UTC 초), `record_id`(UUID4), `channel="server"` 를 붙여 `state/reviews/<UTC 날짜>.jsonl` 끝에 한 줄을 쓴다. 파일을 덮어쓰거나 지우는 코드는 없다 |
 | `review_records()` | 모든 날짜 파일의 기록(파일 이름 순, 줄 순) |

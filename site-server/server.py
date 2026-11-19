@@ -21,6 +21,8 @@ LLM 호출은 전체 LIMIT 회로 제한하고(파일에 누적 기록), 한 번
 검토 라벨(/api/review)은 REVIEW_TOKEN(환경 변수, 없으면 RADIUS_ENV_FILE 또는 <레포>/.env)이 있을 때만 쓰기·내보내기를
 허용한다(없으면 503). 기록은 state/reviews/<UTC 날짜>.jsonl 끝에 한 줄씩 붙이고 고치거나 지우지 않는다.
 UTC 하루 REVIEW_LIMIT 건(기본 300)까지. 입력 형식은 data-pipeline/review_labels.py.
+REVIEW_OPEN=1(같은 방식으로 읽음)이면 토큰 없이 저장·내려받기를 허용한다. 누구나 저장·내려받기를 할 수 있게 되므로
+공개 서버에서는 잠깐만 쓰고, 끝나면 지운다(한도·입력 검증·append-only 는 그대로).
 """
 import json, os, re, sys, time, uuid, queue, threading, pathlib, urllib.request, urllib.parse, urllib.error
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
@@ -382,6 +384,17 @@ def review_token():
     return ""
 
 
+def review_open():
+    """REVIEW_OPEN: 환경 변수, 없으면 ENV_FILE 의 REVIEW_OPEN= 줄. 1/true/yes(대소문자 무시)이면 True."""
+    v = os.environ.get("REVIEW_OPEN", "").strip()
+    if not v and ENV_FILE.exists():
+        for line in ENV_FILE.read_text().splitlines():
+            if line.startswith("REVIEW_OPEN="):
+                v = line.split("=", 1)[1].strip()
+                break
+    return v.lower() in ("1", "true", "yes")
+
+
 def review_used(day=None):
     f = STATE / "reviews" / f"{day or utc_day()}.jsonl"
     if not f.exists():
@@ -451,7 +464,8 @@ class Handler(SimpleHTTPRequestHandler):
             return self.send_json(200, {"status": "running", "job": jid, "quota": screen_quota_view()} if jid
                                   else {"status": "none", "quota": screen_quota_view()})
         if self.path == "/api/review/status":
-            return self.send_json(200, {"enabled": bool(review_token()), "used": review_used(), "limit": REVIEW_LIMIT,
+            op = review_open()
+            return self.send_json(200, {"enabled": op or bool(review_token()), "open": op, "used": review_used(), "limit": REVIEW_LIMIT,
                                         "guide_version": labels().GUIDE_VERSION})
         if self.path == "/api/review/export":
             if not self.review_auth():
@@ -470,7 +484,9 @@ class Handler(SimpleHTTPRequestHandler):
         return super().do_GET()
 
     def review_auth(self):
-        """토큰이 서버에 없으면 503, 헤더 X-Review-Token 이 다르면 401 을 보내고 False. 맞으면 True."""
+        """REVIEW_OPEN 이면 항상 True. 토큰이 서버에 없으면 503, 헤더 X-Review-Token 이 다르면 401 을 보내고 False. 맞으면 True."""
+        if review_open():
+            return True
         token = review_token()
         if not token:
             self.send_json(503, {"error": "이 서버는 검토 라벨 저장이 꺼져 있습니다(REVIEW_TOKEN 없음). "

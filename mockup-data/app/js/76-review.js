@@ -145,6 +145,7 @@ function rvItemHtml(it, s) {
 function rvServerText(srv) {
   return location.protocol === 'file:' ? '파일로 연 화면이라 서버 저장을 쓸 수 없습니다. CSV 로 내려받아 주세요.'
     : !srv ? '서버 상태를 확인하는 중이거나 서버가 없습니다. 서버가 없으면 CSV 로 내려받아 주세요.'
+    : srv.open ? `서버 저장 켜짐 (토큰 없이) · 오늘(UTC) ${nf(srv.used)}/${nf(srv.limit)}건 · 기준 ${srv.guide_version}`
     : srv.enabled ? `서버 저장 켜짐 · 오늘(UTC) ${nf(srv.used)}/${nf(srv.limit)}건 · 기준 ${srv.guide_version}`
     : '이 서버는 검토 라벨 저장이 꺼져 있습니다(토큰 미설정). CSV 로 내려받아 주세요.';
 }
@@ -158,7 +159,7 @@ function rvListHtml(s) {
     <li><b>서버에 저장</b>을 누릅니다. 서버가 안 되면 <b>CSV 용으로 확정</b>을 누르고, 끝난 뒤 <b>CSV 내려받기</b>로 받은 파일을 전달합니다.</li>
     <li>검증기 판단은 어느 화면에서도 보여 주지 않습니다. 저장한 라벨은 고치지 않습니다.</li></ol>
     <div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:12px;font-size:12.5px;color:var(--ink3)"><label>검토자 이름<input id="rv-who" maxlength="${RV_NAME_MAX}" value="${esc(s.name)}" style="display:block;width:200px;margin-top:4px;padding:7px 8px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:13px"></label>
-      <label>검토 토큰 (저장하지 않음)<input id="rv-token" type="password" autocomplete="off" value="${esc(rvToken)}" style="display:block;width:240px;margin-top:4px;padding:7px 8px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:13px"></label></div>
+      <label id="rv-token-label"${rvServer && rvServer.open ? ' hidden' : ''}>검토 토큰 (저장하지 않음)<input id="rv-token" type="password" autocomplete="off" value="${esc(rvToken)}" style="display:block;width:240px;margin-top:4px;padding:7px 8px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:13px"></label></div>
     <p class="note" id="rv-server">${esc(rvServerText(rvServer))}</p>
     <p style="margin:10px 0 0"><button class="btn ghost" id="rv-csv">CSV 내려받기 (${nf(done)}건)</button></p>
     ${unsent ? `<p class="note" id="rv-unsent"><b>내려받지 않은 기록 ${nf(unsent)}건</b>이 이 브라우저에만 있습니다. 시크릿 창을 닫거나 브라우저 저장소를 지우면 사라지니 CSV 로 내려받아 두세요.</p>` : ''}</div></section>
@@ -184,9 +185,9 @@ function rvSend(it, local) {
   if (err) { msg.textContent = err; return; }
   const body = rvBody(it, f);
   if (local) return rvFinish(it, { ...body, reviewed_at: new Date().toISOString().replace(/\.\d+Z$/, 'Z'), record_id: '', channel: 'browser' });
-  if (!rvToken) { msg.textContent = '검토 토큰이 없습니다. 목록 화면에서 토큰을 넣거나, CSV 용으로 확정해 주세요.'; return; }
+  if (!rvToken && rvServer && !rvServer.open) { msg.textContent = '검토 토큰이 없습니다. 목록 화면에서 토큰을 넣거나, CSV 용으로 확정해 주세요.'; return; }
   msg.textContent = '저장하는 중…';
-  fetch('/api/review', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Review-Token': rvToken }, body: JSON.stringify(body) })
+  fetch('/api/review', { method: 'POST', headers: { 'Content-Type': 'application/json', ...(rvToken ? { 'X-Review-Token': rvToken } : {}) }, body: JSON.stringify(body) })
     .then(r => r.json().then(j => [r.status, j]))
     .then(([code, j]) => {
       if (code === 201 && j.ok) return rvFinish(it, { ...body, reviewed_at: j.reviewed_at, record_id: j.record_id, channel: 'server' });
@@ -205,7 +206,7 @@ function renderReview(n) {
     $('#rv-token').addEventListener('input', e => { rvToken = e.target.value.trim(); });
     $('#rv-csv').addEventListener('click', rvDownload);
     if (location.protocol !== 'file:' && typeof fetch !== 'undefined')
-      fetch('/api/review/status').then(r => r.json()).then(j => { if (j && 'enabled' in j) { rvServer = j; const e = $('#rv-server'); if (e) e.textContent = rvServerText(j); } }).catch(() => {});
+      fetch('/api/review/status').then(r => r.json()).then(j => { if (j && 'enabled' in j) { rvServer = j; const e = $('#rv-server'), l = $('#rv-token-label'); if (e) e.textContent = rvServerText(j); if (l) l.hidden = !!j.open; } }).catch(() => {});
     return;
   }
   if (s.done[it.tx]) { if (s.done[it.tx].channel === 'browser') $('#rv-csv').addEventListener('click', rvDownload); return; }
