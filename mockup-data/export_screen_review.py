@@ -1,6 +1,8 @@
 """300개 주소 검사 결과(review_report.json)에서 #/screen 화면에 쓰는 필드만 뽑는다.
 
-사용: python3 export_screen_review.py <review_report.json> [출력 경로]
+사용: python3 export_screen_review.py [review_report.json] [출력 경로]
+보고서를 안 주면 DEFAULT_REPORT(직접 근거 검증기 v2 를 켠 deliverables-v8-direct)를 쓴다.
+검증기 도입 전(deliverables-v6)·검증기 v1(deliverables-v7-direct) 결과를 다시 만들려면 그 review_report.json 경로를 준다.
 기본 출력은 이 폴더의 screen_review.json. 원본 전체는 레포에 넣지 않는다.
 판정·점수는 원본 값을 그대로 옮기고, 화면에서 다시 계산하지 않는다.
 근거 거래의 블록·시각·토큰 수량·원문 위치는 보고서 옆 */raw/<주소>.json(Alchemy 전송 원문)에서 찾는다.
@@ -12,6 +14,8 @@ from datetime import datetime, timezone, timedelta
 
 HERE = pathlib.Path(__file__).resolve().parent
 GROUPS = ("automation_suspect", "insufficient", "pending_data")
+DEFAULT_REPORT = "radius-data/liquidation/deliverables-v9-liquidation/review_report.json"  # 레포 밖 (v8: random300/deliverables-v8-direct, v6: deliverables-v6, 검증기 v1: deliverables-v7-direct)
+RAW_ROOT = "radius-data/random300"  # 보고서 옆(../*/raw)에 원문이 없을 때 (청산 갈래 보고서는 radius-data/liquidation 아래)
 
 
 def raw_moves(raw, h):
@@ -67,6 +71,13 @@ def address_row(r, raw, raw_src):
         window=r.get("window"), truncated=r.get("truncated"), pages=r.get("pages"),
         cut_rows=r.get("cut_rows"), common_start=r.get("common_start"),
         fetched_at=r.get("fetched_at"), to_block=r.get("to_block"), raw_source=raw_src,
+        direct_evidence=r.get("direct_evidence") and dict(verifier=r["direct_evidence"]["verifier"],
+                                                          sha256=r["direct_evidence"]["sha256"],
+                                                          validated=len(r["direct_evidence"]["validated_tx_hashes"])),
+        # 청산 판정기(liquidation.py)를 켠 보고서에만 있는 키. 없으면 예전 화면 행과 같다.
+        **({"liquidation": dict(version=r["liquidation"]["version"], sha256=r["liquidation"]["sha256"],
+                                validated=len(r["liquidation"]["validated_tx_hashes"])),
+            "independent_liquidation_episodes": s["independent_liquidation_episodes"]} if r.get("liquidation") else {}),
         activity=dict(peak_daily_outgoing=f.get("peak_daily_outgoing"), peak_day=f.get("peak_day"),
                       active_days=len(f["daily_outgoing"]) if f.get("daily_outgoing") is not None else None,
                       days_at_least_100=f.get("days_at_least_100"), high_frequency=bool(f.get("high_frequency")),
@@ -94,6 +105,15 @@ def find_raw(root, r):
 
 def sha_file(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def raw_root_of(src, address):
+    """보고서의 두 단계 위 폴더에 이 보고서 주소의 원문(*/raw/<주소>.json)이 있으면 그곳, 없으면 같은 radius-data 의
+    random300 원문 폴더. 다른 원문 폴더(*/raw)가 생겨도 보고서 주소의 파일이 없으면 고르지 않는다."""
+    root = src.resolve().parent.parent
+    if any(root.glob(f"*/raw/{address}.json")):
+        return root
+    return root.parent / RAW_ROOT.split("/", 1)[1]
 
 
 def export(report, source_bytes, source_name, raw_root):
@@ -146,11 +166,15 @@ def export(report, source_bytes, source_name, raw_root):
 
 
 def main():
-    src = pathlib.Path(sys.argv[1])
+    src = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else next(
+        (b / DEFAULT_REPORT for b in (HERE.parent, *HERE.parents) if (b / DEFAULT_REPORT).exists()), None)  # 워크트리에서도 원래 체크아웃의 것
+    if src is None:
+        sys.exit("review_report.json 없음: 경로를 인자로 주세요")
     dst = pathlib.Path(sys.argv[2]) if len(sys.argv) > 2 else HERE / "screen_review.json"
     raw = src.read_bytes()
-    name = "/".join(src.resolve().parts[-4:])  # radius-data/random300/deliverables-v6/review_report.json
-    data = export(json.loads(raw), raw, name, src.resolve().parent.parent)
+    name = "/".join(src.resolve().parts[-4:])  # radius-data/random300/deliverables-v8-direct/review_report.json
+    report = json.loads(raw)
+    data = export(report, raw, name, raw_root_of(src, report["population"][0]["address"]))
     dst.write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     print("written", dst, len(data["addresses"]), "addresses", data["counts"])
 

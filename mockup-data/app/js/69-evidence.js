@@ -1,0 +1,186 @@
+/* ── 직접 근거 검증기 (mockup-data/direct_evidence.json 그대로 · 저장된 결과 조회, 새 분석 아님) ──
+   거래 한 건씩 영수증 로그로 아비트라지 구조를 확인한 결과다. 정답 라벨이 아니다. */
+const DE = D.direct;
+const DE_EVAL = D.answerEval;
+const DE_STATUS = { arbitrage_validated: '아비트라지 검증', liquidation: '청산', lp_redemption: 'LP 회수', hold: '보류', not_arbitrage: '비아비트라지' };
+const DE_STATUS_ORDER = ['arbitrage_validated', 'liquidation', 'lp_redemption', 'hold', 'not_arbitrage'];
+// 7개 근거의 쉬운 설명 (한 줄). 이름은 67-screen.js 의 SR_GATE 와 같다.
+const DE_GATE_NAME = { successful_execution: '실행 성공', distinct_markets: '서로 다른 시장', same_asset_quantity: '같은 자산·수량',
+  complete_cash_flow: '전체 자금 흐름', net_profit: '순수익', price_gap_source: '가격차 수익원', alternatives: '대안 설명' };
+const DE_GATE_TEXT = {
+  successful_execution: '거래가 실패하지 않고 끝까지 실행됐습니다.',
+  distinct_markets: '서로 다른 두 곳 이상의 거래 풀(시장)을 거쳤습니다.',
+  same_asset_quantity: '출발한 토큰으로 돌아왔고, 다른 토큰이 남지 않았습니다.',
+  complete_cash_flow: '이 거래에서 오간 모든 토큰·ETH 이동을 설명할 수 있습니다.',
+  net_profit: '가스비를 빼고도 남는 돈이 있습니다.',
+  price_gap_source: '이익이 시장 사이의 가격 차이에서 나왔습니다.',
+  alternatives: '청산·플래시론·유동성 회수 같은 다른 설명이 없습니다.',
+};
+const DE_GATE_ST = { met: ['충족', 'k'], pending: ['확인 대기', 'o'], not_met: ['미충족', 'r'], alternative_observed: ['대안 정황 있음', 'r'] };
+// 보류·비아비트라지 사유 코드의 쉬운 설명
+const DE_REASON = {
+  no_token_movement: '토큰 이동 없음',
+  undecoded_swaps_or_events: '해석하지 못한 스왑·이벤트가 있음',
+  no_closed_cycle: '출발한 토큰으로 돌아오는 순환 없음',
+  no_swap: '스왑 없음',
+  gain_closes_outside_swaps_via_liquidity_redemption: '이득이 스왑 밖 유동성 회수로 닫힘',
+  lp_redemption: 'LP 회수',
+  liquidation_event: '청산 이벤트',
+};
+const deReason = r => {
+  if (DE_REASON[r]) return DE_REASON[r];
+  const m = /^(\w+):(\w+)$/.exec(r);
+  return m && DE_GATE_NAME[m[1]] && DE_GATE_ST[m[2]] ? `${DE_GATE_NAME[m[1]]}: ${DE_GATE_ST[m[2]][0]}` : String(r);
+};
+const deReasons = list => list.length ? list.map(([r, n]) => `${esc(deReason(r))} ${nf(n)}건`).join(' · ') : '<span class="muted">없음</span>';
+const deMiss = '<span class="muted">미관측</span>';
+const DE_TOK = {};  // 실시간 판정 결과의 토큰 기호 (67-screen.js renderScreenAddr 가 채운다)
+const deTok = a => a == null ? deMiss : ((DE_TOK[a] || (DE && DE.tokens[a]) || {}).symbol) || short(a);
+const deTokHtml = a => `<a href="${scanAddr(a)}" target="_blank" rel="noopener" class="mono" title="${esc(a)}">${esc(deTok(a))}</a>`;
+const deMarket = a => `<a class="mono" href="${scanAddr(a)}" target="_blank" rel="noopener">${short(a)}</a>`;
+const deUtc = t => t ? `${String(t).replace('T', ' ').replace(/(\.\d+)?Z$/, '')} UTC` : deMiss;
+const deCounts = c => DE_STATUS_ORDER.map(s => `${DE_STATUS[s]} ${nf(c[s] || 0)}`).join(' · ');
+const dePct = v => v == null || !isFinite(v) ? deMiss : `${Number((v * 100).toFixed(1))}%`;
+
+// 순환: 출발 토큰에서 시작해 스왑마다 받은 토큰을 이어 적는다 (예: USDC → AXIS → USDC)
+function deCycleTokens(ep) {
+  const c = ep.cycle;
+  return c.start_token ? [c.start_token, ...c.legs.map(l => l.token_out)] : [];
+}
+// 순이익 요약: 단위(시작 토큰)와 값. 소수 자릿수를 모르면 원시 단위 그대로 둔다.
+function deMoney(ep) {
+  const m = ep.money, u = m.unit ? esc(m.unit) : deMiss;
+  const v = x => x == null ? deMiss : m.decimals == null ? `${esc(x)} <span class="muted">원시 단위</span>` : `${esc(x)} ${u}`;
+  return { gain: v(m.gain), gas: v(m.gas), net: v(m.net), gasEth: m.gas_eth == null ? deMiss : `${esc(m.gas_eth)} ETH` };
+}
+function deGatesHtml(ep) {
+  return `<table class="rules">${ep.gates.map(g => {
+    const st = DE_GATE_ST[g.status] || [esc(g.status), ''];
+    const loc = g.log_indices.length ? `로그 #${g.log_indices.map(esc).join(', #')}` : g.rpc_sources ? '노드 조회 값' : '거래 영수증';
+    return `<tr style="cursor:default"><td style="width:96px;padding-top:10px"><span class="flag ${st[1]}">${st[0]}</span></td><td><div class="nm">${DE_GATE_NAME[g.id] || esc(g.id)}</div><div class="th">${DE_GATE_TEXT[g.id] || ''}</div><div class="muted" style="font-size:11.5px;margin-top:2px;word-break:break-all">${esc(g.detail || '')} · 근거 위치 ${loc}${g.rpc_sources ? ` (+ 노드 조회 ${g.rpc_sources}건)` : ''}</div></td></tr>`;
+  }).join('')}</table>`;
+}
+function deEpisodeHtml(ep, open) {
+  const mo = deMoney(ep), path = deCycleTokens(ep).map(deTokHtml).join(' → ');
+  return `<details class="rules-d"${open ? ' open' : ''}><summary>${esc(DE_STATUS[ep.status] || ep.status)} · <a class="mono" href="${scanTx(ep.tx)}" target="_blank" rel="noopener">${short(ep.tx)}</a> · 블록 #${nf(ep.block)} · ${deUtc(ep.time)}</summary>
+    <table class="rules" style="margin-top:8px">${[
+      ['순환', path || deMiss],
+      ['거친 시장', ep.cycle.markets.length ? ep.cycle.markets.map(deMarket).join(' → ') : deMiss],
+      ['순증가', mo.gain], ['가스', `${mo.gas} <span class="muted">(${mo.gasEth})</span>`], ['가스 뺀 순이익', `<b>${mo.net}</b>`],
+      ['플래시론 사용', ep.flash_loan ? '예' : '아니오']].map(([k, v]) => `<tr style="cursor:default"><td style="width:120px;padding-right:12px" class="nm">${k}</td><td>${v}</td></tr>`).join('')}</table>
+    <div class="muted" style="font-size:12px;margin:10px 0 2px">7개 근거 · 로그 #은 거래 영수증의 로그 번호</div>${deGatesHtml(ep)}</details>`;
+}
+// 주소 상세 화면의 '거래 근거' 구역. x·n 을 주면(실시간 판정) 저장된 300개 대신 그 결과를 쓴다
+function deAddressSection(addr, x = DE && DE.addresses[String(addr).toLowerCase()], n = DE && DE.meta.n_per_target) {
+  if (!x) return '';
+  const eps = x.episodes, head = `<p style="margin:0 0 8px;font-size:13.5px">이 주소의 최근 거래 ${nf(x.transactions)}건을 검사했습니다 (주소당 최대 ${nf(n)}건). ${deCounts(x.counts)}</p>`;
+  const body = eps.length ? `<div class="muted" style="font-size:12px;margin:0 0 4px">검증된 거래 ${nf(eps.length)}건 · 펼치면 7개 근거</div>${eps.map((e, i) => deEpisodeHtml(e, i === 0)).join('')}`
+    : `<p class="note" style="margin:0"><b>아비트라지로 검증된 거래가 없습니다.</b> 검사한 거래가 7개 근거를 모두 채우지 못했습니다.</p>
+      ${x.counts.hold ? `<p class="note">보류 ${nf(x.counts.hold)}건의 주요 사유 · ${deReasons(x.hold_reasons)}</p>` : ''}
+      ${x.counts.not_arbitrage ? `<p class="note">비아비트라지 ${nf(x.counts.not_arbitrage)}건은 스왑 순환이 없거나 닫히지 않은 거래입니다.</p>` : ''}`;
+  return `<section class="pn" style="margin-top:16px"><div class="pn-h"><h3>거래 근거</h3><p>직접 근거 검증기 · 거래 한 건씩 7개 근거 확인</p></div><div class="pn-b">${head}${body}
+    <p class="note">검증은 거래 하나가 아비트라지 구조인지만 뜻합니다. 이 주소가 봇인지는 위 판정 단계에서 따로 봅니다. <a href="#/evidence">검증기 설명과 결과 →</a></p></div></section>`;
+}
+
+// 결과 표 한 줄: 검사 거래와 상태별 개수
+const deRow = (name, n, c, sub) => `<tr><td>${name}${sub ? `<div class="muted" style="font-size:11.5px">${sub}</div>` : ''}</td><td class="num" style="text-align:right">${nf(n)}</td>${DE_STATUS_ORDER.map(s => `<td class="num" style="text-align:right">${nf(c[s] || 0)}</td>`).join('')}</tr>`;
+function deRunRows(run, label) {
+  return [deRow(`<b>${label}</b>`, run.transactions, run.counts, `대상 ${run.targets.length}개 · 대상당 최대 ${nf(run.n_per_target)}건`),
+    ...run.targets.map(t => deRow(`<span class="mono" style="font-size:12px">${esc(t.label.replace(/^(\w+):/, '$1 '))}</span>`, t.transactions, t.counts, esc(t.group)))];
+}
+// 정답셋 평가 카드. e 가 없으면 '예비 라벨 작업 중'. 모양은 VERIFY.md 의 answer_set_eval.json.
+const DE_HOLD_REASON = {
+  undecoded_pool_type: '해석하지 못한 풀 유형(Balancer V3, 공개 시장 등)', v4_hooked_pool: 'V4 훅 풀',
+  undecoded_event_third_party: '다른 주체가 낸 이벤트를 해석하지 못함', undecoded_event_own_contract: '봇 자신이 낸 이벤트를 해석하지 못함',
+  profit_recipient_not_linked: '이익을 받은 주소가 봇과 연결되지 않음', helper_not_linked: '보조 컨트랙트가 봇과 연결되지 않음',
+  pool_fee_transfer_or_price_unsupported: '풀 수수료·전송 수수료·가격을 지원하지 않음', native_eth_v4_or_claims: '네이티브 ETH(V4 정산·청구권) 처리 못 함',
+  native_eth_not_reconciled: '네이티브 ETH 잔액을 맞춰 보지 못함' };
+const DE_LABEL_GROUP = { arbitrage: '아비트라지', not_arbitrage: '아비트라지 아님', lp_redemption: '아비트라지 아님', liquidation: '아비트라지 아님', unclear: '판단 불가' };
+const DE_LABEL_ORDER = ['아비트라지', '아비트라지 아님', '판단 불가'];
+const DE_COL = [['arbitrage_validated', '검증'], ['hold', '보류'], ['not_arbitrage', '아님']];
+// 비율 객체 {k, n, value, ci} → '19/71 · 26.8%' 와 95% 구간
+const deRatioTxt = r => r && r.n != null ? `${nf(r.k)}/${nf(r.n)} · ${dePct(r.value)}` : '';
+const deCi = ci => ci ? `95% 구간 ${dePct(ci[0])} ~ ${dePct(ci[1])}` : '';
+// 층별 혼동표 한 칸 묶음: 라벨을 세 그룹으로 모은다. 아비트라지 아님 열(not_arbitrage·liquidation·lp_redemption 상태)은 '아님'.
+function deConfRows(conf, name) {
+  const g = {}; DE_LABEL_ORDER.forEach(l => { g[l] = { arbitrage_validated: 0, hold: 0, not_arbitrage: 0 }; });
+  for (const [lab, row] of Object.entries(conf || {})) for (const [st, v] of Object.entries(row)) {
+    const col = st === 'arbitrage_validated' || st === 'hold' ? st : 'not_arbitrage';
+    g[DE_LABEL_GROUP[lab] || '판단 불가'][col] += v;
+  }
+  return DE_LABEL_ORDER.map((l, i) => `<tr><td>${i ? '' : esc(name)}</td><td>${l}</td>${DE_COL.map(([c]) => `<td class="num" style="text-align:right">${nf(g[l][c])}</td>`).join('')}</tr>`).join('');
+}
+function deEvalHtml(e) {
+  if (!e) return '<p style="margin:0;font-size:14px"><b>예비 라벨 작업 중</b></p><p class="note">공개 블록에서 검증기와 무관하게 거래를 골라 사람이 라벨을 붙이는 중입니다. 라벨이 모이면 검증기 판단과 대조해 정밀도·재현율을 여기에 싣습니다. 그 전에는 숫자를 말하지 않습니다.</p>';
+  const pd = e.precision_detail || {}, rd = e.recall_detail || {}, da = e.decisive_accuracy || {}, ci = e.ci || {};
+  const kpi = (name, expl, main, sub) => `<div class="kpi"><span>${name}</span><b>${main}</b><span>${sub}</span><span style="font-size:11.5px">${expl}</span></div>`;
+  const conf = e.confusion || {}, hr = Object.entries(e.hold_reasons || {}), ri = e.r300_implication, lc = e.labeller_check;
+  return `<p style="margin:0 0 8px;font-size:13.5px"><span class="tag pending">예비 라벨, 사람 확인 전</span> 라벨 출처 ${esc(e.labels_source)} · 정답셋 ${nf(e.n)}건 (아비트라지 여부를 판단할 수 없는 ${nf(((e.unclear || {}).answer_set) || 0)}건 포함)</p>
+    <div class="kpis" style="grid-template-columns:repeat(2,minmax(0,1fr));margin-top:0">
+      ${kpi('정밀도', '아비트라지라고 한 것 중 맞은 비율', pd.combined ? deRatioTxt(pd.combined) : dePct(e.precision), deCi(ci.precision))}
+      ${kpi('재현율', '실제 아비트라지 중 검증기가 확인한 비율 (보류는 놓친 것으로 셈)', rd.n != null ? deRatioTxt(rd) : dePct(e.recall), deCi(ci.recall))}
+      ${kpi('보류 비율', '검증기가 판단을 미룬 거래의 비율', dePct(e.hold_rate), '')}
+      ${kpi('판정 정확도', '검증기가 판단을 낸 것 중 맞은 비율', deRatioTxt(da) || deMiss, deCi(ci.decisive_accuracy))}
+    </div>
+    ${pd.combined ? `<p class="note">정밀도는 정답셋 ${deRatioTxt(pd.answer_set)}과 무작위 300개 주소의 거래 ${deRatioTxt(pd.r300)}을 합친 값입니다. 재현율은 정답셋만으로 셉니다.</p>` : ''}
+    ${conf.S1 ? `<div class="xscroll"><table class="tbl" style="margin-top:12px;font-size:12.5px"><thead><tr><th>층</th><th>예비 라벨</th>${DE_COL.map(([, n]) => `<th style="text-align:right">검증기 ${n}</th>`).join('')}</tr></thead><tbody>${deConfRows(conf.S1, 'S1 (여러 풀을 지나는 거래)')}${deConfRows(conf.S2, 'S2 (그 밖)')}</tbody></table></div>
+    <p class="note">'아님'은 검증기가 비아비트라지·청산·LP 회수로 판정한 경우이고, 아비트라지 아님 라벨에는 청산·LP 회수 라벨도 포함됩니다.</p>` : ''}
+    ${hr.length ? `<div style="margin-top:12px;font-size:13.5px"><b>검증기가 놓친 이유</b> <span class="muted">(재판정한 거래 중 실제 아비트라지인데 보류된 ${nf(hr.reduce((a, [, n]) => a + n, 0))}건)</span><ul style="margin:4px 0 0;padding-left:18px;line-height:1.7">${hr.map(([k, n]) => `<li>${esc(DE_HOLD_REASON[k] || k)} ${nf(n)}건</li>`).join('')}</ul></div>` : ''}
+    ${ri ? `<p class="note">무작위 300개 주소에서 아비트라지 에피소드 근거로 오른 ${nf(ri.validated_addresses)}개는 하한입니다. 예비 라벨로 보면 검증기가 보류한 거래 중 아비트라지가 있는 주소가 ${nf(ri.addresses_with_other_arbitrage)}개이고, 이 중 ${nf(ri.not_in_validated_addresses)}개는 검증된 거래가 하나도 없어 위 숫자에 들어 있지 않습니다.</p>` : ''}
+    ${lc ? `<p class="note">라벨 점검: 재판정한 ${nf(lc.n)}건 중 독립 에이전트가 맞힌 것은 ${nf(lc.correct)}건입니다.</p>` : ''}
+    ${e.notes ? `<p class="note">${esc(e.notes)}</p>` : ''}`;
+}
+
+// 검증기 v1 → v2: 무엇을 왜 바꿨나 (규칙 이름은 results.json 의 rules 와 같다. 설명은 DIRECT_EVIDENCE.md 7절)
+const DE_V2_CHANGES = [
+  ['ETH 와 WETH 를 한 자산으로', 'eth_weth_one_asset · native_outflow_as_cost', 'V4 풀이 내준 네이티브 ETH 와 WETH 포장·풀기를 같은 자산으로 셉니다. 로그 없이 빠져나간 ETH 는 비용으로만 셉니다. 네이티브 잔액을 맞추지 못하면 남은 ETH·WETH 를 이유로 비아비트라지로 확정하지 않습니다.'],
+  ['V4 훅 풀', 'v4_settlement_exact · v4_hook_price_check', 'PoolManager 정산액이 스왑 금액과 정확히 같으면 훅 풀 스왑도 받습니다. 그 풀의 직전 가격은, 실제 체결이 수수료 뺀 그 가격보다 좋지 않을 때만 가격 근거로 씁니다.'],
+  ['해석 못 하던 시장', 'balancer_v3_swap · generic_market · execution_rate_for_opaque_markets', 'Balancer V3 Swap 이벤트를 해석합니다. 그 밖의 시장은 이 거래의 전송이 정확히 한 토큰 입금·한 토큰 출금이고, 코드가 있으며, 앞뒤 블록에서 무관한 다른 송신자가 쓴 경우에만 한 구간으로 셉니다. 이런 구간은 체결 비율로 값을 매기고, 적어도 한 구간은 체인 상태에서 읽은 가격이어야 합니다.'],
+  ['곁가지 이벤트', 'side_events_not_alternatives', '자금 흐름이 다 맞고 네이티브 잔액도 맞으면, 봇 자신·정확히 정산된 시장·어떤 전송에도 끼지 않은 컨트랙트가 낸 모르는 이벤트는 대안 설명으로 보지 않습니다. 청산·대출·유동성 이벤트와 토큰을 옮기는 이벤트(ERC-6909·1155)는 그대로 대안입니다.'],
+  ['이익 수령 주소', 'recipient_hardcoded_or_owner', '이익을 받은 주소는 호출한 컨트랙트 코드에 박혀 있거나 그 컨트랙트의 owner() 일 때만 봇 쪽으로 셉니다. 반복 송금 같은 정황으로는 잇지 않습니다.'],
+  ['공용 라우터는 봇 쪽이 아님', 'shared_helper_not_subject', '공개 라우터·애그리게이터와, 같은 기간에 서로 무관한 송신자 둘 이상이 쓴 보조 컨트랙트는 봇 쪽에 넣지 않습니다.'],
+];
+// 정답셋 지표 한 줄: 버전 블록 b 의 부분집합 k
+function deVerRow(name, b) {
+  if (!b) return '';
+  const p = b.precision || {}, r = b.recall || {};
+  return `<tr><td>${name}</td><td class="num" style="text-align:right">${nf(b.n)}</td><td class="num" style="text-align:right">${deRatioTxt(p) || deMiss}</td><td class="num" style="text-align:right">${deRatioTxt(r) || deMiss}</td><td class="num" style="text-align:right">${dePct(b.hold_rate)}</td><td class="num" style="text-align:right">${nf(b.false_positive)}</td><td class="num" style="text-align:right">${nf(b.hard_false_negative)}</td></tr>`;
+}
+function deVersionHtml(D_, e) {
+  const pv = D_.previous, vc = D_.version_changes || [];
+  if (!pv) return '';
+  const now = { random300: D_.random300, known_arb5: D_.runs.known_arb5, controls: D_.runs.controls };
+  const names = { random300: '무작위 300개', known_arb5: '알려진 5개', controls: '대조군' };
+  const cols = ['arbitrage_validated', 'hold', 'not_arbitrage', 'liquidation', 'lp_redemption'];
+  const runRows = Object.keys(names).map(k => `<tr><td>${names[k]}</td><td class="num" style="text-align:right">${nf(pv.runs[k].transactions)}</td>${cols.map(c => `<td class="num" style="text-align:right">${nf(pv.runs[k].counts[c] || 0)} → <b>${nf(now[k].counts[c] || 0)}</b></td>`).join('')}</tr>`).join('');
+  const vs = (e && e.versions) || {}, bl = e && e.blind_v2;
+  const verTable = vs.v1 && vs.v2 ? `<div class="xscroll"><table class="tbl" style="margin-top:12px;font-size:12.5px"><thead><tr><th>정답셋 (예비 라벨)</th><th style="text-align:right">거래</th><th style="text-align:right">정밀도</th><th style="text-align:right">재현율</th><th style="text-align:right">보류 비율</th><th style="text-align:right">거짓 검증</th><th style="text-align:right">아비트라지를 아님으로</th></tr></thead><tbody>
+      ${deVerRow('v1 · (a) 라벨 있는 전체', vs.v1.all_labelled)}${deVerRow('v2 · (a) 라벨 있는 전체', vs.v2.all_labelled)}
+      ${deVerRow('v1 · (b) 재판정 58건 밖', vs.v1.not_adjudicated)}${deVerRow('v2 · (b) 재판정 58건 밖', vs.v2.not_adjudicated)}</tbody></table></div>
+    <p class="note">v2 규칙은 재판정한 58건을 읽고 만들었습니다. 그래서 (a)는 맞춘 쪽으로 기울 수 있고, 덜 맞춘 숫자는 (b)입니다. 판단 불가 라벨은 뺐습니다.</p>` : '';
+  const blind = bl ? `<p class="note">2차 블라인드 실행: v2 가 무작위 300개 주소에서 새로 검증한 거래 ${nf(bl.n_new_validated)}건을 검증되지 않은 거래 ${nf(bl.n_not_validated)}건과 섞어 검증기 결과 없이 라벨러에게 보냈습니다. 새로 검증한 거래 중 라벨러도 아비트라지라고 한 비율은 <b>${deRatioTxt(bl.precision_new_validated) || deMiss}</b> (${deCi((bl.precision_new_validated || {}).ci)})입니다. 라벨도 자동 판정이라 '라벨러와 일치하는 비율'입니다.${bl.run1 ? ` 1회차(${deRatioTxt(bl.run1.precision_new_validated) || deMiss})에서 라벨러와 어긋난 ${nf(bl.run1.false_positives.length)}건을 보고 네이티브 ETH 부족분 규칙에 블록 전체 확인을 더한 뒤(그 ${nf((bl.run1.new_validated_now || {}).hold || 0)}건은 지금 보류) 표본을 새로 뽑아 다시 돌린 것이 위 숫자입니다.` : ''}</p>` : '';
+  const moved = vc.length ? `<div class="xscroll"><table class="tbl" style="margin-top:12px"><thead><tr><th>주소</th><th>v7 (검증기 v1)</th><th></th><th>v8 (검증기 v2)</th><th style="text-align:right">검증 거래 v1 → v2</th></tr></thead><tbody>${vc.map(c => `<tr class="row" data-href="#/screen/${c.address}"><td><span class="mono" style="font-size:12.5px">${short(c.address)}</span></td><td>${srTag(c.v7_group, 1)}</td><td class="muted">→</td><td>${srTag(c.group, 1)}</td><td class="num" style="text-align:right">${nf(c.validated_v1)} → ${nf(c.validated_v2)}</td></tr>`).join('')}</tbody></table></div>` : '<p class="note">v7 → v8 에서 단계가 바뀐 주소는 없습니다.</p>';
+  return `<ul style="margin:0;padding-left:18px;font-size:13px;line-height:1.7">${DE_V2_CHANGES.map(([n, r, t]) => `<li><b>${n}</b> <span class="muted mono" style="font-size:11px">${r}</span><br>${t}</li>`).join('')}</ul>
+    <div class="xscroll"><table class="tbl" style="margin-top:12px;font-size:12.5px"><thead><tr><th>실행</th><th style="text-align:right">검사 거래</th>${cols.map(c => `<th style="text-align:right">${DE_STATUS[c]} v1 → v2</th>`).join('')}</tr></thead><tbody>${runRows}</tbody></table></div>
+    ${verTable}${blind}
+    <div style="margin-top:12px;font-size:13.5px"><b>v7 → v8 에서 단계가 바뀐 주소 ${nf(vc.length)}개</b></div>${moved}`;
+}
+
+function renderEvidence() {
+  document.title = '직접 근거 검증기 · Intent';
+  const m = DE.meta, r3 = DE.random300, kn = DE.runs.known_arb5, ct = DE.runs.controls;
+  const strongN = DE.stage_changes.length;
+  const table = (rows) => `<div class="xscroll"><table class="tbl"><thead><tr><th>대상</th><th style="text-align:right">검사 거래</th>${DE_STATUS_ORDER.map(s => `<th style="text-align:right">${DE_STATUS[s]}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`;
+  $('#main').innerHTML = `<div class="ahead"><div class="aid"><span class="dotic" style="width:48px;height:48px;border-radius:12px;font-size:20px;background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)">${icGrid}</span><div><h1>직접 근거 검증기</h1><div class="sub">거래 한 건씩 영수증 로그로 아비트라지 구조를 확인합니다</div></div></div><div><span class="tag pending">저장된 결과 조회 · 새 분석 아님</span></div></div>
+  <p class="note">고정 종료 블록 ${srBlock('0x' + Number(m.to_block).toString(16))} · 대상당 최근 거래 최대 ${nf(m.n_per_target)}건 · 결과 생성 ${esc(m.source_generated_at)}. 판정은 정답 라벨이 아니라 검토용입니다.</p>
+  <section class="pn" style="margin-top:16px"><div class="pn-h"><h3>무엇을 확인하나</h3><p>7개 근거를 모두 채워야 '아비트라지 검증'입니다. 확인하지 못한 근거는 '확인 대기'로 남기고 보류합니다.</p></div><div class="pn-b"><table class="rules">${DE.gates.map((g, i) => `<tr style="cursor:default"><td style="width:32px;padding-top:8px"><b>${i + 1}</b></td><td><div class="nm">${DE_GATE_NAME[g]}</div><div class="th">${DE_GATE_TEXT[g]}</div></td></tr>`).join('')}</table>
+    <p class="note">상태는 다섯 가지입니다. ${DE_STATUS_ORDER.map(s => `<b>${DE_STATUS[s]}</b>`).join(' · ')}. 청산·LP 회수는 이득이 스왑 차익이 아니라 청산 보상이나 유동성 회수에서 나온 거래입니다. 보류는 로그를 다 해석하지 못해 판단을 미룬 거래입니다.</p></div></section>
+  <section class="pn" style="margin-top:16px;overflow:hidden"><div class="pn-h" style="padding-bottom:10px"><h3>검사 결과</h3><p>알려진 5개 · 대조군 · 무작위 300개</p></div>${table([...deRunRows(kn, '알려진 5개'), ...deRunRows(ct, '대조군'), deRow('<b>무작위 300개</b>', r3.transactions, r3.counts, '주소 300개 · 주소당 최대 50건')])}
+    <div class="pn-b"><p class="note" style="margin:0">알려진 5개와 대조군의 주소는 앞 4자·끝 4자만 보입니다 (알려진 5개는 협력사에서 비공개로 받았습니다). 알려진 5개에서 검증 ${nf(kn.counts.arbitrage_validated)}건은 아비트라지가 아니라는 뜻이 아니라, 7개 근거를 다 확인하지 못했다는 뜻입니다.${ct.counts.arbitrage_validated ? ` 대조군에서도 ${nf(ct.counts.arbitrage_validated)}건이 검증됐으며, 검증은 거래 구조만 보고 주소가 봇인지는 따로 판단합니다.` : ''}</p></div></section>
+  <section class="pn" style="margin-top:16px;overflow:hidden"><div class="pn-h" style="padding-bottom:10px"><h3>검증기를 켜고 단계가 바뀐 주소 ${nf(strongN)}개</h3><p>검증기 도입 전(v6) → 지금(v8, 검증기 ${esc(String(m.verifier).replace('direct-evidence-', ''))})</p></div><div class="xscroll"><table class="tbl"><thead><tr><th>주소</th><th>이전 단계</th><th></th><th>현재 단계</th><th style="text-align:right">검증된 거래</th></tr></thead><tbody>${DE.stage_changes.map(c => `<tr class="row" data-href="#/screen/${c.address}"><td><span class="mono" style="font-size:12.5px">${short(c.address)}</span></td><td>${srTag(c.v6_group, 1)}</td><td class="muted">→</td><td>${srTag(c.group, 1)}</td><td class="num" style="text-align:right">${nf(c.validated)}</td></tr>`).join('')}</tbody></table></div></section>
+  ${DE.previous ? `<section class="pn" style="margin-top:16px"><div class="pn-h"><h3>검증기 v1 → v2</h3><p>무엇을 왜 바꿨고, 숫자가 어떻게 달라졌나</p></div><div class="pn-b">${deVersionHtml(DE, DE_EVAL)}</div></section>` : ''}
+  <section class="pn" style="margin-top:16px"><div class="pn-h"><h3>정답셋 평가</h3><p>예비 라벨(자동 판정)과 검증기 판단의 대조</p></div><div class="pn-b">${deEvalHtml(DE_EVAL)}</div></section>
+  <section class="pn" style="margin-top:16px"><div class="pn-h"><h3>한계</h3><p>이 결과를 읽을 때</p></div><div class="pn-b"><ul style="margin:0;padding-left:18px;font-size:13px;color:var(--ink2);line-height:1.7"><li>한 거래 안에서 끝나는 아비트라지만 봅니다. 여러 거래에 걸친 아비트라지는 보지 않습니다.</li><li>주소마다 최근 거래 최대 ${nf(m.n_per_target)}건만 검사했습니다. 그 밖의 거래는 모릅니다.</li><li>보류가 많습니다. 해석하지 못한 스왑이 있으면 판단을 미룹니다. 보류는 '아니다'가 아닙니다.</li><li>정답 라벨은 사람이 붙인 것이 아니라 자동 판정한 예비 라벨입니다. 사람이 확인하기 전까지 정밀도·재현율은 잠정값입니다.</li></ul>
+    <p class="note">출처: <span class="mono">mockup-data/direct_evidence.json</span> ← <span class="mono">${esc(m.source_file)}</span> (SHA-256 <span class="mono">${esc(m.source_sha256.slice(0, 12))}…</span>, 검증기 ${esc(m.verifier)}, 변환 ${esc(m.exported_at)}) <a href="#/screen">주소 목록 →</a></p></div></section>`;
+  $$('#main tr.row[data-href]').forEach(tr => tr.addEventListener('click', () => { location.hash = tr.dataset.href.slice(1); }));
+}

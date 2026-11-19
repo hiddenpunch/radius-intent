@@ -1,0 +1,885 @@
+"""Direct evidence verifier: synthetic receipts only (no real addresses), plus scoring linkage."""
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+import direct_evidence as de
+from pipeline import V3, TRANSFER, encoded
+from screen_scoring import GATES, apply, score, validated_episodes
+
+EOA, BOT, POOL_A, POOL_B = "0x" + "e0" * 20, "0x" + "c0" * 20, "0x" + "a1" * 20, "0x" + "b2" * 20
+TKN, VAULT, AAVE, OTHER = "0x" + "7a" * 20, "0x" + "ba" * 20, "0x" + "aa" * 20, "0x" + "0d" * 20
+TX = "0x" + "11" * 32
+BLOCK, TO_BLOCK = 1000, 2000
+AAVE_LIQUIDATION = "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+
+
+def word(value):
+    return f"{value % 2**256:064x}"
+
+
+def addr_topic(address):
+    return "0x" + address[2:].rjust(64, "0")
+
+
+def transfer(i, token, sender, recipient, amount):
+    return dict(address=token, topics=[TRANSFER, addr_topic(sender), addr_topic(recipient)],
+                data="0x" + word(amount), logIndex=hex(i))
+
+
+def v3_swap(i, pool, amount0, amount1, caller=BOT):
+    return dict(address=pool, topics=[V3, addr_topic(caller), addr_topic(caller)],
+                data="0x" + "".join(word(v) for v in (amount0, amount1, 2**96, 10**18, 0)), logIndex=hex(i))
+
+
+def arbitrage_logs(weth_back=1_100_000, pool_b=POOL_B):
+    """BOT pays 1.0M WETH to pool A for 0.5M TKN, sells the TKN on pool B for weth_back WETH."""
+    return [transfer(0, de.WETH, BOT, POOL_A, 1_000_000), transfer(1, TKN, POOL_A, BOT, 500_000),
+            v3_swap(2, POOL_A, 1_000_000, -500_000),
+            transfer(3, TKN, BOT, pool_b, 500_000), transfer(4, de.WETH, pool_b, BOT, weth_back),
+            v3_swap(5, pool_b, -weth_back, 500_000)]
+
+
+def balancer_flash(fee=0, i=9):
+    return dict(address=VAULT, topics=[next(k for k, v in de.FLASH_EVENTS.items() if v.startswith("Balancer")),
+                                       addr_topic(BOT), addr_topic(de.WETH)],
+                data="0x" + word(1_000_000) + word(fee), logIndex=hex(i))
+
+
+CL_POOL, NPM, USDC_LIKE = "0x" + "c1" * 20, "0x" + "4e" * 20, "0x" + "5d" * 20
+V3_BURN, V3_COLLECT = de.topic("Burn(address,int24,int24,uint128,uint256,uint256)"), \
+    de.topic("Collect(address,address,int24,int24,uint128,uint128)")
+
+
+def share_redemption_logs(weth_back=1_100_000, link_amounts=(500_000, 1_100_000), extra=()):
+    """BOT buys 0.5M share token TKN for 1.0M WETH on pool A, burns it, and a V3 position behind the share
+    token is reduced and collected to BOT (weth_back WETH). TKN's own event carries the burnt amount and
+    the collected amount; the position manager NPM emits its own (unidentified) event."""
+    return [transfer(0, de.WETH, BOT, POOL_A, 1_000_000), transfer(1, TKN, POOL_A, BOT, 500_000),
+            v3_swap(2, POOL_A, 1_000_000, -500_000),
+            transfer(3, TKN, BOT, de.ZERO, 500_000),
+            dict(address=CL_POOL, topics=[V3_BURN, addr_topic(NPM), "0x" + word(-10), "0x" + word(10)],
+                 data="0x" + word(77) + word(weth_back) + word(0), logIndex=hex(4)),
+            dict(address=NPM, topics=["0x" + "26" * 32], data="0x" + word(1), logIndex=hex(5)),
+            transfer(6, de.WETH, CL_POOL, BOT, weth_back),
+            dict(address=CL_POOL, topics=[V3_COLLECT, addr_topic(NPM), "0x" + word(-10), "0x" + word(10)],
+                 data="0x" + word(int(BOT, 16)) + word(weth_back) + word(0), logIndex=hex(7)),
+            dict(address=TKN, topics=["0x" + "d9" * 32, addr_topic(BOT)],
+                 data="0x" + "".join(word(v) for v in link_amounts), logIndex=hex(8)), *extra]
+
+
+def lp_chain(logs, **kw):
+    chain = Chain(logs, **kw)
+    chain.put("eth_call", [dict(to=CL_POOL, data=de.TOKEN0), hex(TO_BLOCK)], "0x" + word(int(de.WETH, 16)))
+    chain.put("eth_call", [dict(to=CL_POOL, data=de.TOKEN1), hex(TO_BLOCK)], "0x" + word(int(USDC_LIKE, 16)))
+    return chain
+
+
+class Chain:
+    """Synthetic JSON-RPC answers keyed by (method, params)."""
+
+    def __init__(self, logs, status=1, eoa_after=10**18 - 100, fee_error=False):
+        self.answers = {}
+        receipt = dict(transactionHash=TX, blockNumber=hex(BLOCK), transactionIndex="0x3", status=hex(status),
+                       gasUsed=hex(100), effectiveGasPrice="0x1", l1Fee="0x0", logs=logs,
+                       **{"from": EOA, "to": BOT})
+        self.put("eth_getTransactionReceipt", [TX], receipt)
+        for pool in (POOL_A, POOL_B):
+            self.put("eth_call", [dict(to=pool, data=de.TOKEN0), hex(TO_BLOCK)], "0x" + word(int(de.WETH, 16)))
+            self.put("eth_call", [dict(to=pool, data=de.TOKEN1), hex(TO_BLOCK)], "0x" + word(int(TKN, 16)))
+            self.put("eth_getLogs", [dict(address=pool, fromBlock=hex(BLOCK), toBlock=hex(BLOCK))], [])
+            if fee_error:
+                self.answers[self.key("eth_call", [dict(to=pool, data=de.FEE), hex(BLOCK - 1)])] = \
+                    encoded(dict(jsonrpc="2.0", id=1, error=dict(code=-32000, message="execution reverted"))).encode()
+            else:
+                self.put("eth_call", [dict(to=pool, data=de.FEE), hex(BLOCK - 1)], "0x" + word(3000))
+        # Pool A: 0.25 TKN per WETH, pool B: 0.2025 TKN per WETH -> buy TKN on A, sell on B.
+        self.put("eth_call", [dict(to=POOL_A, data=de.SLOT0), hex(BLOCK - 1)], "0x" + word(2**96 // 2) + word(0) * 6)
+        self.put("eth_call", [dict(to=POOL_B, data=de.SLOT0), hex(BLOCK - 1)],
+                 "0x" + word(2**96 * 9 // 20) + word(0) * 6)
+        self.put("eth_getBlockByNumber", [hex(BLOCK), True], dict(number=hex(BLOCK), transactions=[
+            {"hash": TX, "from": EOA, "to": BOT}]))
+        # The called contract has no hard-coded recipient and no owner() unless a test says otherwise.
+        self.put("eth_getCode", [BOT, hex(BLOCK)], "0x6000")
+        self.answers[self.key("eth_call", [dict(to=BOT, data=de.OWNER), hex(BLOCK)])] = \
+            encoded(dict(jsonrpc="2.0", id=1, error=dict(code=-32000, message="execution reverted"))).encode()
+        for account, before, after in ((EOA, 10**18, eoa_after), (BOT, 0, 0)):
+            self.put("eth_getBalance", [account, hex(BLOCK - 1)], hex(before))
+            self.put("eth_getBalance", [account, hex(BLOCK)], hex(after))
+
+    @staticmethod
+    def key(method, params):
+        return encoded([method, params])
+
+    def put(self, method, params, result):
+        self.answers[self.key(method, params)] = encoded(dict(jsonrpc="2.0", id=1, result=result)).encode()
+
+    def __call__(self, request):
+        return self.answers[self.key(request["method"], request["params"])]
+
+
+def assess(chain, cache=None):
+    cache = cache or tempfile.mkdtemp()
+    src = de.Source(cache, transport=chain)
+    return de.Verifier(src, TO_BLOCK).assess(TX), cache
+
+
+class CycleTests(unittest.TestCase):
+    def swaps(self, logs):
+        swaps = []
+        for log in de.classify_logs(logs)["swap_logs"]:
+            swaps.append(de.decode_any_swap(log, (de.WETH, TKN)))
+        return swaps
+
+    def test_two_pool_cycle_found_regardless_of_event_order(self):
+        swaps = self.swaps(arbitrage_logs())
+        for ordered in (swaps, swaps[::-1]):
+            cycles = de.find_cycles(ordered)
+            weth = [c for c in cycles if c["start_token"] == de.WETH]
+            self.assertEqual(len(weth), 1)
+            self.assertEqual(weth[0]["markets"], sorted([POOL_A, POOL_B]))
+            self.assertEqual([l["log_index"] for l in weth[0]["legs"]], [2, 5])
+
+    def test_one_direction_route_is_not_a_cycle(self):
+        swaps = self.swaps(arbitrage_logs())[:1]
+        self.assertEqual(de.find_cycles(swaps), [])
+
+    def test_same_pool_roundtrip_has_one_market(self):
+        swaps = self.swaps(arbitrage_logs(pool_b=POOL_A))
+        self.assertEqual({len(c["markets"]) for c in de.find_cycles(swaps)}, {1})
+
+    def test_v4_amounts_are_caller_perspective(self):
+        pool_id = "0x" + "44" * 32
+        log = dict(kind="uniswap_v4", log_index=7, emitter=OTHER, topics=[de.V4_SWAP, pool_id, addr_topic(BOT)],
+                   data="0x" + "".join(word(v) for v in (25, -100, 2**96, 1, 0, 500)))
+        swap = de.decode_any_swap(log, (de.WETH, TKN))
+        self.assertEqual((swap["token_in"], swap["amount_in"], swap["token_out"], swap["amount_out"]),
+                         (TKN, 100, de.WETH, 25))
+        self.assertEqual(swap["market"], OTHER + ":" + pool_id)
+
+
+class GateTests(unittest.TestCase):
+    def test_clean_two_pool_arbitrage_meets_all_gates(self):
+        record, _ = assess(Chain(arbitrage_logs()))
+        self.assertEqual({k: v["status"] for k, v in record["gates"].items()}, {k: "met" for k in de.GATE_ORDER})
+        self.assertEqual(record["status"], "arbitrage_validated")
+        self.assertEqual(record["net_profit_start_token"], str(100_000 - 100))
+        for k, v in record["gates"].items():
+            self.assertTrue(v["evidence"], k)
+            self.assertEqual(v["evidence"][0]["tx_hash"], TX)
+
+    def test_repaid_flash_loan_is_funding_not_an_alternative(self):
+        logs = [transfer(10, de.WETH, VAULT, BOT, 1_000_000)] + arbitrage_logs() + \
+               [transfer(11, de.WETH, BOT, VAULT, 1_000_000), balancer_flash()]
+        record, _ = assess(Chain(logs))
+        self.assertEqual(record["gates"]["alternatives"]["status"], "met")
+        self.assertIn("flash loan repaid", record["gates"]["alternatives"]["detail"])
+        self.assertEqual(record["gates"]["alternatives"]["evidence"][-1]["log_indices"], [9])
+        self.assertEqual(record["gates"]["complete_cash_flow"]["status"], "met")  # loan repaid, fee 0
+        self.assertTrue(record["flash_loan_funding"])
+        self.assertEqual(record["status"], "arbitrage_validated")
+
+    def test_flash_fee_not_repaid_stays_an_alternative(self):
+        logs = [transfer(10, de.WETH, VAULT, BOT, 1_000_000)] + arbitrage_logs() + \
+               [transfer(11, de.WETH, BOT, VAULT, 1_000_000), balancer_flash(fee=10)]
+        record, _ = assess(Chain(logs))
+        self.assertEqual(record["gates"]["alternatives"]["status"], "alternative_observed")
+        self.assertFalse(record["flash_loan_funding"])
+        self.assertEqual(record["status"], "hold")
+
+    def test_repaid_flash_with_liquidation_or_lending_keeps_those(self):
+        base = [transfer(10, de.WETH, VAULT, BOT, 1_000_000)] + arbitrage_logs() + \
+               [transfer(11, de.WETH, BOT, VAULT, 1_000_000), balancer_flash()]
+        liquidated, _ = assess(Chain(base + [dict(address=AAVE, topics=[AAVE_LIQUIDATION, addr_topic(de.WETH),
+                                                                          addr_topic(TKN), addr_topic(OTHER)],
+                                                  data="0x" + word(1) * 4, logIndex=hex(20))]))
+        self.assertEqual(liquidated["status"], "liquidation")
+        borrow = de.topic("Borrow(address,uint256,uint256,uint256)")
+        lending, _ = assess(Chain(base + [dict(address=OTHER, topics=[borrow], data="0x" + word(1) * 4,
+                                               logIndex=hex(20))]))
+        self.assertEqual(lending["gates"]["alternatives"]["status"], "alternative_observed")
+        self.assertEqual(lending["gates"]["alternatives"]["detail"], "lending_or_reward_event")
+        self.assertEqual(lending["status"], "hold")
+        # OTHER takes part in a Transfer, so its unidentified event is not a side event (v2 rule)
+        unknown, _ = assess(Chain(base + [transfer(19, TKN, POOL_B, OTHER, 1),
+                                          dict(address=OTHER, topics=["0x" + "99" * 32], data="0x", logIndex=hex(20))]))
+        self.assertEqual(unknown["gates"]["alternatives"]["status"], "pending")
+
+    def test_v3_flash_repaid_with_paid_fee_is_funding(self):
+        flash_pool = "0x" + "f1" * 20
+        flash = dict(address=flash_pool, topics=[next(k for k, v in de.FLASH_EVENTS.items() if v == "Uniswap V3 Flash"),
+                                                 addr_topic(BOT), addr_topic(BOT)],
+                     data="0x" + word(1_000_000) + word(0) + word(500) + word(0), logIndex=hex(9))
+        logs = [transfer(10, de.WETH, flash_pool, BOT, 1_000_000)] + arbitrage_logs() + \
+               [transfer(11, de.WETH, BOT, flash_pool, 1_000_500), flash]
+        chain = Chain(logs)
+        chain.put("eth_call", [dict(to=flash_pool, data=de.TOKEN0), hex(TO_BLOCK)], "0x" + word(int(de.WETH, 16)))
+        chain.put("eth_call", [dict(to=flash_pool, data=de.TOKEN1), hex(TO_BLOCK)], "0x" + word(int(TKN, 16)))
+        record, _ = assess(chain)
+        self.assertTrue(record["flash_loan_funding"])
+        self.assertEqual(record["net_profit_start_token"], str(100_000 - 500 - 100))
+        self.assertEqual(record["status"], "arbitrage_validated")
+
+    def test_unrepaid_flash_loan_leaves_cash_flow_unexplained(self):
+        flash = dict(address=VAULT, topics=[next(k for k, v in de.FLASH_EVENTS.items() if v.startswith("Balancer")),
+                                            addr_topic(BOT), addr_topic(de.WETH)],
+                     data="0x" + word(1_000_000) + word(0), logIndex=hex(9))
+        logs = [transfer(10, de.WETH, VAULT, BOT, 1_000_000)] + arbitrage_logs() + [flash]
+        record, _ = assess(Chain(logs))
+        self.assertEqual(record["gates"]["complete_cash_flow"]["status"], "pending")
+        self.assertNotEqual(record["status"], "arbitrage_validated")
+
+    def test_liquidation_is_counted_separately(self):
+        logs = arbitrage_logs() + [dict(address=AAVE, topics=[AAVE_LIQUIDATION, addr_topic(de.WETH),
+                                                              addr_topic(TKN), addr_topic(OTHER)],
+                                        data="0x" + word(1) * 4, logIndex=hex(20))]
+        record, _ = assess(Chain(logs))
+        self.assertEqual(record["status"], "liquidation")
+        self.assertEqual(record["gates"]["alternatives"]["status"], "alternative_observed")
+
+    def test_compound_style_liquidation_detected(self):
+        liquidate = de.topic("LiquidateBorrow(address,address,uint256,address,uint256)")
+        logs = arbitrage_logs() + [dict(address=OTHER, topics=[liquidate], data="0x" + word(1) * 5, logIndex=hex(20))]
+        self.assertEqual(assess(Chain(logs))[0]["status"], "liquidation")
+
+    def test_unidentified_event_keeps_alternatives_pending(self):
+        # The emitter is a token moved in this transaction (a party to the cash flow): not a side event, so the
+        # gate stays pending even though the cash flow is complete.
+        logs = arbitrage_logs() + [dict(address=TKN, topics=["0x" + "99" * 32], data="0x", logIndex=hex(20))]
+        record, _ = assess(Chain(logs))
+        self.assertEqual(record["gates"]["complete_cash_flow"]["status"], "met")
+        self.assertEqual(record["gates"]["alternatives"]["status"], "pending")
+        self.assertEqual(record["side_events"]["rejected"][0]["emitter"], TKN)
+        self.assertEqual(record["status"], "hold")
+        # With incomplete cash flow (tokens leave to an outside party) the rule is not even applied.
+        logs = arbitrage_logs() + [transfer(19, TKN, POOL_B, OTHER, 1),
+                                   dict(address=OTHER, topics=["0x" + "99" * 32], data="0x", logIndex=hex(20))]
+        record, _ = assess(Chain(logs))
+        self.assertEqual(record["gates"]["alternatives"]["status"], "pending")
+        self.assertNotIn("side_events", record)
+        self.assertEqual(record["status"], "hold")
+
+    def test_unexplained_native_balance_is_pending_not_met(self):
+        record, _ = assess(Chain(arbitrage_logs(), eoa_after=10**18 - 100 + 5))
+        self.assertEqual(record["gates"]["complete_cash_flow"]["status"], "pending")
+        self.assertEqual(record["gates"]["net_profit"]["status"], "pending")
+        self.assertEqual(record["status"], "hold")
+
+    def test_missing_price_source_is_pending(self):
+        record, _ = assess(Chain(arbitrage_logs(), fee_error=True))
+        self.assertEqual(record["gates"]["price_gap_source"]["status"], "pending")
+        self.assertEqual(record["status"], "hold")
+
+    def test_reverted_pre_trade_state_is_pending(self):
+        chain = Chain(arbitrage_logs())
+        chain.answers[chain.key("eth_call", [dict(to=POOL_B, data=de.SLOT0), hex(BLOCK - 1)])] = \
+            encoded(dict(jsonrpc="2.0", id=1, error=dict(code=3, message="execution reverted"))).encode()
+        record, _ = assess(chain)
+        self.assertEqual(record["gates"]["price_gap_source"]["status"], "pending")
+        self.assertIn("pre_trade_state_unreadable", record["gates"]["price_gap_source"]["detail"])
+        self.assertEqual(record["status"], "hold")
+
+    def test_gas_larger_than_gain_fails_net_profit(self):
+        record, _ = assess(Chain(arbitrage_logs(weth_back=1_000_050)))
+        self.assertEqual(record["gates"]["net_profit"]["status"], "not_met")
+        self.assertEqual(record["status"], "not_arbitrage")
+
+    def test_same_pool_roundtrip_is_not_arbitrage(self):
+        record, _ = assess(Chain(arbitrage_logs(pool_b=POOL_A)))
+        self.assertEqual(record["gates"]["distinct_markets"]["status"], "not_met")
+        self.assertEqual(record["status"], "not_arbitrage")
+
+    def test_reverted_transaction(self):
+        record, _ = assess(Chain([], status=0))
+        self.assertEqual(record["gates"]["successful_execution"]["status"], "not_met")
+        self.assertEqual(record["status"], "not_arbitrage")
+
+    def test_other_subject_transaction_in_block_enters_native_check(self):
+        other = "0x" + "22" * 32
+        chain = Chain(arbitrage_logs(), eoa_after=10**18 - 100 - 50)
+        chain.put("eth_getTransactionReceipt", [other], dict(
+            transactionHash=other, blockNumber=hex(BLOCK), transactionIndex="0x4", status="0x1", gasUsed=hex(50),
+            effectiveGasPrice="0x1", l1Fee="0x0", logs=[], **{"from": EOA, "to": BOT}))
+        verifier = de.Verifier(de.Source(tempfile.mkdtemp(), transport=chain), TO_BLOCK)
+        verifier.note(EOA, dict(block=BLOCK, hash=other, value=0))
+        record = verifier.assess(TX)
+        self.assertEqual(record["native_reconciliation"]["block_transactions"], sorted([TX, other]))
+        self.assertEqual(record["status"], "arbitrage_validated")
+        # Without the second transaction the same balances do not reconcile exactly; the 50 wei shortfall is
+        # then attributed to this (only) transaction as ETH paid out (rule native_outflow_as_cost), never as profit.
+        alone, _ = assess(Chain(arbitrage_logs(), eoa_after=10**18 - 150))
+        self.assertEqual(alone["native_reconciliation"]["shortfall_wei"], "50")
+        self.assertEqual(alone["net_profit_start_token"], str(100_000 - 50 - 100))
+        self.assertIn("native_outflow_as_cost", alone["gates"]["complete_cash_flow"]["detail"])
+
+    def test_tx_list_notes_the_senders_other_transactions_in_the_block(self):
+        other = "0x" + "22" * 32
+        chain = Chain(arbitrage_logs(), eoa_after=10**18 - 100 - 50)
+        chain.put("eth_getTransactionReceipt", [other], dict(
+            transactionHash=other, blockNumber=hex(BLOCK), transactionIndex="0x4", status="0x1", gasUsed=hex(50),
+            effectiveGasPrice="0x1", l1Fee="0x0", logs=[], **{"from": EOA, "to": BOT}))
+        chain.put("eth_getBlockByNumber", [hex(BLOCK), True], dict(number=hex(BLOCK), transactions=[
+            {"hash": TX, "from": EOA}, {"hash": other, "from": EOA}, {"hash": "0x" + "33" * 32, "from": OTHER}]))
+        episodes = de.run_tx_list(de.Source(tempfile.mkdtemp(), transport=chain), [TX], TO_BLOCK, progress=None)
+        self.assertEqual(episodes[0]["native_reconciliation"]["block_transactions"], sorted([TX, other]))
+        self.assertEqual((episodes[0]["status"], episodes[0]["frame"]), ("arbitrage_validated", "tx"))
+
+    def test_executor_linked_by_direct_transfer_joins_subject(self):
+        executor = "0x" + "3e" * 20
+        logs = [transfer(0, de.WETH, executor, POOL_A, 1_000_000), transfer(1, TKN, POOL_A, executor, 500_000),
+                v3_swap(2, POOL_A, 1_000_000, -500_000, caller=executor),
+                transfer(3, TKN, executor, POOL_B, 500_000), transfer(4, de.WETH, POOL_B, executor, 1_100_000),
+                v3_swap(5, POOL_B, -1_100_000, 500_000, caller=executor),
+                transfer(6, de.WETH, executor, BOT, 100_007)]  # profit plus dust the executor held before
+        chain = Chain(logs)
+        chain.put("eth_getBalance", [executor, hex(BLOCK - 1)], "0x0")
+        chain.put("eth_getBalance", [executor, hex(BLOCK)], "0x0")
+        record, _ = assess(chain)
+        self.assertEqual(record["subject"]["helper_basis"], {executor: "direct_link"})
+        self.assertEqual(record["net_token_deltas"], {de.WETH: "100000"})  # dust stays inside the group
+        self.assertEqual(record["status"], "arbitrage_validated")
+
+    def test_unlinked_executor_is_not_attributed(self):
+        executor = "0x" + "3e" * 20
+        logs = [transfer(0, de.WETH, executor, POOL_A, 1_000_000), transfer(1, TKN, POOL_A, executor, 500_000),
+                v3_swap(2, POOL_A, 1_000_000, -500_000, caller=executor),
+                transfer(3, TKN, executor, POOL_B, 500_000), transfer(4, de.WETH, POOL_B, executor, 1_100_000),
+                v3_swap(5, POOL_B, -1_100_000, 500_000, caller=executor)]
+        record, _ = assess(Chain(logs))
+        self.assertEqual(record["subject"]["helpers"], [])
+        self.assertEqual(record["gates"]["same_asset_quantity"]["status"], "pending")
+        self.assertEqual(record["status"], "hold")
+
+    def test_failed_gate_on_unexplained_flow_stays_on_hold(self):
+        gates = {k: de.gate("met", "") for k in de.GATE_ORDER}
+        gates["distinct_markets"] = de.gate("not_met", "")
+        gates["complete_cash_flow"] = de.gate("pending", "")
+        self.assertEqual(de.decide(gates, False), "hold")
+        gates["complete_cash_flow"] = de.gate("met", "")
+        self.assertEqual(de.decide(gates, False), "not_arbitrage")
+        self.assertEqual(de.decide(gates, True), "liquidation")
+
+
+PM, HOOK, VAULT3, BPOOL, PMM = de.V4_POOL_MANAGER, "0x" + "4b" * 20, de.BALANCER_V3_VAULT, "0x" + "b3" * 20, \
+    "0x" + "9e" * 20
+EOA2, BOT2, RECIP, IMPL = "0x" + "e2" * 20, "0x" + "c2" * 20, "0x" + "5c" * 20, "0x" + "1f" * 20
+
+
+def v4_pool(chain, sqrt, hooks=HOOK):
+    """Registers an ETH/TKN V4 pool key (currency0 = native ETH) and its pre-trade slot0; returns the pool id."""
+    raw = bytes.fromhex("".join(word(v) for v in (0, int(TKN, 16), 3000, 60, int(hooks, 16))))
+    pool_id = "0x" + de.keccak256(raw).hex()
+    data = "0x" + de.keccak256(b"poolKeys(bytes25)").hex()[:8] + pool_id[2:52] + "0" * 14
+    chain.put("eth_call", [dict(to=de.V4_POSITION_MANAGER, data=data), hex(TO_BLOCK)], "0x" + raw.hex())
+    chain.put("eth_getLogs", [dict(address=PM, topics=[de.V4_SWAP, pool_id], fromBlock=hex(BLOCK),
+                                   toBlock=hex(BLOCK))], [])
+    chain.put("eth_call", [dict(to=de.V4_STATE_VIEW, data=de.V4_GET_SLOT0 + pool_id[2:]), hex(BLOCK - 1)],
+              "0x" + word(sqrt) + word(0) * 3)
+    return pool_id
+
+
+def v4_swap(i, pool_id, amount0, amount1, caller=BOT):
+    """amounts from the caller's view (negative = paid to the PoolManager)."""
+    return dict(address=PM, topics=[de.V4_SWAP, pool_id, addr_topic(caller)],
+                data="0x" + "".join(word(v) for v in (amount0, amount1, 2**96, 10**18, 0, 3000)), logIndex=hex(i))
+
+
+def first_leg():
+    return [transfer(0, de.WETH, BOT, POOL_A, 1_000_000), transfer(1, TKN, POOL_A, BOT, 500_000),
+            v3_swap(2, POOL_A, 1_000_000, -500_000)]
+
+
+def balances(chain, account, before, after):
+    chain.put("eth_getBalance", [account, hex(BLOCK - 1)], hex(before))
+    chain.put("eth_getBalance", [account, hex(BLOCK)], hex(after))
+
+
+def pool_a_price(chain, sqrt=2**96 * 7 // 10):
+    """Pool A at 0.49 TKN per WETH, consistent with the 0.5 it executes at."""
+    chain.put("eth_call", [dict(to=POOL_A, data=de.SLOT0), hex(BLOCK - 1)], "0x" + word(sqrt) + word(0) * 6)
+
+
+def v4_native_case(bot_after=1_100_000, tkn_paid=500_000, sqrt=2**96 * 9 // 20):
+    """WETH -> TKN on V3 pool A, then TKN -> native ETH on a hooked V4 pool (ETH paid by the PoolManager, no log)."""
+    chain = Chain([])
+    pool_id = v4_pool(chain, sqrt)
+    logs = first_leg() + [transfer(3, TKN, BOT, PM, tkn_paid), v4_swap(4, pool_id, 1_100_000, -500_000)]
+    chain.answers.update(Chain(logs).answers)
+    balances(chain, BOT, 0, bot_after)
+    return assess(chain)[0]
+
+
+class EthWethTests(unittest.TestCase):
+    """Fix 1 (rule eth_weth_one_asset, native_outflow_as_cost): ETH and WETH are one asset."""
+
+    def test_cycle_closing_in_native_eth_from_the_v4_pool_manager(self):
+        record = v4_native_case()
+        self.assertEqual(record["status"], "arbitrage_validated")
+        self.assertEqual(record["net_asset_deltas"], {de.WETH: "100000"})  # -1.0M WETH + 1.1M native ETH
+        self.assertEqual(record["native_reconciliation"]["v4_native_wei"], "1100000")
+        self.assertIn("ETH and WETH counted as one asset", record["gates"]["same_asset_quantity"]["detail"])
+
+    def test_native_eth_the_balances_do_not_show_is_never_profit(self):
+        # The PoolManager's ETH did not reach the group: the shortfall is a cost, the loss is not final.
+        record = v4_native_case(bot_after=0)
+        self.assertEqual(record["native_reconciliation"]["shortfall_wei"], "1100000")
+        self.assertEqual(record["gates"]["net_profit"]["status"], "not_met")
+        self.assertEqual(record["status"], "hold")
+
+    def test_weth_deposit_moves_value_between_eth_and_weth(self):
+        logs = [dict(address=de.WETH, topics=[de.WETH_DEPOSIT, addr_topic(BOT)], data="0x" + word(1_000_000),
+                     logIndex=hex(0))] + arbitrage_logs()
+        logs = [dict(l, logIndex=hex(i)) for i, l in enumerate(logs)]
+        chain = Chain(logs)
+        balances(chain, BOT, 1_000_000, 0)
+        record, _ = assess(chain)
+        self.assertEqual(record["native_reconciliation"]["status"], "met")
+        self.assertEqual(record["net_asset_deltas"], {de.WETH: "100000"})
+        self.assertEqual(record["status"], "arbitrage_validated")
+
+    def test_shortfall_with_another_successful_group_tx_stays_pending(self):
+        other = "0x" + "22" * 32
+        chain = Chain(arbitrage_logs(), eoa_after=10**18 - 100 - 50 - 7)
+        chain.put("eth_getTransactionReceipt", [other], dict(
+            transactionHash=other, blockNumber=hex(BLOCK), transactionIndex="0x4", status="0x1", gasUsed=hex(50),
+            effectiveGasPrice="0x1", l1Fee="0x0", logs=[], **{"from": EOA, "to": BOT}))
+        verifier = de.Verifier(de.Source(tempfile.mkdtemp(), transport=chain), TO_BLOCK)
+        verifier.note(EOA, dict(block=BLOCK, hash=other, value=0))
+        record = verifier.assess(TX)
+        self.assertEqual(record["native_reconciliation"]["status"], "pending")  # 7 wei could be either tx's
+        self.assertEqual(record["status"], "hold")
+
+    def test_shortfall_with_another_successful_block_tx_touching_the_bot_stays_pending(self):
+        # Another sender's successful call to the same contract (not in the collected lists) may have moved its ETH.
+        other = "0x" + "24" * 32
+        chain = Chain(arbitrage_logs(), eoa_after=10**18 - 150)
+        chain.put("eth_getBlockByNumber", [hex(BLOCK), True], dict(number=hex(BLOCK), transactions=[
+            {"hash": TX, "from": EOA, "to": BOT}, {"hash": other, "from": EOA2, "to": BOT}]))
+        for status, want in (("0x1", "pending"), ("0x0", "met")):
+            chain.put("eth_getTransactionReceipt", [other], dict(transactionHash=other, status=status))
+            record, _ = assess(chain)
+            self.assertEqual(record["native_reconciliation"]["status"], want, status)
+        self.assertEqual(record["native_reconciliation"]["shortfall_wei"], "50")
+
+    def test_native_surplus_is_never_attributed(self):
+        record, _ = assess(Chain(arbitrage_logs(), eoa_after=10**18 - 90))
+        self.assertEqual(record["native_reconciliation"]["status"], "pending")
+        self.assertEqual(record["status"], "hold")
+
+    def test_leftover_token_with_unreconciled_native_is_not_final(self):
+        logs = [transfer(0, de.WETH, BOT, POOL_A, 1_000_000), transfer(1, TKN, POOL_A, BOT, 500_001),
+                v3_swap(2, POOL_A, 1_000_000, -500_001),
+                transfer(3, TKN, BOT, POOL_B, 500_000), transfer(4, de.WETH, POOL_B, BOT, 1_100_000),
+                v3_swap(5, POOL_B, -1_100_000, 500_000)]
+        settled, _ = assess(Chain(logs))
+        self.assertEqual(settled["gates"]["same_asset_quantity"]["status"], "not_met")
+        self.assertEqual(settled["status"], "not_arbitrage")
+        unsettled, _ = assess(Chain(logs, eoa_after=10**18 - 90))
+        self.assertEqual(unsettled["gates"]["same_asset_quantity"]["status"], "not_met")
+        self.assertEqual(unsettled["status"], "hold")
+
+    def test_cycle_view_merges_native_eth_and_drops_wraps(self):
+        swaps = [dict(token_in=de.ZERO, token_out=TKN), dict(token_in=TKN, token_out=de.WETH),
+                 dict(token_in=de.ZERO, token_out=de.WETH)]
+        self.assertEqual([(s["token_in"], s["token_out"]) for s in de.cycle_view(swaps)],
+                         [(de.WETH, TKN), (TKN, de.WETH)])
+
+
+class HookedV4Tests(unittest.TestCase):
+    """Fix 2 (rules v4_settlement_exact, v4_hook_price_check)."""
+
+    def test_hooked_pool_with_exact_settlement_is_accepted(self):
+        record = v4_native_case()
+        self.assertEqual(record["swaps"][1]["v4_hooks"], HOOK)
+        self.assertEqual(record["gates"]["complete_cash_flow"]["status"], "met")
+        self.assertEqual(record["gates"]["price_gap_source"]["status"], "met")
+        self.assertEqual(record["pre_trade_states"][1]["hook_check"],
+                         "execution not better than pre-trade price after fee")
+
+    def test_settlement_mismatch_is_unexplained(self):
+        record = v4_native_case(tkn_paid=500_001)
+        self.assertEqual(record["unexplained_transfers"][0]["reason"], "v4_settlement_mismatch")
+        self.assertEqual(record["status"], "hold")
+
+    def test_hook_execution_better_than_pool_price_leaves_price_pending(self):
+        record = v4_native_case(sqrt=2**96)  # 1 TKN per ETH: 2.2 ETH per TKN beats it
+        self.assertEqual(record["gates"]["price_gap_source"]["status"], "pending")
+        self.assertIn("v4_hook_execution_beats_pre_trade_price", record["gates"]["price_gap_source"]["detail"])
+        self.assertEqual(record["status"], "hold")
+
+    def test_manager_boundary_leaves_native_leg_to_balances(self):
+        classified = de.classify_logs([transfer(0, TKN, BOT, PM, 500_000)])
+        swaps = [dict(kind="uniswap_v4", emitter=PM, token_in=TKN, token_out=de.ZERO, amount_in=500_000,
+                      amount_out=1_100_000)]
+        _, manager_ok = de.market_boundaries(classified, swaps)
+        self.assertEqual(manager_ok, {PM: True})
+        self.assertEqual(de.v4_native_settlement(swaps), 1_100_000)
+        self.assertEqual(de.market_boundaries(classified, swaps, v4_tokens_ok=False)[1], {PM: False})
+
+    def test_pool_manager_lending_without_swap_must_net_to_zero(self):
+        # take + settle inside unlock, no Swap event: explained only when the PoolManager's net is exactly zero
+        logs = arbitrage_logs() + [transfer(6, TKN, PM, BOT, 7), transfer(7, TKN, BOT, PM, 7)]
+        record, _ = assess(Chain(logs))
+        self.assertEqual(record["status"], "arbitrage_validated")
+        self.assertEqual(record["subject"]["helpers"], [])  # never a helper of the sender
+        logs = arbitrage_logs() + [transfer(6, TKN, PM, BOT, 7), transfer(7, TKN, BOT, PM, 6)]
+        record, _ = assess(Chain(logs))
+        self.assertEqual(record["unexplained_transfers"][0]["reason"], "v4_settlement_mismatch")
+        self.assertEqual(record["status"], "hold")
+
+
+class OpaqueMarketTests(unittest.TestCase):
+    """Fix 3 (rules balancer_v3_swap, generic_market, execution_rate_for_opaque_markets)."""
+
+    def vault_swap(self, i, pool, token_in, token_out, amount_in, amount_out):
+        return dict(address=VAULT3, topics=[de.BALANCER_V3_SWAP, addr_topic(pool), addr_topic(token_in),
+                                            addr_topic(token_out)],
+                    data="0x" + "".join(word(v) for v in (amount_in, amount_out, 10**15, 1)), logIndex=hex(i))
+
+    def test_balancer_v3_leg_priced_at_execution_rate(self):
+        chain = Chain(first_leg() + [transfer(3, TKN, BOT, VAULT3, 500_000), transfer(4, de.WETH, VAULT3, BOT, 1_100_000),
+                                     self.vault_swap(5, BPOOL, TKN, de.WETH, 500_000, 1_100_000)])
+        pool_a_price(chain)
+        record, _ = assess(chain)
+        self.assertEqual(record["vault_swaps"][0]["market"], BPOOL)
+        self.assertEqual(record["price_gap"]["execution_rate_markets"], [BPOOL])
+        self.assertEqual(record["status"], "arbitrage_validated")
+
+    def test_cycle_of_only_opaque_legs_leaves_price_pending(self):
+        chain = Chain([transfer(0, de.WETH, BOT, VAULT3, 1_000_000),
+                       self.vault_swap(1, BPOOL, de.WETH, TKN, 1_000_000, 500_000),
+                       self.vault_swap(2, "0x" + "b4" * 20, TKN, de.WETH, 500_000, 1_100_000),
+                       transfer(3, de.WETH, VAULT3, BOT, 1_100_000)])
+        record, _ = assess(chain)
+        self.assertEqual(record["gates"]["complete_cash_flow"]["status"], "met")
+        self.assertEqual(record["gates"]["price_gap_source"]["detail"],
+                         "no leg has a pre-trade price read from chain state")
+        self.assertEqual(record["status"], "hold")
+
+    def generic_chain(self, code="0x6001", other_user=True):
+        chain = Chain(first_leg() + [transfer(3, TKN, BOT, PMM, 500_000), transfer(4, de.WETH, PMM, BOT, 1_100_000),
+                                     dict(address=PMM, topics=["0x" + "77" * 32], data="0x", logIndex=hex(5))])
+        pool_a_price(chain)
+        chain.put("eth_getCode", [PMM, hex(BLOCK)], code)
+        other = "0x" + "44" * 32
+        for lo, hi in ((BLOCK - 5, BLOCK + 4), (BLOCK - 15, BLOCK - 6), (BLOCK + 5, BLOCK + 14)):
+            logs = [dict(transactionHash=TX, blockNumber=hex(BLOCK), logIndex="0x5")]
+            if other_user and lo == BLOCK - 5:
+                logs.append(dict(transactionHash=other, blockNumber=hex(BLOCK + 1), logIndex="0x0"))
+            chain.put("eth_getLogs", [dict(address=PMM, fromBlock=hex(lo), toBlock=hex(hi))], logs)
+        chain.put("eth_getTransactionByHash", [other], {"from": EOA2, "to": BOT2, "value": "0x0"})
+        return chain
+
+    def test_generic_market_with_exact_transfers_and_an_unrelated_user(self):
+        record, _ = assess(self.generic_chain())
+        self.assertTrue(record["generic_markets"][0]["public"])
+        self.assertEqual(record["primary_cycle"]["legs"][1]["kind"], "generic_market")
+        self.assertEqual(record["side_events"]["accepted"][0]["role"], "exact_market")
+        self.assertEqual(record["status"], "arbitrage_validated")
+
+    def test_generic_market_without_code_or_other_user_is_not_a_leg(self):
+        for chain, reason in ((self.generic_chain(code="0x"), "no code"),
+                              (self.generic_chain(other_user=False),
+                               "no other unrelated sender used it in blocks -15..+14")):
+            record, _ = assess(chain)
+            self.assertEqual(record["generic_markets"][0]["reason"], reason)
+            self.assertEqual(record["status"], "hold")
+
+    def test_generic_leg_requires_one_token_in_and_one_out(self):
+        logs = first_leg() + [transfer(3, TKN, BOT, PMM, 500_000), transfer(4, de.WETH, PMM, BOT, 1_000_000),
+                              transfer(5, USDC_LIKE, PMM, BOT, 9),
+                              dict(address=PMM, topics=["0x" + "77" * 32], data="0x", logIndex=hex(6))]
+        classified = de.classify_logs(logs)
+        self.assertEqual(de.generic_legs(logs, classified, {EOA, BOT}, {POOL_A}), [])
+        legs = de.generic_legs(logs[:5] + logs[6:], de.classify_logs(logs[:5] + logs[6:]), {EOA, BOT}, {POOL_A})
+        self.assertEqual([(l["market"], l["token_in"], l["token_out"]) for l in legs], [(PMM, TKN, de.WETH)])
+
+
+class SideEventTests(unittest.TestCase):
+    """Fix 4 (rule side_events_not_alternatives)."""
+
+    def test_subject_and_bystander_events_are_not_alternatives(self):
+        logs = arbitrage_logs() + [dict(address=BOT, topics=["0x" + "98" * 32], data="0x", logIndex=hex(20)),
+                                   dict(address=OTHER, topics=["0x" + "99" * 32], data="0x", logIndex=hex(21))]
+        record, _ = assess(Chain(logs))
+        self.assertEqual(sorted(u["role"] for u in record["side_events"]["accepted"]), ["no_token_movement", "subject"])
+        self.assertEqual(record["gates"]["alternatives"]["status"], "met")
+        self.assertEqual(record["status"], "arbitrage_validated")
+
+    def test_token_moving_signature_is_never_a_side_event(self):
+        claim = dict(address=OTHER, topics=[next(iter(sorted(de.TOKEN_MOVING_EVENTS)))] + [addr_topic(BOT)] * 3,
+                     data="0x" + word(0) + word(1), logIndex=hex(20))
+        accepted, rejected = de.side_events(de.classify_logs(arbitrage_logs() + [claim]), {EOA, BOT}, set())
+        self.assertEqual((accepted, [u["emitter"] for u in rejected]), ([], [OTHER]))
+
+    def test_incomplete_native_balance_keeps_alternatives_pending(self):
+        logs = arbitrage_logs() + [dict(address=OTHER, topics=["0x" + "99" * 32], data="0x", logIndex=hex(20))]
+        record, _ = assess(Chain(logs, eoa_after=10**18 - 90))
+        self.assertEqual(record["gates"]["alternatives"]["status"], "pending")
+        self.assertEqual(record["status"], "hold")
+
+
+class SubjectTests(unittest.TestCase):
+    """Guard (rule shared_helper_not_subject) and optional fix 5 (rule recipient_hardcoded_or_owner)."""
+
+    def executor_logs(self, executor, eoa_bot=BOT):
+        return [transfer(0, de.WETH, executor, POOL_A, 1_000_000), transfer(1, TKN, POOL_A, executor, 500_000),
+                v3_swap(2, POOL_A, 1_000_000, -500_000, caller=executor),
+                transfer(3, TKN, executor, POOL_B, 500_000), transfer(4, de.WETH, POOL_B, executor, 1_100_000),
+                v3_swap(5, POOL_B, -1_100_000, 500_000, caller=executor),
+                transfer(6, de.WETH, executor, eoa_bot, 100_000)]
+
+    def test_public_router_is_never_a_helper_or_the_subject(self):
+        router = "0x2626664c2603336e57b271c5c0b26f421741e481"
+        record, _ = assess(Chain(self.executor_logs(router)))
+        self.assertEqual(record["subject"]["helpers"], [])
+        self.assertEqual(record["subject"]["excluded_helpers"], {router: "public_router"})
+        self.assertEqual(record["status"], "hold")
+        self.assertEqual(de.subject_of({"from": EOA, "to": router}), {EOA})
+
+    def test_shared_helpers_groups_related_senders(self):
+        router = "0x2626664c2603336e57b271c5c0b26f421741e481"
+        self.assertEqual(de.shared_helpers({"h": {(EOA, BOT), (EOA2, BOT)}}), set())      # one contract: related
+        self.assertEqual(de.shared_helpers({"h": {(EOA, BOT), (EOA, BOT2)}}), set())      # one EOA: related
+        self.assertEqual(de.shared_helpers({"h": {(EOA, BOT), (EOA2, BOT2)}}), {"h"})
+        self.assertEqual(de.shared_helpers({"h": {(EOA, router), (EOA2, router)}}), {"h"})  # a router links nobody
+
+    def test_helper_used_by_unrelated_senders_is_dropped_from_both(self):
+        executor, tx2 = "0x" + "3e" * 20, "0x" + "23" * 32
+        chain = Chain(self.executor_logs(executor))
+        chain.put("eth_getTransactionReceipt", [tx2], dict(
+            transactionHash=tx2, blockNumber=hex(BLOCK + 1), transactionIndex="0x0", status="0x1", gasUsed="0x1",
+            effectiveGasPrice="0x1", l1Fee="0x0", logs=self.executor_logs(executor, BOT2), **{"from": EOA2, "to": BOT2}))
+        balances(chain, executor, 0, 0)
+        verifier = de.Verifier(de.Source(tempfile.mkdtemp(), transport=chain), TO_BLOCK)
+        shared = de.mark_shared_helpers(verifier, [TX, tx2])
+        self.assertEqual(shared, {executor: sorted([(EOA, BOT), (EOA2, BOT2)])})
+        record = verifier.assess(TX)
+        self.assertEqual(record["subject"]["excluded_helpers"], {executor: "shared_by_unrelated_senders"})
+        self.assertEqual(record["status"], "hold")
+        alone = de.Verifier(de.Source(tempfile.mkdtemp(), transport=chain), TO_BLOCK)
+        self.assertEqual(de.mark_shared_helpers(alone, [TX]), {})
+        self.assertEqual(alone.assess(TX)["status"], "arbitrage_validated")
+
+    def recipient_case(self, code="0x6000", owner=None, delegate_code=None):
+        logs = arbitrage_logs() + [transfer(6, de.WETH, BOT, RECIP, 100_000)]
+        chain = Chain(logs)
+        chain.put("eth_getCode", [BOT, hex(BLOCK)], code)
+        if delegate_code is not None:
+            chain.put("eth_getCode", [IMPL, hex(BLOCK)], delegate_code)
+        if owner:
+            chain.put("eth_call", [dict(to=BOT, data=de.OWNER), hex(BLOCK)], "0x" + word(int(owner, 16)))
+        return assess(chain)[0]
+
+    def test_recipient_with_hard_evidence_joins_the_token_accounts(self):
+        for kw, basis in ((dict(code="0x73" + RECIP[2:] + "60"), "hardcoded_in_called_code"),
+                          (dict(owner=RECIP), "owner_of_called_contract"),
+                          (dict(code="0xef0100" + IMPL[2:], delegate_code="0x73" + RECIP[2:]),
+                           "hardcoded_in_called_code")):
+            record = self.recipient_case(**kw)
+            self.assertEqual(record["subject"]["profit_recipients"], {RECIP: basis}, kw)
+            self.assertEqual(record["net_token_deltas"], {de.WETH: "100000"})
+            self.assertEqual(record["status"], "arbitrage_validated", kw)
+
+    def test_recipient_without_hard_evidence_is_not_linked(self):
+        # Not byte-aligned (shifted by one nibble) and no owner(): the payout stays unexplained.
+        record = self.recipient_case(code="0x7" + RECIP[2:] + "0")
+        self.assertNotIn("profit_recipients", record["subject"])
+        self.assertEqual(record["gates"]["complete_cash_flow"]["status"], "pending")
+        self.assertEqual(record["status"], "hold")
+
+    def test_output_delivered_to_an_unlinked_address_is_not_a_loss(self):
+        logs = [transfer(0, de.WETH, BOT, POOL_A, 1_000_000), transfer(1, TKN, POOL_A, BOT, 500_000),
+                v3_swap(2, POOL_A, 1_000_000, -500_000),
+                transfer(3, TKN, BOT, POOL_B, 500_000), transfer(4, de.WETH, POOL_B, OTHER, 1_100_000),
+                v3_swap(5, POOL_B, -1_100_000, 500_000)]
+        record, _ = assess(Chain(logs))
+        self.assertEqual(record["delivered_outside"][0]["recipient"], OTHER)
+        self.assertEqual(record["gates"]["net_profit"]["status"], "not_met")
+        self.assertEqual(record["status"], "hold")
+
+    def test_decide_keeps_unsettled_failures_on_hold(self):
+        gates = {k: de.gate("met", "") for k in de.GATE_ORDER}
+        gates["same_asset_quantity"] = de.gate("not_met", "")
+        self.assertEqual(de.decide(gates, False), "not_arbitrage")
+        self.assertEqual(de.decide(gates, False, native_settled=False), "hold")
+        self.assertEqual(de.decide(gates, False, value_left_unlinked=True), "hold")
+        gates["distinct_markets"] = de.gate("not_met", "")
+        self.assertEqual(de.decide(gates, False, value_left_unlinked=True), "not_arbitrage")
+
+    def test_rules_are_named(self):
+        self.assertEqual(de.VERSION, "direct-evidence-v2")
+        self.assertIn("recipient_hardcoded_or_owner", de.RULES)
+        self.assertEqual(len(de.RULES), 11)
+
+
+class RedemptionTests(unittest.TestCase):
+    def test_share_burn_redeemed_through_v3_collect_is_lp_redemption(self):
+        record, _ = assess(lp_chain(share_redemption_logs()))
+        self.assertEqual(record["cycles"], [])  # swaps alone do not close
+        self.assertEqual(record["status"], "lp_redemption")
+        lp = record["lp_redemption"]
+        self.assertEqual(lp["gain_token"], de.WETH)
+        self.assertEqual(lp["net_profit_gain_token"], str(100_000 - 100))
+        self.assertEqual([l["kind"] for l in lp["legs"]], ["share_burn_v3_collect"])
+        self.assertEqual(lp["legs"][0]["log_indices"], [3, 7, 8])
+        self.assertEqual([(p["token_in"], p["token_out"]) for p in lp["path"]], [(de.WETH, TKN), (TKN, de.WETH)])
+        self.assertNotEqual(record["gates"]["alternatives"]["status"], "met")  # gates stay arbitrage gates
+
+    def test_unlinked_share_burn_stays_on_hold(self):
+        record, _ = assess(lp_chain(share_redemption_logs(link_amounts=(499_999, 1_100_000))))
+        self.assertEqual(record["status"], "hold")
+        self.assertEqual(record["lp_redemption"]["status"], "not_met")
+
+    def test_loss_or_leftover_or_foreign_event_stays_on_hold(self):
+        loss, _ = assess(lp_chain(share_redemption_logs(weth_back=1_000_050, link_amounts=(500_000, 1_000_050))))
+        self.assertEqual((loss["status"], loss["lp_redemption"]["status"]), ("hold", "not_met"))
+        leftover, _ = assess(lp_chain(share_redemption_logs(extra=[transfer(9, OTHER, POOL_B, BOT, 5)])))
+        self.assertEqual(leftover["status"], "hold")
+        foreign, _ = assess(lp_chain(share_redemption_logs(extra=[dict(address=OTHER, topics=["0x" + "99" * 32],
+                                                                       data="0x", logIndex=hex(9))])))
+        self.assertEqual(foreign["status"], "hold")
+        self.assertEqual(foreign["lp_redemption"]["detail"], "events outside the redemption legs")
+
+    def test_unexplained_native_balance_stays_on_hold(self):
+        record, _ = assess(lp_chain(share_redemption_logs(), eoa_after=10**18 - 100 + 5))
+        self.assertEqual(record["status"], "hold")
+
+    def test_v2_burn_leg_closes_the_path(self):
+        # TKN is itself a V2 pair (WETH/USDC_LIKE): BOT buys the LP token, returns it to the pair, which burns it.
+        logs = [transfer(0, de.WETH, BOT, POOL_A, 1_000_000), transfer(1, TKN, POOL_A, BOT, 500_000),
+                v3_swap(2, POOL_A, 1_000_000, -500_000),
+                transfer(3, TKN, BOT, TKN, 500_000), transfer(4, TKN, TKN, de.ZERO, 500_000),
+                transfer(5, de.WETH, TKN, BOT, 1_100_000),
+                dict(address=TKN, topics=[de.topic("Burn(address,uint256,uint256,address)"), addr_topic(BOT),
+                                          addr_topic(BOT)], data="0x" + word(1_100_000) + word(0), logIndex=hex(6))]
+        chain = Chain(logs)
+        chain.put("eth_call", [dict(to=TKN, data=de.TOKEN0), hex(TO_BLOCK)], "0x" + word(int(de.WETH, 16)))
+        chain.put("eth_call", [dict(to=TKN, data=de.TOKEN1), hex(TO_BLOCK)], "0x" + word(int(USDC_LIKE, 16)))
+        record, _ = assess(chain)
+        self.assertEqual(record["status"], "lp_redemption")
+        self.assertEqual(record["lp_redemption"]["legs"][0]["kind"], "v2_burn")
+
+    def test_pure_legs_and_extended_explanation(self):
+        logs = share_redemption_logs()
+        classified = de.classify_logs(logs)
+        tokens = {CL_POOL: (de.WETH, USDC_LIKE)}
+        legs = de.redemption_legs(logs, classified, {EOA, BOT}, tokens.__getitem__)
+        self.assertEqual(legs[0]["outputs"], {de.WETH: 1_100_000})
+        swaps = [de.decode_any_swap(l, (de.WETH, TKN)) for l in classified["swap_logs"]]
+        self.assertFalse(de.explain_transfers(classified, swaps, {EOA, BOT}, True)[0])
+        self.assertEqual(de.explain_transfers(classified, swaps, {EOA, BOT}, True, legs), (True, []))
+
+
+class SourceTests(unittest.TestCase):
+    def test_offline_replay_reproduces_record_and_detects_tampering(self):
+        chain = Chain(arbitrage_logs())
+        first, cache = assess(chain)
+        offline = de.Source(cache, offline=True)
+        replay = de.Verifier(offline, TO_BLOCK).assess(TX)
+        self.assertEqual(json.dumps(first, sort_keys=True), json.dumps(replay, sort_keys=True))
+        self.assertEqual(offline.requests, 0)
+        body = next(p for p in Path(cache, "responses").glob("*.json") if not p.name.endswith(".meta.json"))
+        body.write_bytes(body.read_bytes() + b" ")
+        with self.assertRaises(ValueError):
+            de.Verifier(de.Source(cache, offline=True), TO_BLOCK).assess(TX)
+
+    def test_offline_cache_miss_and_moving_tags_refused(self):
+        src = de.Source(tempfile.mkdtemp(), offline=True)
+        with self.assertRaises(RuntimeError):
+            src.call("eth_getTransactionReceipt", [TX])
+        with self.assertRaises(ValueError):
+            src.call("eth_getBalance", [EOA, "latest"])
+
+    def test_key_never_written(self):
+        cache = tempfile.mkdtemp()
+        src = de.Source(cache, key="SECRETKEY123", transport=Chain(arbitrage_logs()))
+        de.Verifier(src, TO_BLOCK).assess(TX)
+        for path in Path(cache).rglob("*"):
+            if path.is_file():
+                self.assertNotIn(b"SECRETKEY123", path.read_bytes())
+
+
+def screen_result(address=EOA):
+    return dict(address=address, flags=dict(high_frequency=True, days_at_least_100=2, one_contract_repeat=True,
+                                            top_peer=BOT),
+                rules=dict(allday=dict(hit=True), roundtrip=dict(hit=False)),
+                inspection=dict(trade_check=dict(status='met')))
+
+
+class ScoringLinkTests(unittest.TestCase):
+    def direct(self, *statuses):
+        episodes = []
+        for i, status in enumerate(statuses):
+            gates = {k: dict(status="met", evidence=[dict(tx_hash=f"0x{i:064x}")]) for k in GATES}
+            if status != "arbitrage_validated":
+                gates["alternatives"]["status"] = "alternative_observed"
+            episodes.append(dict(tx_hash=f"0x{i:064x}", eoa=EOA, status=status, gates=gates))
+        return dict(verifier=de.VERSION, episodes=episodes)
+
+    def test_without_input_behaviour_is_unchanged(self):
+        r = screen_result()
+        self.assertEqual(validated_episodes(None, EOA), [])
+        self.assertEqual(score(r)["level"], "automation_suspect")
+        apply(r)
+        self.assertNotIn("direct_evidence", r)
+
+    def test_review_alone_still_never_promotes(self):
+        review = dict(address=EOA, reviewer="r", rationale="x",
+                      episodes=[dict(tx_hashes=["0x" + "1" * 64], checks={k: True for k in GATES},
+                                     evidence={k: "text" for k in GATES})])
+        self.assertEqual(validated_episodes(review, EOA), [])
+
+    def test_verifier_episodes_activate_stages(self):
+        one, two = self.direct("arbitrage_validated"), self.direct("arbitrage_validated", "arbitrage_validated")
+        self.assertEqual(score(screen_result(), direct=one)["level"], "arbitrage_episode")
+        self.assertEqual(score(screen_result(), direct=two)["level"], "arbitrage_strong")
+        low = screen_result()
+        low["flags"].update(days_at_least_100=0, one_contract_repeat=False, high_frequency=False)
+        low["rules"]["allday"]["hit"] = False
+        self.assertEqual(score(low, direct=two)["level"], "arbitrage_episode")  # score threshold still applies
+        r = screen_result()
+        apply(r, direct=two)
+        self.assertEqual(len(r["direct_evidence"]["validated_tx_hashes"]), 2)
+        self.assertEqual(r["arbitrage_status"], "unverified")  # not a ground-truth label
+
+    def test_lp_redemption_never_counts_as_arbitrage(self):
+        lp = self.direct("lp_redemption")  # as the verifier writes it: arbitrage gates left open
+        self.assertEqual(validated_episodes(None, EOA, lp), [])
+        self.assertEqual(score(screen_result(), direct=lp)["level"], "automation_suspect")
+        for gate in lp["episodes"][0]["gates"].values():
+            gate["status"] = "met"  # a document claiming lp_redemption with every gate met is rejected
+        with self.assertRaises(ValueError):
+            validated_episodes(None, EOA, lp)
+
+    def test_verifier_lp_redemption_record_is_not_an_episode(self):
+        record, _ = assess(lp_chain(share_redemption_logs()))
+        self.assertEqual(validated_episodes(None, EOA, dict(verifier=de.VERSION, episodes=[record])), [])
+
+    def test_only_fully_met_episodes_of_this_address_count(self):
+        mixed = self.direct("arbitrage_validated", "hold")
+        self.assertEqual(len(validated_episodes(None, EOA, mixed)), 1)
+        self.assertEqual(validated_episodes(None, "0x" + "f0" * 20, mixed), [])
+        duplicated = self.direct("arbitrage_validated")
+        duplicated["episodes"] *= 2
+        self.assertEqual(score(screen_result(), direct=duplicated)["level"], "arbitrage_episode")
+
+    def test_inconsistent_or_foreign_documents_rejected(self):
+        bad = self.direct("hold")
+        bad["episodes"][0]["status"] = "arbitrage_validated"  # claims validation with an open gate
+        with self.assertRaises(ValueError):
+            validated_episodes(None, EOA, bad)
+        with self.assertRaises(ValueError):
+            validated_episodes(None, EOA, dict(self.direct("arbitrage_validated"), verifier="other"))
+        for version in ("direct-evidence-v1", "direct-evidence-v2"):  # earlier results stay readable
+            self.assertEqual(len(validated_episodes(None, EOA, dict(self.direct("arbitrage_validated"),
+                                                                    verifier=version))), 1)
+        empty = self.direct("arbitrage_validated")
+        empty["episodes"][0]["gates"]["net_profit"]["evidence"] = []
+        with self.assertRaises(ValueError):
+            validated_episodes(None, EOA, empty)
+
+
+if __name__ == "__main__":
+    unittest.main()

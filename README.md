@@ -19,6 +19,7 @@ mockup-data/          화면과 판정 규칙
   *.json              공개 API(Blockscout)로 모은 주소 5개의 거래
 llm-baseline/         학습 전 기준선 실험 (규칙 vs LLM)
 site-server/server.py 정적 파일 + 실시간 분석 API (/api/analyze, /api/job, /api/quota)
+                      + 실시간 판정 API (/api/screen, data-pipeline/live_screen.py 호출)
 deploy/               빌드·배포 스크립트 (아래)
 ```
 
@@ -57,9 +58,16 @@ bash deploy/release.sh       # PR 머지 후: main 받아서 빌드하고 서버
 - 끄기: `launchctl bootout gui/$(id -u)/com.radius-poc.autodeploy`
 - 기덕 맥이 꺼져 있으면 반영되지 않는다.
 
-## 실시간 분석
+## 실시간 판정 (300개 밖의 주소)
 
-- 처음 보는 주소(42자)나 거래 해시(66자)를 넣으면 Blockscout에서 최근 기록을 모으고 규칙을 돌린 뒤 Claude Sonnet(`claude -p`)으로 판정한다. 40~80초.
+- 300개에 없는 EOA 주소를 넣으면 `#/screen/<주소>` 에서 300개와 같은 코드(수집 → v6 점수 → 직접 근거 검증기 → 단계)로 지금 판정한다. 보통 5~20초, 아비트라지 거래가 많은 주소는 2분 가까이 걸린다. 사용법과 한도는 [docs/USER_MANUAL.md](docs/USER_MANUAL.md) 2.4-1절, 함수와 API 는 [docs/SPEC.md](docs/SPEC.md) 2.14~2.15절.
+- **서버에 Alchemy 키가 있어야 한다.** 서버 프로세스가 `ALCHEMY_API_KEY` 환경 변수, `RADIUS_ENV_FILE`(키가 든 파일 경로), 저장소 루트 `.env` 순서로 찾는다. 키가 없으면 화면에 "서버에 Alchemy 키가 없습니다" 가 나오고 다른 화면은 그대로 동작한다.
+- 운영 폴더(`radius-prod`)에는 지금 `.env` 가 없다. 운영자가 `radius-prod/.env`(권한 600, `ALCHEMY_API_KEY=…`)를 만들거나 서버 launchd plist 에 `ALCHEMY_API_KEY` 또는 `RADIUS_ENV_FILE` 을 넣어야 한다. 키는 레포에 넣지 않는다.
+- 하루(UTC) 새 주소 200회 (`SCREEN_LIMIT`), 한 건 최대 10분 (`SCREEN_TIMEOUT`). 같은 주소는 같은 UTC 날 계산해 둔 결과를 돌려준다. 응답 캐시는 `site-server/state/live/` 에 쌓인다.
+
+## 실시간 분석 (LLM 기준선)
+
+- 거래 해시(66자)를 넣거나 실시간 판정 화면의 "LLM 분석(기준선) 보기" 를 누르면 Blockscout에서 최근 기록을 모으고 규칙을 돌린 뒤 Claude Sonnet(`claude -p`)으로 판정한다. 40~80초.
 - LLM 호출은 전체 100회 제한 (`LLM_LIMIT`). 같은 값은 저장된 결과를 돌려준다.
 - 기록이 7일치보다 짧으면 규칙 판정은 보류로 표시한다.
 

@@ -1,0 +1,86 @@
+{
+  "version": "operator-ontology-v1",
+  "scope": "운영 주체 관계 그래프(operator_graph.py)의 스키마. 노드·간선 종류, 속성, 출처, 검증 상태를 정한다. 지식그래프 저장소나 추론 엔진은 만들지 않았다.",
+  "verification_levels": {
+    "confirmed": "온체인 거래·호출 결과로 직접 확인. calls·transfer·gas_funding·owner·hardcoded 에는 거래 해시나 원문 응답 파일과 SHA-256 이 붙는다. uses_pool 은 영수증 응답 위치와 거래 해시만, pool_token 은 검증기 결과(results.json)의 스왑 다리에서 센 것이라 거래 해시·SHA-256 이 없다",
+    "inferred": "같은 컨트랙트를 함께 씀, 같은 자금원, 시간대 분포 같은 추정. 운영 주체 후보 묶음을 만들 때 쓰지 않는다"
+  },
+  "node_kinds": {
+    "eoa": {"text": "개인 키로 거래를 보내는 주소. 코드가 없거나 EIP-7702 위임 코드(0xef0100…)만 있다",
+            "attributes": {"groups": "random300 / known_arb5 / controls_automation / controls_human / other_callers / funder / owner", "eip7702": "위임 코드 여부"},
+            "source": "주소 목록 파일, eth_getCode(고정 블록)"},
+    "contract": {"text": "코드가 있는 주소",
+                 "attributes": {"code_bytes": "바이트코드 길이", "public_name": "공개 컨트랙트 상수 이름(있을 때)"},
+                 "source": "eth_getCode(고정 블록)"},
+    "token": {"text": "ERC-20 토큰 컨트랙트",
+              "attributes": {"public_name": "공개 상수 이름(있을 때)"},
+              "source": "alchemy_getAssetTransfers 의 rawContract.address, 검증기 스왑 다리의 token_in/token_out"},
+    "pool": {"text": "검증기가 스왑 로그로 해석한 시장(풀, V4 는 풀 ID, Balancer V3 는 풀 주소)",
+             "attributes": {"protocol": "스왑 해석 종류 (uniswap_v2, v3_compatible, uniswap_v4, balancer_v3 …)"},
+             "source": "direct_evidence v2 results.json 의 swaps[].market"},
+    "unknown": {"text": "코드를 확인하지 않은 주소 (자금 이동 상대). 요청량을 줄이려고 주소마다 상위 호출 상대 3개, 자금원, owner 만 코드를 확인했다",
+                "attributes": {},
+                "source": "alchemy_getAssetTransfers"}
+  },
+  "edge_kinds": {
+    "calls": {"level": "confirmed", "domain": "eoa", "range": "contract",
+              "text": "EOA 가 주소로 거래를 보냄 (호출). 횟수 = 서로 다른 거래 해시 수",
+              "attributes": {"count": "거래 수", "share": "0 주소를 뺀 송신 중 비중", "share_all": "전체 송신 중 비중", "tx": "거래 해시 예시 3개", "source": "이력 원문 파일과 SHA-256 또는 응답 위치"},
+              "source": "alchemy_getAssetTransfers (category external, from = EOA)"},
+    "transfer": {"level": "confirmed", "domain": "any", "range": "any",
+                 "text": "주소 간 ETH·토큰 이동 (값 > 0). 같은 (보낸 쪽, 받은 쪽, 자산) 은 한 간선으로 합침",
+                 "attributes": {"asset": "eth 또는 토큰 주소", "count": "이동 수", "raw_total": "원시 수량 합(정수 문자열)", "tx": "거래 해시 예시 3개"},
+                 "source": "alchemy_getAssetTransfers (external, erc20). owner -> 호출 EOA 확인은 fromAddress·toAddress 조회"},
+    "gas_funding": {"level": "confirmed", "domain": "any", "range": "eoa",
+                    "text": "EOA 가 처음 받은 ETH(값 > 0 인 외부 거래 1건)를 보낸 주소. 최소 금액이 없어 먼지 송금도 포함",
+                    "attributes": {"tx": "거래 해시", "block": "블록", "value_wei": "금액"},
+                    "source": "alchemy_getAssetTransfers (toAddress, external, order asc, maxCount 1, fromBlock 0)"},
+    "owner": {"level": "confirmed", "domain": "any", "range": "contract",
+              "text": "컨트랙트 owner() 를 고정 블록에서 읽은 값 (owner -> 컨트랙트). 호출 당시의 owner 와 다를 수 있다",
+              "attributes": {"block": "읽은 블록", "source": "eth_call 응답 위치와 SHA-256"},
+              "source": "eth_call owner() (0x8da5cb5b)"},
+    "hardcoded": {"level": "confirmed", "domain": "contract", "range": "eoa",
+                  "text": "컨트랙트 바이트코드에 EOA 주소 20바이트가 바이트 경계에 맞게 들어 있음 (direct_evidence.code_contains)",
+                  "attributes": {"source": "eth_getCode 응답 위치와 SHA-256"},
+                  "source": "eth_getCode"},
+    "uses_pool": {"level": "confirmed", "domain": "contract 또는 eoa (거래 주체)", "range": "pool",
+                  "text": "검증기가 영수증 로그로 해석한 스왑이 이 풀을 지남",
+                  "attributes": {"count": "스왑 다리 수 (같은 EOA·거래 해시의 에피소드는 한 번만)", "receipts": "영수증 응답 위치 예시"},
+                  "source": "direct_evidence v2 results.json"},
+    "pool_token": {"level": "confirmed", "domain": "pool", "range": "token",
+                   "text": "풀의 스왑 다리가 이 토큰을 주고받음",
+                   "attributes": {"count": "다리 수"},
+                   "source": "direct_evidence v2 results.json"},
+    "shared_contract": {"level": "inferred", "domain": "eoa", "range": "eoa",
+                        "text": "두 EOA 가 같은 봇 후보 컨트랙트를 송신의 80% 이상 호출. 공용 서비스 컨트랙트일 수도 있다",
+                        "attributes": {"via": "공유 컨트랙트", "hour_similarity": "24시간 송신 분포 코사인 유사도 (시간 패턴)"},
+                        "source": "calls 간선에서 계산"},
+    "same_funder": {"level": "inferred", "domain": "eoa", "range": "eoa",
+                    "text": "두 EOA 가 처음 받은 ETH 의 송신자가 같음. 자금원이 10개 이상 주소에 보냈으면 공용 자금원(거래소·브리지)일 수 있다고 표시",
+                    "attributes": {"via": "자금원"},
+                    "source": "gas_funding 간선에서 계산"}
+  },
+  "derived": {
+    "operator_candidate": {"text": "운영 주체 후보 묶음 (OP-001 …). confirmed 간선에 아래 규칙만 적용한 연결 요소. 같은 운영자로 확인했다는 뜻이 아니다",
+                           "rules": {
+                             "K1_owner": "컨트랙트의 owner() 값이 그 주소 (owner 간선)",
+                             "K2_hardcoded_caller": "EOA 가 컨트랙트를 호출하고, 그 EOA 주소가 컨트랙트 바이트코드에 박혀 있음 (calls + hardcoded)",
+                             "K3_funded_by_owner": "EOA 가 컨트랙트를 호출하고, 그 컨트랙트 owner 에게서 ETH 를 직접 받음 (calls + owner + transfer 또는 gas_funding)"
+                           }},
+    "inferred_group": {"text": "shared_contract·same_funder 로 묶은 주소 묶음. 화면에서 점선·'추정'으로 따로 표시한다"},
+    "behavior_pattern": {"text": "patterns.py 의 주소별 지표(반복 경로, 자금 집중·분산, 이상 점수). EOA 노드의 속성이지만 graph.json 노드에는 붙이지 않고 patterns.json 에 주소별 행으로 둔다"}
+  },
+  "provenance": {
+    "random300": "radius-data/random300/review-v3/raw (화면 #/screen 과 같은 원문)",
+    "known_arb5": "radius-data/known_arb5/raw (주소는 공개 파일에서 가림)",
+    "controls": "radius-data/random300/review-v3/raw (대조군 8개는 모두 무작위 300개 안의 주소라 300개 원문을 쓴다. 주소는 공개 파일에서 가림)",
+    "other_callers": "radius-data/operator/cache (alchemy_getAssetTransfers, screen_addresses.fetch 와 같은 방식)",
+    "verifier": "radius-data/direct_evidence/{random300,known_arb5,controls}_v2/results.json",
+    "rpc_cache": "radius-data/direct_evidence/cache (읽기 전용) + radius-data/operator/cache (이 갈래의 새 응답)"
+  },
+  "publication": {
+    "masked": "기업 제공 5개, 대조군 8개, 그 주소들로만 알게 된 주소는 앞 6자·끝 4자로 가리고 그 거래 해시도 가린다",
+    "withheld": "가린 주소와 전체 주소가 함께 든 운영 주체 후보·추정 묶음은 화면 데이터에 싣지 않고 개수만 남긴다 (전체 주소의 이력에서 가린 주소를 되찾을 수 있으므로)",
+    "times": "가린 주소 행에는 초 단위 시각을 싣지 않는다. 기업 제공 봇 사례의 첫 ETH 받은 때는 날짜까지만, 자금원은 이름(자금원 1, 2…)만 싣는다"
+  }
+}

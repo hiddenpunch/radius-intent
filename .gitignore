@@ -8,6 +8,8 @@
 !/site-server/
 !/deploy/
 !/data-pipeline/
+!/docs/
+!/answer-set-labeler/
 /data-pipeline/output/
 *.sqlite
 *.sqlite-wal

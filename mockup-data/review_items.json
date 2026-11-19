@@ -1,0 +1,3522 @@
+{
+ "version": "review-items-v1",
+ "seed": 20261114,
+ "n": 30,
+ "guide_version": "label-guide-v1",
+ "columns": [
+  "id",
+  "tx_hash",
+  "label",
+  "liquidation",
+  "flash_loan",
+  "note",
+  "labeler",
+  "reviewed_at",
+  "guide_version",
+  "record_id",
+  "channel"
+ ],
+ "labels": [
+  "arbitrage",
+  "not_arbitrage",
+  "liquidation",
+  "lp_redemption",
+  "unclear"
+ ],
+ "sampling": {
+  "rule": "예비 라벨 기준 세 층(아비트라지 / not_arbitrage / 기타: lp_redemption·liquidation·unclear)에 비례 배분(최대 잉여), 층 안에서 무작위. 검증기 상태는 쓰지 않음",
+  "strata": {
+   "arbitrage": {
+    "pool": 71,
+    "picked": 11
+   },
+   "not_arbitrage": {
+    "pool": 97,
+    "picked": 16
+   },
+   "other": {
+    "pool": 16,
+    "picked": 3
+   }
+  },
+  "adjudicated": 4,
+  "by_stratum": {
+   "S1": 26,
+   "S2": 4
+  }
+ },
+ "tokens": {
+  "0x0000000000000000000000000000000000000000": {
+   "symbol": "ETH",
+   "decimals": 18
+  },
+  "0x04c0599ae5a44757c0af6f9ec3b93da8976c150a": {
+   "symbol": "weETH",
+   "decimals": 18
+  },
+  "0x07b3d902783c3c12b077508c3b5c00113d1291d0": {
+   "symbol": "XDP",
+   "decimals": 18
+  },
+  "0x1111111111166b7fe7bd91427724b487980afc69": {
+   "symbol": "ZORA",
+   "decimals": 18
+  },
+  "0x23a2847d772803f9efc64b4277b782b06296fe51": {
+   "symbol": "DOT",
+   "decimals": 18
+  },
+  "0x30c7235866872213f68cb1f08c37cb9eccb93452": {
+   "symbol": "PROMPT",
+   "decimals": 18
+  },
+  "0x311935cd80b76769bf2ecc9d8ab7635b2139cf82": {
+   "symbol": "SOL",
+   "decimals": 9
+  },
+  "0x3f5bf3edac59d650d8fdf9657a71f2f904a3a4ee": {
+   "symbol": "AERO",
+   "decimals": 18
+  },
+  "0x4200000000000000000000000000000000000006": {
+   "symbol": "WETH",
+   "decimals": 18
+  },
+  "0x532f27101965dd16442e59d40670faf5ebb142e4": {
+   "symbol": "BRETT",
+   "decimals": 18
+  },
+  "0x5be75e3b0aff5d1a042a5363ae36acb1d6d755ea": {
+   "symbol": "AXIS",
+   "decimals": 18
+  },
+  "0x6cdda0e730744dc6ff67654b35350adad05ecee7": {
+   "symbol": "xAERO",
+   "decimals": 18
+  },
+  "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913": {
+   "symbol": "USDC",
+   "decimals": 6
+  },
+  "0x853a7c99227499dba9db8c3a02aa691afdebf841": {
+   "symbol": "PLAY",
+   "decimals": 18
+  },
+  "0x97be14dd8f994a5364573bc035d85309e7cb34de": {
+   "symbol": "JitoSOL",
+   "decimals": 9
+  },
+  "0x9d0e8f5b25384c7310cb8c6ae32c8fbeb645d083": {
+   "symbol": "DRV",
+   "decimals": 18
+  },
+  "0xacfe6019ed1a7dc6f7b508c02d1b04ec88cc21bf": {
+   "symbol": "VVV",
+   "decimals": 18
+  },
+  "0xadf19fd0d1a4494bf91451a351267f0daf20f046": {
+   "symbol": "TOBETOPJAVAER",
+   "decimals": 6
+  },
+  "0xadf8c388da5dce38024037f26ff44816470d5def": {
+   "symbol": "DIRSEARCH",
+   "decimals": 6
+  },
+  "0xb2000000000000000000004884b426556b92883d": {
+   "symbol": "MSTRc",
+   "decimals": 8
+  },
+  "0xb2000000000000000000007790ed6e48e06ed935": {
+   "symbol": "GMEc",
+   "decimals": 8
+  },
+  "0xb20a4bd059f5914a2f8b9c18881c637f79efb7df": {
+   "symbol": "ADS",
+   "decimals": 11
+  },
+  "0xbaa5cc21fd487b8fcc2f632f3f4e8d37262a0842": {
+   "symbol": "MORPHO",
+   "decimals": 18
+  },
+  "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf": {
+   "symbol": "cbBTC",
+   "decimals": 8
+  },
+  "0xcbd06e5a2b0c65597161de254aa074e489deb510": {
+   "symbol": "cbDOGE",
+   "decimals": 8
+  },
+  "0xdcf5130274753c8050ab061b1a1dcbf583f5bfd0": {
+   "symbol": "VCNT",
+   "decimals": 18
+  },
+  "0xecff4d80f54cf55c626e52f304a8891645961e72": {
+   "symbol": "DAG",
+   "decimals": 8
+  },
+  "0xfde4c96c8593536e31f229ea8f37b2ada2699bb2": {
+   "symbol": "USDT",
+   "decimals": 6
+  }
+ },
+ "items": [
+  {
+   "n": "R01",
+   "id": "AS146",
+   "tx": "0xcd6141886f274d8985d8c5ec6631bed928dc068c5c6dead721c39d43b2a4c38a",
+   "block": 53182349,
+   "tx_index": 35,
+   "time": "2026-10-28T02:20:45Z",
+   "status": 1,
+   "sender": "0xe3157fc487c8d17bc4e7dc09c8186df657f682e7",
+   "to": "0xcf77a3ba9a5ca399b7c97c74d54e5b1beb874e43",
+   "value_wei": "0",
+   "method": "0xcac88ea9",
+   "gas": {
+    "l2_wei": "1897266000000",
+    "l1_wei": "1062108341",
+    "total_wei": "1898328108341"
+   },
+   "transfers": [
+    {
+     "i": 116,
+     "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "sender": "0xe3157fc487c8d17bc4e7dc09c8186df657f682e7",
+     "recipient": "0xcdac0d6c6c59727a65f871236188350531885c43",
+     "raw": "5070000"
+    },
+    {
+     "i": 117,
+     "token": "0x4200000000000000000000000000000000000006",
+     "sender": "0xcdac0d6c6c59727a65f871236188350531885c43",
+     "recipient": "0x01784ef301d79e4b2df3a21ad9a536d4cf09a5ce",
+     "raw": "2142604048261445"
+    },
+    {
+     "i": 118,
+     "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "sender": "0xcdac0d6c6c59727a65f871236188350531885c43",
+     "recipient": "0x0cff5f2f4171db0b187ad99f05dcca08b0eebdd6",
+     "raw": "15210"
+    },
+    {
+     "i": 122,
+     "token": "0xacfe6019ed1a7dc6f7b508c02d1b04ec88cc21bf",
+     "sender": "0x01784ef301d79e4b2df3a21ad9a536d4cf09a5ce",
+     "recipient": "0x0000000000000000000000000000000000000000",
+     "raw": "196839464043716896"
+    },
+    {
+     "i": 123,
+     "token": "0x4200000000000000000000000000000000000006",
+     "sender": "0x01784ef301d79e4b2df3a21ad9a536d4cf09a5ce",
+     "recipient": "0xa283db1adeda9692653ec9c2db135cbf6c2ede62",
+     "raw": "6427812144784"
+    }
+   ],
+   "swaps": [
+    {
+     "i": 121,
+     "kind": "aerodrome_v2",
+     "market": "0xcdac0d6c6c59727a65f871236188350531885c43",
+     "token_in": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "raw_in": "5070000",
+     "token_out": "0x4200000000000000000000000000000000000006",
+     "raw_out": "2142604048261445"
+    },
+    {
+     "i": 126,
+     "kind": "aerodrome_v2",
+     "market": "0x01784ef301d79e4b2df3a21ad9a536d4cf09a5ce",
+     "token_in": "0x4200000000000000000000000000000000000006",
+     "raw_in": "2142604048261445",
+     "token_out": "0xacfe6019ed1a7dc6f7b508c02d1b04ec88cc21bf",
+     "raw_out": "196839464043716896"
+    }
+   ],
+   "undecoded_swaps": [],
+   "events": {
+    "liquidation": [],
+    "flash": [],
+    "liquidity": [],
+    "lending": [],
+    "unidentified": 0,
+    "non_erc20_transfer": 0,
+    "logs": 11
+   },
+   "sender_net": [
+    {
+     "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "raw": "-5070000"
+    }
+   ],
+   "reveal": {
+    "verifier": "not_arbitrage",
+    "preliminary": "not_arbitrage",
+    "preliminary_source": "labeller"
+   }
+  },
+  {
+   "n": "R02",
+   "id": "AS174",
+   "tx": "0xec826983f489c62e2e483773a53c38b82a70261cf47dbfb7cd22cd9b6b0345bf",
+   "block": 53182362,
+   "tx_index": 133,
+   "time": "2026-10-28T02:21:11Z",
+   "status": 1,
+   "sender": "0x666b07f5fb0ab80393a67341ed894ca48bfd212a",
+   "to": "0xae629bf1cf17cbdd1b8e9a462519f678d8b40b3f",
+   "value_wei": "0",
+   "method": "0x00000000",
+   "gas": {
+    "l2_wei": "1799691558785",
+    "l1_wei": "1459180078",
+    "total_wei": "1801150738863"
+   },
+   "transfers": [
+    {
+     "i": 395,
+     "token": "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf",
+     "sender": "0x1d6cfee6eec4688dad33e6fbb2304a9efe8be3c8",
+     "recipient": "0xae629bf1cf17cbdd1b8e9a462519f678d8b40b3f",
+     "raw": "59324"
+    },
+    {
+     "i": 396,
+     "token": "0x4200000000000000000000000000000000000006",
+     "sender": "0xae629bf1cf17cbdd1b8e9a462519f678d8b40b3f",
+     "recipient": "0x1d6cfee6eec4688dad33e6fbb2304a9efe8be3c8",
+     "raw": "20352827447587212"
+    },
+    {
+     "i": 398,
+     "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "sender": "0x26e263efdc91f0d3279e2ec2bd58a7ca5c2fce62",
+     "recipient": "0xae629bf1cf17cbdd1b8e9a462519f678d8b40b3f",
+     "raw": "48015671"
+    },
+    {
+     "i": 399,
+     "token": "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf",
+     "sender": "0xae629bf1cf17cbdd1b8e9a462519f678d8b40b3f",
+     "recipient": "0x26e263efdc91f0d3279e2ec2bd58a7ca5c2fce62",
+     "raw": "59324"
+    }
+   ],
+   "swaps": [
+    {
+     "i": 397,
+     "kind": "v3_compatible",
+     "market": "0x1d6cfee6eec4688dad33e6fbb2304a9efe8be3c8",
+     "token_in": "0x4200000000000000000000000000000000000006",
+     "raw_in": "20352827447587212",
+     "token_out": "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf",
+     "raw_out": "59324"
+    },
+    {
+     "i": 400,
+     "kind": "pancake_v3",
+     "market": "0x26e263efdc91f0d3279e2ec2bd58a7ca5c2fce62",
+     "token_in": "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf",
+     "raw_in": "59324",
+     "token_out": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "raw_out": "48015671"
+    }
+   ],
+   "undecoded_swaps": [],
+   "events": {
+    "liquidation": [],
+    "flash": [],
+    "liquidity": [],
+    "lending": [],
+    "unidentified": 0,
+    "non_erc20_transfer": 0,
+    "logs": 6
+   },
+   "sender_net": [
+    {
+     "token": "0x4200000000000000000000000000000000000006",
+     "raw": "-20352827447587212"
+    },
+    {
+     "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "raw": "48015671"
+    }
+   ],
+   "reveal": {
+    "verifier": "not_arbitrage",
+    "preliminary": "not_arbitrage",
+    "preliminary_source": "labeller"
+   }
+  },
+  {
+   "n": "R03",
+   "id": "AS060",
+   "tx": "0xef697bfc36d2243ed786fd5088ec9a430dc62b17f5abd65e4905a5357a79a484",
+   "block": 53031149,
+   "tx_index": 116,
+   "time": "2026-10-24T14:20:45Z",
+   "status": 1,
+   "sender": "0x9729585607568dcbf1f5f3802afbf5b221702932",
+   "to": "0x6ed60864fb8fb610a65af5d16cef272548bc64d6",
+   "value_wei": "0",
+   "method": "0xe32bbc9e",
+   "gas": {
+    "l2_wei": "18773232380124",
+    "l1_wei": "5751812804",
+    "total_wei": "18778984192928"
+   },
+   "transfers": [
+    {
+     "i": 353,
+     "token": "0x4200000000000000000000000000000000000006",
+     "sender": "0x5ec8fd9b09454e7e2662a2c4c0432f95e896ea79",
+     "recipient": "0x6ed60864fb8fb610a65af5d16cef272548bc64d6",
+     "raw": "39086147264703730"
+    },
+    {
+     "i": 354,
+     "token": "0xdcf5130274753c8050ab061b1a1dcbf583f5bfd0",
+     "sender": "0x5ec8fd9b09454e7e2662a2c4c0432f95e896ea79",
+     "recipient": "0x6ed60864fb8fb610a65af5d16cef272548bc64d6",
+     "raw": "1061709877982409"
+    },
+    {
+     "i": 357,
+     "token": "0x4200000000000000000000000000000000000006",
+     "sender": "0x6ed60864fb8fb610a65af5d16cef272548bc64d6",
+     "recipient": "0x8e2a9d954e7c88a00d3571eeab3d5e733a309426",
+     "raw": "26972990975312"
+    },
+    {
+     "i": 359,
+     "token": "0x4200000000000000000000000000000000000006",
+     "sender": "0x6ed60864fb8fb610a65af5d16cef272548bc64d6",
+     "recipient": "0x8e2a9d954e7c88a00d3571eeab3d5e733a309426",
+     "raw": "11710457319608"
+    },
+    {
+     "i": 361,
+     "token": "0x4200000000000000000000000000000000000006",
+     "sender": "0x6ed60864fb8fb610a65af5d16cef272548bc64d6",
+     "recipient": "0x8e2a9d954e7c88a00d3571eeab3d5e733a309426",
+     "raw": "15386859802"
+    },
+    {
+     "i": 362,
+     "token": "0xdcf5130274753c8050ab061b1a1dcbf583f5bfd0",
+     "sender": "0x6ed60864fb8fb610a65af5d16cef272548bc64d6",
+     "recipient": "0x8e2a9d954e7c88a00d3571eeab3d5e733a309426",
+     "raw": "318512963394"
+    },
+    {
+     "i": 365,
+     "token": "0x4200000000000000000000000000000000000006",
+     "sender": "0x6ed60864fb8fb610a65af5d16cef272548bc64d6",
+     "recipient": "0x3f768398d267ace37ee18a54c4f9061fe9b2d418",
+     "raw": "16143890771585071"
+    },
+    {
+     "i": 366,
+     "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "sender": "0xb4cb800910b228ed3d0834cf79d697127bbb00e5",
+     "recipient": "0x2626664c2603336e57b271c5c0b26f421741e481",
+     "raw": "37870774"
+    },
+    {
+     "i": 367,
+     "token": "0x4200000000000000000000000000000000000006",
+     "sender": "0x3f768398d267ace37ee18a54c4f9061fe9b2d418",
+     "recipient": "0xb4cb800910b228ed3d0834cf79d697127bbb00e5",
+     "raw": "16143890771585071"
+    },
+    {
+     "i": 369,
+     "token": "0xdcf5130274753c8050ab061b1a1dcbf583f5bfd0",
+     "sender": "0xe8f16fbf4eafec04bcf0c06d768e7ba325f9d6de",
+     "recipient": "0x6ed60864fb8fb610a65af5d16cef272548bc64d6",
+     "raw": "2037258519096951020"
+    },
+    {
+     "i": 370,
+     "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "sender": "0x2626664c2603336e57b271c5c0b26f421741e481",
+     "recipient": "0xe8f16fbf4eafec04bcf0c06d768e7ba325f9d6de",
+     "raw": "37870774"
+    },
+    {
+     "i": 378,
+     "token": "0x4200000000000000000000000000000000000006",
+     "sender": "0x6ed60864fb8fb610a65af5d16cef272548bc64d6",
+     "recipient": "0x5ec8fd9b09454e7e2662a2c4c0432f95e896ea79",
+     "raw": "22895650773066806"
+    },
+    {
+     "i": 379,
+     "token": "0xdcf5130274753c8050ab061b1a1dcbf583f5bfd0",
+     "sender": "0x6ed60864fb8fb610a65af5d16cef272548bc64d6",
+     "recipient": "0x5ec8fd9b09454e7e2662a2c4c0432f95e896ea79",
+     "raw": "2038319910461970035"
+    },
+    {
+     "i": 386,
+     "token": "0x4200000000000000000000000000000000000006",
+     "sender": "0x6ed60864fb8fb610a65af5d16cef272548bc64d6",
+     "recipient": "0xf36dd6bc8962808185130861bd757701c742edae",
+     "raw": "7906884897131"
+    }
+   ],
+   "swaps": [
+    {
+     "i": 368,
+     "kind": "v3_compatible",
+     "market": "0xb4cb800910b228ed3d0834cf79d697127bbb00e5",
+     "token_in": "0x4200000000000000000000000000000000000006",
+     "raw_in": "16143890771585071",
+     "token_out": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "raw_out": "37870774"
+    },
+    {
+     "i": 371,
+     "kind": "v3_compatible",
+     "market": "0xe8f16fbf4eafec04bcf0c06d768e7ba325f9d6de",
+     "token_in": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "raw_in": "37870774",
+     "token_out": "0xdcf5130274753c8050ab061b1a1dcbf583f5bfd0",
+     "raw_out": "2037258519096951020"
+    }
+   ],
+   "undecoded_swaps": [],
+   "events": {
+    "liquidation": [],
+    "flash": [],
+    "liquidity": [
+     "V3 Burn",
+     "V3 Collect",
+     "V3 Mint"
+    ],
+    "lending": [],
+    "unidentified": 9,
+    "non_erc20_transfer": 4,
+    "logs": 41
+   },
+   "sender_net": [],
+   "reveal": {
+    "verifier": "hold",
+    "preliminary": "lp_redemption",
+    "preliminary_source": "labeller"
+   }
+  },
+  {
+   "n": "R04",
+   "id": "AS010",
+   "tx": "0xa7c56aa3020f619fa11194c3669a0f0b9cbac207d31997b9e75468078c2f35bc",
+   "block": 52890750,
+   "tx_index": 45,
+   "time": "2026-10-21T08:20:47Z",
+   "status": 1,
+   "sender": "0xe3157fc487c8d17bc4e7dc09c8186df657f682e7",
+   "to": "0xcf77a3ba9a5ca399b7c97c74d54e5b1beb874e43",
+   "value_wei": "0",
+   "method": "0xcac88ea9",
+   "gas": {
+    "l2_wei": "1897266000000",
+    "l1_wei": "665680256",
+    "total_wei": "1897931680256"
+   },
+   "transfers": [
+    {
+     "i": 166,
+     "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "sender": "0xe3157fc487c8d17bc4e7dc09c8186df657f682e7",
+     "recipient": "0xcdac0d6c6c59727a65f871236188350531885c43",
+     "raw": "5070000"
+    },
+    {
+     "i": 167,
+     "token": "0x4200000000000000000000000000000000000006",
+     "sender": "0xcdac0d6c6c59727a65f871236188350531885c43",
+     "recipient": "0x01784ef301d79e4b2df3a21ad9a536d4cf09a5ce",
+     "raw": "2063183089198154"
+    },
+    {
+     "i": 168,
+     "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "sender": "0xcdac0d6c6c59727a65f871236188350531885c43",
+     "recipient": "0x0cff5f2f4171db0b187ad99f05dcca08b0eebdd6",
+     "raw": "15210"
+    },
+    {
+     "i": 172,
+     "token": "0xacfe6019ed1a7dc6f7b508c02d1b04ec88cc21bf",
+     "sender": "0x01784ef301d79e4b2df3a21ad9a536d4cf09a5ce",
+     "recipient": "0x0000000000000000000000000000000000000000",
+     "raw": "196690119362724309"
+    },
+    {
+     "i": 173,
+     "token": "0x4200000000000000000000000000000000000006",
+     "sender": "0x01784ef301d79e4b2df3a21ad9a536d4cf09a5ce",
+     "recipient": "0xa283db1adeda9692653ec9c2db135cbf6c2ede62",
+     "raw": "6189549267594"
+    }
+   ],
+   "swaps": [
+    {
+     "i": 171,
+     "kind": "aerodrome_v2",
+     "market": "0xcdac0d6c6c59727a65f871236188350531885c43",
+     "token_in": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "raw_in": "5070000",
+     "token_out": "0x4200000000000000000000000000000000000006",
+     "raw_out": "2063183089198154"
+    },
+    {
+     "i": 176,
+     "kind": "aerodrome_v2",
+     "market": "0x01784ef301d79e4b2df3a21ad9a536d4cf09a5ce",
+     "token_in": "0x4200000000000000000000000000000000000006",
+     "raw_in": "2063183089198154",
+     "token_out": "0xacfe6019ed1a7dc6f7b508c02d1b04ec88cc21bf",
+     "raw_out": "196690119362724309"
+    }
+   ],
+   "undecoded_swaps": [],
+   "events": {
+    "liquidation": [],
+    "flash": [],
+    "liquidity": [],
+    "lending": [],
+    "unidentified": 0,
+    "non_erc20_transfer": 0,
+    "logs": 11
+   },
+   "sender_net": [
+    {
+     "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "raw": "-5070000"
+    }
+   ],
+   "reveal": {
+    "verifier": "not_arbitrage",
+    "preliminary": "not_arbitrage",
+    "preliminary_source": "labeller"
+   }
+  },
+  {
+   "n": "R05",
+   "id": "AS020",
+   "tx": "0xfa7acb63091ff09738f1f4b36c0ed917abd9f11c16bff7afa627f5037e58b8c2",
+   "block": 52890758,
+   "tx_index": 77,
+   "time": "2026-10-21T08:21:03Z",
+   "status": 1,
+   "sender": "0x4381045063b19a615a272733fa6b5f169b622646",
+   "to": "0xb92fe925dc43a0ecde6c8b1a2709c170ec4fff4f",
+   "value_wei": "89693631296674856",
+   "method": "0xcd6e13f7",
+   "gas": {
+    "l2_wei": "2280924000000",
+    "l1_wei": "1649489809",
+    "total_wei": "2282573489809"
+   },
+   "transfers": [
+    {
+     "i": 282,
+     "token": "0xbaa5cc21fd487b8fcc2f632f3f4e8d37262a0842",
+     "sender": "0xb5f0b4ae66c14f7efaa9aa1468e8fc536a3e288c",
+     "recipient": "0x939e398d2c31b0757d009222de99c6e461d3de15",
+     "raw": "89884921979960097105"
+    },
+    {
+     "i": 283,
+     "token": "0x4200000000000000000000000000000000000006",
+     "sender": "0x939e398d2c31b0757d009222de99c6e461d3de15",
+     "recipient": "0xb5f0b4ae66c14f7efaa9aa1468e8fc536a3e288c",
+     "raw": "85612355512335427"
+    },
+    {
+     "i": 285,
+     "token": "0xbaa5cc21fd487b8fcc2f632f3f4e8d37262a0842",
+     "sender": "0x9eaaabe267a8b3c1ba081a2866fa9ea22f84680d",
+     "recipient": "0x939e398d2c31b0757d009222de99c6e461d3de15",
+     "raw": "4293786100902495697"
+    },
+    {
+     "i": 286,
+     "token": "0x4200000000000000000000000000000000000006",
+     "sender": "0x939e398d2c31b0757d009222de99c6e461d3de15",
+     "recipient": "0x9eaaabe267a8b3c1ba081a2866fa9ea22f84680d",
+     "raw": "4081275784339429"
+    },
+    {
+     "i": 288,
+     "token": "0xbaa5cc21fd487b8fcc2f632f3f4e8d37262a0842",
+     "sender": "0x939e398d2c31b0757d009222de99c6e461d3de15",
+     "recipient": "0xb92fe925dc43a0ecde6c8b1a2709c170ec4fff4f",
+     "raw": "94178708080862592802"
+    },
+    {
+     "i": 291,
+     "token": "0xbaa5cc21fd487b8fcc2f632f3f4e8d37262a0842",
+     "sender": "0xb92fe925dc43a0ecde6c8b1a2709c170ec4fff4f",
+     "recipient": "0x5a7affa65495c2d6a13e7e22cff6ca10099a0118",
+     "raw": "94178708080862592802"
+    }
+   ],
+   "swaps": [
+    {
+     "i": 284,
+     "kind": "v3_compatible",
+     "market": "0xb5f0b4ae66c14f7efaa9aa1468e8fc536a3e288c",
+     "token_in": "0x4200000000000000000000000000000000000006",
+     "raw_in": "85612355512335427",
+     "token_out": "0xbaa5cc21fd487b8fcc2f632f3f4e8d37262a0842",
+     "raw_out": "89884921979960097105"
+    },
+    {
+     "i": 287,
+     "kind": "v3_compatible",
+     "market": "0x9eaaabe267a8b3c1ba081a2866fa9ea22f84680d",
+     "token_in": "0x4200000000000000000000000000000000000006",
+     "raw_in": "4081275784339429",
+     "token_out": "0xbaa5cc21fd487b8fcc2f632f3f4e8d37262a0842",
+     "raw_out": "4293786100902495697"
+    }
+   ],
+   "undecoded_swaps": [],
+   "events": {
+    "liquidation": [],
+    "flash": [],
+    "liquidity": [],
+    "lending": [],
+    "unidentified": 5,
+    "non_erc20_transfer": 0,
+    "logs": 14
+   },
+   "sender_net": [],
+   "reveal": {
+    "verifier": "hold",
+    "preliminary": "not_arbitrage",
+    "preliminary_source": "labeller"
+   }
+  },
+  {
+   "n": "R06",
+   "id": "AS092",
+   "tx": "0x372144fb05bec74b5cae9e34f6f22dce7001f41067969908940a04d4d12592c2",
+   "block": 53031156,
+   "tx_index": 298,
+   "time": "2026-10-24T14:20:59Z",
+   "status": 1,
+   "sender": "0x207c2407d487548738d69fb56e22f66e898f398b",
+   "to": "0x4d4454cfaaa011cc3a8c3527a4d59430860c70e6",
+   "value_wei": "0",
+   "method": "0x1e60ec64",
+   "gas": {
+    "l2_wei": "4161675602799",
+    "l1_wei": "1450759673",
+    "total_wei": "4163126362472"
+   },
+   "transfers": [
+    {
+     "i": 869,
+     "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "sender": "0xf1cacd7e005b9337c58aae77bc88d93c635cdf4d",
+     "recipient": "0x4d4454cfaaa011cc3a8c3527a4d59430860c70e6",
+     "raw": "22311522"
+    },
+    {
+     "i": 870,
+     "token": "0x853a7c99227499dba9db8c3a02aa691afdebf841",
+     "sender": "0xf2c832b6999f0246ed504c69ac1bfb97de0b8d50",
+     "recipient": "0xf1cacd7e005b9337c58aae77bc88d93c635cdf4d",
+     "raw": "1477126552523258468177"
+    },
+    {
+     "i": 871,
+     "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "sender": "0x4d4454cfaaa011cc3a8c3527a4d59430860c70e6",
+     "recipient": "0xf2c832b6999f0246ed504c69ac1bfb97de0b8d50",
+     "raw": "22299950"
+    }
+   ],
+   "swaps": [
+    {
+     "i": 872,
+     "kind": "v3_compatible",
+     "market": "0xf2c832b6999f0246ed504c69ac1bfb97de0b8d50",
+     "token_in": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "raw_in": "22299950",
+     "token_out": "0x853a7c99227499dba9db8c3a02aa691afdebf841",
+     "raw_out": "1477126552523258468177"
+    },
+    {
+     "i": 873,
+     "kind": "pancake_v3",
+     "market": "0xf1cacd7e005b9337c58aae77bc88d93c635cdf4d",
+     "token_in": "0x853a7c99227499dba9db8c3a02aa691afdebf841",
+     "raw_in": "1477126552523258468177",
+     "token_out": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "raw_out": "22311522"
+    }
+   ],
+   "undecoded_swaps": [],
+   "events": {
+    "liquidation": [],
+    "flash": [],
+    "liquidity": [],
+    "lending": [],
+    "unidentified": 0,
+    "non_erc20_transfer": 0,
+    "logs": 5
+   },
+   "sender_net": [
+    {
+     "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "raw": "11572"
+    }
+   ],
+   "reveal": {
+    "verifier": "arbitrage_validated",
+    "preliminary": "arbitrage",
+    "preliminary_source": "labeller"
+   }
+  },
+  {
+   "n": "R07",
+   "id": "AS044",
+   "tx": "0x73ffdf4c4784baf6a30216e97a8fc44e0f9d99a97241687b9082488ef154dc58",
+   "block": 53031145,
+   "tx_index": 62,
+   "time": "2026-10-24T14:20:37Z",
+   "status": 1,
+   "sender": "0xb1d3cb12f2757f41f16f89d2bbe4c7fb7e36712d",
+   "to": "0x7a22cc4d1030a45405bd96fdf6bcae9e10b4b8ee",
+   "value_wei": "0",
+   "method": "0x6a415b29",
+   "gas": {
+    "l2_wei": "26910197438772",
+    "l1_wei": "2264627756",
+    "total_wei": "26912462066528"
+   },
+   "transfers": [
+    {
+     "i": 148,
+     "token": "0x6cdda0e730744dc6ff67654b35350adad05ecee7",
+     "sender": "0x0000000000000000000000000000000000000000",
+     "recipient": "0x8c37f30f3c8fd48beddb14086fa5148291d422c3",
+     "raw": "20613066231864859"
+    },
+    {
+     "i": 149,
+     "token": "0x6cdda0e730744dc6ff67654b35350adad05ecee7",
+     "sender": "0x8c37f30f3c8fd48beddb14086fa5148291d422c3",
+     "recipient": "0x0000000000000000000000000000000000000000",
+     "raw": "20613066231864859"
+    },
+    {
+     "i": 150,
+     "token": "0x3f5bf3edac59d650d8fdf9657a71f2f904a3a4ee",
+     "sender": "0x0000000000000000000000000000000000000000",
+     "recipient": "0x7a22cc4d1030a45405bd96fdf6bcae9e10b4b8ee",
+     "raw": "20613066231864859"
+    },
+    {
+     "i": 151,
+     "token": "0x3f5bf3edac59d650d8fdf9657a71f2f904a3a4ee",
+     "sender": "0x0000000000000000000000000000000000000000",
+     "recipient": "0x9beb95cced809c0667bbb6577ee4066ac5cc1156",
+     "raw": "1030653311593242"
+    },
+    {
+     "i": 159,
+     "token": "0x3f5bf3edac59d650d8fdf9657a71f2f904a3a4ee",
+     "sender": "0x7a22cc4d1030a45405bd96fdf6bcae9e10b4b8ee",
+     "recipient": "0xb3b87f33754be6ff81fda3de485642261c966e1a",
+     "raw": "20613066231864859"
+    },
+    {
+     "i": 160,
+     "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "sender": "0xd0acf293547457fb4fe9ee32ca93e89497626816",
+     "recipient": "0xb3b87f33754be6ff81fda3de485642261c966e1a",
+     "raw": "14158"
+    },
+    {
+     "i": 161,
+     "token": "0x3f5bf3edac59d650d8fdf9657a71f2f904a3a4ee",
+     "sender": "0xb3b87f33754be6ff81fda3de485642261c966e1a",
+     "recipient": "0xd0acf293547457fb4fe9ee32ca93e89497626816",
+     "raw": "20613066231864859"
+    },
+    {
+     "i": 164,
+     "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "sender": "0xb3b87f33754be6ff81fda3de485642261c966e1a",
+     "recipient": "0x7a22cc4d1030a45405bd96fdf6bcae9e10b4b8ee",
+     "raw": "14158"
+    },
+    {
+     "i": 175,
+     "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "sender": "0x868eed6bad4bd368cd053b766f84cc727697589a",
+     "recipient": "0x7a22cc4d1030a45405bd96fdf6bcae9e10b4b8ee",
+     "raw": "158972384"
+    },
+    {
+     "i": 182,
+     "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "sender": "0x7a22cc4d1030a45405bd96fdf6bcae9e10b4b8ee",
+     "recipient": "0xb3b87f33754be6ff81fda3de485642261c966e1a",
+     "raw": "5102121"
+    },
+    {
+     "i": 183,
+     "token": "0x311935cd80b76769bf2ecc9d8ab7635b2139cf82",
+     "sender": "0x868eed6bad4bd368cd053b766f84cc727697589a",
+     "recipient": "0xb3b87f33754be6ff81fda3de485642261c966e1a",
+     "raw": "49750947"
+    },
+    {
+     "i": 184,
+     "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "sender": "0xb3b87f33754be6ff81fda3de485642261c966e1a",
+     "recipient": "0x868eed6bad4bd368cd053b766f84cc727697589a",
+     "raw": "5000078"
+    },
+    {
+     "i": 186,
+     "token": "0x311935cd80b76769bf2ecc9d8ab7635b2139cf82",
+     "sender": "0xb30540172f1b37d1ee1d109e49f883e935e69219",
+     "recipient": "0xb3b87f33754be6ff81fda3de485642261c966e1a",
+     "raw": "1015224"
+    },
+    {
+     "i": 187,
+     "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "sender": "0xb3b87f33754be6ff81fda3de485642261c966e1a",
+     "recipient": "0xb30540172f1b37d1ee1d109e49f883e935e69219",
+     "raw": "102042"
+    },
+    {
+     "i": 190,
+     "token": "0x311935cd80b76769bf2ecc9d8ab7635b2139cf82",
+     "sender": "0xb3b87f33754be6ff81fda3de485642261c966e1a",
+     "recipient": "0x7a22cc4d1030a45405bd96fdf6bcae9e10b4b8ee",
+     "raw": "50766171"
+    },
+    {
+     "i": 193,
+     "token": "0x311935cd80b76769bf2ecc9d8ab7635b2139cf82",
+     "sender": "0x7a22cc4d1030a45405bd96fdf6bcae9e10b4b8ee",
+     "recipient": "0x868eed6bad4bd368cd053b766f84cc727697589a",
+     "raw": "44534800"
+    },
+    {
+     "i": 194,
+     "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "sender": "0x7a22cc4d1030a45405bd96fdf6bcae9e10b4b8ee",
+     "recipient": "0x868eed6bad4bd368cd053b766f84cc727697589a",
+     "raw": "153914533"
+    }
+   ],
+   "swaps": [
+    {
+     "i": 162,
+     "kind": "v3_compatible",
+     "market": "0xd0acf293547457fb4fe9ee32ca93e89497626816",
+     "token_in": "0x3f5bf3edac59d650d8fdf9657a71f2f904a3a4ee",
+     "raw_in": "20613066231864859",
+     "token_out": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "raw_out": "14158"
+    },
+    {
+     "i": 185,
+     "kind": "v3_compatible",
+     "market": "0x868eed6bad4bd368cd053b766f84cc727697589a",
+     "token_in": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "raw_in": "5000078",
+     "token_out": "0x311935cd80b76769bf2ecc9d8ab7635b2139cf82",
+     "raw_out": "49750947"
+    },
+    {
+     "i": 188,
+     "kind": "v3_compatible",
+     "market": "0xb30540172f1b37d1ee1d109e49f883e935e69219",
+     "token_in": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "raw_in": "102042",
+     "token_out": "0x311935cd80b76769bf2ecc9d8ab7635b2139cf82",
+     "raw_out": "1015224"
+    }
+   ],
+   "undecoded_swaps": [],
+   "events": {
+    "liquidation": [],
+    "flash": [],
+    "liquidity": [
+     "V3 Burn",
+     "V3 Collect",
+     "V3 Burn",
+     "V3 Collect",
+     "V3 Mint",
+     "V3 Burn",
+     "V3 Collect"
+    ],
+    "lending": [],
+    "unidentified": 22,
+    "non_erc20_transfer": 4,
+    "logs": 61
+   },
+   "sender_net": [
+    {
+     "token": "0x311935cd80b76769bf2ecc9d8ab7635b2139cf82",
+     "raw": "6231371"
+    },
+    {
+     "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "raw": "-30112"
+    }
+   ],
+   "reveal": {
+    "verifier": "hold",
+    "preliminary": "lp_redemption",
+    "preliminary_source": "labeller"
+   }
+  },
+  {
+   "n": "R08",
+   "id": "AS007",
+   "tx": "0xcc72881e888257258229716afea2b8c7ff793928b194adfd40ab659d2360692e",
+   "block": 52890748,
+   "tx_index": 63,
+   "time": "2026-10-21T08:20:43Z",
+   "status": 1,
+   "sender": "0x0e2a5a09ae0028b797c2a7172cd6f50d3ea62f4c",
+   "to": "0x563203867b12cf2405f415042db11f6fa9fb937b",
+   "value_wei": "0",
+   "method": "0x00bbeac2",
+   "gas": {
+    "l2_wei": "823250696625",
+    "l1_wei": "420042629",
+    "total_wei": "823670739254"
+   },
+   "transfers": [
+    {
+     "i": 306,
+     "token": "0x4200000000000000000000000000000000000006",
+     "sender": "0x563203867b12cf2405f415042db11f6fa9fb937b",
+     "recipient": "0x498581ff718922c3f8e6a244956af099b2652b2b",
+     "raw": "192014165108571"
+    }
+   ],
+   "swaps": [
+    {
+     "i": 303,
+     "kind": "uniswap_v4",
+     "market": "0x498581ff718922c3f8e6a244956af099b2652b2b",
+     "token_in": "0x4200000000000000000000000000000000000006",
+     "raw_in": "192014165108571",
+     "token_out": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "raw_out": "472553"
+    },
+    {
+     "i": 304,
+     "kind": "uniswap_v4",
+     "market": "0x498581ff718922c3f8e6a244956af099b2652b2b",
+     "token_in": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "raw_in": "472553",
+     "token_out": "0x0000000000000000000000000000000000000000",
+     "raw_out": "193119691392115"
+    }
+   ],
+   "undecoded_swaps": [],
+   "events": {
+    "liquidation": [],
+    "flash": [],
+    "liquidity": [],
+    "lending": [],
+    "unidentified": 0,
+    "non_erc20_transfer": 0,
+    "logs": 4
+   },
+   "sender_net": [
+    {
+     "token": "0x4200000000000000000000000000000000000006",
+     "raw": "-192014165108571"
+    }
+   ],
+   "reveal": {
+    "verifier": "arbitrage_validated",
+    "preliminary": "arbitrage",
+    "preliminary_source": "adjudicated"
+   }
+  },
+  {
+   "n": "R09",
+   "id": "AS021",
+   "tx": "0x3454a143d3569ce21b12ec7b66116fd3cc0ab1db44637c1cf33449017860d206",
+   "block": 52890758,
+   "tx_index": 123,
+   "time": "2026-10-21T08:21:03Z",
+   "status": 1,
+   "sender": "0xc469df23aaf4c3faf122c11f7f34c5d342689f4c",
+   "to": "0x0000000000001ff3684f28c67538d4d072c22734",
+   "value_wei": "0",
+   "method": "0x2213bc0b",
+   "gas": {
+    "l2_wei": "2121810000000",
+    "l1_wei": "2057738676",
+    "total_wei": "2123867738676"
+   },
+   "transfers": [
+    {
+     "i": 609,
+     "token": "0xecff4d80f54cf55c626e52f304a8891645961e72",
+     "sender": "0xc469df23aaf4c3faf122c11f7f34c5d342689f4c",
+     "recipient": "0x7d6839415693801e94cdc4a7d732c9a3fdbbd1d7",
+     "raw": "20808730000"
+    },
+    {
+     "i": 610,
+     "token": "0xecff4d80f54cf55c626e52f304a8891645961e72",
+     "sender": "0x7d6839415693801e94cdc4a7d732c9a3fdbbd1d7",
+     "recipient": "0xf65d8d39f5e2b85ccd34e6a74f09cea922d3ede1",
+     "raw": "20808730000"
+    },
+    {
+     "i": 611,
+     "token": "0x4200000000000000000000000000000000000006",
+     "sender": "0xf65d8d39f5e2b85ccd34e6a74f09cea922d3ede1",
+     "recipient": "0x7d6839415693801e94cdc4a7d732c9a3fdbbd1d7",
+     "raw": "506983274739699"
+    },
+    {
+     "i": 612,
+     "token": "0xecff4d80f54cf55c626e52f304a8891645961e72",
+     "sender": "0xf65d8d39f5e2b85ccd34e6a74f09cea922d3ede1",
+     "recipient": "0xea2186ff04894ce9a5825ed1ca34d3004da9533f",
+     "raw": "62426190"
+    },
+    {
+     "i": 616,
+     "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "sender": "0x72ab388e2e2f6facef59e3c3fa2c4e29011c2d38",
+     "recipient": "0x7d6839415693801e94cdc4a7d732c9a3fdbbd1d7",
+     "raw": "1242822"
+    },
+    {
+     "i": 617,
+     "token": "0x4200000000000000000000000000000000000006",
+     "sender": "0x7d6839415693801e94cdc4a7d732c9a3fdbbd1d7",
+     "recipient": "0x72ab388e2e2f6facef59e3c3fa2c4e29011c2d38",
+     "raw": "506983274739699"
+    },
+    {
+     "i": 619,
+     "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "sender": "0x7d6839415693801e94cdc4a7d732c9a3fdbbd1d7",
+     "recipient": "0xad01c20d5886137e056775af56915de824c8fce5",
+     "raw": "1864"
+    },
+    {
+     "i": 620,
+     "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "sender": "0x7d6839415693801e94cdc4a7d732c9a3fdbbd1d7",
+     "recipient": "0xc469df23aaf4c3faf122c11f7f34c5d342689f4c",
+     "raw": "1240958"
+    }
+   ],
+   "swaps": [
+    {
+     "i": 615,
+     "kind": "aerodrome_v2",
+     "market": "0xf65d8d39f5e2b85ccd34e6a74f09cea922d3ede1",
+     "token_in": "0xecff4d80f54cf55c626e52f304a8891645961e72",
+     "raw_in": "20808730000",
+     "token_out": "0x4200000000000000000000000000000000000006",
+     "raw_out": "506983274739699"
+    },
+    {
+     "i": 618,
+     "kind": "pancake_v3",
+     "market": "0x72ab388e2e2f6facef59e3c3fa2c4e29011c2d38",
+     "token_in": "0x4200000000000000000000000000000000000006",
+     "raw_in": "506983274739699",
+     "token_out": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "raw_out": "1242822"
+    }
+   ],
+   "undecoded_swaps": [],
+   "events": {
+    "liquidation": [],
+    "flash": [],
+    "liquidity": [],
+    "lending": [],
+    "unidentified": 0,
+    "non_erc20_transfer": 0,
+    "logs": 12
+   },
+   "sender_net": [
+    {
+     "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "raw": "1240958"
+    },
+    {
+     "token": "0xecff4d80f54cf55c626e52f304a8891645961e72",
+     "raw": "-20808730000"
+    }
+   ],
+   "reveal": {
+    "verifier": "not_arbitrage",
+    "preliminary": "not_arbitrage",
+    "preliminary_source": "labeller"
+   }
+  },
+  {
+   "n": "R10",
+   "id": "AS065",
+   "tx": "0x8f3ed90494313003eac0abfc2e89a35294bd657d246b10bf76bdf9f054922cbc",
+   "block": 53031151,
+   "tx_index": 89,
+   "time": "2026-10-24T14:20:49Z",
+   "status": 1,
+   "sender": "0x4b82847c82087ea19418bed079966810f64f39f4",
+   "to": "0x6ed60864fb8fb610a65af5d16cef272548bc64d6",
+   "value_wei": "0",
+   "method": "0xe32bbc9e",
+   "gas": {
+    "l2_wei": "18642690467028",
+    "l1_wei": "5758594876",
+    "total_wei": "18648449061904"
+   },
+   "transfers": [
+    {
+     "i": 592,
+     "token": "0x4200000000000000000000000000000000000006",
+     "sender": "0x5ec8fd9b09454e7e2662a2c4c0432f95e896ea79",
+     "recipient": "0x6ed60864fb8fb610a65af5d16cef272548bc64d6",
+     "raw": "40912302988530462"
+    },
+    {
+     "i": 593,
+     "token": "0xdcf5130274753c8050ab061b1a1dcbf583f5bfd0",
+     "sender": "0x5ec8fd9b09454e7e2662a2c4c0432f95e896ea79",
+     "recipient": "0x6ed60864fb8fb610a65af5d16cef272548bc64d6",
+     "raw": "1107941284362382"
+    },
+    {
+     "i": 596,
+     "token": "0x4200000000000000000000000000000000000006",
+     "sender": "0x6ed60864fb8fb610a65af5d16cef272548bc64d6",
+     "recipient": "0x8e2a9d954e7c88a00d3571eeab3d5e733a309426",
+     "raw": "25780719359262"
+    },
+    {
+     "i": 598,
+     "token": "0x4200000000000000000000000000000000000006",
+     "sender": "0x6ed60864fb8fb610a65af5d16cef272548bc64d6",
+     "recipient": "0x8e2a9d954e7c88a00d3571eeab3d5e733a309426",
+     "raw": "12257767531517"
+    },
+    {
+     "i": 600,
+     "token": "0x4200000000000000000000000000000000000006",
+     "sender": "0x6ed60864fb8fb610a65af5d16cef272548bc64d6",
+     "recipient": "0x8e2a9d954e7c88a00d3571eeab3d5e733a309426",
+     "raw": "15923365041"
+    },
+    {
+     "i": 601,
+     "token": "0xdcf5130274753c8050ab061b1a1dcbf583f5bfd0",
+     "sender": "0x6ed60864fb8fb610a65af5d16cef272548bc64d6",
+     "recipient": "0x8e2a9d954e7c88a00d3571eeab3d5e733a309426",
+     "raw": "332382385308"
+    },
+    {
+     "i": 604,
+     "token": "0x4200000000000000000000000000000000000006",
+     "sender": "0x6ed60864fb8fb610a65af5d16cef272548bc64d6",
+     "recipient": "0x3f768398d267ace37ee18a54c4f9061fe9b2d418",
+     "raw": "16899210996268219"
+    },
+    {
+     "i": 605,
+     "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "sender": "0xb4cb800910b228ed3d0834cf79d697127bbb00e5",
+     "recipient": "0x2626664c2603336e57b271c5c0b26f421741e481",
+     "raw": "39649809"
+    },
+    {
+     "i": 606,
+     "token": "0x4200000000000000000000000000000000000006",
+     "sender": "0x3f768398d267ace37ee18a54c4f9061fe9b2d418",
+     "recipient": "0xb4cb800910b228ed3d0834cf79d697127bbb00e5",
+     "raw": "16899210996268219"
+    },
+    {
+     "i": 608,
+     "token": "0xdcf5130274753c8050ab061b1a1dcbf583f5bfd0",
+     "sender": "0xe8f16fbf4eafec04bcf0c06d768e7ba325f9d6de",
+     "recipient": "0x6ed60864fb8fb610a65af5d16cef272548bc64d6",
+     "raw": "2132937860085592851"
+    },
+    {
+     "i": 609,
+     "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "sender": "0x2626664c2603336e57b271c5c0b26f421741e481",
+     "recipient": "0xe8f16fbf4eafec04bcf0c06d768e7ba325f9d6de",
+     "raw": "39649809"
+    },
+    {
+     "i": 617,
+     "token": "0x4200000000000000000000000000000000000006",
+     "sender": "0x6ed60864fb8fb610a65af5d16cef272548bc64d6",
+     "recipient": "0x5ec8fd9b09454e7e2662a2c4c0432f95e896ea79",
+     "raw": "23970898552774836"
+    },
+    {
+     "i": 618,
+     "token": "0xdcf5130274753c8050ab061b1a1dcbf583f5bfd0",
+     "sender": "0x6ed60864fb8fb610a65af5d16cef272548bc64d6",
+     "recipient": "0x5ec8fd9b09454e7e2662a2c4c0432f95e896ea79",
+     "raw": "2134045468987569925"
+    },
+    {
+     "i": 625,
+     "token": "0x4200000000000000000000000000000000000006",
+     "sender": "0x6ed60864fb8fb610a65af5d16cef272548bc64d6",
+     "recipient": "0xf36dd6bc8962808185130861bd757701c742edae",
+     "raw": "4139029231587"
+    }
+   ],
+   "swaps": [
+    {
+     "i": 607,
+     "kind": "v3_compatible",
+     "market": "0xb4cb800910b228ed3d0834cf79d697127bbb00e5",
+     "token_in": "0x4200000000000000000000000000000000000006",
+     "raw_in": "16899210996268219",
+     "token_out": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "raw_out": "39649809"
+    },
+    {
+     "i": 610,
+     "kind": "v3_compatible",
+     "market": "0xe8f16fbf4eafec04bcf0c06d768e7ba325f9d6de",
+     "token_in": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "raw_in": "39649809",
+     "token_out": "0xdcf5130274753c8050ab061b1a1dcbf583f5bfd0",
+     "raw_out": "2132937860085592851"
+    }
+   ],
+   "undecoded_swaps": [],
+   "events": {
+    "liquidation": [],
+    "flash": [],
+    "liquidity": [
+     "V3 Burn",
+     "V3 Collect",
+     "V3 Mint"
+    ],
+    "lending": [],
+    "unidentified": 9,
+    "non_erc20_transfer": 4,
+    "logs": 41
+   },
+   "sender_net": [],
+   "reveal": {
+    "verifier": "hold",
+    "preliminary": "lp_redemption",
+    "preliminary_source": "labeller"
+   }
+  },
+  {
+   "n": "R11",
+   "id": "AS054",
+   "tx": "0x8db76b8308965f8c33f32db3e11483d9882c773fd4d1ea21242ff39a915a087a",
+   "block": 53031148,
+   "tx_index": 113,
+   "time": "2026-10-24T14:20:43Z",
+   "status": 1,
+   "sender": "0x40555647f03d44b09c918aed5e9df5d558e78ed1",
+   "to": "0x5ff137d4b0fdcd49dca30c7cf57e578a026d2789",
+   "value_wei": "0",
+   "method": "0x1fad948c",
+   "gas": {
+    "l2_wei": "6645461306470",
+    "l1_wei": "7521933712",
+    "total_wei": "6652983240182"
+   },
+   "transfers": [
+    {
+     "i": 365,
+     "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "sender": "0x325a4af669032b6b1296c3084f8070d04f9ad581",
+     "recipient": "0x49a4bce71bf19cdaddff33c3ed68d0a11fc5b72e",
+     "raw": "4760000"
+    },
+    {
+     "i": 367,
+     "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "sender": "0x49a4bce71bf19cdaddff33c3ed68d0a11fc5b72e",
+     "recipient": "0x111116058b9828cdcdd810c502b925c14f34ca11",
+     "raw": "4760000"
+    },
+    {
+     "i": 368,
+     "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "sender": "0x111116058b9828cdcdd810c502b925c14f34ca11",
+     "recipient": "0x1b433fe555af6016a48ce82548ed77849b9832d8",
+     "raw": "1618400"
+    },
+    {
+     "i": 369,
+     "token": "0x4200000000000000000000000000000000000006",
+     "sender": "0x1b433fe555af6016a48ce82548ed77849b9832d8",
+     "recipient": "0x111116058b9828cdcdd810c502b925c14f34ca11",
+     "raw": "691020466261861"
+    },
+    {
+     "i": 371,
+     "token": "0x4200000000000000000000000000000000000006",
+     "sender": "0xb27f110571c96b8271d91ad42d33a391a75e6030",
+     "recipient": "0x111116058b9828cdcdd810c502b925c14f34ca11",
+     "raw": "1339637856778703"
+    },
+    {
+     "i": 372,
+     "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "sender": "0x111116058b9828cdcdd810c502b925c14f34ca11",
+     "recipient": "0xb27f110571c96b8271d91ad42d33a391a75e6030",
+     "raw": "3141600"
+    },
+    {
+     "i": 374,
+     "token": "0x532f27101965dd16442e59d40670faf5ebb142e4",
+     "sender": "0x4e829f8a5213c42535ab84aa40bd4adcce9cba02",
+     "recipient": "0x111111125421ca6dc452d289314280a0f8842a65",
+     "raw": "1023818300931394872045"
+    },
+    {
+     "i": 375,
+     "token": "0x4200000000000000000000000000000000000006",
+     "sender": "0x111116058b9828cdcdd810c502b925c14f34ca11",
+     "recipient": "0x4e829f8a5213c42535ab84aa40bd4adcce9cba02",
+     "raw": "2030658323040564"
+    },
+    {
+     "i": 377,
+     "token": "0x532f27101965dd16442e59d40670faf5ebb142e4",
+     "sender": "0x111111125421ca6dc452d289314280a0f8842a65",
+     "recipient": "0x49a4bce71bf19cdaddff33c3ed68d0a11fc5b72e",
+     "raw": "1023818300931394872045"
+    }
+   ],
+   "swaps": [
+    {
+     "i": 373,
+     "kind": "v3_compatible",
+     "market": "0xb27f110571c96b8271d91ad42d33a391a75e6030",
+     "token_in": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "raw_in": "3141600",
+     "token_out": "0x4200000000000000000000000000000000000006",
+     "raw_out": "1339637856778703"
+    },
+    {
+     "i": 376,
+     "kind": "v3_compatible",
+     "market": "0x4e829f8a5213c42535ab84aa40bd4adcce9cba02",
+     "token_in": "0x4200000000000000000000000000000000000006",
+     "raw_in": "2030658323040564",
+     "token_out": "0x532f27101965dd16442e59d40670faf5ebb142e4",
+     "raw_out": "1023818300931394872045"
+    }
+   ],
+   "undecoded_swaps": [],
+   "events": {
+    "liquidation": [],
+    "flash": [],
+    "liquidity": [],
+    "lending": [],
+    "unidentified": 5,
+    "non_erc20_transfer": 0,
+    "logs": 17
+   },
+   "sender_net": [],
+   "reveal": {
+    "verifier": "hold",
+    "preliminary": "not_arbitrage",
+    "preliminary_source": "labeller"
+   }
+  },
+  {
+   "n": "R12",
+   "id": "AS124",
+   "tx": "0xd96256ee5b25fb22690983572546ed474a4b2a9e8e278653b6f485db70b98809",
+   "block": 53031162,
+   "tx_index": 167,
+   "time": "2026-10-24T14:21:11Z",
+   "status": 1,
+   "sender": "0x38abb03bed1afe13e3113cb273cfc5bf83d361c2",
+   "to": "0x5a07e25d4fab8472bd257be91eaf13a7a16fb37b",
+   "value_wei": "0",
+   "method": "0x0602d000",
+   "gas": {
+    "l2_wei": "3211364349830",
+    "l1_wei": "1495120857",
+    "total_wei": "3212859470687"
+   },
+   "transfers": [
+    {
+     "i": 743,
+     "token": "0x9d0e8f5b25384c7310cb8c6ae32c8fbeb645d083",
+     "sender": "0xa75f386c129f0478d61d1692ee7cc71beb468d92",
+     "recipient": "0x5a07e25d4fab8472bd257be91eaf13a7a16fb37b",
+     "raw": "468069890514374097481"
+    },
+    {
+     "i": 744,
+     "token": "0x9d0e8f5b25384c7310cb8c6ae32c8fbeb645d083",
+     "sender": "0x5a07e25d4fab8472bd257be91eaf13a7a16fb37b",
+     "recipient": "0x498581ff718922c3f8e6a244956af099b2652b2b",
+     "raw": "468069890514374097481"
+    },
+    {
+     "i": 746,
+     "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "sender": "0x498581ff718922c3f8e6a244956af099b2652b2b",
+     "recipient": "0x5a07e25d4fab8472bd257be91eaf13a7a16fb37b",
+     "raw": "172024642"
+    },
+    {
+     "i": 747,
+     "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "sender": "0x5a07e25d4fab8472bd257be91eaf13a7a16fb37b",
+     "recipient": "0xa75f386c129f0478d61d1692ee7cc71beb468d92",
+     "raw": "171972603"
+    }
+   ],
+   "swaps": [
+    {
+     "i": 745,
+     "kind": "uniswap_v4",
+     "market": "0x498581ff718922c3f8e6a244956af099b2652b2b",
+     "token_in": "0x9d0e8f5b25384c7310cb8c6ae32c8fbeb645d083",
+     "raw_in": "468069890514374097481",
+     "token_out": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "raw_out": "172024642"
+    },
+    {
+     "i": 748,
+     "kind": "v3_compatible",
+     "market": "0xa75f386c129f0478d61d1692ee7cc71beb468d92",
+     "token_in": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "raw_in": "171972603",
+     "token_out": "0x9d0e8f5b25384c7310cb8c6ae32c8fbeb645d083",
+     "raw_out": "468069890514374097481"
+    }
+   ],
+   "undecoded_swaps": [],
+   "events": {
+    "liquidation": [],
+    "flash": [],
+    "liquidity": [],
+    "lending": [],
+    "unidentified": 0,
+    "non_erc20_transfer": 0,
+    "logs": 6
+   },
+   "sender_net": [
+    {
+     "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "raw": "52039"
+    }
+   ],
+   "reveal": {
+    "verifier": "arbitrage_validated",
+    "preliminary": "arbitrage",
+    "preliminary_source": "labeller"
+   }
+  },
+  {
+   "n": "R13",
+   "id": "AS111",
+   "tx": "0x35484d057c1e46c0d846be7face5c8cec337f9ee91407664425c623f89b6e2a6",
+   "block": 53031159,
+   "tx_index": 180,
+   "time": "2026-10-24T14:21:05Z",
+   "status": 1,
+   "sender": "0x33333333331928510c1e8ad0121bb4df3953bd61",
+   "to": "0x2fe8eeb7263120190736749b2f7f8bee503db798",
+   "value_wei": "0",
+   "method": "0x33333333",
+   "gas": {
+    "l2_wei": "3418807236378",
+    "l1_wei": "1550085621",
+    "total_wei": "3420357321999"
+   },
+   "transfers": [
+    {
+     "i": 566,
+     "token": "0x9d0e8f5b25384c7310cb8c6ae32c8fbeb645d083",
+     "sender": "0xa75f386c129f0478d61d1692ee7cc71beb468d92",
+     "recipient": "0x2fe8eeb7263120190736749b2f7f8bee503db798",
+     "raw": "299927758695450549782"
+    },
+    {
+     "i": 568,
+     "token": "0x9d0e8f5b25384c7310cb8c6ae32c8fbeb645d083",
+     "sender": "0x2fe8eeb7263120190736749b2f7f8bee503db798",
+     "recipient": "0x498581ff718922c3f8e6a244956af099b2652b2b",
+     "raw": "299927758695450549782"
+    },
+    {
+     "i": 569,
+     "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "sender": "0x498581ff718922c3f8e6a244956af099b2652b2b",
+     "recipient": "0x2fe8eeb7263120190736749b2f7f8bee503db798",
+     "raw": "110269250"
+    },
+    {
+     "i": 570,
+     "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "sender": "0x2fe8eeb7263120190736749b2f7f8bee503db798",
+     "recipient": "0xa75f386c129f0478d61d1692ee7cc71beb468d92",
+     "raw": "110257253"
+    }
+   ],
+   "swaps": [
+    {
+     "i": 567,
+     "kind": "uniswap_v4",
+     "market": "0x498581ff718922c3f8e6a244956af099b2652b2b",
+     "token_in": "0x9d0e8f5b25384c7310cb8c6ae32c8fbeb645d083",
+     "raw_in": "299927758695450549782",
+     "token_out": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "raw_out": "110269250"
+    },
+    {
+     "i": 572,
+     "kind": "v3_compatible",
+     "market": "0xa75f386c129f0478d61d1692ee7cc71beb468d92",
+     "token_in": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "raw_in": "110257253",
+     "token_out": "0x9d0e8f5b25384c7310cb8c6ae32c8fbeb645d083",
+     "raw_out": "299927758695450549782"
+    }
+   ],
+   "undecoded_swaps": [],
+   "events": {
+    "liquidation": [],
+    "flash": [],
+    "liquidity": [],
+    "lending": [],
+    "unidentified": 2,
+    "non_erc20_transfer": 0,
+    "logs": 8
+   },
+   "sender_net": [
+    {
+     "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "raw": "11997"
+    }
+   ],
+   "reveal": {
+    "verifier": "arbitrage_validated",
+    "preliminary": "arbitrage",
+    "preliminary_source": "labeller"
+   }
+  },
+  {
+   "n": "R14",
+   "id": "AS147",
+   "tx": "0xb5bd66b1788cc0cb38a44769b221003824a6bff0563d972fd55949516b789ce5",
+   "block": 53182349,
+   "tx_index": 125,
+   "time": "2026-10-28T02:20:45Z",
+   "status": 1,
+   "sender": "0x4aaefbfd2fb5c23f4cb1db588bad9d9377311997",
+   "to": "0xb88bb63113b50ff258138d8349e8521e2bf43654",
+   "value_wei": "0",
+   "method": "0x00000000",
+   "gas": {
+    "l2_wei": "2249214966882",
+    "l1_wei": "1002014721",
+    "total_wei": "2250216981603"
+   },
+   "transfers": [
+    {
+     "i": 431,
+     "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "sender": "0x498581ff718922c3f8e6a244956af099b2652b2b",
+     "recipient": "0xb88bb63113b50ff258138d8349e8521e2bf43654",
+     "raw": "235491757"
+    },
+    {
+     "i": 432,
+     "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "sender": "0xb88bb63113b50ff258138d8349e8521e2bf43654",
+     "recipient": "0xda8115f123e08bab243b2008994ec0be55111e6c",
+     "raw": "235491757"
+    },
+    {
+     "i": 436,
+     "token": "0x4200000000000000000000000000000000000006",
+     "sender": "0xda8115f123e08bab243b2008994ec0be55111e6c",
+     "recipient": "0xb88bb63113b50ff258138d8349e8521e2bf43654",
+     "raw": "99784417229630710"
+    },
+    {
+     "i": 437,
+     "token": "0xfde4c96c8593536e31f229ea8f37b2ada2699bb2",
+     "sender": "0x2dbe0e264c7c246e05c6614794899937f264cf7b",
+     "recipient": "0x498581ff718922c3f8e6a244956af099b2652b2b",
+     "raw": "235817098"
+    },
+    {
+     "i": 438,
+     "token": "0x4200000000000000000000000000000000000006",
+     "sender": "0xb88bb63113b50ff258138d8349e8521e2bf43654",
+     "recipient": "0x2dbe0e264c7c246e05c6614794899937f264cf7b",
+     "raw": "99784417229630710"
+    },
+    {
+     "i": 440,
+     "token": "0xfde4c96c8593536e31f229ea8f37b2ada2699bb2",
+     "sender": "0x498581ff718922c3f8e6a244956af099b2652b2b",
+     "recipient": "0xd9a9d9b44bda299ef07827de00aacb50580dc379",
+     "raw": "7970"
+    }
+   ],
+   "swaps": [
+    {
+     "i": 430,
+     "kind": "uniswap_v4",
+     "market": "0x498581ff718922c3f8e6a244956af099b2652b2b",
+     "token_in": "0xfde4c96c8593536e31f229ea8f37b2ada2699bb2",
+     "raw_in": "235809128",
+     "token_out": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "raw_out": "235491757"
+    },
+    {
+     "i": 439,
+     "kind": "v3_compatible",
+     "market": "0x2dbe0e264c7c246e05c6614794899937f264cf7b",
+     "token_in": "0x4200000000000000000000000000000000000006",
+     "raw_in": "99784417229630710",
+     "token_out": "0xfde4c96c8593536e31f229ea8f37b2ada2699bb2",
+     "raw_out": "235817098"
+    }
+   ],
+   "undecoded_swaps": [],
+   "events": {
+    "liquidation": [],
+    "flash": [],
+    "liquidity": [],
+    "lending": [],
+    "unidentified": 3,
+    "non_erc20_transfer": 0,
+    "logs": 11
+   },
+   "sender_net": [],
+   "reveal": {
+    "verifier": "hold",
+    "preliminary": "arbitrage",
+    "preliminary_source": "adjudicated"
+   }
+  },
+  {
+   "n": "R15",
+   "id": "AS006",
+   "tx": "0xdd85aab0b883b343e51e5b7f76addcbe88c0cc6aacd92edac1b087d59b24b4b1",
+   "block": 52890748,
+   "tx_index": 50,
+   "time": "2026-10-21T08:20:43Z",
+   "status": 1,
+   "sender": "0x3922d1e281d5fb7feca2b9e32a96c1008ed68bf8",
+   "to": "0x2626664c2603336e57b271c5c0b26f421741e481",
+   "value_wei": "0",
+   "method": "0x5ae401dc",
+   "gas": {
+    "l2_wei": "1059775211955",
+    "l1_wei": "780725728",
+    "total_wei": "1060555937683"
+   },
+   "transfers": [
+    {
+     "i": 258,
+     "token": "0xb20a4bd059f5914a2f8b9c18881c637f79efb7df",
+     "sender": "0x3aab6c03bd211bc94358e774259de432477f2dac",
+     "recipient": "0x2626664c2603336e57b271c5c0b26f421741e481",
+     "raw": "35027832079698"
+    },
+    {
+     "i": 259,
+     "token": "0xadf19fd0d1a4494bf91451a351267f0daf20f046",
+     "sender": "0x3922d1e281d5fb7feca2b9e32a96c1008ed68bf8",
+     "recipient": "0x3aab6c03bd211bc94358e774259de432477f2dac",
+     "raw": "7396000000"
+    },
+    {
+     "i": 261,
+     "token": "0xadf8c388da5dce38024037f26ff44816470d5def",
+     "sender": "0x14efaa95fbeedf609e9a3c58dc2b6356ed89c603",
+     "recipient": "0x3922d1e281d5fb7feca2b9e32a96c1008ed68bf8",
+     "raw": "43707882691180"
+    },
+    {
+     "i": 262,
+     "token": "0xb20a4bd059f5914a2f8b9c18881c637f79efb7df",
+     "sender": "0x2626664c2603336e57b271c5c0b26f421741e481",
+     "recipient": "0x14efaa95fbeedf609e9a3c58dc2b6356ed89c603",
+     "raw": "35027832079698"
+    }
+   ],
+   "swaps": [
+    {
+     "i": 260,
+     "kind": "v3_compatible",
+     "market": "0x3aab6c03bd211bc94358e774259de432477f2dac",
+     "token_in": "0xadf19fd0d1a4494bf91451a351267f0daf20f046",
+     "raw_in": "7396000000",
+     "token_out": "0xb20a4bd059f5914a2f8b9c18881c637f79efb7df",
+     "raw_out": "35027832079698"
+    },
+    {
+     "i": 263,
+     "kind": "v3_compatible",
+     "market": "0x14efaa95fbeedf609e9a3c58dc2b6356ed89c603",
+     "token_in": "0xb20a4bd059f5914a2f8b9c18881c637f79efb7df",
+     "raw_in": "35027832079698",
+     "token_out": "0xadf8c388da5dce38024037f26ff44816470d5def",
+     "raw_out": "43707882691180"
+    }
+   ],
+   "undecoded_swaps": [],
+   "events": {
+    "liquidation": [],
+    "flash": [],
+    "liquidity": [],
+    "lending": [],
+    "unidentified": 0,
+    "non_erc20_transfer": 0,
+    "logs": 6
+   },
+   "sender_net": [
+    {
+     "token": "0xadf19fd0d1a4494bf91451a351267f0daf20f046",
+     "raw": "-7396000000"
+    },
+    {
+     "token": "0xadf8c388da5dce38024037f26ff44816470d5def",
+     "raw": "43707882691180"
+    }
+   ],
+   "reveal": {
+    "verifier": "not_arbitrage",
+    "preliminary": "not_arbitrage",
+    "preliminary_source": "labeller"
+   }
+  },
+  {
+   "n": "R16",
+   "id": "AS069",
+   "tx": "0x617359facdeb600fd70628a797735b8ebfba5983f651729dcd7aa967e53ccb2a",
+   "block": 53031151,
+   "tx_index": 232,
+   "time": "2026-10-24T14:20:49Z",
+   "status": 1,
+   "sender": "0xe71ac06f69681c5829174e976e55748ceea03c68",
+   "to": "0x992e9bd51d2c8044c0f45918b6884afe61b966f8",
+   "value_wei": "0",
+   "method": "0x668ac064",
+   "gas": {
+    "l2_wei": "12412419584343",
+    "l1_wei": "1587620324",
+    "total_wei": "12414007204667"
+   },
+   "transfers": [
+    {
+     "i": 1652,
+     "token": "0x07b3d902783c3c12b077508c3b5c00113d1291d0",
+     "sender": "0xc3cbfbaab532a04e36b6f901d725eaa5113fd781",
+     "recipient": "0x992e9bd51d2c8044c0f45918b6884afe61b966f8",
+     "raw": "23915163847126154167292"
+    },
+    {
+     "i": 1653,
+     "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "sender": "0x2df380544b88adb3ad0a94100dcc45fd705aae2d",
+     "recipient": "0x992e9bd51d2c8044c0f45918b6884afe61b966f8",
+     "raw": "421638785"
+    },
+    {
+     "i": 1654,
+     "token": "0x07b3d902783c3c12b077508c3b5c00113d1291d0",
+     "sender": "0x992e9bd51d2c8044c0f45918b6884afe61b966f8",
+     "recipient": "0x2df380544b88adb3ad0a94100dcc45fd705aae2d",
+     "raw": "23915163847126154167292"
+    },
+    {
+     "i": 1656,
+     "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "sender": "0x992e9bd51d2c8044c0f45918b6884afe61b966f8",
+     "recipient": "0xc3cbfbaab532a04e36b6f901d725eaa5113fd781",
+     "raw": "421593505"
+    }
+   ],
+   "swaps": [
+    {
+     "i": 1655,
+     "kind": "v3_compatible",
+     "market": "0x2df380544b88adb3ad0a94100dcc45fd705aae2d",
+     "token_in": "0x07b3d902783c3c12b077508c3b5c00113d1291d0",
+     "raw_in": "23915163847126154167292",
+     "token_out": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "raw_out": "421638785"
+    },
+    {
+     "i": 1657,
+     "kind": "v3_compatible",
+     "market": "0xc3cbfbaab532a04e36b6f901d725eaa5113fd781",
+     "token_in": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "raw_in": "421593505",
+     "token_out": "0x07b3d902783c3c12b077508c3b5c00113d1291d0",
+     "raw_out": "23915163847126154167292"
+    }
+   ],
+   "undecoded_swaps": [],
+   "events": {
+    "liquidation": [],
+    "flash": [],
+    "liquidity": [],
+    "lending": [],
+    "unidentified": 0,
+    "non_erc20_transfer": 0,
+    "logs": 6
+   },
+   "sender_net": [
+    {
+     "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "raw": "45280"
+    }
+   ],
+   "reveal": {
+    "verifier": "arbitrage_validated",
+    "preliminary": "arbitrage",
+    "preliminary_source": "labeller"
+   }
+  },
+  {
+   "n": "R17",
+   "id": "AS081",
+   "tx": "0xe25cd0f8993a36f074186b66ee39ef4e718b301d13e57ec1c4f30526cac3e24f",
+   "block": 53031155,
+   "tx_index": 136,
+   "time": "2026-10-24T14:20:57Z",
+   "status": 1,
+   "sender": "0x3b7ef103ef0cef8ade3fb14f9122206569f67a4c",
+   "to": "0xcdd6953666a3780105b62672387e82029cdcd827",
+   "value_wei": "0",
+   "method": "0x43000000",
+   "gas": {
+    "l2_wei": "5731441227316",
+    "l1_wei": "1470624862",
+    "total_wei": "5732911852178"
+   },
+   "transfers": [
+    {
+     "i": 534,
+     "token": "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf",
+     "sender": "0x4ca59b56965385e14b3fd4d48cd1741dc21e7343",
+     "recipient": "0xcdd6953666a3780105b62672387e82029cdcd827",
+     "raw": "5174"
+    },
+    {
+     "i": 535,
+     "token": "0x30c7235866872213f68cb1f08c37cb9eccb93452",
+     "sender": "0x41d60ed9c8327ea0c6b16a44343c177e0402feea",
+     "recipient": "0xcdd6953666a3780105b62672387e82029cdcd827",
+     "raw": "209987661924534622772"
+    },
+    {
+     "i": 536,
+     "token": "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf",
+     "sender": "0xcdd6953666a3780105b62672387e82029cdcd827",
+     "recipient": "0x41d60ed9c8327ea0c6b16a44343c177e0402feea",
+     "raw": "5174"
+    },
+    {
+     "i": 538,
+     "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "sender": "0x953764548d1ca834e2b73fcd0d26a495336c99c8",
+     "recipient": "0xcdd6953666a3780105b62672387e82029cdcd827",
+     "raw": "4170531"
+    },
+    {
+     "i": 539,
+     "token": "0x30c7235866872213f68cb1f08c37cb9eccb93452",
+     "sender": "0xcdd6953666a3780105b62672387e82029cdcd827",
+     "recipient": "0x953764548d1ca834e2b73fcd0d26a495336c99c8",
+     "raw": "209987661924534622772"
+    },
+    {
+     "i": 541,
+     "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "sender": "0xcdd6953666a3780105b62672387e82029cdcd827",
+     "recipient": "0x4ca59b56965385e14b3fd4d48cd1741dc21e7343",
+     "raw": "4150080"
+    }
+   ],
+   "swaps": [
+    {
+     "i": 537,
+     "kind": "v3_compatible",
+     "market": "0x41d60ed9c8327ea0c6b16a44343c177e0402feea",
+     "token_in": "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf",
+     "raw_in": "5174",
+     "token_out": "0x30c7235866872213f68cb1f08c37cb9eccb93452",
+     "raw_out": "209987661924534622772"
+    },
+    {
+     "i": 540,
+     "kind": "v3_compatible",
+     "market": "0x953764548d1ca834e2b73fcd0d26a495336c99c8",
+     "token_in": "0x30c7235866872213f68cb1f08c37cb9eccb93452",
+     "raw_in": "209987661924534622772",
+     "token_out": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "raw_out": "4170531"
+    },
+    {
+     "i": 542,
+     "kind": "v3_compatible",
+     "market": "0x4ca59b56965385e14b3fd4d48cd1741dc21e7343",
+     "token_in": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "raw_in": "4150080",
+     "token_out": "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf",
+     "raw_out": "5174"
+    }
+   ],
+   "undecoded_swaps": [],
+   "events": {
+    "liquidation": [],
+    "flash": [],
+    "liquidity": [],
+    "lending": [],
+    "unidentified": 0,
+    "non_erc20_transfer": 0,
+    "logs": 9
+   },
+   "sender_net": [
+    {
+     "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "raw": "20451"
+    }
+   ],
+   "reveal": {
+    "verifier": "arbitrage_validated",
+    "preliminary": "arbitrage",
+    "preliminary_source": "labeller"
+   }
+  },
+  {
+   "n": "R18",
+   "id": "AS051",
+   "tx": "0x063c751a341785bf18bfac5697b1f72c760cc32695fae70677b2ed9d46974855",
+   "block": 53031147,
+   "tx_index": 180,
+   "time": "2026-10-24T14:20:41Z",
+   "status": 1,
+   "sender": "0x64fd9f005600c8bf1d0d301a3be3c1016ae7970c",
+   "to": "0x07b0590260fdc7473dd43d4ab03485f29c4bf18c",
+   "value_wei": "0",
+   "method": "0x0100d201",
+   "gas": {
+    "l2_wei": "10265296189562",
+    "l1_wei": "1936507130",
+    "total_wei": "10267232696692"
+   },
+   "transfers": [
+    {
+     "i": 1073,
+     "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "sender": "0x868eed6bad4bd368cd053b766f84cc727697589a",
+     "recipient": "0x5b315b9602a0f8158cd4f7f92eda7230a01ddf4f",
+     "raw": "805405817"
+    },
+    {
+     "i": 1074,
+     "token": "0x311935cd80b76769bf2ecc9d8ab7635b2139cf82",
+     "sender": "0x155613e7a75a2ab73500f9b2c45910469500ff56",
+     "recipient": "0x868eed6bad4bd368cd053b766f84cc727697589a",
+     "raw": "8009920216"
+    },
+    {
+     "i": 1075,
+     "token": "0x97be14dd8f994a5364573bc035d85309e7cb34de",
+     "sender": "0xe2b8c33ae97658cead06afd47c7f3857e5851871",
+     "recipient": "0x155613e7a75a2ab73500f9b2c45910469500ff56",
+     "raw": "6132481693"
+    },
+    {
+     "i": 1076,
+     "token": "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf",
+     "sender": "0x42609aa1e58c5dd7e5a012dc74118fff975f0eac",
+     "recipient": "0xe2b8c33ae97658cead06afd47c7f3857e5851871",
+     "raw": "1003450"
+    },
+    {
+     "i": 1077,
+     "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "sender": "0x5b315b9602a0f8158cd4f7f92eda7230a01ddf4f",
+     "recipient": "0x42609aa1e58c5dd7e5a012dc74118fff975f0eac",
+     "raw": "805209009"
+    }
+   ],
+   "swaps": [
+    {
+     "i": 1078,
+     "kind": "v3_compatible",
+     "market": "0x42609aa1e58c5dd7e5a012dc74118fff975f0eac",
+     "token_in": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "raw_in": "805209009",
+     "token_out": "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf",
+     "raw_out": "1003450"
+    },
+    {
+     "i": 1079,
+     "kind": "v3_compatible",
+     "market": "0xe2b8c33ae97658cead06afd47c7f3857e5851871",
+     "token_in": "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf",
+     "raw_in": "1003450",
+     "token_out": "0x97be14dd8f994a5364573bc035d85309e7cb34de",
+     "raw_out": "6132481693"
+    },
+    {
+     "i": 1080,
+     "kind": "pancake_v3",
+     "market": "0x155613e7a75a2ab73500f9b2c45910469500ff56",
+     "token_in": "0x97be14dd8f994a5364573bc035d85309e7cb34de",
+     "raw_in": "6132481693",
+     "token_out": "0x311935cd80b76769bf2ecc9d8ab7635b2139cf82",
+     "raw_out": "8009920216"
+    },
+    {
+     "i": 1081,
+     "kind": "v3_compatible",
+     "market": "0x868eed6bad4bd368cd053b766f84cc727697589a",
+     "token_in": "0x311935cd80b76769bf2ecc9d8ab7635b2139cf82",
+     "raw_in": "8009920216",
+     "token_out": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "raw_out": "805405817"
+    }
+   ],
+   "undecoded_swaps": [],
+   "events": {
+    "liquidation": [],
+    "flash": [],
+    "liquidity": [],
+    "lending": [],
+    "unidentified": 0,
+    "non_erc20_transfer": 0,
+    "logs": 9
+   },
+   "sender_net": [],
+   "reveal": {
+    "verifier": "hold",
+    "preliminary": "arbitrage",
+    "preliminary_source": "labeller"
+   }
+  },
+  {
+   "n": "R19",
+   "id": "AS076",
+   "tx": "0x08bc2cbc13938236c83287c480ac0eba29aff4f159088add9d3e6314230db943",
+   "block": 53031154,
+   "tx_index": 72,
+   "time": "2026-10-24T14:20:55Z",
+   "status": 1,
+   "sender": "0xe3157fc487c8d17bc4e7dc09c8186df657f682e7",
+   "to": "0xcf77a3ba9a5ca399b7c97c74d54e5b1beb874e43",
+   "value_wei": "0",
+   "method": "0xcac88ea9",
+   "gas": {
+    "l2_wei": "3269551541158",
+    "l1_wei": "1424272753",
+    "total_wei": "3270975813911"
+   },
+   "transfers": [
+    {
+     "i": 2228,
+     "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "sender": "0xe3157fc487c8d17bc4e7dc09c8186df657f682e7",
+     "recipient": "0xcdac0d6c6c59727a65f871236188350531885c43",
+     "raw": "5070000"
+    },
+    {
+     "i": 2229,
+     "token": "0x4200000000000000000000000000000000000006",
+     "sender": "0xcdac0d6c6c59727a65f871236188350531885c43",
+     "recipient": "0x01784ef301d79e4b2df3a21ad9a536d4cf09a5ce",
+     "raw": "2159353956342635"
+    },
+    {
+     "i": 2230,
+     "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "sender": "0xcdac0d6c6c59727a65f871236188350531885c43",
+     "recipient": "0x0cff5f2f4171db0b187ad99f05dcca08b0eebdd6",
+     "raw": "15210"
+    },
+    {
+     "i": 2234,
+     "token": "0xacfe6019ed1a7dc6f7b508c02d1b04ec88cc21bf",
+     "sender": "0x01784ef301d79e4b2df3a21ad9a536d4cf09a5ce",
+     "recipient": "0x0000000000000000000000000000000000000000",
+     "raw": "212324401052094183"
+    },
+    {
+     "i": 2235,
+     "token": "0x4200000000000000000000000000000000000006",
+     "sender": "0x01784ef301d79e4b2df3a21ad9a536d4cf09a5ce",
+     "recipient": "0xa283db1adeda9692653ec9c2db135cbf6c2ede62",
+     "raw": "6478061869027"
+    }
+   ],
+   "swaps": [
+    {
+     "i": 2233,
+     "kind": "aerodrome_v2",
+     "market": "0xcdac0d6c6c59727a65f871236188350531885c43",
+     "token_in": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "raw_in": "5070000",
+     "token_out": "0x4200000000000000000000000000000000000006",
+     "raw_out": "2159353956342635"
+    },
+    {
+     "i": 2238,
+     "kind": "aerodrome_v2",
+     "market": "0x01784ef301d79e4b2df3a21ad9a536d4cf09a5ce",
+     "token_in": "0x4200000000000000000000000000000000000006",
+     "raw_in": "2159353956342635",
+     "token_out": "0xacfe6019ed1a7dc6f7b508c02d1b04ec88cc21bf",
+     "raw_out": "212324401052094183"
+    }
+   ],
+   "undecoded_swaps": [],
+   "events": {
+    "liquidation": [],
+    "flash": [],
+    "liquidity": [],
+    "lending": [],
+    "unidentified": 0,
+    "non_erc20_transfer": 0,
+    "logs": 11
+   },
+   "sender_net": [
+    {
+     "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "raw": "-5070000"
+    }
+   ],
+   "reveal": {
+    "verifier": "not_arbitrage",
+    "preliminary": "not_arbitrage",
+    "preliminary_source": "labeller"
+   }
+  },
+  {
+   "n": "R20",
+   "id": "AS093",
+   "tx": "0x45eac1bf2c063cb639249e0400d6be9430aa68bf3c3c6ee51f97d0029bb943b0",
+   "block": 53031156,
+   "tx_index": 316,
+   "time": "2026-10-24T14:20:59Z",
+   "status": 1,
+   "sender": "0x329ca263df30c3e506c39081403ec95d5942ece8",
+   "to": "0x836b336fca26913176efc45a5a6e5e72cd7bd13b",
+   "value_wei": "0",
+   "method": "0x814920c0",
+   "gas": {
+    "l2_wei": "7487615762861",
+    "l1_wei": "4927167873",
+    "total_wei": "7492542930734"
+   },
+   "transfers": [
+    {
+     "i": 918,
+     "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "sender": "0x836b336fca26913176efc45a5a6e5e72cd7bd13b",
+     "recipient": "0x7d6839415693801e94cdc4a7d732c9a3fdbbd1d7",
+     "raw": "49915447"
+    },
+    {
+     "i": 919,
+     "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "sender": "0x7d6839415693801e94cdc4a7d732c9a3fdbbd1d7",
+     "recipient": "0xaac48feb93c5c97e0fb3c7c57e1633922a4acda3",
+     "raw": "49915447"
+    },
+    {
+     "i": 920,
+     "token": "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf",
+     "sender": "0xaac48feb93c5c97e0fb3c7c57e1633922a4acda3",
+     "recipient": "0x7d6839415693801e94cdc4a7d732c9a3fdbbd1d7",
+     "raw": "62214"
+    },
+    {
+     "i": 923,
+     "token": "0xcbd06e5a2b0c65597161de254aa074e489deb510",
+     "sender": "0xc9821a94042cceda9fa74a42ad5f4e3f3d2f5eac",
+     "recipient": "0x7d6839415693801e94cdc4a7d732c9a3fdbbd1d7",
+     "raw": "29606405846"
+    },
+    {
+     "i": 924,
+     "token": "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf",
+     "sender": "0x7d6839415693801e94cdc4a7d732c9a3fdbbd1d7",
+     "recipient": "0xc9821a94042cceda9fa74a42ad5f4e3f3d2f5eac",
+     "raw": "28204"
+    },
+    {
+     "i": 927,
+     "token": "0xcbd06e5a2b0c65597161de254aa074e489deb510",
+     "sender": "0x498581ff718922c3f8e6a244956af099b2652b2b",
+     "recipient": "0x7d6839415693801e94cdc4a7d732c9a3fdbbd1d7",
+     "raw": "35691682955"
+    },
+    {
+     "i": 928,
+     "token": "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf",
+     "sender": "0x7d6839415693801e94cdc4a7d732c9a3fdbbd1d7",
+     "recipient": "0x498581ff718922c3f8e6a244956af099b2652b2b",
+     "raw": "34010"
+    },
+    {
+     "i": 929,
+     "token": "0xcbd06e5a2b0c65597161de254aa074e489deb510",
+     "sender": "0x7d6839415693801e94cdc4a7d732c9a3fdbbd1d7",
+     "recipient": "0x836b336fca26913176efc45a5a6e5e72cd7bd13b",
+     "raw": "65298088801"
+    },
+    {
+     "i": 931,
+     "token": "0xcbd06e5a2b0c65597161de254aa074e489deb510",
+     "sender": "0x836b336fca26913176efc45a5a6e5e72cd7bd13b",
+     "recipient": "0xbf78b1de962a46090d7fc9495e8a3aed5291bb29",
+     "raw": "65298088801"
+    }
+   ],
+   "swaps": [
+    {
+     "i": 925,
+     "kind": "v3_compatible",
+     "market": "0xc9821a94042cceda9fa74a42ad5f4e3f3d2f5eac",
+     "token_in": "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf",
+     "raw_in": "28204",
+     "token_out": "0xcbd06e5a2b0c65597161de254aa074e489deb510",
+     "raw_out": "29606405846"
+    },
+    {
+     "i": 926,
+     "kind": "uniswap_v4",
+     "market": "0x498581ff718922c3f8e6a244956af099b2652b2b",
+     "token_in": "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf",
+     "raw_in": "34010",
+     "token_out": "0xcbd06e5a2b0c65597161de254aa074e489deb510",
+     "raw_out": "35691682955"
+    }
+   ],
+   "undecoded_swaps": [],
+   "events": {
+    "liquidation": [],
+    "flash": [],
+    "liquidity": [],
+    "lending": [],
+    "unidentified": 3,
+    "non_erc20_transfer": 0,
+    "logs": 16
+   },
+   "sender_net": [
+    {
+     "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "raw": "-49915447"
+    }
+   ],
+   "reveal": {
+    "verifier": "hold",
+    "preliminary": "not_arbitrage",
+    "preliminary_source": "labeller"
+   }
+  },
+  {
+   "n": "R21",
+   "id": "AS016",
+   "tx": "0x950d1ddefb65e787a747a2dddfaf1090f928be789fac3b251e46b8183c33c986",
+   "block": 52890754,
+   "tx_index": 20,
+   "time": "2026-10-21T08:20:55Z",
+   "status": 1,
+   "sender": "0xd450e29f4bb451684c2ddf4b0ec35770f7d96546",
+   "to": "0x111111125421ca6dc452d289314280a0f8842a65",
+   "value_wei": "1000000000000",
+   "method": "0x07ed2379",
+   "gas": {
+    "l2_wei": "1398669900000",
+    "l1_wei": "1060566063",
+    "total_wei": "1399730466063"
+   },
+   "transfers": [
+    {
+     "i": 85,
+     "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "sender": "0x498581ff718922c3f8e6a244956af099b2652b2b",
+     "recipient": "0x111116058b9828cdcdd810c502b925c14f34ca11",
+     "raw": "2445"
+    },
+    {
+     "i": 87,
+     "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "sender": "0x111116058b9828cdcdd810c502b925c14f34ca11",
+     "recipient": "0x498581ff718922c3f8e6a244956af099b2652b2b",
+     "raw": "2445"
+    },
+    {
+     "i": 88,
+     "token": "0xb2000000000000000000007790ed6e48e06ed935",
+     "sender": "0x498581ff718922c3f8e6a244956af099b2652b2b",
+     "recipient": "0x111111125421ca6dc452d289314280a0f8842a65",
+     "raw": "8728"
+    },
+    {
+     "i": 89,
+     "token": "0xb2000000000000000000007790ed6e48e06ed935",
+     "sender": "0x111111125421ca6dc452d289314280a0f8842a65",
+     "recipient": "0xd450e29f4bb451684c2ddf4b0ec35770f7d96546",
+     "raw": "8728"
+    }
+   ],
+   "swaps": [
+    {
+     "i": 84,
+     "kind": "uniswap_v4",
+     "market": "0x498581ff718922c3f8e6a244956af099b2652b2b",
+     "token_in": "0x0000000000000000000000000000000000000000",
+     "raw_in": "997500000000",
+     "token_out": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "raw_out": "2445"
+    },
+    {
+     "i": 86,
+     "kind": "uniswap_v4",
+     "market": "0x498581ff718922c3f8e6a244956af099b2652b2b",
+     "token_in": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "raw_in": "2445",
+     "token_out": "0xb2000000000000000000007790ed6e48e06ed935",
+     "raw_out": "8728"
+    }
+   ],
+   "undecoded_swaps": [],
+   "events": {
+    "liquidation": [],
+    "flash": [],
+    "liquidity": [],
+    "lending": [],
+    "unidentified": 0,
+    "non_erc20_transfer": 0,
+    "logs": 6
+   },
+   "sender_net": [
+    {
+     "token": "0xb2000000000000000000007790ed6e48e06ed935",
+     "raw": "8728"
+    }
+   ],
+   "reveal": {
+    "verifier": "not_arbitrage",
+    "preliminary": "not_arbitrage",
+    "preliminary_source": "labeller"
+   }
+  },
+  {
+   "n": "R22",
+   "id": "AS159",
+   "tx": "0xe245e61dcdd390d88591cb16f534b95c09f44b2d676ff3abef7e39f041e45b67",
+   "block": 53182354,
+   "tx_index": 112,
+   "time": "2026-10-28T02:20:55Z",
+   "status": 1,
+   "sender": "0x7cdb277ba444f39c6f14c5fef05fed69d9596dd1",
+   "to": "0xf0ee620042263c9fd1f497792b128e7be23d1ca1",
+   "value_wei": "0",
+   "method": "0x00040e54",
+   "gas": {
+    "l2_wei": "11824198112466",
+    "l1_wei": "10662064176",
+    "total_wei": "11834860176642"
+   },
+   "transfers": [
+    {
+     "i": 373,
+     "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "sender": "0x422df9aa896e883c9cdcbad309c0785b7364a1cf",
+     "recipient": "0xf0ee620042263c9fd1f497792b128e7be23d1ca1",
+     "raw": "240399477"
+    },
+    {
+     "i": 374,
+     "token": "0x3f5bf3edac59d650d8fdf9657a71f2f904a3a4ee",
+     "sender": "0xd84d4c6cf3dacfe46847b633553a7ec667328a25",
+     "recipient": "0x422df9aa896e883c9cdcbad309c0785b7364a1cf",
+     "raw": "342253570802513366461"
+    },
+    {
+     "i": 379,
+     "token": "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf",
+     "sender": "0x9fc528c6856fdd1d6fb3633c6071ff5e86203951",
+     "recipient": "0xd84d4c6cf3dacfe46847b633553a7ec667328a25",
+     "raw": "296893"
+    },
+    {
+     "i": 380,
+     "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "sender": "0xf0ee620042263c9fd1f497792b128e7be23d1ca1",
+     "recipient": "0x9fc528c6856fdd1d6fb3633c6071ff5e86203951",
+     "raw": "240344817"
+    }
+   ],
+   "swaps": [
+    {
+     "i": 382,
+     "kind": "v3_compatible",
+     "market": "0xd84d4c6cf3dacfe46847b633553a7ec667328a25",
+     "token_in": "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf",
+     "raw_in": "296893",
+     "token_out": "0x3f5bf3edac59d650d8fdf9657a71f2f904a3a4ee",
+     "raw_out": "342253570802513366461"
+    },
+    {
+     "i": 383,
+     "kind": "v3_compatible",
+     "market": "0x422df9aa896e883c9cdcbad309c0785b7364a1cf",
+     "token_in": "0x3f5bf3edac59d650d8fdf9657a71f2f904a3a4ee",
+     "raw_in": "342253570802513366461",
+     "token_out": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "raw_out": "240399477"
+    }
+   ],
+   "undecoded_swaps": [],
+   "events": {
+    "liquidation": [],
+    "flash": [],
+    "liquidity": [],
+    "lending": [],
+    "unidentified": 5,
+    "non_erc20_transfer": 0,
+    "logs": 11
+   },
+   "sender_net": [
+    {
+     "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "raw": "54660"
+    }
+   ],
+   "reveal": {
+    "verifier": "arbitrage_validated",
+    "preliminary": "arbitrage",
+    "preliminary_source": "labeller"
+   }
+  },
+  {
+   "n": "R23",
+   "id": "AS151",
+   "tx": "0x89b4055f31132250287ff42acaf4cc35c1ede0c4923d4316109adf1568093c0f",
+   "block": 53182351,
+   "tx_index": 67,
+   "time": "2026-10-28T02:20:49Z",
+   "status": 1,
+   "sender": "0xd3de2210dcdc56a5ab13701dc1c749ba104d66d2",
+   "to": "0x67d03631fe51b741c0c00c4e16eb662ac84381df",
+   "value_wei": "0",
+   "method": "0x0c307f76",
+   "gas": {
+    "l2_wei": "7851349000000",
+    "l1_wei": "3591048193",
+    "total_wei": "7854940048193"
+   },
+   "transfers": [
+    {
+     "i": 242,
+     "token": "0x5be75e3b0aff5d1a042a5363ae36acb1d6d755ea",
+     "sender": "0xd3de2210dcdc56a5ab13701dc1c749ba104d66d2",
+     "recipient": "0x69a52a0570636ca391175ce619bbb9d348040bbc",
+     "raw": "361345978844305103897"
+    },
+    {
+     "i": 243,
+     "token": "0x5be75e3b0aff5d1a042a5363ae36acb1d6d755ea",
+     "sender": "0x69a52a0570636ca391175ce619bbb9d348040bbc",
+     "recipient": "0x5cdc0f0fa28e0bb05893a4558c988e2bdce438e1",
+     "raw": "361345978844305103897"
+    },
+    {
+     "i": 244,
+     "token": "0x5be75e3b0aff5d1a042a5363ae36acb1d6d755ea",
+     "sender": "0x5cdc0f0fa28e0bb05893a4558c988e2bdce438e1",
+     "recipient": "0x498581ff718922c3f8e6a244956af099b2652b2b",
+     "raw": "361345978844305103897"
+    },
+    {
+     "i": 246,
+     "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "sender": "0x498581ff718922c3f8e6a244956af099b2652b2b",
+     "recipient": "0x67d03631fe51b741c0c00c4e16eb662ac84381df",
+     "raw": "79967737"
+    },
+    {
+     "i": 248,
+     "token": "0x5be75e3b0aff5d1a042a5363ae36acb1d6d755ea",
+     "sender": "0xd3de2210dcdc56a5ab13701dc1c749ba104d66d2",
+     "recipient": "0x411d2c093e4c2e69bf0d8e94be1bf13dadd879c6",
+     "raw": "364248356184420004331"
+    },
+    {
+     "i": 249,
+     "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "sender": "0x8f3003c6a6b92cf2d419d3ad75cb625bba9364e2",
+     "recipient": "0x67d03631fe51b741c0c00c4e16eb662ac84381df",
+     "raw": "80580751"
+    },
+    {
+     "i": 250,
+     "token": "0x5be75e3b0aff5d1a042a5363ae36acb1d6d755ea",
+     "sender": "0x411d2c093e4c2e69bf0d8e94be1bf13dadd879c6",
+     "recipient": "0x8f3003c6a6b92cf2d419d3ad75cb625bba9364e2",
+     "raw": "364248356184420004331"
+    },
+    {
+     "i": 252,
+     "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "sender": "0x67d03631fe51b741c0c00c4e16eb662ac84381df",
+     "recipient": "0x7797c4a7f786f77dbce13d71d2c710310cb92aa3",
+     "raw": "642193"
+    },
+    {
+     "i": 254,
+     "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "sender": "0x67d03631fe51b741c0c00c4e16eb662ac84381df",
+     "recipient": "0x67700b9c35ebfd51f5f7d15daa8e1fde8cd546ea",
+     "raw": "80274"
+    },
+    {
+     "i": 256,
+     "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "sender": "0x67d03631fe51b741c0c00c4e16eb662ac84381df",
+     "recipient": "0xd3de2210dcdc56a5ab13701dc1c749ba104d66d2",
+     "raw": "159826021"
+    }
+   ],
+   "swaps": [
+    {
+     "i": 245,
+     "kind": "uniswap_v4",
+     "market": "0x498581ff718922c3f8e6a244956af099b2652b2b",
+     "token_in": "0x5be75e3b0aff5d1a042a5363ae36acb1d6d755ea",
+     "raw_in": "361345978844305103897",
+     "token_out": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "raw_out": "79967737"
+    },
+    {
+     "i": 251,
+     "kind": "v3_compatible",
+     "market": "0x8f3003c6a6b92cf2d419d3ad75cb625bba9364e2",
+     "token_in": "0x5be75e3b0aff5d1a042a5363ae36acb1d6d755ea",
+     "raw_in": "364248356184420004331",
+     "token_out": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "raw_out": "80580751"
+    }
+   ],
+   "undecoded_swaps": [],
+   "events": {
+    "liquidation": [],
+    "flash": [],
+    "liquidity": [],
+    "lending": [],
+    "unidentified": 6,
+    "non_erc20_transfer": 0,
+    "logs": 18
+   },
+   "sender_net": [
+    {
+     "token": "0x5be75e3b0aff5d1a042a5363ae36acb1d6d755ea",
+     "raw": "-725594335028725108228"
+    },
+    {
+     "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "raw": "159826021"
+    }
+   ],
+   "reveal": {
+    "verifier": "hold",
+    "preliminary": "not_arbitrage",
+    "preliminary_source": "labeller"
+   }
+  },
+  {
+   "n": "R24",
+   "id": "AS026",
+   "tx": "0xf2ea3be0a6423ff8086cfea4e2beeadb06084741f57ac687f3267e3ee0e6ad4e",
+   "block": 52890760,
+   "tx_index": 25,
+   "time": "2026-10-21T08:21:07Z",
+   "status": 1,
+   "sender": "0x698dd6c03b50c3d4af12932a0388338bcdd3aaed",
+   "to": "0xccc8…15be",
+   "value_wei": "0",
+   "method": "0x0a2b8f36",
+   "gas": {
+    "l2_wei": "4156014000000",
+    "l1_wei": "6062465659",
+    "total_wei": "4162076465659"
+   },
+   "transfers": [
+    {
+     "i": 134,
+     "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "sender": "0xf70da97812cb96acdf810712aa562db8dfa3dbef",
+     "recipient": "0xb92fe925dc43a0ecde6c8b1a2709c170ec4fff4f",
+     "raw": "5711737"
+    },
+    {
+     "i": 137,
+     "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "sender": "0xb92fe925dc43a0ecde6c8b1a2709c170ec4fff4f",
+     "recipient": "0x8f10b468b06c6fd214b65f87778827f7d113f996",
+     "raw": "5711737"
+    },
+    {
+     "i": 138,
+     "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "sender": "0x8f10b468b06c6fd214b65f87778827f7d113f996",
+     "recipient": "0x498581ff718922c3f8e6a244956af099b2652b2b",
+     "raw": "5711737"
+    },
+    {
+     "i": 145,
+     "token": "0x23a2847d772803f9efc64b4277b782b06296fe51",
+     "sender": "0x498581ff718922c3f8e6a244956af099b2652b2b",
+     "recipient": "0x8f10b468b06c6fd214b65f87778827f7d113f996",
+     "raw": "585563628329029412612"
+    },
+    {
+     "i": 147,
+     "token": "0x23a2847d772803f9efc64b4277b782b06296fe51",
+     "sender": "0x8f10b468b06c6fd214b65f87778827f7d113f996",
+     "recipient": "0xb92fe925dc43a0ecde6c8b1a2709c170ec4fff4f",
+     "raw": "585563628329029412612"
+    },
+    {
+     "i": 152,
+     "token": "0x23a2847d772803f9efc64b4277b782b06296fe51",
+     "sender": "0xb92fe925dc43a0ecde6c8b1a2709c170ec4fff4f",
+     "recipient": "0x421e3ddf9464351e63b31baf2571a9f67b09a86c",
+     "raw": "585563628329029412612"
+    }
+   ],
+   "swaps": [
+    {
+     "i": 139,
+     "kind": "uniswap_v4",
+     "market": "0x498581ff718922c3f8e6a244956af099b2652b2b",
+     "token_in": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "raw_in": "5711737",
+     "token_out": "0x0000000000000000000000000000000000000000",
+     "raw_out": "2329908596666485"
+    },
+    {
+     "i": 144,
+     "kind": "uniswap_v4",
+     "market": "0x498581ff718922c3f8e6a244956af099b2652b2b",
+     "token_in": "0x0000000000000000000000000000000000000000",
+     "raw_in": "2329529329250300",
+     "token_out": "0x23a2847d772803f9efc64b4277b782b06296fe51",
+     "raw_out": "585563628329029412612"
+    }
+   ],
+   "undecoded_swaps": [],
+   "events": {
+    "liquidation": [],
+    "flash": [],
+    "liquidity": [],
+    "lending": [],
+    "unidentified": 13,
+    "non_erc20_transfer": 0,
+    "logs": 22
+   },
+   "sender_net": [],
+   "reveal": {
+    "verifier": "hold",
+    "preliminary": "not_arbitrage",
+    "preliminary_source": "adjudicated"
+   }
+  },
+  {
+   "n": "R25",
+   "id": "AS049",
+   "tx": "0xc05638afa1612b2ad0f0003c1291140c3459ba5e3afe0343bf92e51ccbb0be49",
+   "block": 53031147,
+   "tx_index": 142,
+   "time": "2026-10-24T14:20:41Z",
+   "status": 1,
+   "sender": "0xd0d08887e8a5b16049534a7f3fc1de92848f5bea",
+   "to": "0x0000000000001ff3684f28c67538d4d072c22734",
+   "value_wei": "0",
+   "method": "0x2213bc0b",
+   "gas": {
+    "l2_wei": "7667108156354",
+    "l1_wei": "4535222483",
+    "total_wei": "7671643378837"
+   },
+   "transfers": [
+    {
+     "i": 921,
+     "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "sender": "0xd0d08887e8a5b16049534a7f3fc1de92848f5bea",
+     "recipient": "0x7d6839415693801e94cdc4a7d732c9a3fdbbd1d7",
+     "raw": "200000000"
+    },
+    {
+     "i": 922,
+     "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "sender": "0x7d6839415693801e94cdc4a7d732c9a3fdbbd1d7",
+     "recipient": "0xad01c20d5886137e056775af56915de824c8fce5",
+     "raw": "20000"
+    },
+    {
+     "i": 923,
+     "token": "0x1111111111166b7fe7bd91427724b487980afc69",
+     "sender": "0xe9e5266e4b0e2497da01cbb3e0c460f6e14cd655",
+     "recipient": "0x7d6839415693801e94cdc4a7d732c9a3fdbbd1d7",
+     "raw": "8033703458715837771538"
+    },
+    {
+     "i": 924,
+     "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "sender": "0x7d6839415693801e94cdc4a7d732c9a3fdbbd1d7",
+     "recipient": "0xe9e5266e4b0e2497da01cbb3e0c460f6e14cd655",
+     "raw": "54739525"
+    },
+    {
+     "i": 926,
+     "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "sender": "0x7d6839415693801e94cdc4a7d732c9a3fdbbd1d7",
+     "recipient": "0xaac48feb93c5c97e0fb3c7c57e1633922a4acda3",
+     "raw": "145240475"
+    },
+    {
+     "i": 927,
+     "token": "0x4200000000000000000000000000000000000006",
+     "sender": "0xaac48feb93c5c97e0fb3c7c57e1633922a4acda3",
+     "recipient": "0x7d6839415693801e94cdc4a7d732c9a3fdbbd1d7",
+     "raw": "61880557366293015"
+    },
+    {
+     "i": 930,
+     "token": "0x1111111111166b7fe7bd91427724b487980afc69",
+     "sender": "0x56501a0ea22299ac17f142b6a48e8d2a27a0ff72",
+     "recipient": "0x7d6839415693801e94cdc4a7d732c9a3fdbbd1d7",
+     "raw": "21310295905262386936194"
+    },
+    {
+     "i": 931,
+     "token": "0x4200000000000000000000000000000000000006",
+     "sender": "0x7d6839415693801e94cdc4a7d732c9a3fdbbd1d7",
+     "recipient": "0x56501a0ea22299ac17f142b6a48e8d2a27a0ff72",
+     "raw": "61880557366293015"
+    },
+    {
+     "i": 933,
+     "token": "0x1111111111166b7fe7bd91427724b487980afc69",
+     "sender": "0x7d6839415693801e94cdc4a7d732c9a3fdbbd1d7",
+     "recipient": "0x13a333d0f759e81a805a963eb8b80d61bd35e2a6",
+     "raw": "29343999363978224707732"
+    }
+   ],
+   "swaps": [
+    {
+     "i": 925,
+     "kind": "v3_compatible",
+     "market": "0xe9e5266e4b0e2497da01cbb3e0c460f6e14cd655",
+     "token_in": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "raw_in": "54739525",
+     "token_out": "0x1111111111166b7fe7bd91427724b487980afc69",
+     "raw_out": "8033703458715837771538"
+    },
+    {
+     "i": 932,
+     "kind": "v3_compatible",
+     "market": "0x56501a0ea22299ac17f142b6a48e8d2a27a0ff72",
+     "token_in": "0x4200000000000000000000000000000000000006",
+     "raw_in": "61880557366293015",
+     "token_out": "0x1111111111166b7fe7bd91427724b487980afc69",
+     "raw_out": "21310295905262386936194"
+    }
+   ],
+   "undecoded_swaps": [],
+   "events": {
+    "liquidation": [],
+    "flash": [],
+    "liquidity": [],
+    "lending": [],
+    "unidentified": 2,
+    "non_erc20_transfer": 0,
+    "logs": 13
+   },
+   "sender_net": [
+    {
+     "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "raw": "-200000000"
+    }
+   ],
+   "reveal": {
+    "verifier": "hold",
+    "preliminary": "not_arbitrage",
+    "preliminary_source": "labeller"
+   }
+  },
+  {
+   "n": "R26",
+   "id": "AS130",
+   "tx": "0x4c9f9603fbc5e55a2acffd5bf8a7c29ee31f55ed74cb240eb6b9015ae843bd48",
+   "block": 53182344,
+   "tx_index": 85,
+   "time": "2026-10-28T02:20:35Z",
+   "status": 1,
+   "sender": "0xe3157fc487c8d17bc4e7dc09c8186df657f682e7",
+   "to": "0xcf77a3ba9a5ca399b7c97c74d54e5b1beb874e43",
+   "value_wei": "0",
+   "method": "0xcac88ea9",
+   "gas": {
+    "l2_wei": "1897194000000",
+    "l1_wei": "1065479967",
+    "total_wei": "1898259479967"
+   },
+   "transfers": [
+    {
+     "i": 257,
+     "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "sender": "0xe3157fc487c8d17bc4e7dc09c8186df657f682e7",
+     "recipient": "0xcdac0d6c6c59727a65f871236188350531885c43",
+     "raw": "2015000"
+    },
+    {
+     "i": 258,
+     "token": "0x4200000000000000000000000000000000000006",
+     "sender": "0xcdac0d6c6c59727a65f871236188350531885c43",
+     "recipient": "0x01784ef301d79e4b2df3a21ad9a536d4cf09a5ce",
+     "raw": "851580388901087"
+    },
+    {
+     "i": 259,
+     "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "sender": "0xcdac0d6c6c59727a65f871236188350531885c43",
+     "recipient": "0x0cff5f2f4171db0b187ad99f05dcca08b0eebdd6",
+     "raw": "6045"
+    },
+    {
+     "i": 263,
+     "token": "0xacfe6019ed1a7dc6f7b508c02d1b04ec88cc21bf",
+     "sender": "0x01784ef301d79e4b2df3a21ad9a536d4cf09a5ce",
+     "recipient": "0x0000000000000000000000000000000000000000",
+     "raw": "78234893867235149"
+    },
+    {
+     "i": 264,
+     "token": "0x4200000000000000000000000000000000000006",
+     "sender": "0x01784ef301d79e4b2df3a21ad9a536d4cf09a5ce",
+     "recipient": "0xa283db1adeda9692653ec9c2db135cbf6c2ede62",
+     "raw": "2554741166703"
+    }
+   ],
+   "swaps": [
+    {
+     "i": 262,
+     "kind": "aerodrome_v2",
+     "market": "0xcdac0d6c6c59727a65f871236188350531885c43",
+     "token_in": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "raw_in": "2015000",
+     "token_out": "0x4200000000000000000000000000000000000006",
+     "raw_out": "851580388901087"
+    },
+    {
+     "i": 267,
+     "kind": "aerodrome_v2",
+     "market": "0x01784ef301d79e4b2df3a21ad9a536d4cf09a5ce",
+     "token_in": "0x4200000000000000000000000000000000000006",
+     "raw_in": "851580388901087",
+     "token_out": "0xacfe6019ed1a7dc6f7b508c02d1b04ec88cc21bf",
+     "raw_out": "78234893867235149"
+    }
+   ],
+   "undecoded_swaps": [],
+   "events": {
+    "liquidation": [],
+    "flash": [],
+    "liquidity": [],
+    "lending": [],
+    "unidentified": 0,
+    "non_erc20_transfer": 0,
+    "logs": 11
+   },
+   "sender_net": [
+    {
+     "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "raw": "-2015000"
+    }
+   ],
+   "reveal": {
+    "verifier": "not_arbitrage",
+    "preliminary": "not_arbitrage",
+    "preliminary_source": "labeller"
+   }
+  },
+  {
+   "n": "R27",
+   "id": "AS162",
+   "tx": "0x61323a74010bc6d845dede96ce979025c454c06e7fd4d6b64d0a5c7aa39cdcc8",
+   "block": 53182356,
+   "tx_index": 12,
+   "time": "2026-10-28T02:20:59Z",
+   "status": 1,
+   "sender": "0x8a91708457be2d78c8d501b6489aad5068bf1f91",
+   "to": "0xb300000b72deaeb607a12d5f54773d1c19c7028d",
+   "value_wei": "0",
+   "method": "0x810c705b",
+   "gas": {
+    "l2_wei": "10528963994910",
+    "l1_wei": "7809498650",
+    "total_wei": "10536773493560"
+   },
+   "transfers": [
+    {
+     "i": 45,
+     "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "sender": "0x8a91708457be2d78c8d501b6489aad5068bf1f91",
+     "recipient": "0x1a1423ec086f0097fa322247c5c136cfd0a54355",
+     "raw": "8000000"
+    },
+    {
+     "i": 47,
+     "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "sender": "0x8a91708457be2d78c8d501b6489aad5068bf1f91",
+     "recipient": "0xb300000b72deaeb607a12d5f54773d1c19c7028d",
+     "raw": "1592000000"
+    },
+    {
+     "i": 49,
+     "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "sender": "0xb300000b72deaeb607a12d5f54773d1c19c7028d",
+     "recipient": "0x1231deb6f5749ef6ce6943a275a1d3e7486f4eae",
+     "raw": "1592000000"
+    },
+    {
+     "i": 50,
+     "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "sender": "0x1231deb6f5749ef6ce6943a275a1d3e7486f4eae",
+     "recipient": "0x09ad820aac5779683b481c4674208a4e1b024afa",
+     "raw": "1592000000"
+    },
+    {
+     "i": 52,
+     "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "sender": "0x09ad820aac5779683b481c4674208a4e1b024afa",
+     "recipient": "0xa53b869c883b5036ddf8d7a12b7618e4612c503e",
+     "raw": "493520000"
+    },
+    {
+     "i": 53,
+     "token": "0xb2000000000000000000004884b426556b92883d",
+     "sender": "0xa53b869c883b5036ddf8d7a12b7618e4612c503e",
+     "recipient": "0x09ad820aac5779683b481c4674208a4e1b024afa",
+     "raw": "346782320"
+    },
+    {
+     "i": 57,
+     "token": "0x4200000000000000000000000000000000000006",
+     "sender": "0x72ab388e2e2f6facef59e3c3fa2c4e29011c2d38",
+     "recipient": "0x09ad820aac5779683b481c4674208a4e1b024afa",
+     "raw": "33727297618182559"
+    },
+    {
+     "i": 58,
+     "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "sender": "0x09ad820aac5779683b481c4674208a4e1b024afa",
+     "recipient": "0x72ab388e2e2f6facef59e3c3fa2c4e29011c2d38",
+     "raw": "79600000"
+    },
+    {
+     "i": 60,
+     "token": "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf",
+     "sender": "0x22aee3699b6a0fed71490c103bd4e5f3309891d5",
+     "recipient": "0x09ad820aac5779683b481c4674208a4e1b024afa",
+     "raw": "98296"
+    },
+    {
+     "i": 61,
+     "token": "0x4200000000000000000000000000000000000006",
+     "sender": "0x09ad820aac5779683b481c4674208a4e1b024afa",
+     "recipient": "0x22aee3699b6a0fed71490c103bd4e5f3309891d5",
+     "raw": "33727297618182559"
+    },
+    {
+     "i": 64,
+     "token": "0xb2000000000000000000004884b426556b92883d",
+     "sender": "0x988b949de9d3a3d2172f22c19694c7a5148c9e87",
+     "recipient": "0x09ad820aac5779683b481c4674208a4e1b024afa",
+     "raw": "56046696"
+    },
+    {
+     "i": 65,
+     "token": "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf",
+     "sender": "0x09ad820aac5779683b481c4674208a4e1b024afa",
+     "recipient": "0x988b949de9d3a3d2172f22c19694c7a5148c9e87",
+     "raw": "98296"
+    },
+    {
+     "i": 67,
+     "token": "0xb2000000000000000000004884b426556b92883d",
+     "sender": "0x66dcd42e6314b287110922ae36cb2a8bdeecc153",
+     "recipient": "0x09ad820aac5779683b481c4674208a4e1b024afa",
+     "raw": "717494206"
+    },
+    {
+     "i": 68,
+     "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "sender": "0x09ad820aac5779683b481c4674208a4e1b024afa",
+     "recipient": "0x66dcd42e6314b287110922ae36cb2a8bdeecc153",
+     "raw": "1018880000"
+    },
+    {
+     "i": 70,
+     "token": "0xb2000000000000000000004884b426556b92883d",
+     "sender": "0x09ad820aac5779683b481c4674208a4e1b024afa",
+     "recipient": "0x20f6ee51340adeed01a59b0e65cb3703f3dc860c",
+     "raw": "1120323222"
+    },
+    {
+     "i": 71,
+     "token": "0xb2000000000000000000004884b426556b92883d",
+     "sender": "0x20f6ee51340adeed01a59b0e65cb3703f3dc860c",
+     "recipient": "0x1231deb6f5749ef6ce6943a275a1d3e7486f4eae",
+     "raw": "1120323222"
+    },
+    {
+     "i": 73,
+     "token": "0xb2000000000000000000004884b426556b92883d",
+     "sender": "0x1231deb6f5749ef6ce6943a275a1d3e7486f4eae",
+     "recipient": "0x8a91708457be2d78c8d501b6489aad5068bf1f91",
+     "raw": "1120323222"
+    }
+   ],
+   "swaps": [
+    {
+     "i": 59,
+     "kind": "pancake_v3",
+     "market": "0x72ab388e2e2f6facef59e3c3fa2c4e29011c2d38",
+     "token_in": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "raw_in": "79600000",
+     "token_out": "0x4200000000000000000000000000000000000006",
+     "raw_out": "33727297618182559"
+    },
+    {
+     "i": 62,
+     "kind": "v3_compatible",
+     "market": "0x22aee3699b6a0fed71490c103bd4e5f3309891d5",
+     "token_in": "0x4200000000000000000000000000000000000006",
+     "raw_in": "33727297618182559",
+     "token_out": "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf",
+     "raw_out": "98296"
+    },
+    {
+     "i": 66,
+     "kind": "v3_compatible",
+     "market": "0x988b949de9d3a3d2172f22c19694c7a5148c9e87",
+     "token_in": "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf",
+     "raw_in": "98296",
+     "token_out": "0xb2000000000000000000004884b426556b92883d",
+     "raw_out": "56046696"
+    },
+    {
+     "i": 69,
+     "kind": "v3_compatible",
+     "market": "0x66dcd42e6314b287110922ae36cb2a8bdeecc153",
+     "token_in": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "raw_in": "1018880000",
+     "token_out": "0xb2000000000000000000004884b426556b92883d",
+     "raw_out": "717494206"
+    }
+   ],
+   "undecoded_swaps": [],
+   "events": {
+    "liquidation": [],
+    "flash": [],
+    "liquidity": [],
+    "lending": [],
+    "unidentified": 8,
+    "non_erc20_transfer": 0,
+    "logs": 32
+   },
+   "sender_net": [
+    {
+     "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "raw": "-1600000000"
+    },
+    {
+     "token": "0xb2000000000000000000004884b426556b92883d",
+     "raw": "1120323222"
+    }
+   ],
+   "reveal": {
+    "verifier": "hold",
+    "preliminary": "not_arbitrage",
+    "preliminary_source": "labeller"
+   }
+  },
+  {
+   "n": "R28",
+   "id": "AS004",
+   "tx": "0x91e01ad3b96e025497d453d20b6da773dafa28b9153f59cccc35feb1c60406b7",
+   "block": 52890747,
+   "tx_index": 45,
+   "time": "2026-10-21T08:20:41Z",
+   "status": 1,
+   "sender": "0xe3157fc487c8d17bc4e7dc09c8186df657f682e7",
+   "to": "0xcf77a3ba9a5ca399b7c97c74d54e5b1beb874e43",
+   "value_wei": "0",
+   "method": "0xcac88ea9",
+   "gas": {
+    "l2_wei": "1897266000000",
+    "l1_wei": "670624717",
+    "total_wei": "1897936624717"
+   },
+   "transfers": [
+    {
+     "i": 292,
+     "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "sender": "0xe3157fc487c8d17bc4e7dc09c8186df657f682e7",
+     "recipient": "0xcdac0d6c6c59727a65f871236188350531885c43",
+     "raw": "5070000"
+    },
+    {
+     "i": 293,
+     "token": "0x4200000000000000000000000000000000000006",
+     "sender": "0xcdac0d6c6c59727a65f871236188350531885c43",
+     "recipient": "0x01784ef301d79e4b2df3a21ad9a536d4cf09a5ce",
+     "raw": "2063192992834367"
+    },
+    {
+     "i": 294,
+     "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "sender": "0xcdac0d6c6c59727a65f871236188350531885c43",
+     "recipient": "0x0cff5f2f4171db0b187ad99f05dcca08b0eebdd6",
+     "raw": "15210"
+    },
+    {
+     "i": 298,
+     "token": "0xacfe6019ed1a7dc6f7b508c02d1b04ec88cc21bf",
+     "sender": "0x01784ef301d79e4b2df3a21ad9a536d4cf09a5ce",
+     "recipient": "0x0000000000000000000000000000000000000000",
+     "raw": "196691504800330668"
+    },
+    {
+     "i": 299,
+     "token": "0x4200000000000000000000000000000000000006",
+     "sender": "0x01784ef301d79e4b2df3a21ad9a536d4cf09a5ce",
+     "recipient": "0xa283db1adeda9692653ec9c2db135cbf6c2ede62",
+     "raw": "6189578978503"
+    }
+   ],
+   "swaps": [
+    {
+     "i": 297,
+     "kind": "aerodrome_v2",
+     "market": "0xcdac0d6c6c59727a65f871236188350531885c43",
+     "token_in": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "raw_in": "5070000",
+     "token_out": "0x4200000000000000000000000000000000000006",
+     "raw_out": "2063192992834367"
+    },
+    {
+     "i": 302,
+     "kind": "aerodrome_v2",
+     "market": "0x01784ef301d79e4b2df3a21ad9a536d4cf09a5ce",
+     "token_in": "0x4200000000000000000000000000000000000006",
+     "raw_in": "2063192992834367",
+     "token_out": "0xacfe6019ed1a7dc6f7b508c02d1b04ec88cc21bf",
+     "raw_out": "196691504800330668"
+    }
+   ],
+   "undecoded_swaps": [],
+   "events": {
+    "liquidation": [],
+    "flash": [],
+    "liquidity": [],
+    "lending": [],
+    "unidentified": 0,
+    "non_erc20_transfer": 0,
+    "logs": 11
+   },
+   "sender_net": [
+    {
+     "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "raw": "-5070000"
+    }
+   ],
+   "reveal": {
+    "verifier": "not_arbitrage",
+    "preliminary": "not_arbitrage",
+    "preliminary_source": "labeller"
+   }
+  },
+  {
+   "n": "R29",
+   "id": "AS113",
+   "tx": "0x18d9be961840c98b209ab76aec7f347656e9cbd5ec96caf122fcdcdb0b93841d",
+   "block": 53031160,
+   "tx_index": 96,
+   "time": "2026-10-24T14:21:07Z",
+   "status": 1,
+   "sender": "0x02ab69f610e34211e749bee493fd0138fe5c818f",
+   "to": "0xdf0ff70b124c3e3d9027d8f83c9cc708ff1354ef",
+   "value_wei": "0",
+   "method": "0x100ad195",
+   "gas": {
+    "l2_wei": "6590069222800",
+    "l1_wei": "2039200031",
+    "total_wei": "6592108422831"
+   },
+   "transfers": [
+    {
+     "i": 260,
+     "token": "0x4200000000000000000000000000000000000006",
+     "sender": "0xb1419a7f9e8c6e434b1d05377e0dbc4154e3de78",
+     "recipient": "0xdf0ff70b124c3e3d9027d8f83c9cc708ff1354ef",
+     "raw": "2108402563246039"
+    },
+    {
+     "i": 261,
+     "token": "0x4200000000000000000000000000000000000006",
+     "sender": "0xdf0ff70b124c3e3d9027d8f83c9cc708ff1354ef",
+     "recipient": "0xdcca6a296e994da20a6fcccc97e7084519d24483",
+     "raw": "8487207667592"
+    },
+    {
+     "i": 262,
+     "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "sender": "0xb4cb800910b228ed3d0834cf79d697127bbb00e5",
+     "recipient": "0xdf0ff70b124c3e3d9027d8f83c9cc708ff1354ef",
+     "raw": "4929037"
+    },
+    {
+     "i": 263,
+     "token": "0x4200000000000000000000000000000000000006",
+     "sender": "0xdf0ff70b124c3e3d9027d8f83c9cc708ff1354ef",
+     "recipient": "0xb4cb800910b228ed3d0834cf79d697127bbb00e5",
+     "raw": "2099915355578447"
+    },
+    {
+     "i": 265,
+     "token": "0x9d0e8f5b25384c7310cb8c6ae32c8fbeb645d083",
+     "sender": "0xa75f386c129f0478d61d1692ee7cc71beb468d92",
+     "recipient": "0xdf0ff70b124c3e3d9027d8f83c9cc708ff1354ef",
+     "raw": "13407631378076280164"
+    },
+    {
+     "i": 266,
+     "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "sender": "0xdf0ff70b124c3e3d9027d8f83c9cc708ff1354ef",
+     "recipient": "0xa75f386c129f0478d61d1692ee7cc71beb468d92",
+     "raw": "4929037"
+    },
+    {
+     "i": 268,
+     "token": "0x9d0e8f5b25384c7310cb8c6ae32c8fbeb645d083",
+     "sender": "0xdf0ff70b124c3e3d9027d8f83c9cc708ff1354ef",
+     "recipient": "0xba1333333333a1ba1108e8412f11850a5c319ba9",
+     "raw": "13407631378076280164"
+    },
+    {
+     "i": 270,
+     "token": "0x04c0599ae5a44757c0af6f9ec3b93da8976c150a",
+     "sender": "0xba1333333333a1ba1108e8412f11850a5c319ba9",
+     "recipient": "0xb1419a7f9e8c6e434b1d05377e0dbc4154e3de78",
+     "raw": "1905906825271337"
+    }
+   ],
+   "swaps": [
+    {
+     "i": 264,
+     "kind": "v3_compatible",
+     "market": "0xb4cb800910b228ed3d0834cf79d697127bbb00e5",
+     "token_in": "0x4200000000000000000000000000000000000006",
+     "raw_in": "2099915355578447",
+     "token_out": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "raw_out": "4929037"
+    },
+    {
+     "i": 267,
+     "kind": "v3_compatible",
+     "market": "0xa75f386c129f0478d61d1692ee7cc71beb468d92",
+     "token_in": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "raw_in": "4929037",
+     "token_out": "0x9d0e8f5b25384c7310cb8c6ae32c8fbeb645d083",
+     "raw_out": "13407631378076280164"
+    },
+    {
+     "i": 269,
+     "kind": "balancer_v3",
+     "market": "0x7b4c560f33a71a9f7a500af3c4c65b46fbbafdb7",
+     "token_in": "0x9d0e8f5b25384c7310cb8c6ae32c8fbeb645d083",
+     "raw_in": "13407631378076280164",
+     "token_out": "0x04c0599ae5a44757c0af6f9ec3b93da8976c150a",
+     "raw_out": "1905906825271337"
+    },
+    {
+     "i": 271,
+     "kind": "v3_compatible",
+     "market": "0xb1419a7f9e8c6e434b1d05377e0dbc4154e3de78",
+     "token_in": "0x04c0599ae5a44757c0af6f9ec3b93da8976c150a",
+     "raw_in": "1905906825271337",
+     "token_out": "0x4200000000000000000000000000000000000006",
+     "raw_out": "2108402563246039"
+    }
+   ],
+   "undecoded_swaps": [],
+   "events": {
+    "liquidation": [],
+    "flash": [],
+    "liquidity": [],
+    "lending": [],
+    "unidentified": 0,
+    "non_erc20_transfer": 0,
+    "logs": 12
+   },
+   "sender_net": [],
+   "reveal": {
+    "verifier": "arbitrage_validated",
+    "preliminary": "arbitrage",
+    "preliminary_source": "adjudicated"
+   }
+  },
+  {
+   "n": "R30",
+   "id": "AS144",
+   "tx": "0xc36ea13414041cdc7f9995ae09e89390523b1066b120d8bcfed4cb7194641be5",
+   "block": 53182348,
+   "tx_index": 228,
+   "time": "2026-10-28T02:20:43Z",
+   "status": 1,
+   "sender": "0x7ff65be27f2055b33c1a8ccb725a695b87354cd1",
+   "to": "0xb88bb63113b50ff258138d8349e8521e2bf43654",
+   "value_wei": "0",
+   "method": "0x00000000",
+   "gas": {
+    "l2_wei": "2818513030210",
+    "l1_wei": "1000478363",
+    "total_wei": "2819513508573"
+   },
+   "transfers": [
+    {
+     "i": 873,
+     "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "sender": "0x498581ff718922c3f8e6a244956af099b2652b2b",
+     "recipient": "0xb88bb63113b50ff258138d8349e8521e2bf43654",
+     "raw": "238700503"
+    },
+    {
+     "i": 874,
+     "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "sender": "0xb88bb63113b50ff258138d8349e8521e2bf43654",
+     "recipient": "0xda8115f123e08bab243b2008994ec0be55111e6c",
+     "raw": "238700503"
+    },
+    {
+     "i": 878,
+     "token": "0x4200000000000000000000000000000000000006",
+     "sender": "0xda8115f123e08bab243b2008994ec0be55111e6c",
+     "recipient": "0xb88bb63113b50ff258138d8349e8521e2bf43654",
+     "raw": "101141731614914197"
+    },
+    {
+     "i": 879,
+     "token": "0xfde4c96c8593536e31f229ea8f37b2ada2699bb2",
+     "sender": "0x2dbe0e264c7c246e05c6614794899937f264cf7b",
+     "recipient": "0x498581ff718922c3f8e6a244956af099b2652b2b",
+     "raw": "239033127"
+    },
+    {
+     "i": 880,
+     "token": "0x4200000000000000000000000000000000000006",
+     "sender": "0xb88bb63113b50ff258138d8349e8521e2bf43654",
+     "recipient": "0x2dbe0e264c7c246e05c6614794899937f264cf7b",
+     "raw": "101141731614914197"
+    },
+    {
+     "i": 882,
+     "token": "0xfde4c96c8593536e31f229ea8f37b2ada2699bb2",
+     "sender": "0x498581ff718922c3f8e6a244956af099b2652b2b",
+     "recipient": "0xd9a9d9b44bda299ef07827de00aacb50580dc379",
+     "raw": "11952"
+    }
+   ],
+   "swaps": [
+    {
+     "i": 872,
+     "kind": "uniswap_v4",
+     "market": "0x498581ff718922c3f8e6a244956af099b2652b2b",
+     "token_in": "0xfde4c96c8593536e31f229ea8f37b2ada2699bb2",
+     "raw_in": "239021175",
+     "token_out": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "raw_out": "238700503"
+    },
+    {
+     "i": 881,
+     "kind": "v3_compatible",
+     "market": "0x2dbe0e264c7c246e05c6614794899937f264cf7b",
+     "token_in": "0x4200000000000000000000000000000000000006",
+     "raw_in": "101141731614914197",
+     "token_out": "0xfde4c96c8593536e31f229ea8f37b2ada2699bb2",
+     "raw_out": "239033127"
+    }
+   ],
+   "undecoded_swaps": [],
+   "events": {
+    "liquidation": [],
+    "flash": [],
+    "liquidity": [],
+    "lending": [],
+    "unidentified": 3,
+    "non_erc20_transfer": 0,
+    "logs": 11
+   },
+   "sender_net": [],
+   "reveal": {
+    "verifier": "hold",
+    "preliminary": "arbitrage",
+    "preliminary_source": "labeller"
+   }
+  }
+ ],
+ "source": {
+  "inputs": {
+   "key": "fa02ba39c72cfd4a1b8b2f45f851bd566d383e5234a332c5135227624be311f2",
+   "labels": "5f0af73d7c4e8d2a76f90920548ba13cce1f670d219bb8db93c5498a8261454d",
+   "adjudicated": "d929deddd32e8163029cd276828c5193ffbf092cd0088f045e52c8010210295e",
+   "predictions": "c5d1df3c6a6cfa9933475dbc02cb78aad3fd161386e4fb545473f7a4b277778a",
+   "random300": "9c207f44105bec0068352cf9d59dd0d504d328cc793f763b44fc42fbf150f702",
+   "candidates": "5aceec64343c2f42f32d1649a7c16e538a8a1776570aa4688872cdc77cf34148"
+  },
+  "to_block": 53182362,
+  "masked_private": 1
+ }
+}

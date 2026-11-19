@@ -103,8 +103,23 @@ verify = json.load(open(verify_path, encoding="utf-8")) if verify_path.exists() 
 inputs_path = crit_path.parent / "criteria_case_inputs.json"
 crit_inputs = ({k: v for k, v in json.load(open(inputs_path, encoding="utf-8")).items() if k in ("transactions", "transfers", "swaps")}
                if inputs_path.exists() else None)
+# 직접 근거 검증기 결과 (export_direct_evidence.py 출력)와 정답셋 평가(있을 때만). 화면은 이 값을 그대로 쓴다.
+direct_path = pathlib.Path(__file__).resolve().parent / "direct_evidence.json"
+direct = json.load(open(direct_path, encoding="utf-8")) if direct_path.exists() else None
+eval_path = pathlib.Path(__file__).resolve().parent / "answer_set_eval.json"
+answer_eval = json.load(open(eval_path, encoding="utf-8")) if eval_path.exists() else None
+liq_path = pathlib.Path(__file__).resolve().parent / "liquidation.json"  # 청산 판정기 결과 (export_liquidation.py 출력)
+liquidation = json.load(open(liq_path, encoding="utf-8")) if liq_path.exists() else None
+sandwich_path = pathlib.Path(__file__).resolve().parent / "sandwich.json"  # 샌드위치 탐지 (export_sandwich.py 출력)
+sandwich = json.load(open(sandwich_path, encoding="utf-8")) if sandwich_path.exists() else None
+# 규칙 vs 학습 모델 비교 (data-pipeline/model_compare.py 출력). 화면은 이 값을 그대로 쓴다.
+model_path = pathlib.Path(__file__).resolve().parent / "model_compare.json"
+model = json.load(open(model_path, encoding="utf-8")) if model_path.exists() else None
+calib_path = pathlib.Path(__file__).resolve().parent / "calibration.json"  # 재현 검증·점수 보정 (export_calibration.py 출력)
+calib = json.load(open(calib_path, encoding="utf-8")) if calib_path.exists() else None
 data = {"measuredAt": "2026-09-27", "tx": tx, "profiles": P, "llm": llm, "criteria": criteria, "screen": screen,
-        "verify": verify, "criteriaInputs": crit_inputs}
+        "verify": verify, "criteriaInputs": crit_inputs, "direct": direct, "answerEval": answer_eval, "liquidation": liquidation,
+        "sandwich": sandwich, "model": model, "calib": calib}
 def load_template(path):
     """app/ 폴더면 shell.html + styles.css + js/*.js(이름순)를 합치고, 파일이면 그대로 읽는다."""
     p = pathlib.Path(path)
@@ -114,8 +129,14 @@ def load_template(path):
     return p.read_text(encoding="utf-8")
 
 tpl_path = sys.argv[2] if len(sys.argv) > 2 else "app"
+review_path = pathlib.Path(__file__).resolve().parent / "review_items.json"  # 검토 화면 #/review (review_items.py 출력). 단일 템플릿에는 싣지 않는다
+data["review"] = json.load(open(review_path, encoding="utf-8")) if review_path.exists() and pathlib.Path(tpl_path).is_dir() else None
 if not pathlib.Path(tpl_path).is_dir():
-    data["screen"] = data["verify"] = data["criteriaInputs"] = None  # story.html(단일 템플릿)은 주소 검사·검증 화면이 없어 싣지 않는다
+    data["screen"] = data["verify"] = data["criteriaInputs"] = data["direct"] = data["answerEval"] = data["liquidation"] = data["sandwich"] = data["model"] = data["calib"] = None  # story.html(단일 템플릿)은 주소 검사·검증 화면이 없어 싣지 않는다
+# 운영 주체 그래프·행동 패턴 (operator_graph.py, patterns.py 의 --public 출력). 앱 템플릿일 때만 싣고, 화면은 이 값을 그대로 쓴다.
+for key, name in (("operatorGraph", "operator_graph.json"), ("patterns", "patterns.json")):
+    p = pathlib.Path(__file__).resolve().parent / name
+    data[key] = json.load(open(p, encoding="utf-8")) if p.exists() and pathlib.Path(tpl_path).is_dir() else None
 tpl = load_template(tpl_path)
 tpl = tpl.replace("/*__RULES__*/", open("rules.js", encoding="utf-8").read())
 out = tpl.replace("__DATA__", json.dumps(data, ensure_ascii=False, separators=(",",":")).replace("</", "<\\/"))
