@@ -1,4 +1,4 @@
-/* Offline regression for #/review (76-review.js): blind form before saving, comparison after, CSV columns,
+/* Offline regression for #/review (76-review.js): blind data and screens (no verifier status, layer or model score anywhere), CSV columns,
    input checks, server / no-server paths with a fake fetch and localStorage, and the real review_items.json. */
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -58,16 +58,27 @@ const tick = () => new Promise(r => setTimeout(r, 0));
   assert(fx[1].includes(",'=1+2,'@정,"));     // 엑셀 수식 방지 (review_labels.read_csv 가 뗀다)
   assert(fx[2].includes(',"\'-'));
 
-  // 실제 자료 30건: 저장 전 화면에는 검증기 판단·예비 라벨이 없다 (블라인드)
-  assert.equal(review.items.length, 30);
+  // 실제 자료 76건: 자료에도 화면에도 검증기 판단·층·모델 점수·예비 라벨이 없다 (블라인드)
+  assert.equal(review.items.length, 76);
+  assert.equal(review.n, 76);
+  const keys = new Set(), walk = v => { if (Array.isArray(v)) v.forEach(walk); else if (v && typeof v === 'object') for (const [k, x] of Object.entries(v)) { keys.add(k); if (k !== 'tokens') walk(x); } };
+  walk(review);
+  for (const bad of ['reveal', 'preliminary', 'layer', 'stratum', 'strata', 'verifier', 'model_rank', 'model_score', 'score', 'rank', 'group'])
+    assert(!keys.has(bad), `review_items.json has key ${bad}`);
+  const rawText = JSON.stringify(review);
+  for (const bad of ['arbitrage_validated', 'hold_top', 'hold_random', '"hold"']) assert(!rawText.includes(bad), `review_items.json contains ${bad}`);
+  assert.deepEqual([...new Set(review.items.map(it => Object.keys(it).join()))].length, 1);
+  assert.deepEqual(review.items.map(it => it.n), Array.from({ length: 76 }, (_, i) => `R${String(i + 1).padStart(2, '0')}`));
+  assert(review.items.every(it => /^RV\d{3}$/.test(it.id)));
   const empty = { name: '정', drafts: {}, done: {} };
   ctx.empty = empty;
   for (const [i, it] of review.items.entries()) {
     ctx.it = it;
     const h = run('rvItemHtml(it, empty)');
-    assert(h.includes('id="rv-form"') && !h.includes('rv-reveal'), it.n);
-    for (const s of ['검증기 판단', '예비 라벨', '원문 재판정', '독립 판정 에이전트', '아비트라지 검증', '비아비트라지', 'LP 회수'])
-      assert(!h.includes(s), `${it.n} shows ${s} before saving`);
+    assert(h.includes('id="rv-form"') && !h.includes('rv-saved'), it.n);
+    for (const s of ['검증기 판단', '예비 라벨', '원문 재판정', '독립 판정 에이전트', '아비트라지 검증', '비아비트라지', 'LP 회수', '정답셋', '#/evidence', '#/verify', '#/tx/'])
+      assert(!h.includes(s), `${it.n} shows ${s}`);
+    assert(!/href="#\/(?!review)/.test(h), `${it.n} links to another screen`);
     assert(h.includes(`tx:${it.tx}`) && h.includes('Basescan 에서 열기'));
     assert(h.includes('L2 실행비') && h.includes('L1 데이터비'));
     assert.equal((h.match(/<tr><td class="num">\d+<\/td><td class="num">#/g) || []).length, it.swaps.length);   // 스왑 순서 행
@@ -80,25 +91,22 @@ const tick = () => new Promise(r => setTimeout(r, 0));
   const masked = review.items.find(it => it.to && it.to.includes('…'));
   if (masked) { ctx.it = masked; const h = run('rvItemHtml(it, empty)'); assert(h.includes(`title="비공개 주소라 가렸습니다">${masked.to}`) && !h.includes(`addr:${masked.to}`)); }
 
-  // 저장한 뒤에는 비교가 보이고 폼은 없다
+  // 저장한 뒤에는 내 라벨만 보이고 폼은 없다 (비교 값 없음)
   const it0 = review.items[0];
   ctx.it = it0;
   ctx.doneStore = { name: '정', drafts: {}, done: { [it0.tx]: { label: 'arbitrage', liquidation: 0, flash_loan: 1, channel: 'server', reviewed_at: '2026-11-14T01:02:03Z' } } };
   const after = run('rvItemHtml(it, doneStore)');
-  assert(after.includes('rv-reveal') && !after.includes('id="rv-form"'));
+  assert(after.includes('rv-saved') && !after.includes('id="rv-form"'));
   const at = text(after);
-  assert(at.includes('검증기 판단' + run('RV_STATUS')[it0.reveal.verifier]));
-  assert(at.includes('예비 라벨' + run('RV_LABEL')[it0.reveal.preliminary][0]) && at.includes('사람 확인 전'));
-  assert(at.includes('서버에 저장됨 (2026-11-14T01:02:03Z)') && at.includes('플래시론'));
-  assert.equal(run("rvGroup('lp_redemption')"), '아비트라지 아님');
-  assert.equal(run("rvVGroup('hold')"), '보류');
+  assert(!at.includes('검증기') && !at.includes('예비 라벨'));
+  assert(at.includes('내 라벨아비트라지') && at.includes('서버에 저장됨 (2026-11-14T01:02:03Z)') && at.includes('플래시론'));
 
-  // 목록 화면: 30행, 상태, 서버 없음 안내
+  // 목록 화면: 76행, 상태, 서버 없음 안내 (정답셋·층·검증기 문구 없음)
   run('renderReview(null)');
   const lt = text(main.innerHTML);
-  assert.equal((main.innerHTML.match(/data-href="#\/review\/R\d\d"/g) || []).length, 30);
-  assert(lt.includes('0/30 저장') && lt.includes('사용 순서') && lt.includes('CSV 내려받기 (0건)') && lt.includes(`시드 ${review.seed}`));
-  assert(!lt.includes('아비트라지 검증') && !lt.includes('비아비트라지') && !main.innerHTML.includes('rv-reveal'));  // 거래별 판단 값은 없다
+  assert.equal((main.innerHTML.match(/data-href="#\/review\/R\d\d"/g) || []).length, 76);
+  assert(lt.includes('0/76 저장') && lt.includes('13,251건') && !lt.includes('정답셋') && !lt.includes('검증기 결과') && lt.includes('사용 순서') && lt.includes('CSV 내려받기 (0건)') && lt.includes(`시드 ${review.seed}`));
+  assert(!lt.includes('아비트라지 검증') && !lt.includes('비아비트라지') && !main.innerHTML.includes('rv-saved'));  // 거래별 판단 값은 없다
   assert.equal(requests[0][0], '/api/review/status');   // 서버 상태 확인 (응답 없음 → 안내 그대로)
   requests = [];
 
@@ -132,9 +140,9 @@ const tick = () => new Promise(r => setTimeout(r, 0));
   assert.equal(saved.name, '정');
   assert(routed > 0);
   assert(!JSON.stringify(saved).includes('tok'));        // 토큰은 브라우저 저장소에 남지 않는다
-  // 저장한 거래는 다시 그리면 비교만
+  // 저장한 거래는 다시 그리면 내 라벨만
   run(`renderReview('${it0.n}')`);
-  assert(main.innerHTML.includes('rv-reveal') && !main.innerHTML.includes('id="rv-form"'));
+  assert(main.innerHTML.includes('rv-saved') && !main.innerHTML.includes('id="rv-form"'));
 
   // 서버 없이: CSV 용으로 확정 → 내려받을 CSV 에 들어간다
   const it1 = review.items[1];
@@ -149,7 +157,7 @@ const tick = () => new Promise(r => setTimeout(r, 0));
   assert.equal(saved.done[it1.tx].channel, 'browser');
   assert.match(saved.done[it1.tx].reviewed_at, /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/);
   assert(toasts.some(t => t.includes('내려받지 않은 기록 1건')));
-  // 확정 뒤 비교 화면에 내려받기 단추, 목록에 남은 건수 경고
+  // 확정 뒤 저장 화면에 내려받기 단추, 목록에 남은 건수 경고
   run(`renderReview('${it1.n}')`);
   assert(text(main.innerHTML).includes('CSV 내려받기 (내려받지 않은 기록 1건)'));
   run('renderReview(null)');
@@ -180,7 +188,7 @@ const tick = () => new Promise(r => setTimeout(r, 0));
   assert(!saved.done[it2.tx]);
   run('renderReview(null)');
   const lt2 = text(main.innerHTML);
-  assert(lt2.includes('2/30 저장') && lt2.includes('서버에 저장') && lt2.includes('CSV 용 확정') && lt2.includes('초안'));
+  assert(lt2.includes('2/76 저장') && lt2.includes('서버에 저장') && lt2.includes('CSV 용 확정') && lt2.includes('초안'));
   // 입력하면 초안이 자동 저장되어, 다시 그려도(창 크기 변경·글꼴 로드) 값이 남는다
   const it3 = review.items[3];
   run(`renderReview('${it3.n}')`);
@@ -193,5 +201,5 @@ const tick = () => new Promise(r => setTimeout(r, 0));
   // 망가진 저장소도 빈 값으로 읽는다
   store['radius-review-v1'] = '{not json';
   assert.deepEqual(JSON.parse(JSON.stringify(run('rvLoad()'))), { name: '', drafts: {}, done: {}, exported: {} });
-  console.log('Review page: blind form, comparison after save, CSV, server and no-server paths passed');
+  console.log('Review page: blind data and screens, CSV, server and no-server paths passed');
 })().catch(e => { console.error(e); process.exit(1); });

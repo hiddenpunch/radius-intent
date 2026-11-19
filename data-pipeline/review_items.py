@@ -1,19 +1,26 @@
-"""검토 루프(G): 사람 검토자에게 줄 정답셋 거래 30건을 고르고, 화면 #/review 가 쓸 거래 해석 자료를 만든다.
+"""검토 루프(G): 사람 검토자에게 줄 거래 76건을 고르고, 화면 #/review 가 쓸 거래 해석 자료를 만든다.
 
-고르기 (`choose`): 정답셋 184건(answer_set)을 예비 라벨(재판정 > 독립 판정기, evaluate_answer_set.build_rows)로
-  아비트라지 / 아님(not_arbitrage) / 기타(lp_redemption·liquidation·unclear) 세 층으로 나누고, 층 크기에 비례해
-  (최대 잉여 방식) n 건을 SEED 로 뽑는다. 검증기 상태는 고르는 데 쓰지 않는다. 화면 순서는 SEED+1 로 섞는다.
+모집단: 무작위 300개 주소의 거래 13,251건 (직접 근거 검증기 v2 결과 random300_v2/results.json).
+고르기 (`choose`): 네 층에서 뽑는다. 송신 주소 하나에서 한 층에 최대 PER_SENDER 건까지만 (한 봇의 거래로 채우지 않는다).
+  validated     30  v2 `arbitrage_validated` 에서 무작위
+  not_arbitrage 16  v2 `not_arbitrage` 중 스왑 이벤트 2개 이상인 거래에서 무작위 (송금 같은 뻔한 거래를 피한다).
+                    모자라면 있는 만큼 뽑고 나머지는 스왑 1개 이상에서 (run 기록에 남긴다)
+  hold_top      15  보류 거래 우선순위 모델(radius-data/model/hold_ranking_v2.json)의 순위 위에서부터
+  hold_random   15  v2 `hold` 에서 무작위 (hold_top 과 겹치지 않게)
+  시드는 SEED(층마다 SEED+층 번호), 화면 순서는 SEED+100 으로 섞어 층이 드러나지 않게 한다.
 해석 (`item`): 거래 영수증·블록 원문에서 토큰 이동(로그 순서), 스왑 순서, 가스비(L2 실행비 + L1 데이터비),
   이벤트 이름을 뽑는다. 순환·근거·상태 같은 판정은 하지 않는다 (라벨 작성자가 직접 판단한다).
 원문: 기존 캐시(answer_set/raw, direct_evidence/cache)는 읽기만 한다. 거기 없는 응답(토큰 symbol·decimals 의
-  고정 블록 eth_call)은 <out>/cache 에 바이트 그대로 저장하고, --offline 은 캐시만 읽어 같은 결과를 낸다.
+  고정 블록 eth_call 등)은 <out>/cache 에 바이트 그대로 저장하고, --offline 은 캐시만 읽어 같은 결과를 낸다.
 공개 범위: 비공개 주소(known_arb5 5개와 그 컨트랙트, 대조군)는 화면 자료에서 0x1234…abcd 로 가린다.
+  화면 자료에는 층·검증기 상태·모델 점수·순위를 넣지 않는다 (review_key.json 에만 둔다).
 
 출력:
   <out>/review_list.csv          검토자에게 줄 목록 (번호, 거래 해시, 블록, Basescan 링크, 빈 라벨 칸). 레포 밖
-  <out>/review_key.json          고른 거래의 예비 라벨·출처·검증기 상태·층·재판정 여부 (검토자에게 주지 않는다)
-  <out>/run.json                 층별 수, 새 요청 수, 캐시 응답 수(메서드별) (--offline 이면 run_offline.json)
+  <out>/review_key.json          고른 거래의 층·검증기 상태·모델 점수와 순위·송신 주소 (검토자에게 주지 않는다)
+  <out>/run.json                 층별 모집단·뽑은 수·송신 주소 수, 새 요청 수, 캐시 응답 수(메서드별) (--offline 이면 run_offline.json)
   mockup-data/review_items.json  화면 자료 (--items)
+채점은 review_eval.py.
 
 사용:
   RADIUS_ENV_FILE=/path/to/.env python3 data-pipeline/review_items.py --out radius-data/review
@@ -29,41 +36,81 @@ from pathlib import Path
 
 import direct_evidence as de
 import evaluate_answer_set as ev
+import model_compare
 import review_labels as rl
 from pipeline import digest, integer, now, write_json
 
-VERSION = "review-items-v1"
-SEED = 20261114
-N = 30
+VERSION = "review-items-v2"
+SEED = 20261120
+LAYERS = (("validated", 30), ("not_arbitrage", 16), ("hold_top", 15), ("hold_random", 15))
+N = sum(q for _, q in LAYERS)
+PER_SENDER = 3  # 송신 주소 하나에서 한 층에 최대
 TO_BLOCK = de.DEFAULT_TO_BLOCK  # 토큰 symbol·decimals 를 읽는 고정 블록 (정답셋 구간의 끝 블록)
-GROUPS = ("arbitrage", "not_arbitrage", "other")
 SYMBOL, DECIMALS = "0x95d89b41", "0x313ce567"
 NATIVE = {"symbol": "ETH", "decimals": 18}
 MIN_INTERVAL = 0.25  # 초당 4요청 이하 (다른 갈래와 같은 키를 나눠 쓴다)
 
 
-def group_of(label):
-    return label if label in ("arbitrage", "not_arbitrage") else "other"
+def swap_count(receipt):
+    """영수증 로그에 나온 스왑 이벤트 수 (해석 성공 여부와 무관, Balancer V3 Vault 포함)."""
+    c = de.classify_logs(receipt["logs"])
+    return len(c["swap_logs"]) + len(c["vault_swap_logs"])
 
 
-def quotas(sizes, n):
-    """층 크기에 비례한 배분 (최대 잉여 방식, 잉여가 같으면 GROUPS 순서). sizes: {층: 크기}."""
-    total = sum(sizes.values())
-    exact = {g: sizes[g] * n / total for g in GROUPS}
-    q = {g: int(exact[g]) for g in GROUPS}
-    for g in sorted(GROUPS, key=lambda g: (-(exact[g] - q[g]), GROUPS.index(g)))[:n - sum(q.values())]:
-        q[g] += 1
-    return q
+def take(candidates, quota, seen=frozenset(), prior=()):
+    """순서대로 내려가며 quota 건을 담는다. 송신 주소가 이미 PER_SENDER 건(prior 로 받은 건 포함)이거나
+    거래가 seen 에 있으면 건너뛴다."""
+    out, per = [], Counter(c["sender"] for c in prior)
+    for c in candidates:
+        if len(out) >= quota:
+            break
+        if c["tx_hash"] in seen or per[c["sender"]] >= PER_SENDER:
+            continue
+        per[c["sender"]] += 1
+        out.append(c)
+    return out
 
 
-def choose(rows, n=N, seed=SEED):
-    """rows: evaluate_answer_set.build_rows 의 answer_set 행. -> (화면 순서로 섞은 행 목록, 층별 {pool, picked})."""
-    by = {g: sorted((r for r in rows if group_of(r["label"]) == g), key=lambda r: r["tx_hash"]) for g in GROUPS}
-    q = quotas({g: len(by[g]) for g in GROUPS}, n)
-    rng = random.Random(seed)
-    picked = [r for g in GROUPS for r in rng.sample(by[g], q[g])]
-    random.Random(seed + 1).shuffle(picked)
-    return picked, {g: dict(pool=len(by[g]), picked=q[g]) for g in GROUPS}
+def choose(episodes, ranking, swaps, seed=SEED):
+    """episodes: v2 결과 episode 목록, ranking: hold_ranking_v2.json 의 rows, swaps: {거래 해시: 스왑 이벤트 수}
+    (not_arbitrage 거래만 있으면 된다).
+    -> (화면 순서로 섞은 [{tx_hash, layer, sender, verifier, rank, score}], 층별 요약)."""
+    rank = {r["tx_hash"].lower(): r for r in ranking}
+    base = {}
+    for e in sorted(episodes, key=lambda e: e["tx_hash"]):
+        h = e["tx_hash"].lower()
+        r = rank.get(h) if e["status"] == "hold" else None
+        base[h] = dict(tx_hash=h, sender=e["eoa"].lower(), verifier=e["status"],
+                       rank=r["rank"] if r else None, score=r["score"] if r else None)
+    by = lambda status: [c for c in base.values() if c["verifier"] == status]
+    shuffled = lambda cands, i: random.Random(seed + i).sample(cands, len(cands))
+    picks, summary = {}, {}
+    pool = by("arbitrage_validated")
+    picks["validated"] = take(shuffled(pool, 0), dict(LAYERS)["validated"])
+    summary["validated"] = dict(pool=len(pool))
+    na = by("not_arbitrage")
+    two = [c for c in na if swaps[c["tx_hash"]] >= 2]
+    one = [c for c in na if swaps[c["tx_hash"]] == 1]
+    quota = dict(LAYERS)["not_arbitrage"]
+    got = take(shuffled(two, 1), quota)
+    fill = take(shuffled(one, 2), quota - len(got), prior=got) if len(got) < quota else []
+    # 스왑 1개 쪽은 모자랄 때만 쓴다 (송신 주소 제한은 두 묶음을 합쳐 센다)
+    picks["not_arbitrage"] = got + fill
+    summary["not_arbitrage"] = dict(pool=len(na), pool_swaps_2plus=len(two), pool_swaps_1=len(one), picked_swaps_2plus=len(got),
+                                    picked_swaps_1=len(fill))
+    hold = by("hold")
+    ranked = sorted((c for c in hold if c["rank"] is not None), key=lambda c: c["rank"])
+    picks["hold_top"] = take(ranked, dict(LAYERS)["hold_top"])
+    # hold_top 에 든 거래는 빼지만 hold_random 의 송신 주소 제한은 따로 센다 (층마다 최대 3건)
+    picks["hold_random"] = take(shuffled(hold, 4), dict(LAYERS)["hold_random"], {c["tx_hash"] for c in picks["hold_top"]})
+    summary["hold_top"] = dict(pool=len(ranked), deepest_rank=max((c["rank"] for c in picks["hold_top"]), default=None))
+    summary["hold_random"] = dict(pool=len(hold))
+    out = []
+    for layer, quota in LAYERS:
+        out += [dict(c, layer=layer) for c in picks[layer]]
+        summary[layer].update(picked=len(picks[layer]), quota=quota, senders=len({c["sender"] for c in picks[layer]}))
+    random.Random(seed + 100).shuffle(out)
+    return out, summary
 
 
 def abi_string(result):
@@ -189,46 +236,52 @@ def private_addresses(data):
     return out - set(de.PUBLIC_ROUTERS) - {de.WETH, de.USDC}
 
 
-def build(data, src, n=N, seed=SEED, progress=print):
+def build(data, src, seed=SEED, progress=print):
     """-> (화면 자료, 검토 키, 검토 목록 행, 실행 요약)."""
-    paths, inp = ev.load_inputs(data)
-    rows = [r for r in ev.build_rows(inp) if r["source"] == "answer_set"]
-    as_id = {c["tx_hash"].lower(): c["id"] for c in inp["candidates"]["candidates"]}
-    picked, strata = choose(rows, n, seed)
-    private = private_addresses(data)
+    d = Path(data)
+    results_path = d / "direct_evidence" / "random300_v2" / "results.json"
+    ranking_path = d / "model" / "hold_ranking_v2.json"
+    results = json.loads(results_path.read_text(encoding="utf-8"))
+    episodes = results["episodes"]
+    ranking = json.loads(ranking_path.read_text(encoding="utf-8"))
+    na = [e["tx_hash"].lower() for e in episodes if e["status"] == "not_arbitrage"]  # 영수증은 기존 캐시에서 읽는다 (오프라인)
+    swaps = {h: swap_count(r) for h, r in model_compare.receipts(data, na).items()}
+    picked, layers = choose(episodes, ranking["rows"], swaps, seed)
+    # 무작위 300개 주소는 공개 대상이다. 대조군과 겹치는 주소를 가리면 가린 표시가 오히려 대조군임을 드러낸다
+    public = {l.strip().lower() for l in (d / "random300" / "addresses.txt").read_text().splitlines() if l.strip()}
+    private = private_addresses(data) - public
     verifier = de.Verifier(src, TO_BLOCK)
+    ids = {h: f"RV{i:03d}" for i, h in enumerate(sorted(c["tx_hash"] for c in picked), start=1)}  # 화면 순서와 무관한 번호
     items, key, tokens, seen = [], [], set(), set()
-    for i, r in enumerate(picked, start=1):
-        it, toks, addrs = item(verifier, r["tx_hash"], private)
+    for i, c in enumerate(picked, start=1):
+        it, toks, addrs = item(verifier, c["tx_hash"], private)
         tokens |= toks
         seen |= addrs
         num = f"R{i:02d}"
-        prelim_source = "adjudicated" if r["adj"] else "labeller"
-        items.append(dict(n=num, id=as_id[r["tx_hash"]], **it,
-                          reveal=dict(verifier=r["status"], preliminary=r["label"], preliminary_source=prelim_source)))
-        key.append(dict(n=num, id=as_id[r["tx_hash"]], blind_id=r["id"], tx_hash=r["tx_hash"], stratum=r["stratum"],
-                        group=group_of(r["label"]), preliminary=r["label"], preliminary_source=prelim_source,
-                        verifier=r["status"]))
-        progress(f"{num} {r['tx_hash'][:10]}… (새 요청 {src.requests})")
+        items.append(dict(n=num, id=ids[c["tx_hash"]], **it))
+        key.append(dict(n=num, id=ids[c["tx_hash"]], tx_hash=c["tx_hash"], layer=c["layer"], verifier=c["verifier"],
+                        sender=c["sender"], model_rank=c["rank"], model_score=c["score"]))
+        progress(f"{num} {c['tx_hash'][:10]}… (새 요청 {src.requests})")
     meta = {}
     for t in sorted(tokens):
         info = token_meta(src, t)
         meta[masker(private)(t)] = info
-    masked = len(seen & private)  # 30건에 나온 비공개 주소 수 (모두 가려 적었다)
+    masked = len(seen & private)  # 76건에 나온 비공개 주소 수 (모두 가려 적었다)
     review = dict(
         version=VERSION, seed=seed, n=len(items), guide_version=rl.GUIDE_VERSION,
         columns=list(rl.COLUMNS), labels=list(rl.LABELS),
-        sampling=dict(rule="예비 라벨 기준 세 층(아비트라지 / not_arbitrage / 기타: lp_redemption·liquidation·unclear)에 "
-                           "비례 배분(최대 잉여), 층 안에서 무작위. 검증기 상태는 쓰지 않음",
-                      strata=strata, adjudicated=sum(1 for k in key if k["preliminary_source"] == "adjudicated"),
-                      by_stratum=dict(Counter(k["stratum"] for k in key))),
+        sampling=dict(population=f"무작위 300개 주소의 거래 {len(episodes):,}건 (검증기 v2 결과)",
+                      rule=f"여러 조건으로 나눈 묶음에서 무작위·순위 순으로 골랐습니다. 송신 주소 하나에서 묶음마다 최대 {PER_SENDER}건. "
+                           "어느 거래가 어느 묶음인지, 검증기가 무엇이라 했는지는 검토가 끝날 때까지 적지 않습니다"),
         tokens=meta, items=items,
-        source=dict(inputs={k: ev.sha256_file(p) for k, p in paths.items()}, to_block=TO_BLOCK,
+        source=dict(inputs=dict(results=ev.sha256_file(results_path), ranking=ev.sha256_file(ranking_path)), to_block=TO_BLOCK,
                     masked_private=masked),
     )
     sheet = [dict(n=k["n"], id=k["id"], tx_hash=k["tx_hash"], block=x["block"], basescan_url=f"https://basescan.org/tx/{k['tx_hash']}",
                   label="", liquidation="", flash_loan="", note="", labeler="") for k, x in zip(key, items)]
-    return review, key, sheet, dict(strata=strata, masked_private=masked)
+    return review, key, sheet, dict(layers=layers, population=len(episodes), senders={
+        g: len({k["sender"] for k in key if k["layer"] == g}) for g, _ in LAYERS}, masked_private=masked,
+        ranking_version=ranking["version"])
 
 
 def main():
@@ -236,7 +289,6 @@ def main():
     ap.add_argument("--data", help="radius-data 폴더 (기본: 저장소 위쪽 폴더에서 찾음. 워크트리에서도 원래 체크아웃의 것을 찾는다)")
     ap.add_argument("--out", required=True, help="출력 폴더 (예: radius-data/review). 새 원문은 <out>/cache")
     ap.add_argument("--items", default=str(ev.ROOT / "mockup-data" / "review_items.json"), help="화면 자료 경로")
-    ap.add_argument("--n", type=int, default=N)
     ap.add_argument("--seed", type=int, default=SEED)
     ap.add_argument("--offline", action="store_true", help="캐시만 읽는다 (네트워크·키 없이)")
     args = ap.parse_args()
@@ -249,7 +301,7 @@ def main():
         transport = live_screen.Transport(live_screen.api_key(), min_interval=MIN_INTERVAL).post
     src = ReviewSource([data / "answer_set" / "raw", data / "direct_evidence" / "cache"], out / "cache",
                        transport=transport, offline=args.offline)
-    review, key, sheet, summary = build(data, src, args.n, args.seed, progress=lambda s: print(s, flush=True))
+    review, key, sheet, summary = build(data, src, args.seed, progress=lambda s: print(s, flush=True))
     out.mkdir(parents=True, exist_ok=True)
     write_json(out / "review_key.json", key)
     with open(out / "review_list.csv", "w", encoding="utf-8", newline="") as f:
@@ -261,7 +313,7 @@ def main():
                items_sha256=digest((json.dumps(review["items"], ensure_ascii=False, sort_keys=True)).encode()), **summary)
     write_json(out / ("run_offline.json" if args.offline else "run.json"), run)
     Path(args.items).write_text(json.dumps(review, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
-    print(f"items {len(review['items'])} · strata {summary['strata']} · new requests {src.requests} · "
+    print(f"items {len(review['items'])} · layers {summary['layers']} · new requests {src.requests} · "
           f"cached responses {sum(cached.values())} -> {args.items}")
 
 

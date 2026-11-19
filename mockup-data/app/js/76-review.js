@@ -1,6 +1,6 @@
 /* ── 검토 · 정답 라벨 남기기 (#/review, mockup-data/review_items.json) ──
    검토자가 거래를 하나씩 보고 docs/LABEL_GUIDE.md 기준으로 라벨을 남긴다.
-   블라인드: 저장하기 전에는 검증기 결과와 예비 라벨을 그리지 않고, 저장한 뒤에 비교를 보여 준다.
+   블라인드: 자료에 검증기 결과·묶음·모델 점수가 없고, 화면도 저장한 뒤에 비교를 보여 주지 않는다.
    저장: 서버(POST /api/review, 검토 토큰 필요) 또는 CSV 내려받기. 브라우저 저장소(localStorage)는 초안 보관용이다.
    토큰은 메모리에만 두고 저장하지 않는다. */
 const RV = D.review;
@@ -12,9 +12,7 @@ const RV_LABEL = {
   lp_redemption: ['유동성 회수', '시작 토큰이 스왑이 아니라 유동성 회수로 돌아온다'],
   unclear: ['판단 불가', '원문만으로 판단할 수 없다. 이유를 메모에 쓴다'],
 };
-const RV_STATUS = { arbitrage_validated: '아비트라지 검증', hold: '보류', not_arbitrage: '비아비트라지', liquidation: '청산', lp_redemption: 'LP 회수' };
 const RV_KIND = { uniswap_v2: 'Uniswap V2 계열', aerodrome_v2: 'Aerodrome V2', v3_compatible: 'V3 계열', pancake_v3: 'Pancake V3', uniswap_v4: 'Uniswap V4', balancer_v3: 'Balancer V3' };
-const RV_PRELIM = { adjudicated: '원문 재판정', labeller: '독립 판정 에이전트' };
 const RV_NOTE_MAX = 500, RV_NAME_MAX = 40;
 let rvToken = '';           // 검토 토큰: 메모리에만
 let rvServer = null;        // /api/review/status 응답 (없으면 null)
@@ -80,19 +78,10 @@ function rvDownload() {
   route.keepScroll = true; route();
 }
 
-// 저장한 뒤의 비교: 내 라벨 · 예비 라벨 · 검증기 판단
-const rvGroup = l => l === 'arbitrage' ? '아비트라지' : l === 'unclear' ? '판단 불가' : '아비트라지 아님';
-const rvVGroup = s => s === 'arbitrage_validated' ? '아비트라지' : s === 'hold' ? '보류' : '아비트라지 아님';
-function rvRevealHtml(it, rec, unsent = 0) {
-  const r = it.reveal, mine = rvGroup(rec.label), pre = rvGroup(r.preliminary), ver = rvVGroup(r.verifier);
-  const same = (a, b) => a === b ? '<span class="flag k">같음</span>' : '<span class="flag r">다름</span>';
-  return `<section class="pn" style="margin-top:16px" id="rv-reveal"><div class="pn-h"><h3>저장한 뒤 비교</h3><p>저장 전에는 보이지 않던 값입니다</p></div><div class="pn-b">
-    <table class="rules">${[
-      ['내 라벨', `<b>${esc(RV_LABEL[rec.label][0])}</b> <span class="muted mono">${esc(rec.label)}</span>${rec.flash_loan ? ' · 플래시론' : ''}${rec.liquidation ? ' · 청산 표시' : ''}`],
-      ['예비 라벨', `${esc(RV_LABEL[r.preliminary] ? RV_LABEL[r.preliminary][0] : r.preliminary)} <span class="muted">(${esc(RV_PRELIM[r.preliminary_source] || r.preliminary_source)}, 사람 확인 전)</span> ${same(mine, pre)}`],
-      ['검증기 판단', `${esc(RV_STATUS[r.verifier] || r.verifier)} <span class="muted">(직접 근거 검증기 v2)</span> ${ver === '보류' ? '<span class="flag o">보류</span>' : same(mine, ver)}`],
-    ].map(([k, v]) => `<tr style="cursor:default"><td style="width:120px" class="nm">${k}</td><td>${v}</td></tr>`).join('')}</table>
-    <p class="note">비교는 아비트라지 / 아님 / 판단 불가 세 갈래로 합니다(청산·유동성 회수는 '아님'). 예비 라벨도 자동 판정이라 틀릴 수 있습니다. 내 판단이 다르면 그대로 두면 됩니다. 평가에서는 사람 라벨을 가장 먼저 씁니다.</p>
+// 저장한 뒤: 내 라벨과 저장 경로만 보여 준다 (검증기 판단 같은 비교 값은 화면 자료에 없다)
+function rvSavedHtml(it, rec, unsent = 0) {
+  return `<section class="pn" style="margin-top:16px" id="rv-saved"><div class="pn-h"><h3>저장한 라벨</h3><p>고칠 수 없습니다</p></div><div class="pn-b">
+    <table class="rules"><tr style="cursor:default"><td style="width:120px" class="nm">내 라벨</td><td><b>${esc(RV_LABEL[rec.label][0])}</b> <span class="muted mono">${esc(rec.label)}</span>${rec.flash_loan ? ' · 플래시론' : ''}${rec.liquidation ? ' · 청산 표시' : ''}</td></tr></table>
     <p class="note">저장 경로: ${rec.channel === 'server' ? `서버에 저장됨 (${esc(rec.reviewed_at)})` : '서버에 보내지 않음. 이 브라우저에만 있으니 CSV 로 내려받아 전달해 주세요'}.</p>
     ${rec.channel === 'browser' ? `<p style="margin:8px 0 0"><button class="btn ghost" id="rv-csv">CSV 내려받기 (내려받지 않은 기록 ${nf(unsent)}건)</button></p>` : ''}</div></section>`;
 }
@@ -140,7 +129,7 @@ function rvFormHtml(it, f) {
     <label style="display:block;font-size:12.5px;color:var(--ink3);margin-top:8px">검토자 이름<input id="rv-name" maxlength="${RV_NAME_MAX}" value="${esc(f.labeler || '')}" style="display:block;width:240px;margin-top:4px;padding:7px 8px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:13px"></label>
     <p id="rv-msg" class="note" role="status"></p>
     <p style="margin:12px 0 0;display:flex;flex-wrap:wrap;gap:8px"><button class="btn" id="rv-send">서버에 저장</button><button class="btn ghost" id="rv-local">CSV 용으로 확정 (서버 없이)</button><button class="btn ghost" id="rv-draft">초안만 저장</button></p>
-    <p class="note">저장하면 이 거래의 라벨은 고칠 수 없고, 그때 비교 결과가 보입니다. 서버에 저장하려면 목록 화면에서 검토 토큰을 넣으세요.</p></div></section>`;
+    <p class="note">저장하면 이 거래의 라벨은 고칠 수 없습니다. 서버에 저장하려면 목록 화면에서 검토 토큰을 넣으세요.</p></div></section>`;
 }
 
 function rvState(it, s) { return s.done[it.tx] ? (s.done[it.tx].channel === 'server' ? '서버에 저장' : 'CSV 용 확정') : s.drafts[it.tx] ? '초안' : '미작성'; }
@@ -149,7 +138,7 @@ function rvItemHtml(it, s) {
   const i = RV.items.indexOf(it), prev = RV.items[i - 1], next = RV.items[i + 1], rec = s.done[it.tx];
   const head = `<div class="ahead"><div class="aid"><span class="dotic" style="width:48px;height:48px;border-radius:12px;font-size:20px">${icTx}</span><div><h1>${esc(it.n)} · ${esc(it.id)}</h1><div class="sub"><span class="mono">${short(it.tx)}</span> · <a href="${scanTx(it.tx)}" target="_blank" rel="noopener">Basescan 에서 열기 ↗</a></div></div></div>
     <div style="display:flex;gap:8px;align-items:center"><span class="tag pending">${esc(rvState(it, s))}</span>${prev ? `<a class="btn ghost" href="#/review/${prev.n}">← ${prev.n}</a>` : ''}${next ? `<a class="btn ghost" href="#/review/${next.n}">${next.n} →</a>` : ''}<a class="btn ghost" href="#/review">목록</a></div></div>`;
-  return head + rvTxHtml(it) + (rec ? rvRevealHtml(it, rec, rvUnsent(s)) : rvFormHtml(it, s.drafts[it.tx] || { labeler: s.name }));
+  return head + rvTxHtml(it) + (rec ? rvSavedHtml(it, rec, rvUnsent(s)) : rvFormHtml(it, s.drafts[it.tx] || { labeler: s.name }));
 }
 
 // 서버 저장 상태 한 줄 (글자만)
@@ -161,21 +150,21 @@ function rvServerText(srv) {
 }
 function rvListHtml(s) {
   const done = RV.items.filter(it => s.done[it.tx]).length, unsent = rvUnsent(s);
-  return `<div class="ahead"><div class="aid"><span class="dotic" style="width:48px;height:48px;border-radius:12px;font-size:20px;background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)">${icGrid}</span><div><h1>검토 · 정답 라벨 남기기</h1><div class="sub">정답셋에서 고른 거래 ${nf(RV.n)}건 · 검증기 결과는 저장한 뒤에 보입니다</div></div></div><div><span class="tag pending">${nf(done)}/${nf(RV.n)} 저장</span></div></div>
+  return `<div class="ahead"><div class="aid"><span class="dotic" style="width:48px;height:48px;border-radius:12px;font-size:20px;background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)">${icGrid}</span><div><h1>검토 · 정답 라벨 남기기</h1><div class="sub">${esc(RV.sampling.population)}에서 고른 거래 ${nf(RV.n)}건 · 검증기 판단은 보여 주지 않습니다</div></div></div><div><span class="tag pending">${nf(done)}/${nf(RV.n)} 저장</span></div></div>
   <section class="pn" style="margin-top:16px"><div class="pn-h"><h3>사용 순서</h3><p>한 건에 5~10분</p></div><div class="pn-b"><ol style="margin:0;padding-left:18px;font-size:13.5px;line-height:1.8">
     <li>아래에 이름을 적고, 받은 검토 토큰이 있으면 넣습니다 (토큰은 이 창을 닫으면 지워집니다).</li>
     <li>거래를 하나 엽니다. 위에서부터 거래 요약 → 스왑 순서 → 토큰 이동 → 이벤트를 보고, 필요하면 Basescan 을 엽니다.</li>
     <li>라벨 작성 기준의 순서대로 라벨 하나를 고르고, 청산·플래시론 표시와 메모를 남깁니다.</li>
     <li><b>서버에 저장</b>을 누릅니다. 서버가 안 되면 <b>CSV 용으로 확정</b>을 누르고, 끝난 뒤 <b>CSV 내려받기</b>로 받은 파일을 전달합니다.</li>
-    <li>저장한 뒤에만 검증기 판단과 예비 라벨이 보입니다. 저장한 라벨은 고치지 않습니다.</li></ol>
+    <li>검증기 판단은 어느 화면에서도 보여 주지 않습니다. 저장한 라벨은 고치지 않습니다.</li></ol>
     <div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:12px;font-size:12.5px;color:var(--ink3)"><label>검토자 이름<input id="rv-who" maxlength="${RV_NAME_MAX}" value="${esc(s.name)}" style="display:block;width:200px;margin-top:4px;padding:7px 8px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:13px"></label>
       <label>검토 토큰 (저장하지 않음)<input id="rv-token" type="password" autocomplete="off" value="${esc(rvToken)}" style="display:block;width:240px;margin-top:4px;padding:7px 8px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:13px"></label></div>
     <p class="note" id="rv-server">${esc(rvServerText(rvServer))}</p>
     <p style="margin:10px 0 0"><button class="btn ghost" id="rv-csv">CSV 내려받기 (${nf(done)}건)</button></p>
     ${unsent ? `<p class="note" id="rv-unsent"><b>내려받지 않은 기록 ${nf(unsent)}건</b>이 이 브라우저에만 있습니다. 시크릿 창을 닫거나 브라우저 저장소를 지우면 사라지니 CSV 로 내려받아 두세요.</p>` : ''}</div></section>
-  <section class="pn" style="margin-top:16px;overflow:hidden"><div class="pn-h" style="padding-bottom:10px"><h3>거래 ${nf(RV.n)}건</h3><p>순서는 무작위입니다</p></div><div class="xscroll"><table class="tbl"><thead><tr><th>번호</th><th>정답셋 번호</th><th>거래</th><th style="text-align:right">블록</th><th>상태</th></tr></thead><tbody>${RV.items.map(it =>
-    `<tr class="row" data-href="#/review/${it.n}"><td><b>${esc(it.n)}</b></td><td class="mono">${esc(it.id)}</td><td class="mono">${short(it.tx)}</td><td class="num" style="text-align:right">${nf(it.block)}</td><td>${esc(rvState(it, s))}</td></tr>`).join('')}</tbody></table></div>
-    <div class="pn-b"><p class="note" style="margin:0">고른 방법: 정답셋 ${nf(RV.sampling.strata.arbitrage.pool + RV.sampling.strata.not_arbitrage.pool + RV.sampling.strata.other.pool)}건을 예비 라벨(사람 확인 전) 기준 세 묶음으로 나눠 비율대로 무작위로 골랐습니다(시드 ${RV.seed}). 검증기 결과는 고르는 데 쓰지 않았습니다. 브라우저에는 초안과 확정 기록만 남고, 이 화면의 자료에는 비교용 값이 들어 있으니 저장 전에 페이지 원문을 열어 보지 않습니다.</p></div></section>`;
+  <section class="pn" style="margin-top:16px;overflow:hidden"><div class="pn-h" style="padding-bottom:10px"><h3>거래 ${nf(RV.n)}건</h3><p>순서는 무작위입니다</p></div><div class="xscroll"><table class="tbl"><thead><tr><th>번호</th><th>거래</th><th style="text-align:right">블록</th><th>상태</th></tr></thead><tbody>${RV.items.map(it =>
+    `<tr class="row" data-href="#/review/${it.n}"><td><b>${esc(it.n)}</b></td><td class="mono">${short(it.tx)}</td><td class="num" style="text-align:right">${nf(it.block)}</td><td>${esc(rvState(it, s))}</td></tr>`).join('')}</tbody></table></div>
+    <div class="pn-b"><p class="note" style="margin:0">고른 방법: ${esc(RV.sampling.population)}에서 ${esc(RV.sampling.rule)} (시드 ${RV.seed}). 브라우저에는 초안과 확정 기록만 남습니다.</p></div></section>`;
 }
 
 function rvForm() {
