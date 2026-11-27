@@ -131,6 +131,8 @@ def load_template(path):
 tpl_path = sys.argv[2] if len(sys.argv) > 2 else "app"
 review_path = pathlib.Path(__file__).resolve().parent / "review_items.json"  # 검토 화면 #/review (review_items.py 출력). 단일 템플릿에는 싣지 않는다
 data["review"] = json.load(open(review_path, encoding="utf-8")) if review_path.exists() and pathlib.Path(tpl_path).is_dir() else None
+suggest_path = review_path.parent / "review_suggestions.json"  # 검토 화면의 프로그램의 제안 (review_items.py 출력)
+data["reviewSuggestions"] = json.load(open(suggest_path, encoding="utf-8")) if data["review"] and suggest_path.exists() else None
 if not pathlib.Path(tpl_path).is_dir():
     data["screen"] = data["verify"] = data["criteriaInputs"] = data["direct"] = data["answerEval"] = data["liquidation"] = data["sandwich"] = data["model"] = data["calib"] = None  # story.html(단일 템플릿)은 주소 검사·검증 화면이 없어 싣지 않는다
 # 운영 주체 그래프·행동 패턴 (operator_graph.py, patterns.py 의 --public 출력). 앱 템플릿일 때만 싣고, 화면은 이 값을 그대로 쓴다.

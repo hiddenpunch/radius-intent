@@ -11,6 +11,10 @@
   우선순위 모델을 검증기와 독립적으로 확인하는 숫자다.
   unclear 는 비율의 분모에서 빼고 따로 센다. 검토자 두 명이 같은 거래를 다르게 봤으면 충돌로 두고 비율에 넣지 않는다.
   검토자가 둘 이상이고 같은 거래를 봤으면 겹친 건수·일치 건수·Cohen kappa 를 낸다.
+주의: 지금 판(label-guide-v2)의 라벨은 검토 화면이 보여 준 프로그램의 제안을 보고 사람이 확인한 것이라 독립(블라인드) 판정이 아니다.
+  위의 59건·29건 통계 주장(0.95^59 등)은 독립 판정을 전제로 계산한 것이다. 결과에 `caution` 한 줄을 싣고,
+  다른 판(label-guide-v1, 블라인드)의 기록은 섞지 않고 `records_other_guide` 로 세기만 한다
+  (review_labels.read_csv 는 그런 행을 이미 버린 행으로 돌려준다).
 
 사용:
   python3 data-pipeline/review_eval.py --labels review_labels.csv --key radius-data/review/review_key.json --out radius-data/review/review_eval.json
@@ -28,6 +32,7 @@ import review_labels as rl
 LAYER_ORDER = ("validated", "not_arbitrage", "hold_top", "hold_random")
 LAYER_NAME = {"validated": "검증 통과", "not_arbitrage": "해당 없음", "hold_top": "보류(모델 상위)", "hold_random": "보류(무작위)"}
 WAITING = "검토 대기"
+CAUTION = f"제안을 본 검토({rl.GUIDE_VERSION})라 독립 판정이 아니다. 59건·29건 통계 주장은 독립 판정을 전제로 한 것이다."
 
 
 def fisher_exact(a, b, c, d):
@@ -83,7 +88,10 @@ def agreement(latest, key_hashes):
 
 
 def evaluate(records, key):
-    """records: review_labels.read_csv 의 기록 목록, key: review_key.json 목록. -> 결과 dict."""
+    """records: review_labels.read_csv 의 기록 목록, key: review_key.json 목록. -> 결과 dict.
+    지금 판(rl.GUIDE_VERSION)이 아닌 기록은 집계에서 빼고 수만 센다."""
+    other = sum(r.get("guide_version") != rl.GUIDE_VERSION for r in records)
+    records = [r for r in records if r.get("guide_version") == rl.GUIDE_VERSION]
     by_tx = {k["tx_hash"].lower(): k for k in key}
     latest = per_labeler([r for r in records if r["tx_hash"] in by_tx])
     labels, conflicts = rl.resolve([r for r in records if r["tx_hash"] in by_tx])
@@ -100,7 +108,8 @@ def evaluate(records, key):
             "labels": {l: dist[l] for l in rl.LABELS}, "unclear": dist["unclear"], "decided": decided,
             "human_arbitrage": ev.ratio(arb, decided)}
     total = sum(v["reviewed"] for v in layers.values())
-    out = {"version": "review-eval-v1", "records": len(records), "records_not_in_key": sum(r["tx_hash"] not in by_tx for r in records),
+    out = {"version": "review-eval-v1", "guide_version": rl.GUIDE_VERSION, "caution": CAUTION, "records": len(records),
+           "records_other_guide": other, "records_not_in_key": sum(r["tx_hash"] not in by_tx for r in records),
            "transactions_reviewed": total, "conflicts": len(conflicts)}
     if not total:
         out.update(status=WAITING, layers=layers)
@@ -134,9 +143,10 @@ def pct(r):
 
 
 def summary(res):
-    """콘솔에 찍을 한국어 요약 (줄 목록)."""
+    """콘솔에 찍을 한국어 요약 (줄 목록). 마지막 줄은 주의 문구."""
+    caution = f"주의: {res['caution']} 다른 판 기록 {res['records_other_guide']}건은 세지 않았다."
     if res["status"] == WAITING:
-        return [f"{WAITING}: 키에 있는 거래의 사람 라벨이 0건입니다 (기록 {res['records']}건, 키 밖 {res['records_not_in_key']}건)"]
+        return [f"{WAITING}: 키에 있는 거래의 사람 라벨이 0건입니다 (기록 {res['records']}건, 키 밖 {res['records_not_in_key']}건)", caution]
     out = [f"사람 라벨 거래 {res['transactions_reviewed']}건 (기록 {res['records']}건, 충돌 {res['conflicts']}건, 키 밖 {res['records_not_in_key']}건)"]
     for layer in LAYER_ORDER:
         v = res["layers"][layer]
@@ -158,7 +168,7 @@ def summary(res):
         out += [f"검토자 {p['reviewers']}: 겹친 {p['overlap']}건, 일치 {p['agree']}건, kappa {p['kappa']}" for p in a["pairs"]]
     else:
         out.append(a["note"])
-    return out
+    return out + [caution]
 
 
 def main():

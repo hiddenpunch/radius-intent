@@ -24,13 +24,17 @@
 원문: 기존 캐시(answer_set/raw, direct_evidence/cache)는 읽기만 한다. 거기 없는 응답(토큰 symbol·decimals 의
   고정 블록 eth_call 등)은 <out>/cache 에 바이트 그대로 저장하고, --offline 은 캐시만 읽어 같은 결과를 낸다.
 공개 범위: 비공개 주소(known_arb5 5개와 그 컨트랙트, 대조군)는 화면 자료에서 0x1234…abcd 로 가린다.
-  화면 자료에는 층·검증기 상태·모델 점수·순위를 넣지 않는다 (review_key.json 에만 둔다).
+  review_items.json 에는 층·검증기 상태·모델 점수·순위를 넣지 않는다 (review_key.json 에만 둔다).
+제안 (`suggestion`): 화면이 "프로그램의 제안"으로 보여 줄 검증기 v2 결과를 review_suggestions.json 에 따로 싣는다 (거래 해시 키).
+  상태, 근거 7개의 상태, 사유, 통과면 순환 다리와 순이익·가스. 층·모델 점수·순위·송신 주소는 넣지 않는다.
+  검토자는 이 제안을 보고 원문으로 확인해 라벨을 붙인다 (label-guide-v2, 독립 판정이 아니다).
 
 출력:
   <out>/review_list.csv          검토자에게 줄 목록 (번호, 거래 해시, 블록, Basescan 링크, 빈 라벨 칸). 레포 밖
   <out>/review_key.json          고른 거래의 층·검증기 상태·모델 점수와 순위·송신 주소 (검토자에게 주지 않는다)
   <out>/run.json                 층별 모집단·뽑은 수·송신 주소 수, 새 요청 수, 캐시 응답 수(메서드별) (--offline 이면 run_offline.json)
   mockup-data/review_items.json  화면 자료 (--items)
+  mockup-data/review_suggestions.json  프로그램의 제안 (--suggestions)
 채점은 review_eval.py.
 
 사용:
@@ -41,6 +45,7 @@ import argparse
 from collections import Counter
 import csv
 from datetime import datetime, timezone
+from decimal import Decimal, ROUND_HALF_EVEN
 import json
 import random
 from pathlib import Path
@@ -52,6 +57,9 @@ import review_labels as rl
 from pipeline import digest, integer, now, write_json
 
 VERSION = "review-items-v2"
+SUGGESTIONS_VERSION = "review-suggestions-v1"
+GATES = ("successful_execution", "distinct_markets", "same_asset_quantity", "complete_cash_flow",
+         "net_profit", "price_gap_source", "alternatives")  # 검증기 근거 7개 (export_direct_evidence.GATES 와 같은 순서)
 SEED = 20261120
 LAYERS = (("validated", 59), ("not_arbitrage", 29), ("hold_top", 15), ("hold_random", 15))
 N = sum(q for _, q in LAYERS)
@@ -227,6 +235,32 @@ def item(verifier, tx_hash, private=frozenset()):
     ), tokens, seen
 
 
+def raw_int(value):
+    """검증기의 원시 단위 수(정수 또는 소수 문자열) -> 반올림한 정수 문자열. 없으면 None."""
+    return None if value is None else str(Decimal(str(value)).to_integral_value(ROUND_HALF_EVEN))
+
+
+def suggestion(e, private=frozenset()):
+    """검증기 v2 에피소드 하나 -> 화면의 '프로그램의 제안' 자료. 송신 주소·층·모델 점수는 싣지 않는다.
+    순환과 돈은 통과(arbitrage_validated)일 때만 싣는다. 다리는 review_items 의 swaps 와 같은 키에 pool 을 더한다
+    (V4 는 market 이 'PoolManager:풀 id' 라 market 에 주소, pool 에 풀 id. 그 밖은 None).
+    전송으로 확인한 generic_market 다리는 review_items 의 swaps 에 없다. 돈은 시작 토큰 원시 단위(정수로 반올림)와 가스 wei."""
+    m = masker(private)
+    out = dict(status=e["status"], gates=[dict(id=g, status=e["gates"][g]["status"]) for g in GATES],
+               reasons=list(e["reasons"]), cycle=None, money=None)
+    pc = e.get("primary_cycle")
+    if e["status"] == "arbitrage_validated" and pc:
+        start = pc["start_token"]
+        out["cycle"] = dict(start_token=m(start), legs=[
+            dict(i=l["log_index"], kind=l["kind"], market=m(l["market"].split(":")[0]), pool=(l["market"].split(":") + [None])[1],
+                 token_in=m(l["token_in"]), raw_in=str(l["amount_in"]), token_out=m(l["token_out"]), raw_out=str(l["amount_out"]))
+            for l in pc["legs"]])
+        out["money"] = dict(gain_raw=raw_int((e.get("net_asset_deltas") or e["net_token_deltas"]).get(start)),
+                            gas_raw=raw_int(e["gas"].get("in_start_token")), net_raw=raw_int(e.get("net_profit_start_token")),
+                            gas_wei=str(e["gas"]["fee_wei"]))
+    return out
+
+
 def private_addresses(data):
     """레포에 전체 주소로 넣지 않는 주소: known_arb5 5개, 그 대상 틀·검증 결과에 나온 EOA·호출 컨트랙트, 대조군.
     호출 컨트랙트 중 프로토콜 공식 상수(공개 라우터, WETH, USDC)는 빼고 나머지는 모두 가린다 (봇 컨트랙트보다 넓게)."""
@@ -248,7 +282,7 @@ def private_addresses(data):
 
 
 def build(data, src, seed=SEED, progress=print):
-    """-> (화면 자료, 검토 키, 검토 목록 행, 실행 요약)."""
+    """-> (화면 자료, 검토 키, 검토 목록 행, 실행 요약, 프로그램의 제안)."""
     d = Path(data)
     results_path = d / "direct_evidence" / "random300_v2" / "results.json"
     ranking_path = d / "model" / "hold_ranking_v2.json"
@@ -283,16 +317,20 @@ def build(data, src, seed=SEED, progress=print):
         columns=list(rl.COLUMNS), labels=list(rl.LABELS),
         sampling=dict(population=f"무작위 300개 주소의 거래 {len(episodes):,}건 (검증기 v2 결과)",
                       rule=f"여러 조건으로 나눈 묶음에서 무작위·순위 순으로 골랐습니다. 일부 묶음은 송신 주소 하나에서 최대 {PER_SENDER}건까지만 골랐습니다. "
-                           "어느 거래가 어느 묶음인지, 검증기가 무엇이라 했는지는 검토가 끝날 때까지 적지 않습니다"),
+                           "어느 거래가 어느 묶음인지는 검토가 끝날 때까지 적지 않습니다. 검증기의 판단은 거래 화면에 '프로그램의 제안'으로 보여 줍니다"),
         tokens=meta, items=items,
         source=dict(inputs=dict(results=ev.sha256_file(results_path), ranking=ev.sha256_file(ranking_path)), to_block=TO_BLOCK,
                     masked_private=masked),
     )
     sheet = [dict(n=k["n"], id=k["id"], tx_hash=k["tx_hash"], block=x["block"], basescan_url=f"https://basescan.org/tx/{k['tx_hash']}",
                   label="", liquidation="", flash_loan="", note="", labeler="") for k, x in zip(key, items)]
+    episode = {e["tx_hash"].lower(): e for e in episodes}
+    suggestions = dict(version=SUGGESTIONS_VERSION, verifier=results["verifier"], guide_version=rl.GUIDE_VERSION, gates=list(GATES),
+                       items={h: suggestion(episode[h], private) for h in sorted(c["tx_hash"] for c in picked)},
+                       source=dict(results=ev.sha256_file(results_path), to_block=results["to_block"]))
     return review, key, sheet, dict(layers=layers, population=len(episodes), senders={
         g: len({k["sender"] for k in key if k["layer"] == g}) for g, _ in LAYERS}, masked_private=masked,
-        ranking_version=ranking["version"])
+        ranking_version=ranking["version"]), suggestions
 
 
 def main():
@@ -300,6 +338,8 @@ def main():
     ap.add_argument("--data", help="radius-data 폴더 (기본: 저장소 위쪽 폴더에서 찾음. 워크트리에서도 원래 체크아웃의 것을 찾는다)")
     ap.add_argument("--out", required=True, help="출력 폴더 (예: radius-data/review). 새 원문은 <out>/cache")
     ap.add_argument("--items", default=str(ev.ROOT / "mockup-data" / "review_items.json"), help="화면 자료 경로")
+    ap.add_argument("--suggestions", default=str(ev.ROOT / "mockup-data" / "review_suggestions.json"),
+                    help="프로그램의 제안(검증기 v2 상태·근거·순환) 경로")
     ap.add_argument("--seed", type=int, default=SEED)
     ap.add_argument("--offline", action="store_true", help="캐시만 읽는다 (네트워크·키 없이)")
     args = ap.parse_args()
@@ -312,7 +352,7 @@ def main():
         transport = live_screen.Transport(live_screen.api_key(), min_interval=MIN_INTERVAL).post
     src = ReviewSource([data / "answer_set" / "raw", data / "direct_evidence" / "cache"], out / "cache",
                        transport=transport, offline=args.offline)
-    review, key, sheet, summary = build(data, src, args.seed, progress=lambda s: print(s, flush=True))
+    review, key, sheet, summary, suggestions = build(data, src, args.seed, progress=lambda s: print(s, flush=True))
     out.mkdir(parents=True, exist_ok=True)
     write_json(out / "review_key.json", key)
     with open(out / "review_list.csv", "w", encoding="utf-8", newline="") as f:
@@ -324,8 +364,9 @@ def main():
                items_sha256=digest((json.dumps(review["items"], ensure_ascii=False, sort_keys=True)).encode()), **summary)
     write_json(out / ("run_offline.json" if args.offline else "run.json"), run)
     Path(args.items).write_text(json.dumps(review, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    Path(args.suggestions).write_text(json.dumps(suggestions, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     print(f"items {len(review['items'])} · layers {summary['layers']} · new requests {src.requests} · "
-          f"cached responses {sum(cached.values())} -> {args.items}")
+          f"cached responses {sum(cached.values())} -> {args.items}, {args.suggestions}")
 
 
 if __name__ == "__main__":

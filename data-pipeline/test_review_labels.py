@@ -22,6 +22,10 @@ class ReviewLabelsTest(unittest.TestCase):
         self.assertEqual(rl.LABELS, ev.LABELS)
         for label in rl.LABELS:
             self.assertIn(f"`{label}`", rl.GUIDE.read_text(encoding="utf-8"))
+        # v2: 검토 화면이 프로그램의 제안을 보여 준다. 블라인드였던 v1 라벨은 받지 않아 섞이지 않는다
+        self.assertEqual(rl.GUIDE_VERSION, "label-guide-v2")
+        self.assertIn("label-guide-v2", rl.GUIDE.read_text(encoding="utf-8"))
+        self.assertIn("라벨 기준 문서가 바뀌었습니다", rl.validate(body(guide_version="label-guide-v1"))[1])
 
     def test_validate_normalises(self):
         rec, err = rl.validate(body(tx_hash=" " + TX.upper().replace("0X", "0x") + " ", liquidation="1", flash_loan=True,

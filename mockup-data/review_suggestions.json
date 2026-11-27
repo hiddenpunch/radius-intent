@@ -1,0 +1,6293 @@
+{
+ "version": "review-suggestions-v1",
+ "verifier": "direct-evidence-v2",
+ "guide_version": "label-guide-v2",
+ "gates": [
+  "successful_execution",
+  "distinct_markets",
+  "same_asset_quantity",
+  "complete_cash_flow",
+  "net_profit",
+  "price_gap_source",
+  "alternatives"
+ ],
+ "items": {
+  "0x008aa194123d11247a05d30a6ae3f52882670c83b34833386b47a4486ec445e3": {
+   "status": "hold",
+   "gates": [
+    {
+     "id": "successful_execution",
+     "status": "met"
+    },
+    {
+     "id": "distinct_markets",
+     "status": "met"
+    },
+    {
+     "id": "same_asset_quantity",
+     "status": "pending"
+    },
+    {
+     "id": "complete_cash_flow",
+     "status": "pending"
+    },
+    {
+     "id": "net_profit",
+     "status": "pending"
+    },
+    {
+     "id": "price_gap_source",
+     "status": "pending"
+    },
+    {
+     "id": "alternatives",
+     "status": "pending"
+    }
+   ],
+   "reasons": [
+    "same_asset_quantity:pending",
+    "complete_cash_flow:pending",
+    "net_profit:pending",
+    "price_gap_source:pending",
+    "alternatives:pending"
+   ],
+   "cycle": null,
+   "money": null
+  },
+  "0x0175af2143fdff8ab654af1c05d2e96b008399a3caf0700e1030d2de0d1b1ac0": {
+   "status": "hold",
+   "gates": [
+    {
+     "id": "successful_execution",
+     "status": "met"
+    },
+    {
+     "id": "distinct_markets",
+     "status": "pending"
+    },
+    {
+     "id": "same_asset_quantity",
+     "status": "pending"
+    },
+    {
+     "id": "complete_cash_flow",
+     "status": "pending"
+    },
+    {
+     "id": "net_profit",
+     "status": "pending"
+    },
+    {
+     "id": "price_gap_source",
+     "status": "pending"
+    },
+    {
+     "id": "alternatives",
+     "status": "alternative_observed"
+    }
+   ],
+   "reasons": [
+    "undecoded_swaps_or_events"
+   ],
+   "cycle": null,
+   "money": null
+  },
+  "0x020dccdce8b983a5d9efdda441643bc64810c18b6f9e06c92764016546b9f371": {
+   "status": "not_arbitrage",
+   "gates": [
+    {
+     "id": "successful_execution",
+     "status": "met"
+    },
+    {
+     "id": "distinct_markets",
+     "status": "not_met"
+    },
+    {
+     "id": "same_asset_quantity",
+     "status": "not_met"
+    },
+    {
+     "id": "complete_cash_flow",
+     "status": "not_met"
+    },
+    {
+     "id": "net_profit",
+     "status": "not_met"
+    },
+    {
+     "id": "price_gap_source",
+     "status": "not_met"
+    },
+    {
+     "id": "alternatives",
+     "status": "met"
+    }
+   ],
+   "reasons": [
+    "no_closed_cycle"
+   ],
+   "cycle": null,
+   "money": null
+  },
+  "0x03ed618ae7ad0f5feb641ca4750946bca4de9d4c3c95317f8d3c793ed8385fe2": {
+   "status": "hold",
+   "gates": [
+    {
+     "id": "successful_execution",
+     "status": "met"
+    },
+    {
+     "id": "distinct_markets",
+     "status": "pending"
+    },
+    {
+     "id": "same_asset_quantity",
+     "status": "pending"
+    },
+    {
+     "id": "complete_cash_flow",
+     "status": "pending"
+    },
+    {
+     "id": "net_profit",
+     "status": "pending"
+    },
+    {
+     "id": "price_gap_source",
+     "status": "pending"
+    },
+    {
+     "id": "alternatives",
+     "status": "pending"
+    }
+   ],
+   "reasons": [
+    "undecoded_swaps_or_events"
+   ],
+   "cycle": null,
+   "money": null
+  },
+  "0x048197fcd7682ed76cace1b06f7e8c80c65f09f08430d06b33f5ffbbb42f9b54": {
+   "status": "arbitrage_validated",
+   "gates": [
+    {
+     "id": "successful_execution",
+     "status": "met"
+    },
+    {
+     "id": "distinct_markets",
+     "status": "met"
+    },
+    {
+     "id": "same_asset_quantity",
+     "status": "met"
+    },
+    {
+     "id": "complete_cash_flow",
+     "status": "met"
+    },
+    {
+     "id": "net_profit",
+     "status": "met"
+    },
+    {
+     "id": "price_gap_source",
+     "status": "met"
+    },
+    {
+     "id": "alternatives",
+     "status": "met"
+    }
+   ],
+   "reasons": [],
+   "cycle": {
+    "start_token": "0x4200000000000000000000000000000000000006",
+    "legs": [
+     {
+      "i": 1880,
+      "kind": "v3_compatible",
+      "market": "0x0db430ca83183d043e44302daeb6a0fed86471e0",
+      "pool": null,
+      "token_in": "0x4200000000000000000000000000000000000006",
+      "raw_in": "2738218102098432",
+      "token_out": "0xad3eb8058e9e0ad547e2af549388df451b00d8bd",
+      "raw_out": "182241474294415234020212290"
+     },
+     {
+      "i": 1874,
+      "kind": "v3_compatible",
+      "market": "0x057d06d8ba071b118b43abb69d65841a0ac07f25",
+      "pool": null,
+      "token_in": "0xad3eb8058e9e0ad547e2af549388df451b00d8bd",
+      "raw_in": "182241474294415234020212290",
+      "token_out": "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf",
+      "raw_out": "7972"
+     },
+     {
+      "i": 1877,
+      "kind": "pancake_v3",
+      "market": "0xc211e1f853a898bd1302385ccde55f33a8c4b3f3",
+      "pool": null,
+      "token_in": "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf",
+      "raw_in": "7972",
+      "token_out": "0x4200000000000000000000000000000000000006",
+      "raw_out": "2739916719621351"
+     }
+    ]
+   },
+   "money": {
+    "gain_raw": "1698617522919",
+    "gas_raw": "1574318876541",
+    "net_raw": "124298646378",
+    "gas_wei": "1574318876541"
+   }
+  },
+  "0x0c07e68749e390fa0c38778b7a08e457be35b5829321ce616b641a7e97adb71a": {
+   "status": "hold",
+   "gates": [
+    {
+     "id": "successful_execution",
+     "status": "met"
+    },
+    {
+     "id": "distinct_markets",
+     "status": "met"
+    },
+    {
+     "id": "same_asset_quantity",
+     "status": "pending"
+    },
+    {
+     "id": "complete_cash_flow",
+     "status": "pending"
+    },
+    {
+     "id": "net_profit",
+     "status": "pending"
+    },
+    {
+     "id": "price_gap_source",
+     "status": "pending"
+    },
+    {
+     "id": "alternatives",
+     "status": "pending"
+    }
+   ],
+   "reasons": [
+    "same_asset_quantity:pending",
+    "complete_cash_flow:pending",
+    "net_profit:pending",
+    "price_gap_source:pending",
+    "alternatives:pending"
+   ],
+   "cycle": null,
+   "money": null
+  },
+  "0x0c74faac9614947cec52e4d928cdc478d8d19f27eaebb7e36e282c90758235bf": {
+   "status": "arbitrage_validated",
+   "gates": [
+    {
+     "id": "successful_execution",
+     "status": "met"
+    },
+    {
+     "id": "distinct_markets",
+     "status": "met"
+    },
+    {
+     "id": "same_asset_quantity",
+     "status": "met"
+    },
+    {
+     "id": "complete_cash_flow",
+     "status": "met"
+    },
+    {
+     "id": "net_profit",
+     "status": "met"
+    },
+    {
+     "id": "price_gap_source",
+     "status": "met"
+    },
+    {
+     "id": "alternatives",
+     "status": "met"
+    }
+   ],
+   "reasons": [],
+   "cycle": {
+    "start_token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+    "legs": [
+     {
+      "i": 633,
+      "kind": "v3_compatible",
+      "market": "0xe381d2ec7996d9fa1a72e461fb4470db9230f37a",
+      "pool": null,
+      "token_in": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "raw_in": "5383326",
+      "token_out": "0x5be75e3b0aff5d1a042a5363ae36acb1d6d755ea",
+      "raw_out": "23491924134583007138"
+     },
+     {
+      "i": 629,
+      "kind": "uniswap_v4",
+      "market": "0x498581ff718922c3f8e6a244956af099b2652b2b",
+      "pool": "0xc19d91d99afc0332e5013a569c9721cd9ecb51a14c851f7a189a140950a627fa",
+      "token_in": "0x5be75e3b0aff5d1a042a5363ae36acb1d6d755ea",
+      "raw_in": "23491924134583007138",
+      "token_out": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "raw_out": "5385876"
+     }
+    ]
+   },
+   "money": {
+    "gain_raw": "2550",
+    "gas_raw": "2340",
+    "net_raw": "210",
+    "gas_wei": "998254222816"
+   }
+  },
+  "0x0ebb7a48737089761c76f1e08ad257b76cff6727077467d86fe944c029280640": {
+   "status": "arbitrage_validated",
+   "gates": [
+    {
+     "id": "successful_execution",
+     "status": "met"
+    },
+    {
+     "id": "distinct_markets",
+     "status": "met"
+    },
+    {
+     "id": "same_asset_quantity",
+     "status": "met"
+    },
+    {
+     "id": "complete_cash_flow",
+     "status": "met"
+    },
+    {
+     "id": "net_profit",
+     "status": "met"
+    },
+    {
+     "id": "price_gap_source",
+     "status": "met"
+    },
+    {
+     "id": "alternatives",
+     "status": "met"
+    }
+   ],
+   "reasons": [],
+   "cycle": {
+    "start_token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+    "legs": [
+     {
+      "i": 221,
+      "kind": "uniswap_v4",
+      "market": "0x498581ff718922c3f8e6a244956af099b2652b2b",
+      "pool": "0xc19d91d99afc0332e5013a569c9721cd9ecb51a14c851f7a189a140950a627fa",
+      "token_in": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "raw_in": "43504703",
+      "token_out": "0x5be75e3b0aff5d1a042a5363ae36acb1d6d755ea",
+      "raw_out": "185792927605742277915"
+     },
+     {
+      "i": 223,
+      "kind": "v3_compatible",
+      "market": "0x4048a4f24551a9b634d0a3bb5209ebbf6c44748a",
+      "pool": null,
+      "token_in": "0x5be75e3b0aff5d1a042a5363ae36acb1d6d755ea",
+      "raw_in": "185792927605742277915",
+      "token_out": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "raw_out": "43517724"
+     }
+    ]
+   },
+   "money": {
+    "gain_raw": "13021",
+    "gas_raw": "5348",
+    "net_raw": "7673",
+    "gas_wei": "2282312558449"
+   }
+  },
+  "0x154668638bf50c5545fa9695676f1c4340c3c203aa99f28e9611e6cf15472454": {
+   "status": "hold",
+   "gates": [
+    {
+     "id": "successful_execution",
+     "status": "met"
+    },
+    {
+     "id": "distinct_markets",
+     "status": "pending"
+    },
+    {
+     "id": "same_asset_quantity",
+     "status": "pending"
+    },
+    {
+     "id": "complete_cash_flow",
+     "status": "pending"
+    },
+    {
+     "id": "net_profit",
+     "status": "pending"
+    },
+    {
+     "id": "price_gap_source",
+     "status": "pending"
+    },
+    {
+     "id": "alternatives",
+     "status": "alternative_observed"
+    }
+   ],
+   "reasons": [
+    "undecoded_swaps_or_events"
+   ],
+   "cycle": null,
+   "money": null
+  },
+  "0x188151123b71ccfb3d63137724521f5bb2f8200193388e2dc0cb42793ee4cc57": {
+   "status": "arbitrage_validated",
+   "gates": [
+    {
+     "id": "successful_execution",
+     "status": "met"
+    },
+    {
+     "id": "distinct_markets",
+     "status": "met"
+    },
+    {
+     "id": "same_asset_quantity",
+     "status": "met"
+    },
+    {
+     "id": "complete_cash_flow",
+     "status": "met"
+    },
+    {
+     "id": "net_profit",
+     "status": "met"
+    },
+    {
+     "id": "price_gap_source",
+     "status": "met"
+    },
+    {
+     "id": "alternatives",
+     "status": "met"
+    }
+   ],
+   "reasons": [],
+   "cycle": {
+    "start_token": "0x4200000000000000000000000000000000000006",
+    "legs": [
+     {
+      "i": 435,
+      "kind": "v3_compatible",
+      "market": "0x091359b536390a6f22c8df02f43e14082b4454ff",
+      "pool": null,
+      "token_in": "0x4200000000000000000000000000000000000006",
+      "raw_in": "62549193563290",
+      "token_out": "0xe3b53af74a4bf62ae5511055290838050bf764df",
+      "raw_out": "1433171810236232751"
+     },
+     {
+      "i": 437,
+      "kind": "generic_market",
+      "market": "0xba12222222228d8ba445958a75a0704d566bf2c8",
+      "pool": null,
+      "token_in": "0xe3b53af74a4bf62ae5511055290838050bf764df",
+      "raw_in": "1433171810236232751",
+      "token_out": "0xd9aaec86b65d86f6a7b5b1b0c42ffa531710b6ca",
+      "raw_out": "174806"
+     },
+     {
+      "i": 443,
+      "kind": "uniswap_v2",
+      "market": "0xb7f179e251498be575ab9d772e3e9817ede37590",
+      "pool": null,
+      "token_in": "0xd9aaec86b65d86f6a7b5b1b0c42ffa531710b6ca",
+      "raw_in": "174806",
+      "token_out": "0x3046f3fd368cfab0cbe71081dab408e632ccf5fc",
+      "raw_out": "158041449065673641"
+     },
+     {
+      "i": 445,
+      "kind": "uniswap_v2",
+      "market": "0x7f02f7db50b326c1cc351214ae63536a16243385",
+      "pool": null,
+      "token_in": "0x3046f3fd368cfab0cbe71081dab408e632ccf5fc",
+      "raw_in": "158041449065673641",
+      "token_out": "0x4200000000000000000000000000000000000006",
+      "raw_out": "74687788872316"
+     }
+    ]
+   },
+   "money": {
+    "gain_raw": "12138595309026",
+    "gas_raw": "3469497656403",
+    "net_raw": "8669097652623",
+    "gas_wei": "3469497656403"
+   }
+  },
+  "0x19fe2ef820af402daba1aef7608c2b4d58cceecea42d719c2237acb2c6f2da0f": {
+   "status": "not_arbitrage",
+   "gates": [
+    {
+     "id": "successful_execution",
+     "status": "met"
+    },
+    {
+     "id": "distinct_markets",
+     "status": "not_met"
+    },
+    {
+     "id": "same_asset_quantity",
+     "status": "not_met"
+    },
+    {
+     "id": "complete_cash_flow",
+     "status": "not_met"
+    },
+    {
+     "id": "net_profit",
+     "status": "not_met"
+    },
+    {
+     "id": "price_gap_source",
+     "status": "not_met"
+    },
+    {
+     "id": "alternatives",
+     "status": "met"
+    }
+   ],
+   "reasons": [
+    "no_closed_cycle"
+   ],
+   "cycle": null,
+   "money": null
+  },
+  "0x1ade58c37cdc9174753031ee28e284b08164cce3a952b7bcaa79aa6b6eb27fc0": {
+   "status": "hold",
+   "gates": [
+    {
+     "id": "successful_execution",
+     "status": "met"
+    },
+    {
+     "id": "distinct_markets",
+     "status": "pending"
+    },
+    {
+     "id": "same_asset_quantity",
+     "status": "pending"
+    },
+    {
+     "id": "complete_cash_flow",
+     "status": "pending"
+    },
+    {
+     "id": "net_profit",
+     "status": "pending"
+    },
+    {
+     "id": "price_gap_source",
+     "status": "pending"
+    },
+    {
+     "id": "alternatives",
+     "status": "pending"
+    }
+   ],
+   "reasons": [
+    "undecoded_swaps_or_events"
+   ],
+   "cycle": null,
+   "money": null
+  },
+  "0x1c1c620ab4cfadee757188039e140b14bbb9320d1dbf9f5e8f5ab7f2ccbeba98": {
+   "status": "not_arbitrage",
+   "gates": [
+    {
+     "id": "successful_execution",
+     "status": "met"
+    },
+    {
+     "id": "distinct_markets",
+     "status": "not_met"
+    },
+    {
+     "id": "same_asset_quantity",
+     "status": "met"
+    },
+    {
+     "id": "complete_cash_flow",
+     "status": "met"
+    },
+    {
+     "id": "net_profit",
+     "status": "pending"
+    },
+    {
+     "id": "price_gap_source",
+     "status": "pending"
+    },
+    {
+     "id": "alternatives",
+     "status": "met"
+    }
+   ],
+   "reasons": [
+    "distinct_markets:not_met",
+    "net_profit:pending",
+    "price_gap_source:pending"
+   ],
+   "cycle": null,
+   "money": null
+  },
+  "0x1ee86bb853f1095ce45953c839b675c3f868205eea88733ef9924fd1ed41037d": {
+   "status": "not_arbitrage",
+   "gates": [
+    {
+     "id": "successful_execution",
+     "status": "met"
+    },
+    {
+     "id": "distinct_markets",
+     "status": "not_met"
+    },
+    {
+     "id": "same_asset_quantity",
+     "status": "met"
+    },
+    {
+     "id": "complete_cash_flow",
+     "status": "met"
+    },
+    {
+     "id": "net_profit",
+     "status": "pending"
+    },
+    {
+     "id": "price_gap_source",
+     "status": "pending"
+    },
+    {
+     "id": "alternatives",
+     "status": "met"
+    }
+   ],
+   "reasons": [
+    "distinct_markets:not_met",
+    "net_profit:pending",
+    "price_gap_source:pending"
+   ],
+   "cycle": null,
+   "money": null
+  },
+  "0x20966509e2075c1f56191ff18ae1f6a08b687d9cdb1ab6b8701a807b08edf831": {
+   "status": "not_arbitrage",
+   "gates": [
+    {
+     "id": "successful_execution",
+     "status": "met"
+    },
+    {
+     "id": "distinct_markets",
+     "status": "not_met"
+    },
+    {
+     "id": "same_asset_quantity",
+     "status": "not_met"
+    },
+    {
+     "id": "complete_cash_flow",
+     "status": "not_met"
+    },
+    {
+     "id": "net_profit",
+     "status": "not_met"
+    },
+    {
+     "id": "price_gap_source",
+     "status": "not_met"
+    },
+    {
+     "id": "alternatives",
+     "status": "met"
+    }
+   ],
+   "reasons": [
+    "no_closed_cycle"
+   ],
+   "cycle": null,
+   "money": null
+  },
+  "0x218d9ff7ee244c53acb6ebc8ea15eeddb02fb7d3e69e0145be58a934644a584a": {
+   "status": "arbitrage_validated",
+   "gates": [
+    {
+     "id": "successful_execution",
+     "status": "met"
+    },
+    {
+     "id": "distinct_markets",
+     "status": "met"
+    },
+    {
+     "id": "same_asset_quantity",
+     "status": "met"
+    },
+    {
+     "id": "complete_cash_flow",
+     "status": "met"
+    },
+    {
+     "id": "net_profit",
+     "status": "met"
+    },
+    {
+     "id": "price_gap_source",
+     "status": "met"
+    },
+    {
+     "id": "alternatives",
+     "status": "met"
+    }
+   ],
+   "reasons": [],
+   "cycle": {
+    "start_token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+    "legs": [
+     {
+      "i": 1183,
+      "kind": "v3_compatible",
+      "market": "0x27d352c10f906d6e3b89c652fe56214c64e02353",
+      "pool": null,
+      "token_in": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "raw_in": "1363555447",
+      "token_out": "0xb2000000000000000000003088798f6d0722aaac",
+      "raw_out": "1828716671"
+     },
+     {
+      "i": 1184,
+      "kind": "v3_compatible",
+      "market": "0x0274e5078033cb3fe788cf76bb97150fd9bc4547",
+      "pool": null,
+      "token_in": "0xb2000000000000000000003088798f6d0722aaac",
+      "raw_in": "1828716671",
+      "token_out": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "raw_out": "1364269356"
+     }
+    ]
+   },
+   "money": {
+    "gain_raw": "713909",
+    "gas_raw": "419314",
+    "net_raw": "294595",
+    "gas_wei": "180550002196824"
+   }
+  },
+  "0x231a2395aefaa8705614782159b2425a034357840440193cd0386f6e1f55c5dd": {
+   "status": "hold",
+   "gates": [
+    {
+     "id": "successful_execution",
+     "status": "met"
+    },
+    {
+     "id": "distinct_markets",
+     "status": "pending"
+    },
+    {
+     "id": "same_asset_quantity",
+     "status": "pending"
+    },
+    {
+     "id": "complete_cash_flow",
+     "status": "pending"
+    },
+    {
+     "id": "net_profit",
+     "status": "pending"
+    },
+    {
+     "id": "price_gap_source",
+     "status": "pending"
+    },
+    {
+     "id": "alternatives",
+     "status": "pending"
+    }
+   ],
+   "reasons": [
+    "undecoded_swaps_or_events"
+   ],
+   "cycle": null,
+   "money": null
+  },
+  "0x254aff7df313d474022636d0787ff2823e2e6c498051b48146d9eb52c4f0d432": {
+   "status": "not_arbitrage",
+   "gates": [
+    {
+     "id": "successful_execution",
+     "status": "met"
+    },
+    {
+     "id": "distinct_markets",
+     "status": "not_met"
+    },
+    {
+     "id": "same_asset_quantity",
+     "status": "not_met"
+    },
+    {
+     "id": "complete_cash_flow",
+     "status": "not_met"
+    },
+    {
+     "id": "net_profit",
+     "status": "not_met"
+    },
+    {
+     "id": "price_gap_source",
+     "status": "not_met"
+    },
+    {
+     "id": "alternatives",
+     "status": "met"
+    }
+   ],
+   "reasons": [
+    "no_closed_cycle"
+   ],
+   "cycle": null,
+   "money": null
+  },
+  "0x2a484ba5923ce47c8789a3566d9441b3197ba9f01b8de773e96c4168e9ff0682": {
+   "status": "arbitrage_validated",
+   "gates": [
+    {
+     "id": "successful_execution",
+     "status": "met"
+    },
+    {
+     "id": "distinct_markets",
+     "status": "met"
+    },
+    {
+     "id": "same_asset_quantity",
+     "status": "met"
+    },
+    {
+     "id": "complete_cash_flow",
+     "status": "met"
+    },
+    {
+     "id": "net_profit",
+     "status": "met"
+    },
+    {
+     "id": "price_gap_source",
+     "status": "met"
+    },
+    {
+     "id": "alternatives",
+     "status": "met"
+    }
+   ],
+   "reasons": [],
+   "cycle": {
+    "start_token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+    "legs": [
+     {
+      "i": 862,
+      "kind": "uniswap_v4",
+      "market": "0x498581ff718922c3f8e6a244956af099b2652b2b",
+      "pool": "0xc19d91d99afc0332e5013a569c9721cd9ecb51a14c851f7a189a140950a627fa",
+      "token_in": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "raw_in": "16203159",
+      "token_out": "0x5be75e3b0aff5d1a042a5363ae36acb1d6d755ea",
+      "raw_out": "61664104109848337173"
+     },
+     {
+      "i": 865,
+      "kind": "v3_compatible",
+      "market": "0xe381d2ec7996d9fa1a72e461fb4470db9230f37a",
+      "pool": null,
+      "token_in": "0x5be75e3b0aff5d1a042a5363ae36acb1d6d755ea",
+      "raw_in": "61664104109848337173",
+      "token_out": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "raw_out": "16208356"
+     }
+    ]
+   },
+   "money": {
+    "gain_raw": "5197",
+    "gas_raw": "3736",
+    "net_raw": "1461",
+    "gas_wei": "1591329140935"
+   }
+  },
+  "0x2f87c2efcf1dfb4893392579aa7e6747f84ddecba07b6fc1f007592c3a4274d1": {
+   "status": "hold",
+   "gates": [
+    {
+     "id": "successful_execution",
+     "status": "met"
+    },
+    {
+     "id": "distinct_markets",
+     "status": "pending"
+    },
+    {
+     "id": "same_asset_quantity",
+     "status": "pending"
+    },
+    {
+     "id": "complete_cash_flow",
+     "status": "pending"
+    },
+    {
+     "id": "net_profit",
+     "status": "pending"
+    },
+    {
+     "id": "price_gap_source",
+     "status": "pending"
+    },
+    {
+     "id": "alternatives",
+     "status": "pending"
+    }
+   ],
+   "reasons": [
+    "undecoded_swaps_or_events"
+   ],
+   "cycle": null,
+   "money": null
+  },
+  "0x34067aef347f7f4ccb2470f14de1eceb7e73e6c253bc338012b44b1a6ee95854": {
+   "status": "arbitrage_validated",
+   "gates": [
+    {
+     "id": "successful_execution",
+     "status": "met"
+    },
+    {
+     "id": "distinct_markets",
+     "status": "met"
+    },
+    {
+     "id": "same_asset_quantity",
+     "status": "met"
+    },
+    {
+     "id": "complete_cash_flow",
+     "status": "met"
+    },
+    {
+     "id": "net_profit",
+     "status": "met"
+    },
+    {
+     "id": "price_gap_source",
+     "status": "met"
+    },
+    {
+     "id": "alternatives",
+     "status": "met"
+    }
+   ],
+   "reasons": [],
+   "cycle": {
+    "start_token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+    "legs": [
+     {
+      "i": 351,
+      "kind": "v3_compatible",
+      "market": "0x4048a4f24551a9b634d0a3bb5209ebbf6c44748a",
+      "pool": null,
+      "token_in": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "raw_in": "38749998",
+      "token_out": "0x5be75e3b0aff5d1a042a5363ae36acb1d6d755ea",
+      "raw_out": "148043312647081559728"
+     },
+     {
+      "i": 347,
+      "kind": "uniswap_v4",
+      "market": "0x498581ff718922c3f8e6a244956af099b2652b2b",
+      "pool": "0xc19d91d99afc0332e5013a569c9721cd9ecb51a14c851f7a189a140950a627fa",
+      "token_in": "0x5be75e3b0aff5d1a042a5363ae36acb1d6d755ea",
+      "raw_in": "148043312647081559728",
+      "token_out": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "raw_out": "38756231"
+     }
+    ]
+   },
+   "money": {
+    "gain_raw": "6233",
+    "gas_raw": "4487",
+    "net_raw": "1746",
+    "gas_wei": "1911063567870"
+   }
+  },
+  "0x3473bef0fc5ecd20cb5f1351d0386b90d2fc4a84abf030ecc1bca67e9269830f": {
+   "status": "not_arbitrage",
+   "gates": [
+    {
+     "id": "successful_execution",
+     "status": "met"
+    },
+    {
+     "id": "distinct_markets",
+     "status": "not_met"
+    },
+    {
+     "id": "same_asset_quantity",
+     "status": "not_met"
+    },
+    {
+     "id": "complete_cash_flow",
+     "status": "not_met"
+    },
+    {
+     "id": "net_profit",
+     "status": "not_met"
+    },
+    {
+     "id": "price_gap_source",
+     "status": "not_met"
+    },
+    {
+     "id": "alternatives",
+     "status": "met"
+    }
+   ],
+   "reasons": [
+    "no_closed_cycle"
+   ],
+   "cycle": null,
+   "money": null
+  },
+  "0x3579e75f04c53bb35e281916c2f5480c6ad6f2c4026fef1b17c07193a7c10c6f": {
+   "status": "not_arbitrage",
+   "gates": [
+    {
+     "id": "successful_execution",
+     "status": "met"
+    },
+    {
+     "id": "distinct_markets",
+     "status": "not_met"
+    },
+    {
+     "id": "same_asset_quantity",
+     "status": "not_met"
+    },
+    {
+     "id": "complete_cash_flow",
+     "status": "not_met"
+    },
+    {
+     "id": "net_profit",
+     "status": "not_met"
+    },
+    {
+     "id": "price_gap_source",
+     "status": "not_met"
+    },
+    {
+     "id": "alternatives",
+     "status": "met"
+    }
+   ],
+   "reasons": [
+    "no_closed_cycle"
+   ],
+   "cycle": null,
+   "money": null
+  },
+  "0x3662b2ca7ec10c2656a85d0041f40bacb4ee8c979dc45ab808e7faa645368aa4": {
+   "status": "not_arbitrage",
+   "gates": [
+    {
+     "id": "successful_execution",
+     "status": "met"
+    },
+    {
+     "id": "distinct_markets",
+     "status": "not_met"
+    },
+    {
+     "id": "same_asset_quantity",
+     "status": "not_met"
+    },
+    {
+     "id": "complete_cash_flow",
+     "status": "not_met"
+    },
+    {
+     "id": "net_profit",
+     "status": "not_met"
+    },
+    {
+     "id": "price_gap_source",
+     "status": "not_met"
+    },
+    {
+     "id": "alternatives",
+     "status": "met"
+    }
+   ],
+   "reasons": [
+    "no_closed_cycle"
+   ],
+   "cycle": null,
+   "money": null
+  },
+  "0x369e5c993cbc631608d98ee2623c0c7c068b3a3111e0123d57901da0ef26c2c8": {
+   "status": "arbitrage_validated",
+   "gates": [
+    {
+     "id": "successful_execution",
+     "status": "met"
+    },
+    {
+     "id": "distinct_markets",
+     "status": "met"
+    },
+    {
+     "id": "same_asset_quantity",
+     "status": "met"
+    },
+    {
+     "id": "complete_cash_flow",
+     "status": "met"
+    },
+    {
+     "id": "net_profit",
+     "status": "met"
+    },
+    {
+     "id": "price_gap_source",
+     "status": "met"
+    },
+    {
+     "id": "alternatives",
+     "status": "met"
+    }
+   ],
+   "reasons": [],
+   "cycle": {
+    "start_token": "0x4200000000000000000000000000000000000006",
+    "legs": [
+     {
+      "i": 761,
+      "kind": "v3_compatible",
+      "market": "0x3eca1a7d881e12d2c7d8111269cea0bcbf12192a",
+      "pool": null,
+      "token_in": "0x4200000000000000000000000000000000000006",
+      "raw_in": "11121965972982786",
+      "token_out": "0x00f3c42833c3170159af4e92dbb451fb3f708917",
+      "raw_out": "1006015123"
+     },
+     {
+      "i": 759,
+      "kind": "v3_compatible",
+      "market": "0xbe762d548f8ca86a78e9da6e3ddc87f91457e398",
+      "pool": null,
+      "token_in": "0x00f3c42833c3170159af4e92dbb451fb3f708917",
+      "raw_in": "1006015123",
+      "token_out": "0x4200000000000000000000000000000000000006",
+      "raw_out": "11125179247519422"
+     }
+    ]
+   },
+   "money": {
+    "gain_raw": "3213274536636",
+    "gas_raw": "2760817545032",
+    "net_raw": "452456991604",
+    "gas_wei": "2760817545032"
+   }
+  },
+  "0x37fa316aec77b41ca10bf377319587e061ce8a74debc27c385ca897b261189f9": {
+   "status": "not_arbitrage",
+   "gates": [
+    {
+     "id": "successful_execution",
+     "status": "met"
+    },
+    {
+     "id": "distinct_markets",
+     "status": "not_met"
+    },
+    {
+     "id": "same_asset_quantity",
+     "status": "not_met"
+    },
+    {
+     "id": "complete_cash_flow",
+     "status": "not_met"
+    },
+    {
+     "id": "net_profit",
+     "status": "not_met"
+    },
+    {
+     "id": "price_gap_source",
+     "status": "not_met"
+    },
+    {
+     "id": "alternatives",
+     "status": "met"
+    }
+   ],
+   "reasons": [
+    "no_closed_cycle"
+   ],
+   "cycle": null,
+   "money": null
+  },
+  "0x3972aeedc6824659f7916a621442144c2735a3bdea5669befd5785e77bc23a21": {
+   "status": "arbitrage_validated",
+   "gates": [
+    {
+     "id": "successful_execution",
+     "status": "met"
+    },
+    {
+     "id": "distinct_markets",
+     "status": "met"
+    },
+    {
+     "id": "same_asset_quantity",
+     "status": "met"
+    },
+    {
+     "id": "complete_cash_flow",
+     "status": "met"
+    },
+    {
+     "id": "net_profit",
+     "status": "met"
+    },
+    {
+     "id": "price_gap_source",
+     "status": "met"
+    },
+    {
+     "id": "alternatives",
+     "status": "met"
+    }
+   ],
+   "reasons": [],
+   "cycle": {
+    "start_token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+    "legs": [
+     {
+      "i": 288,
+      "kind": "uniswap_v4",
+      "market": "0x498581ff718922c3f8e6a244956af099b2652b2b",
+      "pool": "0xc19d91d99afc0332e5013a569c9721cd9ecb51a14c851f7a189a140950a627fa",
+      "token_in": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "raw_in": "17097969",
+      "token_out": "0x5be75e3b0aff5d1a042a5363ae36acb1d6d755ea",
+      "raw_out": "75095199232756878007"
+     },
+     {
+      "i": 292,
+      "kind": "v3_compatible",
+      "market": "0x4048a4f24551a9b634d0a3bb5209ebbf6c44748a",
+      "pool": null,
+      "token_in": "0x5be75e3b0aff5d1a042a5363ae36acb1d6d755ea",
+      "raw_in": "75095199232756878007",
+      "token_out": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "raw_out": "17101223"
+     }
+    ]
+   },
+   "money": {
+    "gain_raw": "3254",
+    "gas_raw": "2262",
+    "net_raw": "992",
+    "gas_wei": "963844990860"
+   }
+  },
+  "0x39d548861fb31e58e29b3811695ce0c9a91422b41b905ee261170631dae77028": {
+   "status": "not_arbitrage",
+   "gates": [
+    {
+     "id": "successful_execution",
+     "status": "met"
+    },
+    {
+     "id": "distinct_markets",
+     "status": "not_met"
+    },
+    {
+     "id": "same_asset_quantity",
+     "status": "not_met"
+    },
+    {
+     "id": "complete_cash_flow",
+     "status": "not_met"
+    },
+    {
+     "id": "net_profit",
+     "status": "not_met"
+    },
+    {
+     "id": "price_gap_source",
+     "status": "not_met"
+    },
+    {
+     "id": "alternatives",
+     "status": "met"
+    }
+   ],
+   "reasons": [
+    "no_closed_cycle"
+   ],
+   "cycle": null,
+   "money": null
+  },
+  "0x3b4770b6c0c5a3cf530adf023dac5ad0975d565c1588cd8f471bc169891d1e67": {
+   "status": "arbitrage_validated",
+   "gates": [
+    {
+     "id": "successful_execution",
+     "status": "met"
+    },
+    {
+     "id": "distinct_markets",
+     "status": "met"
+    },
+    {
+     "id": "same_asset_quantity",
+     "status": "met"
+    },
+    {
+     "id": "complete_cash_flow",
+     "status": "met"
+    },
+    {
+     "id": "net_profit",
+     "status": "met"
+    },
+    {
+     "id": "price_gap_source",
+     "status": "met"
+    },
+    {
+     "id": "alternatives",
+     "status": "met"
+    }
+   ],
+   "reasons": [],
+   "cycle": {
+    "start_token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+    "legs": [
+     {
+      "i": 254,
+      "kind": "v3_compatible",
+      "market": "0xbc3231036ee1eca03e5f67fecedc640d21610823",
+      "pool": null,
+      "token_in": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "raw_in": "1488117900",
+      "token_out": "0xf4d97f2da56e8c3098f3a8d538db630a2606a024",
+      "raw_out": "811016875236010953"
+     },
+     {
+      "i": 255,
+      "kind": "v3_compatible",
+      "market": "0xf69cd40bc4c661d0dbabb3d74b4f2a228ad63270",
+      "pool": null,
+      "token_in": "0xf4d97f2da56e8c3098f3a8d538db630a2606a024",
+      "raw_in": "811016875236010953",
+      "token_out": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "raw_out": "1492901625"
+     }
+    ]
+   },
+   "money": {
+    "gain_raw": "4783725",
+    "gas_raw": "1348725",
+    "net_raw": "3435000",
+    "gas_wei": "585187931043851"
+   }
+  },
+  "0x3dd80995d1089050babb79c2f2e130dfb693f3e9a9ab9091fe794c0784b0ad92": {
+   "status": "arbitrage_validated",
+   "gates": [
+    {
+     "id": "successful_execution",
+     "status": "met"
+    },
+    {
+     "id": "distinct_markets",
+     "status": "met"
+    },
+    {
+     "id": "same_asset_quantity",
+     "status": "met"
+    },
+    {
+     "id": "complete_cash_flow",
+     "status": "met"
+    },
+    {
+     "id": "net_profit",
+     "status": "met"
+    },
+    {
+     "id": "price_gap_source",
+     "status": "met"
+    },
+    {
+     "id": "alternatives",
+     "status": "met"
+    }
+   ],
+   "reasons": [],
+   "cycle": {
+    "start_token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+    "legs": [
+     {
+      "i": 935,
+      "kind": "v3_compatible",
+      "market": "0x41e21950362b1014bc629252ecfff8fca5f1646c",
+      "pool": null,
+      "token_in": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "raw_in": "92182267",
+      "token_out": "0xb200000000000000000000fd2f87532b90095211",
+      "raw_out": "9651999"
+     },
+     {
+      "i": 936,
+      "kind": "v3_compatible",
+      "market": "0x17e1beb2cd65493da73ed4bbbc7becaaa0f91c73",
+      "pool": null,
+      "token_in": "0xb200000000000000000000fd2f87532b90095211",
+      "raw_in": "9651999",
+      "token_out": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "raw_out": "92207443"
+     }
+    ]
+   },
+   "money": {
+    "gain_raw": "25176",
+    "gas_raw": "14809",
+    "net_raw": "10367",
+    "gas_wei": "6309358387260"
+   }
+  },
+  "0x3e09234a64b37bf44db0b18c7d68514dd9915e2334ebffec13576b3d2e081d8c": {
+   "status": "hold",
+   "gates": [
+    {
+     "id": "successful_execution",
+     "status": "met"
+    },
+    {
+     "id": "distinct_markets",
+     "status": "pending"
+    },
+    {
+     "id": "same_asset_quantity",
+     "status": "pending"
+    },
+    {
+     "id": "complete_cash_flow",
+     "status": "pending"
+    },
+    {
+     "id": "net_profit",
+     "status": "pending"
+    },
+    {
+     "id": "price_gap_source",
+     "status": "pending"
+    },
+    {
+     "id": "alternatives",
+     "status": "pending"
+    }
+   ],
+   "reasons": [
+    "undecoded_swaps_or_events"
+   ],
+   "cycle": null,
+   "money": null
+  },
+  "0x402b47b68d131aeb50835bd9a296bd6ffcc5386f83b9141d1296ba044f806190": {
+   "status": "hold",
+   "gates": [
+    {
+     "id": "successful_execution",
+     "status": "met"
+    },
+    {
+     "id": "distinct_markets",
+     "status": "pending"
+    },
+    {
+     "id": "same_asset_quantity",
+     "status": "pending"
+    },
+    {
+     "id": "complete_cash_flow",
+     "status": "pending"
+    },
+    {
+     "id": "net_profit",
+     "status": "pending"
+    },
+    {
+     "id": "price_gap_source",
+     "status": "pending"
+    },
+    {
+     "id": "alternatives",
+     "status": "pending"
+    }
+   ],
+   "reasons": [
+    "undecoded_swaps_or_events"
+   ],
+   "cycle": null,
+   "money": null
+  },
+  "0x41fa227a3af1dd44096f71d5ad88df8d82ac6ce17fdb67a3ee6a5b782f44b5d6": {
+   "status": "arbitrage_validated",
+   "gates": [
+    {
+     "id": "successful_execution",
+     "status": "met"
+    },
+    {
+     "id": "distinct_markets",
+     "status": "met"
+    },
+    {
+     "id": "same_asset_quantity",
+     "status": "met"
+    },
+    {
+     "id": "complete_cash_flow",
+     "status": "met"
+    },
+    {
+     "id": "net_profit",
+     "status": "met"
+    },
+    {
+     "id": "price_gap_source",
+     "status": "met"
+    },
+    {
+     "id": "alternatives",
+     "status": "met"
+    }
+   ],
+   "reasons": [],
+   "cycle": {
+    "start_token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+    "legs": [
+     {
+      "i": 1211,
+      "kind": "generic_market",
+      "market": "0xad4c87feedad39597281b898f0ae8ee2e3ab4781",
+      "pool": null,
+      "token_in": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "raw_in": "1350367419",
+      "token_out": "0x4200000000000000000000000000000000000006",
+      "raw_out": "574548321575068150"
+     },
+     {
+      "i": 1215,
+      "kind": "v3_compatible",
+      "market": "0xec3c3755b9ded4a2960ef50c9b48c1694ce274c2",
+      "pool": null,
+      "token_in": "0x4200000000000000000000000000000000000006",
+      "raw_in": "574548321575068150",
+      "token_out": "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf",
+      "raw_out": "1669570"
+     },
+     {
+      "i": 1218,
+      "kind": "v3_compatible",
+      "market": "0x42609aa1e58c5dd7e5a012dc74118fff975f0eac",
+      "pool": null,
+      "token_in": "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf",
+      "raw_in": "1669570",
+      "token_out": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "raw_out": "1350396540"
+     }
+    ]
+   },
+   "money": {
+    "gain_raw": "29121",
+    "gas_raw": "21413",
+    "net_raw": "7708",
+    "gas_wei": "9106922656718"
+   }
+  },
+  "0x44e3a0e597b203bac45ca827a65bee15f0c466ceccd8efa83d0d0237dc052c36": {
+   "status": "arbitrage_validated",
+   "gates": [
+    {
+     "id": "successful_execution",
+     "status": "met"
+    },
+    {
+     "id": "distinct_markets",
+     "status": "met"
+    },
+    {
+     "id": "same_asset_quantity",
+     "status": "met"
+    },
+    {
+     "id": "complete_cash_flow",
+     "status": "met"
+    },
+    {
+     "id": "net_profit",
+     "status": "met"
+    },
+    {
+     "id": "price_gap_source",
+     "status": "met"
+    },
+    {
+     "id": "alternatives",
+     "status": "met"
+    }
+   ],
+   "reasons": [],
+   "cycle": {
+    "start_token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+    "legs": [
+     {
+      "i": 340,
+      "kind": "uniswap_v4",
+      "market": "0x498581ff718922c3f8e6a244956af099b2652b2b",
+      "pool": "0xc19d91d99afc0332e5013a569c9721cd9ecb51a14c851f7a189a140950a627fa",
+      "token_in": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "raw_in": "36049998",
+      "token_out": "0x5be75e3b0aff5d1a042a5363ae36acb1d6d755ea",
+      "raw_out": "162151114565536509274"
+     },
+     {
+      "i": 343,
+      "kind": "v3_compatible",
+      "market": "0xe1bfc5ada1125718b53b2affc638ba9981f6070f",
+      "pool": null,
+      "token_in": "0x5be75e3b0aff5d1a042a5363ae36acb1d6d755ea",
+      "raw_in": "162151114565536509274",
+      "token_out": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "raw_out": "36055595"
+     }
+    ]
+   },
+   "money": {
+    "gain_raw": "5597",
+    "gas_raw": "4125",
+    "net_raw": "1472",
+    "gas_wei": "1750999586880"
+   }
+  },
+  "0x4896a48d555fb48afa1399330899c8657f7019a7d62225e58288d52a3fd30e6f": {
+   "status": "hold",
+   "gates": [
+    {
+     "id": "successful_execution",
+     "status": "met"
+    },
+    {
+     "id": "distinct_markets",
+     "status": "pending"
+    },
+    {
+     "id": "same_asset_quantity",
+     "status": "pending"
+    },
+    {
+     "id": "complete_cash_flow",
+     "status": "pending"
+    },
+    {
+     "id": "net_profit",
+     "status": "pending"
+    },
+    {
+     "id": "price_gap_source",
+     "status": "pending"
+    },
+    {
+     "id": "alternatives",
+     "status": "alternative_observed"
+    }
+   ],
+   "reasons": [
+    "undecoded_swaps_or_events"
+   ],
+   "cycle": null,
+   "money": null
+  },
+  "0x48bf690e72260cc1663f2414c0e6462f372111b5944400d3dea93f33765a85a1": {
+   "status": "hold",
+   "gates": [
+    {
+     "id": "successful_execution",
+     "status": "met"
+    },
+    {
+     "id": "distinct_markets",
+     "status": "met"
+    },
+    {
+     "id": "same_asset_quantity",
+     "status": "met"
+    },
+    {
+     "id": "complete_cash_flow",
+     "status": "pending"
+    },
+    {
+     "id": "net_profit",
+     "status": "pending"
+    },
+    {
+     "id": "price_gap_source",
+     "status": "pending"
+    },
+    {
+     "id": "alternatives",
+     "status": "pending"
+    }
+   ],
+   "reasons": [
+    "complete_cash_flow:pending",
+    "net_profit:pending",
+    "price_gap_source:pending",
+    "alternatives:pending"
+   ],
+   "cycle": null,
+   "money": null
+  },
+  "0x49e1ef579e2c6652bc50efaf50a882d44e5c80109bb86262e1c84d1329bb4746": {
+   "status": "not_arbitrage",
+   "gates": [
+    {
+     "id": "successful_execution",
+     "status": "met"
+    },
+    {
+     "id": "distinct_markets",
+     "status": "not_met"
+    },
+    {
+     "id": "same_asset_quantity",
+     "status": "not_met"
+    },
+    {
+     "id": "complete_cash_flow",
+     "status": "not_met"
+    },
+    {
+     "id": "net_profit",
+     "status": "not_met"
+    },
+    {
+     "id": "price_gap_source",
+     "status": "not_met"
+    },
+    {
+     "id": "alternatives",
+     "status": "met"
+    }
+   ],
+   "reasons": [
+    "no_closed_cycle"
+   ],
+   "cycle": null,
+   "money": null
+  },
+  "0x4bc084615bf644f3f5080634664e6300a9525e10e662e70d9429a9233a9d74b6": {
+   "status": "arbitrage_validated",
+   "gates": [
+    {
+     "id": "successful_execution",
+     "status": "met"
+    },
+    {
+     "id": "distinct_markets",
+     "status": "met"
+    },
+    {
+     "id": "same_asset_quantity",
+     "status": "met"
+    },
+    {
+     "id": "complete_cash_flow",
+     "status": "met"
+    },
+    {
+     "id": "net_profit",
+     "status": "met"
+    },
+    {
+     "id": "price_gap_source",
+     "status": "met"
+    },
+    {
+     "id": "alternatives",
+     "status": "met"
+    }
+   ],
+   "reasons": [],
+   "cycle": {
+    "start_token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+    "legs": [
+     {
+      "i": 359,
+      "kind": "v3_compatible",
+      "market": "0xc3cbfbaab532a04e36b6f901d725eaa5113fd781",
+      "pool": null,
+      "token_in": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "raw_in": "307232263",
+      "token_out": "0x07b3d902783c3c12b077508c3b5c00113d1291d0",
+      "raw_out": "16395546378374398844456"
+     },
+     {
+      "i": 362,
+      "kind": "v3_compatible",
+      "market": "0x2df380544b88adb3ad0a94100dcc45fd705aae2d",
+      "pool": null,
+      "token_in": "0x07b3d902783c3c12b077508c3b5c00113d1291d0",
+      "raw_in": "16395546378374398844456",
+      "token_out": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "raw_out": "307254082"
+     }
+    ]
+   },
+   "money": {
+    "gain_raw": "13503",
+    "gas_raw": "9908",
+    "net_raw": "3595",
+    "gas_wei": "4232153566294"
+   }
+  },
+  "0x4bc1aa5d7121d790d50fce1d9498cb4abebb2d72230ba26de9550c580489ad62": {
+   "status": "hold",
+   "gates": [
+    {
+     "id": "successful_execution",
+     "status": "met"
+    },
+    {
+     "id": "distinct_markets",
+     "status": "pending"
+    },
+    {
+     "id": "same_asset_quantity",
+     "status": "pending"
+    },
+    {
+     "id": "complete_cash_flow",
+     "status": "pending"
+    },
+    {
+     "id": "net_profit",
+     "status": "pending"
+    },
+    {
+     "id": "price_gap_source",
+     "status": "pending"
+    },
+    {
+     "id": "alternatives",
+     "status": "pending"
+    }
+   ],
+   "reasons": [
+    "undecoded_swaps_or_events"
+   ],
+   "cycle": null,
+   "money": null
+  },
+  "0x4cbebed580c51a668e0769ab56cb1d8e36949e6ade589f25a36608cfef378138": {
+   "status": "arbitrage_validated",
+   "gates": [
+    {
+     "id": "successful_execution",
+     "status": "met"
+    },
+    {
+     "id": "distinct_markets",
+     "status": "met"
+    },
+    {
+     "id": "same_asset_quantity",
+     "status": "met"
+    },
+    {
+     "id": "complete_cash_flow",
+     "status": "met"
+    },
+    {
+     "id": "net_profit",
+     "status": "met"
+    },
+    {
+     "id": "price_gap_source",
+     "status": "met"
+    },
+    {
+     "id": "alternatives",
+     "status": "met"
+    }
+   ],
+   "reasons": [],
+   "cycle": {
+    "start_token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+    "legs": [
+     {
+      "i": 567,
+      "kind": "uniswap_v4",
+      "market": "0x498581ff718922c3f8e6a244956af099b2652b2b",
+      "pool": "0xc19d91d99afc0332e5013a569c9721cd9ecb51a14c851f7a189a140950a627fa",
+      "token_in": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "raw_in": "32409950",
+      "token_out": "0x5be75e3b0aff5d1a042a5363ae36acb1d6d755ea",
+      "raw_out": "143433506985323817543"
+     },
+     {
+      "i": 571,
+      "kind": "v3_compatible",
+      "market": "0xe1bfc5ada1125718b53b2affc638ba9981f6070f",
+      "pool": null,
+      "token_in": "0x5be75e3b0aff5d1a042a5363ae36acb1d6d755ea",
+      "raw_in": "143433506985323817543",
+      "token_out": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "raw_out": "32414472"
+     }
+    ]
+   },
+   "money": {
+    "gain_raw": "4522",
+    "gas_raw": "2215",
+    "net_raw": "2307",
+    "gas_wei": "946376974090"
+   }
+  },
+  "0x4d3d01d9e8226507eaf9e05e74e1fad9d42c5455edc64f46343bc91499980383": {
+   "status": "hold",
+   "gates": [
+    {
+     "id": "successful_execution",
+     "status": "met"
+    },
+    {
+     "id": "distinct_markets",
+     "status": "pending"
+    },
+    {
+     "id": "same_asset_quantity",
+     "status": "pending"
+    },
+    {
+     "id": "complete_cash_flow",
+     "status": "pending"
+    },
+    {
+     "id": "net_profit",
+     "status": "pending"
+    },
+    {
+     "id": "price_gap_source",
+     "status": "pending"
+    },
+    {
+     "id": "alternatives",
+     "status": "pending"
+    }
+   ],
+   "reasons": [
+    "undecoded_swaps_or_events"
+   ],
+   "cycle": null,
+   "money": null
+  },
+  "0x4f4a3315de29389a8cff810debdd5f192f7dbcd714b542005c169b0bca22f27a": {
+   "status": "arbitrage_validated",
+   "gates": [
+    {
+     "id": "successful_execution",
+     "status": "met"
+    },
+    {
+     "id": "distinct_markets",
+     "status": "met"
+    },
+    {
+     "id": "same_asset_quantity",
+     "status": "met"
+    },
+    {
+     "id": "complete_cash_flow",
+     "status": "met"
+    },
+    {
+     "id": "net_profit",
+     "status": "met"
+    },
+    {
+     "id": "price_gap_source",
+     "status": "met"
+    },
+    {
+     "id": "alternatives",
+     "status": "met"
+    }
+   ],
+   "reasons": [],
+   "cycle": {
+    "start_token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+    "legs": [
+     {
+      "i": 347,
+      "kind": "v3_compatible",
+      "market": "0x4048a4f24551a9b634d0a3bb5209ebbf6c44748a",
+      "pool": null,
+      "token_in": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "raw_in": "89257574",
+      "token_out": "0x5be75e3b0aff5d1a042a5363ae36acb1d6d755ea",
+      "raw_out": "339319104764075291040"
+     },
+     {
+      "i": 343,
+      "kind": "uniswap_v4",
+      "market": "0x498581ff718922c3f8e6a244956af099b2652b2b",
+      "pool": "0xc19d91d99afc0332e5013a569c9721cd9ecb51a14c851f7a189a140950a627fa",
+      "token_in": "0x5be75e3b0aff5d1a042a5363ae36acb1d6d755ea",
+      "raw_in": "339319104764075291040",
+      "token_out": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "raw_out": "89290219"
+     }
+    ]
+   },
+   "money": {
+    "gain_raw": "32645",
+    "gas_raw": "21429",
+    "net_raw": "11216",
+    "gas_wei": "9129173164802"
+   }
+  },
+  "0x51146ef74ce328188776cbcbe6f72540311c1f4a920c400209c143cfc9bbd606": {
+   "status": "not_arbitrage",
+   "gates": [
+    {
+     "id": "successful_execution",
+     "status": "met"
+    },
+    {
+     "id": "distinct_markets",
+     "status": "not_met"
+    },
+    {
+     "id": "same_asset_quantity",
+     "status": "met"
+    },
+    {
+     "id": "complete_cash_flow",
+     "status": "met"
+    },
+    {
+     "id": "net_profit",
+     "status": "pending"
+    },
+    {
+     "id": "price_gap_source",
+     "status": "pending"
+    },
+    {
+     "id": "alternatives",
+     "status": "met"
+    }
+   ],
+   "reasons": [
+    "distinct_markets:not_met",
+    "net_profit:pending",
+    "price_gap_source:pending"
+   ],
+   "cycle": null,
+   "money": null
+  },
+  "0x540dd171978f6259e718788493f94d98fef94c6cf39e692333cd09da6a59a8b5": {
+   "status": "arbitrage_validated",
+   "gates": [
+    {
+     "id": "successful_execution",
+     "status": "met"
+    },
+    {
+     "id": "distinct_markets",
+     "status": "met"
+    },
+    {
+     "id": "same_asset_quantity",
+     "status": "met"
+    },
+    {
+     "id": "complete_cash_flow",
+     "status": "met"
+    },
+    {
+     "id": "net_profit",
+     "status": "met"
+    },
+    {
+     "id": "price_gap_source",
+     "status": "met"
+    },
+    {
+     "id": "alternatives",
+     "status": "met"
+    }
+   ],
+   "reasons": [],
+   "cycle": {
+    "start_token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+    "legs": [
+     {
+      "i": 357,
+      "kind": "v3_compatible",
+      "market": "0x2df380544b88adb3ad0a94100dcc45fd705aae2d",
+      "pool": null,
+      "token_in": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "raw_in": "287627132",
+      "token_out": "0x07b3d902783c3c12b077508c3b5c00113d1291d0",
+      "raw_out": "15921628196317889704364"
+     },
+     {
+      "i": 355,
+      "kind": "v3_compatible",
+      "market": "0xc3cbfbaab532a04e36b6f901d725eaa5113fd781",
+      "pool": null,
+      "token_in": "0x07b3d902783c3c12b077508c3b5c00113d1291d0",
+      "raw_in": "15921628196317889704364",
+      "token_out": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "raw_out": "287651456"
+     }
+    ]
+   },
+   "money": {
+    "gain_raw": "24324",
+    "gas_raw": "7430",
+    "net_raw": "16894",
+    "gas_wei": "3097053195935"
+   }
+  },
+  "0x574428a4e10aebcff9862b59bb1a70adef2019a35a299c85b7077b346d193c63": {
+   "status": "arbitrage_validated",
+   "gates": [
+    {
+     "id": "successful_execution",
+     "status": "met"
+    },
+    {
+     "id": "distinct_markets",
+     "status": "met"
+    },
+    {
+     "id": "same_asset_quantity",
+     "status": "met"
+    },
+    {
+     "id": "complete_cash_flow",
+     "status": "met"
+    },
+    {
+     "id": "net_profit",
+     "status": "met"
+    },
+    {
+     "id": "price_gap_source",
+     "status": "met"
+    },
+    {
+     "id": "alternatives",
+     "status": "met"
+    }
+   ],
+   "reasons": [],
+   "cycle": {
+    "start_token": "0x4200000000000000000000000000000000000006",
+    "legs": [
+     {
+      "i": 252,
+      "kind": "pancake_v3",
+      "market": "0xab07de353e15b80fa3b4224d5c8fdf3ac9f50670",
+      "pool": null,
+      "token_in": "0x4200000000000000000000000000000000000006",
+      "raw_in": "216046295057748",
+      "token_out": "0x311935cd80b76769bf2ecc9d8ab7635b2139cf82",
+      "raw_out": "5009644"
+     },
+     {
+      "i": 249,
+      "kind": "uniswap_v2",
+      "market": "0x9e17cdf594220a3f357eb4ae2be1213a455349ce",
+      "pool": null,
+      "token_in": "0x311935cd80b76769bf2ecc9d8ab7635b2139cf82",
+      "raw_in": "5009644",
+      "token_out": "0x4200000000000000000000000000000000000006",
+      "raw_out": "217365667215181"
+     }
+    ]
+   },
+   "money": {
+    "gain_raw": "1319372157433",
+    "gas_raw": "1166344893815",
+    "net_raw": "153027263618",
+    "gas_wei": "1166344893815"
+   }
+  },
+  "0x57ebcb610109e9e314c3970e04ef66d409ae46b6f587d9ab61b77327c7ae9e6b": {
+   "status": "arbitrage_validated",
+   "gates": [
+    {
+     "id": "successful_execution",
+     "status": "met"
+    },
+    {
+     "id": "distinct_markets",
+     "status": "met"
+    },
+    {
+     "id": "same_asset_quantity",
+     "status": "met"
+    },
+    {
+     "id": "complete_cash_flow",
+     "status": "met"
+    },
+    {
+     "id": "net_profit",
+     "status": "met"
+    },
+    {
+     "id": "price_gap_source",
+     "status": "met"
+    },
+    {
+     "id": "alternatives",
+     "status": "met"
+    }
+   ],
+   "reasons": [],
+   "cycle": {
+    "start_token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+    "legs": [
+     {
+      "i": 266,
+      "kind": "v3_compatible",
+      "market": "0xd47b8f13ffc3198148b138d3f07cc89c92042950",
+      "pool": null,
+      "token_in": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "raw_in": "23646480",
+      "token_out": "0xb200000000000000000000d2b7d9aee52f6c6bef",
+      "raw_out": "31252534"
+     },
+     {
+      "i": 267,
+      "kind": "v3_compatible",
+      "market": "0x4ecce586fb11078c810c32fb2cd0555fb7b5f8b4",
+      "pool": null,
+      "token_in": "0xb200000000000000000000d2b7d9aee52f6c6bef",
+      "raw_in": "31252534",
+      "token_out": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "raw_out": "24292081"
+     }
+    ]
+   },
+   "money": {
+    "gain_raw": "645601",
+    "gas_raw": "141694",
+    "net_raw": "503907",
+    "gas_wei": "60922755266316"
+   }
+  },
+  "0x5aee5fdd8f3d1667ff249bb787311468088c02e14cc639d15c7480ce12e0f5bf": {
+   "status": "arbitrage_validated",
+   "gates": [
+    {
+     "id": "successful_execution",
+     "status": "met"
+    },
+    {
+     "id": "distinct_markets",
+     "status": "met"
+    },
+    {
+     "id": "same_asset_quantity",
+     "status": "met"
+    },
+    {
+     "id": "complete_cash_flow",
+     "status": "met"
+    },
+    {
+     "id": "net_profit",
+     "status": "met"
+    },
+    {
+     "id": "price_gap_source",
+     "status": "met"
+    },
+    {
+     "id": "alternatives",
+     "status": "met"
+    }
+   ],
+   "reasons": [],
+   "cycle": {
+    "start_token": "0x4200000000000000000000000000000000000006",
+    "legs": [
+     {
+      "i": 49,
+      "kind": "v3_compatible",
+      "market": "0x7c7420dd105e2779316423ba3e973f434315efa9",
+      "pool": null,
+      "token_in": "0x4200000000000000000000000000000000000006",
+      "raw_in": "81080680632953808",
+      "token_out": "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf",
+      "raw_out": "235858"
+     },
+     {
+      "i": 52,
+      "kind": "v3_compatible",
+      "market": "0xe2b8c33ae97658cead06afd47c7f3857e5851871",
+      "pool": null,
+      "token_in": "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf",
+      "raw_in": "235858",
+      "token_out": "0x97be14dd8f994a5364573bc035d85309e7cb34de",
+      "raw_out": "1437883979"
+     },
+     {
+      "i": 55,
+      "kind": "pancake_v3",
+      "market": "0x155613e7a75a2ab73500f9b2c45910469500ff56",
+      "pool": null,
+      "token_in": "0x97be14dd8f994a5364573bc035d85309e7cb34de",
+      "raw_in": "1437883979",
+      "token_out": "0x311935cd80b76769bf2ecc9d8ab7635b2139cf82",
+      "raw_out": "1879511901"
+     },
+     {
+      "i": 56,
+      "kind": "v3_compatible",
+      "market": "0xf6c259eb2ac81e4269eb6159e921faebcaf0f4f0",
+      "pool": null,
+      "token_in": "0x311935cd80b76769bf2ecc9d8ab7635b2139cf82",
+      "raw_in": "1879511901",
+      "token_out": "0x4200000000000000000000000000000000000006",
+      "raw_out": "81091750955917781"
+     }
+    ]
+   },
+   "money": {
+    "gain_raw": "11070322963973",
+    "gas_raw": "7110857228307",
+    "net_raw": "3959465735666",
+    "gas_wei": "7110857228307"
+   }
+  },
+  "0x5b11320e59e02789ff210500215450db18654395f078c7efbf252ec9551b3098": {
+   "status": "arbitrage_validated",
+   "gates": [
+    {
+     "id": "successful_execution",
+     "status": "met"
+    },
+    {
+     "id": "distinct_markets",
+     "status": "met"
+    },
+    {
+     "id": "same_asset_quantity",
+     "status": "met"
+    },
+    {
+     "id": "complete_cash_flow",
+     "status": "met"
+    },
+    {
+     "id": "net_profit",
+     "status": "met"
+    },
+    {
+     "id": "price_gap_source",
+     "status": "met"
+    },
+    {
+     "id": "alternatives",
+     "status": "met"
+    }
+   ],
+   "reasons": [],
+   "cycle": {
+    "start_token": "0x4200000000000000000000000000000000000006",
+    "legs": [
+     {
+      "i": 2061,
+      "kind": "pancake_v3",
+      "market": "0x72ab388e2e2f6facef59e3c3fa2c4e29011c2d38",
+      "pool": null,
+      "token_in": "0x4200000000000000000000000000000000000006",
+      "raw_in": "7428571428571428",
+      "token_out": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "raw_out": "17350997"
+     },
+     {
+      "i": 2059,
+      "kind": "generic_market",
+      "market": "0x3d70b2f31f75dc84acdd5e1588695221959b2d37",
+      "pool": null,
+      "token_in": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "raw_in": "17350997",
+      "token_out": "0x4200000000000000000000000000000000000006",
+      "raw_out": "7430685657511425"
+     }
+    ]
+   },
+   "money": {
+    "gain_raw": "2114228939997",
+    "gas_raw": "1259027223266",
+    "net_raw": "855201716731",
+    "gas_wei": "1259027223266"
+   }
+  },
+  "0x5db773c7e84acda3ea36a3b2b27019c933aa46208643a7fe946fc118a88dd409": {
+   "status": "arbitrage_validated",
+   "gates": [
+    {
+     "id": "successful_execution",
+     "status": "met"
+    },
+    {
+     "id": "distinct_markets",
+     "status": "met"
+    },
+    {
+     "id": "same_asset_quantity",
+     "status": "met"
+    },
+    {
+     "id": "complete_cash_flow",
+     "status": "met"
+    },
+    {
+     "id": "net_profit",
+     "status": "met"
+    },
+    {
+     "id": "price_gap_source",
+     "status": "met"
+    },
+    {
+     "id": "alternatives",
+     "status": "met"
+    }
+   ],
+   "reasons": [],
+   "cycle": {
+    "start_token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+    "legs": [
+     {
+      "i": 369,
+      "kind": "uniswap_v2",
+      "market": "0x17fd5a1e7051a6118a69f494937e9d48c94b5272",
+      "pool": null,
+      "token_in": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "raw_in": "2582114",
+      "token_out": "0xdd3acdbdc7b358df453a6cb6bca56c92aa5743aa",
+      "raw_out": "1309333693"
+     },
+     {
+      "i": 366,
+      "kind": "v3_compatible",
+      "market": "0x43f34a518e20b9454c94bf4026ec9024ed84a062",
+      "pool": null,
+      "token_in": "0xdd3acdbdc7b358df453a6cb6bca56c92aa5743aa",
+      "raw_in": "1309333693",
+      "token_out": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "raw_out": "2585657"
+     }
+    ]
+   },
+   "money": {
+    "gain_raw": "3543",
+    "gas_raw": "2165",
+    "net_raw": "1378",
+    "gas_wei": "921706671379"
+   }
+  },
+  "0x5dea6ce1bc7d60b6b1f4ea7047238ec0585e834a84189f0043f8a08a196fead9": {
+   "status": "not_arbitrage",
+   "gates": [
+    {
+     "id": "successful_execution",
+     "status": "met"
+    },
+    {
+     "id": "distinct_markets",
+     "status": "met"
+    },
+    {
+     "id": "same_asset_quantity",
+     "status": "not_met"
+    },
+    {
+     "id": "complete_cash_flow",
+     "status": "met"
+    },
+    {
+     "id": "net_profit",
+     "status": "met"
+    },
+    {
+     "id": "price_gap_source",
+     "status": "pending"
+    },
+    {
+     "id": "alternatives",
+     "status": "met"
+    }
+   ],
+   "reasons": [
+    "same_asset_quantity:not_met",
+    "price_gap_source:pending"
+   ],
+   "cycle": null,
+   "money": null
+  },
+  "0x615a7e51c5c859575dcfa394c61e0d10a65cc8aa7fe7894b6616e37019efd0ab": {
+   "status": "not_arbitrage",
+   "gates": [
+    {
+     "id": "successful_execution",
+     "status": "met"
+    },
+    {
+     "id": "distinct_markets",
+     "status": "not_met"
+    },
+    {
+     "id": "same_asset_quantity",
+     "status": "not_met"
+    },
+    {
+     "id": "complete_cash_flow",
+     "status": "not_met"
+    },
+    {
+     "id": "net_profit",
+     "status": "not_met"
+    },
+    {
+     "id": "price_gap_source",
+     "status": "not_met"
+    },
+    {
+     "id": "alternatives",
+     "status": "met"
+    }
+   ],
+   "reasons": [
+    "no_closed_cycle"
+   ],
+   "cycle": null,
+   "money": null
+  },
+  "0x62b2201b03105ea2b98fac372320038591e76606a9f6b7fab0f9237fb7dbc3f2": {
+   "status": "not_arbitrage",
+   "gates": [
+    {
+     "id": "successful_execution",
+     "status": "met"
+    },
+    {
+     "id": "distinct_markets",
+     "status": "not_met"
+    },
+    {
+     "id": "same_asset_quantity",
+     "status": "not_met"
+    },
+    {
+     "id": "complete_cash_flow",
+     "status": "not_met"
+    },
+    {
+     "id": "net_profit",
+     "status": "not_met"
+    },
+    {
+     "id": "price_gap_source",
+     "status": "not_met"
+    },
+    {
+     "id": "alternatives",
+     "status": "met"
+    }
+   ],
+   "reasons": [
+    "no_closed_cycle"
+   ],
+   "cycle": null,
+   "money": null
+  },
+  "0x63fabb59a496f439e8f87aff27cc351b0a48b55247fa922dd0755cb8abf272fa": {
+   "status": "not_arbitrage",
+   "gates": [
+    {
+     "id": "successful_execution",
+     "status": "met"
+    },
+    {
+     "id": "distinct_markets",
+     "status": "not_met"
+    },
+    {
+     "id": "same_asset_quantity",
+     "status": "not_met"
+    },
+    {
+     "id": "complete_cash_flow",
+     "status": "not_met"
+    },
+    {
+     "id": "net_profit",
+     "status": "not_met"
+    },
+    {
+     "id": "price_gap_source",
+     "status": "not_met"
+    },
+    {
+     "id": "alternatives",
+     "status": "met"
+    }
+   ],
+   "reasons": [
+    "no_closed_cycle"
+   ],
+   "cycle": null,
+   "money": null
+  },
+  "0x657070c85ddcd688850ed56ea362a7af38c89e924ed5cd32a02cbf626aaec50f": {
+   "status": "arbitrage_validated",
+   "gates": [
+    {
+     "id": "successful_execution",
+     "status": "met"
+    },
+    {
+     "id": "distinct_markets",
+     "status": "met"
+    },
+    {
+     "id": "same_asset_quantity",
+     "status": "met"
+    },
+    {
+     "id": "complete_cash_flow",
+     "status": "met"
+    },
+    {
+     "id": "net_profit",
+     "status": "met"
+    },
+    {
+     "id": "price_gap_source",
+     "status": "met"
+    },
+    {
+     "id": "alternatives",
+     "status": "met"
+    }
+   ],
+   "reasons": [],
+   "cycle": {
+    "start_token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+    "legs": [
+     {
+      "i": 4,
+      "kind": "v3_compatible",
+      "market": "0x4ecce586fb11078c810c32fb2cd0555fb7b5f8b4",
+      "pool": null,
+      "token_in": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "raw_in": "3185595145",
+      "token_out": "0xb200000000000000000000d2b7d9aee52f6c6bef",
+      "raw_out": "4077667918"
+     },
+     {
+      "i": 5,
+      "kind": "v3_compatible",
+      "market": "0xd47b8f13ffc3198148b138d3f07cc89c92042950",
+      "pool": null,
+      "token_in": "0xb200000000000000000000d2b7d9aee52f6c6bef",
+      "raw_in": "4077667918",
+      "token_out": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "raw_out": "3186471011"
+     }
+    ]
+   },
+   "money": {
+    "gain_raw": "875866",
+    "gas_raw": "494640",
+    "net_raw": "381226",
+    "gas_wei": "210640420800218"
+   }
+  },
+  "0x65b8cb51773f8bfc1a98ce3e711f74c2e9d28e26fa4c9458f42007a048f82cd8": {
+   "status": "not_arbitrage",
+   "gates": [
+    {
+     "id": "successful_execution",
+     "status": "met"
+    },
+    {
+     "id": "distinct_markets",
+     "status": "not_met"
+    },
+    {
+     "id": "same_asset_quantity",
+     "status": "not_met"
+    },
+    {
+     "id": "complete_cash_flow",
+     "status": "not_met"
+    },
+    {
+     "id": "net_profit",
+     "status": "not_met"
+    },
+    {
+     "id": "price_gap_source",
+     "status": "not_met"
+    },
+    {
+     "id": "alternatives",
+     "status": "met"
+    }
+   ],
+   "reasons": [
+    "no_closed_cycle"
+   ],
+   "cycle": null,
+   "money": null
+  },
+  "0x65d2c970ad3a190d97e2116679c8edf16c8e53ce436df0a2b966284c012d1743": {
+   "status": "not_arbitrage",
+   "gates": [
+    {
+     "id": "successful_execution",
+     "status": "met"
+    },
+    {
+     "id": "distinct_markets",
+     "status": "not_met"
+    },
+    {
+     "id": "same_asset_quantity",
+     "status": "not_met"
+    },
+    {
+     "id": "complete_cash_flow",
+     "status": "not_met"
+    },
+    {
+     "id": "net_profit",
+     "status": "not_met"
+    },
+    {
+     "id": "price_gap_source",
+     "status": "not_met"
+    },
+    {
+     "id": "alternatives",
+     "status": "met"
+    }
+   ],
+   "reasons": [
+    "no_closed_cycle"
+   ],
+   "cycle": null,
+   "money": null
+  },
+  "0x69bb2e508550ffb2cc16f1cf1e0adc2f859308a764c353e2fe1bdc509a36eb9f": {
+   "status": "arbitrage_validated",
+   "gates": [
+    {
+     "id": "successful_execution",
+     "status": "met"
+    },
+    {
+     "id": "distinct_markets",
+     "status": "met"
+    },
+    {
+     "id": "same_asset_quantity",
+     "status": "met"
+    },
+    {
+     "id": "complete_cash_flow",
+     "status": "met"
+    },
+    {
+     "id": "net_profit",
+     "status": "met"
+    },
+    {
+     "id": "price_gap_source",
+     "status": "met"
+    },
+    {
+     "id": "alternatives",
+     "status": "met"
+    }
+   ],
+   "reasons": [],
+   "cycle": {
+    "start_token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+    "legs": [
+     {
+      "i": 628,
+      "kind": "v3_compatible",
+      "market": "0xc3cbfbaab532a04e36b6f901d725eaa5113fd781",
+      "pool": null,
+      "token_in": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "raw_in": "742561844",
+      "token_out": "0x07b3d902783c3c12b077508c3b5c00113d1291d0",
+      "raw_out": "40061446377574501229761"
+     },
+     {
+      "i": 630,
+      "kind": "v3_compatible",
+      "market": "0x2df380544b88adb3ad0a94100dcc45fd705aae2d",
+      "pool": null,
+      "token_in": "0x07b3d902783c3c12b077508c3b5c00113d1291d0",
+      "raw_in": "40061446377574501229761",
+      "token_out": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "raw_out": "742679831"
+     }
+    ]
+   },
+   "money": {
+    "gain_raw": "117987",
+    "gas_raw": "15171",
+    "net_raw": "102816",
+    "gas_wei": "6324671994537"
+   }
+  },
+  "0x6acae7387f3337c85c52b9b71f6cdcfd1a4b4a7e520f31f0e22a268d02b81d73": {
+   "status": "arbitrage_validated",
+   "gates": [
+    {
+     "id": "successful_execution",
+     "status": "met"
+    },
+    {
+     "id": "distinct_markets",
+     "status": "met"
+    },
+    {
+     "id": "same_asset_quantity",
+     "status": "met"
+    },
+    {
+     "id": "complete_cash_flow",
+     "status": "met"
+    },
+    {
+     "id": "net_profit",
+     "status": "met"
+    },
+    {
+     "id": "price_gap_source",
+     "status": "met"
+    },
+    {
+     "id": "alternatives",
+     "status": "met"
+    }
+   ],
+   "reasons": [],
+   "cycle": {
+    "start_token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+    "legs": [
+     {
+      "i": 242,
+      "kind": "v3_compatible",
+      "market": "0x4048a4f24551a9b634d0a3bb5209ebbf6c44748a",
+      "pool": null,
+      "token_in": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "raw_in": "27686167",
+      "token_out": "0x5be75e3b0aff5d1a042a5363ae36acb1d6d755ea",
+      "raw_out": "124079830055714349833"
+     },
+     {
+      "i": 240,
+      "kind": "v3_compatible",
+      "market": "0xe1bfc5ada1125718b53b2affc638ba9981f6070f",
+      "pool": null,
+      "token_in": "0x5be75e3b0aff5d1a042a5363ae36acb1d6d755ea",
+      "raw_in": "124079830055714349833",
+      "token_out": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "raw_out": "27692751"
+     }
+    ]
+   },
+   "money": {
+    "gain_raw": "6584",
+    "gas_raw": "2285",
+    "net_raw": "4299",
+    "gas_wei": "971553851254"
+   }
+  },
+  "0x6c36345fd63287a025e8cc0f8293df33f80bbc4d624fb36eb5ba2bd5fec77aa5": {
+   "status": "arbitrage_validated",
+   "gates": [
+    {
+     "id": "successful_execution",
+     "status": "met"
+    },
+    {
+     "id": "distinct_markets",
+     "status": "met"
+    },
+    {
+     "id": "same_asset_quantity",
+     "status": "met"
+    },
+    {
+     "id": "complete_cash_flow",
+     "status": "met"
+    },
+    {
+     "id": "net_profit",
+     "status": "met"
+    },
+    {
+     "id": "price_gap_source",
+     "status": "met"
+    },
+    {
+     "id": "alternatives",
+     "status": "met"
+    }
+   ],
+   "reasons": [],
+   "cycle": {
+    "start_token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+    "legs": [
+     {
+      "i": 516,
+      "kind": "v3_compatible",
+      "market": "0xc3cbfbaab532a04e36b6f901d725eaa5113fd781",
+      "pool": null,
+      "token_in": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "raw_in": "503089555",
+      "token_out": "0x07b3d902783c3c12b077508c3b5c00113d1291d0",
+      "raw_out": "27021744572482441927471"
+     },
+     {
+      "i": 519,
+      "kind": "v3_compatible",
+      "market": "0x2df380544b88adb3ad0a94100dcc45fd705aae2d",
+      "pool": null,
+      "token_in": "0x07b3d902783c3c12b077508c3b5c00113d1291d0",
+      "raw_in": "27021744572482441927471",
+      "token_out": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "raw_out": "503155458"
+     }
+    ]
+   },
+   "money": {
+    "gain_raw": "53042",
+    "gas_raw": "44408",
+    "net_raw": "8634",
+    "gas_wei": "18939007777391"
+   }
+  },
+  "0x6c8489ddb84123293e1613653ee8103ef116e4cd52490ed18db4e34e349d59ba": {
+   "status": "hold",
+   "gates": [
+    {
+     "id": "successful_execution",
+     "status": "met"
+    },
+    {
+     "id": "distinct_markets",
+     "status": "pending"
+    },
+    {
+     "id": "same_asset_quantity",
+     "status": "pending"
+    },
+    {
+     "id": "complete_cash_flow",
+     "status": "pending"
+    },
+    {
+     "id": "net_profit",
+     "status": "pending"
+    },
+    {
+     "id": "price_gap_source",
+     "status": "pending"
+    },
+    {
+     "id": "alternatives",
+     "status": "pending"
+    }
+   ],
+   "reasons": [
+    "undecoded_swaps_or_events"
+   ],
+   "cycle": null,
+   "money": null
+  },
+  "0x6d1c2ea43cde9d2d1091ab134def58d1df48b5fc2e6868158c354ba003404aea": {
+   "status": "not_arbitrage",
+   "gates": [
+    {
+     "id": "successful_execution",
+     "status": "met"
+    },
+    {
+     "id": "distinct_markets",
+     "status": "not_met"
+    },
+    {
+     "id": "same_asset_quantity",
+     "status": "not_met"
+    },
+    {
+     "id": "complete_cash_flow",
+     "status": "not_met"
+    },
+    {
+     "id": "net_profit",
+     "status": "not_met"
+    },
+    {
+     "id": "price_gap_source",
+     "status": "not_met"
+    },
+    {
+     "id": "alternatives",
+     "status": "met"
+    }
+   ],
+   "reasons": [
+    "no_closed_cycle"
+   ],
+   "cycle": null,
+   "money": null
+  },
+  "0x746655f63a691e20f50ad84ad0ec81708a42b5f85d0dbcf5b020802e43beef4b": {
+   "status": "not_arbitrage",
+   "gates": [
+    {
+     "id": "successful_execution",
+     "status": "met"
+    },
+    {
+     "id": "distinct_markets",
+     "status": "not_met"
+    },
+    {
+     "id": "same_asset_quantity",
+     "status": "not_met"
+    },
+    {
+     "id": "complete_cash_flow",
+     "status": "not_met"
+    },
+    {
+     "id": "net_profit",
+     "status": "not_met"
+    },
+    {
+     "id": "price_gap_source",
+     "status": "not_met"
+    },
+    {
+     "id": "alternatives",
+     "status": "met"
+    }
+   ],
+   "reasons": [
+    "no_closed_cycle"
+   ],
+   "cycle": null,
+   "money": null
+  },
+  "0x7537b2b7ac910f80c222bede96cd6865818f1a35df6396a2e856ea7e6727e734": {
+   "status": "arbitrage_validated",
+   "gates": [
+    {
+     "id": "successful_execution",
+     "status": "met"
+    },
+    {
+     "id": "distinct_markets",
+     "status": "met"
+    },
+    {
+     "id": "same_asset_quantity",
+     "status": "met"
+    },
+    {
+     "id": "complete_cash_flow",
+     "status": "met"
+    },
+    {
+     "id": "net_profit",
+     "status": "met"
+    },
+    {
+     "id": "price_gap_source",
+     "status": "met"
+    },
+    {
+     "id": "alternatives",
+     "status": "met"
+    }
+   ],
+   "reasons": [],
+   "cycle": {
+    "start_token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+    "legs": [
+     {
+      "i": 383,
+      "kind": "v3_compatible",
+      "market": "0x0ab02e160f0df68dc049b012c514857306960eae",
+      "pool": null,
+      "token_in": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "raw_in": "8651591",
+      "token_out": "0x11030f79109269d796fd0fb956d6244e502757f7",
+      "raw_out": "544233113583114627418"
+     },
+     {
+      "i": 381,
+      "kind": "v3_compatible",
+      "market": "0xc66146ae2b4dea2350a39a4f1fe661605b3fea7f",
+      "pool": null,
+      "token_in": "0x11030f79109269d796fd0fb956d6244e502757f7",
+      "raw_in": "544233113583114627418",
+      "token_out": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "raw_out": "8657984"
+     }
+    ]
+   },
+   "money": {
+    "gain_raw": "6393",
+    "gas_raw": "5347",
+    "net_raw": "1046",
+    "gas_wei": "2281048658147"
+   }
+  },
+  "0x75c79c7f8a472daf94f631405ff5998e7967fb5baa1d2b3d527ec92b8506a96d": {
+   "status": "hold",
+   "gates": [
+    {
+     "id": "successful_execution",
+     "status": "met"
+    },
+    {
+     "id": "distinct_markets",
+     "status": "met"
+    },
+    {
+     "id": "same_asset_quantity",
+     "status": "met"
+    },
+    {
+     "id": "complete_cash_flow",
+     "status": "pending"
+    },
+    {
+     "id": "net_profit",
+     "status": "pending"
+    },
+    {
+     "id": "price_gap_source",
+     "status": "met"
+    },
+    {
+     "id": "alternatives",
+     "status": "pending"
+    }
+   ],
+   "reasons": [
+    "complete_cash_flow:pending",
+    "net_profit:pending",
+    "alternatives:pending"
+   ],
+   "cycle": null,
+   "money": null
+  },
+  "0x795f36f24798a460249d7d07628fc5ea6b9d353e7cf8a88d433f41aa5c41cdd9": {
+   "status": "arbitrage_validated",
+   "gates": [
+    {
+     "id": "successful_execution",
+     "status": "met"
+    },
+    {
+     "id": "distinct_markets",
+     "status": "met"
+    },
+    {
+     "id": "same_asset_quantity",
+     "status": "met"
+    },
+    {
+     "id": "complete_cash_flow",
+     "status": "met"
+    },
+    {
+     "id": "net_profit",
+     "status": "met"
+    },
+    {
+     "id": "price_gap_source",
+     "status": "met"
+    },
+    {
+     "id": "alternatives",
+     "status": "met"
+    }
+   ],
+   "reasons": [],
+   "cycle": {
+    "start_token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+    "legs": [
+     {
+      "i": 123,
+      "kind": "v3_compatible",
+      "market": "0x108c5c97155d35847c61683f1a254d9c0470a591",
+      "pool": null,
+      "token_in": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "raw_in": "103426825",
+      "token_out": "0xe904aea5e1b110c9174728fa2effc8aed19e98ef",
+      "raw_out": "25403735514105710"
+     },
+     {
+      "i": 124,
+      "kind": "v3_compatible",
+      "market": "0x1aeafffdea319bd472209e3990858768b57da17c",
+      "pool": null,
+      "token_in": "0xe904aea5e1b110c9174728fa2effc8aed19e98ef",
+      "raw_in": "25403735514105710",
+      "token_out": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "raw_out": "103454015"
+     }
+    ]
+   },
+   "money": {
+    "gain_raw": "27190",
+    "gas_raw": "15760",
+    "net_raw": "11430",
+    "gas_wei": "6537178840731"
+   }
+  },
+  "0x7aeb52356bd2e73c23a7ef28dd3ea8424adb301932f2fb084956ec77cb2fec14": {
+   "status": "hold",
+   "gates": [
+    {
+     "id": "successful_execution",
+     "status": "met"
+    },
+    {
+     "id": "distinct_markets",
+     "status": "met"
+    },
+    {
+     "id": "same_asset_quantity",
+     "status": "met"
+    },
+    {
+     "id": "complete_cash_flow",
+     "status": "pending"
+    },
+    {
+     "id": "net_profit",
+     "status": "pending"
+    },
+    {
+     "id": "price_gap_source",
+     "status": "met"
+    },
+    {
+     "id": "alternatives",
+     "status": "met"
+    }
+   ],
+   "reasons": [
+    "complete_cash_flow:pending",
+    "net_profit:pending"
+   ],
+   "cycle": null,
+   "money": null
+  },
+  "0x7e3fe1dae03b30e914355411bfe46ee17940f6aa55785d1bbe0ab8ec84e471fb": {
+   "status": "arbitrage_validated",
+   "gates": [
+    {
+     "id": "successful_execution",
+     "status": "met"
+    },
+    {
+     "id": "distinct_markets",
+     "status": "met"
+    },
+    {
+     "id": "same_asset_quantity",
+     "status": "met"
+    },
+    {
+     "id": "complete_cash_flow",
+     "status": "met"
+    },
+    {
+     "id": "net_profit",
+     "status": "met"
+    },
+    {
+     "id": "price_gap_source",
+     "status": "met"
+    },
+    {
+     "id": "alternatives",
+     "status": "met"
+    }
+   ],
+   "reasons": [],
+   "cycle": {
+    "start_token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+    "legs": [
+     {
+      "i": 738,
+      "kind": "v3_compatible",
+      "market": "0xe8e05f76c989cb94984f75c2d19fcfce14ace181",
+      "pool": null,
+      "token_in": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "raw_in": "2453746460",
+      "token_out": "0xb20000000000000000000026215d755356e5043f",
+      "raw_out": "1083921852"
+     },
+     {
+      "i": 739,
+      "kind": "v3_compatible",
+      "market": "0x9a0f4fd0766ccdb792ba58fe631aa7720097623c",
+      "pool": null,
+      "token_in": "0xb20000000000000000000026215d755356e5043f",
+      "raw_in": "1083921852",
+      "token_out": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "raw_out": "2456719073"
+     }
+    ]
+   },
+   "money": {
+    "gain_raw": "2972613",
+    "gas_raw": "1490727",
+    "net_raw": "1481886",
+    "gas_wei": "636037881509376"
+   }
+  },
+  "0x83787e1bf6d22f6b0a098ffa3ccd6531b7ab872791d783a5a3ac83bc76e72f06": {
+   "status": "arbitrage_validated",
+   "gates": [
+    {
+     "id": "successful_execution",
+     "status": "met"
+    },
+    {
+     "id": "distinct_markets",
+     "status": "met"
+    },
+    {
+     "id": "same_asset_quantity",
+     "status": "met"
+    },
+    {
+     "id": "complete_cash_flow",
+     "status": "met"
+    },
+    {
+     "id": "net_profit",
+     "status": "met"
+    },
+    {
+     "id": "price_gap_source",
+     "status": "met"
+    },
+    {
+     "id": "alternatives",
+     "status": "met"
+    }
+   ],
+   "reasons": [],
+   "cycle": {
+    "start_token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+    "legs": [
+     {
+      "i": 1265,
+      "kind": "v3_compatible",
+      "market": "0x528c579b33edbab61785e636118531866c8feaff",
+      "pool": null,
+      "token_in": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "raw_in": "72090253",
+      "token_out": "0xb200000000000000000000349ef3aa93a0897476",
+      "raw_out": "111072935"
+     },
+     {
+      "i": 1266,
+      "kind": "v3_compatible",
+      "market": "0x013fcb940735d17c81d3b91557acc62da723d9d5",
+      "pool": null,
+      "token_in": "0xb200000000000000000000349ef3aa93a0897476",
+      "raw_in": "111072935",
+      "token_out": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "raw_out": "72552386"
+     }
+    ]
+   },
+   "money": {
+    "gain_raw": "462133",
+    "gas_raw": "240307",
+    "net_raw": "221826",
+    "gas_wei": "103209568840447"
+   }
+  },
+  "0x83f04b9eaa5d19c65f9488e6e0161fbcc051536ef36e38645f76f033db080395": {
+   "status": "arbitrage_validated",
+   "gates": [
+    {
+     "id": "successful_execution",
+     "status": "met"
+    },
+    {
+     "id": "distinct_markets",
+     "status": "met"
+    },
+    {
+     "id": "same_asset_quantity",
+     "status": "met"
+    },
+    {
+     "id": "complete_cash_flow",
+     "status": "met"
+    },
+    {
+     "id": "net_profit",
+     "status": "met"
+    },
+    {
+     "id": "price_gap_source",
+     "status": "met"
+    },
+    {
+     "id": "alternatives",
+     "status": "met"
+    }
+   ],
+   "reasons": [],
+   "cycle": {
+    "start_token": "0x4200000000000000000000000000000000000006",
+    "legs": [
+     {
+      "i": 245,
+      "kind": "uniswap_v2",
+      "market": "0x88a43bbdf9d098eec7bceda4e2494615dfd9bb9c",
+      "pool": null,
+      "token_in": "0x4200000000000000000000000000000000000006",
+      "raw_in": "608713294453862065",
+      "token_out": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "raw_out": "1398511408"
+     },
+     {
+      "i": 250,
+      "kind": "aerodrome_v2",
+      "market": "0x9941dfa4d724fd7a2e5e5d9777560b20de98ce0d",
+      "pool": null,
+      "token_in": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "raw_in": "1398511408",
+      "token_out": "0x166e70941262ae7cbf9df5c8897a6242c546457d",
+      "raw_out": "4321409200915"
+     },
+     {
+      "i": 252,
+      "kind": "uniswap_v2",
+      "market": "0x378c0d8f3662aa49f7d9e2e8150c5d5c41c2f5e3",
+      "pool": null,
+      "token_in": "0x166e70941262ae7cbf9df5c8897a6242c546457d",
+      "raw_in": "4321409200915",
+      "token_out": "0x4200000000000000000000000000000000000006",
+      "raw_out": "697067975857145705"
+     }
+    ]
+   },
+   "money": {
+    "gain_raw": "88354681403283640",
+    "gas_raw": "49925917232643997",
+    "net_raw": "38428764170639643",
+    "gas_wei": "49925917232643997"
+   }
+  },
+  "0x86d086a75d4aae2fdd1b6ff1dfb5d40a04e033db02181ea2181e99fc1d391ecc": {
+   "status": "not_arbitrage",
+   "gates": [
+    {
+     "id": "successful_execution",
+     "status": "met"
+    },
+    {
+     "id": "distinct_markets",
+     "status": "not_met"
+    },
+    {
+     "id": "same_asset_quantity",
+     "status": "not_met"
+    },
+    {
+     "id": "complete_cash_flow",
+     "status": "not_met"
+    },
+    {
+     "id": "net_profit",
+     "status": "not_met"
+    },
+    {
+     "id": "price_gap_source",
+     "status": "not_met"
+    },
+    {
+     "id": "alternatives",
+     "status": "met"
+    }
+   ],
+   "reasons": [
+    "no_closed_cycle"
+   ],
+   "cycle": null,
+   "money": null
+  },
+  "0x87e2109d4784ae584fe80574aff7c55e483a1afe95d56863bdf732294323289a": {
+   "status": "hold",
+   "gates": [
+    {
+     "id": "successful_execution",
+     "status": "met"
+    },
+    {
+     "id": "distinct_markets",
+     "status": "met"
+    },
+    {
+     "id": "same_asset_quantity",
+     "status": "pending"
+    },
+    {
+     "id": "complete_cash_flow",
+     "status": "pending"
+    },
+    {
+     "id": "net_profit",
+     "status": "pending"
+    },
+    {
+     "id": "price_gap_source",
+     "status": "pending"
+    },
+    {
+     "id": "alternatives",
+     "status": "pending"
+    }
+   ],
+   "reasons": [
+    "same_asset_quantity:pending",
+    "complete_cash_flow:pending",
+    "net_profit:pending",
+    "price_gap_source:pending",
+    "alternatives:pending"
+   ],
+   "cycle": null,
+   "money": null
+  },
+  "0x882d7f02ab69085735cd1d3314e718617d4f2d21373af5718953cb87780d495c": {
+   "status": "arbitrage_validated",
+   "gates": [
+    {
+     "id": "successful_execution",
+     "status": "met"
+    },
+    {
+     "id": "distinct_markets",
+     "status": "met"
+    },
+    {
+     "id": "same_asset_quantity",
+     "status": "met"
+    },
+    {
+     "id": "complete_cash_flow",
+     "status": "met"
+    },
+    {
+     "id": "net_profit",
+     "status": "met"
+    },
+    {
+     "id": "price_gap_source",
+     "status": "met"
+    },
+    {
+     "id": "alternatives",
+     "status": "met"
+    }
+   ],
+   "reasons": [],
+   "cycle": {
+    "start_token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+    "legs": [
+     {
+      "i": 705,
+      "kind": "v3_compatible",
+      "market": "0x4048a4f24551a9b634d0a3bb5209ebbf6c44748a",
+      "pool": null,
+      "token_in": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "raw_in": "18076755",
+      "token_out": "0x5be75e3b0aff5d1a042a5363ae36acb1d6d755ea",
+      "raw_out": "81396523299854354137"
+     },
+     {
+      "i": 701,
+      "kind": "uniswap_v4",
+      "market": "0x498581ff718922c3f8e6a244956af099b2652b2b",
+      "pool": "0xc19d91d99afc0332e5013a569c9721cd9ecb51a14c851f7a189a140950a627fa",
+      "token_in": "0x5be75e3b0aff5d1a042a5363ae36acb1d6d755ea",
+      "raw_in": "81396523299854354137",
+      "token_out": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "raw_out": "18080759"
+     }
+    ]
+   },
+   "money": {
+    "gain_raw": "4004",
+    "gas_raw": "2344",
+    "net_raw": "1660",
+    "gas_wei": "994854744947"
+   }
+  },
+  "0x8a2c998b5a05679778acb32f2ab5c3ace2cbb9199c93e314c88ad65e4231fb28": {
+   "status": "hold",
+   "gates": [
+    {
+     "id": "successful_execution",
+     "status": "met"
+    },
+    {
+     "id": "distinct_markets",
+     "status": "met"
+    },
+    {
+     "id": "same_asset_quantity",
+     "status": "met"
+    },
+    {
+     "id": "complete_cash_flow",
+     "status": "pending"
+    },
+    {
+     "id": "net_profit",
+     "status": "pending"
+    },
+    {
+     "id": "price_gap_source",
+     "status": "met"
+    },
+    {
+     "id": "alternatives",
+     "status": "met"
+    }
+   ],
+   "reasons": [
+    "complete_cash_flow:pending",
+    "net_profit:pending"
+   ],
+   "cycle": null,
+   "money": null
+  },
+  "0x8b1001d2ef41afe61827d2bace81347cdb4c069ea7969bc13d44686d832c21ea": {
+   "status": "hold",
+   "gates": [
+    {
+     "id": "successful_execution",
+     "status": "met"
+    },
+    {
+     "id": "distinct_markets",
+     "status": "met"
+    },
+    {
+     "id": "same_asset_quantity",
+     "status": "pending"
+    },
+    {
+     "id": "complete_cash_flow",
+     "status": "pending"
+    },
+    {
+     "id": "net_profit",
+     "status": "pending"
+    },
+    {
+     "id": "price_gap_source",
+     "status": "pending"
+    },
+    {
+     "id": "alternatives",
+     "status": "pending"
+    }
+   ],
+   "reasons": [
+    "same_asset_quantity:pending",
+    "complete_cash_flow:pending",
+    "net_profit:pending",
+    "price_gap_source:pending",
+    "alternatives:pending"
+   ],
+   "cycle": null,
+   "money": null
+  },
+  "0x8d0b53a3da05a938b24846bf9b5ccb2b4a112d2166c741e529c254e2ab142eae": {
+   "status": "arbitrage_validated",
+   "gates": [
+    {
+     "id": "successful_execution",
+     "status": "met"
+    },
+    {
+     "id": "distinct_markets",
+     "status": "met"
+    },
+    {
+     "id": "same_asset_quantity",
+     "status": "met"
+    },
+    {
+     "id": "complete_cash_flow",
+     "status": "met"
+    },
+    {
+     "id": "net_profit",
+     "status": "met"
+    },
+    {
+     "id": "price_gap_source",
+     "status": "met"
+    },
+    {
+     "id": "alternatives",
+     "status": "met"
+    }
+   ],
+   "reasons": [],
+   "cycle": {
+    "start_token": "0x4200000000000000000000000000000000000006",
+    "legs": [
+     {
+      "i": 779,
+      "kind": "uniswap_v2",
+      "market": "0x5063d14add4f65320db953d76f9b058707c7d51a",
+      "pool": null,
+      "token_in": "0x4200000000000000000000000000000000000006",
+      "raw_in": "4877251209995765",
+      "token_out": "0x340c070260520ae477b88caa085a33531897145b",
+      "raw_out": "461332547288747587899254"
+     },
+     {
+      "i": 782,
+      "kind": "pancake_v3",
+      "market": "0x66de9c987b1fffca6b7460add2716375c149dbab",
+      "pool": null,
+      "token_in": "0x340c070260520ae477b88caa085a33531897145b",
+      "raw_in": "461332547288747587899254",
+      "token_out": "0x36be1d329444aef5d28df3662ec5b4f965cd93e9",
+      "raw_out": "10425552221488382891"
+     },
+     {
+      "i": 785,
+      "kind": "v3_compatible",
+      "market": "0x3ebd2550fa2e886b19fdb1fdb12bc0fa88693b37",
+      "pool": null,
+      "token_in": "0x36be1d329444aef5d28df3662ec5b4f965cd93e9",
+      "raw_in": "10425552221488382891",
+      "token_out": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "raw_out": "12718756"
+     },
+     {
+      "i": 788,
+      "kind": "v3_compatible",
+      "market": "0x6c561b446416e1a00e8e93e221854d6ea4171372",
+      "pool": null,
+      "token_in": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "raw_in": "12718756",
+      "token_out": "0x4200000000000000000000000000000000000006",
+      "raw_out": "5390518444653902"
+     }
+    ]
+   },
+   "money": {
+    "gain_raw": "513267234658137",
+    "gas_raw": "2356226095576",
+    "net_raw": "510911008562561",
+    "gas_wei": "2356226095576"
+   }
+  },
+  "0x8e371f7cbb5bd2055b5be5c278c68669975f76ed3b711ea0613bb83bbc7881e1": {
+   "status": "arbitrage_validated",
+   "gates": [
+    {
+     "id": "successful_execution",
+     "status": "met"
+    },
+    {
+     "id": "distinct_markets",
+     "status": "met"
+    },
+    {
+     "id": "same_asset_quantity",
+     "status": "met"
+    },
+    {
+     "id": "complete_cash_flow",
+     "status": "met"
+    },
+    {
+     "id": "net_profit",
+     "status": "met"
+    },
+    {
+     "id": "price_gap_source",
+     "status": "met"
+    },
+    {
+     "id": "alternatives",
+     "status": "met"
+    }
+   ],
+   "reasons": [],
+   "cycle": {
+    "start_token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+    "legs": [
+     {
+      "i": 626,
+      "kind": "uniswap_v4",
+      "market": "0x498581ff718922c3f8e6a244956af099b2652b2b",
+      "pool": "0xc19d91d99afc0332e5013a569c9721cd9ecb51a14c851f7a189a140950a627fa",
+      "token_in": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "raw_in": "25802275",
+      "token_out": "0x5be75e3b0aff5d1a042a5363ae36acb1d6d755ea",
+      "raw_out": "113812096228128100621"
+     },
+     {
+      "i": 630,
+      "kind": "v3_compatible",
+      "market": "0xe1bfc5ada1125718b53b2affc638ba9981f6070f",
+      "pool": null,
+      "token_in": "0x5be75e3b0aff5d1a042a5363ae36acb1d6d755ea",
+      "raw_in": "113812096228128100621",
+      "token_out": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "raw_out": "25805070"
+     }
+    ]
+   },
+   "money": {
+    "gain_raw": "2795",
+    "gas_raw": "2218",
+    "net_raw": "577",
+    "gas_wei": "947567788412"
+   }
+  },
+  "0x8e5810cc1a2eb2f2c8165ef543c5fd2420d0d3507391d1416b9a098017eee7c9": {
+   "status": "arbitrage_validated",
+   "gates": [
+    {
+     "id": "successful_execution",
+     "status": "met"
+    },
+    {
+     "id": "distinct_markets",
+     "status": "met"
+    },
+    {
+     "id": "same_asset_quantity",
+     "status": "met"
+    },
+    {
+     "id": "complete_cash_flow",
+     "status": "met"
+    },
+    {
+     "id": "net_profit",
+     "status": "met"
+    },
+    {
+     "id": "price_gap_source",
+     "status": "met"
+    },
+    {
+     "id": "alternatives",
+     "status": "met"
+    }
+   ],
+   "reasons": [],
+   "cycle": {
+    "start_token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+    "legs": [
+     {
+      "i": 800,
+      "kind": "v3_compatible",
+      "market": "0x2df380544b88adb3ad0a94100dcc45fd705aae2d",
+      "pool": null,
+      "token_in": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "raw_in": "694152124",
+      "token_out": "0x07b3d902783c3c12b077508c3b5c00113d1291d0",
+      "raw_out": "37471981331972017384084"
+     },
+     {
+      "i": 798,
+      "kind": "v3_compatible",
+      "market": "0xc3cbfbaab532a04e36b6f901d725eaa5113fd781",
+      "pool": null,
+      "token_in": "0x07b3d902783c3c12b077508c3b5c00113d1291d0",
+      "raw_in": "37471981331972017384084",
+      "token_out": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "raw_out": "694263137"
+     }
+    ]
+   },
+   "money": {
+    "gain_raw": "111013",
+    "gas_raw": "11567",
+    "net_raw": "99446",
+    "gas_wei": "4826038310714"
+   }
+  },
+  "0x8e60c3193fd1e08e22753fb1350d183547338777b7dd1c5681eacca8302713ca": {
+   "status": "arbitrage_validated",
+   "gates": [
+    {
+     "id": "successful_execution",
+     "status": "met"
+    },
+    {
+     "id": "distinct_markets",
+     "status": "met"
+    },
+    {
+     "id": "same_asset_quantity",
+     "status": "met"
+    },
+    {
+     "id": "complete_cash_flow",
+     "status": "met"
+    },
+    {
+     "id": "net_profit",
+     "status": "met"
+    },
+    {
+     "id": "price_gap_source",
+     "status": "met"
+    },
+    {
+     "id": "alternatives",
+     "status": "met"
+    }
+   ],
+   "reasons": [],
+   "cycle": {
+    "start_token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+    "legs": [
+     {
+      "i": 407,
+      "kind": "v3_compatible",
+      "market": "0xe1bfc5ada1125718b53b2affc638ba9981f6070f",
+      "pool": null,
+      "token_in": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "raw_in": "15610219",
+      "token_out": "0x5be75e3b0aff5d1a042a5363ae36acb1d6d755ea",
+      "raw_out": "69061929475495692122"
+     },
+     {
+      "i": 405,
+      "kind": "v3_compatible",
+      "market": "0x4048a4f24551a9b634d0a3bb5209ebbf6c44748a",
+      "pool": null,
+      "token_in": "0x5be75e3b0aff5d1a042a5363ae36acb1d6d755ea",
+      "raw_in": "69061929475495692122",
+      "token_out": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "raw_out": "15613663"
+     }
+    ]
+   },
+   "money": {
+    "gain_raw": "3444",
+    "gas_raw": "2945",
+    "net_raw": "499",
+    "gas_wei": "1254721349998"
+   }
+  },
+  "0x8f48d1198eee09b555af5e4a8f2f610b5d46cafe4922941b0b3b099c09f5bbf6": {
+   "status": "hold",
+   "gates": [
+    {
+     "id": "successful_execution",
+     "status": "met"
+    },
+    {
+     "id": "distinct_markets",
+     "status": "met"
+    },
+    {
+     "id": "same_asset_quantity",
+     "status": "met"
+    },
+    {
+     "id": "complete_cash_flow",
+     "status": "pending"
+    },
+    {
+     "id": "net_profit",
+     "status": "pending"
+    },
+    {
+     "id": "price_gap_source",
+     "status": "met"
+    },
+    {
+     "id": "alternatives",
+     "status": "met"
+    }
+   ],
+   "reasons": [
+    "complete_cash_flow:pending",
+    "net_profit:pending"
+   ],
+   "cycle": null,
+   "money": null
+  },
+  "0x939312d0a73b57bd1c8cf62063af74cd9a7adf34a0cabf415d8a9675da2ed814": {
+   "status": "arbitrage_validated",
+   "gates": [
+    {
+     "id": "successful_execution",
+     "status": "met"
+    },
+    {
+     "id": "distinct_markets",
+     "status": "met"
+    },
+    {
+     "id": "same_asset_quantity",
+     "status": "met"
+    },
+    {
+     "id": "complete_cash_flow",
+     "status": "met"
+    },
+    {
+     "id": "net_profit",
+     "status": "met"
+    },
+    {
+     "id": "price_gap_source",
+     "status": "met"
+    },
+    {
+     "id": "alternatives",
+     "status": "met"
+    }
+   ],
+   "reasons": [],
+   "cycle": {
+    "start_token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+    "legs": [
+     {
+      "i": 122,
+      "kind": "uniswap_v4",
+      "market": "0x498581ff718922c3f8e6a244956af099b2652b2b",
+      "pool": "0xc19d91d99afc0332e5013a569c9721cd9ecb51a14c851f7a189a140950a627fa",
+      "token_in": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "raw_in": "348727424",
+      "token_out": "0x5be75e3b0aff5d1a042a5363ae36acb1d6d755ea",
+      "raw_out": "1360722021935710868856"
+     },
+     {
+      "i": 125,
+      "kind": "uniswap_v4",
+      "market": "0x498581ff718922c3f8e6a244956af099b2652b2b",
+      "pool": "0x5026fd815a325a4b71e99ca6e3ea632441d58573dcda400ec00501a04f3d0100",
+      "token_in": "0x5be75e3b0aff5d1a042a5363ae36acb1d6d755ea",
+      "raw_in": "1360722021935710868856",
+      "token_out": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "raw_out": "348781146"
+     }
+    ]
+   },
+   "money": {
+    "gain_raw": "17071",
+    "gas_raw": "4756",
+    "net_raw": "12315",
+    "gas_wei": "2056058833604"
+   }
+  },
+  "0x9ab33283affe33fac9ad4a40acf9c6046ac55a36ba14c107bd53a184c431cf5b": {
+   "status": "not_arbitrage",
+   "gates": [
+    {
+     "id": "successful_execution",
+     "status": "met"
+    },
+    {
+     "id": "distinct_markets",
+     "status": "not_met"
+    },
+    {
+     "id": "same_asset_quantity",
+     "status": "met"
+    },
+    {
+     "id": "complete_cash_flow",
+     "status": "met"
+    },
+    {
+     "id": "net_profit",
+     "status": "pending"
+    },
+    {
+     "id": "price_gap_source",
+     "status": "pending"
+    },
+    {
+     "id": "alternatives",
+     "status": "met"
+    }
+   ],
+   "reasons": [
+    "distinct_markets:not_met",
+    "net_profit:pending",
+    "price_gap_source:pending"
+   ],
+   "cycle": null,
+   "money": null
+  },
+  "0x9ddafaaa86a6ca83baef8a48ed1cd4936481aa54807ab7d6e7a385faba7ac1b1": {
+   "status": "arbitrage_validated",
+   "gates": [
+    {
+     "id": "successful_execution",
+     "status": "met"
+    },
+    {
+     "id": "distinct_markets",
+     "status": "met"
+    },
+    {
+     "id": "same_asset_quantity",
+     "status": "met"
+    },
+    {
+     "id": "complete_cash_flow",
+     "status": "met"
+    },
+    {
+     "id": "net_profit",
+     "status": "met"
+    },
+    {
+     "id": "price_gap_source",
+     "status": "met"
+    },
+    {
+     "id": "alternatives",
+     "status": "met"
+    }
+   ],
+   "reasons": [],
+   "cycle": {
+    "start_token": "0x4200000000000000000000000000000000000006",
+    "legs": [
+     {
+      "i": 311,
+      "kind": "v3_compatible",
+      "market": "0xb4cb800910b228ed3d0834cf79d697127bbb00e5",
+      "pool": null,
+      "token_in": "0x4200000000000000000000000000000000000006",
+      "raw_in": "2425450662166107",
+      "token_out": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "raw_out": "5685000"
+     },
+     {
+      "i": 312,
+      "kind": "v3_compatible",
+      "market": "0x0086bcba6ff176d7a478973c1ea86a0dcadff6e8",
+      "pool": null,
+      "token_in": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "raw_in": "5685000",
+      "token_out": "0xb095274743941e953c746f9c228da9c18bb6ec29",
+      "raw_out": "129576074529526784481"
+     },
+     {
+      "i": 313,
+      "kind": "v3_compatible",
+      "market": "0xa321d950082166d11db11cfbd6e32a91e6144ff0",
+      "pool": null,
+      "token_in": "0xb095274743941e953c746f9c228da9c18bb6ec29",
+      "raw_in": "129576074529526784481",
+      "token_out": "0x4200000000000000000000000000000000000006",
+      "raw_out": "2443374093406466"
+     }
+    ]
+   },
+   "money": {
+    "gain_raw": "17923431240359",
+    "gas_raw": "9308192464834",
+    "net_raw": "8615238775525",
+    "gas_wei": "9308192464834"
+   }
+  },
+  "0x9f8c8e73d75d47e7b398d049836e97cb780b940a9520774bef27eb1084d5858f": {
+   "status": "hold",
+   "gates": [
+    {
+     "id": "successful_execution",
+     "status": "met"
+    },
+    {
+     "id": "distinct_markets",
+     "status": "met"
+    },
+    {
+     "id": "same_asset_quantity",
+     "status": "pending"
+    },
+    {
+     "id": "complete_cash_flow",
+     "status": "pending"
+    },
+    {
+     "id": "net_profit",
+     "status": "pending"
+    },
+    {
+     "id": "price_gap_source",
+     "status": "pending"
+    },
+    {
+     "id": "alternatives",
+     "status": "pending"
+    }
+   ],
+   "reasons": [
+    "same_asset_quantity:pending",
+    "complete_cash_flow:pending",
+    "net_profit:pending",
+    "price_gap_source:pending",
+    "alternatives:pending"
+   ],
+   "cycle": null,
+   "money": null
+  },
+  "0xa8a68656ca4bcb43a4c1e2caeb076ebd33e13ddac43fe76b3a61fd458f602bb9": {
+   "status": "hold",
+   "gates": [
+    {
+     "id": "successful_execution",
+     "status": "met"
+    },
+    {
+     "id": "distinct_markets",
+     "status": "met"
+    },
+    {
+     "id": "same_asset_quantity",
+     "status": "met"
+    },
+    {
+     "id": "complete_cash_flow",
+     "status": "pending"
+    },
+    {
+     "id": "net_profit",
+     "status": "pending"
+    },
+    {
+     "id": "price_gap_source",
+     "status": "pending"
+    },
+    {
+     "id": "alternatives",
+     "status": "pending"
+    }
+   ],
+   "reasons": [
+    "complete_cash_flow:pending",
+    "net_profit:pending",
+    "price_gap_source:pending",
+    "alternatives:pending"
+   ],
+   "cycle": null,
+   "money": null
+  },
+  "0xaa05deb9c6a35af2431246094b7e75fc8dae840a1fb31a3f2b5f529e54143db3": {
+   "status": "arbitrage_validated",
+   "gates": [
+    {
+     "id": "successful_execution",
+     "status": "met"
+    },
+    {
+     "id": "distinct_markets",
+     "status": "met"
+    },
+    {
+     "id": "same_asset_quantity",
+     "status": "met"
+    },
+    {
+     "id": "complete_cash_flow",
+     "status": "met"
+    },
+    {
+     "id": "net_profit",
+     "status": "met"
+    },
+    {
+     "id": "price_gap_source",
+     "status": "met"
+    },
+    {
+     "id": "alternatives",
+     "status": "met"
+    }
+   ],
+   "reasons": [],
+   "cycle": {
+    "start_token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+    "legs": [
+     {
+      "i": 700,
+      "kind": "v3_compatible",
+      "market": "0xdc8d2c31de17bf4df00c05e4e132bcea22f24c3b",
+      "pool": null,
+      "token_in": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "raw_in": "991583936",
+      "token_out": "0xb200000000000000000000f3049f4aa834b23b64",
+      "raw_out": "7230742143"
+     },
+     {
+      "i": 701,
+      "kind": "v3_compatible",
+      "market": "0x1a915356dacaac1252fb63c4193b2dd1e5f136f6",
+      "pool": null,
+      "token_in": "0xb200000000000000000000f3049f4aa834b23b64",
+      "raw_in": "7230742143",
+      "token_out": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "raw_out": "993189513"
+     }
+    ]
+   },
+   "money": {
+    "gain_raw": "1605577",
+    "gas_raw": "795270",
+    "net_raw": "810307",
+    "gas_wei": "343629962158743"
+   }
+  },
+  "0xabe517d30dee3cd1ee260452c7080254eda65677c5440b1c8a81a9af99b61a04": {
+   "status": "not_arbitrage",
+   "gates": [
+    {
+     "id": "successful_execution",
+     "status": "met"
+    },
+    {
+     "id": "distinct_markets",
+     "status": "not_met"
+    },
+    {
+     "id": "same_asset_quantity",
+     "status": "not_met"
+    },
+    {
+     "id": "complete_cash_flow",
+     "status": "not_met"
+    },
+    {
+     "id": "net_profit",
+     "status": "not_met"
+    },
+    {
+     "id": "price_gap_source",
+     "status": "not_met"
+    },
+    {
+     "id": "alternatives",
+     "status": "met"
+    }
+   ],
+   "reasons": [
+    "no_closed_cycle"
+   ],
+   "cycle": null,
+   "money": null
+  },
+  "0xac52c72bc19df59a6f65836397925f54c4b890a529025bd5896605444699b421": {
+   "status": "not_arbitrage",
+   "gates": [
+    {
+     "id": "successful_execution",
+     "status": "met"
+    },
+    {
+     "id": "distinct_markets",
+     "status": "not_met"
+    },
+    {
+     "id": "same_asset_quantity",
+     "status": "not_met"
+    },
+    {
+     "id": "complete_cash_flow",
+     "status": "not_met"
+    },
+    {
+     "id": "net_profit",
+     "status": "not_met"
+    },
+    {
+     "id": "price_gap_source",
+     "status": "not_met"
+    },
+    {
+     "id": "alternatives",
+     "status": "met"
+    }
+   ],
+   "reasons": [
+    "no_closed_cycle"
+   ],
+   "cycle": null,
+   "money": null
+  },
+  "0xace83c73a0e8bc159f75aac528a5b7752628129a0a77229fc4701d4eb67d3d17": {
+   "status": "hold",
+   "gates": [
+    {
+     "id": "successful_execution",
+     "status": "met"
+    },
+    {
+     "id": "distinct_markets",
+     "status": "pending"
+    },
+    {
+     "id": "same_asset_quantity",
+     "status": "pending"
+    },
+    {
+     "id": "complete_cash_flow",
+     "status": "pending"
+    },
+    {
+     "id": "net_profit",
+     "status": "pending"
+    },
+    {
+     "id": "price_gap_source",
+     "status": "pending"
+    },
+    {
+     "id": "alternatives",
+     "status": "pending"
+    }
+   ],
+   "reasons": [
+    "undecoded_swaps_or_events"
+   ],
+   "cycle": null,
+   "money": null
+  },
+  "0xad29884057c17d9222941a7ff1cf5547e2e1c5641d5009c5a8bdddc01ac8b988": {
+   "status": "not_arbitrage",
+   "gates": [
+    {
+     "id": "successful_execution",
+     "status": "met"
+    },
+    {
+     "id": "distinct_markets",
+     "status": "met"
+    },
+    {
+     "id": "same_asset_quantity",
+     "status": "not_met"
+    },
+    {
+     "id": "complete_cash_flow",
+     "status": "met"
+    },
+    {
+     "id": "net_profit",
+     "status": "met"
+    },
+    {
+     "id": "price_gap_source",
+     "status": "pending"
+    },
+    {
+     "id": "alternatives",
+     "status": "met"
+    }
+   ],
+   "reasons": [
+    "same_asset_quantity:not_met",
+    "price_gap_source:pending"
+   ],
+   "cycle": null,
+   "money": null
+  },
+  "0xb29e55a1f0321d4e10641a5dd23885c4cbd6a3a21843923a4b7301e84a2de86b": {
+   "status": "arbitrage_validated",
+   "gates": [
+    {
+     "id": "successful_execution",
+     "status": "met"
+    },
+    {
+     "id": "distinct_markets",
+     "status": "met"
+    },
+    {
+     "id": "same_asset_quantity",
+     "status": "met"
+    },
+    {
+     "id": "complete_cash_flow",
+     "status": "met"
+    },
+    {
+     "id": "net_profit",
+     "status": "met"
+    },
+    {
+     "id": "price_gap_source",
+     "status": "met"
+    },
+    {
+     "id": "alternatives",
+     "status": "met"
+    }
+   ],
+   "reasons": [],
+   "cycle": {
+    "start_token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+    "legs": [
+     {
+      "i": 222,
+      "kind": "v3_compatible",
+      "market": "0x4048a4f24551a9b634d0a3bb5209ebbf6c44748a",
+      "pool": null,
+      "token_in": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "raw_in": "80306766",
+      "token_out": "0x5be75e3b0aff5d1a042a5363ae36acb1d6d755ea",
+      "raw_out": "310320264052478007597"
+     },
+     {
+      "i": 218,
+      "kind": "uniswap_v4",
+      "market": "0x498581ff718922c3f8e6a244956af099b2652b2b",
+      "pool": "0xc19d91d99afc0332e5013a569c9721cd9ecb51a14c851f7a189a140950a627fa",
+      "token_in": "0x5be75e3b0aff5d1a042a5363ae36acb1d6d755ea",
+      "raw_in": "310320264052478007597",
+      "token_out": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "raw_out": "80321307"
+     }
+    ]
+   },
+   "money": {
+    "gain_raw": "14541",
+    "gas_raw": "3625",
+    "net_raw": "10916",
+    "gas_wei": "1547664093976"
+   }
+  },
+  "0xb4cd9f4db1a5e3b560987fe8aa17a6dfc41b4410593cc0c36179eb03b9b075e1": {
+   "status": "arbitrage_validated",
+   "gates": [
+    {
+     "id": "successful_execution",
+     "status": "met"
+    },
+    {
+     "id": "distinct_markets",
+     "status": "met"
+    },
+    {
+     "id": "same_asset_quantity",
+     "status": "met"
+    },
+    {
+     "id": "complete_cash_flow",
+     "status": "met"
+    },
+    {
+     "id": "net_profit",
+     "status": "met"
+    },
+    {
+     "id": "price_gap_source",
+     "status": "met"
+    },
+    {
+     "id": "alternatives",
+     "status": "met"
+    }
+   ],
+   "reasons": [],
+   "cycle": {
+    "start_token": "0x4200000000000000000000000000000000000006",
+    "legs": [
+     {
+      "i": 318,
+      "kind": "uniswap_v2",
+      "market": "0xa79e45668972e13cdb6c9ed1debfc5b0d04cb0bd",
+      "pool": null,
+      "token_in": "0x4200000000000000000000000000000000000006",
+      "raw_in": "68397709000451",
+      "token_out": "0x21eceaf3bf88ef0797e3927d855ca5bb569a47fc",
+      "raw_out": "28935550153955728329701"
+     },
+     {
+      "i": 322,
+      "kind": "uniswap_v2",
+      "market": "0xc8c87880636c614e5f4c8ad3589dcd0c1d2dccbd",
+      "pool": null,
+      "token_in": "0x21eceaf3bf88ef0797e3927d855ca5bb569a47fc",
+      "raw_in": "28935550153955728329701",
+      "token_out": "0x3f9ce84562936bb1e9c6064a37fda3663e5cbcf4",
+      "raw_out": "9588415249528142590"
+     },
+     {
+      "i": 325,
+      "kind": "uniswap_v2",
+      "market": "0xfd51d363c44dfaaa31018978f921fb401b341537",
+      "pool": null,
+      "token_in": "0x3f9ce84562936bb1e9c6064a37fda3663e5cbcf4",
+      "raw_in": "9492531097032861165",
+      "token_out": "0x2ae3f1ec7f1f5012cfeab0185bfc7aa3cf0dec22",
+      "raw_out": "111788864834198"
+     },
+     {
+      "i": 326,
+      "kind": "generic_market",
+      "market": "0xb6e91d9b24092d6cf422c37aff8ccaa9f95abe4e",
+      "pool": null,
+      "token_in": "0x2ae3f1ec7f1f5012cfeab0185bfc7aa3cf0dec22",
+      "raw_in": "111788864834198",
+      "token_out": "0x4200000000000000000000000000000000000006",
+      "raw_out": "127715257093657"
+     }
+    ]
+   },
+   "money": {
+    "gain_raw": "57306743411604",
+    "gas_raw": "2973058693033",
+    "net_raw": "54333684718571",
+    "gas_wei": "2973058693033"
+   }
+  },
+  "0xbe34b0dc3fab622de4fd720ee61e44fc9d5530da9cbe37a806faee5d17f070df": {
+   "status": "arbitrage_validated",
+   "gates": [
+    {
+     "id": "successful_execution",
+     "status": "met"
+    },
+    {
+     "id": "distinct_markets",
+     "status": "met"
+    },
+    {
+     "id": "same_asset_quantity",
+     "status": "met"
+    },
+    {
+     "id": "complete_cash_flow",
+     "status": "met"
+    },
+    {
+     "id": "net_profit",
+     "status": "met"
+    },
+    {
+     "id": "price_gap_source",
+     "status": "met"
+    },
+    {
+     "id": "alternatives",
+     "status": "met"
+    }
+   ],
+   "reasons": [],
+   "cycle": {
+    "start_token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+    "legs": [
+     {
+      "i": 589,
+      "kind": "generic_market",
+      "market": "0xd69e78df9972eea3d0a3bcc83243d8b2583052c5",
+      "pool": null,
+      "token_in": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "raw_in": "148544807",
+      "token_out": "0x4200000000000000000000000000000000000006",
+      "raw_out": "62939898795076017"
+     },
+     {
+      "i": 593,
+      "kind": "v3_compatible",
+      "market": "0x0cabc1f570fc7e80af454b5bc839b4014b4acfd1",
+      "pool": null,
+      "token_in": "0x4200000000000000000000000000000000000006",
+      "raw_in": "62939898678267349",
+      "token_out": "0xb2000000000000000000002d0ba3164cc74f58b7",
+      "raw_out": "45574790"
+     },
+     {
+      "i": 584,
+      "kind": "generic_market",
+      "market": "0x16386325559de16076be4edf07a554b321c931f8",
+      "pool": null,
+      "token_in": "0xb2000000000000000000002d0ba3164cc74f58b7",
+      "raw_in": "45574790",
+      "token_out": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "raw_out": "148559815"
+     }
+    ]
+   },
+   "money": {
+    "gain_raw": "15008",
+    "gas_raw": "11711",
+    "net_raw": "3297",
+    "gas_wei": "4959791052889"
+   }
+  },
+  "0xbec6325b3df5da579f5e7b5b05d690fae103a2ba61c15d1025ceea326f7e29fb": {
+   "status": "arbitrage_validated",
+   "gates": [
+    {
+     "id": "successful_execution",
+     "status": "met"
+    },
+    {
+     "id": "distinct_markets",
+     "status": "met"
+    },
+    {
+     "id": "same_asset_quantity",
+     "status": "met"
+    },
+    {
+     "id": "complete_cash_flow",
+     "status": "met"
+    },
+    {
+     "id": "net_profit",
+     "status": "met"
+    },
+    {
+     "id": "price_gap_source",
+     "status": "met"
+    },
+    {
+     "id": "alternatives",
+     "status": "met"
+    }
+   ],
+   "reasons": [],
+   "cycle": {
+    "start_token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+    "legs": [
+     {
+      "i": 572,
+      "kind": "generic_market",
+      "market": "0x931cf242f16e00f05ca4e513b40769b263269d4e",
+      "pool": null,
+      "token_in": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "raw_in": "765566424",
+      "token_out": "0x07b3d902783c3c12b077508c3b5c00113d1291d0",
+      "raw_out": "40830026237496968391821"
+     },
+     {
+      "i": 576,
+      "kind": "v3_compatible",
+      "market": "0xc3cbfbaab532a04e36b6f901d725eaa5113fd781",
+      "pool": null,
+      "token_in": "0x07b3d902783c3c12b077508c3b5c00113d1291d0",
+      "raw_in": "40830026237496968391821",
+      "token_out": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "raw_out": "765598582"
+     }
+    ]
+   },
+   "money": {
+    "gain_raw": "32158",
+    "gas_raw": "16551",
+    "net_raw": "15607",
+    "gas_wei": "7054475327728"
+   }
+  },
+  "0xbef9a9d2cb48389741584a9bd2a67b81982e73136e1c87eeb4fa0b762f76673b": {
+   "status": "hold",
+   "gates": [
+    {
+     "id": "successful_execution",
+     "status": "met"
+    },
+    {
+     "id": "distinct_markets",
+     "status": "pending"
+    },
+    {
+     "id": "same_asset_quantity",
+     "status": "pending"
+    },
+    {
+     "id": "complete_cash_flow",
+     "status": "pending"
+    },
+    {
+     "id": "net_profit",
+     "status": "pending"
+    },
+    {
+     "id": "price_gap_source",
+     "status": "pending"
+    },
+    {
+     "id": "alternatives",
+     "status": "pending"
+    }
+   ],
+   "reasons": [
+    "undecoded_swaps_or_events"
+   ],
+   "cycle": null,
+   "money": null
+  },
+  "0xbf737c19f923cec45c685cac4904eb0f785c86e668f5217b613c17c2419a1c1f": {
+   "status": "arbitrage_validated",
+   "gates": [
+    {
+     "id": "successful_execution",
+     "status": "met"
+    },
+    {
+     "id": "distinct_markets",
+     "status": "met"
+    },
+    {
+     "id": "same_asset_quantity",
+     "status": "met"
+    },
+    {
+     "id": "complete_cash_flow",
+     "status": "met"
+    },
+    {
+     "id": "net_profit",
+     "status": "met"
+    },
+    {
+     "id": "price_gap_source",
+     "status": "met"
+    },
+    {
+     "id": "alternatives",
+     "status": "met"
+    }
+   ],
+   "reasons": [],
+   "cycle": {
+    "start_token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+    "legs": [
+     {
+      "i": 758,
+      "kind": "v3_compatible",
+      "market": "0x0f48336b76ee52fa6bb19edf5af358529df57574",
+      "pool": null,
+      "token_in": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "raw_in": "3515128871",
+      "token_out": "0xb20000000000000000000063376b142c0764b489",
+      "raw_out": "29643525077"
+     },
+     {
+      "i": 759,
+      "kind": "v3_compatible",
+      "market": "0x3661657bf106b84d473353f7f077139307367b5c",
+      "pool": null,
+      "token_in": "0xb20000000000000000000063376b142c0764b489",
+      "raw_in": "29643525077",
+      "token_out": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "raw_out": "3518687414"
+     }
+    ]
+   },
+   "money": {
+    "gain_raw": "3558543",
+    "gas_raw": "1511589",
+    "net_raw": "2046954",
+    "gas_wei": "651788263303433"
+   }
+  },
+  "0xc59afff280aa47ec0057f24bde134712b163073b9f99015796518e925c9e22c9": {
+   "status": "hold",
+   "gates": [
+    {
+     "id": "successful_execution",
+     "status": "met"
+    },
+    {
+     "id": "distinct_markets",
+     "status": "pending"
+    },
+    {
+     "id": "same_asset_quantity",
+     "status": "pending"
+    },
+    {
+     "id": "complete_cash_flow",
+     "status": "pending"
+    },
+    {
+     "id": "net_profit",
+     "status": "pending"
+    },
+    {
+     "id": "price_gap_source",
+     "status": "pending"
+    },
+    {
+     "id": "alternatives",
+     "status": "alternative_observed"
+    }
+   ],
+   "reasons": [
+    "gain_closes_outside_swaps_via_liquidity_redemption"
+   ],
+   "cycle": null,
+   "money": null
+  },
+  "0xcbc934dba02310815033345bf919226ca99fb5924db3c7f6abb40eb7e670a9ac": {
+   "status": "arbitrage_validated",
+   "gates": [
+    {
+     "id": "successful_execution",
+     "status": "met"
+    },
+    {
+     "id": "distinct_markets",
+     "status": "met"
+    },
+    {
+     "id": "same_asset_quantity",
+     "status": "met"
+    },
+    {
+     "id": "complete_cash_flow",
+     "status": "met"
+    },
+    {
+     "id": "net_profit",
+     "status": "met"
+    },
+    {
+     "id": "price_gap_source",
+     "status": "met"
+    },
+    {
+     "id": "alternatives",
+     "status": "met"
+    }
+   ],
+   "reasons": [],
+   "cycle": {
+    "start_token": "0x4200000000000000000000000000000000000006",
+    "legs": [
+     {
+      "i": 201,
+      "kind": "v3_compatible",
+      "market": "0x2dbe0e264c7c246e05c6614794899937f264cf7b",
+      "pool": null,
+      "token_in": "0x4200000000000000000000000000000000000006",
+      "raw_in": "579243720619664788",
+      "token_out": "0xfde4c96c8593536e31f229ea8f37b2ada2699bb2",
+      "raw_out": "1361390996"
+     },
+     {
+      "i": 202,
+      "kind": "v3_compatible",
+      "market": "0xd448990883e3bf9cdd8ebca368a3ecf9d629aaf7",
+      "pool": null,
+      "token_in": "0xfde4c96c8593536e31f229ea8f37b2ada2699bb2",
+      "raw_in": "1361390996",
+      "token_out": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "raw_out": "1359277260"
+     },
+     {
+      "i": 195,
+      "kind": "generic_market",
+      "market": "0xad4c87feedad39597281b898f0ae8ee2e3ab4781",
+      "pool": null,
+      "token_in": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "raw_in": "1359277260",
+      "token_out": "0x4200000000000000000000000000000000000006",
+      "raw_out": "579265030965654400"
+     }
+    ]
+   },
+   "money": {
+    "gain_raw": "21310345989612",
+    "gas_raw": "11768962126689",
+    "net_raw": "9541383862923",
+    "gas_wei": "11768962126689"
+   }
+  },
+  "0xccff4dd7586646cd692e39a6362c5f29a421761f07d571d1813079257005e842": {
+   "status": "arbitrage_validated",
+   "gates": [
+    {
+     "id": "successful_execution",
+     "status": "met"
+    },
+    {
+     "id": "distinct_markets",
+     "status": "met"
+    },
+    {
+     "id": "same_asset_quantity",
+     "status": "met"
+    },
+    {
+     "id": "complete_cash_flow",
+     "status": "met"
+    },
+    {
+     "id": "net_profit",
+     "status": "met"
+    },
+    {
+     "id": "price_gap_source",
+     "status": "met"
+    },
+    {
+     "id": "alternatives",
+     "status": "met"
+    }
+   ],
+   "reasons": [],
+   "cycle": {
+    "start_token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+    "legs": [
+     {
+      "i": 1464,
+      "kind": "v3_compatible",
+      "market": "0xe381d2ec7996d9fa1a72e461fb4470db9230f37a",
+      "pool": null,
+      "token_in": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "raw_in": "2497053",
+      "token_out": "0x5be75e3b0aff5d1a042a5363ae36acb1d6d755ea",
+      "raw_out": "11070068651119429508"
+     },
+     {
+      "i": 1460,
+      "kind": "uniswap_v4",
+      "market": "0x498581ff718922c3f8e6a244956af099b2652b2b",
+      "pool": "0xc19d91d99afc0332e5013a569c9721cd9ecb51a14c851f7a189a140950a627fa",
+      "token_in": "0x5be75e3b0aff5d1a042a5363ae36acb1d6d755ea",
+      "raw_in": "11070068651119429508",
+      "token_out": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "raw_out": "2499693"
+     }
+    ]
+   },
+   "money": {
+    "gain_raw": "2640",
+    "gas_raw": "2310",
+    "net_raw": "330",
+    "gas_wei": "986719179063"
+   }
+  },
+  "0xd1b35c04aeaaf7aee6dc10820d8a2fd42f8001a018ac70cd5b3a61b845c8a74d": {
+   "status": "hold",
+   "gates": [
+    {
+     "id": "successful_execution",
+     "status": "met"
+    },
+    {
+     "id": "distinct_markets",
+     "status": "pending"
+    },
+    {
+     "id": "same_asset_quantity",
+     "status": "pending"
+    },
+    {
+     "id": "complete_cash_flow",
+     "status": "pending"
+    },
+    {
+     "id": "net_profit",
+     "status": "pending"
+    },
+    {
+     "id": "price_gap_source",
+     "status": "pending"
+    },
+    {
+     "id": "alternatives",
+     "status": "pending"
+    }
+   ],
+   "reasons": [
+    "undecoded_swaps_or_events"
+   ],
+   "cycle": null,
+   "money": null
+  },
+  "0xd4f440733a3c0e452e68d3e7de8e9ccf7f99f0a37d8e9e7d8f2279c789768119": {
+   "status": "arbitrage_validated",
+   "gates": [
+    {
+     "id": "successful_execution",
+     "status": "met"
+    },
+    {
+     "id": "distinct_markets",
+     "status": "met"
+    },
+    {
+     "id": "same_asset_quantity",
+     "status": "met"
+    },
+    {
+     "id": "complete_cash_flow",
+     "status": "met"
+    },
+    {
+     "id": "net_profit",
+     "status": "met"
+    },
+    {
+     "id": "price_gap_source",
+     "status": "met"
+    },
+    {
+     "id": "alternatives",
+     "status": "met"
+    }
+   ],
+   "reasons": [],
+   "cycle": {
+    "start_token": "0x4200000000000000000000000000000000000006",
+    "legs": [
+     {
+      "i": 411,
+      "kind": "uniswap_v2",
+      "market": "0x9e17cdf594220a3f357eb4ae2be1213a455349ce",
+      "pool": null,
+      "token_in": "0x4200000000000000000000000000000000000006",
+      "raw_in": "300362000470067",
+      "token_out": "0x311935cd80b76769bf2ecc9d8ab7635b2139cf82",
+      "raw_out": "7032000"
+     },
+     {
+      "i": 412,
+      "kind": "pancake_v3",
+      "market": "0xab07de353e15b80fa3b4224d5c8fdf3ac9f50670",
+      "pool": null,
+      "token_in": "0x311935cd80b76769bf2ecc9d8ab7635b2139cf82",
+      "raw_in": "7032000",
+      "token_out": "0x4200000000000000000000000000000000000006",
+      "raw_out": "302921310639369"
+     }
+    ]
+   },
+   "money": {
+    "gain_raw": "2559310169302",
+    "gas_raw": "1848818522339",
+    "net_raw": "710491646963",
+    "gas_wei": "1848818522339"
+   }
+  },
+  "0xd58656c2362c71b086f5f763302e07e72957def6f4594208b3b8fc80a7a89862": {
+   "status": "arbitrage_validated",
+   "gates": [
+    {
+     "id": "successful_execution",
+     "status": "met"
+    },
+    {
+     "id": "distinct_markets",
+     "status": "met"
+    },
+    {
+     "id": "same_asset_quantity",
+     "status": "met"
+    },
+    {
+     "id": "complete_cash_flow",
+     "status": "met"
+    },
+    {
+     "id": "net_profit",
+     "status": "met"
+    },
+    {
+     "id": "price_gap_source",
+     "status": "met"
+    },
+    {
+     "id": "alternatives",
+     "status": "met"
+    }
+   ],
+   "reasons": [],
+   "cycle": {
+    "start_token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+    "legs": [
+     {
+      "i": 329,
+      "kind": "v3_compatible",
+      "market": "0xe381d2ec7996d9fa1a72e461fb4470db9230f37a",
+      "pool": null,
+      "token_in": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "raw_in": "8735699",
+      "token_out": "0x5be75e3b0aff5d1a042a5363ae36acb1d6d755ea",
+      "raw_out": "37264582250112210865"
+     },
+     {
+      "i": 327,
+      "kind": "v3_compatible",
+      "market": "0x4048a4f24551a9b634d0a3bb5209ebbf6c44748a",
+      "pool": null,
+      "token_in": "0x5be75e3b0aff5d1a042a5363ae36acb1d6d755ea",
+      "raw_in": "37264582250112210865",
+      "token_out": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "raw_out": "8738488"
+     }
+    ]
+   },
+   "money": {
+    "gain_raw": "2789",
+    "gas_raw": "2287",
+    "net_raw": "502",
+    "gas_wei": "975963138296"
+   }
+  },
+  "0xda031356faddb25de22e289c9da68c61bf90e0553db0d8be9e6e10f10cfbc4dd": {
+   "status": "arbitrage_validated",
+   "gates": [
+    {
+     "id": "successful_execution",
+     "status": "met"
+    },
+    {
+     "id": "distinct_markets",
+     "status": "met"
+    },
+    {
+     "id": "same_asset_quantity",
+     "status": "met"
+    },
+    {
+     "id": "complete_cash_flow",
+     "status": "met"
+    },
+    {
+     "id": "net_profit",
+     "status": "met"
+    },
+    {
+     "id": "price_gap_source",
+     "status": "met"
+    },
+    {
+     "id": "alternatives",
+     "status": "met"
+    }
+   ],
+   "reasons": [],
+   "cycle": {
+    "start_token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+    "legs": [
+     {
+      "i": 977,
+      "kind": "uniswap_v4",
+      "market": "0x498581ff718922c3f8e6a244956af099b2652b2b",
+      "pool": "0xc19d91d99afc0332e5013a569c9721cd9ecb51a14c851f7a189a140950a627fa",
+      "token_in": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "raw_in": "44773311",
+      "token_out": "0x5be75e3b0aff5d1a042a5363ae36acb1d6d755ea",
+      "raw_out": "157149213854764956338"
+     },
+     {
+      "i": 981,
+      "kind": "v3_compatible",
+      "market": "0x8f3003c6a6b92cf2d419d3ad75cb625bba9364e2",
+      "pool": null,
+      "token_in": "0x5be75e3b0aff5d1a042a5363ae36acb1d6d755ea",
+      "raw_in": "157149213854764956338",
+      "token_out": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "raw_out": "44791977"
+     }
+    ]
+   },
+   "money": {
+    "gain_raw": "18666",
+    "gas_raw": "2898",
+    "net_raw": "15768",
+    "gas_wei": "1203397379743"
+   }
+  },
+  "0xdce5188df9a075434b8c0f0de91e30013036e93b862e6881e6d431f02ea6f350": {
+   "status": "not_arbitrage",
+   "gates": [
+    {
+     "id": "successful_execution",
+     "status": "met"
+    },
+    {
+     "id": "distinct_markets",
+     "status": "not_met"
+    },
+    {
+     "id": "same_asset_quantity",
+     "status": "met"
+    },
+    {
+     "id": "complete_cash_flow",
+     "status": "met"
+    },
+    {
+     "id": "net_profit",
+     "status": "pending"
+    },
+    {
+     "id": "price_gap_source",
+     "status": "pending"
+    },
+    {
+     "id": "alternatives",
+     "status": "met"
+    }
+   ],
+   "reasons": [
+    "distinct_markets:not_met",
+    "net_profit:pending",
+    "price_gap_source:pending"
+   ],
+   "cycle": null,
+   "money": null
+  },
+  "0xdcebf8745f049d6b5b542c70b823ca4d0f44d15793fcfd0d38744f9739d4e294": {
+   "status": "hold",
+   "gates": [
+    {
+     "id": "successful_execution",
+     "status": "met"
+    },
+    {
+     "id": "distinct_markets",
+     "status": "pending"
+    },
+    {
+     "id": "same_asset_quantity",
+     "status": "pending"
+    },
+    {
+     "id": "complete_cash_flow",
+     "status": "pending"
+    },
+    {
+     "id": "net_profit",
+     "status": "pending"
+    },
+    {
+     "id": "price_gap_source",
+     "status": "pending"
+    },
+    {
+     "id": "alternatives",
+     "status": "pending"
+    }
+   ],
+   "reasons": [
+    "undecoded_swaps_or_events"
+   ],
+   "cycle": null,
+   "money": null
+  },
+  "0xdee611d0c9c68e1a1d6bd4013a7c392f2832b51543862ba2dd2e6dca77053c57": {
+   "status": "arbitrage_validated",
+   "gates": [
+    {
+     "id": "successful_execution",
+     "status": "met"
+    },
+    {
+     "id": "distinct_markets",
+     "status": "met"
+    },
+    {
+     "id": "same_asset_quantity",
+     "status": "met"
+    },
+    {
+     "id": "complete_cash_flow",
+     "status": "met"
+    },
+    {
+     "id": "net_profit",
+     "status": "met"
+    },
+    {
+     "id": "price_gap_source",
+     "status": "met"
+    },
+    {
+     "id": "alternatives",
+     "status": "met"
+    }
+   ],
+   "reasons": [],
+   "cycle": {
+    "start_token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+    "legs": [
+     {
+      "i": 634,
+      "kind": "v3_compatible",
+      "market": "0x4048a4f24551a9b634d0a3bb5209ebbf6c44748a",
+      "pool": null,
+      "token_in": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "raw_in": "363175059",
+      "token_out": "0x5be75e3b0aff5d1a042a5363ae36acb1d6d755ea",
+      "raw_out": "1416921533458578679810"
+     },
+     {
+      "i": 630,
+      "kind": "uniswap_v4",
+      "market": "0x498581ff718922c3f8e6a244956af099b2652b2b",
+      "pool": "0xc19d91d99afc0332e5013a569c9721cd9ecb51a14c851f7a189a140950a627fa",
+      "token_in": "0x5be75e3b0aff5d1a042a5363ae36acb1d6d755ea",
+      "raw_in": "1416921533458578679810",
+      "token_out": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "raw_out": "363225641"
+     }
+    ]
+   },
+   "money": {
+    "gain_raw": "50582",
+    "gas_raw": "12456",
+    "net_raw": "38126",
+    "gas_wei": "5386683649098"
+   }
+  },
+  "0xe27d3613e8160be9c7e8da595a0b4c7f5c87467f4728f7b505d5961c31219946": {
+   "status": "arbitrage_validated",
+   "gates": [
+    {
+     "id": "successful_execution",
+     "status": "met"
+    },
+    {
+     "id": "distinct_markets",
+     "status": "met"
+    },
+    {
+     "id": "same_asset_quantity",
+     "status": "met"
+    },
+    {
+     "id": "complete_cash_flow",
+     "status": "met"
+    },
+    {
+     "id": "net_profit",
+     "status": "met"
+    },
+    {
+     "id": "price_gap_source",
+     "status": "met"
+    },
+    {
+     "id": "alternatives",
+     "status": "met"
+    }
+   ],
+   "reasons": [],
+   "cycle": {
+    "start_token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+    "legs": [
+     {
+      "i": 240,
+      "kind": "v3_compatible",
+      "market": "0xe1bfc5ada1125718b53b2affc638ba9981f6070f",
+      "pool": null,
+      "token_in": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "raw_in": "105440146",
+      "token_out": "0x5be75e3b0aff5d1a042a5363ae36acb1d6d755ea",
+      "raw_out": "400935371141190266211"
+     },
+     {
+      "i": 241,
+      "kind": "uniswap_v4",
+      "market": "0x498581ff718922c3f8e6a244956af099b2652b2b",
+      "pool": "0xc19d91d99afc0332e5013a569c9721cd9ecb51a14c851f7a189a140950a627fa",
+      "token_in": "0x5be75e3b0aff5d1a042a5363ae36acb1d6d755ea",
+      "raw_in": "400935371141190266211",
+      "token_out": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "raw_out": "105506531"
+     }
+    ]
+   },
+   "money": {
+    "gain_raw": "20080",
+    "gas_raw": "4556",
+    "net_raw": "15524",
+    "gas_wei": "1971950092640"
+   }
+  },
+  "0xe4d977208a0b89ae0d6a8c0683d87b8b48c4dd160cec91a0c4860a556b4565d8": {
+   "status": "arbitrage_validated",
+   "gates": [
+    {
+     "id": "successful_execution",
+     "status": "met"
+    },
+    {
+     "id": "distinct_markets",
+     "status": "met"
+    },
+    {
+     "id": "same_asset_quantity",
+     "status": "met"
+    },
+    {
+     "id": "complete_cash_flow",
+     "status": "met"
+    },
+    {
+     "id": "net_profit",
+     "status": "met"
+    },
+    {
+     "id": "price_gap_source",
+     "status": "met"
+    },
+    {
+     "id": "alternatives",
+     "status": "met"
+    }
+   ],
+   "reasons": [],
+   "cycle": {
+    "start_token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+    "legs": [
+     {
+      "i": 1225,
+      "kind": "generic_market",
+      "market": "0x02107bab40bba06ae979a15f67b5ad3853c5e116",
+      "pool": null,
+      "token_in": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "raw_in": "11780130",
+      "token_out": "0xacfe6019ed1a7dc6f7b508c02d1b04ec88cc21bf",
+      "raw_out": "453088132997060676"
+     },
+     {
+      "i": 1216,
+      "kind": "generic_market",
+      "market": "0x8372e03a80de136e1239b629345b631e7b093366",
+      "pool": null,
+      "token_in": "0xacfe6019ed1a7dc6f7b508c02d1b04ec88cc21bf",
+      "raw_in": "453088132997060676",
+      "token_out": "0x4200000000000000000000000000000000000006",
+      "raw_out": "5001084517216537"
+     },
+     {
+      "i": 1222,
+      "kind": "v3_compatible",
+      "market": "0xb4cb800910b228ed3d0834cf79d697127bbb00e5",
+      "pool": null,
+      "token_in": "0x4200000000000000000000000000000000000006",
+      "raw_in": "5001084517216537",
+      "token_out": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "raw_out": "11784737"
+     }
+    ]
+   },
+   "money": {
+    "gain_raw": "4607",
+    "gas_raw": "4532",
+    "net_raw": "75",
+    "gas_wei": "1923666604413"
+   }
+  },
+  "0xe995838ba6d2a234b047e25166c0e230a7d5bd9da2b1d33b81abb1ebe2d8e153": {
+   "status": "hold",
+   "gates": [
+    {
+     "id": "successful_execution",
+     "status": "met"
+    },
+    {
+     "id": "distinct_markets",
+     "status": "met"
+    },
+    {
+     "id": "same_asset_quantity",
+     "status": "met"
+    },
+    {
+     "id": "complete_cash_flow",
+     "status": "pending"
+    },
+    {
+     "id": "net_profit",
+     "status": "pending"
+    },
+    {
+     "id": "price_gap_source",
+     "status": "met"
+    },
+    {
+     "id": "alternatives",
+     "status": "met"
+    }
+   ],
+   "reasons": [
+    "complete_cash_flow:pending",
+    "net_profit:pending"
+   ],
+   "cycle": null,
+   "money": null
+  },
+  "0xed198f1135579c881342419ca27eab235e94a4fef5f8d968a4719925e8c93fa1": {
+   "status": "not_arbitrage",
+   "gates": [
+    {
+     "id": "successful_execution",
+     "status": "met"
+    },
+    {
+     "id": "distinct_markets",
+     "status": "not_met"
+    },
+    {
+     "id": "same_asset_quantity",
+     "status": "met"
+    },
+    {
+     "id": "complete_cash_flow",
+     "status": "met"
+    },
+    {
+     "id": "net_profit",
+     "status": "pending"
+    },
+    {
+     "id": "price_gap_source",
+     "status": "pending"
+    },
+    {
+     "id": "alternatives",
+     "status": "met"
+    }
+   ],
+   "reasons": [
+    "distinct_markets:not_met",
+    "net_profit:pending",
+    "price_gap_source:pending"
+   ],
+   "cycle": null,
+   "money": null
+  },
+  "0xf0795862f2d527b1c0193d35fcdff919f16a77107627d296f51b838fdc582847": {
+   "status": "arbitrage_validated",
+   "gates": [
+    {
+     "id": "successful_execution",
+     "status": "met"
+    },
+    {
+     "id": "distinct_markets",
+     "status": "met"
+    },
+    {
+     "id": "same_asset_quantity",
+     "status": "met"
+    },
+    {
+     "id": "complete_cash_flow",
+     "status": "met"
+    },
+    {
+     "id": "net_profit",
+     "status": "met"
+    },
+    {
+     "id": "price_gap_source",
+     "status": "met"
+    },
+    {
+     "id": "alternatives",
+     "status": "met"
+    }
+   ],
+   "reasons": [],
+   "cycle": {
+    "start_token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+    "legs": [
+     {
+      "i": 152,
+      "kind": "v3_compatible",
+      "market": "0x2df380544b88adb3ad0a94100dcc45fd705aae2d",
+      "pool": null,
+      "token_in": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "raw_in": "821668104",
+      "token_out": "0x07b3d902783c3c12b077508c3b5c00113d1291d0",
+      "raw_out": "44346880618785558246869"
+     },
+     {
+      "i": 150,
+      "kind": "v3_compatible",
+      "market": "0xc3cbfbaab532a04e36b6f901d725eaa5113fd781",
+      "pool": null,
+      "token_in": "0x07b3d902783c3c12b077508c3b5c00113d1291d0",
+      "raw_in": "44346880618785558246869",
+      "token_out": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "raw_out": "821818136"
+     }
+    ]
+   },
+   "money": {
+    "gain_raw": "150032",
+    "gas_raw": "15047",
+    "net_raw": "134985",
+    "gas_wei": "6280880116367"
+   }
+  },
+  "0xf13c1b65f1db5879c56fb8433db9eaa0f351d3fd0181056dfe517a0abef20256": {
+   "status": "arbitrage_validated",
+   "gates": [
+    {
+     "id": "successful_execution",
+     "status": "met"
+    },
+    {
+     "id": "distinct_markets",
+     "status": "met"
+    },
+    {
+     "id": "same_asset_quantity",
+     "status": "met"
+    },
+    {
+     "id": "complete_cash_flow",
+     "status": "met"
+    },
+    {
+     "id": "net_profit",
+     "status": "met"
+    },
+    {
+     "id": "price_gap_source",
+     "status": "met"
+    },
+    {
+     "id": "alternatives",
+     "status": "met"
+    }
+   ],
+   "reasons": [],
+   "cycle": {
+    "start_token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+    "legs": [
+     {
+      "i": 346,
+      "kind": "v3_compatible",
+      "market": "0x4048a4f24551a9b634d0a3bb5209ebbf6c44748a",
+      "pool": null,
+      "token_in": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "raw_in": "291359279",
+      "token_out": "0x5be75e3b0aff5d1a042a5363ae36acb1d6d755ea",
+      "raw_out": "1135550747578858056761"
+     },
+     {
+      "i": 347,
+      "kind": "v3_compatible",
+      "market": "0xe381d2ec7996d9fa1a72e461fb4470db9230f37a",
+      "pool": null,
+      "token_in": "0x5be75e3b0aff5d1a042a5363ae36acb1d6d755ea",
+      "raw_in": "1135550747578858056761",
+      "token_out": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "raw_out": "291797045"
+     }
+    ]
+   },
+   "money": {
+    "gain_raw": "437766",
+    "gas_raw": "222236",
+    "net_raw": "215530",
+    "gas_wei": "96076951752509"
+   }
+  },
+  "0xf246a9af1825b76e5081fdf63bfdc5255f9f3e4bb12adae7d59a01258954c6a0": {
+   "status": "arbitrage_validated",
+   "gates": [
+    {
+     "id": "successful_execution",
+     "status": "met"
+    },
+    {
+     "id": "distinct_markets",
+     "status": "met"
+    },
+    {
+     "id": "same_asset_quantity",
+     "status": "met"
+    },
+    {
+     "id": "complete_cash_flow",
+     "status": "met"
+    },
+    {
+     "id": "net_profit",
+     "status": "met"
+    },
+    {
+     "id": "price_gap_source",
+     "status": "met"
+    },
+    {
+     "id": "alternatives",
+     "status": "met"
+    }
+   ],
+   "reasons": [],
+   "cycle": {
+    "start_token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+    "legs": [
+     {
+      "i": 613,
+      "kind": "v3_compatible",
+      "market": "0x0086bcba6ff176d7a478973c1ea86a0dcadff6e8",
+      "pool": null,
+      "token_in": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "raw_in": "62836440",
+      "token_out": "0xb095274743941e953c746f9c228da9c18bb6ec29",
+      "raw_out": "1463691904395845328974"
+     },
+     {
+      "i": 611,
+      "kind": "v3_compatible",
+      "market": "0x99cf3e8bfb02c300312c53aac5d0b082e3d5975c",
+      "pool": null,
+      "token_in": "0xb095274743941e953c746f9c228da9c18bb6ec29",
+      "raw_in": "1463691904395845328974",
+      "token_out": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "raw_out": "66956187"
+     }
+    ]
+   },
+   "money": {
+    "gain_raw": "4119747",
+    "gas_raw": "3305406",
+    "net_raw": "814341",
+    "gas_wei": "1411163354376575"
+   }
+  },
+  "0xf7c9151f1207fd34c04336dd933ad7ad037283440cb1e1b667ee0978c9ef795e": {
+   "status": "arbitrage_validated",
+   "gates": [
+    {
+     "id": "successful_execution",
+     "status": "met"
+    },
+    {
+     "id": "distinct_markets",
+     "status": "met"
+    },
+    {
+     "id": "same_asset_quantity",
+     "status": "met"
+    },
+    {
+     "id": "complete_cash_flow",
+     "status": "met"
+    },
+    {
+     "id": "net_profit",
+     "status": "met"
+    },
+    {
+     "id": "price_gap_source",
+     "status": "met"
+    },
+    {
+     "id": "alternatives",
+     "status": "met"
+    }
+   ],
+   "reasons": [],
+   "cycle": {
+    "start_token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+    "legs": [
+     {
+      "i": 272,
+      "kind": "v3_compatible",
+      "market": "0x4048a4f24551a9b634d0a3bb5209ebbf6c44748a",
+      "pool": null,
+      "token_in": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "raw_in": "13266392",
+      "token_out": "0x5be75e3b0aff5d1a042a5363ae36acb1d6d755ea",
+      "raw_out": "58744053344781604240"
+     },
+     {
+      "i": 268,
+      "kind": "uniswap_v4",
+      "market": "0x498581ff718922c3f8e6a244956af099b2652b2b",
+      "pool": "0xc19d91d99afc0332e5013a569c9721cd9ecb51a14c851f7a189a140950a627fa",
+      "token_in": "0x5be75e3b0aff5d1a042a5363ae36acb1d6d755ea",
+      "raw_in": "58744053344781604240",
+      "token_out": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "raw_out": "13269004"
+     }
+    ]
+   },
+   "money": {
+    "gain_raw": "2612",
+    "gas_raw": "2281",
+    "net_raw": "331",
+    "gas_wei": "974157421018"
+   }
+  },
+  "0xfa1f8e5fb2ed851f24715ceab1cdc093e6af863c43a9a34dbe299204436de5b8": {
+   "status": "arbitrage_validated",
+   "gates": [
+    {
+     "id": "successful_execution",
+     "status": "met"
+    },
+    {
+     "id": "distinct_markets",
+     "status": "met"
+    },
+    {
+     "id": "same_asset_quantity",
+     "status": "met"
+    },
+    {
+     "id": "complete_cash_flow",
+     "status": "met"
+    },
+    {
+     "id": "net_profit",
+     "status": "met"
+    },
+    {
+     "id": "price_gap_source",
+     "status": "met"
+    },
+    {
+     "id": "alternatives",
+     "status": "met"
+    }
+   ],
+   "reasons": [],
+   "cycle": {
+    "start_token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+    "legs": [
+     {
+      "i": 352,
+      "kind": "uniswap_v4",
+      "market": "0x498581ff718922c3f8e6a244956af099b2652b2b",
+      "pool": "0xc19d91d99afc0332e5013a569c9721cd9ecb51a14c851f7a189a140950a627fa",
+      "token_in": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "raw_in": "14250478",
+      "token_out": "0x5be75e3b0aff5d1a042a5363ae36acb1d6d755ea",
+      "raw_out": "63818313114921458466"
+     },
+     {
+      "i": 356,
+      "kind": "v3_compatible",
+      "market": "0x4048a4f24551a9b634d0a3bb5209ebbf6c44748a",
+      "pool": null,
+      "token_in": "0x5be75e3b0aff5d1a042a5363ae36acb1d6d755ea",
+      "raw_in": "63818313114921458466",
+      "token_out": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "raw_out": "14254792"
+     }
+    ]
+   },
+   "money": {
+    "gain_raw": "4314",
+    "gas_raw": "2305",
+    "net_raw": "2009",
+    "gas_wei": "979663956573"
+   }
+  },
+  "0xfa748b23496643402dbc2c15ef6152a453eae842c6e37b4d403069654d9d202e": {
+   "status": "arbitrage_validated",
+   "gates": [
+    {
+     "id": "successful_execution",
+     "status": "met"
+    },
+    {
+     "id": "distinct_markets",
+     "status": "met"
+    },
+    {
+     "id": "same_asset_quantity",
+     "status": "met"
+    },
+    {
+     "id": "complete_cash_flow",
+     "status": "met"
+    },
+    {
+     "id": "net_profit",
+     "status": "met"
+    },
+    {
+     "id": "price_gap_source",
+     "status": "met"
+    },
+    {
+     "id": "alternatives",
+     "status": "met"
+    }
+   ],
+   "reasons": [],
+   "cycle": {
+    "start_token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+    "legs": [
+     {
+      "i": 70,
+      "kind": "uniswap_v4",
+      "market": "0x498581ff718922c3f8e6a244956af099b2652b2b",
+      "pool": "0xc19d91d99afc0332e5013a569c9721cd9ecb51a14c851f7a189a140950a627fa",
+      "token_in": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "raw_in": "57429156",
+      "token_out": "0x5be75e3b0aff5d1a042a5363ae36acb1d6d755ea",
+      "raw_out": "219411501407933414333"
+     },
+     {
+      "i": 74,
+      "kind": "v3_compatible",
+      "market": "0x4048a4f24551a9b634d0a3bb5209ebbf6c44748a",
+      "pool": null,
+      "token_in": "0x5be75e3b0aff5d1a042a5363ae36acb1d6d755ea",
+      "raw_in": "219411501407933414333",
+      "token_out": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "raw_out": "57442740"
+     }
+    ]
+   },
+   "money": {
+    "gain_raw": "13584",
+    "gas_raw": "3698",
+    "net_raw": "9886",
+    "gas_wei": "1576802197389"
+   }
+  },
+  "0xfb3ae9428f1ab9f121d4316c72b3f2791511ce543cc73495e1005d88263eb02b": {
+   "status": "not_arbitrage",
+   "gates": [
+    {
+     "id": "successful_execution",
+     "status": "met"
+    },
+    {
+     "id": "distinct_markets",
+     "status": "not_met"
+    },
+    {
+     "id": "same_asset_quantity",
+     "status": "not_met"
+    },
+    {
+     "id": "complete_cash_flow",
+     "status": "not_met"
+    },
+    {
+     "id": "net_profit",
+     "status": "not_met"
+    },
+    {
+     "id": "price_gap_source",
+     "status": "not_met"
+    },
+    {
+     "id": "alternatives",
+     "status": "met"
+    }
+   ],
+   "reasons": [
+    "no_closed_cycle"
+   ],
+   "cycle": null,
+   "money": null
+  },
+  "0xfbe9eebb7245266bc79994ec499bcfa1f0607d248b1372c96278b41d4ae37c28": {
+   "status": "arbitrage_validated",
+   "gates": [
+    {
+     "id": "successful_execution",
+     "status": "met"
+    },
+    {
+     "id": "distinct_markets",
+     "status": "met"
+    },
+    {
+     "id": "same_asset_quantity",
+     "status": "met"
+    },
+    {
+     "id": "complete_cash_flow",
+     "status": "met"
+    },
+    {
+     "id": "net_profit",
+     "status": "met"
+    },
+    {
+     "id": "price_gap_source",
+     "status": "met"
+    },
+    {
+     "id": "alternatives",
+     "status": "met"
+    }
+   ],
+   "reasons": [],
+   "cycle": {
+    "start_token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+    "legs": [
+     {
+      "i": 490,
+      "kind": "uniswap_v4",
+      "market": "0x498581ff718922c3f8e6a244956af099b2652b2b",
+      "pool": "0xc19d91d99afc0332e5013a569c9721cd9ecb51a14c851f7a189a140950a627fa",
+      "token_in": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "raw_in": "16204726",
+      "token_out": "0x5be75e3b0aff5d1a042a5363ae36acb1d6d755ea",
+      "raw_out": "69061133657952488880"
+     },
+     {
+      "i": 493,
+      "kind": "v3_compatible",
+      "market": "0x4048a4f24551a9b634d0a3bb5209ebbf6c44748a",
+      "pool": null,
+      "token_in": "0x5be75e3b0aff5d1a042a5363ae36acb1d6d755ea",
+      "raw_in": "69061133657952488880",
+      "token_out": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "raw_out": "16208438"
+     }
+    ]
+   },
+   "money": {
+    "gain_raw": "3712",
+    "gas_raw": "3575",
+    "net_raw": "137",
+    "gas_wei": "1524674761508"
+   }
+  },
+  "0xfe3fd69763c723d90d841a3cffa988291bd47089efd7d2fa574000590645afa8": {
+   "status": "hold",
+   "gates": [
+    {
+     "id": "successful_execution",
+     "status": "met"
+    },
+    {
+     "id": "distinct_markets",
+     "status": "pending"
+    },
+    {
+     "id": "same_asset_quantity",
+     "status": "pending"
+    },
+    {
+     "id": "complete_cash_flow",
+     "status": "pending"
+    },
+    {
+     "id": "net_profit",
+     "status": "pending"
+    },
+    {
+     "id": "price_gap_source",
+     "status": "pending"
+    },
+    {
+     "id": "alternatives",
+     "status": "alternative_observed"
+    }
+   ],
+   "reasons": [
+    "undecoded_swaps_or_events"
+   ],
+   "cycle": null,
+   "money": null
+  }
+ },
+ "source": {
+  "results": "9c207f44105bec0068352cf9d59dd0d504d328cc793f763b44fc42fbf150f702",
+  "to_block": 53182362
+ }
+}

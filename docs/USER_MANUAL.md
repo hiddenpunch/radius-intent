@@ -233,11 +233,11 @@ Base 와 이더리움에서 같은 블록·같은 풀의 샌드위치와 백런 
 
 ### 2.14 `#/review` 검토 · 정답 라벨
 
-사람이 무작위 300개 주소의 거래 118건(검증 통과 59, 해당 없음 29, 보류 모델 상위 15, 보류 무작위 15)을 직접 보고 라벨을 남기는 화면입니다. 검증기 판단·묶음·모델 점수는 화면에도 페이지 자료에도 없고, 저장한 뒤에도 보여 주지 않습니다. 어느 거래가 어느 묶음인지는 레포 밖 `radius-data/review/review_key.json` 에만 있습니다.
+사람이 무작위 300개 주소의 거래 118건(검증 통과 59, 해당 없음 29, 보류 모델 상위 15, 보류 무작위 15)을 직접 보고 라벨을 남기는 화면입니다. 거래마다 맨 위에 **프로그램의 제안**(직접 근거 검증기 v2 의 상태를 라벨 값으로 옮긴 말, 근거 7개, 보류·해당 없음 이유, 통과면 순환 경로·순이익·가스비)과 **근거 그래프**(토큰이 네모, 스왑이 화살표, 순환으로 인정한 스왑은 주황색, 나머지 스왑·해석하지 못한 스왑은 흐리게)를 보여 줍니다. 라벨은 미리 골라 두지 않습니다. 그래서 이 라벨은 독립(블라인드) 판정이 아니라 제안을 보고 사람이 확인한 것입니다(`label-guide-v2`). 묶음·모델 점수는 화면에도 페이지 자료에도 없고, 어느 거래가 어느 묶음인지는 레포 밖 `radius-data/review/review_key.json` 에만 있습니다.
 
 1. `#/review` 를 열고 이름을 적고, 운영자에게 받은 토큰을 넣습니다(창을 닫으면 지워집니다).
-2. 거래를 하나 열고 거래 요약 → 스왑 순서 → 토큰 이동 → 이벤트·보낸 쪽 순변화를 읽습니다. 필요하면 'Basescan 에서 열기'를 씁니다.
-3. 라벨 하나, 청산·플래시론 표시, 메모(판단 불가면 이유 필수)를 남깁니다. 기준은 [LABEL_GUIDE.md](LABEL_GUIDE.md) 입니다.
+2. 거래를 하나 열고 프로그램의 제안과 근거 그래프를 본 뒤, 거래 요약 → 스왑 순서 → 토큰 이동 → 이벤트·보낸 쪽 순변화와 'Basescan 에서 열기'로 그 제안이 맞는지 확인합니다.
+3. 라벨 하나, 청산·플래시론 표시, 메모(판단 불가면 이유 필수)를 남깁니다. 제안과 다르게 보이면 다르게 붙입니다. 기준은 [LABEL_GUIDE.md](LABEL_GUIDE.md) 입니다.
 4. '서버에 저장'을 누릅니다. 서버가 꺼져 있거나 토큰이 없으면 'CSV 용으로 확정'을 누르고, 끝난 뒤 목록에서 'CSV 내려받기'로 받은 파일을 전달합니다. 입력 중인 값은 브라우저에 초안으로 저장되고, 내려받지 않은 확정 기록 수가 목록과 내려받기 단추에 보입니다.
 5. 저장하면 내 라벨과 저장 경로가 보이고, 라벨은 화면에서 고칠 수 없습니다. 고칠 일이 있으면 메모로 알립니다. 목록 위의 'n/118 저장'이 진행 상황입니다.
 
@@ -248,7 +248,7 @@ Base 와 이더리움에서 같은 블록·같은 풀의 샌드위치와 백런 
 2. 서버를 다시 시작합니다(`launchctl kickstart -k gui/$(id -u)/com.radius-poc.web` 또는 `deploy/server-install.sh`). 토큰은 요청마다 다시 읽습니다.
 3. 검토가 끝나면 `curl -H "X-Review-Token: $REVIEW_TOKEN" https://<사이트>/api/review/export -o review_labels.csv` 로 받습니다(또는 운영 PC 의 `site-server/state/reviews/*.jsonl`).
 
-사람 라벨은 아직 0건입니다. 채점은 `python3 data-pipeline/review_eval.py --labels review_labels.csv --key radius-data/review/review_key.json --out radius-data/review/review_eval.json` 로 합니다(라벨이 0건이면 '검토 대기'). 층별로 15~30건이라 구간이 넓습니다(예: 30건 중 30건이어도 95% 하한 약 0.89). 결과는 무작위 300개 주소의 거래에만 해당하고, 검토자는 [LABEL_GUIDE.md](LABEL_GUIDE.md) 기준을 쓰므로 '검증기가 그 기준을 맞게 적용했는가'만 확인됩니다.
+사람 라벨은 아직 0건입니다. 채점은 `python3 data-pipeline/review_eval.py --labels review_labels.csv --key radius-data/review/review_key.json --out radius-data/review/review_eval.json` 로 합니다(라벨이 0건이면 '검토 대기'). 결과에는 '제안을 본 검토라 독립 판정이 아니다'라는 주의가 붙고, 이전 판(`label-guide-v1`) 라벨은 섞어 세지 않습니다. 층별로 15~30건이라 구간이 넓습니다(예: 30건 중 30건이어도 95% 하한 약 0.89). 결과는 무작위 300개 주소의 거래에만 해당하고, 검토자는 [LABEL_GUIDE.md](LABEL_GUIDE.md) 기준을 쓰므로 '검증기가 그 기준을 맞게 적용했는가'만 확인됩니다.
 
 ## 3. 다시 돌리는 법
 
@@ -344,7 +344,7 @@ Base 와 이더리움에서 같은 블록·같은 풀의 샌드위치와 백런 
 | 직접 근거 검증기 | `radius-data/direct_evidence/<실행>/results.json`, `masked-summary.md`, 공유 캐시 `radius-data/direct_evidence/cache/` | 제외 |
 | 정답셋 | `radius-data/answer_set/` (`candidates.json`, `tx_hashes.txt`, `label_sheet.csv`, `predictions.json`, 캐시 `raw/`) | 제외 |
 | 판정 기준 v2 | `data-pipeline/criteria_case_results.json`, `data-pipeline/CRITERIA_CASE_RESULTS.md` | 포함 |
-| 화면 자료 | `mockup-data/screen_review.json`, `verify_expected.json`, `direct_evidence.json`, `answer_set_eval.json`, `liquidation.json`, `sandwich.json`, `model_compare.json`, `operator_graph.json`, `patterns.json`, `calibration.json`, `review_items.json` (주소는 규칙대로 가림) | 포함 |
+| 화면 자료 | `mockup-data/screen_review.json`, `verify_expected.json`, `direct_evidence.json`, `answer_set_eval.json`, `liquidation.json`, `sandwich.json`, `model_compare.json`, `operator_graph.json`, `patterns.json`, `calibration.json`, `review_items.json`, `review_suggestions.json` (주소는 규칙대로 가림) | 포함 |
 | 사이트 | `site/index.html`, `site/story.html` | 제외 (빌드 결과) |
 
 ### 3.6 화면 자료 다시 만들기와 사이트 빌드
@@ -385,7 +385,7 @@ data-pipeline 테스트 232개 통과, llm-baseline 테스트 22개 통과, node
 | 샌드위치 (`#/sandwich`) | `python3 data-pipeline/sandwich.py --root $R --offline` → `python3 mockup-data/export_sandwich.py --root $R` | 약 17초. 이더리움 43건, Base 1건 |
 | 모델 비교 (`#/model`) | `python3 data-pipeline/model_compare.py --data $R` (다른 구현: `--gbdt sklearn --out $R/model/sklearn_hgb --screen -`, 1회차 제외: `--exclude-run blind_v2_run1 --out $R/model/without_run1 --screen -`) | 평가 거래 782건. lightgbm 이 없으면 기본 명령이 sklearn 값을 냅니다 |
 | 운영 주체 (`#/operators`) | `python3 data-pipeline/operator_graph.py --data $R --offline --public mockup-data/operator_graph.json` → `python3 data-pipeline/patterns.py --data $R --public mockup-data/patterns.json` | 노드 24,747 · 간선 80,406 · 운영 주체 후보 18 · 이상 표시 19/300 |
-| 검토 (`#/review`) | `python3 data-pipeline/review_items.py --data $R --out $R/review --offline` | `review_items.json` 바이트 동일 |
+| 검토 (`#/review`) | `python3 data-pipeline/review_items.py --data $R --out $R/review --offline` | `review_items.json`·`review_suggestions.json` 바이트 동일 |
 | 재현·보정 (`#/calibration`) | `python3 data-pipeline/calibration_labels.py --data $R --offline` → `python3 data-pipeline/calibrate_screen.py --report $R/repro/calibration_population.json --labels $R/repro/calibration_labels.json --output $R/repro/calibration_result.json --stage-report $R/random300/deliverables-v8-direct/review_report.json --direct-evidence $R/direct_evidence/random300_v2/results.json` → `python3 data-pipeline/repro_check.py --data $R` → `python3 mockup-data/export_calibration.py` | 재현 검사 1,503/1,503 (독립 재계산 73 + 보고서 검증기 1,430). 보정 결론은 현재 값 유지 |
 
 순서: 판정 코드(`REQUIRED_CODE` 9개 파일)를 고쳤다면 3.3절 표 아래의 v9 보고서를 먼저 다시 만들고 → `export_screen_review.py` → `repro_check.py` → `export_calibration.py` 순서로 돌립니다. 그러지 않으면 재현 검사의 `code_sha256:*`·`source_sha256` 이 실패합니다(의도한 동작). 운영 주체 화면은 `screen_review.json` 의 단계를 읽으므로 단계가 바뀌면 다시 돌립니다.
