@@ -1459,13 +1459,13 @@ CLI: `python3 data-pipeline/review_eval.py --labels CSV --key radius-data/review
 | `rvBody(it, f)` | `POST /api/review` 본문 |
 | `rvCsv(records)` | `review_items.json` 의 `columns` 순서 CSV. `=`, `+`, `-`, `@` 로 시작하는 셀 앞에 `'` (`review_labels.to_csv` 와 같음) |
 | `rvDownload()` | 확정 기록 전체를 CSV 로 내려받고 `exported` 에 표시한다 |
-| `rvSuggestHtml(it)` | 프로그램의 제안(`review_suggestions.json`): '제안: <라벨 이름>'(검증기 상태 → 라벨 값 `RV_SG_STATUS`, 보류는 판단 불가), 검증기 상태, 근거 7개(이름·설명·상태 문구는 `69-evidence.js` 의 `DE_GATE_NAME`·`DE_GATE_TEXT`·`DE_GATE_ST`), 보류·해당 없음 이유(`deReason`), 통과면 순환 경로·거친 시장·순증가·가스비·가스 뺀 순이익. 그 아래 근거 그래프. 제안 자료가 없으면 그렇다고만 적는다 |
-| `rvGraphHtml(it, sg)` | 근거 그래프(SVG 글자열, 라이브러리 없음). 토큰이 네모, 스왑이 화살표(위: 시장·로그 번호·종류, 아래: 넣은 양·받은 양). 통과면 순환 다리를 주황색으로 맨 위에 그리고 끝에 순증가·가스비·가스 뺀 순이익 상자를 붙인다. 순환 밖 스왑(로그 순서로 이어지는 것끼리 한 줄, `rvChains`)과 해석하지 못한 스왑 로그는 흐리게 그린다. 보류·해당 없음은 강조 없이 그린다. 해석한 스왑이 없으면 '그릴 스왑이 없음' |
+| `rvSuggestHtml(it)` | 프로그램의 제안(`review_suggestions.json`)과 근거 그래프를 카드 하나로: '제안: <라벨 이름>'(검증기 상태 → 라벨 값 `RV_SG_STATUS`, 보류는 판단 불가)과 한 줄 요약(통과면 가스 뺀 순이익, 보류·해당 없음이면 이유 `rvWhy`: 근거 사유는 상태별로 세고 미충족·대안 정황은 이름까지, 그 밖의 사유는 `deReason`), 근거 7개 칩(이름·짧은 상태 `RV_CHIP`, 상태 색은 `DE_GATE_ST`, 설명 `DE_GATE_TEXT` 는 `title`), 그 아래 근거 그래프. 제안 자료가 없으면 그렇다고만 적는다 |
+| `rvGraphHtml(it, sg)` | 근거 그래프(SVG 글자열, 라이브러리 없음). 토큰이 네모, 스왑이 화살표(위: 시장·로그 번호·종류, 아래: 넣은 양 → 받은 양). 통과면 순환 다리를 주황색으로 맨 위에 그리고 끝에 순증가·가스비·가스 뺀 순이익 상자를 붙인다(폭이 모자라면 다음 줄). 순환 밖 스왑(로그 순서로 이어지는 것끼리 묶음, `rvChains`)과 해석하지 못한 스왑 로그는 흐리게 그린다. 보류·해당 없음은 강조 없이 그린다. 가로 스크롤 대신 줄바꿈: 이어지는 스왑은 한 줄에 화살표 3개까지(그릴 폭 `rvGraphWidth()` 가 좁으면 더 적게), 짧은 묶음은 폭이 남으면 한 줄에 나란히. 해석한 스왑이 없으면 '그릴 스왑이 없음' |
 | `rvShort(raw, dec)` | 그래프용 짧은 수량(유효숫자 약 6자리). 정확한 값은 SVG `<title>` 과 표에 있다 |
-| `rvTxHtml(it)` | 거래 요약·스왑 순서·토큰 이동·이벤트·보낸 쪽 순변화 |
-| `rvFormHtml(it, f)` | 라벨 폼 (네 조건·판정 순서 요약 포함) |
+| `rvTxHtml(it)` | 거래 요약 한 줄(성공 여부·블록·시각·보낸 EOA·호출 컨트랙트·가스비)과, 기본으로 닫힌 `<details>`: 나머지 요약 항목(거래 순번·함께 보낸 ETH·호출 함수·L2/L1 가스비), 스왑 순서, 토큰 이동, 이벤트·보낸 쪽 순변화 |
+| `rvFormHtml(it, f)` | 라벨 폼. 라벨 선택지 한 줄(설명은 `title`), 청산·플래시론·검토자 이름, 메모, 저장 단추. 판정 순서·네 조건은 접어 둔다 |
 | `rvSavedHtml(it, rec, unsent)` | 저장한 뒤: 내 라벨과 저장 경로. 프로그램의 제안은 위쪽에 그대로 있다 |
-| `rvItemHtml(it, s)` | 확정 기록이 없으면 `rvSuggestHtml + rvTxHtml + rvFormHtml`, 있으면 `rvSuggestHtml + rvTxHtml + rvSavedHtml`. 라벨 선택지는 미리 고르지 않는다 |
+| `rvItemHtml(it, s)` | 확정 기록이 없으면 `rvSuggestHtml + rvFormHtml + rvTxHtml`, 있으면 `rvSuggestHtml + rvSavedHtml + rvTxHtml`. 라벨 선택지는 미리 고르지 않는다 |
 | `rvSend(it, local)` | `local` 이면 `channel=browser` 로 확정. 아니면 토큰을 헤더에 넣어 `POST /api/review`, 201 이면 `channel=server` 로 확정, 그 밖은 오류 문구와 'CSV 용으로 확정' 안내 |
 | `renderReview(n)` | `n` 이 없으면 목록(사용 순서, 이름·토큰 입력, 서버 상태, CSV 내려받기, 내려받지 않은 기록 경고, `n/118 저장`, 118행), 있으면 그 거래. 폼에 입력할 때마다(`input`·`change`) 초안을 조용히 저장해, 창 크기 변경·글꼴 로드로 화면을 다시 그려도(`99-boot.js`) 값이 남는다 |
 
