@@ -95,6 +95,25 @@ class EvaluateTest(unittest.TestCase):
         self.assertEqual(res["layers"]["validated"]["labels"]["not_arbitrage"], 1)
         self.assertEqual(res["layers"]["validated"]["labels"]["arbitrage"], 0)
 
+    def test_other_guide_version_is_not_mixed_and_caution_is_shown(self):
+        # label-guide-v1(블라인드) 기록은 v2(제안을 본 검토) 기록과 섞어 세지 않는다
+        old = [dict(rec(i, "not_arbitrage"), guide_version="label-guide-v1") for i in range(1, 6)]
+        res = rv.evaluate(old + [rec(i, "arbitrage") for i in range(1, 3)], make_key())
+        self.assertEqual((res["records"], res["records_other_guide"], res["guide_version"]), (2, 5, rl.GUIDE_VERSION))
+        self.assertEqual(res["layers"]["validated"]["labels"]["arbitrage"], 2)
+        self.assertEqual(res["layers"]["validated"]["labels"]["not_arbitrage"], 0)
+        self.assertIn("독립 판정이 아니다", res["caution"])
+        self.assertIn("label-guide-v2", res["caution"])
+        self.assertTrue(rv.summary(res)[-1].startswith("주의:"))
+        waiting = rv.evaluate(old, make_key())  # v1 기록뿐이면 검토 대기
+        self.assertEqual((waiting["status"], waiting["records_other_guide"]), (rv.WAITING, 5))
+        self.assertIn("독립 판정이 아니다", "\n".join(rv.summary(waiting)))
+        with tempfile.TemporaryDirectory() as t:  # CSV 로 들어온 v1 행은 read_csv 가 버린 행으로 돌려준다
+            p = Path(t) / "labels.csv"
+            p.write_text(rl.to_csv(old + [rec(7, "arbitrage")]), encoding="utf-8")
+            records, rejected = rl.read_csv(p)
+            self.assertEqual((len(records), len(rejected)), (1, 5))
+
     def test_empty_denominator_gives_no_ratio_or_p(self):
         res = rv.evaluate([rec(1, "unclear")], make_key())
         self.assertEqual(res["status"], "채점됨")

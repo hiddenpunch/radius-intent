@@ -1,4 +1,5 @@
-"""review_items: 네 층 고르기, 원문 해석(가짜 영수증), 토큰 정보, 가리기, 커밋된 mockup-data/review_items.json."""
+"""review_items: 네 층 고르기, 원문 해석(가짜 영수증), 토큰 정보, 가리기, 커밋된 mockup-data/review_items.json,
+프로그램의 제안(suggestion, mockup-data/review_suggestions.json)."""
 import json
 import pathlib
 import re
@@ -12,6 +13,7 @@ from pipeline import TRANSFER, V2
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 ITEMS = ROOT / "mockup-data" / "review_items.json"
+SUGGESTIONS = ROOT / "mockup-data" / "review_suggestions.json"
 A, B, C, POOL, POOL2, BOT = ("0x" + c * 40 for c in "abcdef")
 TOK1, TOK2 = "0x" + "1" * 40, "0x" + "2" * 40
 TX = "0x" + "9" * 64
@@ -264,10 +266,111 @@ class ItemsFileTest(unittest.TestCase):
         if data is None or not (data / "direct_evidence" / "random300_v2" / "results.json").exists():
             self.skipTest("radius-data/review not available")
         src = ri.ReviewSource([data / "answer_set" / "raw", data / "direct_evidence" / "cache"], data / "review" / "cache", offline=True)
-        review, key, sheet, _ = ri.build(data, src, progress=lambda s: None)
+        review, key, sheet, _, suggestions = ri.build(data, src, progress=lambda s: None)
         self.assertEqual(json.dumps(review, ensure_ascii=False, indent=1) + "\n", self.text)
+        self.assertEqual(json.dumps(suggestions, ensure_ascii=False, indent=1) + "\n", SUGGESTIONS.read_text(encoding="utf-8"))
         self.assertEqual(src.requests, 0)
         self.assertEqual([s["tx_hash"] for s in sheet], [i["tx"] for i in self.d["items"]])
+
+
+def episode(status="arbitrage_validated", market=POOL2):
+    """검증기 v2 에피소드 흉내: TOK1 -> (POOL) TOK2 -> (market) TOK1, 송신 주소 A·컨트랙트 BOT."""
+    leg = lambda i, m, a, b, x, y: dict(log_index=i, kind="uniswap_v2", emitter=m, market=m, caller=BOT, recipient=BOT,
+                                        token_in=a, token_out=b, amount_in=x, amount_out=y)
+    gates = {g: dict(status="met", detail=f"subject {BOT} net", evidence=[]) for g in ri.GATES}
+    e = dict(tx_hash=TX, eoa=A, contract=BOT, status=status, gates=gates, reasons=[], subject=dict(eoa=A, contract=BOT),
+             gas=dict(fee_wei="210005", in_start_token="7.5"), net_token_deltas={TOK1: "100"}, net_asset_deltas={TOK1: "100"},
+             net_profit_start_token="92.5", primary_cycle=dict(start_token=TOK1, legs=[leg(3, POOL, TOK1, TOK2, 1000, 50),
+                                                                                     leg(6, market, TOK2, TOK1, "50", "1100")]))
+    if status != "arbitrage_validated":
+        gates["net_profit"]["status"] = "pending"
+        e["reasons"] = ["net_profit:pending"]
+    return e
+
+
+class SuggestionTest(unittest.TestCase):
+    def test_validated_has_cycle_money_and_no_sender(self):
+        s = ri.suggestion(episode(), private={POOL2, A, BOT})
+        self.assertEqual(set(s), {"status", "gates", "reasons", "cycle", "money"})
+        self.assertEqual(s["status"], "arbitrage_validated")
+        self.assertEqual([g["id"] for g in s["gates"]], list(ri.GATES))
+        self.assertEqual({g["status"] for g in s["gates"]}, {"met"})
+        self.assertEqual(s["cycle"]["start_token"], TOK1)
+        self.assertEqual([(l["i"], l["market"], l["pool"], l["token_in"], l["raw_in"], l["token_out"], l["raw_out"]) for l in s["cycle"]["legs"]],
+                         [(3, POOL, None, TOK1, "1000", TOK2, "50"), (6, POOL2[:6] + "…" + POOL2[-4:], None, TOK2, "50", TOK1, "1100")])
+        v4 = ri.suggestion(episode(market=POOL2 + ":0x" + "7" * 64), private={POOL2})["cycle"]["legs"][1]  # V4: PoolManager:풀 id
+        self.assertEqual((v4["market"], v4["pool"]), (POOL2[:6] + "…" + POOL2[-4:], "0x" + "7" * 64))
+        self.assertEqual(s["money"], dict(gain_raw="100", gas_raw="8", net_raw="92", gas_wei="210005"))  # 반올림 (짝수 쪽)
+        text = json.dumps(s)
+        for a in (A, BOT, POOL2):   # 송신 주소·컨트랙트는 싣지 않고, 비공개 시장은 가린다
+            self.assertNotIn(a, text)
+        self.assertNotIn("detail", text)
+
+    def test_hold_and_not_arbitrage_have_reasons_but_no_cycle(self):
+        for status in ("hold", "not_arbitrage"):
+            s = ri.suggestion(episode(status))
+            self.assertEqual((s["status"], s["cycle"], s["money"], s["reasons"]), (status, None, None, ["net_profit:pending"]))
+            self.assertEqual(next(g["status"] for g in s["gates"] if g["id"] == "net_profit"), "pending")
+
+    def test_raw_int(self):
+        self.assertEqual([ri.raw_int(v) for v in ("27190", 5, "1046.4645", "2.5", "-3.5", None)], ["27190", "5", "1046", "2", "-4", None])
+
+
+class SuggestionsFileTest(unittest.TestCase):
+    """mockup-data/review_suggestions.json: 118건 모두, 송신 주소·층·모델 값 없음, 다리 토큰은 review_items 의 tokens 에 있다."""
+    def setUp(self):
+        self.text = SUGGESTIONS.read_text(encoding="utf-8")
+        self.d = json.loads(self.text)
+        self.items = json.loads(ITEMS.read_text(encoding="utf-8"))
+
+    def test_shape(self):
+        d = self.d
+        self.assertEqual(set(d), {"version", "verifier", "guide_version", "gates", "items", "source"})
+        self.assertEqual((d["version"], d["verifier"], d["guide_version"], d["gates"]),
+                         (ri.SUGGESTIONS_VERSION, "direct-evidence-v2", rl.GUIDE_VERSION, list(ri.GATES)))
+        self.assertEqual(sorted(d["items"]), sorted(i["tx"] for i in self.items["items"]))
+        self.assertEqual(Counter(s["status"] for s in d["items"].values()), Counter(arbitrage_validated=59, not_arbitrage=29, hold=30))
+        self.assertNotIn("generated_at", d)
+        for s in d["items"].values():
+            self.assertEqual(set(s), {"status", "gates", "reasons", "cycle", "money"})
+            self.assertEqual([g["id"] for g in s["gates"]], list(ri.GATES))
+            valid = s["status"] == "arbitrage_validated"
+            self.assertEqual(valid, all(g["status"] == "met" for g in s["gates"]))
+            self.assertEqual((s["cycle"] is not None, s["money"] is not None), (valid, valid))
+            self.assertEqual(bool(s["reasons"]), not valid)
+            if valid:
+                legs = s["cycle"]["legs"]
+                self.assertEqual((legs[0]["token_in"], legs[-1]["token_out"]), (s["cycle"]["start_token"],) * 2)  # 출발 토큰으로 돌아온다
+                self.assertTrue(all(a["token_out"] == b["token_in"] for a, b in zip(legs, legs[1:])))
+                self.assertTrue(all(t in self.items["tokens"] for l in legs for t in (l["token_in"], l["token_out"])))
+                self.assertGreater(int(s["money"]["net_raw"]), 0)
+
+    def test_no_layer_score_or_sender(self):
+        keys = set()
+
+        def walk(v):
+            if isinstance(v, dict):
+                keys.update(v)
+                for x in v.values():
+                    walk(x)
+            elif isinstance(v, list):
+                for x in v:
+                    walk(x)
+        walk(self.d)
+        banned = {"layer", "group", "stratum", "model_rank", "model_score", "score", "rank", "sender", "eoa", "contract", "subject", "detail"}
+        self.assertFalse(keys & banned, keys & banned)
+        for word in ("hold_top", "hold_random"):
+            self.assertNotIn(word, self.text)
+        senders = {i["sender"] for i in self.items["items"]}  # 보낸 EOA 는 전체로도 가린 형태로도 싣지 않는다
+        self.assertFalse(any(s in self.text for s in senders))
+
+    def test_private_addresses_masked_when_data_exists(self):
+        data = find_data()
+        if data is None:
+            self.skipTest("radius-data/review not available")
+        public = {l.strip().lower() for l in (data / "random300" / "addresses.txt").read_text().splitlines() if l.strip()}
+        private = ri.private_addresses(data) - public
+        self.assertFalse(set(re.findall(r"0x[0-9a-f]{40}", self.text.lower())) & private)
 
 
 if __name__ == "__main__":

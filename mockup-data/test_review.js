@@ -1,10 +1,13 @@
-/* Offline regression for #/review (76-review.js): blind data and screens (no verifier status, layer or model score anywhere), CSV columns,
-   input checks, server / no-server paths with a fake fetch and localStorage, and the real review_items.json. */
+/* Offline regression for #/review (76-review.js): review_items.json stays free of verifier status, layer and model score;
+   the item screen shows the program's suggestion (review_suggestions.json: status, 7 gates, reasons, cycle) and the evidence graph
+   without pre-selecting a label; CSV columns, input checks, server / no-server paths with a fake fetch and localStorage. */
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const review = JSON.parse(fs.readFileSync(path.join(__dirname, 'review_items.json'), 'utf8'));
+const suggestions = JSON.parse(fs.readFileSync(path.join(__dirname, 'review_suggestions.json'), 'utf8'));
+const evidence = fs.readFileSync(path.join(__dirname, 'app/js/69-evidence.js'), 'utf8');   // DE_GATE_*, deReason 재사용
 const source = fs.readFileSync(path.join(__dirname, 'app/js/76-review.js'), 'utf8');
 
 const els = {};
@@ -12,7 +15,7 @@ const elem = id => els[id] || (els[id] = { id, value: '', checked: false, textCo
 const main = elem('#main');
 let store = {}, replies = [], requests = [], routed = 0, toasts = [];
 const ctx = {
-  D: { review }, esc: s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`), short: s => s.slice(0, 6) + '…' + s.slice(-4),
+  D: { review, reviewSuggestions: suggestions }, esc: s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`), short: s => s.slice(0, 6) + '…' + s.slice(-4),
   scanTx: s => `tx:${s}`, scanAddr: s => `addr:${s}`, nf: v => Number(v).toLocaleString('ko-KR'), icTx: '', icGrid: '',
   toast: m => toasts.push(m), route: Object.assign(() => { routed++; }, { keepScroll: false }), location: { protocol: 'https:', hash: '' },
   localStorage: { getItem: k => store[k] ?? null, setItem: (k, v) => { store[k] = String(v); } },
@@ -20,6 +23,7 @@ const ctx = {
   fetch: (url, opt) => { requests.push([url, opt]); const r = replies.shift() ?? new Error('no server'); return r instanceof Error ? Promise.reject(r) : Promise.resolve({ status: r[0], json: () => Promise.resolve(r[1]) }); },
 };
 vm.createContext(ctx);
+vm.runInContext(evidence, ctx);
 vm.runInContext(source, ctx);
 const run = s => vm.runInContext(s, ctx);
 const text = h => h.replace(/<[^>]+>/g, '');
@@ -58,7 +62,7 @@ const tick = () => new Promise(r => setTimeout(r, 0));
   assert(fx[1].includes(",'=1+2,'@정,"));     // 엑셀 수식 방지 (review_labels.read_csv 가 뗀다)
   assert(fx[2].includes(',"\'-'));
 
-  // 실제 자료 118건: 자료에도 화면에도 검증기 판단·층·모델 점수·예비 라벨이 없다 (블라인드)
+  // 실제 자료 118건: review_items.json 에는 검증기 판단·층·모델 점수·예비 라벨이 없다 (제안은 review_suggestions.json 에만)
   assert.equal(review.items.length, 118);
   assert.equal(review.n, 118);
   const keys = new Set(), walk = v => { if (Array.isArray(v)) v.forEach(walk); else if (v && typeof v === 'object') for (const [k, x] of Object.entries(v)) { keys.add(k); if (k !== 'tokens') walk(x); } };
@@ -72,12 +76,37 @@ const tick = () => new Promise(r => setTimeout(r, 0));
   assert(review.items.every(it => /^RV\d{3}$/.test(it.id)));
   const empty = { name: '정', drafts: {}, done: {} };
   ctx.empty = empty;
+  // 제안 자료: 118건 모두, 층·모델 값·송신 주소 키 없음
+  assert.deepEqual(Object.keys(suggestions.items).sort(), review.items.map(it => it.tx).sort());
+  const sgKeys = new Set(), sgWalk = v => { if (Array.isArray(v)) v.forEach(sgWalk); else if (v && typeof v === 'object') for (const [k, x] of Object.entries(v)) { sgKeys.add(k); sgWalk(x); } };
+  sgWalk(suggestions);
+  for (const bad of ['layer', 'stratum', 'model_rank', 'model_score', 'score', 'rank', 'group', 'sender', 'eoa', 'contract']) assert(!sgKeys.has(bad), `review_suggestions.json has key ${bad}`);
+  const want = { arbitrage_validated: '제안: 아비트라지', not_arbitrage: '제안: 아비트라지 아님', hold: '제안: 판단 불가' };
+  const seen = {};
   for (const [i, it] of review.items.entries()) {
     ctx.it = it;
-    const h = run('rvItemHtml(it, empty)');
+    const h = run('rvItemHtml(it, empty)'), sg = suggestions.items[it.tx];
     assert(h.includes('id="rv-form"') && !h.includes('rv-saved'), it.n);
-    for (const s of ['검증기 판단', '예비 라벨', '원문 재판정', '독립 판정 에이전트', '아비트라지 검증', '비아비트라지', 'LP 회수', '정답셋', '#/evidence', '#/verify', '#/tx/'])
+    for (const s of ['예비 라벨', '원문 재판정', '독립 판정 에이전트', '정답셋', '정밀도', '정확도', '#/evidence', '#/verify', '#/tx/'])
       assert(!h.includes(s), `${it.n} shows ${s}`);
+    // 프로그램의 제안: 거래 요약보다 위, 상태를 라벨 값으로 옮긴 말, 근거 7개, 이유. 라벨은 미리 고르지 않는다
+    const top = h.slice(h.indexOf('id="rv-suggest"'), h.indexOf('거래 요약'));
+    assert(h.indexOf('id="rv-suggest"') > 0 && h.indexOf('id="rv-graph"') < h.indexOf('거래 요약'), `${it.n} suggestion is not on top`);
+    assert(text(top).includes(want[sg.status]), `${it.n} ${sg.status}`);
+    assert(!top.includes('정답'), `${it.n} suggestion says 정답`);
+    assert.equal((top.match(/<span class="flag /g) || []).length, 7);
+    assert(!h.includes(' checked'), `${it.n} pre-selects a label`);
+    if (sg.reasons.length) assert(text(top).includes(sg.status === 'hold' ? '보류한 이유' : '해당 없음인 이유'), it.n);
+    // 근거 그래프: 순환 다리는 주황색으로 강조, 순환 밖 스왑·해석 못 한 스왑은 흐리게, 스왑이 없으면 '그릴 스왑이 없음'
+    const g = h.slice(h.indexOf('id="rv-graph"'), h.indexOf('거래 요약'));
+    const legs = sg.cycle ? sg.cycle.legs.length + it.swaps.filter(s => !sg.cycle.legs.some(l => l.i === s.i)).length : it.swaps.length;
+    assert.equal((g.match(/<line /g) || []).length, legs, `${it.n} graph edges`);
+    assert.equal((g.match(/marker-end="url\(#rv-arrow-hot\)"/g) || []).length, sg.cycle ? sg.cycle.legs.length : 0, `${it.n} highlighted legs`);
+    assert.equal((g.match(/stroke-dasharray="4 3"\/><text[^>]*>로그 #/g) || []).length, it.undecoded_swaps.length, `${it.n} undecoded`);
+    if (sg.cycle) assert(text(g).includes('출발 토큰 순증가') && text(g).includes('가스비') && text(g).includes('가스 뺀 순이익'), it.n);
+    else assert(!g.includes('rv-arrow-hot)') && !text(g).includes('순증가'), it.n);
+    assert.equal(g.includes('그릴 스왑이 없음'), it.swaps.length === 0 && !sg.cycle, `${it.n} empty graph text`);
+    seen[sg.status] = (seen[sg.status] || 0) + 1;
     assert(!/href="#\/(?!review)/.test(h), `${it.n} links to another screen`);
     assert(h.includes(`tx:${it.tx}`) && h.includes('Basescan 에서 열기'));
     assert(h.includes('L2 실행비') && h.includes('L1 데이터비'));
@@ -87,18 +116,39 @@ const tick = () => new Promise(r => setTimeout(r, 0));
     assert(h.includes('value="정"'));   // 목록에서 적은 이름이 폼에 들어간다
     if (i === 0) assert(h.includes('#/review/R02') && !h.includes('#/review/R00'));
   }
+  assert.deepEqual(seen, { arbitrage_validated: 59, not_arbitrage: 29, hold: 30 });
+  // V4 다리: 시장 주소(PoolManager)와 풀 id 를 함께 적는다 (같은 PoolManager 의 다른 풀이 구별된다)
+  const v4 = review.items.find(it => (suggestions.items[it.tx].cycle || { legs: [] }).legs.some(l => l.pool));
+  ctx.it = v4;
+  const v4pool = suggestions.items[v4.tx].cycle.legs.find(l => l.pool).pool, v4h = run('rvItemHtml(it, empty)');
+  assert(v4h.includes(`풀 ${ctx.short(v4pool)}`) && !v4h.includes(`addr:${v4pool}`));
+  // 제안 자료가 없는 거래도 화면이 깨지지 않는다
+  ctx.noSg = { ...review.items[0], tx: '0x' + '0'.repeat(64) };
+  assert(text(run('rvItemHtml(noSg, empty)')).includes('이 거래의 제안 자료가 없습니다'));
+  // 가짜 거래: 스왑 0건 + 해석 못 한 로그 1건 -> '그릴 스왑이 없음'과 흐린 로그 상자
+  ctx.bare = { ...review.items[0], tx: '0x' + '1'.repeat(64), swaps: [], undecoded_swaps: [{ i: 7, kind: 'uniswap_v4' }] };
+  const bh = run("rvGraphHtml(bare, { status: 'hold', reasons: ['undecoded_swaps_or_events'], cycle: null, money: null })");
+  assert(bh.includes('그릴 스왑이 없음') && bh.includes('로그 #7 · Uniswap V4') && bh.includes('opacity="0.7"'));
+  assert.equal(run("rvGraphHtml({ ...bare, undecoded_swaps: [] }, null)").includes('<svg'), false);
+  // 짧은 수량: 유효숫자 약 6자리
+  assert.equal(run("rvShort('1000000000000000000', 18)"), '1');
+  assert.equal(run("rvShort('182241474294415234020212290', 18)"), '182,241,474');
+  assert.equal(run("rvShort('2738218102098432', 18)"), '0.002738');
+  assert.equal(run("rvShort('103454015', 6)"), '103.454');
+  assert(run("rvShort('77', null)").includes('원시 단위'));
+  assert.deepEqual(JSON.parse(JSON.stringify(run("rvChains([{token_in:'a',token_out:'b'},{token_in:'b',token_out:'c'},{token_in:'x',token_out:'a'}]).map(r => r.length)"))), [2, 1]);
   // 가린(비공개) 주소는 링크 없이 글자만
   const masked = review.items.find(it => it.to && it.to.includes('…'));
   if (masked) { ctx.it = masked; const h = run('rvItemHtml(it, empty)'); assert(h.includes(`title="비공개 주소라 가렸습니다">${masked.to}`) && !h.includes(`addr:${masked.to}`)); }
 
-  // 저장한 뒤에는 내 라벨만 보이고 폼은 없다 (비교 값 없음)
+  // 저장한 뒤에는 내 라벨이 보이고 폼은 없다 (제안은 위쪽에 그대로)
   const it0 = review.items[0];
   ctx.it = it0;
   ctx.doneStore = { name: '정', drafts: {}, done: { [it0.tx]: { label: 'arbitrage', liquidation: 0, flash_loan: 1, channel: 'server', reviewed_at: '2026-11-14T01:02:03Z' } } };
   const after = run('rvItemHtml(it, doneStore)');
-  assert(after.includes('rv-saved') && !after.includes('id="rv-form"'));
+  assert(after.includes('rv-saved') && !after.includes('id="rv-form"') && after.includes('id="rv-suggest"'));
   const at = text(after);
-  assert(!at.includes('검증기') && !at.includes('예비 라벨'));
+  assert(!text(after.slice(after.indexOf('id="rv-saved"'))).includes('검증기') && !at.includes('예비 라벨'));
   assert(at.includes('내 라벨아비트라지') && at.includes('서버에 저장됨 (2026-11-14T01:02:03Z)') && at.includes('플래시론'));
 
   // 목록 화면: 118행, 상태, 서버 없음 안내 (정답셋·층·검증기 문구 없음)
@@ -225,5 +275,5 @@ const tick = () => new Promise(r => setTimeout(r, 0));
   // 망가진 저장소도 빈 값으로 읽는다
   store['radius-review-v1'] = '{not json';
   assert.deepEqual(JSON.parse(JSON.stringify(run('rvLoad()'))), { name: '', drafts: {}, done: {}, exported: {} });
-  console.log('Review page: blind data and screens, CSV, server and no-server paths passed');
+  console.log('Review page: data without verifier status, suggestion and evidence graph, CSV, server and no-server paths passed');
 })().catch(e => { console.error(e); process.exit(1); });
