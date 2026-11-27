@@ -89,16 +89,21 @@ const tick = () => new Promise(r => setTimeout(r, 0));
     assert(h.includes('id="rv-form"') && !h.includes('rv-saved'), it.n);
     for (const s of ['예비 라벨', '원문 재판정', '독립 판정 에이전트', '정답셋', '정밀도', '정확도', '#/evidence', '#/verify', '#/tx/'])
       assert(!h.includes(s), `${it.n} shows ${s}`);
-    // 프로그램의 제안: 거래 요약보다 위, 상태를 라벨 값으로 옮긴 말, 근거 7개, 이유. 라벨은 미리 고르지 않는다
-    const top = h.slice(h.indexOf('id="rv-suggest"'), h.indexOf('거래 요약'));
-    assert(h.indexOf('id="rv-suggest"') > 0 && h.indexOf('id="rv-graph"') < h.indexOf('거래 요약'), `${it.n} suggestion is not on top`);
+    // 한 카드(제안 + 그래프) → 라벨 입력 → 접힌 원문 순서. 상태를 라벨 값으로 옮긴 말, 근거 7개 칩, 이유. 라벨은 미리 고르지 않는다
+    const at = id => h.indexOf(`id="${id}"`), top = h.slice(at('rv-suggest'), at('rv-form'));
+    assert(at('rv-suggest') > 0 && at('rv-suggest') < at('rv-graph') && at('rv-graph') < at('rv-form') && at('rv-form') < at('rv-tx'), `${it.n} order: suggestion, graph, form, transaction`);
+    assert(h.indexOf('거래 요약') > at('rv-tx'), `${it.n} summary is not below the form`);
     assert(text(top).includes(want[sg.status]), `${it.n} ${sg.status}`);
     assert(!top.includes('정답'), `${it.n} suggestion says 정답`);
     assert.equal((top.match(/<span class="flag /g) || []).length, 7);
+    sg.gates.forEach(gt => assert(top.includes(`>${run(`DE_GATE_NAME[${JSON.stringify(gt.id)}]`)} · `), `${it.n} chip ${gt.id}`));   // 근거 7개 이름이 칩에 다 나온다
+    for (const s of ['검증기 상태:', '직접 근거 검증기 v2 가 낸 판단', '근거 7개 · 왼쪽은', '미리 골라 두지 않았습니다']) assert(!top.includes(s), `${it.n} still shows ${s}`);
+    assert(!/<details[^>]* open/.test(h), `${it.n} opens a fold`);
+    if (sg.cycle && sg.money && sg.money.net_raw != null) assert(text(top).includes('가스 뺀 순이익'), it.n);
     assert(!h.includes(' checked'), `${it.n} pre-selects a label`);
     if (sg.reasons.length) assert(text(top).includes(sg.status === 'hold' ? '보류한 이유' : '해당 없음인 이유'), it.n);
     // 근거 그래프: 순환 다리는 주황색으로 강조, 순환 밖 스왑·해석 못 한 스왑은 흐리게, 스왑이 없으면 '그릴 스왑이 없음'
-    const g = h.slice(h.indexOf('id="rv-graph"'), h.indexOf('거래 요약'));
+    const g = h.slice(at('rv-graph'), at('rv-form'));
     const legs = sg.cycle ? sg.cycle.legs.length + it.swaps.filter(s => !sg.cycle.legs.some(l => l.i === s.i)).length : it.swaps.length;
     assert.equal((g.match(/<line /g) || []).length, legs, `${it.n} graph edges`);
     assert.equal((g.match(/marker-end="url\(#rv-arrow-hot\)"/g) || []).length, sg.cycle ? sg.cycle.legs.length : 0, `${it.n} highlighted legs`);
@@ -112,6 +117,7 @@ const tick = () => new Promise(r => setTimeout(r, 0));
     assert(h.includes('L2 실행비') && h.includes('L1 데이터비'));
     assert.equal((h.match(/<tr><td class="num">\d+<\/td><td class="num">#/g) || []).length, it.swaps.length);   // 스왑 순서 행
     assert.equal((h.match(/<tr><td class="num">#\d+<\/td>/g) || []).length, it.transfers.length);             // 토큰 이동 행
+    assert(h.includes(`<summary>스왑 순서 ${it.swaps.length}건 보기`) && h.includes(`<summary>토큰 이동 ${it.transfers.length}건 보기</summary>`), `${it.n} folds`);
     assert(!h.includes('undefined') && !h.includes('NaN'), it.n);
     assert(h.includes('value="정"'));   // 목록에서 적은 이름이 폼에 들어간다
     if (i === 0) assert(h.includes('#/review/R02') && !h.includes('#/review/R00'));
@@ -130,6 +136,25 @@ const tick = () => new Promise(r => setTimeout(r, 0));
   const bh = run("rvGraphHtml(bare, { status: 'hold', reasons: ['undecoded_swaps_or_events'], cycle: null, money: null })");
   assert(bh.includes('그릴 스왑이 없음') && bh.includes('로그 #7 · Uniswap V4') && bh.includes('opacity="0.7"'));
   assert.equal(run("rvGraphHtml({ ...bare, undecoded_swaps: [] }, null)").includes('<svg'), false);
+  // 줄바꿈: 1440 화면 폭(그래프 1075px)에서는 어떤 거래도 그래프가 폭을 넘지 않고 가로 스크롤 틀이 없다. 좁은 화면(390)은 한 줄에 화살표 1개
+  const svgW = gh => +(/<svg[^>]* width="([\d.]+)"/.exec(gh) || [0, 0])[1], lineYs = gh => new Set((gh.match(/<line [^>]*y1="([\d.]+)"/g) || []).map(x => x.match(/y1="([\d.]+)"/)[1])).size;
+  for (const it of review.items) {
+    ctx.it = it;
+    const gh = run('rvGraphHtml(it, RV_SG[it.tx])'), sg = suggestions.items[it.tx];
+    assert(svgW(gh) <= 1075 && !gh.includes('xscroll'), `${it.n} graph overflows`);
+    if (sg.cycle) assert(lineYs(gh.slice(0, gh.indexOf('</g>'))) === Math.ceil(sg.cycle.legs.length / 3), `${it.n} cycle rows`);
+  }
+  const many = review.items.reduce((a, b) => b.swaps.length > a.swaps.length ? b : a);
+  ctx.it = many;
+  assert(lineYs(run('rvGraphHtml(it, RV_SG[it.tx])')) < many.swaps.length, 'short chains share a row');
+  main.clientWidth = 390; ctx.innerWidth = 390;
+  for (const it of [many, review.items.find(x => (suggestions.items[x.tx].cycle || { legs: [] }).legs.length >= 3)]) {
+    ctx.it = it;
+    const gh = run('rvGraphHtml(it, RV_SG[it.tx])');
+    assert.equal(lineYs(gh), (gh.match(/<line /g) || []).length, `${it.n} narrow: one arrow per row`);
+    assert(svgW(gh) <= 360, `${it.n} narrow width`);
+  }
+  delete main.clientWidth; delete ctx.innerWidth;
   // 짧은 수량: 유효숫자 약 6자리
   assert.equal(run("rvShort('1000000000000000000', 18)"), '1');
   assert.equal(run("rvShort('182241474294415234020212290', 18)"), '182,241,474');
