@@ -13,7 +13,7 @@ function renderHome() {
     typeof MC !== 'undefined' && MC && ['#/model', '규칙 vs 학습 모델', '같은 예비 라벨로 검증기와 학습 모델 비교'],
     typeof OP_GRAPH !== 'undefined' && OP_GRAPH && ['#/operators', '운영 주체 · 행동 패턴', '여러 지갑을 쓰는 운영 주체 후보와 드문 행동'],
     typeof CB !== 'undefined' && CB && ['#/calibration', '재현 검증 · 점수 보정', '화면 숫자를 원본에서 다시 계산 · 점수 가중치 비교'],
-    typeof RV !== 'undefined' && RV && ['#/review', '검토 · 정답 라벨', '사람이 거래를 보고 라벨을 남기는 화면']].filter(Boolean))}
+    typeof RV !== 'undefined' && RV && ['#/review', '검토 · 라벨 남기기', '사람이 거래를 보고 라벨을 남기는 화면']].filter(Boolean))}
   <div class="cols half" style="margin-top:22px">
     <section class="pn" style="overflow:hidden"><div class="pn-h" style="padding-bottom:10px"><h3>분석한 주소</h3><p>${D.profiles.length}곳</p></div>
       <table class="tbl"><tbody>${D.profiles.map(p => `<tr class="row" data-href="#/a/${p.id}"><td style="width:40px">${identicon(p.addr, 28)}</td><td><span class="mono" style="font-size:12.5px">${short(p.addr)}</span><br><span class="muted" style="font-size:12px">${esc(p.origin)}</span></td><td style="text-align:right">${verdictTag(p, 1)}</td></tr>`).join('')}</tbody></table></section>

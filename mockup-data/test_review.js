@@ -1,6 +1,6 @@
 /* Offline regression for #/review (76-review.js): review_items.json stays free of verifier status, layer and model score;
    the item screen shows the program's suggestion (review_suggestions.json: status, 7 gates, reasons, cycle) and the evidence graph
-   without pre-selecting a label; CSV columns, input checks, server / no-server paths with a fake fetch and localStorage. */
+   without pre-selecting a label; input checks, server / no-server paths with a fake fetch and localStorage. */
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -50,18 +50,6 @@ const tick = () => new Promise(r => setTimeout(r, 0));
   assert.equal(run("rvCheck({label: 'arbitrage', note: '첫 줄\\n둘째\\t칸', labeler: '정'})"), null);
   assert.deepEqual(Object.keys(run('RV_LABEL')), review.labels);
 
-  // CSV: 열은 review_items.json 의 columns (= review_labels.COLUMNS), 쉼표·따옴표·줄바꿈은 따옴표로 감싼다
-  ctx.recs = [{ id: 'AS001', tx_hash: '0xab', label: 'unclear', liquidation: 0, flash_loan: 1, note: '쉼표, "따옴표"\n줄', labeler: '정', reviewed_at: 't', guide_version: 'g', record_id: '', channel: 'browser' }];
-  const csv = run('rvCsv(recs)');
-  assert.equal(csv.split('\n')[0], review.columns.join(','));
-  assert(csv.includes('"쉼표, ""따옴표""\n줄"'));
-  assert(csv.includes('AS001,0xab,unclear,0,1,'));
-  assert(csv.endsWith(',t,g,,browser\n'));
-  ctx.recs = [{ ...ctx.recs[0], note: '=1+2', labeler: '@정' }, { ...ctx.recs[0], note: '-\n"x"' }];
-  const fx = run('rvCsv(recs)').split('\n');
-  assert(fx[1].includes(",'=1+2,'@정,"));     // 엑셀 수식 방지 (review_labels.read_csv 가 뗀다)
-  assert(fx[2].includes(',"\'-'));
-
   // 실제 자료 118건: review_items.json 에는 검증기 판단·층·모델 점수·예비 라벨이 없다 (제안은 review_suggestions.json 에만)
   assert.equal(review.items.length, 118);
   assert.equal(review.n, 118);
@@ -82,6 +70,11 @@ const tick = () => new Promise(r => setTimeout(r, 0));
   sgWalk(suggestions);
   for (const bad of ['layer', 'stratum', 'model_rank', 'model_score', 'score', 'rank', 'group', 'sender', 'eoa', 'contract']) assert(!sgKeys.has(bad), `review_suggestions.json has key ${bad}`);
   const want = { arbitrage_validated: '제안: 아비트라지', not_arbitrage: '제안: 아비트라지 아님', hold: '제안: 판단 불가' };
+  // 보는 순서(아비트라지 제안 건 먼저)에서 저장한 건의 다음 미작성 건
+  const ordN = [...review.items.filter(x => suggestions.items[x.tx].status === 'arbitrage_validated'), ...review.items.filter(x => suggestions.items[x.tx].status !== 'arbitrage_validated')].map(x => x.n);
+  const nextN = (n, done) => { const i = ordN.indexOf(n); return ordN.slice(i + 1).find(x => !done.includes(x)) || ordN[i + 1] || null; };
+  assert.deepEqual([ordN.slice(0, 59).every(n => suggestions.items[review.items.find(x => x.n === n).tx].status === 'arbitrage_validated'), ordN.length], [true, 118]);
+  assert.deepEqual(JSON.parse(JSON.stringify(run('rvOrder().map(x => x.n)'))), ordN);
   const seen = {};
   for (const [i, it] of review.items.entries()) {
     ctx.it = it;
@@ -95,32 +88,84 @@ const tick = () => new Promise(r => setTimeout(r, 0));
     assert(h.indexOf('거래 요약') > at('rv-tx'), `${it.n} summary is not below the form`);
     assert(text(top).includes(want[sg.status]), `${it.n} ${sg.status}`);
     assert(!top.includes('정답'), `${it.n} suggestion says 정답`);
-    assert.equal((top.match(/<span class="flag /g) || []).length, 7);
-    sg.gates.forEach(gt => assert(top.includes(`>${run(`DE_GATE_NAME[${JSON.stringify(gt.id)}]`)} · `), `${it.n} chip ${gt.id}`));   // 근거 7개 이름이 칩에 다 나온다
+    // 근거 칩: 7개 모두 충족이면 하나, 아니면 충족 안 된 근거만 칩으로 + '충족 N개' 하나 (충족한 근거 이름은 title)
+    const nameOf = id => run(`DE_GATE_NAME[${JSON.stringify(id)}]`), metG = sg.gates.filter(gt => gt.status === 'met'), unmet = sg.gates.filter(gt => gt.status !== 'met');
+    assert.equal(sg.gates.length, 7);
+    // 확인 못 한(대기) 근거가 3개 이상이면 '확인 못 한 근거 N개' 한 칩, 미충족·대안 정황은 항상 개별 칩
+    const pendG = unmet.filter(gt => gt.status === 'pending'), packed = pendG.length >= 3, single = unmet.filter(gt => !(packed && gt.status === 'pending'));
+    assert.equal((top.match(/<span class="flag /g) || []).length, unmet.length ? single.length + (packed ? 1 : 0) + (metG.length ? 1 : 0) : 1, `${it.n} chip count`);
+    if (!unmet.length) assert(text(top).includes('근거 7개 모두 충족'), it.n);
+    else if (metG.length) assert(text(top).includes(`충족 ${metG.length}개`), it.n);
+    assert.equal(text(top).includes(`확인 못 한 근거 ${pendG.length}개`), packed, `${it.n} packed pending`);
+    single.forEach(gt => assert(top.includes(`>${nameOf(gt.id)} · `), `${it.n} chip ${gt.id}`));
+    if (packed) pendG.forEach(gt => assert(top.includes(nameOf(gt.id)) && !top.includes(`>${nameOf(gt.id)} · `), `${it.n} packed name ${gt.id}`));
+    metG.forEach(gt => assert(top.includes(nameOf(gt.id)), `${it.n} met gate ${gt.id} in title`));
+    // 폼: 체크박스 없음, 큰 라벨 3개 + 접힌 '다른 라벨' 2개, 메모는 숨김, 저장 단추는 항상 '저장' 하나
+    const fm = h.slice(at('rv-form'), h.lastIndexOf('<details', at('rv-tx')));
+    assert(!fm.includes('type="checkbox"') && !fm.includes('rv-liq') && !fm.includes('rv-flash') && !fm.includes('청산 이벤트 있음') && !fm.includes('플래시론 있음'), `${it.n} checkbox`);
+    assert.deepEqual([...fm.matchAll(/name="rv-label" value="(\w+)"/g)].map(m => m[1]), ['arbitrage', 'not_arbitrage', 'unclear', 'liquidation', 'lp_redemption']);
+    assert(/<details id="rv-more">.*value="liquidation".*value="lp_redemption"/s.test(fm) && !/<details id="rv-more">.*value="unclear"/s.test(fm.slice(0, fm.indexOf('value="unclear"') + 1)));
+    assert(fm.includes('id="rv-note-wrap" hidden') && fm.includes('id="rv-note-add" class="muted"') && !/id="rv-note-add"[^>]*hidden/.test(fm), `${it.n} memo hidden`);
+    assert(!fm.includes('<textarea') && fm.includes('<input id="rv-note"'));
+    assert(fm.includes('<button class="btn" id="rv-send">저장</button>') && !/rv-local|rv-draft|rv-other|CSV|초안|다른 저장 방법|서버에 저장|토큰을 넣은 뒤/.test(fm), `${it.n} one save button`);
     for (const s of ['검증기 상태:', '직접 근거 검증기 v2 가 낸 판단', '근거 7개 · 왼쪽은', '미리 골라 두지 않았습니다']) assert(!top.includes(s), `${it.n} still shows ${s}`);
     assert(!/<details[^>]* open/.test(h), `${it.n} opens a fold`);
     if (sg.cycle && sg.money && sg.money.net_raw != null) assert(text(top).includes('가스 뺀 순이익'), it.n);
     assert(!h.includes(' checked'), `${it.n} pre-selects a label`);
     if (sg.reasons.length) assert(text(top).includes(sg.status === 'hold' ? '보류한 이유' : '해당 없음인 이유'), it.n);
-    // 근거 그래프: 순환 다리는 주황색으로 강조, 순환 밖 스왑·해석 못 한 스왑은 흐리게, 스왑이 없으면 '그릴 스왑이 없음'
+    // 근거 그래프 (스왑이 있으면 원본 그대로): 순환 다리는 주황색으로 강조, 순환 밖 스왑·해석 못 한 스왑은 흐리게, 요약 상자와 범례 한 줄.
+    // 스왑이 없으면 토큰 이동 그래프(알약 + 화살표)
     const g = h.slice(at('rv-graph'), at('rv-form'));
-    const legs = sg.cycle ? sg.cycle.legs.length + it.swaps.filter(s => !sg.cycle.legs.some(l => l.i === s.i)).length : it.swaps.length;
-    assert.equal((g.match(/<line /g) || []).length, legs, `${it.n} graph edges`);
-    assert.equal((g.match(/marker-end="url\(#rv-arrow-hot\)"/g) || []).length, sg.cycle ? sg.cycle.legs.length : 0, `${it.n} highlighted legs`);
-    assert.equal((g.match(/stroke-dasharray="4 3"\/><text[^>]*>로그 #/g) || []).length, it.undecoded_swaps.length, `${it.n} undecoded`);
-    if (sg.cycle) assert(text(g).includes('출발 토큰 순증가') && text(g).includes('가스비') && text(g).includes('가스 뺀 순이익'), it.n);
-    else assert(!g.includes('rv-arrow-hot)') && !text(g).includes('순증가'), it.n);
-    assert.equal(g.includes('그릴 스왑이 없음'), it.swaps.length === 0 && !sg.cycle, `${it.n} empty graph text`);
+    if (it.swaps.length) {
+      const legs = sg.cycle ? sg.cycle.legs.length + it.swaps.filter(s => !sg.cycle.legs.some(l => l.i === s.i)).length : it.swaps.length;
+      assert.equal((g.match(/<line /g) || []).length, legs, `${it.n} graph edges`);
+      assert.equal((g.match(/marker-end="url\(#rv-arrow-hot\)"/g) || []).length, sg.cycle ? sg.cycle.legs.length : 0, `${it.n} highlighted legs`);
+      assert.equal((g.match(/stroke-dasharray="4 3"\/><text[^>]*>로그 #/g) || []).length, it.undecoded_swaps.length, `${it.n} undecoded`);
+      if (sg.cycle) assert(text(g).includes('출발 토큰 순증가') && text(g).includes('가스비') && text(g).includes('가스 뺀 순이익'), it.n);
+      else assert(!g.includes('rv-arrow-hot)') && !text(g).includes('순증가'), it.n);
+      // 순환이 아니어도 스왑이 한 줄로 이어지고 출발·도착 토큰이 같으면 차이·가스비 두 줄 회색 상자 (순이익·아비트라지 말은 없다)
+      const gz = text(g.replace(/<title>[^<]*<\/title>/g, '')), sw = it.swaps, same = !sg.cycle && sw.every((x, k) => !k || sw[k - 1].token_out === x.token_in) && sw[0].token_in === sw[sw.length - 1].token_out;
+      assert.equal(gz.includes('출발 토큰 차이'), same, `${it.n} diff box`);
+      if (same) {
+        const d = BigInt(sw[sw.length - 1].raw_out) - BigInt(sw[0].raw_in), sign = d > 0n ? '\\+' : d < 0n ? '−' : '';
+        assert(new RegExp(`출발 토큰 차이 ${d === 0n ? '0' : sign + '[\\d.,]+'} \\S+가스비 [\\d.,]+ ETH`).test(gz) && g.includes('fill="#F6F7F9"') && !g.includes('fill="#FFF8F1"'), `${it.n} diff box rows`);
+      }
+      if (!sg.cycle) assert(!gz.includes('순이익') && !gz.includes('순증가') && !/아비트라지/.test(gz), `${it.n} no verdict words`);
+      const gv = text(g.replace(/<title>[^<]*<\/title>/g, ''));   // 눈에 보이는 글 (툴팁 제외)
+      assert(!g.includes('그릴 스왑이 없음') && !gv.includes('주황 =') && !gv.includes('강조하지 않음') && !gv.includes('접힌 표') && (it.undecoded_swaps.length > 0 || !/로그 #\d+ ·/.test(gv)), `${it.n} no legend, no market/log text above arrows`);
+      assert(g.includes('<title>') && (g.match(/<rect [^>]*fill="transparent"><title>[^<]*로그 #\d+ · /g) || []).length === legs, `${it.n} arrow tooltips`);
+      assert(!text(g).includes('번 교환') && !text(g).includes('읽지 못한 기록') && !text(g).includes('로 시작해') && !g.includes('rx="14"'), `${it.n} no conclusion line`);
+    } else {
+      const tn = it.transfers.filter(t => [t.sender, t.recipient].some(a => a === it.sender || a === it.to)).length, gt = text(g.replace(/<title>[^<]*<\/title>/g, ''));
+      assert.equal((g.match(/<line /g) || []).length, Math.min(6, tn), `${it.n} move edges`);
+      assert(gt.includes(it.transfers.length ? `스왑 없음 · 토큰 이동 ${it.transfers.length}번` : '스왑·토큰 이동 없음') && !gt.includes('둥근 칸') && !gt.includes('읽지 못한') && !g.includes('stroke-dasharray'), `${it.n} move line`);
+      assert.equal((g.match(/rx="14"/g) || []).length, 2 * Math.min(6, tn), `${it.n} pills`);
+    }
     seen[sg.status] = (seen[sg.status] || 0) + 1;
     assert(!/href="#\/(?!review)/.test(h), `${it.n} links to another screen`);
     assert(h.includes(`tx:${it.tx}`) && h.includes('Basescan 에서 열기'));
     assert(h.includes('L2 실행비') && h.includes('L1 데이터비'));
     assert.equal((h.match(/<tr><td class="num">\d+<\/td><td class="num">#/g) || []).length, it.swaps.length);   // 스왑 순서 행
     assert.equal((h.match(/<tr><td class="num">#\d+<\/td>/g) || []).length, it.transfers.length);             // 토큰 이동 행
-    assert(h.includes(`<summary>스왑 순서 ${it.swaps.length}건 보기`) && h.includes(`<summary>토큰 이동 ${it.transfers.length}건 보기</summary>`), `${it.n} folds`);
+    // 거래 요약 카드: 접힌 <details> 하나, 펼치면 네 묶음이 순서대로
+    const txh = h.slice(h.lastIndexOf('<details', at('rv-tx')));
+    assert(txh.startsWith('<details class="rules-d" id="rv-tx"') && !txh.includes('class="pn"') && !h.slice(0, at('rv-tx')).includes('거래 요약') && !h.slice(0, at('rv-tx')).includes('블록 #'), `${it.n} summary line moved into the fold`);
+    assert(['보낸 EOA', '호출 컨트랙트', it.tx, it.id, '가스비'].every(x => txh.includes(x)), `${it.n} fold has sender, contract, hash, id, gas`);
+    const hd = h.slice(0, at('rv-suggest')), hs = h.slice(at('rv-suggest'), at('rv-graph'));
+    assert(!hd.includes('· RV') && !hd.includes(ctx.short(it.tx)) && hd.includes(`<h1>${it.n}</h1>`) && hd.includes('Basescan 에서 열기'), `${it.n} short header`);
+    assert(!hs.includes('가스 뺀 순이익') && !hs.includes('맞는지 Basescan') && !hs.includes('실패한 거래'), `${it.n} no duplicate head text`);
+    assert(!h.includes('기준 <span class="mono">docs/LABEL_GUIDE.md</span>') || fm.indexOf('판단 순서') < fm.indexOf('docs/LABEL_GUIDE.md'), `${it.n} guide line only inside the fold`);
+    assert.equal((txh.match(/<details/g) || []).length, 1, `${it.n} one fold`);
+    assert(txh.includes(`<summary>자세히 보기 (스왑 ${it.swaps.length}건 · 토큰 이동 ${it.transfers.length}건)</summary>`), `${it.n} fold summary`);
+    const heads = ['거래 요약', `스왑 순서 ${it.swaps.length}건`, `토큰 이동 ${it.transfers.length}건`, '이벤트와 보낸 쪽 순변화'].map(x => txh.indexOf(`margin-bottom:6px">${x}`));
+    assert(heads.every(x => x > 0) && heads.every((x, k) => !k || x > heads[k - 1]), `${it.n} fold order`);
+    // 폼 카드: 다른 저장 방법과 판단 순서는 같은 줄의 작은 <details> 두 개
+    assert(/<div[^>]*>\s*<details><summary[^>]*>판단 순서/s.test(fm) && !fm.includes('class="rules-d"'), `${it.n} inline folds`);
     assert(!h.includes('undefined') && !h.includes('NaN'), it.n);
     assert(h.includes('value="정"'));   // 목록에서 적은 이름이 폼에 들어간다
-    if (i === 0) assert(h.includes('#/review/R02') && !h.includes('#/review/R00'));
+    const ordIds = [...review.items.filter(x => suggestions.items[x.tx].status === 'arbitrage_validated'), ...review.items.filter(x => suggestions.items[x.tx].status !== 'arbitrage_validated')].map(x => x.n), oi = ordIds.indexOf(it.n);
+    assert.equal(h.includes(`href="#/review/${ordIds[oi + 1]}"`), oi + 1 < ordIds.length, `${it.n} next`);   // 이전·다음은 보는 순서를 따른다
+    assert.equal(h.includes(`href="#/review/${ordIds[oi - 1]}"`), oi > 0, `${it.n} prev`);
   }
   assert.deepEqual(seen, { arbitrage_validated: 59, not_arbitrage: 29, hold: 30 });
   // V4 다리: 시장 주소(PoolManager)와 풀 id 를 함께 적는다 (같은 PoolManager 의 다른 풀이 구별된다)
@@ -131,7 +176,21 @@ const tick = () => new Promise(r => setTimeout(r, 0));
   // 제안 자료가 없는 거래도 화면이 깨지지 않는다
   ctx.noSg = { ...review.items[0], tx: '0x' + '0'.repeat(64) };
   assert(text(run('rvItemHtml(noSg, empty)')).includes('이 거래의 제안 자료가 없습니다'));
-  // 가짜 거래: 스왑 0건 + 해석 못 한 로그 1건 -> '그릴 스왑이 없음'과 흐린 로그 상자
+  // 스왑이 없는 거래 (R02: 토큰 이동 1건): 주소는 완전히 둥근 회색 알약(한 줄, 주소는 mono), 화살표 위에 토큰과 양
+  const gtxt = h => text(h.replace(/<title>[^<]*<\/title>/g, ''));
+  const r02 = review.items.find(x => x.n === 'R02'), r02h = run('rvMoveGraphHtml(' + JSON.stringify(r02) + ')');
+  assert(gtxt(r02h).startsWith('스왑 없음 · 토큰 이동 1번') && !gtxt(r02h).includes('둥근 칸') && !gtxt(r02h).includes('읽지 못한') && text(r02h).includes('USDC 9.913'));
+  assert(r02h.includes('rx="14" fill="#F3F4F6" stroke="#ABB3BF"') && r02h.includes('<tspan font-family="ui-monospace') && !/<rect[^>]*rx="7"/.test(r02h));
+  assert.equal((r02h.match(/<text /g) || []).length, 3);   // 알약 두 개(한 줄씩) + 화살표 위 토큰·양
+  assert(/호출된 컨트랙트 0x2f59…b102/.test(gtxt(r02h)) && /주소 0x6a2b…f898/.test(gtxt(r02h)));
+  // 보낸 사람 이름표, 보낸 쪽과 무관한 이동은 '그 밖의 이동 N건' 한 줄, 화살표는 6개까지, 이동 0건이면 한 줄
+  const tr = (a, b, i) => ({ i, token: r02.transfers[0].token, sender: a, recipient: b, raw: '1000000' }), O = '0x' + 'a'.repeat(40);
+  ctx.nsw = { ...r02, transfers: [tr(r02.sender, r02.to, 1), tr(O, O.replace(/a/g, 'b'), 2), ...Array.from({ length: 8 }, (_, k) => tr(r02.to, O, 3 + k))] };
+  const nh = run('rvMoveGraphHtml(nsw)'), nt = gtxt(nh);
+  assert.equal((nh.match(/<line /g) || []).length, 6);
+  assert(nt.includes('스왑 없음 · 토큰 이동 10번') && nt.includes('보낸 사람') && nt.includes('호출된 컨트랙트') && nt.includes('그 밖의 이동 4건'));   // 무관 1 + 6개 넘는 3
+  assert.equal(gtxt(run('rvMoveGraphHtml({ ...nsw, transfers: [] })')), '스왑·토큰 이동 없음');
+  // 가짜 거래: 스왑 0건 + 해석 못 한 로그 1건 -> 원본의 rvGraphHtml 은 '그릴 스왑이 없음'과 흐린 로그 상자
   ctx.bare = { ...review.items[0], tx: '0x' + '1'.repeat(64), swaps: [], undecoded_swaps: [{ i: 7, kind: 'uniswap_v4' }] };
   const bh = run("rvGraphHtml(bare, { status: 'hold', reasons: ['undecoded_swaps_or_events'], cycle: null, money: null })");
   assert(bh.includes('그릴 스왑이 없음') && bh.includes('로그 #7 · Uniswap V4') && bh.includes('opacity="0.7"'));
@@ -154,7 +213,32 @@ const tick = () => new Promise(r => setTimeout(r, 0));
     assert.equal(lineYs(gh), (gh.match(/<line /g) || []).length, `${it.n} narrow: one arrow per row`);
     assert(svgW(gh) <= 360, `${it.n} narrow width`);
   }
+  // 차이 상자: R06 은 +0.00001911 (raw 로 계산), 줄면 −, 같으면 0, 토큰이 다르거나 이어지지 않으면 없음
+  const r06 = review.items.find(x => x.n === 'R06');
+  assert(/출발 토큰 차이 \+0\.00001911 WETH가스비 0\.000009086 ETH/.test(gtxt(run('(it => rvGraphHtml(it, RV_SG[it.tx]))(' + JSON.stringify(r06) + ')'))));
+  const flip = (f) => { const sw = r06.swaps.map((x, k, a) => k === a.length - 1 ? f(x) : x); ctx.fl = { ...r06, swaps: sw }; return gtxt(run('rvGraphHtml(fl, RV_SG[fl.tx])')); };
+  assert(/출발 토큰 차이 −0\.0000\d+ WETH/.test(flip(x => ({ ...x, raw_out: String(BigInt(r06.swaps[0].raw_in) - 5n * 10n ** 12n) }))));
+  assert(/출발 토큰 차이 0 WETH/.test(flip(x => ({ ...x, raw_out: r06.swaps[0].raw_in }))));
+  assert(!flip(x => ({ ...x, token_out: r06.swaps[1].token_out })).includes('출발 토큰 차이'));
+  assert(!gtxt(run('rvGraphHtml({ ...fl, swaps: fl.swaps.slice(0, 2) }, RV_SG[fl.tx])')).includes('출발 토큰 차이'));
+  // 좁은 폭의 토큰 이동 그래프: 알약 / 아래 화살표 옆에 토큰·양 / 알약, 12px 이상, 줄여 그리지 않는다
+  const r02n = run('rvMoveGraphHtml(' + JSON.stringify(r02) + ')');
+  const pys = [...r02n.matchAll(/<rect x="[\d.]+" y="([\d.]+)" width="190" height="28" rx="14"/g)].map(m => +m[1]);
+  assert.equal(pys.length, 2); assert(pys[1] > pys[0] + 28, 'second pill is below the first');
+  assert(svgW(r02n) <= 320 && (r02n.match(/font-size="(\d+(\.\d+)?)"/g) || []).every(f => +f.match(/"([\d.]+)"/)[1] >= 12), 'narrow move graph: not shrunk, text >= 12px');
+  assert(gtxt(r02n).includes('USDC 9.91304') && (r02n.match(/<line /g) || []).length === 1 && r02n.includes('<line x1="107" y1="29" x2="107"'));
+
   delete main.clientWidth; delete ctx.innerWidth;
+  // 폼: 라벨 pill 3개는 한 줄 flex 줄(.rv-pills), 이름·저장은 같은 줄(.rv-save), 제안 카드의 안내는 좁은 폭에서 숨기는 클래스
+  ctx.it = review.items[0];
+  const fh = run('rvItemHtml(it, empty)');
+  assert(fh.includes('class="rv-pills"') && (fh.match(/class="rv-pill big"/g) || []).length === 3 && fh.includes('class="rv-save"') && !fh.includes('rv-hint') && !fh.includes('라벨 남기기</b>') && !fh.includes('맞는지 Basescan'));
+  const fail = run('rvItemHtml({ ...it, status: 0 }, empty)');
+  assert(fail.slice(fail.indexOf('id="rv-suggest"'), fail.indexOf('id="rv-graph"')).includes('실패한 거래') && !fh.includes('실패한 거래'));
+  const css = fs.readFileSync(path.join(__dirname, 'app/styles.css'), 'utf8'), narrowCss = css.slice(css.indexOf('@media (max-width: 560px)'));
+  assert(/\.rv-page \.side \{ display:none; \}/.test(narrowCss) && narrowCss.includes('.rv-pills .rv-pill.big { flex:1 1 0;') && narrowCss.includes('height:44px') && narrowCss.includes('.rv-save { margin-left:0; width:100%; flex-wrap:nowrap; }'));
+  assert(!/\.rv-page[^{]*\{[^}]*\}/.test(css.slice(0, css.indexOf('@media (max-width: 560px)'))));   // 메뉴 띠 숨김은 좁은 폭에만
+  assert(fs.readFileSync(path.join(__dirname, 'app/js/10-router.js'), 'utf8').includes("classList.toggle('rv-page', parts[0] === 'review')"));
   // 짧은 수량: 유효숫자 약 6자리
   assert.equal(run("rvShort('1000000000000000000', 18)"), '1');
   assert.equal(run("rvShort('182241474294415234020212290', 18)"), '182,241,474');
@@ -180,33 +264,63 @@ const tick = () => new Promise(r => setTimeout(r, 0));
   run('renderReview(null)');
   const lt = text(main.innerHTML);
   assert.equal((main.innerHTML.match(/data-href="#\/review\/R\d+"/g) || []).length, 118);
-  assert(lt.includes('0/118 저장') && lt.includes('13,251건') && !lt.includes('정답셋') && !lt.includes('검증기 결과') && lt.includes('사용 순서') && lt.includes('CSV 내려받기 (0건)') && lt.includes(`시드 ${review.seed}`));
+  assert(lt.includes('0/118 저장') && lt.includes('13,251건') && !lt.includes('정답셋') && !lt.includes('검증기 결과') && lt.includes('사용 순서') && !lt.includes('CSV') && !main.innerHTML.includes('rv-csv') && !main.innerHTML.includes('rv-unsent') && lt.includes(`시드 ${review.seed}`));
   assert(!lt.includes('아비트라지 검증') && !lt.includes('비아비트라지') && !main.innerHTML.includes('rv-saved'));  // 거래별 판단 값은 없다
+  // 목록: 아비트라지 제안 건 59건이 먼저, 나머지 59건은 '선택' 묶음. 번호·주소는 그대로
+  const rowsN = [...main.innerHTML.matchAll(/data-href="#\/review\/(R\d+)"/g)].map(m => m[1]);
+  assert.deepEqual(rowsN, ordN);
+  assert(lt.includes('먼저 볼 것 59건 / 선택 59건') && lt.includes('선택 (시간이 남으면) 59건') && main.innerHTML.indexOf('먼저 볼 것</b>') < main.innerHTML.indexOf('data-href') && main.innerHTML.indexOf('선택 (시간이 남으면)</b>') > main.innerHTML.indexOf(`data-href="#/review/${ordN[58]}"`) && main.innerHTML.indexOf('선택 (시간이 남으면)</b>') < main.innerHTML.indexOf(`data-href="#/review/${ordN[59]}"`));
+  assert.equal(run(`rvNextHash(RV.items.find(x => x.n === '${ordN[117]}'))`), '/review');   // 마지막이면 목록
+  assert(lt.includes('검토 · 라벨 남기기') && !lt.includes('정답 라벨'));
   assert.equal(requests[0][0], '/api/review/status');   // 서버 상태 확인 (응답 없음 → 안내 그대로)
   requests = [];
 
-  // 저장 흐름: 폼 값을 넣고 서버에 저장 (가짜 fetch)
-  const form = (label, note = '') => { els['input[name="rv-label"]:checked'] = label ? { value: label } : null; elem('#rv-liq').checked = false; elem('#rv-flash').checked = true; elem('#rv-note').value = note; elem('#rv-name').value = ' 정 '; elem('#rv-msg').textContent = ''; };
+  // 저장 흐름: 폼 값을 넣고 서버에 저장 (가짜 fetch). 청산·플래시론 열은 거래의 이벤트에서 자동으로 채운다
+  const form = (label, note = '') => { els['input[name="rv-label"]:checked'] = label ? { value: label } : null; elem('#rv-note').value = note; elem('#rv-name').value = ' 정 '; elem('#rv-msg').textContent = ''; };
   ctx.$ = s => s in els ? els[s] : elem(s);
+  const ev = it => ({ liquidation: it.events.liquidation.length ? 1 : 0, flash_loan: it.events.flash.length ? 1 : 0 });
+  // 자료의 118건에는 청산·플래시론 이벤트가 없다 (모두 0). 이벤트가 있는 가짜 거래로 자동 채움을 확인한다
+  assert(review.items.every(it => !ev(it).liquidation && !ev(it).flash_loan));
+  ctx.it0 = it0; ctx.evIt = { ...it0, events: { ...it0.events, liquidation: ['LiquidationCall'], flash: ['FlashLoan'] } };
+  els['input[name="rv-label"]:checked'] = { value: 'arbitrage' }; elem('#rv-note').value = ''; elem('#rv-name').value = '정';
+  assert.deepEqual(JSON.parse(JSON.stringify(run('rvForm(evIt)'))), { label: 'arbitrage', liquidation: true, flash_loan: true, note: '', labeler: '정' });
+  assert.deepEqual([run('rvBody(evIt, rvForm(evIt))').liquidation, run('rvBody(evIt, rvForm(evIt))').flash_loan], [1, 1]);
+  assert.deepEqual([run('rvBody(it0, rvForm(it0))').liquidation, run('rvBody(it0, rvForm(it0))').flash_loan], [0, 0]);
+  // 서버 상태를 모르면(파일·서버 없음)에도 단추는 '저장' 하나, 누르면 저장하지 않고 한 줄만. 이때 서버 상태를 한 번 물어본다
   run(`renderReview('${it0.n}')`);
-  assert(main.innerHTML.includes('id="rv-form"'));
-  form('');
-  els['#rv-send'].listeners.click();
-  assert.equal(els['#rv-msg'].textContent, '라벨을 하나 고르세요.');
-  run('rvServer = { enabled: true, open: false }');   // 닫힌 서버로 확인된 상태 (상태를 모르면 보내 보고 서버 답을 보여 준다)
+  assert(main.innerHTML.includes('<button class="btn" id="rv-send">저장</button>') && !/rv-local|rv-draft|rv-other|CSV/.test(main.innerHTML));
+  await tick();
+  assert.equal(requests[0][0], '/api/review/status');
+  requests = [];
   form('arbitrage');
-  els['#rv-send'].listeners.click();   // 토큰 없음
-  assert(els['#rv-msg'].textContent.includes('검토 토큰이 없습니다') && !requests.length);
+  els['#rv-send'].listeners.click();
+  assert.equal(els['#rv-msg'].textContent, '지금은 저장할 수 없습니다');
+  assert(!requests.length && !JSON.parse(store['radius-review-v1'] || '{"done":{}}').done[it0.tx]);   // 요청도, 로컬 확정도 없다
+  // 서버가 켜져 있어도 닫혀 있고 토큰이 없으면 같은 문구
+  run('rvServer = { enabled: true, open: false }');
+  run(`renderReview('${it0.n}')`);
+  assert(main.innerHTML.includes('<button class="btn" id="rv-send">저장</button>'));
+  ctx.it = it0;
+  form('arbitrage');
+  els['#rv-msg'].textContent = '';
+  els['#rv-send'].listeners.click();
+  assert.equal(els['#rv-msg'].textContent, '지금은 저장할 수 없습니다');
+  assert(!requests.length);
   run("rvToken = 'tok'");
+  run(`renderReview('${it0.n}')`);   // 토큰이 있으면 같은 '저장' 단추가 서버로 보낸다
+  const fm0 = main.innerHTML;
+  assert(fm0.includes('<button class="btn" id="rv-send">저장</button>') && !fm0.includes('서버에 저장'));
+  assert(!/<details[^>]* open/.test(fm0));
+  assert(!text(fm0).includes('토큰을 넣은 뒤') && text(fm0).includes('저장하면 고칠 수 없습니다'));
   replies.push([503, { error: '이 서버는 검토 라벨 저장이 꺼져 있습니다', disabled: true }]);
   els['#rv-send'].listeners.click();
   await tick(); await tick();
-  assert(els['#rv-msg'].textContent.includes('꺼져 있습니다') && els['#rv-msg'].textContent.includes('HTTP 503'));
+  assert(els['#rv-msg'].textContent.includes('꺼져 있습니다') && els['#rv-msg'].textContent.includes('HTTP 503') && !els['#rv-msg'].textContent.includes('CSV'));
   assert(!JSON.parse(store['radius-review-v1'] || '{"done":{}}').done[it0.tx]);
   const [url, opt] = requests[0];
   assert.equal(url, '/api/review');
   assert.equal(opt.headers['X-Review-Token'], 'tok');
-  assert.deepEqual(JSON.parse(opt.body), { id: it0.id, tx_hash: it0.tx, label: 'arbitrage', liquidation: 0, flash_loan: 1, note: '', labeler: '정', guide_version: review.guide_version });
+  assert.deepEqual(JSON.parse(opt.body), { id: it0.id, tx_hash: it0.tx, label: 'arbitrage', ...ev(it0), note: '', labeler: '정', guide_version: review.guide_version });
   replies.push([201, { ok: true, record_id: 'r-1', reviewed_at: '2026-11-14T00:00:00Z' }]);
   els['#rv-send'].listeners.click();
   await tick(); await tick();
@@ -214,57 +328,31 @@ const tick = () => new Promise(r => setTimeout(r, 0));
   assert.equal(saved.done[it0.tx].channel, 'server');
   assert.equal(saved.done[it0.tx].record_id, 'r-1');
   assert.equal(saved.name, '정');
-  assert(routed > 0);
+  assert.equal(ctx.location.hash, `/review/${nextN(it0.n, [it0.n])}`);   // 저장하면 다음 미작성 건으로 간다
   assert(!JSON.stringify(saved).includes('tok'));        // 토큰은 브라우저 저장소에 남지 않는다
   // 저장한 거래는 다시 그리면 내 라벨만
   run(`renderReview('${it0.n}')`);
   assert(main.innerHTML.includes('rv-saved') && !main.innerHTML.includes('id="rv-form"'));
 
-  // 서버 없이: CSV 용으로 확정 → 내려받을 CSV 에 들어간다
+  // 연결 실패: 한 줄만, 저장 기록은 남지 않는다
   const it1 = review.items[1];
   run(`renderReview('${it1.n}')`);
   form('unclear', '로그를 다 못 읽음');
   replies.push(new Error('offline'));
   els['#rv-send'].listeners.click();
   await tick(); await tick();
-  assert(els['#rv-msg'].textContent.includes('연결하지 못했습니다'));
-  els['#rv-local'].listeners.click();
-  saved = JSON.parse(store['radius-review-v1']);
-  assert.equal(saved.done[it1.tx].channel, 'browser');
-  assert.match(saved.done[it1.tx].reviewed_at, /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/);
-  assert(toasts.some(t => t.includes('내려받지 않은 기록 1건')));
-  // 확정 뒤 저장 화면에 내려받기 단추, 목록에 남은 건수 경고
-  run(`renderReview('${it1.n}')`);
-  assert(text(main.innerHTML).includes('CSV 내려받기 (내려받지 않은 기록 1건)'));
-  run('renderReview(null)');
-  assert(text(main.innerHTML).includes('내려받지 않은 기록 1건') && main.innerHTML.includes('id="rv-unsent"'));
-  // 내려받으면 남은 건수가 0 이 된다 (내려받은 CSV 에는 두 기록 모두)
-  let blobs = [], clicks = 0;
-  ctx.Blob = function (parts) { blobs.push(parts.join('')); };
-  ctx.URL = { createObjectURL: () => 'blob:x' };
-  ctx.document.body = { appendChild() {} };
-  ctx.document.createElement = () => ({ click() { clicks++; }, remove() {} });
-  run('rvDownload()');
-  assert.equal(clicks, 1);
-  assert.equal(blobs[0].trim().split('\n').length, 3);
-  assert.equal(run('rvUnsent(rvLoad())'), 0);
-  run('renderReview(null)');
-  assert(!main.innerHTML.includes('id="rv-unsent"'));
-  ctx.both = [saved.done[it0.tx], saved.done[it1.tx]];
-  const out = run('rvCsv(both)').trim().split('\n');
-  assert.equal(out.length, 3);
-  assert(out[2].startsWith(`${it1.id},${it1.tx},unclear,0,1,로그를 다 못 읽음,정,`) && out[2].endsWith(',browser'));
-  // 초안: 확정 전 값만 저장, 목록 상태가 '초안'
+  assert(els['#rv-msg'].textContent === '서버에 연결하지 못했습니다' && !JSON.parse(store['radius-review-v1']).done[it1.tx]);
+  // 입력 중인 값은 목록 상태가 '입력 중'
   const it2 = review.items[2];
   run(`renderReview('${it2.n}')`);
   form('not_arbitrage', '돌아오지 않음');
-  els['#rv-draft'].listeners.click();
+  els['#rv-form'].listeners.input();
   saved = JSON.parse(store['radius-review-v1']);
   assert.equal(saved.drafts[it2.tx].label, 'not_arbitrage');
   assert(!saved.done[it2.tx]);
   run('renderReview(null)');
   const lt2 = text(main.innerHTML);
-  assert(lt2.includes('2/118 저장') && lt2.includes('서버에 저장') && lt2.includes('CSV 용 확정') && lt2.includes('초안'));
+  assert(lt2.includes('1/118 저장') && lt2.includes('서버에 저장') && lt2.includes('입력 중') && !lt2.includes('CSV'));
   // 입력하면 초안이 자동 저장되어, 다시 그려도(창 크기 변경·글꼴 로드) 값이 남는다
   const it3 = review.items[3];
   run(`renderReview('${it3.n}')`);
@@ -273,7 +361,8 @@ const tick = () => new Promise(r => setTimeout(r, 0));
   saved = JSON.parse(store['radius-review-v1']);
   assert.deepEqual([saved.drafts[it3.tx].label, saved.drafts[it3.tx].note], ['lp_redemption', '적던 메모']);
   run(`renderReview('${it3.n}')`);
-  assert(main.innerHTML.includes('value="lp_redemption" checked') && main.innerHTML.includes('>적던 메모</textarea>'));
+  assert(main.innerHTML.includes('value="lp_redemption" checked') && main.innerHTML.includes('value="적던 메모"'));
+  assert(main.innerHTML.includes('<details id="rv-more" open>') && main.innerHTML.includes('id="rv-note-wrap">'));   // 다른 라벨을 골랐고 메모가 있으니 펼쳐 둔다
   // 열린 모드(서버 REVIEW_OPEN): 토큰 칸이 숨겨지고, 토큰 없이도 저장 요청이 나간다 (헤더 없음)
   run("rvToken = ''");
   requests = [];
@@ -296,9 +385,30 @@ const tick = () => new Promise(r => setTimeout(r, 0));
   assert.equal(requests[0][0], '/api/review');
   assert(!('X-Review-Token' in requests[0][1].headers));
   assert.equal(JSON.parse(store['radius-review-v1']).done[it4.tx].record_id, 'r-9');
+  // 열린 모드로 확인된 상태에서는 토큰 없이도 '저장' 하나가 주 단추
+  run(`renderReview('${review.items[5].n}')`);
+  assert(main.innerHTML.includes('<button class="btn" id="rv-send">저장</button>') && !main.innerHTML.includes('검토 토큰') && !main.innerHTML.includes('토큰을 넣은 뒤'));
+  // 메모 칸: 판단 불가를 고르면 나타나고, 다른 라벨이면 '메모 추가'로만 연다
+  const memo = () => [els['#rv-note-wrap'].hidden, els['#rv-note-add'].hidden];
+  form('arbitrage'); els['#rv-form'].listeners.change();
+  assert.deepEqual(memo(), [true, false]);
+  form('unclear'); els['#rv-form'].listeners.change();
+  assert.deepEqual(memo(), [false, true]);
+  form('not_arbitrage'); els['#rv-form'].listeners.change();
+  assert.deepEqual(memo(), [true, false]);
+  els['#rv-note-add'].listeners.click();
+  assert.deepEqual(memo(), [false, true]);
+  // 판단 불가인데 메모가 비면 저장하지 않는다 (서버와 같은 규칙)
+  form('unclear'); ctx.it = review.items[5]; requests = [];
+  run('rvSend(it, false)');
+  assert(els['#rv-msg'].textContent.includes('이유') && !requests.length);
+  // 판단 불가로 저장해 둔 초안은 다시 열면 메모 칸이 보인다
+  const tmp = rvDraftHtml();
+  function rvDraftHtml() { ctx.it = review.items[6]; ctx.dr = { name: '정', drafts: { [review.items[6].tx]: { label: 'unclear', note: '', labeler: '정' } }, done: {} }; return run('rvItemHtml(it, dr)'); }
+  assert(tmp.includes('id="rv-note-wrap">') && tmp.includes('id="rv-note-add" class="muted" style="background:none;border:0;padding:0;font:inherit;font-size:12.5px;text-decoration:underline;cursor:pointer" hidden'));
   run('rvServer = null');
   // 망가진 저장소도 빈 값으로 읽는다
   store['radius-review-v1'] = '{not json';
-  assert.deepEqual(JSON.parse(JSON.stringify(run('rvLoad()'))), { name: '', drafts: {}, done: {}, exported: {} });
-  console.log('Review page: data without verifier status, suggestion and evidence graph, CSV, server and no-server paths passed');
+  assert.deepEqual(JSON.parse(JSON.stringify(run('rvLoad()'))), { name: '', drafts: {}, done: {} });
+  console.log('Review page: data without verifier status, suggestion and evidence graph, single save button, server and no-server paths passed');
 })().catch(e => { console.error(e); process.exit(1); });

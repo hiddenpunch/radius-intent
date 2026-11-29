@@ -1363,7 +1363,7 @@ CLI: `export_calibration.py [--root DIR] [출력]`.
 | 단계 | 입력 | 처리 | 출력 | 파일 |
 | --- | --- | --- | --- | --- |
 | 1. 검토 대상 고르기·해석 | `direct_evidence/random300_v2/results.json`, `model/hold_ranking_v2.json`, 기존 원문 캐시 | 네 층(59/29/15/15)을 고르되 보류 두 층만 송신 주소당 층마다 3건 이내로 제한하고, 영수증·블록 원문에서 토큰 이동·스왑 순서·가스비·이벤트를 뽑는다(판정은 하지 않는다). 검증기 v2 결과에서 고른 거래의 상태·근거 7개·사유·순환을 따로 옮긴다 | `mockup-data/review_items.json`, `mockup-data/review_suggestions.json`, `radius-data/review/{review_list.csv, review_key.json, run.json, cache/}` | `data-pipeline/review_items.py` |
-| 2. 라벨 남기기 | `review_items.json`, `review_suggestions.json` | 화면 위쪽에 프로그램의 제안(검증기 v2 상태를 라벨 값으로 옮긴 말, 근거 7개, 사유, 순환·순이익·가스)과 근거 그래프를 보여 주고, 검토자가 원문으로 확인해 라벨을 고른다. 라벨은 미리 고르지 않는다. 층·모델 점수는 어디에도 없다 | 서버 기록 1줄 또는 브라우저의 확정 기록 | `mockup-data/app/js/76-review.js` |
+| 2. 라벨 남기기 | `review_items.json`, `review_suggestions.json` | 화면 위쪽에 프로그램의 제안(검증기 v2 상태를 라벨 값으로 옮긴 말, 근거 7개, 사유, 순환·순이익·가스)과 근거 그래프를 보여 주고, 검토자가 원문으로 확인해 라벨을 고른다. 라벨은 미리 고르지 않는다. 층·모델 점수는 어디에도 없다 | 서버 기록 1줄 (브라우저에는 저장 완료 표시만) | `mockup-data/app/js/76-review.js` |
 | 3. 저장 | 라벨 1건(JSON) | 토큰·입력 검증 후 그날 파일 끝에 한 줄 추가 | `site-server/state/reviews/<UTC 날짜>.jsonl` | `site-server/server.py`, `data-pipeline/review_labels.py` |
 | 4. 내보내기 | 저장된 기록 전체 | CSV 로 바꾼다 | CSV (`review_labels.COLUMNS`) | `server.py` `GET /api/review/export`, 화면의 'CSV 내려받기' |
 | 5. 채점 | CSV, `review_key.json` | 층별 라벨 분포, 검증 통과 층의 사람 기준 정밀도(Wilson 구간과 Clopper-Pearson 한쪽 95% 하한), 해당 없음 층에서 사람이 arbitrage 라고 한 건수와 그 비율의 한쪽 95% 상한, 보류 모델 상위 대 무작위의 비율 차이(Fisher), 검토자 간 일치·kappa. 라벨 0건이면 '검토 대기'. 늘 '제안을 본 검토라 독립 판정이 아니다' 주의를 싣고, 지금 판이 아닌(`label-guide-v1`) 기록은 세지 않는다 | `radius-data/review/review_eval.json` | `data-pipeline/review_eval.py` |
@@ -1453,21 +1453,20 @@ CLI: `python3 data-pipeline/review_eval.py --labels CSV --key radius-data/review
 | 함수 | 설명 |
 | --- | --- |
 | `rvUnits(raw, dec)` | 원시 수량을 자르지 않은 소수로. 자릿수를 모르면 원시 단위 |
-| `rvLoad()`, `rvKeep(s, quiet)` | 브라우저 저장소 `radius-review-v1` = `{name, drafts, done, exported}`. 초안·확정 기록과 내려받은 기록 표시(`exported[tx]` = 내려받은 기록의 `reviewed_at`)만 둔다. 토큰은 두지 않는다. `quiet` 이면 저장 실패 알림을 띄우지 않는다(자동 초안용) |
-| `rvUnsent(s)` | 'CSV 용으로 확정'했지만 아직 내려받지 않은 기록 수. 목록 경고, 확정 알림, 저장 화면의 내려받기 단추에 쓴다 |
+| `rvLoad()`, `rvKeep(s, quiet)` | 브라우저 저장소 `radius-review-v1` = `{name, drafts, done}`. 입력 중인 값(`drafts`)과 서버 저장에 성공한 건의 완료 표시(`done`)만 둔다. 토큰은 두지 않는다. `quiet` 이면 저장 실패 알림을 띄우지 않는다(자동 저장용) |
 | `rvCheck(f)` | 서버 `validate` 와 같은 규칙으로 폼 값을 검사 (메모·이름의 제어 문자, 짝 없는 서로게이트, 이름의 탭 포함) |
 | `rvBody(it, f)` | `POST /api/review` 본문 |
-| `rvCsv(records)` | `review_items.json` 의 `columns` 순서 CSV. `=`, `+`, `-`, `@` 로 시작하는 셀 앞에 `'` (`review_labels.to_csv` 와 같음) |
-| `rvDownload()` | 확정 기록 전체를 CSV 로 내려받고 `exported` 에 표시한다 |
-| `rvSuggestHtml(it)` | 프로그램의 제안(`review_suggestions.json`)과 근거 그래프를 카드 하나로: '제안: <라벨 이름>'(검증기 상태 → 라벨 값 `RV_SG_STATUS`, 보류는 판단 불가)과 한 줄 요약(통과면 가스 뺀 순이익, 보류·해당 없음이면 이유 `rvWhy`: 근거 사유는 상태별로 세고 미충족·대안 정황은 이름까지, 그 밖의 사유는 `deReason`), 근거 7개 칩(이름·짧은 상태 `RV_CHIP`, 상태 색은 `DE_GATE_ST`, 설명 `DE_GATE_TEXT` 는 `title`), 그 아래 근거 그래프. 제안 자료가 없으면 그렇다고만 적는다 |
-| `rvGraphHtml(it, sg)` | 근거 그래프(SVG 글자열, 라이브러리 없음). 토큰이 네모, 스왑이 화살표(위: 시장·로그 번호·종류, 아래: 넣은 양 → 받은 양). 통과면 순환 다리를 주황색으로 맨 위에 그리고 끝에 순증가·가스비·가스 뺀 순이익 상자를 붙인다(폭이 모자라면 다음 줄). 순환 밖 스왑(로그 순서로 이어지는 것끼리 묶음, `rvChains`)과 해석하지 못한 스왑 로그는 흐리게 그린다. 보류·해당 없음은 강조 없이 그린다. 가로 스크롤 대신 줄바꿈: 이어지는 스왑은 한 줄에 화살표 3개까지(그릴 폭 `rvGraphWidth()` 가 좁으면 더 적게), 짧은 묶음은 폭이 남으면 한 줄에 나란히. 해석한 스왑이 없으면 '그릴 스왑이 없음' |
+| `rvSuggestHtml(it)` | 프로그램의 제안(`review_suggestions.json`)과 근거 그래프를 카드 하나로: '제안: <라벨 이름>'(검증기 상태 → 라벨 값 `RV_SG_STATUS`, 보류는 판단 불가)과 한 줄 요약(보류·해당 없음이면 이유 `rvWhy`: 근거 사유는 상태별로 세고 미충족·대안 정황은 이름까지, 그 밖의 사유는 `deReason`. 통과면 순이익이 그래프 요약 상자에 있어 머리에는 없다. 거래가 실패(status 0)면 머리에 '실패한 거래' 표시, 성공이면 표시 없음), 근거 칩(7개 모두 충족이면 '근거 7개 모두 충족' 칩 하나, 아니면 충족 안 된 근거만 칩으로 두고(확인 못 한 근거가 3개 이상이면 '확인 못 한 근거 N개' 한 칩, 미충족·대안 정황은 개별 칩) 나머지는 '충족 N개'로 묶는다. 근거 이름·설명은 `title`), 그 아래 근거 그래프(스왑이 있으면 `rvGraphHtml`, 없으면 `rvMoveGraphHtml`). 제안 자료가 없으면 그렇다고만 적는다 |
+| `rvGraphHtml(it, sg)` | 근거 그래프(SVG 글자열, 라이브러리 없음). 토큰이 네모, 스왑이 화살표(아래: 넣은 양 → 받은 양. 시장·풀·로그 번호·종류는 화살표 `<title>` 툴팁에만 있다). 통과면 순환 다리를 주황색으로 맨 위에 그리고 끝에 순증가·가스비·가스 뺀 순이익 상자를 붙인다(폭이 모자라면 다음 줄). 순환 밖 스왑(로그 순서로 이어지는 것끼리 묶음, `rvChains`)과 해석하지 못한 스왑 로그는 흐리게 그린다. 보류·해당 없음은 강조 없이 그린다. 순환이 아니어도 스왑이 한 줄로 이어지고 첫 스왑의 넣은 토큰과 마지막 스왑의 받은 토큰이 같으면(15건) 같은 자리에 회색 점선 상자 두 줄: `출발 토큰 차이 +0.00001911 WETH`(raw 를 BigInt 로 뺌, 줄면 `−`, 같으면 `0`)와 `가스비`. 순이익·아비트라지 말은 쓰지 않는다. 토큰이 다르거나 이어지지 않으면 상자 없음. 가로 스크롤 대신 줄바꿈: 이어지는 스왑은 한 줄에 화살표 3개까지(그릴 폭 `rvGraphWidth()` 가 좁으면 더 적게), 짧은 묶음은 폭이 남으면 한 줄에 나란히. 해석한 스왑이 없으면 '그릴 스왑이 없음'. 범례 줄은 없다 |
+| `rvMoveGraphHtml(it)` | 스왑이 없는 거래(118건 중 12건)의 토큰 이동 그래프(원본에는 없던 것). 위에 `스왑 없음 · 토큰 이동 N번`(없으면 `스왑·토큰 이동 없음`), 주소가 완전히 둥근 옅은 회색 알약(한 줄 `보낸 사람\|호출된 컨트랙트\|주소 0x6a2b…f898`, 주소는 mono), 토큰 이동이 화살표(위에 토큰과 양). 보낸 쪽(보낸 사람·호출된 컨트랙트)이 낸 것·받은 것만 6개까지, 나머지는 `그 밖의 이동 N건`. 폭이 모자라면 줄여 그리지 않고 알약 / 아래 화살표 옆에 토큰·양 / 알약 으로 세로로 쌓는다 |
 | `rvShort(raw, dec)` | 그래프용 짧은 수량(유효숫자 약 6자리). 정확한 값은 SVG `<title>` 과 표에 있다 |
-| `rvTxHtml(it)` | 거래 요약 한 줄(성공 여부·블록·시각·보낸 EOA·호출 컨트랙트·가스비)과, 기본으로 닫힌 `<details>`: 나머지 요약 항목(거래 순번·함께 보낸 ETH·호출 함수·L2/L1 가스비), 스왑 순서, 토큰 이동, 이벤트·보낸 쪽 순변화 |
-| `rvFormHtml(it, f)` | 라벨 폼. 라벨 선택지 한 줄(설명은 `title`), 청산·플래시론·검토자 이름, 메모, 저장 단추. 판정 순서·네 조건은 접어 둔다 |
-| `rvSavedHtml(it, rec, unsent)` | 저장한 뒤: 내 라벨과 저장 경로. 프로그램의 제안은 위쪽에 그대로 있다 |
+| `rvTxHtml(it)` | 카드 없이 기본으로 닫힌 `<details id="rv-tx">` 하나('자세히 보기 (스왑 N건 · 토큰 이동 M건)')만 폼 아래에 둔다. 거래 요약 한 줄은 없고, 펼치면 차례로 요약 항목(실행 결과·거래 해시와 id·거래 순번·블록·시각·보낸 EOA·호출 컨트랙트·함께 보낸 ETH·호출 함수·L2/L1 가스비), 스왑 순서, 토큰 이동, 이벤트·보낸 쪽 순변화 |
+| `rvFormHtml(it, f)` | 라벨 폼 한 줄(좁으면 두 줄, 위에 '라벨 남기기 · 기준' 줄은 없고 기준 문서·버전은 접힌 '판단 순서와 아비트라지의 네 조건' 첫 줄). 큰 선택지 3개(아비트라지·아비트라지 아님·판단 불가)와 접힌 '다른 라벨'(청산·유동성 회수), 검토자 이름, 저장 단추. 청산·플래시론 체크박스는 없다(`rvForm` 이 `it.events` 에서 채움). 메모는 판단 불가를 고르면 나타나고, 다른 라벨이면 '메모 추가'로 연다. 단추는 환경과 관계없이 '저장' 하나뿐이다(CSV 확정·초안 저장·'다른 저장 방법'은 없다). 서버 저장이 불가한 환경(서버 없음, file://, 꺼짐, 토큰 없음)에서 누르면 저장하지 않고 `지금은 저장할 수 없습니다` 한 줄만 보인다. 좁은 폭(560px 이하)에서는 라벨 pill 3개가 한 줄에 같은 폭(높이 44px, 선택은 배경색으로 표시)이고, 검토자 이름 input 과 저장 버튼이 한 줄이며, 위쪽 메뉴 띠(`body.rv-page` 일 때, `10-router.js` 가 `#/review*` 에서만 붙임)는 숨긴다. 판정 순서·네 조건은 접힌 작은 `<details>` 로 둔다 |
+| `rvSavedHtml(it, rec)` | 저장한 뒤: 내 라벨과 서버 저장 시각. 프로그램의 제안은 위쪽에 그대로 있다 |
+| `rvOrder()` | 보는 순서: 프로그램의 제안이 아비트라지(`arbitrage_validated`)인 건 59건을 먼저, 나머지 59건은 '선택 (시간이 남으면)'. 건 번호(R01…)와 URL 은 그대로. 이전·다음 단추와 저장 뒤 자동 이동(`rvNextHash`: 이 순서에서 다음 미작성 건, 없으면 다음, 마지막이면 목록)이 따른다 |
 | `rvItemHtml(it, s)` | 확정 기록이 없으면 `rvSuggestHtml + rvFormHtml + rvTxHtml`, 있으면 `rvSuggestHtml + rvSavedHtml + rvTxHtml`. 라벨 선택지는 미리 고르지 않는다 |
-| `rvSend(it, local)` | `local` 이면 `channel=browser` 로 확정. 아니면 토큰을 헤더에 넣어 `POST /api/review`, 201 이면 `channel=server` 로 확정, 그 밖은 오류 문구와 'CSV 용으로 확정' 안내 |
-| `renderReview(n)` | `n` 이 없으면 목록(사용 순서, 이름·토큰 입력, 서버 상태, CSV 내려받기, 내려받지 않은 기록 경고, `n/118 저장`, 118행), 있으면 그 거래. 폼에 입력할 때마다(`input`·`change`) 초안을 조용히 저장해, 창 크기 변경·글꼴 로드로 화면을 다시 그려도(`99-boot.js`) 값이 남는다 |
+| `rvSend(it)` | `rvCanServer()` 가 거짓이면 `지금은 저장할 수 없습니다` 한 줄만. 아니면 토큰을 헤더에 넣어 `POST /api/review`, 201 이면 `channel=server` 로 완료 표시, 그 밖은 오류 문구 한 줄. 저장에 성공하면 다음 미작성 건(없으면 다음 번호, 마지막이면 목록)으로 이동 |
+| `renderReview(n)` | `n` 이 없으면 목록(사용 순서, 이름·토큰 입력, 서버 상태, `n/118 저장`, 118행), 있으면 그 거래. 폼에 입력할 때마다(`input`·`change`) 입력 값을 조용히 저장해, 창 크기 변경·글꼴 로드로 화면을 다시 그려도(`99-boot.js`) 값이 남는다 |
 
 공유 파일 변경: `00-core.js` 사이드바 한 줄('프로그램 제안 표시'), `10-router.js` 경로 한 줄, `build_mockup.py` `data["review"]`·`data["reviewSuggestions"]`(단일 템플릿 story.html 에는 싣지 않음).
 
@@ -1498,7 +1497,7 @@ CLI: `python3 data-pipeline/review_eval.py --labels CSV --key radius-data/review
 | 메모·이름 길이 | 500, 40 | 자 | `review_labels.py:24`, `76-review.js:18` | 탐색값, 근거 없음 |
 | 요청 본문 상한 | 4096 | 바이트 | `server.py:359` | 라벨 1건(메모 500자 한글 1500바이트) 여유. 탐색값 |
 | 하루 저장 한도 | 300 (`REVIEW_LIMIT`) | 건/UTC 하루 | `server.py:358` | 118건 × 검토자 여러 명 + 여유. 탐색값 |
-| 라벨 기준 판 | `label-guide-v2`, SHA-256 `7468ce1e…781e` | | `review_labels.py:17-18` | `docs/LABEL_GUIDE.md` 현재 판. v2 는 화면이 프로그램의 제안을 보여 준 뒤의 라벨(독립 판정 아님), v1 은 블라인드 라벨 |
+| 라벨 기준 판 | `label-guide-v2`, SHA-256 `9e9ba4b5…cd47` | | `review_labels.py:17-18` | `docs/LABEL_GUIDE.md` 현재 판. v2 는 화면이 프로그램의 제안을 보여 준 뒤의 라벨(독립 판정 아님), v1 은 블라인드 라벨 |
 
 #### 4. 데이터 형식
 

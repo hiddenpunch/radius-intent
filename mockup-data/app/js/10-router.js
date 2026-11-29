@@ -20,6 +20,7 @@ function route() {
   else if (parts[0] === 'compare') { renderSide('compare'); renderCompare(); }
   else if (parts[0] === 'live' && parts[1]) { renderSide(''); renderLive(parts[1].toLowerCase()); }
   else { renderSide('home'); renderHome(); }
+  document.body.classList.toggle('rv-page', parts[0] === 'review');   // 검토 화면은 좁은 폭에서 위쪽 메뉴 띠를 숨긴다 (styles.css)
   $('#top-search').style.visibility = parts.length ? '' : 'hidden';
   if (!route.keepScroll) scrollTo(0, 0);
   route.keepScroll = false;
