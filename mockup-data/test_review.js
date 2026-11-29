@@ -6,6 +6,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const review = JSON.parse(fs.readFileSync(path.join(__dirname, 'review_items.json'), 'utf8'));
+const orig = JSON.parse(JSON.stringify(review));   // 76-review.js 가 읽으면서 번호(n)를 화면 순서로 다시 붙인다 (같은 객체). 옛 번호는 여기서 본다
+const byOld = n => review.items.find(x => x.id === orig.items.find(o => o.n === n).id);
 const suggestions = JSON.parse(fs.readFileSync(path.join(__dirname, 'review_suggestions.json'), 'utf8'));
 const evidence = fs.readFileSync(path.join(__dirname, 'app/js/69-evidence.js'), 'utf8');   // DE_GATE_*, deReason 재사용
 const source = fs.readFileSync(path.join(__dirname, 'app/js/76-review.js'), 'utf8');
@@ -60,7 +62,13 @@ const tick = () => new Promise(r => setTimeout(r, 0));
   const rawText = JSON.stringify(review);
   for (const bad of ['arbitrage_validated', 'hold_top', 'hold_random', '"hold"']) assert(!rawText.includes(bad), `review_items.json contains ${bad}`);
   assert.deepEqual([...new Set(review.items.map(it => Object.keys(it).join()))].length, 1);
-  assert.deepEqual(review.items.map(it => it.n), Array.from({ length: 118 }, (_, i) => `R${String(i + 1).padStart(2, '0')}`));
+  // 번호는 화면 순서: 제안이 아비트라지인 59건이 R01~R59, 나머지가 R60~R118. 묶음 안의 상대 순서는 옛 번호 순서 그대로, id·tx 는 그대로
+  const isFirst = x => suggestions.items[x.tx].status === 'arbitrage_validated', wantOrd = [...orig.items.filter(isFirst), ...orig.items.filter(x => !isFirst(x))];
+  assert.deepEqual(review.items.slice().sort((a, b) => a.n.slice(1) - b.n.slice(1)).map(x => x.id), wantOrd.map(x => x.id));
+  assert.deepEqual(review.items.slice().sort((a, b) => a.n.slice(1) - b.n.slice(1)).map(x => x.n), Array.from({ length: 118 }, (_, i) => `R${String(i + 1).padStart(2, '0')}`));
+  assert.deepEqual(review.items.map(x => [x.id, x.tx]), orig.items.map(x => [x.id, x.tx]));
+  assert.equal(orig.items[0].n, 'R01'); assert.equal(review.items[0].n, 'R01');   // 현재 R01 은 R01 로 남는다
+  assert(review.items.filter(isFirst).every(x => +x.n.slice(1) <= 59) && review.items.filter(x => !isFirst(x)).every(x => +x.n.slice(1) >= 60));
   assert(review.items.every(it => /^RV\d{3}$/.test(it.id)));
   const empty = { name: '정', drafts: {}, done: {} };
   ctx.empty = empty;
@@ -178,7 +186,7 @@ const tick = () => new Promise(r => setTimeout(r, 0));
   assert(text(run('rvItemHtml(noSg, empty)')).includes('이 거래의 제안 자료가 없습니다'));
   // 스왑이 없는 거래 (R02: 토큰 이동 1건): 주소는 완전히 둥근 회색 알약(한 줄, 주소는 mono), 화살표 위에 토큰과 양
   const gtxt = h => text(h.replace(/<title>[^<]*<\/title>/g, ''));
-  const r02 = review.items.find(x => x.n === 'R02'), r02h = run('rvMoveGraphHtml(' + JSON.stringify(r02) + ')');
+  const r02 = byOld('R02'), r02h = run('rvMoveGraphHtml(' + JSON.stringify(r02) + ')');
   assert(gtxt(r02h).startsWith('스왑 없음 · 토큰 이동 1번') && !gtxt(r02h).includes('둥근 칸') && !gtxt(r02h).includes('읽지 못한') && text(r02h).includes('USDC 9.913'));
   assert(r02h.includes('rx="14" fill="#F3F4F6" stroke="#ABB3BF"') && r02h.includes('<tspan font-family="ui-monospace') && !/<rect[^>]*rx="7"/.test(r02h));
   assert.equal((r02h.match(/<text /g) || []).length, 3);   // 알약 두 개(한 줄씩) + 화살표 위 토큰·양
@@ -214,7 +222,7 @@ const tick = () => new Promise(r => setTimeout(r, 0));
     assert(svgW(gh) <= 360, `${it.n} narrow width`);
   }
   // 차이 상자: R06 은 +0.00001911 (raw 로 계산), 줄면 −, 같으면 0, 토큰이 다르거나 이어지지 않으면 없음
-  const r06 = review.items.find(x => x.n === 'R06');
+  const r06 = byOld('R06');
   assert(/출발 토큰 차이 \+0\.00001911 WETH가스비 0\.000009086 ETH/.test(gtxt(run('(it => rvGraphHtml(it, RV_SG[it.tx]))(' + JSON.stringify(r06) + ')'))));
   const flip = (f) => { const sw = r06.swaps.map((x, k, a) => k === a.length - 1 ? f(x) : x); ctx.fl = { ...r06, swaps: sw }; return gtxt(run('rvGraphHtml(fl, RV_SG[fl.tx])')); };
   assert(/출발 토큰 차이 −0\.0000\d+ WETH/.test(flip(x => ({ ...x, raw_out: String(BigInt(r06.swaps[0].raw_in) - 5n * 10n ** 12n) }))));
@@ -269,7 +277,7 @@ const tick = () => new Promise(r => setTimeout(r, 0));
   // 목록: 아비트라지 제안 건 59건이 먼저, 나머지 59건은 '선택' 묶음. 번호·주소는 그대로
   const rowsN = [...main.innerHTML.matchAll(/data-href="#\/review\/(R\d+)"/g)].map(m => m[1]);
   assert.deepEqual(rowsN, ordN);
-  assert(lt.includes('먼저 볼 것 59건 / 선택 59건') && lt.includes('선택 (시간이 남으면) 59건') && main.innerHTML.indexOf('먼저 볼 것</b>') < main.innerHTML.indexOf('data-href') && main.innerHTML.indexOf('선택 (시간이 남으면)</b>') > main.innerHTML.indexOf(`data-href="#/review/${ordN[58]}"`) && main.innerHTML.indexOf('선택 (시간이 남으면)</b>') < main.innerHTML.indexOf(`data-href="#/review/${ordN[59]}"`));
+  assert(lt.includes('먼저 볼 것 59건 (R01~R59) / 선택 59건 (R60~R118, 시간이 남으면)') && !lt.includes('건 번호는 그대로') && ordN.every((n, i) => n === `R${String(i + 1).padStart(2, '0')}`) && lt.includes('선택 (시간이 남으면) 59건') && main.innerHTML.indexOf('먼저 볼 것</b>') < main.innerHTML.indexOf('data-href') && main.innerHTML.indexOf('선택 (시간이 남으면)</b>') > main.innerHTML.indexOf(`data-href="#/review/${ordN[58]}"`) && main.innerHTML.indexOf('선택 (시간이 남으면)</b>') < main.innerHTML.indexOf(`data-href="#/review/${ordN[59]}"`));
   assert.equal(run(`rvNextHash(RV.items.find(x => x.n === '${ordN[117]}'))`), '/review');   // 마지막이면 목록
   assert(lt.includes('검토 · 라벨 남기기') && !lt.includes('정답 라벨'));
   assert.equal(requests[0][0], '/api/review/status');   // 서버 상태 확인 (응답 없음 → 안내 그대로)
@@ -374,6 +382,14 @@ const tick = () => new Promise(r => setTimeout(r, 0));
   assert(els['#rv-server'].textContent.includes('서버 저장 켜짐 (토큰 없이)') && els['#rv-server'].textContent.includes('3/300'));
   run('renderReview(null)');
   assert(main.innerHTML.includes('id="rv-token-label" hidden'));
+  assert(text(main.innerHTML).includes('이름을 적습니다.') && !text(main.innerHTML).includes('검토 토큰이 있으면') && els['#rv-step1'].textContent === '이름을 적습니다.');   // 열린 모드: 토큰 칸 숨김, 1번 문구 줄임
+  run('rvServer = null'); run('renderReview(null)');   // (아래에서 열린 모드로 되돌린다)
+  assert(text(main.innerHTML).includes('받은 검토 토큰이 있으면 넣습니다') && !main.innerHTML.includes('id="rv-token-label" hidden'));   // 열린 모드가 아니면 지금처럼
+  // 새 번호 주소: R60 은 '선택' 묶음의 첫 건 (옛 번호 순서로 첫 건), 이전은 R59
+  run("renderReview('R60')");
+  const o60 = orig.items.find(x => !isFirst(x));
+  assert(main.innerHTML.includes(`<h1>R60</h1>`) && main.innerHTML.includes('href="#/review/R59"') && main.innerHTML.includes('href="#/review/R61"') && run("RV.items.find(x => x.n === 'R60').id") === o60.id);
+  run('rvServer = { enabled: true, open: true, used: 3, limit: 300, guide_version: RV.guide_version }');
   const it4 = review.items[4];
   run(`renderReview('${it4.n}')`);
   form('arbitrage');

@@ -298,9 +298,11 @@ function rvFormHtml(it, f) {
       <p class="note">플래시론은 자금을 빌린 것일 뿐입니다. 수수료까지 갚았으면 판정에 영향을 주지 않습니다.</p></details></div></div></section>`;
 }
 
-// 보는 순서: 프로그램의 제안이 아비트라지인 건을 먼저, 나머지는 선택(시간이 남으면). 건 번호·주소는 그대로다
+// 보는 순서: 프로그램의 제안이 아비트라지인 건을 먼저, 나머지는 선택(시간이 남으면)
 const rvFirst = it => (RV_SG[it.tx] || {}).status === 'arbitrage_validated';
 const rvOrder = () => [...RV.items.filter(rvFirst), ...RV.items.filter(it => !rvFirst(it))];
+// 번호(R01…)는 이 순서대로 다시 붙인다 (이전엔 무작위 순서). id(RV###)와 tx 는 그대로라 저장된 라벨·완료 표시와 묶인 값은 변하지 않는다
+rvOrder().forEach((it, i) => { it.n = `R${String(i + 1).padStart(2, '0')}`; });
 function rvState(it, s) { return s.done[it.tx] ? '서버에 저장' : s.drafts[it.tx] ? '입력 중' : '미작성'; }
 
 function rvItemHtml(it, s) {
@@ -318,17 +320,19 @@ function rvServerText(srv) {
     : srv.enabled ? `서버 저장 켜짐 · 오늘(UTC) ${nf(srv.used)}/${nf(srv.limit)}건 · 기준 ${srv.guide_version}`
     : '이 서버는 검토 라벨 저장이 꺼져 있습니다(토큰 미설정).';
 }
+// 사용 순서 1번: 열린 모드(토큰 없이 저장)이면 이름만
+const rvStep1 = srv => srv && srv.open ? '이름을 적습니다.' : '이름을 적고, 받은 검토 토큰이 있으면 넣습니다 (토큰은 창을 닫으면 지워집니다).';
 function rvListHtml(s) {
   const done = RV.items.filter(it => s.done[it.tx]).length;
   return `<div class="ahead"><div class="aid"><span class="dotic" style="width:48px;height:48px;border-radius:12px;font-size:20px;background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)">${icGrid}</span><div><h1>검토 · 라벨 남기기</h1><div class="sub">${esc(RV.sampling.population)}에서 고른 거래 ${nf(RV.n)}건 · 거래마다 프로그램의 제안을 보여 주고, 사람이 원문으로 확인합니다</div></div></div><div><span class="tag pending">${nf(done)}/${nf(RV.n)} 저장</span></div></div>
   <section class="pn" style="margin-top:16px"><div class="pn-h"><h3>사용 순서</h3><p>한 건에 5~10분</p></div><div class="pn-b"><ol style="margin:0;padding-left:18px;font-size:13.5px;line-height:1.7">
-    <li>이름을 적고, 받은 검토 토큰이 있으면 넣습니다 (토큰은 창을 닫으면 지워집니다).</li>
+    <li id="rv-step1">${rvStep1(rvServer)}</li>
     <li>거래를 열어 맨 위의 <b>프로그램의 제안</b>과 그래프를 보고, 필요하면 아래 접힌 표와 Basescan 원문으로 확인합니다.</li>
     <li>라벨 하나를 골라 <b>저장</b>합니다. 미리 골라 둔 라벨은 없으니, 제안과 다르게 보이면 다르게 붙입니다. 저장한 라벨은 고치지 않습니다(기준 ${esc(RV.guide_version)}).</li>
     </ol>
     <div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:12px;font-size:12.5px;color:var(--ink3)"><label>검토자 이름<input id="rv-who" maxlength="${RV_NAME_MAX}" value="${esc(s.name)}" style="display:block;width:200px;margin-top:4px;padding:7px 8px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:13px"></label>
       <label id="rv-token-label"${rvServer && rvServer.open ? ' hidden' : ''}>검토 토큰 (저장하지 않음)<input id="rv-token" type="password" autocomplete="off" value="${esc(rvToken)}" style="display:block;width:240px;margin-top:4px;padding:7px 8px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:13px"></label></div>
-    <p class="note" id="rv-order">먼저 볼 것 ${nf(RV.items.filter(rvFirst).length)}건 / 선택 ${nf(RV.items.filter(it => !rvFirst(it)).length)}건 (시간이 남으면). 건 번호는 그대로이고 목록의 묶음 순서만 다릅니다.</p>
+    <p class="note" id="rv-order">먼저 볼 것 ${nf(RV.items.filter(rvFirst).length)}건 (R01~R${String(RV.items.filter(rvFirst).length).padStart(2, '0')}) / 선택 ${nf(RV.items.filter(it => !rvFirst(it)).length)}건 (R${String(RV.items.filter(rvFirst).length + 1).padStart(2, '0')}~R${RV.n}, 시간이 남으면)</p>
     <p class="note" id="rv-server">${esc(rvServerText(rvServer))}</p>
     </div></section>
   <section class="pn" style="margin-top:16px;overflow:hidden"><div class="pn-h" style="padding-bottom:10px"><h3>거래 ${nf(RV.n)}건</h3><p>묶음 안의 순서는 무작위입니다</p></div><div class="xscroll"><table class="tbl"><thead><tr><th>번호</th><th>거래</th><th style="text-align:right">블록</th><th>상태</th></tr></thead><tbody>${[[RV.items.filter(rvFirst), '먼저 볼 것'], [RV.items.filter(it => !rvFirst(it)), '선택 (시간이 남으면)']].map(([l, nm], k) => `<tr><td colspan="4" style="background:var(--bg2,#F6F7F9);font-size:12.5px"><b>${nm}</b> ${nf(l.length)}건</td></tr>`
@@ -380,7 +384,7 @@ function renderReview(n) {
     $('#rv-who').addEventListener('change', e => { const t = rvLoad(); t.name = e.target.value.trim(); rvKeep(t); });
     $('#rv-token').addEventListener('input', e => { rvToken = e.target.value.trim(); });
     if (location.protocol !== 'file:' && typeof fetch !== 'undefined')
-      fetch('/api/review/status').then(r => r.json()).then(j => { if (j && 'enabled' in j) { rvServer = j; const e = $('#rv-server'), l = $('#rv-token-label'); if (e) e.textContent = rvServerText(j); if (l) l.hidden = !!j.open; } }).catch(() => {});
+      fetch('/api/review/status').then(r => r.json()).then(j => { if (j && 'enabled' in j) { rvServer = j; const e = $('#rv-server'), l = $('#rv-token-label'), t = $('#rv-step1'); if (e) e.textContent = rvServerText(j); if (l) l.hidden = !!j.open; if (t) t.textContent = rvStep1(j); } }).catch(() => {});
     return;
   }
   if (s.done[it.tx]) return;
