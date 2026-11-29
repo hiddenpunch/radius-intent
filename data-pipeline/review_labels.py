@@ -15,7 +15,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 GUIDE = ROOT / "docs" / "LABEL_GUIDE.md"
 GUIDE_VERSION = "label-guide-v2"  # v2: 검토 화면이 프로그램의 제안을 보여 준다 (v1 은 검증기 결과를 숨긴 블라인드 라벨)
-GUIDE_SHA256 = "7468ce1eb09d932a2d96312e952157e377d1a3a444cb5c1bf2ded0d815f1781e"
+GUIDE_SHA256 = "9e9ba4b5f02007888695d1e6589e397b4980b2cdd87c8978f93bf63e1c5ecd47"
 LABELS = ("arbitrage", "not_arbitrage", "liquidation", "lp_redemption", "unclear")
 # 내보내는 CSV 의 열 순서. 앞 7개는 answer_set/label_sheet.csv 와 이름이 같다.
 COLUMNS = ("id", "tx_hash", "label", "liquidation", "flash_loan", "note", "labeler",
