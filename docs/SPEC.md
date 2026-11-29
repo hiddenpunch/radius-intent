@@ -1412,7 +1412,7 @@ CSV 열 (`COLUMNS`): `id, tx_hash, label, liquidation, flash_loan, note, labeler
 | `raw_int(value)` | 원시 단위 수(정수 또는 소수 문자열) | 정수 문자열 또는 `None` | 짝수 쪽 반올림(`ROUND_HALF_EVEN`). 검증기의 가스·순이익 환산값이 소수라 화면이 원시 단위 정수로 다룰 수 있게 한다 |
 | `suggestion(e, private=frozenset())` | v2 에피소드, 가릴 주소 | 아래 4.1b 의 `items` 값 하나 | 상태, 근거 7개(`GATES` 순서)의 상태, 사유. 통과(`arbitrage_validated`)일 때만 `primary_cycle` 의 다리와 돈을 싣는다. V4 시장 `PoolManager:풀 id` 는 `market`(주소)과 `pool`(풀 id)로 나눈다. 송신 주소·컨트랙트·근거 `detail` 은 싣지 않는다 |
 | `private_addresses(data)` | radius-data | 주소 집합 | `known_arb5/addresses.txt`, `controls_*.txt`, `targets_*known_arb5*`·`*controls*` 의 주소·EOA, `known_arb5(_v2)/results.json` 의 EOA·호출 컨트랙트. 공개 라우터·WETH·USDC 는 뺀다 |
-| `build(data, src, seed=SEED, progress=print)` | | (화면 자료, 검토 키, 검토 목록 행, 요약, 프로그램의 제안) | 번호 `R01`~`R118` 은 화면 순서, `id`(`RV001`~)는 해시 순으로 매긴다 |
+| `build(data, src, seed=SEED, progress=print)` | | (화면 자료, 검토 키, 검토 목록 행, 요약, 프로그램의 제안) | 생성 시 번호 `R01`~`R118` 은 섞은 순서(무작위), `id`(`RV001`~)는 해시 순으로 매긴다. 화면은 읽을 때 `n` 을 보는 순서로 다시 붙인다(`76-review.js`). `review_key.json` 의 `n` 은 생성 시 번호다 |
 | `main()` | 명령행 | 파일 | 아래 CLI |
 
 CLI: `python3 data-pipeline/review_items.py --out DIR [--data radius-data] [--items mockup-data/review_items.json] [--suggestions mockup-data/review_suggestions.json] [--seed 20261120] [--offline]`.
@@ -1463,10 +1463,10 @@ CLI: `python3 data-pipeline/review_eval.py --labels CSV --key radius-data/review
 | `rvTxHtml(it)` | 카드 없이 기본으로 닫힌 `<details id="rv-tx">` 하나('자세히 보기 (스왑 N건 · 토큰 이동 M건)')만 폼 아래에 둔다. 거래 요약 한 줄은 없고, 펼치면 차례로 요약 항목(실행 결과·거래 해시와 id·거래 순번·블록·시각·보낸 EOA·호출 컨트랙트·함께 보낸 ETH·호출 함수·L2/L1 가스비), 스왑 순서, 토큰 이동, 이벤트·보낸 쪽 순변화 |
 | `rvFormHtml(it, f)` | 라벨 폼 한 줄(좁으면 두 줄, 위에 '라벨 남기기 · 기준' 줄은 없고 기준 문서·버전은 접힌 '판단 순서와 아비트라지의 네 조건' 첫 줄). 큰 선택지 3개(아비트라지·아비트라지 아님·판단 불가)와 접힌 '다른 라벨'(청산·유동성 회수), 검토자 이름, 저장 단추. 청산·플래시론 체크박스는 없다(`rvForm` 이 `it.events` 에서 채움). 메모는 판단 불가를 고르면 나타나고, 다른 라벨이면 '메모 추가'로 연다. 단추는 환경과 관계없이 '저장' 하나뿐이다(CSV 확정·초안 저장·'다른 저장 방법'은 없다). 서버 저장이 불가한 환경(서버 없음, file://, 꺼짐, 토큰 없음)에서 누르면 저장하지 않고 `지금은 저장할 수 없습니다` 한 줄만 보인다. 좁은 폭(560px 이하)에서는 라벨 pill 3개가 한 줄에 같은 폭(높이 44px, 선택은 배경색으로 표시)이고, 검토자 이름 input 과 저장 버튼이 한 줄이며, 위쪽 메뉴 띠(`body.rv-page` 일 때, `10-router.js` 가 `#/review*` 에서만 붙임)는 숨긴다. 판정 순서·네 조건은 접힌 작은 `<details>` 로 둔다 |
 | `rvSavedHtml(it, rec)` | 저장한 뒤: 내 라벨과 서버 저장 시각. 프로그램의 제안은 위쪽에 그대로 있다 |
-| `rvOrder()` | 보는 순서: 프로그램의 제안이 아비트라지(`arbitrage_validated`)인 건 59건을 먼저, 나머지 59건은 '선택 (시간이 남으면)'. 건 번호(R01…)와 URL 은 그대로. 이전·다음 단추와 저장 뒤 자동 이동(`rvNextHash`: 이 순서에서 다음 미작성 건, 없으면 다음, 마지막이면 목록)이 따른다 |
+| `rvOrder()` | 보는 순서: 프로그램의 제안이 아비트라지(`arbitrage_validated`)인 건 59건을 먼저, 나머지 59건은 '선택 (시간이 남으면)'. 화면은 읽을 때 `RV.items[].n` 을 이 순서대로 다시 붙인다: 먼저 볼 59건이 R01~R59, 나머지가 R60~R118(묶음 안 상대 순서는 `review_items.json` 의 번호 순서 그대로, `id`·`tx` 는 그대로라 서버에 저장된 라벨·브라우저 완료 표시와 묶인 값은 변하지 않는다). `#/review/Rxx` 주소와 이전·다음 단추와 저장 뒤 자동 이동(`rvNextHash`: 이 순서에서 다음 미작성 건, 없으면 다음, 마지막이면 목록)이 따른다 |
 | `rvItemHtml(it, s)` | 확정 기록이 없으면 `rvSuggestHtml + rvFormHtml + rvTxHtml`, 있으면 `rvSuggestHtml + rvSavedHtml + rvTxHtml`. 라벨 선택지는 미리 고르지 않는다 |
 | `rvSend(it)` | `rvCanServer()` 가 거짓이면 `지금은 저장할 수 없습니다` 한 줄만. 아니면 토큰을 헤더에 넣어 `POST /api/review`, 201 이면 `channel=server` 로 완료 표시, 그 밖은 오류 문구 한 줄. 저장에 성공하면 다음 미작성 건(없으면 다음 번호, 마지막이면 목록)으로 이동 |
-| `renderReview(n)` | `n` 이 없으면 목록(사용 순서, 이름·토큰 입력, 서버 상태, `n/118 저장`, 118행), 있으면 그 거래. 폼에 입력할 때마다(`input`·`change`) 입력 값을 조용히 저장해, 창 크기 변경·글꼴 로드로 화면을 다시 그려도(`99-boot.js`) 값이 남는다 |
+| `renderReview(n)` | `n` 이 없으면 목록(사용 순서, 이름·토큰 입력(서버가 열린 모드면 토큰 칸을 숨기고 사용 순서 1번을 '이름을 적습니다.'로 줄임), 서버 상태, `n/118 저장`, 118행), 있으면 그 거래. 폼에 입력할 때마다(`input`·`change`) 입력 값을 조용히 저장해, 창 크기 변경·글꼴 로드로 화면을 다시 그려도(`99-boot.js`) 값이 남는다 |
 
 공유 파일 변경: `00-core.js` 사이드바 한 줄('프로그램 제안 표시'), `10-router.js` 경로 한 줄, `build_mockup.py` `data["review"]`·`data["reviewSuggestions"]`(단일 템플릿 story.html 에는 싣지 않음).
 
@@ -1510,7 +1510,7 @@ CLI: `python3 data-pipeline/review_eval.py --labels CSV --key radius-data/review
 | `version`, `seed`, `n`, `guide_version`, `columns`, `labels` | 버전, 시드, 건수(118), 라벨 기준 판, CSV 열, 라벨 값 |
 | `sampling` | `population`(모집단 설명), `rule`(고른 방법 설명). 층별 건수·검증기 상태는 싣지 않는다 |
 | `tokens` | `{토큰: {symbol, decimals}}` (모르면 `null`) |
-| `items[]` | `n`(R01~R76), `id`(RV###), `tx`, `block`, `tx_index`, `time`(UTC), `status`(1/0), `sender`, `to`, `value_wei`, `method`(선택자 10자), `gas{l2_wei, l1_wei, total_wei}`, `transfers[]{i, token, sender, recipient, raw}`, `swaps[]{i, kind, market, token_in, raw_in, token_out, raw_out}`(로그 순서), `undecoded_swaps[]{i, kind}`, `events{liquidation, flash, liquidity, lending, unidentified, non_erc20_transfer, logs}`, `sender_net[]{token, raw}`(보낸 EOA + 호출 컨트랙트의 Transfer 순변화). 층·검증기 상태·모델 점수·순위·예비 라벨 키는 없다 |
+| `items[]` | `n`(R01~R118, 생성 시 번호이고 화면이 보는 순서로 다시 붙임), `id`(RV###), `tx`, `block`, `tx_index`, `time`(UTC), `status`(1/0), `sender`, `to`, `value_wei`, `method`(선택자 10자), `gas{l2_wei, l1_wei, total_wei}`, `transfers[]{i, token, sender, recipient, raw}`, `swaps[]{i, kind, market, token_in, raw_in, token_out, raw_out}`(로그 순서), `undecoded_swaps[]{i, kind}`, `events{liquidation, flash, liquidity, lending, unidentified, non_erc20_transfer, logs}`, `sender_net[]{token, raw}`(보낸 EOA + 호출 컨트랙트의 Transfer 순변화). 층·검증기 상태·모델 점수·순위·예비 라벨 키는 없다 |
 | `source` | `inputs`(입력 SHA-256), `to_block`, `masked_private`(118건에 나온 비공개 주소 수) |
 
 ##### 4.1b `mockup-data/review_suggestions.json` (`review_items.py` 출력, 화면 `#/review` 의 프로그램의 제안)
