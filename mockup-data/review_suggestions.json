@@ -490,6 +490,71 @@
    "cycle": null,
    "money": null
   },
+  "0x1746e0b0ceff9f9d9d61010709c5431e363a9d5bb0475b3824f319f42c84da19": {
+   "status": "arbitrage_validated",
+   "gates": [
+    {
+     "id": "successful_execution",
+     "status": "met"
+    },
+    {
+     "id": "distinct_markets",
+     "status": "met"
+    },
+    {
+     "id": "same_asset_quantity",
+     "status": "met"
+    },
+    {
+     "id": "complete_cash_flow",
+     "status": "met"
+    },
+    {
+     "id": "net_profit",
+     "status": "met"
+    },
+    {
+     "id": "price_gap_source",
+     "status": "met"
+    },
+    {
+     "id": "alternatives",
+     "status": "met"
+    }
+   ],
+   "reasons": [],
+   "cycle": {
+    "start_token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+    "legs": [
+     {
+      "i": 420,
+      "kind": "v3_compatible",
+      "market": "0xd448990883e3bf9cdd8ebca368a3ecf9d629aaf7",
+      "pool": null,
+      "token_in": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "raw_in": "5118829714",
+      "token_out": "0xfde4c96c8593536e31f229ea8f37b2ada2699bb2",
+      "raw_out": "5129316661"
+     },
+     {
+      "i": 418,
+      "kind": "metric_omm",
+      "market": "0x4ad849516d23cb9768a756270ed0819202932105",
+      "pool": null,
+      "token_in": "0xfde4c96c8593536e31f229ea8f37b2ada2699bb2",
+      "raw_in": "5129316661",
+      "token_out": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "raw_out": "5118848135"
+     }
+    ]
+   },
+   "money": {
+    "gain_raw": "18421",
+    "gas_raw": "8746",
+    "net_raw": "9675",
+    "gas_wei": "3768580042045"
+   }
+  },
   "0x188151123b71ccfb3d63137724521f5bb2f8200193388e2dc0cb42793ee4cc57": {
    "status": "arbitrage_validated",
    "gates": [
@@ -973,6 +1038,71 @@
     "gas_raw": "3736",
     "net_raw": "1461",
     "gas_wei": "1591329140935"
+   }
+  },
+  "0x2bb19d2b264188d3056b98bd02cdc2da9f92a01ea36b91e9370e3ae1868e5dd9": {
+   "status": "arbitrage_validated",
+   "gates": [
+    {
+     "id": "successful_execution",
+     "status": "met"
+    },
+    {
+     "id": "distinct_markets",
+     "status": "met"
+    },
+    {
+     "id": "same_asset_quantity",
+     "status": "met"
+    },
+    {
+     "id": "complete_cash_flow",
+     "status": "met"
+    },
+    {
+     "id": "net_profit",
+     "status": "met"
+    },
+    {
+     "id": "price_gap_source",
+     "status": "met"
+    },
+    {
+     "id": "alternatives",
+     "status": "met"
+    }
+   ],
+   "reasons": [],
+   "cycle": {
+    "start_token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+    "legs": [
+     {
+      "i": 314,
+      "kind": "v3_compatible",
+      "market": "0x2836e062a3fe75943a7f4a552e2365b98e414e75",
+      "pool": null,
+      "token_in": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "raw_in": "538176146",
+      "token_out": "0xb200000000000000000000397293cb8cda9a10c5",
+      "raw_out": "40217791"
+     },
+     {
+      "i": 316,
+      "kind": "metric_omm",
+      "market": "0x367a1a576cd454ef3c6aacf0d9ae14190ae1de34",
+      "pool": null,
+      "token_in": "0xb200000000000000000000397293cb8cda9a10c5",
+      "raw_in": "40217791",
+      "token_out": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "raw_out": "538236976"
+     }
+    ]
+   },
+   "money": {
+    "gain_raw": "60830",
+    "gas_raw": "31775",
+    "net_raw": "29055",
+    "gas_wei": "13508093863593"
    }
   },
   "0x2f87c2efcf1dfb4893392579aa7e6747f84ddecba07b6fc1f007592c3a4274d1": {
@@ -3184,6 +3314,71 @@
    ],
    "cycle": null,
    "money": null
+  },
+  "0x733233567a40c0c641ce2228f22f799b28bfa7b6e666258517c8a003c8cbbce4": {
+   "status": "arbitrage_validated",
+   "gates": [
+    {
+     "id": "successful_execution",
+     "status": "met"
+    },
+    {
+     "id": "distinct_markets",
+     "status": "met"
+    },
+    {
+     "id": "same_asset_quantity",
+     "status": "met"
+    },
+    {
+     "id": "complete_cash_flow",
+     "status": "met"
+    },
+    {
+     "id": "net_profit",
+     "status": "met"
+    },
+    {
+     "id": "price_gap_source",
+     "status": "met"
+    },
+    {
+     "id": "alternatives",
+     "status": "met"
+    }
+   ],
+   "reasons": [],
+   "cycle": {
+    "start_token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+    "legs": [
+     {
+      "i": 180,
+      "kind": "metric_omm",
+      "market": "0x367a1a576cd454ef3c6aacf0d9ae14190ae1de34",
+      "pool": null,
+      "token_in": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "raw_in": "311907842",
+      "token_out": "0xb200000000000000000000397293cb8cda9a10c5",
+      "raw_out": "23351157"
+     },
+     {
+      "i": 181,
+      "kind": "v3_compatible",
+      "market": "0x2836e062a3fe75943a7f4a552e2365b98e414e75",
+      "pool": null,
+      "token_in": "0xb200000000000000000000397293cb8cda9a10c5",
+      "raw_in": "23351157",
+      "token_out": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "raw_out": "311928358"
+     }
+    ]
+   },
+   "money": {
+    "gain_raw": "20516",
+    "gas_raw": "13580",
+    "net_raw": "6936",
+    "gas_wei": "5773849205845"
+   }
   },
   "0x746655f63a691e20f50ad84ad0ec81708a42b5f85d0dbcf5b020802e43beef4b": {
    "status": "not_arbitrage",

@@ -246,11 +246,12 @@ class ItemsFileTest(unittest.TestCase):
 
     def test_shape_and_sampling(self):
         d = self.d
-        self.assertEqual((d["version"], d["n"], len(d["items"]), d["seed"]), (ri.VERSION, 118, 118, ri.SEED))
+        self.assertEqual((d["version"], d["n"], len(d["items"]), d["seed"]), (ri.VERSION, ri.N + 3, ri.N + 3, ri.SEED))   # 기존 118건 + 추가 층에서 새로 더한 3건
         self.assertEqual((d["columns"], d["labels"], d["guide_version"]), (list(rl.COLUMNS), list(rl.LABELS), rl.GUIDE_VERSION))
-        self.assertEqual([i["n"] for i in d["items"]], [f"R{j:02d}" for j in range(1, 119)])
-        self.assertEqual(len({i["tx"] for i in d["items"]}), 118)
-        self.assertEqual(len({i["id"] for i in d["items"]}), 118)
+        self.assertEqual([i["n"] for i in d["items"]], [f"R{j:02d}" for j in range(1, ri.N + 4)])
+        self.assertEqual(len({i["tx"] for i in d["items"]}), ri.N + 3)
+        self.assertEqual(len({i["id"] for i in d["items"]}), ri.N + 3)
+        self.assertEqual([i["id"] for i in d["items"][ri.N:]], ["RV119", "RV120", "RV121"])   # 추가 층은 RV119 부터 이어 붙인다
         self.assertIn("13,251", d["sampling"]["population"])
         for i in d["items"]:
             self.assertRegex(i["tx"], r"^0x[0-9a-f]{64}$")
@@ -297,17 +298,36 @@ class ItemsFileTest(unittest.TestCase):
         self.assertEqual(sorted(i["id"] for i in self.d["items"] if i.get("excluded")), want)
         self.assertEqual(want, ["RV006", "RV020", "RV031", "RV032", "RV074", "RV083", "RV118"])
         self.assertTrue(all(i["excluded"] is True for i in self.d["items"] if "excluded" in i))
-        self.assertEqual(len(self.d["items"]), 118)
+        self.assertEqual(len(self.d["items"]), ri.N + 3)
+
+    def test_new_layer_comes_from_newly_validated_and_is_deterministic(self):
+        data = find_data()
+        if data is None or not all((data / "direct_evidence" / run / "results.json").exists() for run in ("random300_v2", ri.SUGGEST_RUN)):
+            self.skipTest("direct_evidence results not available")
+        old = json.loads((data / "direct_evidence" / "random300_v2" / "results.json").read_text())["episodes"]
+        new = json.loads((data / "direct_evidence" / ri.SUGGEST_RUN / "results.json").read_text())["episodes"]
+        was = {e["tx_hash"].lower() for e in old if e["status"] == "arbitrage_validated"}
+        pop = {e["tx_hash"].lower() for e in new if e["status"] == "arbitrage_validated"} - was
+        have = [{"tx_hash": i["tx"]} for i in self.d["items"][:ri.N]]
+        add, summary = ri.choose_new(old, new, have)
+        self.assertEqual((summary["pool"], summary["picked"], summary["added"], summary["already_in_main"]), (ri.NEW_POOL, ri.NEW_QUOTA, 3, 1))
+        self.assertEqual(len(pop), ri.NEW_POOL)
+        self.assertTrue({c["tx_hash"] for c in add} <= pop and {c["tx_hash"] for c in add}.isdisjoint(c["tx_hash"] for c in have))
+        self.assertEqual(add, ri.choose_new(list(reversed(old)), list(reversed(new)), have)[0])   # 결정적, 입력 순서와 무관
+        self.assertEqual({i["tx"] for i in self.d["items"][ri.N:]}, {c["tx_hash"] for c in add})
+        with self.assertRaises(RuntimeError):  # 모집단이 33이 아니면 멈춘다
+            ri.choose_new(old, old, have)
 
     def test_key_when_data_exists(self):
         data = find_data()
         if data is None or not (data / "review" / "review_key.json").exists():
             self.skipTest("review_key.json not available")
         key = json.loads((data / "review" / "review_key.json").read_text())
-        self.assertEqual([k["n"] for k in key], [i["n"] for i in self.d["items"]])
-        self.assertEqual([k["tx_hash"] for k in key], [i["tx"] for i in self.d["items"]])
+        key = key[:ri.N]  # 레포 밖 키 파일은 기존 118건만 있을 수 있다 (추가 층은 다시 만들 때 붙는다). 기존 118건의 번호·해시는 그대로여야 한다
+        self.assertEqual([k["n"] for k in key], [i["n"] for i in self.d["items"][:ri.N]])
+        self.assertEqual([k["tx_hash"] for k in key], [i["tx"] for i in self.d["items"][:ri.N]])
         self.assertEqual(Counter(k["layer"] for k in key), Counter(validated=59, not_arbitrage=29, hold_top=15, hold_random=15))
-        self.assertEqual(len({k["tx_hash"] for k in key}), 118)
+        self.assertEqual(len({k["tx_hash"] for k in key}), ri.N)
         for layer in ("hold_top", "hold_random"):  # 주소 제한은 보류 두 층만
             self.assertLessEqual(max(Counter(k["sender"] for k in key if k["layer"] == layer).values()), ri.PER_SENDER)
         self.assertTrue(all(k["model_rank"] is not None for k in key if k["layer"] in ("hold_top", "hold_random")))
@@ -394,7 +414,7 @@ class SuggestionsFileTest(unittest.TestCase):
                          (ri.SUGGESTIONS_VERSION, "direct-evidence-v2", rl.GUIDE_VERSION, list(ri.GATES)))
         self.assertEqual(sorted(d["items"]), sorted(i["tx"] for i in self.items["items"]))
         # 제안은 지금 검증기(ri.SUGGEST_RUN)의 결과다. 고를 때(v2)는 59/29/30 이었고 보류 8건이 통과 3·해당 없음 5 로 바뀌었다
-        self.assertEqual(Counter(s["status"] for s in d["items"].values()), Counter(arbitrage_validated=62, not_arbitrage=34, hold=22))
+        self.assertEqual(Counter(s["status"] for s in d["items"].values()), Counter(arbitrage_validated=65, not_arbitrage=34, hold=22))   # 추가 층 3건은 모두 통과
         self.assertNotIn("generated_at", d)
         for s in d["items"].values():
             self.assertEqual(set(s), {"status", "gates", "reasons", "cycle", "money"})

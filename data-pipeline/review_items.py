@@ -65,6 +65,7 @@ GATES = ("successful_execution", "distinct_markets", "same_asset_quantity", "com
 SEED = 20261120
 LAYERS = (("validated", 59), ("not_arbitrage", 29), ("hold_top", 15), ("hold_random", 15))
 N = sum(q for _, q in LAYERS)
+NEW_LAYER, NEW_QUOTA, NEW_POOL, NEW_SEED = "new_validated", 4, 33, 200  # 추가 층: 새 결과에서 새로 통과한 33건 중 4건 (시드 SEED+200, 기존 층은 0~4·100)
 SUGGEST_RUN = "random300_known_events"  # 제안을 읽는 검증기 결과 (radius-data/direct_evidence/<이름>/results.json)
 PER_SENDER = 3  # 보류 두 층에서 송신 주소 하나가 한 층에 낼 수 있는 최대 (검증 통과·해당 없음 층은 제한 없음)
 TO_BLOCK = de.DEFAULT_TO_BLOCK  # 토큰 symbol·decimals 를 읽는 고정 블록 (정답셋 구간의 끝 블록)
@@ -133,6 +134,24 @@ def choose(episodes, ranking, swaps, seed=SEED):
         summary[layer].update(picked=len(picks[layer]), quota=quota, senders=len({c["sender"] for c in picks[layer]}))
     random.Random(seed + 100).shuffle(out)
     return out, summary
+
+
+def choose_new(old_episodes, new_episodes, picked, seed=SEED):
+    """추가 층 `new_validated`: 새 결과(SUGGEST_RUN)에서 arbitrage_validated 이고 v2 에서는 아니었던 거래(모집단 NEW_POOL 건)에서
+    NEW_QUOTA 건을 기존 선택이 끝난 뒤 따로 만든 Random(seed+NEW_SEED)으로 뽑는다(기존 선택·난수 흐름은 그대로).
+    이미 picked(기존 118건)에 있는 거래는 새 항목으로 더하지 않고 그 항목을 그대로 쓴다.
+    -> (새로 더할 [{tx_hash, layer, sender, verifier, rank, score}], 요약). 모집단이 NEW_POOL 이 아니면 멈춘다."""
+    was = {e["tx_hash"].lower() for e in old_episodes if e["status"] == "arbitrage_validated"}
+    pool = sorted((e for e in new_episodes if e["status"] == "arbitrage_validated" and e["tx_hash"].lower() not in was),
+                  key=lambda e: e["tx_hash"].lower())
+    if len(pool) != NEW_POOL:
+        raise RuntimeError(f"새로 통과한 거래가 {len(pool)}건입니다 (기대 {NEW_POOL}건). 고르기를 멈춥니다")
+    got = random.Random(seed + NEW_SEED).sample(pool, NEW_QUOTA)
+    have = {c["tx_hash"] for c in picked}
+    add = [dict(tx_hash=e["tx_hash"].lower(), layer=NEW_LAYER, sender=e["eoa"].lower(), verifier=e["status"], rank=None, score=None)
+           for e in got if e["tx_hash"].lower() not in have]
+    return add, dict(pool=len(pool), picked=len(got), already_in_main=len(got) - len(add), added=len(add), quota=NEW_QUOTA,
+                     senders=len({e["eoa"].lower() for e in got}))
 
 
 def abi_string(result):
@@ -535,6 +554,11 @@ def build(data, src, seed=SEED, progress=print):
     na = [e["tx_hash"].lower() for e in episodes if e["status"] == "not_arbitrage"]  # 영수증은 기존 캐시에서 읽는다 (오프라인)
     swaps = {h: swap_count(r) for h, r in model_compare.receipts(data, na).items()}
     picked, layers = choose(episodes, ranking["rows"], swaps, seed)
+    suggest_path = d / "direct_evidence" / SUGGEST_RUN / "results.json"
+    current = json.loads(suggest_path.read_text(encoding="utf-8"))
+    extra, layers[NEW_LAYER] = choose_new(episodes, current["episodes"], picked, seed)
+    main_ids = len(picked)
+    picked = picked + extra  # 기존 118건의 순서·번호는 그대로, 새 항목은 뒤에 이어 붙인다
     # 무작위 300개 주소는 공개 대상이다. 대조군과 겹치는 주소를 가리면 가린 표시가 오히려 대조군임을 드러낸다
     public = {l.strip().lower() for l in (d / "random300" / "addresses.txt").read_text().splitlines() if l.strip()}
     private = private_addresses(data) - public
@@ -550,7 +574,8 @@ def build(data, src, seed=SEED, progress=print):
                     raise
                 metas[token] = None
         return metas[token]
-    ids = {h: f"RV{i:03d}" for i, h in enumerate(sorted(c["tx_hash"] for c in picked), start=1)}  # 화면 순서와 무관한 번호
+    ids = {h: f"RV{i:03d}" for i, h in enumerate(sorted(c["tx_hash"] for c in picked[:main_ids]), start=1)}  # 화면 순서와 무관한 번호
+    ids.update({h: f"RV{i:03d}" for i, h in enumerate(sorted(c["tx_hash"] for c in extra), start=main_ids + 1)})   # 추가 층은 RV119 부터
     items, key, tokens, seen = [], [], set(), set()
     for i, c in enumerate(picked, start=1):
         it, toks, addrs = item(verifier, c["tx_hash"], private, meta_of)
@@ -569,8 +594,9 @@ def build(data, src, seed=SEED, progress=print):
     review = dict(
         version=VERSION, seed=seed, n=len(items), guide_version=rl.GUIDE_VERSION,
         columns=list(rl.COLUMNS), labels=list(rl.LABELS),
-        sampling=dict(population=f"무작위 300개 주소의 거래 {len(episodes):,}건 (검증기 v2 결과)",
+        sampling=dict(population=f"무작위 300개 주소의 거래 {len(episodes):,}건 (검증기 v2 결과, 추가 층은 새 결과)",
                       rule=f"여러 조건으로 나눈 묶음에서 무작위·순위 순으로 골랐습니다. 일부 묶음은 송신 주소 하나에서 최대 {PER_SENDER}건까지만 골랐습니다. "
+                           f"여기에 새 결과에서 새로 통과한 거래 {layers[NEW_LAYER]['pool']}건 중 {layers[NEW_LAYER]['picked']}건을 무작위로 골랐고, 그중 {layers[NEW_LAYER]['already_in_main']}건은 이미 목록에 있던 거래입니다. "
                            "어느 거래가 어느 묶음인지는 검토가 끝날 때까지 적지 않습니다. 검증기의 판단은 거래 화면에 '프로그램의 제안'으로 보여 줍니다"),
         tokens=meta, items=items,
         source=dict(inputs=dict(results=ev.sha256_file(results_path), ranking=ev.sha256_file(ranking_path)), to_block=TO_BLOCK,
@@ -578,8 +604,6 @@ def build(data, src, seed=SEED, progress=print):
     )
     sheet = [dict(n=k["n"], id=k["id"], tx_hash=k["tx_hash"], block=x["block"], basescan_url=f"https://basescan.org/tx/{k['tx_hash']}",
                   label="", liquidation="", flash_loan="", note="", labeler="") for k, x in zip(key, items)]
-    suggest_path = d / "direct_evidence" / SUGGEST_RUN / "results.json"
-    current = json.loads(suggest_path.read_text(encoding="utf-8"))
     episode = {e["tx_hash"].lower(): e for e in current["episodes"]}
     suggestions = dict(version=SUGGESTIONS_VERSION, verifier=current["verifier"], guide_version=rl.GUIDE_VERSION, gates=list(GATES),
                        items={h: suggestion(episode[h], private) for h in sorted(c["tx_hash"] for c in picked)},
@@ -588,7 +612,7 @@ def build(data, src, seed=SEED, progress=print):
         if suggestions["items"][it["tx"]]["status"] == "hold" and any(g["kind"] == "unknown" for g in it["notes"]):
             it["excluded"] = True
     return review, key, sheet, dict(layers=layers, population=len(episodes), senders={
-        g: len({k["sender"] for k in key if k["layer"] == g}) for g, _ in LAYERS}, masked_private=masked,
+        g: len({k["sender"] for k in key if k["layer"] == g}) for g in [l for l, _ in LAYERS] + [NEW_LAYER]}, masked_private=masked,
         ranking_version=ranking["version"]), suggestions
 
 

@@ -63,8 +63,11 @@ const tick = () => new Promise(r => setTimeout(r, 0));
   assert.equal(run('RV_VIS.length'), ALL.length - NX);
   review.items = ALL.filter(x => !x.excluded); const origV = orig.items.filter(x => !x.excluded);   // 이하 화면에 보이는 건만
   // 실제 자료 118건: review_items.json 에는 검증기 판단·층·모델 점수·예비 라벨이 없다 (제안은 review_suggestions.json 에만)
-  assert.equal(ALL.length, 118);
-  assert.equal(review.n, 118);
+  assert.equal(ALL.length, 121);   // 기존 118건 + 추가 층(새로 통과한 거래)에서 새로 더한 3건
+  assert.equal(review.n, ALL.length);
+  assert.deepEqual(ALL.slice(0, 118).map(x => x.id).sort(), Array.from({ length: 118 }, (_, i) => `RV${String(i + 1).padStart(3, '0')}`));   // 기존 118건의 id 는 그대로
+  assert.deepEqual(ALL.slice(118).map(x => x.id), ['RV119', 'RV120', 'RV121']);
+  assert(ALL.slice(118).every(x => suggestions.items[x.tx].status === 'arbitrage_validated' && !x.excluded));   // 새 항목은 아비트라지 제안: 먼저 볼 것 묶음
   const keys = new Set(), walk = v => { if (Array.isArray(v)) v.forEach(walk); else if (v && typeof v === 'object') for (const [k, x] of Object.entries(v)) { keys.add(k); if (k !== 'tokens') walk(x); } };
   walk(review);
   for (const bad of ['reveal', 'preliminary', 'layer', 'stratum', 'strata', 'verifier', 'model_rank', 'model_score', 'score', 'rank', 'group'])
@@ -83,7 +86,7 @@ const tick = () => new Promise(r => setTimeout(r, 0));
   assert(review.items.every(it => /^RV\d{3}$/.test(it.id)));
   const empty = { name: '정', drafts: {}, done: {} };
   ctx.empty = empty;
-  // 제안 자료: 118건 모두, 층·모델 값·송신 주소 키 없음
+  // 제안 자료: 모든 건, 층·모델 값·송신 주소 키 없음
   assert.deepEqual(Object.keys(suggestions.items).sort(), ALL.map(it => it.tx).sort());
   const sgKeys = new Set(), sgWalk = v => { if (Array.isArray(v)) v.forEach(sgWalk); else if (v && typeof v === 'object') for (const [k, x] of Object.entries(v)) { sgKeys.add(k); sgWalk(x); } };
   sgWalk(suggestions);
@@ -353,7 +356,7 @@ const tick = () => new Promise(r => setTimeout(r, 0));
   run('renderReview(null)');
   const lt = text(main.innerHTML);
   assert.equal((main.innerHTML.match(/data-href="#\/review\/R\d+"/g) || []).length, review.items.length);
-  assert(lt.includes(`0/${review.items.length} 저장`) && lt.includes(`제외 ${NX}건 — 못 푼 기록이 있어 판단할 수 없음`) && review.items.length === 118 - NX && ALL.filter(x => x.excluded).every(x => !lt.includes(x.tx.slice(0, 6) + '…')) && lt.includes('13,251건') && !lt.includes('정답셋') && !lt.includes('검증기 결과') && lt.includes('사용 순서') && !lt.includes('CSV') && !main.innerHTML.includes('rv-csv') && !main.innerHTML.includes('rv-unsent') && lt.includes(`시드 ${review.seed}`));
+  assert(lt.includes(`0/${review.items.length} 저장`) && lt.includes(`제외 ${NX}건 — 못 푼 기록이 있어 판단할 수 없음`) && review.items.length === ALL.length - NX && ALL.filter(x => x.excluded).every(x => !lt.includes(x.tx.slice(0, 6) + '…')) && lt.includes('13,251건') && !lt.includes('정답셋') && !lt.includes('검증기 결과') && lt.includes('사용 순서') && !lt.includes('CSV') && !main.innerHTML.includes('rv-csv') && !main.innerHTML.includes('rv-unsent') && lt.includes(`시드 ${review.seed}`));
   assert(!lt.includes('아비트라지 검증') && !lt.includes('비아비트라지') && !main.innerHTML.includes('rv-saved'));  // 거래별 판단 값은 없다
   // 목록: 아비트라지 제안 건 NF 건이 먼저, 나머지는 '선택' 묶음. 번호·주소는 그대로
   const rowsN = [...main.innerHTML.matchAll(/data-href="#\/review\/(R\d+)"/g)].map(m => m[1]);

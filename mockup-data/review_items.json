@@ -1,7 +1,7 @@
 {
  "version": "review-items-v2",
  "seed": 20261120,
- "n": 118,
+ "n": 121,
  "guide_version": "label-guide-v2",
  "columns": [
   "id",
@@ -24,8 +24,8 @@
   "unclear"
  ],
  "sampling": {
-  "population": "무작위 300개 주소의 거래 13,251건 (검증기 v2 결과)",
-  "rule": "여러 조건으로 나눈 묶음에서 무작위·순위 순으로 골랐습니다. 일부 묶음은 송신 주소 하나에서 최대 3건까지만 골랐습니다. 어느 거래가 어느 묶음인지는 검토가 끝날 때까지 적지 않습니다. 검증기의 판단은 거래 화면에 '프로그램의 제안'으로 보여 줍니다"
+  "population": "무작위 300개 주소의 거래 13,251건 (검증기 v2 결과, 추가 층은 새 결과)",
+  "rule": "여러 조건으로 나눈 묶음에서 무작위·순위 순으로 골랐습니다. 일부 묶음은 송신 주소 하나에서 최대 3건까지만 골랐습니다. 여기에 새 결과에서 새로 통과한 거래 33건 중 4건을 무작위로 골랐고, 그중 1건은 이미 목록에 있던 거래입니다. 어느 거래가 어느 묶음인지는 검토가 끝날 때까지 적지 않습니다. 검증기의 판단은 거래 화면에 '프로그램의 제안'으로 보여 줍니다"
  },
  "tokens": {
   "0x00312400303d02c323295f6e8b7309bc30fb6bce": {
@@ -13070,6 +13070,381 @@
     }
    ],
    "notes": [],
+   "offledger": []
+  },
+  {
+   "n": "R119",
+   "id": "RV119",
+   "tx": "0x1746e0b0ceff9f9d9d61010709c5431e363a9d5bb0475b3824f319f42c84da19",
+   "block": 53137567,
+   "tx_index": 104,
+   "time": "2026-10-27T01:28:01Z",
+   "status": 1,
+   "sender": "0x487bb321b7151385096100c1322a43816c1d4bde",
+   "to": "0x32559f73b877608c7ec9e09a8444d753ea18d10a",
+   "value_wei": "0",
+   "method": "0x22000000",
+   "gas": {
+    "l2_wei": "3767933706000",
+    "l1_wei": "646336045",
+    "total_wei": "3768580042045"
+   },
+   "transfers": [
+    {
+     "i": 412,
+     "token": "0xfde4c96c8593536e31f229ea8f37b2ada2699bb2",
+     "sender": "0xd448990883e3bf9cdd8ebca368a3ecf9d629aaf7",
+     "recipient": "0x32559f73b877608c7ec9e09a8444d753ea18d10a",
+     "raw": "5129316661"
+    },
+    {
+     "i": 416,
+     "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "sender": "0x4ad849516d23cb9768a756270ed0819202932105",
+     "recipient": "0x32559f73b877608c7ec9e09a8444d753ea18d10a",
+     "raw": "5118848135"
+    },
+    {
+     "i": 417,
+     "token": "0xfde4c96c8593536e31f229ea8f37b2ada2699bb2",
+     "sender": "0x32559f73b877608c7ec9e09a8444d753ea18d10a",
+     "recipient": "0x4ad849516d23cb9768a756270ed0819202932105",
+     "raw": "5129316661"
+    },
+    {
+     "i": 419,
+     "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "sender": "0x32559f73b877608c7ec9e09a8444d753ea18d10a",
+     "recipient": "0xd448990883e3bf9cdd8ebca368a3ecf9d629aaf7",
+     "raw": "5118829714"
+    },
+    {
+     "i": 421,
+     "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "sender": "0x32559f73b877608c7ec9e09a8444d753ea18d10a",
+     "recipient": "0xd2be32dbf454ad8ff57851e9762cac12536ebee4",
+     "raw": "18421"
+    }
+   ],
+   "swaps": [
+    {
+     "i": 418,
+     "kind": "metric_omm",
+     "market": "0x4ad849516d23cb9768a756270ed0819202932105",
+     "token_in": "0xfde4c96c8593536e31f229ea8f37b2ada2699bb2",
+     "raw_in": "5129316661",
+     "token_out": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "raw_out": "5118848135"
+    },
+    {
+     "i": 420,
+     "kind": "v3_compatible",
+     "market": "0xd448990883e3bf9cdd8ebca368a3ecf9d629aaf7",
+     "token_in": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "raw_in": "5118829714",
+     "token_out": "0xfde4c96c8593536e31f229ea8f37b2ada2699bb2",
+     "raw_out": "5129316661"
+    }
+   ],
+   "undecoded_swaps": [],
+   "events": {
+    "liquidation": [],
+    "flash": [],
+    "liquidity": [],
+    "lending": [],
+    "unidentified": 0,
+    "non_erc20_transfer": 0,
+    "logs": 10
+   },
+   "sender_net": [],
+   "notes": [
+    {
+     "kind": "memo",
+     "name": "BinSwapped",
+     "count": 3,
+     "i": [
+      413,
+      414,
+      415
+     ],
+     "texts": [
+      "BinSwapped — 같은 풀 스왑의 구간별 기록 (토큰 이동 없음)"
+     ],
+     "forms": [
+      "0xcad09799f755048f0fd388c6b2fcc8e0cebefd15756c6903522cc2a95f661f70"
+     ]
+    }
+   ],
+   "offledger": []
+  },
+  {
+   "n": "R120",
+   "id": "RV120",
+   "tx": "0x2bb19d2b264188d3056b98bd02cdc2da9f92a01ea36b91e9370e3ae1868e5dd9",
+   "block": 53181929,
+   "tx_index": 65,
+   "time": "2026-10-28T02:06:45Z",
+   "status": 1,
+   "sender": "0x74ffc1fdd9f8fb45b2ad588b2c9a4cdcdc78a7b3",
+   "to": "0xf0ee620042263c9fd1f497792b128e7be23d1ca1",
+   "value_wei": "0",
+   "method": "0x00042014",
+   "gas": {
+    "l2_wei": "13498871700600",
+    "l1_wei": "9222162993",
+    "total_wei": "13508093863593"
+   },
+   "transfers": [
+    {
+     "i": 310,
+     "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "sender": "0x367a1a576cd454ef3c6aacf0d9ae14190ae1de34",
+     "recipient": "0xf0ee620042263c9fd1f497792b128e7be23d1ca1",
+     "raw": "538236976"
+    },
+    {
+     "i": 312,
+     "token": "0xb200000000000000000000397293cb8cda9a10c5",
+     "sender": "0x2836e062a3fe75943a7f4a552e2365b98e414e75",
+     "recipient": "0x367a1a576cd454ef3c6aacf0d9ae14190ae1de34",
+     "raw": "40217791"
+    },
+    {
+     "i": 313,
+     "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "sender": "0xf0ee620042263c9fd1f497792b128e7be23d1ca1",
+     "recipient": "0x2836e062a3fe75943a7f4a552e2365b98e414e75",
+     "raw": "538176146"
+    }
+   ],
+   "swaps": [
+    {
+     "i": 314,
+     "kind": "v3_compatible",
+     "market": "0x2836e062a3fe75943a7f4a552e2365b98e414e75",
+     "token_in": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "raw_in": "538176146",
+     "token_out": "0xb200000000000000000000397293cb8cda9a10c5",
+     "raw_out": "40217791"
+    },
+    {
+     "i": 316,
+     "kind": "metric_omm",
+     "market": "0x367a1a576cd454ef3c6aacf0d9ae14190ae1de34",
+     "token_in": "0xb200000000000000000000397293cb8cda9a10c5",
+     "raw_in": "40217791",
+     "token_out": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "raw_out": "538236976"
+    }
+   ],
+   "undecoded_swaps": [],
+   "events": {
+    "liquidation": [],
+    "flash": [],
+    "liquidity": [],
+    "lending": [],
+    "unidentified": 1,
+    "non_erc20_transfer": 0,
+    "logs": 15
+   },
+   "sender_net": [
+    {
+     "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "raw": "60830"
+    }
+   ],
+   "notes": [
+    {
+     "kind": "frame",
+     "name": "PriceRead",
+     "count": 6,
+     "i": [
+      302,
+      303,
+      304,
+      305,
+      306,
+      307
+     ],
+     "texts": [
+      "PriceRead — 가격 조회 표시"
+     ],
+     "forms": [
+      "0x49435801cf735ac077f83ed90d053b54c89f865de1791ad128ff92af1ac09507"
+     ]
+    },
+    {
+     "kind": "memo",
+     "name": "BinSwapped",
+     "count": 2,
+     "i": [
+      308,
+      309
+     ],
+     "texts": [
+      "BinSwapped — 같은 풀 스왑의 구간별 기록 (토큰 이동 없음)"
+     ],
+     "forms": [
+      "0xcad09799f755048f0fd388c6b2fcc8e0cebefd15756c6903522cc2a95f661f70"
+     ]
+    },
+    {
+     "kind": "frame",
+     "name": "ObservationRecorded",
+     "count": 1,
+     "i": [
+      311
+     ],
+     "texts": [
+      "ObservationRecorded — 풀 가격 기록"
+     ],
+     "forms": [
+      "0x5c73ddc351c7ef1a1d2bbdfe988e7d72c92a8d41570c1803a0fe5ca2318de58d"
+     ]
+    },
+    {
+     "kind": "unknown",
+     "name": null,
+     "count": 1,
+     "i": [
+      315
+     ],
+     "texts": [
+      "이름 없는 기록 — 무엇인지 확인 못 함"
+     ],
+     "forms": [
+      "0x0987b270a2791d070b8eec093a272a46489de5d7bb6d46ab2acd49bf25218e37"
+     ]
+    }
+   ],
+   "offledger": []
+  },
+  {
+   "n": "R121",
+   "id": "RV121",
+   "tx": "0x733233567a40c0c641ce2228f22f799b28bfa7b6e666258517c8a003c8cbbce4",
+   "block": 53182004,
+   "tx_index": 69,
+   "time": "2026-10-28T02:09:15Z",
+   "status": 1,
+   "sender": "0x116e147d48ce12a20aab5ffb1c1ea687448a614a",
+   "to": "0xf0ee620042263c9fd1f497792b128e7be23d1ca1",
+   "value_wei": "0",
+   "method": "0x00041297",
+   "gas": {
+    "l2_wei": "5763614579172",
+    "l1_wei": "10234626673",
+    "total_wei": "5773849205845"
+   },
+   "transfers": [
+    {
+     "i": 168,
+     "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "sender": "0x2836e062a3fe75943a7f4a552e2365b98e414e75",
+     "recipient": "0xf0ee620042263c9fd1f497792b128e7be23d1ca1",
+     "raw": "311928358"
+    },
+    {
+     "i": 177,
+     "token": "0xb200000000000000000000397293cb8cda9a10c5",
+     "sender": "0x367a1a576cd454ef3c6aacf0d9ae14190ae1de34",
+     "recipient": "0x2836e062a3fe75943a7f4a552e2365b98e414e75",
+     "raw": "23351157"
+    },
+    {
+     "i": 178,
+     "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "sender": "0xf0ee620042263c9fd1f497792b128e7be23d1ca1",
+     "recipient": "0x367a1a576cd454ef3c6aacf0d9ae14190ae1de34",
+     "raw": "311907842"
+    }
+   ],
+   "swaps": [
+    {
+     "i": 180,
+     "kind": "metric_omm",
+     "market": "0x367a1a576cd454ef3c6aacf0d9ae14190ae1de34",
+     "token_in": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "raw_in": "311907842",
+     "token_out": "0xb200000000000000000000397293cb8cda9a10c5",
+     "raw_out": "23351157"
+    },
+    {
+     "i": 181,
+     "kind": "v3_compatible",
+     "market": "0x2836e062a3fe75943a7f4a552e2365b98e414e75",
+     "token_in": "0xb200000000000000000000397293cb8cda9a10c5",
+     "raw_in": "23351157",
+     "token_out": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "raw_out": "311928358"
+    }
+   ],
+   "undecoded_swaps": [],
+   "events": {
+    "liquidation": [],
+    "flash": [],
+    "liquidity": [],
+    "lending": [],
+    "unidentified": 1,
+    "non_erc20_transfer": 0,
+    "logs": 14
+   },
+   "sender_net": [
+    {
+     "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "raw": "20516"
+    }
+   ],
+   "notes": [
+    {
+     "kind": "frame",
+     "name": "PriceRead",
+     "count": 6,
+     "i": [
+      169,
+      170,
+      171,
+      172,
+      173,
+      174
+     ],
+     "texts": [
+      "PriceRead — 가격 조회 표시"
+     ],
+     "forms": [
+      "0x49435801cf735ac077f83ed90d053b54c89f865de1791ad128ff92af1ac09507"
+     ]
+    },
+    {
+     "kind": "memo",
+     "name": "BinSwapped",
+     "count": 2,
+     "i": [
+      175,
+      176
+     ],
+     "texts": [
+      "BinSwapped — 같은 풀 스왑의 구간별 기록 (토큰 이동 없음)"
+     ],
+     "forms": [
+      "0xcad09799f755048f0fd388c6b2fcc8e0cebefd15756c6903522cc2a95f661f70"
+     ]
+    },
+    {
+     "kind": "unknown",
+     "name": null,
+     "count": 1,
+     "i": [
+      179
+     ],
+     "texts": [
+      "이름 없는 기록 — 무엇인지 확인 못 함"
+     ],
+     "forms": [
+      "0x0987b270a2791d070b8eec093a272a46489de5d7bb6d46ab2acd49bf25218e37"
+     ]
+    }
+   ],
    "offledger": []
   }
  ],
