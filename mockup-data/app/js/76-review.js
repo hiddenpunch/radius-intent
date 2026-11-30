@@ -133,10 +133,14 @@ function rvGraphHtml(it, sg) {
     const sw = it.swaps;
     if (!cyc && rest.length === 1 && sw[0].token_in === sw[sw.length - 1].token_out) {
       const d = BigInt(sw[sw.length - 1].raw_out) - BigInt(sw[0].raw_in), dec = rvTokMeta(sw[0].token_in).decimals, sym = rvClip(rvTokName(sw[0].token_in), 10);
-      const rows = [['출발 토큰 차이', d === 0n ? `0 ${sym}` : `${d > 0n ? '+' : '−'}${rvShort((d < 0n ? -d : d).toString(), dec)} ${sym}`, 1], ['가스비', `${rvShort(it.gas.total_wei, 18)} ETH`, 0]];
+      // 보낸 쪽의 다른 토큰 증감(출발 토큰은 위 줄과 헷갈리니 뺀다): 최대 3줄, 넘으면 `외 N개`
+      const oth = it.sender_net.filter(n => n.token !== sw[0].token_in && BigInt(n.raw) !== 0n);
+      const orows = oth.slice(0, 3).map(n => { const v = BigInt(n.raw); return ['다른 토큰', `${v > 0n ? '+' : '−'}${rvShort((v < 0n ? -v : v).toString(), rvTokMeta(n.token).decimals)} ${rvClip(rvTokName(n.token), 10)}`, 0]; });
+      if (oth.length > 3) orows.push(['', `외 ${oth.length - 3}개`, 0]);
+      const rows = [['출발 토큰 차이', d === 0n ? `0 ${sym}` : `${d > 0n ? '+' : '−'}${rvShort((d < 0n ? -d : d).toString(), dec)} ${sym}`, 1], ...orows, ['가스비', `${rvShort(it.gas.total_wei, 18)} ETH`, 0]];
       const bw = dbox(rows), right = x - SEP, side = right + 20 + bw + PAD <= avail, bx = side ? right + 20 : PAD, top = side ? cy - 22 : cy + 32;
       parts.push(`<g>${dtxt(rows, bx, top, RV_TONE.dim, '#F6F7F9')}</g>`);
-      W = Math.max(W, bx + bw + PAD); y = side ? cy + 30 : top + 41;
+      W = Math.max(W, bx + bw + PAD); y = side ? Math.max(cy + 30, top + 6 + 15 * rows.length + 9) : top + 6 + 15 * rows.length + 12;
     }
   }
   if (und.length) {

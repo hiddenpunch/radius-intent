@@ -150,6 +150,7 @@ const tick = () => new Promise(r => setTimeout(r, 0));
       assert.equal((g.match(/<line /g) || []).length, legs, `${it.n} graph edges`);
       assert.equal((g.match(/marker-end="url\(#rv-arrow-hot\)"/g) || []).length, sg.cycle ? sg.cycle.legs.length : 0, `${it.n} highlighted legs`);
       assert.equal((g.match(/stroke-dasharray="4 3"\/><text[^>]*>로그 #/g) || []).length, it.undecoded_swaps.length, `${it.n} undecoded`);
+      if (sg.cycle) assert(!text(g).includes('다른 토큰'), it.n + ' hot box unchanged');
       if (sg.cycle) assert(text(g).includes('출발 토큰 순증가') && text(g).includes('가스비') && text(g).includes('가스 뺀 순이익'), it.n);
       else assert(!g.includes('rv-arrow-hot)') && !text(g).includes('순증가'), it.n);
       // 순환이 아니어도 스왑이 한 줄로 이어지고 출발·도착 토큰이 같으면 차이·가스비 두 줄 회색 상자 (순이익·아비트라지 말은 없다)
@@ -157,7 +158,7 @@ const tick = () => new Promise(r => setTimeout(r, 0));
       assert.equal(gz.includes('출발 토큰 차이'), same, `${it.n} diff box`);
       if (same) {
         const d = BigInt(sw[sw.length - 1].raw_out) - BigInt(sw[0].raw_in), sign = d > 0n ? '\\+' : d < 0n ? '−' : '';
-        assert(new RegExp(`출발 토큰 차이 ${d === 0n ? '0' : sign + '[\\d.,]+'} \\S+가스비 [\\d.,]+ ETH`).test(gz) && g.includes('fill="#F6F7F9"') && !g.includes('fill="#FFF8F1"'), `${it.n} diff box rows`);
+        assert(new RegExp(`출발 토큰 차이 ${d === 0n ? '0' : sign + '[\\d.,]+'} \\S+(다른 토큰 [+−][\\d.,]+ \\S+)*(외 \\d+개)?가스비 [\\d.,]+ ETH`).test(gz) && g.includes('fill="#F6F7F9"') && !g.includes('fill="#FFF8F1"'), `${it.n} diff box rows`);
       }
       if (!sg.cycle) assert(!gz.includes('순이익') && !gz.includes('순증가') && !/아비트라지/.test(gz), `${it.n} no verdict words`);
       const gv = text(g.replace(/<title>[^<]*<\/title>/g, ''));   // 눈에 보이는 글 (툴팁 제외)
@@ -270,8 +271,20 @@ const tick = () => new Promise(r => setTimeout(r, 0));
   assert(withNew.length > 0);
   withNew.forEach(x => { const t = text(pageOf(x.id)); newKinds.forEach(k => assert(!t.includes(k), `${x.id} shows raw kind ${k}`)); });
   // 차이 상자: R06 은 +0.00001911 (raw 로 계산), 줄면 −, 같으면 0, 토큰이 다르거나 이어지지 않으면 없음
-  const r06 = byOld('R06');
-  assert(/출발 토큰 차이 \+0\.00001911 WETH가스비 0\.000009086 ETH/.test(gtxt(run('(it => rvGraphHtml(it, RV_SG[it.tx]))(' + JSON.stringify(r06) + ')'))));
+  const r06 = byOld('R06')
+  assert(/출발 토큰 차이 \+0\.00001911 WETH다른 토큰 −0\.08585 msUSD가스비 0\.000009086 ETH/.test(gtxt(run('(it => rvGraphHtml(it, RV_SG[it.tx]))(' + JSON.stringify(r06) + ')'))));
+  // 다른 토큰 줄: 보낸 쪽 sender_net 의 출발 토큰이 아닌 0 아닌 항목을 한 줄씩 (RV089: msUSD −0.0859), 없으면 줄 없음, 출발 토큰 항목은 줄로 만들지 않는다
+  const r89 = it0 => it0.id === 'RV089', rv89 = review.items.find(r89);
+  const ot = x => x.sender_net.filter(n => n.token !== x.swaps[0].token_in && BigInt(n.raw) !== 0n).length;
+  const g89 = gtxt(run('(it => rvGraphHtml(it, RV_SG[it.tx]))(' + JSON.stringify(rv89) + ')'));
+  assert(/출발 토큰 차이 [+−][\d.,]+ \S+다른 토큰 −0\.08585 msUSD가스비 [\d.,]+ ETH/.test(g89), g89);
+  assert.equal((g89.match(/다른 토큰/g) || []).length, 1);
+  const fl2 = (x, net) => { ctx.f2 = { ...x, sender_net: net }; return gtxt(run('rvGraphHtml(f2, RV_SG[f2.tx])')); };
+  assert(!fl2(rv89, rv89.sender_net.filter(n => n.token === rv89.swaps[0].token_in)).includes('다른 토큰'));
+  const t0 = rv89.swaps[0].token_in, mk = (k, raw) => ({ token: '0x' + String(k).padStart(40, '0'), raw });
+  assert.equal((fl2(rv89, [{ token: t0, raw: '5' }, mk(1, '7')]).match(/다른 토큰/g) || []).length, 1);
+  const g5 = fl2(rv89, [mk(1, '-5'), mk(2, '7'), mk(3, '9'), mk(4, '1'), mk(5, '2')]);
+  assert.equal((g5.match(/다른 토큰/g) || []).length, 3); assert(g5.includes('외 2개'));
   const flip = (f) => { const sw = r06.swaps.map((x, k, a) => k === a.length - 1 ? f(x) : x); ctx.fl = { ...r06, swaps: sw }; return gtxt(run('rvGraphHtml(fl, RV_SG[fl.tx])')); };
   assert(/출발 토큰 차이 −0\.0000\d+ WETH/.test(flip(x => ({ ...x, raw_out: String(BigInt(r06.swaps[0].raw_in) - 5n * 10n ** 12n) }))));
   assert(/출발 토큰 차이 0 WETH/.test(flip(x => ({ ...x, raw_out: r06.swaps[0].raw_in }))));
