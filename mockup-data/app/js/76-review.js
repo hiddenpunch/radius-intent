@@ -23,7 +23,7 @@ const RV_LABEL = {
   lp_redemption: ['유동성 회수', '시작 토큰이 스왑이 아니라 유동성 회수로 돌아온다'],
   unclear: ['판단 불가', '원문만으로 판단할 수 없다. 이유를 메모에 쓴다'],
 };
-const RV_KIND = { uniswap_v2: 'Uniswap V2 계열', aerodrome_v2: 'Aerodrome V2', v3_compatible: 'V3 계열', pancake_v3: 'Pancake V3', uniswap_v4: 'Uniswap V4', balancer_v3: 'Balancer V3', generic_market: '그 밖의 시장 (전송으로 확인)' };
+const RV_KIND = { uniswap_v2: 'Uniswap V2 계열', aerodrome_v2: 'Aerodrome V2', v3_compatible: 'V3 계열', pancake_v3: 'Pancake V3', uniswap_v4: 'Uniswap V4', balancer_v3: 'Balancer V3', algebra: 'Algebra 계열', altbc: 'ALTBC 풀', metric_omm: 'Metric 풀', pool_swap: '풀 스왑 기록', prop_amm: 'Prop AMM 풀', generic_market: '그 밖의 시장 (전송으로 확인)' };
 const RV_NOTE_MAX = 500, RV_NAME_MAX = 40;
 let rvToken = '';           // 검토 토큰: 메모리에만
 let rvServer = null;        // /api/review/status 응답 (없으면 null)
@@ -155,36 +155,51 @@ function rvGraphHtml(it, sg) {
 // 폭이 모자라면 줄여 그리지 않고 알약 / 아래 화살표 / 알약 으로 세로로 쌓는다.
 const RV_T = { PW: 190, TGAP: 130, MAXT: 6 };
 function rvMoveGraphHtml(it) {
-  const { NH, PAD, SEP } = RV_G, { PW, TGAP, MAXT } = RV_T, avail = rvGraphWidth(), tone = 'plain';
-  const all = it.transfers, rel = all.filter(t => [t.sender, t.recipient].some(a => a === it.sender || a === it.to)).slice(0, MAXT), rest = all.length - rel.length;
-  const head = `<p style="margin:0 0 8px;font-size:13.5px">${all.length ? `스왑 없음 · 토큰 이동 ${nf(all.length)}번` : '스왑·토큰 이동 없음'}</p>`;
+  const { NH, PAD, SEP } = RV_G, { PW, TGAP, MAXT } = RV_T, avail = rvGraphWidth(), tone = 'plain', ZERO = '0x0000000000000000000000000000000000000000';
+  const all = it.transfers, rel = all.filter(t => [t.sender, t.recipient].some(a => a === it.sender || a === it.to)).slice(0, MAXT), rest = all.length - rel.length, off = it.offledger || [];
+  const head = `<p style="margin:0 0 8px;font-size:13.5px">${all.length ? `스왑 없음 · 토큰 이동 ${nf(all.length)}번` : off.length ? '스왑 없음' : '스왑·토큰 이동 없음'}${off.length ? `${all.length ? ' · ' : ' · '}장부 밖 이동 ${nf(off.length)}번` : ''}</p>`;
   const more = rest ? `<p class="note" style="margin:6px 0 0">그 밖의 이동 ${nf(rest)}건</p>` : '';
-  if (!rel.length) return head + more;
+  // 선: 보통 이동은 실선, Transfer 로그 밖의 이동(장부 밖)은 점선. 장부 밖 이동의 토큰은 token, 없으면 id 를 줄여 쓴다
+  const offName = o => o.standard === 'ETH' ? 'ETH' : o.standard === 'ERC-721' && o.id ? `NFT #${o.id}` : o.token ? rvTokName(o.token) : o.id ? `#${String(o.id).slice(0, 6)}…` : o.standard;
+  const edges = [...rel.map(t => ({ a: t.sender, b: t.recipient, dash: false, label: `${rvTokName(t.token)} ${rvShort(t.raw, rvTokMeta(t.token).decimals)}`,
+      tip: `로그 #${t.i} · ${rvUnits(t.raw, rvTokMeta(t.token).decimals).replace(/<[^>]+>/g, '')} ${rvTokName(t.token)}` })),
+    ...off.map(o => ({ a: o.sender, b: o.recipient, dash: true, label: o.standard === 'ERC-721' ? rvClip(offName(o), 16) : `${rvClip(offName(o), 12)} ${o.decimals == null ? rvClip(String(o.raw), 10) : rvShort(o.raw, o.decimals)}`,
+      tip: `장부 밖 이동 · ${o.standard} · 로그 #${o.i} · ${o.decimals == null ? o.raw : rvUnits(o.raw, o.decimals).replace(/<[^>]+>/g, '')} ${o.standard === 'ETH' ? 'ETH' : o.token ? rvTokName(o.token) : o.id ? `(id ${String(o.id).slice(0, 12)}…)` : ''}` }))];
+  if (!edges.length) return head + more;
   const txt = (x, y, t, a = '') => `<text x="${x}" y="${y}"${a}>${t}</text>`;
   const role = a => a === it.sender ? '보낸 사람' : a === it.to ? '호출된 컨트랙트' : '주소', sh = a => a.includes('…') ? a : short(a);
-  const pill = (x, cy, a) => `<g><title>${esc(a)}</title><rect x="${x}" y="${cy - NH / 2}" width="${PW}" height="${NH}" rx="${NH / 2}" fill="#F3F4F6" stroke="#ABB3BF" stroke-width="1.2"/>${txt(x + PW / 2, cy + 4, `${esc(role(a))} <tspan font-family="ui-monospace,Menlo,monospace" font-weight="400">${esc(sh(a))}</tspan>`, ' font-size="12" font-weight="600" text-anchor="middle" fill="#1C2127"')}</g>`;
-  const tip = t => `로그 #${t.i} · ${rvUnits(t.raw, rvTokMeta(t.token).decimals).replace(/<[^>]+>/g, '')} ${rvTokName(t.token)}`, lab = t => `${rvTokName(t.token)} ${rvShort(t.raw, rvTokMeta(t.token).decimals)}`;
-  const arrow = (x1, y1, x2, y2, t, label) => `<g><title>${esc(tip(t))}</title><rect x="${Math.min(x1, x2) - 10}" y="${Math.min(y1, y2) - 10}" width="${Math.abs(x2 - x1) + 20}" height="${Math.abs(y2 - y1) + 20}" fill="transparent"/><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${RV_TONE[tone]}" stroke-width="1.4" marker-end="url(#rv-arrow-${tone})"/>${label}</g>`;
+  // 0x0 주소는 쉬운 말로: 보낸 쪽이면 '새로 생김', 받는 쪽이면 '사라짐'
+  const pill = (x, cy, a, side) => `<g><title>${esc(a)}</title><rect x="${x}" y="${cy - NH / 2}" width="${PW}" height="${NH}" rx="${NH / 2}" fill="#F3F4F6" stroke="#ABB3BF" stroke-width="1.2"/>${txt(x + PW / 2, cy + 4, a === ZERO ? (side === 's' ? '새로 생김' : '사라짐') : `${esc(role(a))} <tspan font-family="ui-monospace,Menlo,monospace" font-weight="400">${esc(sh(a))}</tspan>`, ' font-size="12" font-weight="600" text-anchor="middle" fill="#1C2127"')}</g>`;
+  const arrow = (x1, y1, x2, y2, e, label) => `<g><title>${esc(e.tip)}</title><rect x="${Math.min(x1, x2) - 10}" y="${Math.min(y1, y2) - 10}" width="${Math.abs(x2 - x1) + 20}" height="${Math.abs(y2 - y1) + 20}" fill="transparent"/><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${RV_TONE[tone]}" stroke-width="1.4"${e.dash ? ' stroke-dasharray="5 4"' : ''} marker-end="url(#rv-arrow-${tone})"/>${label}</g>`;
   const g = []; let W = 0, y = 0;
   if (avail < 2 * PW + TGAP + 2 * PAD) {   // 세로
     const AH = 34, X = PAD + PW / 2;
-    rel.forEach(t => { g.push(pill(PAD, y + 14, t.sender), arrow(X, y + 29, X, y + 28 + AH - 3, t, txt(X + 10, y + 28 + AH / 2 + 4, esc(lab(t)), ' font-size="12" fill="#404854"')), pill(PAD, y + 28 + AH + 14, t.recipient)); y += 56 + AH + 10; });
+    edges.forEach(e => { g.push(pill(PAD, y + 14, e.a, 's'), arrow(X, y + 29, X, y + 28 + AH - 3, e, txt(X + 10, y + 28 + AH / 2 + 4, esc(e.label), ' font-size="12" fill="#404854"')), pill(PAD, y + 28 + AH + 14, e.b, 'r')); y += 56 + AH + 10; });
     W = 2 * PAD + PW; y -= 10;
   } else {   // 가로: 폭이 남으면 두 개를 한 줄에
     const tw = 2 * PW + TGAP; let x = PAD, cy = 16;
-    rel.forEach(t => { if (x > PAD && x + tw + PAD > avail) { x = PAD; cy += 52; } const x1 = x + PW, x2 = x1 + TGAP;
-      g.push(pill(x, cy, t.sender), pill(x2, cy, t.recipient), arrow(x1 + 4, cy, x2 - 6, cy, t, txt((x1 + x2) / 2, cy - 8, esc(lab(t)), ' font-size="11" text-anchor="middle" fill="#404854"'))); x += tw + SEP; W = Math.max(W, x - SEP + PAD); });
+    edges.forEach(e => { if (x > PAD && x + tw + PAD > avail) { x = PAD; cy += 52; } const x1 = x + PW, x2 = x1 + TGAP;
+      g.push(pill(x, cy, e.a, 's'), pill(x2, cy, e.b, 'r'), arrow(x1 + 4, cy, x2 - 6, cy, e, txt((x1 + x2) / 2, cy - 8, esc(e.label), ' font-size="11" text-anchor="middle" fill="#404854"'))); x += tw + SEP; W = Math.max(W, x - SEP + PAD); });
     y = cy + 28;
   }
   const marks = Object.entries(RV_TONE).map(([k, c]) => `<marker id="rv-arrow-${k}" viewBox="0 -5 10 10" refX="9" refY="0" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,-4.5L9,0L0,4.5" fill="${c}"/></marker>`).join('');
   return `${head}<svg class="rv-graph" width="${W}" height="${y}" viewBox="0 0 ${W} ${y}" role="img" aria-label="토큰 이동 그래프" style="display:block;width:100%;max-width:${W}px;height:auto;font-family:inherit"><defs>${marks}</defs><g>${g.join('')}</g></svg>${more}`;
 }
 // 보류·해당 없음의 이유를 한 줄로: 근거 사유는 상태별로 모아 세고(미충족·대안 정황은 이름까지), 나머지 사유는 그대로 쓴다
-function rvWhy(sg) {
+function rvWhy(sg, quiet) {
   const by = {}, other = [];
-  sg.reasons.forEach(r => { const m = /^(\w+):(\w+)$/.exec(r); if (m && DE_GATE_NAME[m[1]] && DE_GATE_ST[m[2]]) (by[m[2]] = by[m[2]] || []).push(DE_GATE_NAME[m[1]]); else other.push(deReason(r)); });
+  sg.reasons.forEach(r => { const m = /^(\w+):(\w+)$/.exec(r); if (m && DE_GATE_NAME[m[1]] && DE_GATE_ST[m[2]]) (by[m[2]] = by[m[2]] || []).push(DE_GATE_NAME[m[1]]); else if (!(quiet && r === 'undecoded_swaps_or_events')) other.push(deReason(r)); });   // 아래 '그 밖의 기록' 이 같은 말을 하면 뺀다
   return [...other, ...['not_met', 'alternative_observed'].filter(k => by[k]).map(k => `${by[k].join(', ')} ${DE_GATE_ST[k][0]}`),
     ...(by.pending ? [`확인하지 못한 근거 ${by.pending.length}개`] : [])].map(esc).join(' · ');
+}
+// 그래프 아래 '그 밖의 기록': 토큰 이동·스왑이 아닌 로그를 설명한 줄. 풀지 못한 것·장부 밖 이동·유동성 등은 늘 펼쳐서 보이고, 값 이동이 없거나 다른 로그를 되풀이한 기록(memo·frame)은 한 줄 요약 뒤에 접는다.
+const RV_NK = { unknown: ['풀지 못함', 'r'], offledger: ['장부 밖 이동', 'o'], liquidity: ['유동성', ''], lending: ['대출·보상', ''], flash: ['플래시', ''], liquidation: ['청산', ''] };
+function rvNotesHtml(it) {
+  const ns = it.notes || []; if (!ns.length) return '';
+  const quiet = ns.filter(n => n.kind === 'memo' || n.kind === 'frame'), loud = ns.filter(n => !quiet.includes(n));
+  const row = (n, tag) => `<div class="rv-note" style="display:flex;gap:8px;align-items:baseline;padding:6px 0 0;margin-top:6px;border-top:1px solid var(--line2)">${tag ? `<span class="flag ${tag[1]}" style="font-size:12px;padding:2px 8px;flex:none;min-width:68px;text-align:center;box-sizing:border-box">${tag[0]}</span>` : ''}<div style="min-width:0;overflow-wrap:anywhere;font-size:13px;line-height:1.5">${(n.texts.length ? n.texts : [n.name || '']).map(esc).join('<br>')}<span class="muted rv-cnt" style="font-size:12px;white-space:nowrap"> · ${nf(n.count)}줄</span></div></div>`;
+  const qn = quiet.reduce((a, n) => a + n.count, 0);
+  return `<div id="rv-notes" style="margin-top:12px;padding-top:10px;border-top:1px solid var(--line)"><b style="font-size:13px">그 밖의 기록</b>${loud.map(n => row(n, RV_NK[n.kind] || ['확인 필요', 'r'])).join('')}${quiet.length ? `<details style="margin-top:8px"><summary class="muted" style="font-size:12.5px;cursor:pointer">판정과 무관한 기록 ${nf(qn)}줄</summary>${quiet.map(n => row(n, null)).join('')}</details>` : ''}</div>`;
 }
 // 프로그램의 제안 + 근거 그래프 (카드 하나): 제안과 핵심 한 줄, 근거 7개 칩(설명은 툴팁), 그래프. 라벨을 미리 고르지는 않는다.
 function rvSuggestHtml(it) {
@@ -201,12 +216,12 @@ function rvSuggestHtml(it) {
       + (packed ? chip(DE_GATE_ST.pending[1], pend.map(gname).join(', '), `확인 못 한 근거 ${pend.length}개`) : '')
       + (met.length ? chip(metCls, metTitle, `충족 ${met.length}개`) : '');
   const sum = c && m && m.net_raw != null ? ''   // 순이익은 그래프의 점선 요약 상자에 있다
-    : sg.reasons.length ? `<span title="${esc(sg.reasons.map(deReason).join(' · '))}"><b>${sg.status === 'hold' ? '보류한 이유' : sg.status === 'not_arbitrage' ? '해당 없음인 이유' : '이유'}</b>: ${rvWhy(sg)}</span>`
+    : sg.reasons.length ? `<span title="${esc(sg.reasons.map(deReason).join(' · '))}"><b>${sg.status === 'hold' ? '보류한 이유' : sg.status === 'not_arbitrage' ? '해당 없음인 이유' : '이유'}</b>: ${rvWhy(sg, (it.notes || []).length > 0) || '아래 그 밖의 기록 참고'}</span>`
     : esc(RV_SG_TEXT[sg.status] || '');
   return `<section class="pn" style="margin-top:16px" id="rv-suggest" aria-label="프로그램의 제안"><div class="pn-b" style="padding-top:14px">
     <div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px"><b style="font-size:17px">제안: ${lab && RV_LABEL[lab] ? esc(RV_LABEL[lab][0]) : esc(nm)}</b><span style="font-size:13.5px;color:var(--ink2)">${sum}</span>${it.status ? '' : '<b style="color:var(--risk);border:1px solid var(--risk);border-radius:6px;padding:1px 8px;font-size:13px" id="rv-failed">실패한 거래</b>'}</div>
     <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0 10px" aria-label="근거 7개"><span class="muted" style="font-size:12px">근거</span>${chips}</div>
-    <div id="rv-graph">${it.swaps.length ? rvGraphHtml(it, sg) : rvMoveGraphHtml(it)}</div></div></section>`;
+    <div id="rv-graph">${it.swaps.length ? rvGraphHtml(it, sg) : rvMoveGraphHtml(it)}</div>${rvNotesHtml(it)}</div></section>`;
 }
 
 /* 브라우저 저장소 {name, drafts: {tx: 입력 중인 폼 값}, done: {tx: 서버에 저장한 기록}}. 읽지 못하면 빈 값 */
