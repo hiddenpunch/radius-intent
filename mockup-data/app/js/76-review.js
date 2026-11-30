@@ -189,7 +189,7 @@ function rvMoveGraphHtml(it) {
     y = cy + 28;
   }
   const marks = Object.entries(RV_TONE).map(([k, c]) => `<marker id="rv-arrow-${k}" viewBox="0 -5 10 10" refX="9" refY="0" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,-4.5L9,0L0,4.5" fill="${c}"/></marker>`).join('');
-  return `${head}<svg class="rv-graph" width="${W}" height="${y}" viewBox="0 0 ${W} ${y}" role="img" aria-label="토큰 이동 그래프" style="display:block;width:100%;max-width:${W}px;height:auto;font-family:inherit"><defs>${marks}</defs><g>${g.join('')}</g></svg>${more}`;
+  return `${head}<svg class="rv-graph" width="${W}" height="${y}" viewBox="0 0 ${W} ${y}" role="img" aria-label="토큰 이동 그래프" style="display:block;width:100%;max-width:${W}px;height:auto;font-family:inherit;overflow:visible"><defs>${marks}</defs><g>${g.join('')}</g></svg>${more}`;
 }
 // 보류·해당 없음의 이유를 한 줄로: 근거 사유는 상태별로 모아 세고(미충족·대안 정황은 이름까지), 나머지 사유는 그대로 쓴다
 function rvWhy(sg, quiet) {
