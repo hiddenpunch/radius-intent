@@ -617,8 +617,9 @@ class Judge:
         swaps, errors = self.v.decode_swaps(classified) if success else ([], [])
         vault, vault_errors = self.v.decode_vault_swaps(classified) if success else ([], [])
         altbc, altbc_errors = self.v.decode_altbc_swaps(classified) if success else ([], [])
-        swaps += vault + altbc
-        vault_errors += altbc_errors
+        pool, pool_errors = self.v.decode_pool_swaps(classified) if success else ([], [])
+        swaps += vault + altbc + pool
+        vault_errors += altbc_errors + pool_errors
         record["swaps"] = [{k: (str(v) if k.startswith("amount") else v) for k, v in s.items()} for s in swaps]
         record["swap_decode_errors"] = errors + vault_errors
         for f in classified["flash"]:

@@ -449,7 +449,9 @@
     "non_erc20_transfer": 0,
     "logs": 12
    },
-   "sender_net": []
+   "sender_net": [],
+   "notes": [],
+   "offledger": []
   },
   {
    "n": "R02",
@@ -484,7 +486,7 @@
     "flash": [],
     "liquidity": [],
     "lending": [],
-    "unidentified": 1,
+    "unidentified": 0,
     "non_erc20_transfer": 0,
     "logs": 2
    },
@@ -493,7 +495,21 @@
      "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
      "raw": "-9913043"
     }
-   ]
+   ],
+   "notes": [
+    {
+     "kind": "memo",
+     "name": "BridgedWithdrawal",
+     "count": 1,
+     "i": [
+      325
+     ],
+     "texts": [
+      "지급 기록 — USDC 9.913043 을 0x6a2b…f898 에 보냈다는 컨트랙트 자체 기록 (같은 금액 Transfer 있음)"
+     ]
+    }
+   ],
+   "offledger": []
   },
   {
    "n": "R03",
@@ -577,7 +593,9 @@
      "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
      "raw": "6393"
     }
-   ]
+   ],
+   "notes": [],
+   "offledger": []
   },
   {
    "n": "R04",
@@ -661,7 +679,9 @@
      "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
      "raw": "2795"
     }
-   ]
+   ],
+   "notes": [],
+   "offledger": []
   },
   {
    "n": "R05",
@@ -696,11 +716,69 @@
     "flash": [],
     "liquidity": [],
     "lending": [],
-    "unidentified": 5,
+    "unidentified": 1,
     "non_erc20_transfer": 0,
     "logs": 6
    },
-   "sender_net": []
+   "sender_net": [],
+   "notes": [
+    {
+     "kind": "frame",
+     "name": "UserOperationSponsored",
+     "count": 1,
+     "i": [
+      22
+     ],
+     "texts": [
+      "실행 틀 — 수수료 대납(페이마스터) 기록. 사용자가 낸 토큰 0"
+     ]
+    },
+    {
+     "kind": "frame",
+     "name": "BeforeExecution",
+     "count": 1,
+     "i": [
+      23
+     ],
+     "texts": [
+      "실행 틀 — 4337 묶음 실행이 시작됐다는 표시. 금액 없음"
+     ]
+    },
+    {
+     "kind": "frame",
+     "name": "SafeModuleTransaction",
+     "count": 1,
+     "i": [
+      24
+     ],
+     "texts": [
+      "실행 틀 — Safe 지갑이 모듈 요청으로 호출을 실행했다는 기록. 함께 보낸 ETH 0"
+     ]
+    },
+    {
+     "kind": "frame",
+     "name": "ExecutionFromModuleSuccess",
+     "count": 1,
+     "i": [
+      26
+     ],
+     "texts": [
+      "실행 틀 — Safe 지갑의 모듈 호출이 성공했다는 표시. 금액 없음"
+     ]
+    },
+    {
+     "kind": "memo",
+     "name": "UserOperationEvent",
+     "count": 1,
+     "i": [
+      27
+     ],
+     "texts": [
+      "가스 정산 기록 — 사용자 작업 1건(성공), 가스비 ETH 0.0000012284166375. 이 ETH 는 4337 진입점 예치금에서 빠지며 Transfer 로그에 없다"
+     ]
+    }
+   ],
+   "offledger": []
   },
   {
    "n": "R06",
@@ -830,7 +908,9 @@
      "token": "0x526728dbc96689597f85ae4cd716d4f7fccbae9d",
      "raw": "-85850530284716164"
     }
-   ]
+   ],
+   "notes": [],
+   "offledger": []
   },
   {
    "n": "R07",
@@ -939,7 +1019,9 @@
     "non_erc20_transfer": 0,
     "logs": 10
    },
-   "sender_net": []
+   "sender_net": [],
+   "notes": [],
+   "offledger": []
   },
   {
    "n": "R08",
@@ -990,6 +1072,15 @@
    ],
    "swaps": [
     {
+     "i": 778,
+     "kind": "altbc",
+     "market": "0xda8115f123e08bab243b2008994ec0be55111e6c",
+     "token_in": "0x4200000000000000000000000000000000000006",
+     "raw_in": "67529901883770346",
+     "token_out": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "raw_out": "159204351"
+    },
+    {
      "i": 784,
      "kind": "aerodrome_v2",
      "market": "0x800eb395b577b234c5065c8e0ccb0f3a1401b2c2",
@@ -1005,7 +1096,7 @@
     "flash": [],
     "liquidity": [],
     "lending": [],
-    "unidentified": 3,
+    "unidentified": 0,
     "non_erc20_transfer": 0,
     "logs": 11
    },
@@ -1014,7 +1105,32 @@
      "token": "0x4200000000000000000000000000000000000006",
      "raw": "4296401272086"
     }
-   ]
+   ],
+   "notes": [
+    {
+     "kind": "memo",
+     "name": "FeesGenerated",
+     "count": 1,
+     "i": [
+      777
+     ],
+     "texts": [
+      "풀 수수료 기록 — 같은 풀 스왑에서 생긴 수수료 몫. 토큰 이동 없음"
+     ]
+    },
+    {
+     "kind": "frame",
+     "name": "ALTBCCurveState",
+     "count": 1,
+     "i": [
+      779
+     ],
+     "texts": [
+      "풀 상태 기록 — 같은 풀 스왑 뒤의 가격 곡선 상태. 토큰 이동 없음"
+     ]
+    }
+   ],
+   "offledger": []
   },
   {
    "n": "R09",
@@ -1049,11 +1165,25 @@
     "flash": [],
     "liquidity": [],
     "lending": [],
-    "unidentified": 1,
+    "unidentified": 0,
     "non_erc20_transfer": 0,
     "logs": 2
    },
-   "sender_net": []
+   "sender_net": [],
+   "notes": [
+    {
+     "kind": "frame",
+     "name": "Settled",
+     "count": 1,
+     "i": [
+      209
+     ],
+     "texts": [
+      "실행 틀 — 결제 대행 컨트랙트의 정산 완료 표시. 값 없음"
+     ]
+    }
+   ],
+   "offledger": []
   },
   {
    "n": "R10",
@@ -1121,7 +1251,7 @@
     "flash": [],
     "liquidity": [],
     "lending": [],
-    "unidentified": 1,
+    "unidentified": 0,
     "non_erc20_transfer": 0,
     "logs": 6
    },
@@ -1130,7 +1260,21 @@
      "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
      "raw": "2972613"
     }
-   ]
+   ],
+   "notes": [
+    {
+     "kind": "frame",
+     "name": "ObservationRecorded",
+     "count": 1,
+     "i": [
+      735
+     ],
+     "texts": [
+      "가격 관측 기록 — 풀 가격을 적어 뒀다는 표시. 금액 없음"
+     ]
+    }
+   ],
+   "offledger": []
   },
   {
    "n": "R11",
@@ -1207,7 +1351,9 @@
      "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
      "raw": "13057"
     }
-   ]
+   ],
+   "notes": [],
+   "offledger": []
   },
   {
    "n": "R12",
@@ -1295,7 +1441,9 @@
      "token": "0xadfe98b990199dbd824b5ccd752622d975431ddc",
      "raw": "39237174746947"
     }
-   ]
+   ],
+   "notes": [],
+   "offledger": []
   },
   {
    "n": "R13",
@@ -1363,11 +1511,158 @@
      "AccrueInterest(bytes32,uint256,uint256,uint256)",
      "Supply(bytes32,address,address,uint256,uint256)"
     ],
-    "unidentified": 10,
+    "unidentified": 8,
     "non_erc20_transfer": 0,
     "logs": 22
    },
-   "sender_net": []
+   "sender_net": [],
+   "notes": [
+    {
+     "kind": "frame",
+     "name": "BeforeExecution",
+     "count": 1,
+     "i": [
+      1086
+     ],
+     "texts": [
+      "실행 틀 — 4337 묶음 실행이 시작됐다는 표시. 금액 없음"
+     ]
+    },
+    {
+     "kind": "lending",
+     "name": "AccrueInterest",
+     "count": 2,
+     "i": [
+      1089,
+      1094
+     ],
+     "texts": [
+      "대출·예치·보상 기록 (AccrueInterest(uint256,uint256,uint256,uint256))"
+     ]
+    },
+    {
+     "kind": "lending",
+     "name": "Deposit",
+     "count": 1,
+     "i": [
+      1093
+     ],
+     "texts": [
+      "금고 예치 기록 — 자산 USDC 8494.082435, 지분 원시 8066150244056893266753 (자산 금액과 같은 Transfer 있음)"
+     ]
+    },
+    {
+     "kind": "lending",
+     "name": "BorrowRateUpdate",
+     "count": 1,
+     "i": [
+      1096
+     ],
+     "texts": [
+      "대출 이자율 갱신 기록 — 금액 이동 없음"
+     ]
+    },
+    {
+     "kind": "lending",
+     "name": "AccrueInterest",
+     "count": 1,
+     "i": [
+      1097
+     ],
+     "texts": [
+      "대출·예치·보상 기록 (AccrueInterest(bytes32,uint256,uint256,uint256))"
+     ]
+    },
+    {
+     "kind": "lending",
+     "name": "Supply",
+     "count": 1,
+     "i": [
+      1098
+     ],
+     "texts": [
+      "대출·예치·보상 기록 (Supply(bytes32,address,address,uint256,uint256))"
+     ]
+    },
+    {
+     "kind": "lending",
+     "name": "Allocate",
+     "count": 1,
+     "i": [
+      1100
+     ],
+     "texts": [
+      "이름은 Allocate, 값의 뜻은 확인 못 함"
+     ]
+    },
+    {
+     "kind": "lending",
+     "name": "Allocate",
+     "count": 1,
+     "i": [
+      1101
+     ],
+     "texts": [
+      "이름은 Allocate, 값의 뜻은 확인 못 함 — 이 거래의 Transfer 금액과 같은 값: USDC 8494.082435"
+     ]
+    },
+    {
+     "kind": "unknown",
+     "name": "HookExecuted",
+     "count": 1,
+     "i": [
+      1103
+     ],
+     "texts": [
+      "이름은 HookExecuted, 값의 뜻은 확인 못 함 — 값에 든 주소: 토큰 bbqUSDC"
+     ]
+    },
+    {
+     "kind": "unknown",
+     "name": "HooksExecuted",
+     "count": 1,
+     "i": [
+      1104
+     ],
+     "texts": [
+      "이름은 HooksExecuted, 값의 뜻은 확인 못 함"
+     ]
+    },
+    {
+     "kind": "frame",
+     "name": "ExecutedFromEntryPoint",
+     "count": 1,
+     "i": [
+      1105
+     ],
+     "texts": [
+      "실행 틀 — 4337 진입점에서 호출됨. 금액 없음"
+     ]
+    },
+    {
+     "kind": "unknown",
+     "name": "StrategyDebited",
+     "count": 1,
+     "i": [
+      1106
+     ],
+     "texts": [
+      "이름은 StrategyDebited, 값의 뜻은 확인 못 함"
+     ]
+    },
+    {
+     "kind": "memo",
+     "name": "UserOperationEvent",
+     "count": 1,
+     "i": [
+      1107
+     ],
+     "texts": [
+      "가스 정산 기록 — 사용자 작업 1건(성공), 가스비 ETH 0.000004855751538111. 이 ETH 는 4337 진입점 예치금에서 빠지며 Transfer 로그에 없다"
+     ]
+    }
+   ],
+   "offledger": []
   },
   {
    "n": "R14",
@@ -1478,7 +1773,21 @@
      "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
      "raw": "25703"
     }
-   ]
+   ],
+   "notes": [
+    {
+     "kind": "unknown",
+     "name": null,
+     "count": 1,
+     "i": [
+      54
+     ],
+     "texts": [
+      "이름 없는 기록 (0xa329905b) — 값에 든 주소: 토큰 USDC; 호출 대상 컨트랙트가 남긴 기록"
+     ]
+    }
+   ],
+   "offledger": []
   },
   {
    "n": "R15",
@@ -1555,7 +1864,9 @@
      "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
      "raw": "14541"
     }
-   ]
+   ],
+   "notes": [],
+   "offledger": []
   },
   {
    "n": "R16",
@@ -1639,7 +1950,9 @@
      "token": "0x624e2e7fdc8903165f64891672267ab0fcb98831",
      "raw": "-223352266678492460"
     }
-   ]
+   ],
+   "notes": [],
+   "offledger": []
   },
   {
    "n": "R17",
@@ -1707,7 +2020,7 @@
     "flash": [],
     "liquidity": [],
     "lending": [],
-    "unidentified": 1,
+    "unidentified": 0,
     "non_erc20_transfer": 0,
     "logs": 6
    },
@@ -1716,7 +2029,21 @@
      "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
      "raw": "645601"
     }
-   ]
+   ],
+   "notes": [
+    {
+     "kind": "frame",
+     "name": "ObservationRecorded",
+     "count": 1,
+     "i": [
+      262
+     ],
+     "texts": [
+      "가격 관측 기록 — 풀 가격을 적어 뒀다는 표시. 금액 없음"
+     ]
+    }
+   ],
+   "offledger": []
   },
   {
    "n": "R18",
@@ -1800,7 +2127,9 @@
      "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
      "raw": "2550"
     }
-   ]
+   ],
+   "notes": [],
+   "offledger": []
   },
   {
    "n": "R19",
@@ -1879,7 +2208,9 @@
     "non_erc20_transfer": 0,
     "logs": 6
    },
-   "sender_net": []
+   "sender_net": [],
+   "notes": [],
+   "offledger": []
   },
   {
    "n": "R20",
@@ -1947,7 +2278,7 @@
     "flash": [],
     "liquidity": [],
     "lending": [],
-    "unidentified": 3,
+    "unidentified": 2,
     "non_erc20_transfer": 0,
     "logs": 8
    },
@@ -1956,7 +2287,43 @@
      "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
      "raw": "1605577"
     }
-   ]
+   ],
+   "notes": [
+    {
+     "kind": "lending",
+     "name": "GaugeCapSettled",
+     "count": 1,
+     "i": [
+      694
+     ],
+     "texts": [
+      "이름은 GaugeCapSettled, 값의 뜻은 확인 못 함"
+     ]
+    },
+    {
+     "kind": "unknown",
+     "name": "GaugeSettled",
+     "count": 1,
+     "i": [
+      695
+     ],
+     "texts": [
+      "이름은 GaugeSettled, 값의 뜻은 확인 못 함"
+     ]
+    },
+    {
+     "kind": "frame",
+     "name": "ObservationRecorded",
+     "count": 1,
+     "i": [
+      696
+     ],
+     "texts": [
+      "가격 관측 기록 — 풀 가격을 적어 뒀다는 표시. 금액 없음"
+     ]
+    }
+   ],
+   "offledger": []
   },
   {
    "n": "R21",
@@ -2047,7 +2414,9 @@
      "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
      "raw": "-2015000"
     }
-   ]
+   ],
+   "notes": [],
+   "offledger": []
   },
   {
    "n": "R22",
@@ -2082,11 +2451,25 @@
     "flash": [],
     "liquidity": [],
     "lending": [],
-    "unidentified": 1,
+    "unidentified": 0,
     "non_erc20_transfer": 0,
     "logs": 2
    },
-   "sender_net": []
+   "sender_net": [],
+   "notes": [
+    {
+     "kind": "memo",
+     "name": "BridgedWithdrawal",
+     "count": 1,
+     "i": [
+      328
+     ],
+     "texts": [
+      "지급 기록 — USDT 5 을 0x2f59…b102 에 보냈다는 컨트랙트 자체 기록 (같은 금액 Transfer 있음)"
+     ]
+    }
+   ],
+   "offledger": []
   },
   {
    "n": "R23",
@@ -2174,7 +2557,9 @@
      "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
      "raw": "-26280820"
     }
-   ]
+   ],
+   "notes": [],
+   "offledger": []
   },
   {
    "n": "R24",
@@ -2285,7 +2670,21 @@
      "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
      "raw": "17071"
     }
-   ]
+   ],
+   "notes": [
+    {
+     "kind": "unknown",
+     "name": null,
+     "count": 1,
+     "i": [
+      128
+     ],
+     "texts": [
+      "이름 없는 기록 (0xa329905b) — 값에 든 주소: 토큰 USDC; 호출 대상 컨트랙트가 남긴 기록"
+     ]
+    }
+   ],
+   "offledger": []
   },
   {
    "n": "R25",
@@ -2373,7 +2772,9 @@
      "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
      "raw": "-19993760"
     }
-   ]
+   ],
+   "notes": [],
+   "offledger": []
   },
   {
    "n": "R26",
@@ -2470,6 +2871,15 @@
      "raw_in": "9492531097032861165",
      "token_out": "0x2ae3f1ec7f1f5012cfeab0185bfc7aa3cf0dec22",
      "raw_out": "111788864834198"
+    },
+    {
+     "i": 326,
+     "kind": "pool_swap",
+     "market": "0xb6e91d9b24092d6cf422c37aff8ccaa9f95abe4e",
+     "token_in": "0x2ae3f1ec7f1f5012cfeab0185bfc7aa3cf0dec22",
+     "raw_in": "111788864834198",
+     "token_out": "0x4200000000000000000000000000000000000006",
+     "raw_out": "127715257093657"
     }
    ],
    "undecoded_swaps": [],
@@ -2478,11 +2888,13 @@
     "flash": [],
     "liquidity": [],
     "lending": [],
-    "unidentified": 1,
+    "unidentified": 0,
     "non_erc20_transfer": 0,
     "logs": 14
    },
-   "sender_net": []
+   "sender_net": [],
+   "notes": [],
+   "offledger": []
   },
   {
    "n": "R27",
@@ -2573,7 +2985,9 @@
      "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
      "raw": "-2015000"
     }
-   ]
+   ],
+   "notes": [],
+   "offledger": []
   },
   {
    "n": "R28",
@@ -2650,7 +3064,9 @@
      "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
      "raw": "462133"
     }
-   ]
+   ],
+   "notes": [],
+   "offledger": []
   },
   {
    "n": "R29",
@@ -2750,7 +3166,9 @@
      "token": "0x4200000000000000000000000000000000000006",
      "raw": "88354681403283640"
     }
-   ]
+   ],
+   "notes": [],
+   "offledger": []
   },
   {
    "n": "R30",
@@ -2827,7 +3245,9 @@
      "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
      "raw": "50582"
     }
-   ]
+   ],
+   "notes": [],
+   "offledger": []
   },
   {
    "n": "R31",
@@ -2911,7 +3331,9 @@
      "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
      "raw": "4314"
     }
-   ]
+   ],
+   "notes": [],
+   "offledger": []
   },
   {
    "n": "R32",
@@ -2961,7 +3383,33 @@
     "non_erc20_transfer": 0,
     "logs": 3
    },
-   "sender_net": []
+   "sender_net": [],
+   "notes": [
+    {
+     "kind": "offledger",
+     "name": "Transfer (ERC-6909)",
+     "count": 1,
+     "i": [
+      711
+     ],
+     "texts": [
+      "장부 밖 이동 — 0x4985…2b2b 의 예치 잔고(ERC-6909) USDC 0.022892 발행: 0x0000…0000 → 0xd2be…bee4. Transfer 로그에는 없다"
+     ]
+    }
+   ],
+   "offledger": [
+    {
+     "i": 711,
+     "standard": "ERC-6909",
+     "emitter": "0x498581ff718922c3f8e6a244956af099b2652b2b",
+     "sender": "0x0000000000000000000000000000000000000000",
+     "recipient": "0xd2be32dbf454ad8ff57851e9762cac12536ebee4",
+     "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "id": "749071750893463290574776461331093852760741783827",
+     "raw": "22892",
+     "decimals": 6
+    }
+   ]
   },
   {
    "n": "R33",
@@ -3040,6 +3488,24 @@
    ],
    "swaps": [
     {
+     "i": 296,
+     "kind": "algebra",
+     "market": "0xbe50cc9cf0905cac4f8f8453bb6c9798898658bd",
+     "token_in": "0x4200000000000000000000000000000000000006",
+     "raw_in": "5336394611309730",
+     "token_out": "0x7094c27f342dbadfbbed005b219431595e33b305",
+     "raw_out": "4831363969895688569670"
+    },
+    {
+     "i": 311,
+     "kind": "algebra",
+     "market": "0x6387c5b29d9a4b320bb202611fc6628702d5106d",
+     "token_in": "0x7094c27f342dbadfbbed005b219431595e33b305",
+     "raw_in": "4831281451514297920241",
+     "token_out": "0xf7c1cefcf7e1dd8161e00099facd3e1db9e528ee",
+     "raw_out": "95806685348011894373098"
+    },
+    {
      "i": 315,
      "kind": "v3_compatible",
      "market": "0x8b0de5c749d52b467387cbbd0192b3c64b0dfca9",
@@ -3064,7 +3530,7 @@
     "flash": [],
     "liquidity": [],
     "lending": [],
-    "unidentified": 15,
+    "unidentified": 12,
     "non_erc20_transfer": 0,
     "logs": 25
    },
@@ -3077,7 +3543,63 @@
      "token": "0xf7c1cefcf7e1dd8161e00099facd3e1db9e528ee",
      "raw": "2490766736739708104"
     }
-   ]
+   ],
+   "notes": [
+    {
+     "kind": "unknown",
+     "name": null,
+     "count": 10,
+     "i": [
+      297,
+      298,
+      299,
+      300,
+      301,
+      302,
+      303,
+      304,
+      305,
+      306
+     ],
+     "texts": [
+      "이름 없는 기록 (0x152e6b78)"
+     ]
+    },
+    {
+     "kind": "unknown",
+     "name": null,
+     "count": 1,
+     "i": [
+      307
+     ],
+     "texts": [
+      "이름 없는 기록 (0x1c77a19b)"
+     ]
+    },
+    {
+     "kind": "unknown",
+     "name": null,
+     "count": 1,
+     "i": [
+      308
+     ],
+     "texts": [
+      "이름 없는 기록 (0xd79ef00d)"
+     ]
+    },
+    {
+     "kind": "frame",
+     "name": "ObservationRecorded",
+     "count": 1,
+     "i": [
+      312
+     ],
+     "texts": [
+      "가격 관측 기록 — 풀 가격을 적어 뒀다는 표시. 금액 없음"
+     ]
+    }
+   ],
+   "offledger": []
   },
   {
    "n": "R34",
@@ -3136,7 +3658,7 @@
      "V3 Collect"
     ],
     "lending": [],
-    "unidentified": 12,
+    "unidentified": 11,
     "non_erc20_transfer": 1,
     "logs": 20
    },
@@ -3144,6 +3666,186 @@
     {
      "token": "0x3f5bf3edac59d650d8fdf9657a71f2f904a3a4ee",
      "raw": "181031135513582634"
+    }
+   ],
+   "notes": [
+    {
+     "kind": "liquidity",
+     "name": "V3 Burn",
+     "count": 1,
+     "i": [
+      1175
+     ],
+     "texts": [
+      "유동성 추가·회수·수수료 회수 기록 (V3 Burn)"
+     ]
+    },
+    {
+     "kind": "liquidity",
+     "name": "V3 Collect",
+     "count": 1,
+     "i": [
+      1176
+     ],
+     "texts": [
+      "유동성 추가·회수·수수료 회수 기록 (V3 Collect)"
+     ]
+    },
+    {
+     "kind": "frame",
+     "name": "MetadataUpdate",
+     "count": 1,
+     "i": [
+      1177
+     ],
+     "texts": [
+      "실행 틀 — NFT 정보가 바뀌었다는 알림. 금액 없음"
+     ]
+    },
+    {
+     "kind": "unknown",
+     "name": "Collect",
+     "count": 1,
+     "i": [
+      1178
+     ],
+     "texts": [
+      "이름은 Collect, 값의 뜻은 확인 못 함"
+     ]
+    },
+    {
+     "kind": "lending",
+     "name": "GaugeCapSettled",
+     "count": 1,
+     "i": [
+      1179
+     ],
+     "texts": [
+      "이름은 GaugeCapSettled, 값의 뜻은 확인 못 함"
+     ]
+    },
+    {
+     "kind": "unknown",
+     "name": "GaugeSettled",
+     "count": 1,
+     "i": [
+      1180
+     ],
+     "texts": [
+      "이름은 GaugeSettled, 값의 뜻은 확인 못 함 — 호출 대상 컨트랙트가 남긴 기록"
+     ]
+    },
+    {
+     "kind": "unknown",
+     "name": "Minted",
+     "count": 1,
+     "i": [
+      1185
+     ],
+     "texts": [
+      "이름은 Minted, 값의 뜻은 확인 못 함 — 이 거래의 Transfer 금액과 같은 값: xAERO 0.181031135513582634, AERO 0.009051556775679131"
+     ]
+    },
+    {
+     "kind": "unknown",
+     "name": "RedeemProcessed",
+     "count": 1,
+     "i": [
+      1186
+     ],
+     "texts": [
+      "이름은 RedeemProcessed, 값의 뜻은 확인 못 함 — 이 거래의 Transfer 금액과 같은 값: xAERO 0.181031135513582634"
+     ]
+    },
+    {
+     "kind": "frame",
+     "name": "MessageReceived",
+     "count": 1,
+     "i": [
+      1187
+     ],
+     "texts": [
+      "체인 간 메시지 받음 기록 — 메시지 번호와 종류만 있음. 금액 없음"
+     ]
+    },
+    {
+     "kind": "frame",
+     "name": "MessageDispatched",
+     "count": 1,
+     "i": [
+      1188
+     ],
+     "texts": [
+      "체인 간 메시지 보냄 기록 — 메시지 번호와 종류만 있음. 금액 없음"
+     ]
+    },
+    {
+     "kind": "unknown",
+     "name": "Redeemed",
+     "count": 1,
+     "i": [
+      1189
+     ],
+     "texts": [
+      "이름은 Redeemed, 값의 뜻은 확인 못 함 — 이 거래의 Transfer 금액과 같은 값: xAERO 0.181031135513582634"
+     ]
+    },
+    {
+     "kind": "unknown",
+     "name": "EmissionsMinted",
+     "count": 1,
+     "i": [
+      1190
+     ],
+     "texts": [
+      "이름은 EmissionsMinted, 값의 뜻은 확인 못 함 — 이 거래의 Transfer 금액과 같은 값: xAERO 0.181031135513582634"
+     ]
+    },
+    {
+     "kind": "unknown",
+     "name": "EmissionsClaimed",
+     "count": 1,
+     "i": [
+      1191
+     ],
+     "texts": [
+      "이름은 EmissionsClaimed, 값의 뜻은 확인 못 함 — 이 거래의 Transfer 금액과 같은 값: xAERO 0.181031135513582634; 호출 대상 컨트랙트가 남긴 기록"
+     ]
+    },
+    {
+     "kind": "offledger",
+     "name": "Transfer (ERC-721)",
+     "count": 1,
+     "i": [
+      1193
+     ],
+     "texts": [
+      "장부 밖 이동 — 0x4857…c60b 의 NFT(ERC-721) #86092: 0xb3b8…ce70 → 0x4577…753f"
+     ]
+    },
+    {
+     "kind": "unknown",
+     "name": "Withdraw",
+     "count": 1,
+     "i": [
+      1194
+     ],
+     "texts": [
+      "이름은 Withdraw, 값의 뜻은 확인 못 함 — 호출 대상 컨트랙트가 남긴 기록"
+     ]
+    }
+   ],
+   "offledger": [
+    {
+     "i": 1193,
+     "standard": "ERC-721",
+     "emitter": "0x4857db576ee0e45f10525ec59527bfd10beec60b",
+     "sender": "0xb3b8d636d59b71eab86cd36ab4c94c1c2dfbce70",
+     "recipient": "0x45770084c427cc98bd0be1208dddb3f20e27753f",
+     "token": "0x4857db576ee0e45f10525ec59527bfd10beec60b",
+     "id": "86092",
+     "raw": "1",
+     "decimals": 0
     }
    ]
   },
@@ -3229,7 +3931,21 @@
      "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
      "raw": "111013"
     }
-   ]
+   ],
+   "notes": [
+    {
+     "kind": "unknown",
+     "name": null,
+     "count": 1,
+     "i": [
+      801
+     ],
+     "texts": [
+      "이름 없는 기록 (0xf8049356) — 값에 든 주소: 스왑 시장 0x2df3…ae2d, 토큰 USDC; 호출 대상 컨트랙트가 남긴 기록"
+     ]
+    }
+   ],
+   "offledger": []
   },
   {
    "n": "R36",
@@ -3287,6 +4003,24 @@
    ],
    "swaps": [
     {
+     "i": 308,
+     "kind": "algebra",
+     "market": "0xbe50cc9cf0905cac4f8f8453bb6c9798898658bd",
+     "token_in": "0x4200000000000000000000000000000000000006",
+     "raw_in": "2260446759006454",
+     "token_out": "0x7094c27f342dbadfbbed005b219431595e33b305",
+     "raw_out": "1736653683191305978865"
+    },
+    {
+     "i": 310,
+     "kind": "algebra",
+     "market": "0x6387c5b29d9a4b320bb202611fc6628702d5106d",
+     "token_in": "0x7094c27f342dbadfbbed005b219431595e33b305",
+     "raw_in": "1736653683191305978865",
+     "token_out": "0xf7c1cefcf7e1dd8161e00099facd3e1db9e528ee",
+     "raw_out": "40250393833788819580206"
+    },
+    {
      "i": 314,
      "kind": "aerodrome_v2",
      "market": "0xaace080ea9ce5e7942ea826d311b6170bdfcf73b",
@@ -3302,7 +4036,7 @@
     "flash": [],
     "liquidity": [],
     "lending": [],
-    "unidentified": 3,
+    "unidentified": 1,
     "non_erc20_transfer": 0,
     "logs": 11
    },
@@ -3311,7 +4045,21 @@
      "token": "0x4200000000000000000000000000000000000006",
      "raw": "4781086223860"
     }
-   ]
+   ],
+   "notes": [
+    {
+     "kind": "unknown",
+     "name": null,
+     "count": 1,
+     "i": [
+      309
+     ],
+     "texts": [
+      "이름 없는 기록 (0xc29315d3) — 값에 든 주소: 스왑 시장 0xbe50…58bd"
+     ]
+    }
+   ],
+   "offledger": []
   },
   {
    "n": "R37",
@@ -3395,7 +4143,9 @@
      "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
      "raw": "13584"
     }
-   ]
+   ],
+   "notes": [],
+   "offledger": []
   },
   {
    "n": "R38",
@@ -3460,7 +4210,33 @@
     "non_erc20_transfer": 0,
     "logs": 5
    },
-   "sender_net": []
+   "sender_net": [],
+   "notes": [
+    {
+     "kind": "offledger",
+     "name": "Transfer (ERC-6909)",
+     "count": 1,
+     "i": [
+      497
+     ],
+     "texts": [
+      "장부 밖 이동 — 0x4985…2b2b 의 예치 잔고(ERC-6909) USDC 0.006878 발행: 0x0000…0000 → 0x5b31…df4f. Transfer 로그에는 없다"
+     ]
+    }
+   ],
+   "offledger": [
+    {
+     "i": 497,
+     "standard": "ERC-6909",
+     "emitter": "0x498581ff718922c3f8e6a244956af099b2652b2b",
+     "sender": "0x0000000000000000000000000000000000000000",
+     "recipient": "0x5b315b9602a0f8158cd4f7f92eda7230a01ddf4f",
+     "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "id": "749071750893463290574776461331093852760741783827",
+     "raw": "6878",
+     "decimals": 6
+    }
+   ]
   },
   {
    "n": "R39",
@@ -3528,7 +4304,7 @@
     "flash": [],
     "liquidity": [],
     "lending": [],
-    "unidentified": 1,
+    "unidentified": 0,
     "non_erc20_transfer": 0,
     "logs": 6
    },
@@ -3537,7 +4313,21 @@
      "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
      "raw": "4783725"
     }
-   ]
+   ],
+   "notes": [
+    {
+     "kind": "frame",
+     "name": "ObservationRecorded",
+     "count": 1,
+     "i": [
+      250
+     ],
+     "texts": [
+      "가격 관측 기록 — 풀 가격을 적어 뒀다는 표시. 금액 없음"
+     ]
+    }
+   ],
+   "offledger": []
   },
   {
    "n": "R40",
@@ -3648,7 +4438,21 @@
      "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
      "raw": "31593"
     }
-   ]
+   ],
+   "notes": [
+    {
+     "kind": "unknown",
+     "name": null,
+     "count": 1,
+     "i": [
+      73
+     ],
+     "texts": [
+      "이름 없는 기록 (0xa329905b) — 값에 든 주소: 토큰 USDC; 호출 대상 컨트랙트가 남긴 기록"
+     ]
+    }
+   ],
+   "offledger": []
   },
   {
    "n": "R41",
@@ -3732,7 +4536,9 @@
      "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
      "raw": "3254"
     }
-   ]
+   ],
+   "notes": [],
+   "offledger": []
   },
   {
    "n": "R42",
@@ -3816,7 +4622,9 @@
      "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
      "raw": "4522"
     }
-   ]
+   ],
+   "notes": [],
+   "offledger": []
   },
   {
    "n": "R43",
@@ -3900,7 +4708,9 @@
      "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
      "raw": "3543"
     }
-   ]
+   ],
+   "notes": [],
+   "offledger": []
   },
   {
    "n": "R44",
@@ -3984,7 +4794,9 @@
      "token": "0x624e2e7fdc8903165f64891672267ab0fcb98831",
      "raw": "-223770303827644533"
     }
-   ]
+   ],
+   "notes": [],
+   "offledger": []
   },
   {
    "n": "R45",
@@ -4035,6 +4847,15 @@
    ],
    "swaps": [
     {
+     "i": 425,
+     "kind": "metric_omm",
+     "market": "0x3bfd6ed6c918260073d4ffea1e39e4e1e32e1e4d",
+     "token_in": "0x4200000000000000000000000000000000000006",
+     "raw_in": "324683471548956321",
+     "token_out": "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf",
+     "raw_out": "943468"
+    },
+    {
      "i": 426,
      "kind": "v3_compatible",
      "market": "0x5e3c5083f27654fac92126cb3fbd8773306cd90d",
@@ -4042,6 +4863,15 @@
      "raw_in": "943468",
      "token_out": "0x2ae3f1ec7f1f5012cfeab0185bfc7aa3cf0dec22",
      "raw_out": "284201430206845137"
+    },
+    {
+     "i": 427,
+     "kind": "pool_swap",
+     "market": "0xb6e91d9b24092d6cf422c37aff8ccaa9f95abe4e",
+     "token_in": "0x2ae3f1ec7f1f5012cfeab0185bfc7aa3cf0dec22",
+     "raw_in": "284201430206845137",
+     "token_out": "0x4200000000000000000000000000000000000006",
+     "raw_out": "324689751879713792"
     }
    ],
    "undecoded_swaps": [],
@@ -4050,7 +4880,7 @@
     "flash": [],
     "liquidity": [],
     "lending": [],
-    "unidentified": 7,
+    "unidentified": 0,
     "non_erc20_transfer": 0,
     "logs": 12
    },
@@ -4059,7 +4889,35 @@
      "token": "0x4200000000000000000000000000000000000006",
      "raw": "6280330757471"
     }
-   ]
+   ],
+   "notes": [
+    {
+     "kind": "frame",
+     "name": "PriceRead",
+     "count": 4,
+     "i": [
+      418,
+      419,
+      420,
+      421
+     ],
+     "texts": [
+      "가격 조회 표시 — 오라클 가격을 읽었다는 기록. 금액 없음"
+     ]
+    },
+    {
+     "kind": "memo",
+     "name": "BinSwapped",
+     "count": 1,
+     "i": [
+      422
+     ],
+     "texts": [
+      "스왑 세부 기록 — 같은 풀의 스왑을 가격 구간별로 나눠 적은 것 (풀 내부 단위). 토큰 이동 없음"
+     ]
+    }
+   ],
+   "offledger": []
   },
   {
    "n": "R46",
@@ -4136,23 +4994,129 @@
      "raw": "61628957521847268557422147"
     }
    ],
-   "swaps": [],
-   "undecoded_swaps": [
+   "swaps": [
+    {
+     "i": 713,
+     "kind": "prop_amm",
+     "market": "0x25a4d8202b33e19219188bb53a2df3a6f71a358e",
+     "token_in": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "raw_in": "26161239",
+     "token_out": "0x4200000000000000000000000000000000000006",
+     "raw_out": "11311932806268034"
+    },
     {
      "i": 714,
-     "kind": "uniswap_v4"
+     "kind": "uniswap_v4",
+     "market": "0x498581ff718922c3f8e6a244956af099b2652b2b",
+     "token_in": "0x4200000000000000000000000000000000000006",
+     "raw_in": "11311932806268034",
+     "token_out": "0x286bda0e3be7a6003d8d34bfe8ef2b4c028079e6",
+     "raw_out": "61637315986281588297201077"
     }
    ],
+   "undecoded_swaps": [],
    "events": {
     "liquidation": [],
     "flash": [],
     "liquidity": [],
     "lending": [],
-    "unidentified": 10,
+    "unidentified": 1,
     "non_erc20_transfer": 0,
     "logs": 20
    },
-   "sender_net": []
+   "sender_net": [],
+   "notes": [
+    {
+     "kind": "frame",
+     "name": "AccountCreated",
+     "count": 1,
+     "i": [
+      702
+     ],
+     "texts": [
+      "지갑 생성 기록 — 지갑 공장이 새 스마트 지갑을 만듦. 금액 없음"
+     ]
+    },
+    {
+     "kind": "frame",
+     "name": "AddOwner",
+     "count": 2,
+     "i": [
+      703,
+      704
+     ],
+     "texts": [
+      "지갑 주인 추가 기록. 금액 없음"
+     ]
+    },
+    {
+     "kind": "frame",
+     "name": "AccountDeployed",
+     "count": 1,
+     "i": [
+      705
+     ],
+     "texts": [
+      "지갑 생성 기록 — 4337 진입점이 새 스마트 지갑을 배포. 금액 없음"
+     ]
+    },
+    {
+     "kind": "frame",
+     "name": "BeforeExecution",
+     "count": 1,
+     "i": [
+      706
+     ],
+     "texts": [
+      "실행 틀 — 4337 묶음 실행이 시작됐다는 표시. 금액 없음"
+     ]
+    },
+    {
+     "kind": "memo",
+     "name": "MagicSpendWithdrawal",
+     "count": 1,
+     "i": [
+      707
+     ],
+     "texts": [
+      "인출 기록 — USDC 26.161239 을 0x75e6…7ff9 에 내줬다는 기록 (같은 금액 Transfer 있음)"
+     ]
+    },
+    {
+     "kind": "memo",
+     "name": "Swap (V4 훅)",
+     "count": 1,
+     "i": [
+      715
+     ],
+     "texts": [
+      "스왑 되풀이 기록 — 같은 거래의 V4 스왑(로그 714)과 금액이 같다"
+     ]
+    },
+    {
+     "kind": "frame",
+     "name": "UserOperationSponsored",
+     "count": 1,
+     "i": [
+      720
+     ],
+     "texts": [
+      "실행 틀 — 수수료 대납(페이마스터) 기록. 사용자가 낸 금액 0"
+     ]
+    },
+    {
+     "kind": "memo",
+     "name": "UserOperationEvent",
+     "count": 1,
+     "i": [
+      721
+     ],
+     "texts": [
+      "가스 정산 기록 — 사용자 작업 1건(성공), 가스비 ETH 0.0000054944586. 이 ETH 는 4337 진입점 예치금에서 빠지며 Transfer 로그에 없다"
+     ]
+    }
+   ],
+   "offledger": []
   },
   {
    "n": "R47",
@@ -4215,7 +5179,9 @@
      "token": "0x624e2e7fdc8903165f64891672267ab0fcb98831",
      "raw": "-9866529357740537"
     }
-   ]
+   ],
+   "notes": [],
+   "offledger": []
   },
   {
    "n": "R48",
@@ -4294,7 +5260,9 @@
     "non_erc20_transfer": 0,
     "logs": 7
    },
-   "sender_net": []
+   "sender_net": [],
+   "notes": [],
+   "offledger": []
   },
   {
    "n": "R49",
@@ -4371,7 +5339,21 @@
     "non_erc20_transfer": 0,
     "logs": 7
    },
-   "sender_net": []
+   "sender_net": [],
+   "notes": [
+    {
+     "kind": "unknown",
+     "name": null,
+     "count": 1,
+     "i": [
+      2059
+     ],
+     "texts": [
+      "이름 없는 기록 (0x3b841dc9) — 이 거래의 Transfer 금액과 같은 값: USDC 17.350997, WETH 0.007430685657511425"
+     ]
+    }
+   ],
+   "offledger": []
   },
   {
    "n": "R50",
@@ -4462,7 +5444,9 @@
      "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
      "raw": "-2015000"
     }
-   ]
+   ],
+   "notes": [],
+   "offledger": []
   },
   {
    "n": "R51",
@@ -4553,7 +5537,9 @@
      "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
      "raw": "-5070000"
     }
-   ]
+   ],
+   "notes": [],
+   "offledger": []
   },
   {
    "n": "R52",
@@ -4630,7 +5616,21 @@
      "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
      "raw": "27190"
     }
-   ]
+   ],
+   "notes": [
+    {
+     "kind": "unknown",
+     "name": null,
+     "count": 1,
+     "i": [
+      125
+     ],
+     "texts": [
+      "이름 없는 기록 (0x278fb204) — 값에 든 주소: 토큰 USDC; 호출 대상 컨트랙트가 남긴 기록"
+     ]
+    }
+   ],
+   "offledger": []
   },
   {
    "n": "R53",
@@ -4718,7 +5718,9 @@
      "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
      "raw": "-221498437"
     }
-   ]
+   ],
+   "notes": [],
+   "offledger": []
   },
   {
    "n": "R54",
@@ -4802,7 +5804,9 @@
      "token": "0x624e2e7fdc8903165f64891672267ab0fcb98831",
      "raw": "-224137424191415344"
     }
-   ]
+   ],
+   "notes": [],
+   "offledger": []
   },
   {
    "n": "R55",
@@ -4886,7 +5890,21 @@
      "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
      "raw": "150032"
     }
-   ]
+   ],
+   "notes": [
+    {
+     "kind": "unknown",
+     "name": null,
+     "count": 1,
+     "i": [
+      153
+     ],
+     "texts": [
+      "이름 없는 기록 (0xf8049356) — 값에 든 주소: 스왑 시장 0x2df3…ae2d, 토큰 USDC; 호출 대상 컨트랙트가 남긴 기록"
+     ]
+    }
+   ],
+   "offledger": []
   },
   {
    "n": "R56",
@@ -4928,7 +5946,7 @@
     "flash": [],
     "liquidity": [],
     "lending": [],
-    "unidentified": 2,
+    "unidentified": 1,
     "non_erc20_transfer": 0,
     "logs": 4
    },
@@ -4937,7 +5955,32 @@
      "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
      "raw": "3600000"
     }
-   ]
+   ],
+   "notes": [
+    {
+     "kind": "unknown",
+     "name": "TokenReturned",
+     "count": 1,
+     "i": [
+      166
+     ],
+     "texts": [
+      "이름은 TokenReturned, 값의 뜻은 확인 못 함"
+     ]
+    },
+    {
+     "kind": "memo",
+     "name": "WinRecycled",
+     "count": 1,
+     "i": [
+      167
+     ],
+     "texts": [
+      "지급 기록 — USDC 3.6 을 0x7bee…beca 에, USDC 0.2 을 0x394d…1eed 에 보냈다는 기록 (같은 금액 Transfer 있음)"
+     ]
+    }
+   ],
+   "offledger": []
   },
   {
    "n": "R57",
@@ -5025,7 +6068,9 @@
      "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
      "raw": "-75456109"
     }
-   ]
+   ],
+   "notes": [],
+   "offledger": []
   },
   {
    "n": "R58",
@@ -5109,7 +6154,21 @@
      "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
      "raw": "18666"
     }
-   ]
+   ],
+   "notes": [
+    {
+     "kind": "unknown",
+     "name": null,
+     "count": 1,
+     "i": [
+      982
+     ],
+     "texts": [
+      "이름 없는 기록 (0xf8049356) — 값에 든 주소: 스왑 시장 0x8f30…64e2, 토큰 USDC; 호출 대상 컨트랙트가 남긴 기록"
+     ]
+    }
+   ],
+   "offledger": []
   },
   {
    "n": "R59",
@@ -5231,7 +6290,98 @@
     "non_erc20_transfer": 0,
     "logs": 21
    },
-   "sender_net": []
+   "sender_net": [],
+   "notes": [
+    {
+     "kind": "liquidity",
+     "name": "V3 Burn",
+     "count": 1,
+     "i": [
+      947
+     ],
+     "texts": [
+      "유동성 추가·회수·수수료 회수 기록 (V3 Burn)"
+     ]
+    },
+    {
+     "kind": "liquidity",
+     "name": "V3 Collect",
+     "count": 1,
+     "i": [
+      950
+     ],
+     "texts": [
+      "유동성 추가·회수·수수료 회수 기록 (V3 Collect)"
+     ]
+    },
+    {
+     "kind": "liquidity",
+     "name": "Collect",
+     "count": 1,
+     "i": [
+      951
+     ],
+     "texts": [
+      "유동성 수수료 회수 기록 — 포지션 #6265680 에서 WETH 0.001902161335443353, USDC 3.109023 를 0xbfba…73c4 에 (같은 금액 Transfer 있음)"
+     ]
+    },
+    {
+     "kind": "unknown",
+     "name": "SwapExecuted",
+     "count": 1,
+     "i": [
+      958
+     ],
+     "texts": [
+      "이름은 SwapExecuted, 값의 뜻은 확인 못 함 — 이 거래의 Transfer 금액과 같은 값: WETH 0.001902161335443353, USDC 4.582961; 값에 든 주소: 토큰 WETH, 토큰 USDC"
+     ]
+    },
+    {
+     "kind": "unknown",
+     "name": "AffiliateFeePaid",
+     "count": 1,
+     "i": [
+      960
+     ],
+     "texts": [
+      "이름은 AffiliateFeePaid, 값의 뜻은 확인 못 함 — 이 거래의 Transfer 금액과 같은 값: USDC 0.022896; 값에 든 주소: 토큰 USDC"
+     ]
+    },
+    {
+     "kind": "unknown",
+     "name": "CollectedFee",
+     "count": 1,
+     "i": [
+      962
+     ],
+     "texts": [
+      "이름은 CollectedFee, 값의 뜻은 확인 못 함 — 값에 든 주소: 토큰 USDC"
+     ]
+    },
+    {
+     "kind": "unknown",
+     "name": "SameChainSwapExecuted",
+     "count": 1,
+     "i": [
+      964
+     ],
+     "texts": [
+      "이름은 SameChainSwapExecuted, 값의 뜻은 확인 못 함 — 이 거래의 Transfer 금액과 같은 값: WETH 0.001902161335443353, USDC 4.582961, USDC 0.022896; 값에 든 주소: 토큰 WETH, 토큰 USDC"
+     ]
+    },
+    {
+     "kind": "unknown",
+     "name": null,
+     "count": 1,
+     "i": [
+      967
+     ],
+     "texts": [
+      "이름 없는 기록 (0x13a277b7) — 이 거래의 Transfer 금액과 같은 값: WETH 0.001902161335443353, USDC 3.109023, USDC 2.529589, USDC 5.135833"
+     ]
+    }
+   ],
+   "offledger": []
   },
   {
    "n": "R60",
@@ -5308,7 +6458,9 @@
      "token": "0x4200000000000000000000000000000000000006",
      "raw": "2559310169302"
     }
-   ]
+   ],
+   "notes": [],
+   "offledger": []
   },
   {
    "n": "R61",
@@ -5396,7 +6548,9 @@
      "token": "0xadfd64ac5e073a97153a7befd5a16e5d4afd22a5",
      "raw": "70755301906"
     }
-   ]
+   ],
+   "notes": [],
+   "offledger": []
   },
   {
    "n": "R62",
@@ -5471,7 +6625,7 @@
     "flash": [],
     "liquidity": [],
     "lending": [],
-    "unidentified": 1,
+    "unidentified": 0,
     "non_erc20_transfer": 0,
     "logs": 9
    },
@@ -5480,7 +6634,21 @@
      "token": "0x4200000000000000000000000000000000000006",
      "raw": "4617211481246"
     }
-   ]
+   ],
+   "notes": [
+    {
+     "kind": "frame",
+     "name": "ObservationRecorded",
+     "count": 1,
+     "i": [
+      676
+     ],
+     "texts": [
+      "가격 관측 기록 — 풀 가격을 적어 뒀다는 표시. 금액 없음"
+     ]
+    }
+   ],
+   "offledger": []
   },
   {
    "n": "R63",
@@ -5557,7 +6725,9 @@
      "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
      "raw": "437766"
     }
-   ]
+   ],
+   "notes": [],
+   "offledger": []
   },
   {
    "n": "R64",
@@ -5645,7 +6815,9 @@
      "token": "0xadf52d058c35379bfaa237ad34056c1376bfecd5",
      "raw": "-26550656643741"
     }
-   ]
+   ],
+   "notes": [],
+   "offledger": []
   },
   {
    "n": "R65",
@@ -5729,7 +6901,9 @@
      "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
      "raw": "4592789"
     }
-   ]
+   ],
+   "notes": [],
+   "offledger": []
   },
   {
    "n": "R66",
@@ -5796,6 +6970,15 @@
      "raw_in": "1361390996",
      "token_out": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
      "raw_out": "1359277260"
+    },
+    {
+     "i": 203,
+     "kind": "metric_omm",
+     "market": "0xad4c87feedad39597281b898f0ae8ee2e3ab4781",
+     "token_in": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "raw_in": "1359277260",
+     "token_out": "0x4200000000000000000000000000000000000006",
+     "raw_out": "579265030965654400"
     }
    ],
    "undecoded_swaps": [],
@@ -5804,7 +6987,7 @@
     "flash": [],
     "liquidity": [],
     "lending": [],
-    "unidentified": 6,
+    "unidentified": 0,
     "non_erc20_transfer": 0,
     "logs": 12
    },
@@ -5813,7 +6996,45 @@
      "token": "0x4200000000000000000000000000000000000006",
      "raw": "21310345989612"
     }
-   ]
+   ],
+   "notes": [
+    {
+     "kind": "frame",
+     "name": "PriceRead",
+     "count": 3,
+     "i": [
+      192,
+      193,
+      194
+     ],
+     "texts": [
+      "가격 조회 표시 — 오라클 가격을 읽었다는 기록. 금액 없음"
+     ]
+    },
+    {
+     "kind": "memo",
+     "name": "BinSwapped",
+     "count": 1,
+     "i": [
+      195
+     ],
+     "texts": [
+      "스왑 세부 기록 — 같은 풀의 스왑을 가격 구간별로 나눠 적은 것 (풀 내부 단위). 토큰 이동 없음"
+     ]
+    },
+    {
+     "kind": "frame",
+     "name": "ObservationRecorded",
+     "count": 1,
+     "i": [
+      197
+     ],
+     "texts": [
+      "가격 관측 기록 — 풀 가격을 적어 뒀다는 표시. 금액 없음"
+     ]
+    }
+   ],
+   "offledger": []
   },
   {
    "n": "R67",
@@ -5856,6 +7077,76 @@
     {
      "token": "0x1f16e03c1a5908818f47f6ee7bb16690b40d0671",
      "raw": "-60032910343913802512"
+    }
+   ],
+   "notes": [
+    {
+     "kind": "offledger",
+     "name": "ReceiveEth",
+     "count": 1,
+     "i": [
+      415
+     ],
+     "texts": [
+      "이름은 ReceiveEth, 값의 뜻은 확인 못 함 — ETH 0.000125 를 0x6a30…dfff 에게서 받았다는 기록으로 읽히지만 소스가 없다. Transfer 로그 밖의 ETH 이동일 수 있다 (이 거래가 보낸 ETH 와 같은 값)"
+     ]
+    },
+    {
+     "kind": "unknown",
+     "name": "Claimed",
+     "count": 1,
+     "i": [
+      416
+     ],
+     "texts": [
+      "이름은 Claimed, 값의 뜻은 확인 못 함 — 이 거래의 Transfer 금액과 같은 값: RECALL 60.032910343913802512; 호출 대상 컨트랙트가 남긴 기록"
+     ]
+    },
+    {
+     "kind": "offledger",
+     "name": "Transfer (ERC-721)",
+     "count": 1,
+     "i": [
+      418
+     ],
+     "texts": [
+      "장부 밖 이동 — 0x3b35…abf7 의 NFT(ERC-721) #53678: 0x0000…0000 → 0x4e06…12fe"
+     ]
+    },
+    {
+     "kind": "unknown",
+     "name": "Stake",
+     "count": 1,
+     "i": [
+      420
+     ],
+     "texts": [
+      "이름은 Stake, 값의 뜻은 확인 못 함 — 이 거래의 Transfer 금액과 같은 값: RECALL 60.032910343913802512"
+     ]
+    }
+   ],
+   "offledger": [
+    {
+     "i": 415,
+     "standard": "ETH",
+     "emitter": "0xf27387b411f7fa9447c15c17d68eaa640c38f139",
+     "sender": "0x6a3044c1cf077f386c9345ef84f2518a2682dfff",
+     "recipient": "0xf27387b411f7fa9447c15c17d68eaa640c38f139",
+     "token": "0x0000000000000000000000000000000000000000",
+     "id": null,
+     "raw": "125000000000000",
+     "decimals": 18
+    },
+    {
+     "i": 418,
+     "standard": "ERC-721",
+     "emitter": "0x3b3554e8af62badb5dc4bc8b76b935288b73abf7",
+     "sender": "0x0000000000000000000000000000000000000000",
+     "recipient": "0x4e06288dbe3c10c46d6deed73a8c7a5f5f9a12fe",
+     "token": "0x3b3554e8af62badb5dc4bc8b76b935288b73abf7",
+     "id": "53678",
+     "raw": "1",
+     "decimals": 0
     }
    ]
   },
@@ -5920,7 +7211,9 @@
      "token": "0x624e2e7fdc8903165f64891672267ab0fcb98831",
      "raw": "-10934527024480684"
     }
-   ]
+   ],
+   "notes": [],
+   "offledger": []
   },
   {
    "n": "R69",
@@ -6013,7 +7306,9 @@
      "token": "0x4200000000000000000000000000000000000006",
      "raw": "17923431240359"
     }
-   ]
+   ],
+   "notes": [],
+   "offledger": []
   },
   {
    "n": "R70",
@@ -6097,7 +7392,9 @@
      "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
      "raw": "3444"
     }
-   ]
+   ],
+   "notes": [],
+   "offledger": []
   },
   {
    "n": "R71",
@@ -6164,11 +7461,157 @@
      "AccrueInterest(bytes32,uint256,uint256,uint256)",
      "Withdraw(bytes32,address,address,address,uint256,uint256)"
     ],
-    "unidentified": 10,
+    "unidentified": 8,
     "non_erc20_transfer": 0,
     "logs": 18
    },
-   "sender_net": []
+   "sender_net": [],
+   "notes": [
+    {
+     "kind": "frame",
+     "name": "BeforeExecution",
+     "count": 1,
+     "i": [
+      1516
+     ],
+     "texts": [
+      "실행 틀 — 4337 묶음 실행이 시작됐다는 표시. 금액 없음"
+     ]
+    },
+    {
+     "kind": "lending",
+     "name": "AccrueInterest",
+     "count": 1,
+     "i": [
+      1517
+     ],
+     "texts": [
+      "대출·예치·보상 기록 (AccrueInterest(uint256,uint256,uint256,uint256))"
+     ]
+    },
+    {
+     "kind": "lending",
+     "name": "BorrowRateUpdate",
+     "count": 1,
+     "i": [
+      1519
+     ],
+     "texts": [
+      "대출 이자율 갱신 기록 — 금액 이동 없음"
+     ]
+    },
+    {
+     "kind": "lending",
+     "name": "AccrueInterest",
+     "count": 1,
+     "i": [
+      1520
+     ],
+     "texts": [
+      "대출·예치·보상 기록 (AccrueInterest(bytes32,uint256,uint256,uint256))"
+     ]
+    },
+    {
+     "kind": "lending",
+     "name": "Withdraw",
+     "count": 1,
+     "i": [
+      1521
+     ],
+     "texts": [
+      "대출·예치·보상 기록 (Withdraw(bytes32,address,address,address,uint256,uint256))"
+     ]
+    },
+    {
+     "kind": "lending",
+     "name": "Deallocate",
+     "count": 1,
+     "i": [
+      1523
+     ],
+     "texts": [
+      "이름은 Deallocate, 값의 뜻은 확인 못 함"
+     ]
+    },
+    {
+     "kind": "lending",
+     "name": "Deallocate",
+     "count": 1,
+     "i": [
+      1525
+     ],
+     "texts": [
+      "이름은 Deallocate, 값의 뜻은 확인 못 함 — 이 거래의 Transfer 금액과 같은 값: USDC 8287.844339"
+     ]
+    },
+    {
+     "kind": "lending",
+     "name": "Withdraw",
+     "count": 1,
+     "i": [
+      1528
+     ],
+     "texts": [
+      "금고 인출 기록 — 자산 USDC 8287.844339, 지분 원시 8034191244059470100100 (자산 금액과 같은 Transfer 있음)"
+     ]
+    },
+    {
+     "kind": "unknown",
+     "name": "HookExecuted",
+     "count": 1,
+     "i": [
+      1529
+     ],
+     "texts": [
+      "이름은 HookExecuted, 값의 뜻은 확인 못 함 — 값에 든 주소: 토큰 CSCBUSDC"
+     ]
+    },
+    {
+     "kind": "unknown",
+     "name": "HooksExecuted",
+     "count": 1,
+     "i": [
+      1530
+     ],
+     "texts": [
+      "이름은 HooksExecuted, 값의 뜻은 확인 못 함"
+     ]
+    },
+    {
+     "kind": "frame",
+     "name": "ExecutedFromEntryPoint",
+     "count": 1,
+     "i": [
+      1531
+     ],
+     "texts": [
+      "실행 틀 — 4337 진입점에서 호출됨. 금액 없음"
+     ]
+    },
+    {
+     "kind": "unknown",
+     "name": "StrategyDebited",
+     "count": 1,
+     "i": [
+      1532
+     ],
+     "texts": [
+      "이름은 StrategyDebited, 값의 뜻은 확인 못 함"
+     ]
+    },
+    {
+     "kind": "memo",
+     "name": "UserOperationEvent",
+     "count": 1,
+     "i": [
+      1533
+     ],
+     "texts": [
+      "가스 정산 기록 — 사용자 작업 1건(성공), 가스비 ETH 0.000004339044. 이 ETH 는 4337 진입점 예치금에서 빠지며 Transfer 로그에 없다"
+     ]
+    }
+   ],
+   "offledger": []
   },
   {
    "n": "R72",
@@ -6245,7 +7688,21 @@
      "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
      "raw": "32645"
     }
-   ]
+   ],
+   "notes": [
+    {
+     "kind": "unknown",
+     "name": null,
+     "count": 1,
+     "i": [
+      348
+     ],
+     "texts": [
+      "이름 없는 기록 (0x278fb204) — 값에 든 주소: 토큰 USDC; 호출 대상 컨트랙트가 남긴 기록"
+     ]
+    }
+   ],
+   "offledger": []
   },
   {
    "n": "R73",
@@ -6329,7 +7786,9 @@
      "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
      "raw": "2612"
     }
-   ]
+   ],
+   "notes": [],
+   "offledger": []
   },
   {
    "n": "R74",
@@ -6406,7 +7865,9 @@
      "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
      "raw": "5597"
     }
-   ]
+   ],
+   "notes": [],
+   "offledger": []
   },
   {
    "n": "R75",
@@ -6494,7 +7955,9 @@
      "token": "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf",
      "raw": "-22345"
     }
-   ]
+   ],
+   "notes": [],
+   "offledger": []
   },
   {
    "n": "R76",
@@ -6566,7 +8029,9 @@
     "non_erc20_transfer": 0,
     "logs": 5
    },
-   "sender_net": []
+   "sender_net": [],
+   "notes": [],
+   "offledger": []
   },
   {
    "n": "R77",
@@ -6643,7 +8108,9 @@
      "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
      "raw": "6233"
     }
-   ]
+   ],
+   "notes": [],
+   "offledger": []
   },
   {
    "n": "R78",
@@ -6720,7 +8187,9 @@
      "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
      "raw": "713909"
     }
-   ]
+   ],
+   "notes": [],
+   "offledger": []
   },
   {
    "n": "R79",
@@ -6801,6 +8270,15 @@
      "raw_in": "1669570",
      "token_out": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
      "raw_out": "1350396540"
+    },
+    {
+     "i": 1221,
+     "kind": "metric_omm",
+     "market": "0xad4c87feedad39597281b898f0ae8ee2e3ab4781",
+     "token_in": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "raw_in": "1350367419",
+     "token_out": "0x4200000000000000000000000000000000000006",
+     "raw_out": "574548321575068150"
     }
    ],
    "undecoded_swaps": [],
@@ -6809,7 +8287,7 @@
     "flash": [],
     "liquidity": [],
     "lending": [],
-    "unidentified": 9,
+    "unidentified": 2,
     "non_erc20_transfer": 0,
     "logs": 17
    },
@@ -6818,7 +8296,58 @@
      "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
      "raw": "29121"
     }
-   ]
+   ],
+   "notes": [
+    {
+     "kind": "frame",
+     "name": "PriceRead",
+     "count": 5,
+     "i": [
+      1205,
+      1206,
+      1208,
+      1209,
+      1210
+     ],
+     "texts": [
+      "가격 조회 표시 — 오라클 가격을 읽었다는 기록. 금액 없음"
+     ]
+    },
+    {
+     "kind": "unknown",
+     "name": null,
+     "count": 1,
+     "i": [
+      1207
+     ],
+     "texts": [
+      "이름 없는 기록 (0xa6074124) — 호출 대상 컨트랙트가 남긴 기록"
+     ]
+    },
+    {
+     "kind": "memo",
+     "name": "BinSwapped",
+     "count": 1,
+     "i": [
+      1211
+     ],
+     "texts": [
+      "스왑 세부 기록 — 같은 풀의 스왑을 가격 구간별로 나눠 적은 것 (풀 내부 단위). 토큰 이동 없음"
+     ]
+    },
+    {
+     "kind": "unknown",
+     "name": null,
+     "count": 1,
+     "i": [
+      1220
+     ],
+     "texts": [
+      "이름 없는 기록 (0xfe431ae8) — 이 거래의 Transfer 금액과 같은 값: USDC 1350.367419; 값에 든 주소: 토큰 USDC; 호출 대상 컨트랙트가 남긴 기록"
+     ]
+    }
+   ],
+   "offledger": []
   },
   {
    "n": "R80",
@@ -6881,7 +8410,9 @@
      "token": "0x624e2e7fdc8903165f64891672267ab0fcb98831",
      "raw": "-6823575668036081"
     }
-   ]
+   ],
+   "notes": [],
+   "offledger": []
   },
   {
    "n": "R81",
@@ -6932,6 +8463,24 @@
    ],
    "swaps": [
     {
+     "i": 1391,
+     "kind": "algebra",
+     "market": "0x3f9b863ef4b295d6ba370215bcca3785fcc44f44",
+     "token_in": "0x4200000000000000000000000000000000000006",
+     "raw_in": "19291456828574848",
+     "token_out": "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf",
+     "raw_out": "56097"
+    },
+    {
+     "i": 1393,
+     "kind": "algebra",
+     "market": "0xacc2874ed22e811afdc47979c7b7985cced53b29",
+     "token_in": "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf",
+     "raw_in": "56097",
+     "token_out": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "raw_out": "45389092"
+    },
+    {
      "i": 1395,
      "kind": "pancake_v3",
      "market": "0x72ab388e2e2f6facef59e3c3fa2c4e29011c2d38",
@@ -6947,7 +8496,7 @@
     "flash": [],
     "liquidity": [],
     "lending": [],
-    "unidentified": 4,
+    "unidentified": 2,
     "non_erc20_transfer": 0,
     "logs": 9
    },
@@ -6956,7 +8505,23 @@
      "token": "0x4200000000000000000000000000000000000006",
      "raw": "4883462990838"
     }
-   ]
+   ],
+   "notes": [
+    {
+     "kind": "unknown",
+     "name": null,
+     "count": 2,
+     "i": [
+      1392,
+      1394
+     ],
+     "texts": [
+      "이름 없는 기록 (0xc29315d3) — 값에 든 주소: 스왑 시장 0x3f9b…4f44",
+      "이름 없는 기록 (0xc29315d3) — 값에 든 주소: 스왑 시장 0xacc2…3b29"
+     ]
+    }
+   ],
+   "offledger": []
   },
   {
    "n": "R82",
@@ -7040,7 +8605,9 @@
      "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
      "raw": "2640"
     }
-   ]
+   ],
+   "notes": [],
+   "offledger": []
   },
   {
    "n": "R83",
@@ -7133,7 +8700,21 @@
     "non_erc20_transfer": 0,
     "logs": 11
    },
-   "sender_net": []
+   "sender_net": [],
+   "notes": [
+    {
+     "kind": "unknown",
+     "name": "Arbitrage",
+     "count": 1,
+     "i": [
+      437
+     ],
+     "texts": [
+      "이름은 Arbitrage, 값의 뜻은 확인 못 함 — 이 거래의 Transfer 금액과 같은 값: USDC 0.48469, USDC 0.043304; 값에 든 주소: 토큰 USDC; 호출 대상 컨트랙트가 남긴 기록"
+     ]
+    }
+   ],
+   "offledger": []
   },
   {
    "n": "R84",
@@ -7217,7 +8798,21 @@
      "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
      "raw": "24324"
     }
-   ]
+   ],
+   "notes": [
+    {
+     "kind": "unknown",
+     "name": null,
+     "count": 1,
+     "i": [
+      358
+     ],
+     "texts": [
+      "이름 없는 기록 (0xf8049356) — 값에 든 주소: 스왑 시장 0x2df3…ae2d, 토큰 USDC; 호출 대상 컨트랙트가 남긴 기록"
+     ]
+    }
+   ],
+   "offledger": []
   },
   {
    "n": "R85",
@@ -7308,7 +8903,9 @@
      "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
      "raw": "-2015000"
     }
-   ]
+   ],
+   "notes": [],
+   "offledger": []
   },
   {
    "n": "R86",
@@ -7359,6 +8956,15 @@
    ],
    "swaps": [
     {
+     "i": 448,
+     "kind": "altbc",
+     "market": "0xd69e78df9972eea3d0a3bcc83243d8b2583052c5",
+     "token_in": "0x4200000000000000000000000000000000000006",
+     "raw_in": "38156261162044253",
+     "token_out": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "raw_out": "89675216"
+    },
+    {
      "i": 451,
      "kind": "v3_compatible",
      "market": "0xfbb6eed8e7aa03b138556eedaf5d271a5e1e43ef",
@@ -7366,6 +8972,15 @@
      "raw_in": "89675216",
      "token_out": "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf",
      "raw_out": "111030"
+    },
+    {
+     "i": 452,
+     "kind": "algebra",
+     "market": "0x3f9b863ef4b295d6ba370215bcca3785fcc44f44",
+     "token_in": "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf",
+     "raw_in": "111030",
+     "token_out": "0x4200000000000000000000000000000000000006",
+     "raw_out": "38161953515879168"
     }
    ],
    "undecoded_swaps": [],
@@ -7374,7 +8989,7 @@
     "flash": [],
     "liquidity": [],
     "lending": [],
-    "unidentified": 5,
+    "unidentified": 1,
     "non_erc20_transfer": 0,
     "logs": 11
    },
@@ -7383,7 +8998,43 @@
      "token": "0x4200000000000000000000000000000000000006",
      "raw": "5692353834915"
     }
-   ]
+   ],
+   "notes": [
+    {
+     "kind": "memo",
+     "name": "FeesGenerated",
+     "count": 1,
+     "i": [
+      447
+     ],
+     "texts": [
+      "풀 수수료 기록 — 같은 풀 스왑에서 생긴 수수료 몫. 토큰 이동 없음"
+     ]
+    },
+    {
+     "kind": "frame",
+     "name": "ALTBCCurveState",
+     "count": 1,
+     "i": [
+      449
+     ],
+     "texts": [
+      "풀 상태 기록 — 같은 풀 스왑 뒤의 가격 곡선 상태. 토큰 이동 없음"
+     ]
+    },
+    {
+     "kind": "unknown",
+     "name": null,
+     "count": 1,
+     "i": [
+      453
+     ],
+     "texts": [
+      "이름 없는 기록 (0xc29315d3) — 값에 든 주소: 스왑 시장 0x3f9b…4f44"
+     ]
+    }
+   ],
+   "offledger": []
   },
   {
    "n": "R87",
@@ -7497,7 +9148,9 @@
      "token": "0x4200000000000000000000000000000000000006",
      "raw": "7320996661016"
     }
-   ]
+   ],
+   "notes": [],
+   "offledger": []
   },
   {
    "n": "R88",
@@ -7581,7 +9234,9 @@
      "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
      "raw": "2789"
     }
-   ]
+   ],
+   "notes": [],
+   "offledger": []
   },
   {
    "n": "R89",
@@ -7649,7 +9304,7 @@
     "flash": [],
     "liquidity": [],
     "lending": [],
-    "unidentified": 1,
+    "unidentified": 0,
     "non_erc20_transfer": 0,
     "logs": 6
    },
@@ -7658,7 +9313,21 @@
      "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
      "raw": "875866"
     }
-   ]
+   ],
+   "notes": [
+    {
+     "kind": "frame",
+     "name": "ObservationRecorded",
+     "count": 1,
+     "i": [
+      1
+     ],
+     "texts": [
+      "가격 관측 기록 — 풀 가격을 적어 뒀다는 표시. 금액 없음"
+     ]
+    }
+   ],
+   "offledger": []
   },
   {
    "n": "R90",
@@ -7735,7 +9404,9 @@
      "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
      "raw": "25176"
     }
-   ]
+   ],
+   "notes": [],
+   "offledger": []
   },
   {
    "n": "R91",
@@ -7826,7 +9497,9 @@
      "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
      "raw": "-2015000"
     }
-   ]
+   ],
+   "notes": [],
+   "offledger": []
   },
   {
    "n": "R92",
@@ -7937,7 +9610,21 @@
      "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
      "raw": "13503"
     }
-   ]
+   ],
+   "notes": [
+    {
+     "kind": "unknown",
+     "name": null,
+     "count": 1,
+     "i": [
+      363
+     ],
+     "texts": [
+      "이름 없는 기록 (0xa329905b) — 값에 든 주소: 토큰 USDC; 호출 대상 컨트랙트가 남긴 기록"
+     ]
+    }
+   ],
+   "offledger": []
   },
   {
    "n": "R93",
@@ -8009,6 +9696,15 @@
    ],
    "swaps": [
     {
+     "i": 1217,
+     "kind": "altbc",
+     "market": "0x8372e03a80de136e1239b629345b631e7b093366",
+     "token_in": "0xacfe6019ed1a7dc6f7b508c02d1b04ec88cc21bf",
+     "raw_in": "453088132997060676",
+     "token_out": "0x4200000000000000000000000000000000000006",
+     "raw_out": "5001084517216537"
+    },
+    {
      "i": 1222,
      "kind": "v3_compatible",
      "market": "0xb4cb800910b228ed3d0834cf79d697127bbb00e5",
@@ -8016,6 +9712,15 @@
      "raw_in": "5001084517216537",
      "token_out": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
      "raw_out": "11784737"
+    },
+    {
+     "i": 1225,
+     "kind": "algebra",
+     "market": "0x02107bab40bba06ae979a15f67b5ad3853c5e116",
+     "token_in": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "raw_in": "11780130",
+     "token_out": "0xacfe6019ed1a7dc6f7b508c02d1b04ec88cc21bf",
+     "raw_out": "453088132997060676"
     }
    ],
    "undecoded_swaps": [],
@@ -8024,11 +9729,36 @@
     "flash": [],
     "liquidity": [],
     "lending": [],
-    "unidentified": 4,
+    "unidentified": 0,
     "non_erc20_transfer": 0,
     "logs": 12
    },
-   "sender_net": []
+   "sender_net": [],
+   "notes": [
+    {
+     "kind": "memo",
+     "name": "FeesGenerated",
+     "count": 1,
+     "i": [
+      1216
+     ],
+     "texts": [
+      "풀 수수료 기록 — 같은 풀 스왑에서 생긴 수수료 몫. 토큰 이동 없음"
+     ]
+    },
+    {
+     "kind": "frame",
+     "name": "ALTBCCurveState",
+     "count": 1,
+     "i": [
+      1218
+     ],
+     "texts": [
+      "풀 상태 기록 — 같은 풀 스왑 뒤의 가격 곡선 상태. 토큰 이동 없음"
+     ]
+    }
+   ],
+   "offledger": []
   },
   {
    "n": "R94",
@@ -8100,7 +9830,9 @@
     "non_erc20_transfer": 0,
     "logs": 5
    },
-   "sender_net": []
+   "sender_net": [],
+   "notes": [],
+   "offledger": []
   },
   {
    "n": "R95",
@@ -8188,7 +9920,9 @@
      "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
      "raw": "-278913479"
     }
-   ]
+   ],
+   "notes": [],
+   "offledger": []
   },
   {
    "n": "R96",
@@ -8276,7 +10010,9 @@
      "token": "0xadf92017ca35843a133999aa7fdfa0e10863a0f5",
      "raw": "-7597071980791"
     }
-   ]
+   ],
+   "notes": [],
+   "offledger": []
   },
   {
    "n": "R97",
@@ -8376,7 +10112,9 @@
      "token": "0x4200000000000000000000000000000000000006",
      "raw": "14376944993998"
     }
-   ]
+   ],
+   "notes": [],
+   "offledger": []
   },
   {
    "n": "R98",
@@ -8485,7 +10223,21 @@
     "non_erc20_transfer": 0,
     "logs": 15
    },
-   "sender_net": []
+   "sender_net": [],
+   "notes": [
+    {
+     "kind": "unknown",
+     "name": null,
+     "count": 1,
+     "i": [
+      437
+     ],
+     "texts": [
+      "이름 없는 기록 (0x2170c741) — 이 거래의 Transfer 금액과 같은 값: STG 1.433171810236232751, USDbC 0.174806; 값에 든 주소: 토큰 STG, 토큰 USDbC"
+     ]
+    }
+   ],
+   "offledger": []
   },
   {
    "n": "R99",
@@ -8553,7 +10305,7 @@
     "flash": [],
     "liquidity": [],
     "lending": [],
-    "unidentified": 3,
+    "unidentified": 2,
     "non_erc20_transfer": 0,
     "logs": 8
    },
@@ -8562,7 +10314,43 @@
      "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
      "raw": "3558543"
     }
-   ]
+   ],
+   "notes": [
+    {
+     "kind": "lending",
+     "name": "GaugeCapSettled",
+     "count": 1,
+     "i": [
+      752
+     ],
+     "texts": [
+      "이름은 GaugeCapSettled, 값의 뜻은 확인 못 함"
+     ]
+    },
+    {
+     "kind": "unknown",
+     "name": "GaugeSettled",
+     "count": 1,
+     "i": [
+      753
+     ],
+     "texts": [
+      "이름은 GaugeSettled, 값의 뜻은 확인 못 함"
+     ]
+    },
+    {
+     "kind": "frame",
+     "name": "ObservationRecorded",
+     "count": 1,
+     "i": [
+      754
+     ],
+     "texts": [
+      "가격 관측 기록 — 풀 가격을 적어 뒀다는 표시. 금액 없음"
+     ]
+    }
+   ],
+   "offledger": []
   },
   {
    "n": "R100",
@@ -8620,6 +10408,15 @@
      "raw_in": "40830026237496968391821",
      "token_out": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
      "raw_out": "765598582"
+    },
+    {
+     "i": 579,
+     "kind": "metric_omm",
+     "market": "0x931cf242f16e00f05ca4e513b40769b263269d4e",
+     "token_in": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "raw_in": "765566424",
+     "token_out": "0x07b3d902783c3c12b077508c3b5c00113d1291d0",
+     "raw_out": "40830026237496968391821"
     }
    ],
    "undecoded_swaps": [],
@@ -8628,7 +10425,7 @@
     "flash": [],
     "liquidity": [],
     "lending": [],
-    "unidentified": 4,
+    "unidentified": 2,
     "non_erc20_transfer": 0,
     "logs": 9
    },
@@ -8637,7 +10434,43 @@
      "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
      "raw": "32158"
     }
-   ]
+   ],
+   "notes": [
+    {
+     "kind": "unknown",
+     "name": null,
+     "count": 1,
+     "i": [
+      571
+     ],
+     "texts": [
+      "이름 없는 기록 (0xa6074124) — 호출 대상 컨트랙트가 남긴 기록"
+     ]
+    },
+    {
+     "kind": "memo",
+     "name": "BinSwapped",
+     "count": 1,
+     "i": [
+      572
+     ],
+     "texts": [
+      "스왑 세부 기록 — 같은 풀의 스왑을 가격 구간별로 나눠 적은 것 (풀 내부 단위). 토큰 이동 없음"
+     ]
+    },
+    {
+     "kind": "unknown",
+     "name": null,
+     "count": 1,
+     "i": [
+      578
+     ],
+     "texts": [
+      "이름 없는 기록 (0xfe431ae8) — 이 거래의 Transfer 금액과 같은 값: USDC 765.566424; 값에 든 주소: 토큰 USDC; 호출 대상 컨트랙트가 남긴 기록"
+     ]
+    }
+   ],
+   "offledger": []
   },
   {
    "n": "R101",
@@ -8748,7 +10581,21 @@
      "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
      "raw": "25665"
     }
-   ]
+   ],
+   "notes": [
+    {
+     "kind": "unknown",
+     "name": null,
+     "count": 1,
+     "i": [
+      231
+     ],
+     "texts": [
+      "이름 없는 기록 (0xa329905b) — 값에 든 주소: 토큰 USDC; 호출 대상 컨트랙트가 남긴 기록"
+     ]
+    }
+   ],
+   "offledger": []
   },
   {
    "n": "R102",
@@ -8832,7 +10679,9 @@
      "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
      "raw": "6584"
     }
-   ]
+   ],
+   "notes": [],
+   "offledger": []
   },
   {
    "n": "R103",
@@ -8920,7 +10769,9 @@
      "token": "0xadfdff7dd0c4add503f83c404b35110119dca06e",
      "raw": "37044383450701"
     }
-   ]
+   ],
+   "notes": [],
+   "offledger": []
   },
   {
    "n": "R104",
@@ -9004,7 +10855,9 @@
      "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
      "raw": "4004"
     }
-   ]
+   ],
+   "notes": [],
+   "offledger": []
   },
   {
    "n": "R105",
@@ -9351,7 +11204,7 @@
     "flash": [],
     "liquidity": [],
     "lending": [],
-    "unidentified": 22,
+    "unidentified": 9,
     "non_erc20_transfer": 0,
     "logs": 65
    },
@@ -9363,6 +11216,157 @@
     {
      "token": "0x4200000000000000000000000000000000000006",
      "raw": "-4950000000000000"
+    }
+   ],
+   "notes": [
+    {
+     "kind": "memo",
+     "name": "LegFilled",
+     "count": 13,
+     "i": [
+      204,
+      208,
+      212,
+      216,
+      220,
+      224,
+      228,
+      232,
+      236,
+      240,
+      244,
+      248,
+      252
+     ],
+     "texts": [
+      "스왑 되풀이 기록 — 풀 0xd0b5…f224 의 스왑(로그 203)과 금액이 같다",
+      "스왑 되풀이 기록 — 풀 0xf668…c8ec 의 스왑(로그 207)과 금액이 같다",
+      "스왑 되풀이 기록 — 풀 0xaec0…e703 의 스왑(로그 211)과 금액이 같다",
+      "스왑 되풀이 기록 — 풀 0x16c7…47c3 의 스왑(로그 215)과 금액이 같다",
+      "스왑 되풀이 기록 — 풀 0x2740…1ee7 의 스왑(로그 219)과 금액이 같다",
+      "스왑 되풀이 기록 — 풀 0xdeba…1626 의 스왑(로그 223)과 금액이 같다",
+      "스왑 되풀이 기록 — 풀 0xd072…dc96 의 스왑(로그 227)과 금액이 같다",
+      "스왑 되풀이 기록 — 풀 0x5116…8923 의 스왑(로그 231)과 금액이 같다",
+      "스왑 되풀이 기록 — 풀 0x532e…ddf6 의 스왑(로그 235)과 금액이 같다",
+      "스왑 되풀이 기록 — 풀 0x7a33…f920 의 스왑(로그 239)과 금액이 같다",
+      "스왑 되풀이 기록 — 풀 0xa047…e44d 의 스왑(로그 243)과 금액이 같다",
+      "스왑 되풀이 기록 — 풀 0x41e2…646c 의 스왑(로그 247)과 금액이 같다",
+      "스왑 되풀이 기록 — 풀 0x2836…4e75 의 스왑(로그 251)과 금액이 같다"
+     ]
+    },
+    {
+     "kind": "offledger",
+     "name": "Transfer (ERC-6909)",
+     "count": 2,
+     "i": [
+      253,
+      256
+     ],
+     "texts": [
+      "장부 밖 이동 — 0x4985…2b2b 의 예치 잔고(ERC-6909) WETH 0.0000099 발행: 0x0000…0000 → 0x9a92…2d99. Transfer 로그에는 없다",
+      "장부 밖 이동 — 0x4985…2b2b 의 예치 잔고(ERC-6909) AI12 3.19591831341205848 소각: 0x081e…4cd8 → 0x0000…0000. Transfer 로그에는 없다"
+     ]
+    },
+    {
+     "kind": "unknown",
+     "name": "FeeAccrued",
+     "count": 1,
+     "i": [
+      254
+     ],
+     "texts": [
+      "이름은 FeeAccrued, 값의 뜻은 확인 못 함 — 값에 든 주소: 토큰 AI12, 토큰 WETH"
+     ]
+    },
+    {
+     "kind": "unknown",
+     "name": "SharesMinted",
+     "count": 1,
+     "i": [
+      255
+     ],
+     "texts": [
+      "이름은 SharesMinted, 값의 뜻은 확인 못 함 — 이 거래의 Transfer 금액과 같은 값: AI12 3.19591831341205848, NVDAc 0.00902269, BNKR 4653.524954852592807899, GOOGLc 0.00394885, MSFTc 0.00217557, VVV 0.044693518402233846, METAc 0.0014903, DRB 7947.795212194674403178, AMZNc 0.0031906, TSLAc 0.00141667, PLTRc 0.00232347, MUc 0.00049895, SNDKc 0.00035788"
+     ]
+    },
+    {
+     "kind": "unknown",
+     "name": "IndexMint",
+     "count": 1,
+     "i": [
+      257
+     ],
+     "texts": [
+      "이름은 IndexMint, 값의 뜻은 확인 못 함 — 이 거래의 Transfer 금액과 같은 값: WETH 0.00495, AI12 3.19591831341205848; 값에 든 주소: 토큰 AI12, 토큰 WETH"
+     ]
+    },
+    {
+     "kind": "unknown",
+     "name": "IndexFeesTaken",
+     "count": 1,
+     "i": [
+      258
+     ],
+     "texts": [
+      "이름은 IndexFeesTaken, 값의 뜻은 확인 못 함 — 값에 든 주소: 토큰 AI12"
+     ]
+    },
+    {
+     "kind": "memo",
+     "name": "HookSwap",
+     "count": 1,
+     "i": [
+      259
+     ],
+     "texts": [
+      "훅 스왑 기록 — 훅이 이 풀의 스왑을 직접 처리했다는 기록, 금액 원시 -3195918313412058480 / 4950000000000000 (풀 쪽, +는 받음). 어느 토큰인지는 확인 못 함"
+     ]
+    },
+    {
+     "kind": "unknown",
+     "name": "HookFee",
+     "count": 1,
+     "i": [
+      260
+     ],
+     "texts": [
+      "이름은 HookFee, 값의 뜻은 확인 못 함"
+     ]
+    },
+    {
+     "kind": "unknown",
+     "name": null,
+     "count": 1,
+     "i": [
+      264
+     ],
+     "texts": [
+      "이름 없는 기록 (0x2ed5a874) — 이 거래의 Transfer 금액과 같은 값: AI12 3.19591831341205848; 값에 든 주소: 토큰 AI12; 호출 대상 컨트랙트가 남긴 기록"
+     ]
+    }
+   ],
+   "offledger": [
+    {
+     "i": 253,
+     "standard": "ERC-6909",
+     "emitter": "0x498581ff718922c3f8e6a244956af099b2652b2b",
+     "sender": "0x0000000000000000000000000000000000000000",
+     "recipient": "0x9a926c8435074b18d14ec8c11c3912681a112d99",
+     "token": "0x4200000000000000000000000000000000000006",
+     "id": "376793390874373408599387495934666716005045108742",
+     "raw": "9900000000000",
+     "decimals": 18
+    },
+    {
+     "i": 256,
+     "standard": "ERC-6909",
+     "emitter": "0x498581ff718922c3f8e6a244956af099b2652b2b",
+     "sender": "0x081e791d7d81c1e109f6df7b868ec11006764cd8",
+     "recipient": "0x0000000000000000000000000000000000000000",
+     "token": "0x081e791d7d81c1e109f6df7b868ec11006764cd8",
+     "id": "46351499144160256687510268065579218826228550872",
+     "raw": "3195918313412058480",
+     "decimals": 18
     }
    ]
   },
@@ -9415,6 +11419,15 @@
    ],
    "swaps": [
     {
+     "i": 590,
+     "kind": "altbc",
+     "market": "0xd69e78df9972eea3d0a3bcc83243d8b2583052c5",
+     "token_in": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "raw_in": "148544807",
+     "token_out": "0x4200000000000000000000000000000000000006",
+     "raw_out": "62939898795076017"
+    },
+    {
      "i": 593,
      "kind": "v3_compatible",
      "market": "0x0cabc1f570fc7e80af454b5bc839b4014b4acfd1",
@@ -9422,6 +11435,15 @@
      "raw_in": "62939898678267349",
      "token_out": "0xb2000000000000000000002d0ba3164cc74f58b7",
      "raw_out": "45574790"
+    },
+    {
+     "i": 594,
+     "kind": "metric_omm",
+     "market": "0x16386325559de16076be4edf07a554b321c931f8",
+     "token_in": "0xb2000000000000000000002d0ba3164cc74f58b7",
+     "raw_in": "45574790",
+     "token_out": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "raw_out": "148559815"
     }
    ],
    "undecoded_swaps": [],
@@ -9430,7 +11452,7 @@
     "flash": [],
     "liquidity": [],
     "lending": [],
-    "unidentified": 11,
+    "unidentified": 0,
     "non_erc20_transfer": 0,
     "logs": 17
    },
@@ -9439,7 +11461,59 @@
      "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
      "raw": "15008"
     }
-   ]
+   ],
+   "notes": [
+    {
+     "kind": "frame",
+     "name": "PriceRead",
+     "count": 6,
+     "i": [
+      578,
+      579,
+      580,
+      581,
+      582,
+      583
+     ],
+     "texts": [
+      "가격 조회 표시 — 오라클 가격을 읽었다는 기록. 금액 없음"
+     ]
+    },
+    {
+     "kind": "memo",
+     "name": "BinSwapped",
+     "count": 1,
+     "i": [
+      584
+     ],
+     "texts": [
+      "스왑 세부 기록 — 같은 풀의 스왑을 가격 구간별로 나눠 적은 것 (풀 내부 단위). 토큰 이동 없음"
+     ]
+    },
+    {
+     "kind": "memo",
+     "name": "FeesGenerated",
+     "count": 1,
+     "i": [
+      589
+     ],
+     "texts": [
+      "풀 수수료 기록 — 같은 풀 스왑에서 생긴 수수료 몫. 토큰 이동 없음"
+     ]
+    },
+    {
+     "kind": "frame",
+     "name": "ALTBCCurveState",
+     "count": 1,
+     "i": [
+      591
+     ],
+     "texts": [
+      "풀 상태 기록 — 같은 풀 스왑 뒤의 가격 곡선 상태. 토큰 이동 없음"
+     ]
+    }
+   ],
+   "offledger": []
   },
   {
    "n": "R107",
@@ -9485,7 +11559,32 @@
     "non_erc20_transfer": 0,
     "logs": 4
    },
-   "sender_net": []
+   "sender_net": [],
+   "notes": [
+    {
+     "kind": "unknown",
+     "name": "ClaimRewards",
+     "count": 1,
+     "i": [
+      901
+     ],
+     "texts": [
+      "이름은 ClaimRewards, 값의 뜻은 확인 못 함 — 이 거래의 Transfer 금액과 같은 값: Fren Pet 11.701099951849516728; 호출 대상 컨트랙트가 남긴 기록"
+     ]
+    },
+    {
+     "kind": "unknown",
+     "name": "BuyItem",
+     "count": 1,
+     "i": [
+      902
+     ],
+     "texts": [
+      "이름은 BuyItem, 값의 뜻은 확인 못 함 — 호출 대상 컨트랙트가 남긴 기록"
+     ]
+    }
+   ],
+   "offledger": []
   },
   {
    "n": "R108",
@@ -9596,7 +11695,21 @@
      "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
      "raw": "53042"
     }
-   ]
+   ],
+   "notes": [
+    {
+     "kind": "unknown",
+     "name": null,
+     "count": 1,
+     "i": [
+      520
+     ],
+     "texts": [
+      "이름 없는 기록 (0xa329905b) — 값에 든 주소: 토큰 USDC; 호출 대상 컨트랙트가 남긴 기록"
+     ]
+    }
+   ],
+   "offledger": []
   },
   {
    "n": "R109",
@@ -9687,7 +11800,9 @@
      "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
      "raw": "-2015000"
     }
-   ]
+   ],
+   "notes": [],
+   "offledger": []
   },
   {
    "n": "R110",
@@ -9817,7 +11932,21 @@
      "token": "0x4200000000000000000000000000000000000006",
      "raw": "513267234658137"
     }
-   ]
+   ],
+   "notes": [
+    {
+     "kind": "unknown",
+     "name": null,
+     "count": 1,
+     "i": [
+      789
+     ],
+     "texts": [
+      "이름 없는 기록 (0xa329905b) — 값에 든 주소: 토큰 WETH; 호출 대상 컨트랙트가 남긴 기록"
+     ]
+    }
+   ],
+   "offledger": []
   },
   {
    "n": "R111",
@@ -9852,14 +11981,24 @@
      "raw": "80827216905885517"
     }
    ],
-   "swaps": [],
+   "swaps": [
+    {
+     "i": 723,
+     "kind": "altbc",
+     "market": "0xda8115f123e08bab243b2008994ec0be55111e6c",
+     "token_in": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "raw_in": "190197651",
+     "token_out": "0x4200000000000000000000000000000000000006",
+     "raw_out": "80827216905885517"
+    }
+   ],
    "undecoded_swaps": [],
    "events": {
     "liquidation": [],
     "flash": [],
     "liquidity": [],
     "lending": [],
-    "unidentified": 3,
+    "unidentified": 0,
     "non_erc20_transfer": 0,
     "logs": 7
    },
@@ -9872,7 +12011,32 @@
      "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
      "raw": "-190197651"
     }
-   ]
+   ],
+   "notes": [
+    {
+     "kind": "memo",
+     "name": "FeesGenerated",
+     "count": 1,
+     "i": [
+      722
+     ],
+     "texts": [
+      "풀 수수료 기록 — 같은 풀 스왑에서 생긴 수수료 몫. 토큰 이동 없음"
+     ]
+    },
+    {
+     "kind": "frame",
+     "name": "ALTBCCurveState",
+     "count": 1,
+     "i": [
+      724
+     ],
+     "texts": [
+      "풀 상태 기록 — 같은 풀 스왑 뒤의 가격 곡선 상태. 토큰 이동 없음"
+     ]
+    }
+   ],
+   "offledger": []
   },
   {
    "n": "R112",
@@ -9960,7 +12124,9 @@
      "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
      "raw": "-39312316"
     }
-   ]
+   ],
+   "notes": [],
+   "offledger": []
   },
   {
    "n": "R113",
@@ -10044,7 +12210,21 @@
      "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
      "raw": "117987"
     }
-   ]
+   ],
+   "notes": [
+    {
+     "kind": "unknown",
+     "name": null,
+     "count": 1,
+     "i": [
+      631
+     ],
+     "texts": [
+      "이름 없는 기록 (0xf8049356) — 값에 든 주소: 스왑 시장 0x2df3…ae2d, 토큰 USDC; 호출 대상 컨트랙트가 남긴 기록"
+     ]
+    }
+   ],
+   "offledger": []
   },
   {
    "n": "R114",
@@ -10128,7 +12308,9 @@
      "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
      "raw": "4119747"
     }
-   ]
+   ],
+   "notes": [],
+   "offledger": []
   },
   {
    "n": "R115",
@@ -10239,7 +12421,21 @@
      "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
      "raw": "20080"
     }
-   ]
+   ],
+   "notes": [
+    {
+     "kind": "unknown",
+     "name": null,
+     "count": 1,
+     "i": [
+      244
+     ],
+     "texts": [
+      "이름 없는 기록 (0xa329905b) — 값에 든 주소: 토큰 USDC; 호출 대상 컨트랙트가 남긴 기록"
+     ]
+    }
+   ],
+   "offledger": []
   },
   {
    "n": "R116",
@@ -10330,7 +12526,9 @@
      "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
      "raw": "-5070000"
     }
-   ]
+   ],
+   "notes": [],
+   "offledger": []
   },
   {
    "n": "R117",
@@ -10414,7 +12612,9 @@
      "token": "0x4200000000000000000000000000000000000006",
      "raw": "3213274536636"
     }
-   ]
+   ],
+   "notes": [],
+   "offledger": []
   },
   {
    "n": "R118",
@@ -10502,7 +12702,9 @@
      "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
      "raw": "-26885507"
     }
-   ]
+   ],
+   "notes": [],
+   "offledger": []
   }
  ],
  "source": {

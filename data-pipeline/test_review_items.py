@@ -176,9 +176,33 @@ class PureTest(unittest.TestCase):
         self.assertNotIn(BOT, json.dumps(it))           # 비공개 주소는 가려 적는다
         self.assertNotIn("reveal", it)                   # 검증기 결과는 build 가 따로 붙인다
         self.assertFalse(any("status" in s or "cycle" in s for s in it["swaps"]))
+        self.assertEqual((it["notes"], it["offledger"]), ([], []))  # 토큰 이동과 스왑뿐인 거래: 설명할 다른 로그가 없다
         self.assertEqual(ri.token_meta(src, TOK1), {"symbol": "ONE", "decimals": 6})
         self.assertEqual(ri.token_meta(src, TOK2), {"symbol": None, "decimals": None})  # 읽지 못하면 원시 단위
         self.assertEqual(ri.token_meta(src, de.ZERO), {"symbol": "ETH", "decimals": 18})
+
+    def test_notes_describe_other_logs(self):
+        log = lambda i, addr, topics, data="0x": dict(logIndex=hex(i), address=addr, topics=topics, data=data)
+        erc6909 = de.topic("Transfer(address,address,address,uint256,uint256)")
+        logs = [log(1, TOK1, [TRANSFER, topic_addr(C), topic_addr(B)], "0x" + word(9_913_043)),
+                log(2, C, [de.BRIDGED_WITHDRAWAL], "0x" + word(int(B, 16)) + word(int(TOK1, 16)) + word(9_913_043) + word(128) + word(0)),
+                log(3, de.V4_POOL_MANAGER, [erc6909, topic_addr(de.ZERO), topic_addr(BOT), topic_addr(TOK1)], "0x" + word(int(BOT, 16)) + word(22_892)),
+                log(4, C, [de.topic("BeforeExecution()")]), log(5, C, [de.topic("BeforeExecution()")]),
+                log(6, BOT, ["0x" + "ab" * 32, topic_addr(TOK1)], "0x" + word(9_913_043)),
+                log(7, C, [de.topic("BridgedWithdrawal(address,address,uint256,string)")],  # Transfer 금액과 다르다
+                    "0x" + word(int(B, 16)) + word(int(TOK1, 16)) + word(5) + word(128) + word(0))]
+        r = dict(logs=logs, to=BOT)
+        meta = lambda t: {"symbol": "ONE", "decimals": 6} if t == TOK1 else None
+        groups, off = ri.notes(r, de.classify_logs(logs), [], meta, ri.masker({BOT}))
+        self.assertEqual([(g["kind"], g["name"], g["count"], g["i"]) for g in groups],
+                         [("memo", "BridgedWithdrawal", 1, [2]), ("offledger", "Transfer (ERC-6909)", 1, [3]),
+                          ("frame", "BeforeExecution", 2, [4, 5]), ("unknown", None, 1, [6]), ("unknown", "BridgedWithdrawal", 1, [7])])
+        self.assertEqual(groups[0]["texts"], [f"지급 기록 — ONE 9.913043 을 {B[:6]}…{B[-4:]} 에 보냈다는 컨트랙트 자체 기록 (같은 금액 Transfer 있음)"])
+        self.assertEqual(groups[3]["texts"], ["이름 없는 기록 (0xabababab) — 이 거래의 Transfer 금액과 같은 값: ONE 9.913043; 값에 든 주소: 토큰 ONE; "
+                                              "호출 대상 컨트랙트가 남긴 기록"])
+        self.assertEqual(groups[4]["texts"], ["이름은 BridgedWithdrawal, 값의 뜻은 확인 못 함 — 값에 든 주소: 토큰 ONE"])  # 금액이 안 맞으면 이름과 사실만
+        self.assertEqual(off, [dict(i=3, standard="ERC-6909", emitter=de.V4_POOL_MANAGER, sender=de.ZERO, recipient=BOT[:6] + "…" + BOT[-4:],
+                                    token=TOK1, id=str(int(TOK1, 16)), raw="22892", decimals=6)])  # 비공개 주소는 가린다
 
     def test_failed_transaction_has_no_swaps(self):
         a = answers()
@@ -232,7 +256,12 @@ class ItemsFileTest(unittest.TestCase):
             self.assertNotIn(word, self.text)
         for i in self.d["items"]:
             self.assertEqual(set(i), {"n", "id", "tx", "block", "tx_index", "time", "status", "sender", "to", "value_wei", "method",
-                                      "gas", "transfers", "swaps", "undecoded_swaps", "events", "sender_net"})
+                                      "gas", "transfers", "swaps", "undecoded_swaps", "events", "sender_net", "notes", "offledger"})
+            for g in i["notes"]:
+                self.assertIn(g["kind"], ("memo", "frame", "offledger", "liquidity", "lending", "flash", "liquidation", "unknown"))
+                self.assertEqual((g["count"], len(set(g["i"]))), (len(g["i"]), len(g["i"])))
+            for o in i["offledger"]:
+                self.assertEqual(set(o), {"i", "standard", "emitter", "sender", "recipient", "token", "id", "raw", "decimals"})
             self.assertIn(i["status"], (0, 1))  # 거래 성공 여부 (검증기 상태가 아니다)
 
     def test_key_when_data_exists(self):
@@ -263,7 +292,7 @@ class ItemsFileTest(unittest.TestCase):
 
     def test_offline_rebuild_is_identical_when_data_exists(self):
         data = find_data()
-        if data is None or not (data / "direct_evidence" / "random300_v2" / "results.json").exists():
+        if data is None or not all((data / "direct_evidence" / run / "results.json").exists() for run in ("random300_v2", ri.SUGGEST_RUN)):
             self.skipTest("radius-data/review not available")
         src = ri.ReviewSource([data / "answer_set" / "raw", data / "direct_evidence" / "cache"], data / "review" / "cache", offline=True)
         review, key, sheet, _, suggestions = ri.build(data, src, progress=lambda s: None)
@@ -329,7 +358,8 @@ class SuggestionsFileTest(unittest.TestCase):
         self.assertEqual((d["version"], d["verifier"], d["guide_version"], d["gates"]),
                          (ri.SUGGESTIONS_VERSION, "direct-evidence-v2", rl.GUIDE_VERSION, list(ri.GATES)))
         self.assertEqual(sorted(d["items"]), sorted(i["tx"] for i in self.items["items"]))
-        self.assertEqual(Counter(s["status"] for s in d["items"].values()), Counter(arbitrage_validated=59, not_arbitrage=29, hold=30))
+        # 제안은 지금 검증기(ri.SUGGEST_RUN)의 결과다. 고를 때(v2)는 59/29/30 이었고 보류 7건이 통과 3·해당 없음 4 로 바뀌었다
+        self.assertEqual(Counter(s["status"] for s in d["items"].values()), Counter(arbitrage_validated=62, not_arbitrage=33, hold=23))
         self.assertNotIn("generated_at", d)
         for s in d["items"].values():
             self.assertEqual(set(s), {"status", "gates", "reasons", "cycle", "money"})

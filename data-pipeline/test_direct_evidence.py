@@ -646,6 +646,18 @@ def altbc_swap(i, pool, token_in, amount_in, amount_out, recipient=BOT):
                 logIndex=hex(i))
 
 
+def pool_swap_log(i, pool, kind, *values, topics=(BOT, BOT)):
+    """A POOL_SWAP_KINDS log of `kind` with the given data words."""
+    head = next(t for t, k in de.POOL_SWAP_KINDS.items() if k[0] == kind)
+    return dict(address=pool, topics=[head, *(addr_topic(a) for a in topics)], data="0x" + "".join(word(v) for v in values),
+                logIndex=hex(i))
+
+
+def packed(high, low):
+    """MetricOmmPool amountDeltas: amount0 in the high and amount1 in the low 128 bits (two's complement halves)."""
+    return (high % 2**128) << 128 | low % 2**128
+
+
 def unreadable_v4_pool(chain, sqrt=2**96 * 9 // 20):
     """A pool id whose PositionManager key does not hash to it (key unavailable); pre-trade slot0 registered."""
     pool_id = "0x" + "45" * 32
@@ -671,7 +683,9 @@ class KnownEventTests(unittest.TestCase):
         c = de.classify_logs(logs)
         self.assertEqual(c["unidentified"], [])
         self.assertEqual([k["log_index"] for k in c["known_side"]], [0, 1, 2, 3, 4])
-        self.assertEqual({k["name"] for k in c["known_side"]}, set(de.KNOWN_SIDE_EVENTS.values()))
+        self.assertEqual({k["name"] for k in c["known_side"]}, {
+            "BeforeExecution()", "ExecutionFromModuleSuccess(address)", "MetadataUpdate(uint256)",
+            "UserOperationSponsored(bytes32,uint128,address)", "SafeModuleTransaction(address,address,uint256,bytes,uint8)"})
 
     def test_value_word_not_zero_stays_unidentified(self):
         sponsored = side_log(1, "UserOperationSponsored(bytes32,uint128,address)",
@@ -1059,6 +1073,97 @@ class ScoringLinkTests(unittest.TestCase):
         empty["episodes"][0]["gates"]["net_profit"]["evidence"] = []
         with self.assertRaises(ValueError):
             validated_episodes(None, EOA, empty)
+
+
+class PoolSwapAndRestatementTests(unittest.TestCase):
+    """Pool Swap logs read with Transfers (Algebra, MetricOmm, PoolSwap, PropAmm Swapped) and logs that restate a swap or
+    Transfers of the same receipt (LegFilled, BinSwapped, ALTBC frames, BridgedWithdrawal, MagicSpendWithdrawal)."""
+    # WETH (0x42..) < TKN (0x7a..): WETH is an Algebra pool's token0.
+    flows = staticmethod(lambda pool: [transfer(0, de.WETH, BOT, pool, 1_000_000), transfer(1, TKN, pool, BOT, 500_000)])
+
+    def decoded(self, logs):
+        c = de.classify_logs(logs)
+        self.assertEqual(c["unidentified"], [])
+        return de.decode_pool_swap(c["pool_swap_logs"][0], c["transfers"])
+
+    def test_algebra_swap_tokens_from_transfers_and_order(self):
+        swap = self.decoded(self.flows(ALT_POOL) + [pool_swap_log(2, ALT_POOL, "algebra", 1_000_000, -500_000, 2**96, 1, 0, 0, 0)])
+        self.assertEqual((swap["kind"], swap["market"], swap["token_in"], swap["amount_in"], swap["token_out"], swap["amount_out"]),
+                         ("algebra", ALT_POOL, de.WETH, 1_000_000, TKN, 500_000))
+        c = de.classify_logs(self.flows(ALT_POOL) + [pool_swap_log(2, ALT_POOL, "algebra", -500_000, 1_000_000, 2**96, 1, 0, 0, 0)])
+        with self.assertRaises(ValueError):  # signs say token1 was paid in, but the lower address (token0) was
+            de.decode_pool_swap(c["pool_swap_logs"][0], c["transfers"])
+
+    def test_metric_omm_amounts_are_packed(self):
+        swap = self.decoded(self.flows(ALT_POOL) + [pool_swap_log(2, ALT_POOL, "metric_omm", 0, packed(-500_000, 1_000_000), 0)])
+        self.assertEqual((swap["token_in"], swap["amount_in"], swap["token_out"], swap["amount_out"]), (de.WETH, 1_000_000, TKN, 500_000))
+
+    def test_pool_swap_needs_the_whole_pool_flow(self):
+        log = pool_swap_log(2, ALT_POOL, "pool_swap", int(BOT, 16), int(BOT, 16), 1_000_000, 1, 0, 0, 1_000_000, 500_000, topics=())
+        swap = self.decoded(self.flows(ALT_POOL) + [log])
+        self.assertEqual((swap["token_in"], swap["token_out"], swap["caller"], swap["recipient"]), (de.WETH, TKN, None, None))
+        c = de.classify_logs(self.flows(ALT_POOL) + [transfer(3, USDC_LIKE, ALT_POOL, OTHER, 7), log])  # pool paid a third token
+        with self.assertRaises(ValueError):
+            de.decode_pool_swap(c["pool_swap_logs"][0], c["transfers"])
+
+    def test_prop_amm_market_is_the_vault_that_paid(self):
+        logs = [transfer(0, de.WETH, BOT, VAULT, 1_000_000), transfer(1, TKN, VAULT, BOT, 500_000),
+                pool_swap_log(2, OTHER, "prop_amm", 1_000_000, 500_000, int(BOT, 16), topics=(BOT, de.WETH, TKN))]
+        swap = self.decoded(logs)
+        self.assertEqual((swap["emitter"], swap["market"], swap["token_in"], swap["token_out"]), (VAULT, VAULT, de.WETH, TKN))
+        c = de.classify_logs(logs[:1] + [transfer(1, TKN, VAULT, BOT, 499_000)] + logs[2:])  # received less than logged
+        with self.assertRaises(ValueError):
+            de.decode_pool_swap(c["pool_swap_logs"][0], c["transfers"])
+
+    def test_cycle_through_an_algebra_pool_priced_at_execution_rate(self):
+        logs = first_leg() + [transfer(3, TKN, BOT, ALT_POOL, 500_000), transfer(4, de.WETH, ALT_POOL, BOT, 1_100_000),
+                              pool_swap_log(5, ALT_POOL, "algebra", -1_100_000, 500_000, 2**96, 1, 0, 0, 0)]
+        chain = Chain(logs)
+        pool_a_price(chain)
+        record, _ = assess(chain)
+        self.assertEqual(record["swaps"][1]["kind"], "algebra")
+        self.assertEqual(record["price_gap"]["execution_rate_markets"], [ALT_POOL])
+        self.assertEqual(record["status"], "arbitrage_validated")
+
+    def test_leg_filled_restating_a_pool_swap_is_a_side_event(self):
+        leg = lambda i, pool, a, b: side_log(i, "LegFilled(address,address,bytes32,bool,uint256,uint256,uint256,uint8)", address=HOOK,
+                                             topics=[addr_topic(OTHER), addr_topic(TKN), addr_topic(pool)],
+                                             data="0x" + "".join(word(v) for v in (1, a, b, 10**18, 0)))
+        c = de.classify_logs(arbitrage_logs()[:3] + [leg(3, POOL_A, 1_000_000, 500_000)])
+        self.assertEqual((c["unidentified"], c["known_side"][0]["name"]), ([], "IndexHook LegFilled restating Swap log 2"))
+        for other in (leg(3, POOL_A, 1_000_000, 500_001), leg(3, POOL_B, 1_000_000, 500_000)):  # amounts / pool differ
+            self.assertEqual([u["log_index"] for u in de.classify_logs(arbitrage_logs()[:3] + [other])["unidentified"]], [3])
+        two = de.classify_logs(arbitrage_logs()[:3] + [leg(3, POOL_A, 1_000_000, 500_000), leg(4, POOL_A, 1_000_000, 500_000)])
+        self.assertEqual([u["log_index"] for u in two["unidentified"]], [4])  # one LegFilled per pool Swap
+
+    def test_pool_frames_only_next_to_their_swap(self):
+        bins = side_log(1, "BinSwapped(int256,uint256,uint256)", address=ALT_POOL, data="0x" + word(0) * 3)
+        fees = side_log(4, "FeesGenerated(uint256,uint256)", address=ALT_POOL2, data="0x" + word(1) * 2)
+        metric = pool_swap_log(2, ALT_POOL, "metric_omm", 0, packed(-500_000, 1_000_000), 0)
+        altbc = altbc_swap(3, ALT_POOL2, TKN, 1, 1)
+        c = de.classify_logs([bins, metric, altbc, fees])
+        self.assertEqual((c["unidentified"], [k["log_index"] for k in c["known_side"]]), ([], [1, 4]))
+        c = de.classify_logs([metric, dict(bins, logIndex=hex(5)), fees])  # bins after the Swap; no ALTBC Swap
+        self.assertEqual([u["log_index"] for u in c["unidentified"]], [4, 5])
+
+    def test_logs_restating_transfers(self):
+        bridged = side_log(1, "BridgedWithdrawal(address,address,uint256,string)", address=VAULT,
+                           data="0x" + word(int(BOT, 16)) + word(int(TKN, 16)) + word(500) + word(128) + word(0))
+        spend = lambda token: side_log(2, "MagicSpendWithdrawal(address,address,uint256,uint256)", address=VAULT,
+                                       topics=[addr_topic(BOT), addr_topic(token)], data="0x" + word(500) + word(9))
+        c = de.classify_logs([transfer(0, TKN, VAULT, BOT, 500), bridged, spend(TKN)])
+        self.assertEqual((c["unidentified"], len(c["known_side"])), ([], 2))
+        c = de.classify_logs([transfer(0, TKN, VAULT, BOT, 499), bridged, spend(de.ZERO)])  # amount differs; native ETH
+        self.assertEqual([u["log_index"] for u in c["unidentified"]], [1, 2])
+
+    def test_second_set_of_value_free_events(self):
+        logs = [side_log(0, "Settled()"), side_log(1, "PriceRead(address,bytes32)", topics=[addr_topic(BOT), "0x" + "22" * 32]),
+                side_log(2, "UserOperationSponsored(bytes32,address,uint8,address,uint256,uint256)",
+                         topics=["0x" + "33" * 32, addr_topic(BOT)], data="0x" + word(0) * 4),
+                side_log(3, "UserOperationSponsored(bytes32,address,uint8,address,uint256,uint256)",
+                         topics=["0x" + "33" * 32, addr_topic(BOT)], data="0x" + word(1) + word(int(TKN, 16)) + word(5) + word(1))]
+        c = de.classify_logs(logs)
+        self.assertEqual(([k["log_index"] for k in c["known_side"]], [u["log_index"] for u in c["unidentified"]]), ([0, 1, 2], [3]))
 
 
 if __name__ == "__main__":
