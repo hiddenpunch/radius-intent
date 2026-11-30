@@ -322,7 +322,9 @@ function rvFormHtml(it, f) {
 
 // 보는 순서: 프로그램의 제안이 아비트라지인 건을 먼저, 나머지는 선택(시간이 남으면)
 const rvFirst = it => (RV_SG[it.tx] || {}).status === 'arbitrage_validated';
-const rvOrder = () => [...RV.items.filter(rvFirst), ...RV.items.filter(it => !rvFirst(it))];
+// 못 푼 기록이 남은 판단 불가(items[].excluded)는 검토 대상에서 뺀다: 번호·목록·이전/다음·진행 수에 들어가지 않는다
+const RV_VIS = RV.items.filter(it => !it.excluded), RV_EXCL = RV.items.length - RV_VIS.length;
+const rvOrder = () => [...RV_VIS.filter(rvFirst), ...RV_VIS.filter(it => !rvFirst(it))];
 // 번호(R01…)는 이 순서대로 다시 붙인다 (이전엔 무작위 순서). id(RV###)와 tx 는 그대로라 저장된 라벨·완료 표시와 묶인 값은 변하지 않는다
 rvOrder().forEach((it, i) => { it.n = `R${String(i + 1).padStart(2, '0')}`; });
 function rvState(it, s) { return s.done[it.tx] ? '서버에 저장' : s.drafts[it.tx] ? '입력 중' : '미작성'; }
@@ -345,8 +347,8 @@ function rvServerText(srv) {
 // 사용 순서 1번: 열린 모드(토큰 없이 저장)이면 이름만
 const rvStep1 = srv => srv && srv.open ? '이름을 적습니다.' : '이름을 적고, 받은 검토 토큰이 있으면 넣습니다 (토큰은 창을 닫으면 지워집니다).';
 function rvListHtml(s) {
-  const done = RV.items.filter(it => s.done[it.tx]).length;
-  return `<div class="ahead"><div class="aid"><span class="dotic" style="width:48px;height:48px;border-radius:12px;font-size:20px;background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)">${icGrid}</span><div><h1>검토 · 라벨 남기기</h1><div class="sub">${esc(RV.sampling.population)}에서 고른 거래 ${nf(RV.n)}건 · 거래마다 프로그램의 제안을 보여 주고, 사람이 원문으로 확인합니다</div></div></div><div><span class="tag pending">${nf(done)}/${nf(RV.n)} 저장</span></div></div>
+  const done = RV_VIS.filter(it => s.done[it.tx]).length;
+  return `<div class="ahead"><div class="aid"><span class="dotic" style="width:48px;height:48px;border-radius:12px;font-size:20px;background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)">${icGrid}</span><div><h1>검토 · 라벨 남기기</h1><div class="sub">${esc(RV.sampling.population)}에서 고른 거래 ${nf(RV_VIS.length)}건 · 거래마다 프로그램의 제안을 보여 주고, 사람이 원문으로 확인합니다</div></div></div><div><span class="tag pending">${nf(done)}/${nf(RV_VIS.length)} 저장</span></div></div>
   <section class="pn" style="margin-top:16px"><div class="pn-h"><h3>사용 순서</h3><p>한 건에 5~10분</p></div><div class="pn-b"><ol style="margin:0;padding-left:18px;font-size:13.5px;line-height:1.7">
     <li id="rv-step1">${rvStep1(rvServer)}</li>
     <li>거래를 열어 맨 위의 <b>프로그램의 제안</b>과 그래프를 보고, 필요하면 아래 접힌 표와 Basescan 원문으로 확인합니다.</li>
@@ -354,10 +356,10 @@ function rvListHtml(s) {
     </ol>
     <div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:12px;font-size:12.5px;color:var(--ink3)"><label>검토자 이름<input id="rv-who" maxlength="${RV_NAME_MAX}" value="${esc(s.name)}" style="display:block;width:200px;margin-top:4px;padding:7px 8px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:13px"></label>
       <label id="rv-token-label"${rvServer && rvServer.open ? ' hidden' : ''}>검토 토큰 (저장하지 않음)<input id="rv-token" type="password" autocomplete="off" value="${esc(rvToken)}" style="display:block;width:240px;margin-top:4px;padding:7px 8px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:13px"></label></div>
-    <p class="note" id="rv-order">먼저 볼 것 ${nf(RV.items.filter(rvFirst).length)}건 (R01~R${String(RV.items.filter(rvFirst).length).padStart(2, '0')}) / 선택 ${nf(RV.items.filter(it => !rvFirst(it)).length)}건 (R${String(RV.items.filter(rvFirst).length + 1).padStart(2, '0')}~R${RV.n}, 시간이 남으면)</p>
+    <p class="note" id="rv-order">먼저 볼 것 ${nf(RV_VIS.filter(rvFirst).length)}건 (R01~R${String(RV_VIS.filter(rvFirst).length).padStart(2, '0')}) / 선택 ${nf(RV_VIS.filter(it => !rvFirst(it)).length)}건 (R${String(RV_VIS.filter(rvFirst).length + 1).padStart(2, '0')}~R${String(RV_VIS.length).padStart(2, '0')}, 시간이 남으면)</p>${RV_EXCL ? `<p class="note" id="rv-excluded">제외 ${nf(RV_EXCL)}건 — 못 푼 기록이 있어 판단할 수 없음</p>` : ''}
     <p class="note" id="rv-server">${esc(rvServerText(rvServer))}</p>
     </div></section>
-  <section class="pn" style="margin-top:16px;overflow:hidden"><div class="pn-h" style="padding-bottom:10px"><h3>거래 ${nf(RV.n)}건</h3><p>묶음 안의 순서는 무작위입니다</p></div><div class="xscroll"><table class="tbl"><thead><tr><th>번호</th><th>거래</th><th style="text-align:right">블록</th><th>상태</th></tr></thead><tbody>${[[RV.items.filter(rvFirst), '먼저 볼 것'], [RV.items.filter(it => !rvFirst(it)), '선택 (시간이 남으면)']].map(([l, nm], k) => `<tr><td colspan="4" style="background:var(--bg2,#F6F7F9);font-size:12.5px"><b>${nm}</b> ${nf(l.length)}건</td></tr>`
+  <section class="pn" style="margin-top:16px;overflow:hidden"><div class="pn-h" style="padding-bottom:10px"><h3>거래 ${nf(RV_VIS.length)}건</h3><p>묶음 안의 순서는 무작위입니다</p></div><div class="xscroll"><table class="tbl"><thead><tr><th>번호</th><th>거래</th><th style="text-align:right">블록</th><th>상태</th></tr></thead><tbody>${[[RV_VIS.filter(rvFirst), '먼저 볼 것'], [RV_VIS.filter(it => !rvFirst(it)), '선택 (시간이 남으면)']].map(([l, nm], k) => `<tr><td colspan="4" style="background:var(--bg2,#F6F7F9);font-size:12.5px"><b>${nm}</b> ${nf(l.length)}건</td></tr>`
     + l.map(it => `<tr class="row" data-href="#/review/${it.n}"><td><b>${esc(it.n)}</b></td><td class="mono">${short(it.tx)}</td><td class="num" style="text-align:right">${nf(it.block)}</td><td>${esc(rvState(it, s))}</td></tr>`).join('')).join('')}</tbody></table></div>
     <div class="pn-b"><p class="note" style="margin:0">고른 방법: ${esc(RV.sampling.population)}에서 ${esc(RV.sampling.rule)} (시드 ${RV.seed}). 브라우저에는 입력 중인 값과 저장 완료 표시만 남습니다.</p></div></section>`;
 }
@@ -397,7 +399,7 @@ function rvSend(it) {
 }
 
 function renderReview(n) {
-  const it = n && RV.items.find(x => x.n === n), s = rvLoad();
+  const it = n && RV_VIS.find(x => x.n === n), s = rvLoad();
   renderReview.cur = n;
   document.title = (it ? `${it.n} 검토` : '검토 · 라벨 남기기') + ' · Intent';
   $('#main').innerHTML = it ? rvItemHtml(it, s) : rvListHtml(s);

@@ -584,6 +584,9 @@ def build(data, src, seed=SEED, progress=print):
     suggestions = dict(version=SUGGESTIONS_VERSION, verifier=current["verifier"], guide_version=rl.GUIDE_VERSION, gates=list(GATES),
                        items={h: suggestion(episode[h], private) for h in sorted(c["tx_hash"] for c in picked)},
                        source=dict(results=ev.sha256_file(suggest_path), to_block=current["to_block"]))
+    for it in items:  # 못 푼 기록이 남은 판단 불가(보류)는 검토 목록에서 뺀다. 항목은 지우지 않고 표시만 한다
+        if suggestions["items"][it["tx"]]["status"] == "hold" and any(g["kind"] == "unknown" for g in it["notes"]):
+            it["excluded"] = True
     return review, key, sheet, dict(layers=layers, population=len(episodes), senders={
         g: len({k["sender"] for k in key if k["layer"] == g}) for g, _ in LAYERS}, masked_private=masked,
         ranking_version=ranking["version"]), suggestions

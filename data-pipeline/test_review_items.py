@@ -282,13 +282,22 @@ class ItemsFileTest(unittest.TestCase):
             self.assertNotIn(word, self.text)
         for i in self.d["items"]:
             self.assertEqual(set(i), {"n", "id", "tx", "block", "tx_index", "time", "status", "sender", "to", "value_wei", "method",
-                                      "gas", "transfers", "swaps", "undecoded_swaps", "events", "sender_net", "notes", "offledger"})
+                                      "gas", "transfers", "swaps", "undecoded_swaps", "events", "sender_net", "notes", "offledger"} | ({"excluded"} & set(i)))
             for g in i["notes"]:
                 self.assertIn(g["kind"], ("memo", "frame", "offledger", "liquidity", "lending", "flash", "liquidation", "matched", "unknown"))
                 self.assertEqual((g["count"], len(set(g["i"]))), (len(g["i"]), len(g["i"])))
             for o in i["offledger"]:
                 self.assertEqual(set(o), {"i", "standard", "emitter", "sender", "recipient", "token", "id", "raw", "decimals"})
             self.assertIn(i["status"], (0, 1))  # 거래 성공 여부 (검증기 상태가 아니다)
+
+    def test_excluded_are_hold_with_unknown_notes(self):
+        # 제외 표시: 제안이 보류이고 notes 에 unknown 줄이 있는 항목만 (항목은 지우지 않는다)
+        sg = json.loads(SUGGESTIONS.read_text(encoding="utf-8"))["items"]
+        want = sorted(i["id"] for i in self.d["items"] if sg[i["tx"]]["status"] == "hold" and any(g["kind"] == "unknown" for g in i["notes"]))
+        self.assertEqual(sorted(i["id"] for i in self.d["items"] if i.get("excluded")), want)
+        self.assertEqual(want, ["RV006", "RV020", "RV031", "RV032", "RV074", "RV083", "RV118"])
+        self.assertTrue(all(i["excluded"] is True for i in self.d["items"] if "excluded" in i))
+        self.assertEqual(len(self.d["items"]), 118)
 
     def test_key_when_data_exists(self):
         data = find_data()
