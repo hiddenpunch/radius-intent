@@ -61,6 +61,7 @@ SLOT0, GET_RESERVES, FEE, TOKEN0, TOKEN1, STABLE = ("0x3850c7bd", "0x0902f1ac", 
                                                     "0x0dfe1681", "0xd21220a7", "0x22be3de1")
 V4_GET_SLOT0 = "0xc815641c"
 V4_POOL_MANAGER = "0x498581ff718922c3f8e6a244956af099b2652b2b"
+V4_KEY_MISSING = "V4 pool key unavailable or does not hash to the pool id"
 OWNER = "0x8da5cb5b"  # owner()
 
 PANCAKE_V3 = topic("Swap(address,address,int256,int256,uint160,uint128,int24,uint128,uint128)")
@@ -78,6 +79,70 @@ SETTLEMENT_KINDS = ("uniswap_v4", "balancer_v3")  # one contract settles many po
 TOKEN_MOVING_EVENTS = {topic("Transfer(address,address,address,uint256,uint256)"),
                        topic("TransferSingle(address,address,address,uint256,uint256)"),
                        topic("TransferBatch(address,address,address,uint256[],uint256[])")}
+# Known side events: they carry no value, so they take part in no gate (kept apart from `unidentified`). Each was
+# checked on every random300_v2 hold transaction that had it (docs/SPEC.md). KNOWN_SIDE_ZERO_WORD: the data word
+# that must be 0 (Safe module call value; paymaster amount), otherwise the log stays unidentified.
+KNOWN_SIDE_EVENTS = {topic(s): s for s in (
+    "BeforeExecution()", "UserOperationSponsored(bytes32,uint128,address)", "ExecutionFromModuleSuccess(address)",
+    "SafeModuleTransaction(address,address,uint256,bytes,uint8)", "MetadataUpdate(uint256)",
+    # Second set: definitions read from Sourcify-verified sources on Base (AddOwner: the account the verified
+    # CoinbaseSmartWalletFactory created); none has an amount field.
+    "Settled()", "PriceRead(address,bytes32)", "ObservationRecorded(address,uint16,uint48)",
+    "AccountDeployed(bytes32,address,address,address)", "AccountCreated(address,bytes[],uint256)",
+    "AddOwner(uint256,bytes)", "ExecutedFromEntryPoint(address)",
+    "UserOperationSponsored(bytes32,address,uint8,address,uint256,uint256)",
+    # Third set, sources found behind proxies (EIP-1167 clones of SuperVaultStrategy and CLGauge, ERC-1967 StakingPool)
+    # and SuperSponsorshipPaymaster; each emit site only writes storage: strategy hook frames (the hooks' calls log their
+    # own moves), a gauge's reward index update called by its pool (no Transfer to or from the gauge on any of the 531),
+    # an NFT put back in a pool's eligible set without moving it, and a paymaster's own budget ledger for a strategy's
+    # gas (never below the UserOperationEvent gas cost; no Transfer of that amount).
+    "HookExecuted(address,address,address,bool,bytes)", "HooksExecuted(address[])", "GaugeSettled(uint256,uint256)",
+    "TokenReturned(address,uint256)", "StrategyDebited(address,uint256)")}
+KNOWN_SIDE_ZERO_WORD = {topic("SafeModuleTransaction(address,address,uint256,bytes,uint8)"): 2,
+                        topic("UserOperationSponsored(bytes32,uint128,address)"): 0,
+                        topic("UserOperationSponsored(bytes32,address,uint8,address,uint256,uint256)"): 2}
+# Logs that restate Transfers of the same receipt: a known side event only when every Transfer it states is there
+# (restates_transfers); otherwise unidentified. MagicSpendWithdrawal of native ETH has no Transfer, so it stays.
+BRIDGED_WITHDRAWAL = topic("BridgedWithdrawal(address,address,uint256,string)")
+MAGIC_SPEND_WITHDRAWAL = topic("MagicSpendWithdrawal(address,address,uint256,uint256)")
+WIN_RECYCLED = topic("WinRecycled(uint256,address,uint256,address,uint256)")
+RESTATING_EVENTS = {BRIDGED_WITHDRAWAL: "BridgedWithdrawal(address,address,uint256,string)",
+                    MAGIC_SPEND_WITHDRAWAL: "MagicSpendWithdrawal(address,address,uint256,uint256)",
+                    WIN_RECYCLED: "WinRecycled(uint256,address,uint256,address,uint256)"}
+# Logs that restate other logs of the same receipt (verified sources; restates_logs): a NonfungiblePositionManager
+# Collect repeating its pool's V3 Collect, a CLGauge Withdraw repeating the position NFT sent back, and an IndexHook fee
+# (HookFee, FeeSplitter FeeAccrued) repeating the PoolManager ERC-6909 claim it minted. The repeated log keeps its own
+# class (liquidity, NFT transfer, unidentified ERC-6909), so these change no gate by themselves.
+NPM_COLLECT = topic("Collect(uint256,address,uint256,uint256)")
+GAUGE_WITHDRAW = topic("Withdraw(address,address,uint256,uint128)")
+FEE_ACCRUED = topic("FeeAccrued(address,address,uint256,uint256,uint256,uint256)")
+HOOK_FEE = topic("HookFee(bytes32,address,uint128,uint128)")
+ERC6909_TRANSFER = topic("Transfer(address,address,address,uint256,uint256)")  # topics from, to, id; data caller, amount
+RESTATING_LOGS = {NPM_COLLECT: "NonfungiblePositionManager Collect", GAUGE_WITHDRAW: "CLGauge Withdraw",
+                  FEE_ACCRUED: "FeeSplitter FeeAccrued", HOOK_FEE: "IndexHook HookFee"}
+# Logs that are part of a decoded swap of the same receipt (verified sources): a known side event only next to it.
+LEG_FILLED = topic("LegFilled(address,address,bytes32,bool,uint256,uint256,uint256,uint8)")  # IndexHook: a pool swap
+BIN_SWAPPED = topic("BinSwapped(int256,uint256,uint256)")  # MetricOmmPool: one bin of the pool's next Swap
+ALTBC_FRAMES = {topic("FeesGenerated(uint256,uint256)"): "FeesGenerated(uint256,uint256)",  # ALTBCPool, with its Swap
+                topic("ALTBCCurveState((uint256,uint256,uint256,uint256,uint256,uint256,uint256),uint256)"):
+                    "ALTBCCurveState((uint256,uint256,uint256,uint256,uint256,uint256,uint256),uint256)"}
+# A V4 hook's own Swap(sender, key, poolId, params, amount0, amount1, hookData): a side event only when it restates
+# a PoolManager Swap of the same receipt exactly (see restates_v4_swap); otherwise unidentified.
+V4_HOOK_SWAP = topic("Swap(address,(address,address,uint24,int24,address),bytes32,(bool,int256,uint160),int128,"
+                     "int128,bytes)")
+# Pools that log Swap(tokenIn, amountIn, amountOut, minAmountOut, recipient) next to ALTBCCurveState. The token out
+# is not in the log; it is read from this transaction's Transfers (decode_altbc_swap). Out of SWAP_KINDS like
+# Balancer V3 (no eth_call, collect_answer_set unchanged).
+ALTBC_SWAP = topic("Swap(address,uint256,uint256,uint256,address)")
+# More pool Swap logs read the same way (decode_pool_swap): (kind, topics, data words). Definitions from Sourcify-
+# verified sources on Base: AlgebraPool, MetricOmmPool (amounts packed in one word), PropAmmV2 (Swapped: the tokens
+# are in the log, the market is the pair's vault that pays out). PoolSwap has no verified source: decoded only when
+# the pool's whole Transfer flow equals the log's two amounts.
+POOL_SWAP_KINDS = {
+    topic("Swap(address,address,int256,int256,uint160,uint128,int24,uint24,uint24)"): ("algebra", 3, 7),
+    topic("Swap(address,address,uint256,uint256,uint256)"): ("metric_omm", 3, 3),
+    topic("PoolSwap(address,address,(uint256,bool,bool,int32),uint256,uint256)"): ("pool_swap", 1, 8),
+    topic("Swapped(address,address,address,uint256,uint256,address)"): ("prop_amm", 4, 3)}
 # Public routers / aggregator entry points on Base. They act for anyone, so they are never the sender's side
 # (adjudication: SwapRouter02 and a shared aggregator executor had been taken as helpers).
 PUBLIC_ROUTERS = {
@@ -249,10 +314,112 @@ def address_topic(value):
     return "0x" + value[-40:].lower()
 
 
+def known_side(head, data):
+    """True for a KNOWN_SIDE_EVENTS log whose value word (if it has one) is 0."""
+    if head not in KNOWN_SIDE_EVENTS:
+        return False
+    i = KNOWN_SIDE_ZERO_WORD.get(head)
+    if i is None:
+        return True
+    try:
+        w = words(data)
+    except ValueError:
+        return False
+    return len(w) > i and w[i] == 0
+
+
+def restates_v4_swap(echo, swap):
+    """The hook Swap log `echo` repeats the PoolManager Swap log `swap`: pool id (topics 2 and 3 = the hashed key and
+    the id), sender, and amount0/amount1 are the same."""
+    t, s = echo["topics"], swap["topics"]
+    try:
+        w, v = words(echo["data"]), words(swap["data"])
+    except ValueError:
+        return False
+    return (len(t) == 4 and len(s) == 3 and len(w) >= 7 and len(v) == 6 and t[2] == t[3] == s[1] and t[1] == s[2]
+            and (w[3], w[4]) == (v[0], v[1]))
+
+
+def restates_transfers(log, transfers):
+    """A RESTATING_EVENTS log whose stated payouts are Transfers of this receipt: BridgedWithdrawal(recipient, token,
+    amount, ..) and MagicSpendWithdrawal(account, asset; amount, ..) from the emitter; WinRecycled(.., recipient1;
+    amount1, recipient2, amount2) both paid by one sender in one token."""
+    t, head = log["topics"], log["topics"][0]
+    try:
+        w = words(log["data"])
+    except ValueError:
+        return False
+    has = lambda **want: [x for x in transfers if all(x[k] == v for k, v in want.items())]
+    if head == BRIDGED_WITHDRAWAL and len(t) == 1 and len(w) >= 3:
+        return bool(has(sender=log["emitter"], recipient="0x%040x" % w[0], token="0x%040x" % w[1], amount=w[2]))
+    if head == MAGIC_SPEND_WITHDRAWAL and len(t) == 3 and len(w) == 2:
+        return bool(has(sender=log["emitter"], recipient=address_topic(t[1]), token=address_topic(t[2]), amount=w[0]))
+    if head == WIN_RECYCLED and len(t) == 3 and len(w) == 3:
+        first, second = has(recipient=address_topic(t[2]), amount=w[0]), has(recipient="0x%040x" % w[1], amount=w[2])
+        return any((x["token"], x["sender"]) == (y["token"], y["sender"]) for x in first for y in second)
+    return False
+
+
+def restates_logs(log, logs, used):
+    """A RESTATING_LOGS log and the log of this receipt it repeats (None if there is none): NonfungiblePositionManager
+    Collect(tokenId; recipient, amount0, amount1) -> a pool V3 Collect with the same recipient and amounts (one Collect
+    per pool Collect, `used` holds the ones taken); CLGauge Withdraw(caller, user, tokenId; liquidity) -> the ERC-721
+    Transfer of tokenId from the gauge to the caller; FeeAccrued(vault, token; amount, toCreator, toTreasury,
+    toStakers) with the three shares adding up to amount -> a PoolManager ERC-6909 mint of `token` to the splitter
+    (the emitter) of amount; HookFee(poolId, sender; fee0, fee1) with one side 0 -> a PoolManager ERC-6909 mint of the
+    other side's amount."""
+    t, head, emitter = log["topics"], log["topics"][0], log["emitter"]
+    try:
+        w = words(log["data"])
+    except ValueError:
+        return None
+
+    def first(match, once=False):
+        for other in logs:
+            o = [x.lower() for x in other["topics"]]
+            try:
+                v = words(other["data"]) if other["data"] not in ("0x", "") else []
+            except ValueError:
+                continue
+            if o and not (once and integer(other["logIndex"]) in used) and match(o, v, other["address"].lower()):
+                return integer(other["logIndex"])
+        return None
+    mint = lambda to, token, amount: first(lambda o, v, a: a == V4_POOL_MANAGER and o[0] == ERC6909_TRANSFER
+                                           and len(o) == 4 and len(v) == 2 and address_topic(o[1]) == ZERO
+                                           and (to is None or address_topic(o[2]) == to)
+                                           and (token is None or int(o[3], 16) == int(token, 16)) and v[1] == amount)
+    if head == NPM_COLLECT and len(t) == 2 and len(w) == 3:
+        return first(lambda o, v, a: LIQUIDITY_EVENTS.get(o[0]) == "V3 Collect" and len(o) == 4 and len(v) == 3
+                     and tuple(v) == tuple(w), once=True)
+    if head == GAUGE_WITHDRAW and len(t) == 4 and len(w) == 1:
+        return first(lambda o, v, a: o[0] == TRANSFER and len(o) == 4 and o[3] == t[3] and address_topic(o[1]) == emitter
+                     and address_topic(o[2]) == address_topic(t[1]))
+    if head == FEE_ACCRUED and len(t) == 3 and len(w) == 4 and w[0] > 0 and w[1] + w[2] + w[3] == w[0]:
+        return mint(emitter, t[2], w[0])
+    if head == HOOK_FEE and len(t) == 3 and len(w) == 2 and (w[0] == 0) != (w[1] == 0):
+        return mint(None, None, w[0] or w[1])
+    return None
+
+
+def restates_pool_swap(leg, swap):
+    """IndexHook LegFilled(vault, token, venueId; buy, amountIn, amountOut, ..) repeats the V3-style Swap log `swap`:
+    venueId is that pool and the pool's signed amounts are +amountIn and -amountOut."""
+    t = leg["topics"]
+    try:
+        w, v = words(leg["data"]), words(swap["data"])
+    except ValueError:
+        return False
+    return (len(t) == 4 and len(w) == 5 and swap["kind"] in ("v3_compatible", "pancake_v3") and len(v) >= 2
+            and int(t[3], 16) >> 160 == 0 and address_topic(t[3]) == swap["emitter"] and w[1] > 0 and w[2] > 0
+            and sorted((signed(v[0]), signed(v[1]))) == sorted((w[1], -w[2])))
+
+
 def classify_logs(logs):
-    """Split receipt logs into transfers, WETH wraps, swaps (raw), flash/liquidation/liquidity and unknown."""
+    """Split receipt logs into transfers, WETH wraps, swaps (raw), flash/liquidation/liquidity, known side events
+    and unknown."""
     out = dict(transfers=[], wraps=[], swap_logs=[], flash=[], liquidation=[], liquidity=[], lending=[], unidentified=[],
-               non_erc20_transfer=[], vault_swap_logs=[])
+               non_erc20_transfer=[], vault_swap_logs=[], altbc_swap_logs=[], pool_swap_logs=[], known_side=[])
+    echoes, deferred = [], []
     for log in logs:
         topics = [t.lower() for t in log["topics"]]
         index, emitter = integer(log["logIndex"]), log["address"].lower()
@@ -282,8 +449,60 @@ def classify_logs(logs):
                                          topics=topics, data=log["data"]))
         elif head in LENDING_OR_REWARD_EVENTS:
             out["lending"].append(dict(log_index=index, emitter=emitter, name=LENDING_OR_REWARD_EVENTS[head]))
+        elif head == ALTBC_SWAP and len(topics) == 1:
+            out["altbc_swap_logs"].append(dict(log, kind="altbc", log_index=index, emitter=emitter, topics=topics))
+        elif head in POOL_SWAP_KINDS and POOL_SWAP_KINDS[head][1:] == (len(topics), (len(log["data"]) - 2) / 64):
+            out["pool_swap_logs"].append(dict(log, kind=POOL_SWAP_KINDS[head][0], log_index=index, emitter=emitter,
+                                              topics=topics))
+        elif (head in RESTATING_EVENTS or head in RESTATING_LOGS or head in (LEG_FILLED, BIN_SWAPPED)
+              or head in ALTBC_FRAMES):
+            deferred.append(dict(log_index=index, emitter=emitter, topics=topics, data=log["data"]))
+        elif known_side(head, log["data"]):
+            out["known_side"].append(dict(log_index=index, emitter=emitter, name=KNOWN_SIDE_EVENTS[head]))
+        elif head == V4_HOOK_SWAP:
+            echoes.append(dict(log_index=index, emitter=emitter, topics=topics, data=log["data"]))
         elif head not in NEUTRAL:
             out["unidentified"].append(dict(log_index=index, emitter=emitter, topic0=head))
+    managed = [l for l in out["swap_logs"] if l["kind"] == "uniswap_v4" and l["emitter"] == V4_POOL_MANAGER]
+    for echo in echoes:
+        swap = next((l for l in managed if restates_v4_swap(echo, l)), None)
+        if swap:
+            managed.remove(swap)  # one hook log per PoolManager Swap
+            out["known_side"].append(dict(log_index=echo["log_index"], emitter=echo["emitter"],
+                                          name=f"V4 hook Swap restating PoolManager Swap log {swap['log_index']}"))
+        else:
+            out["unidentified"].append(dict(log_index=echo["log_index"], emitter=echo["emitter"], topic0=V4_HOOK_SWAP))
+    pools = [l for l in out["swap_logs"] if l["kind"] in ("v3_compatible", "pancake_v3")]
+    altbc = {l["emitter"] for l in out["altbc_swap_logs"]}
+    used = set()
+    for log in deferred:
+        head, name = log["topics"][0], None
+        if head in RESTATING_EVENTS and restates_transfers(log, out["transfers"]):
+            name = f"{RESTATING_EVENTS[head]} restating Transfers"
+        elif head in RESTATING_LOGS:
+            other = restates_logs(log, logs, used)
+            if other is not None:
+                if head == NPM_COLLECT:
+                    used.add(other)
+                name = f"{RESTATING_LOGS[head]} restating log {other}"
+        elif head == LEG_FILLED:
+            swap = next((l for l in pools if restates_pool_swap(log, l)), None)
+            if swap:
+                pools.remove(swap)  # one LegFilled per pool Swap
+                name = f"IndexHook LegFilled restating Swap log {swap['log_index']}"
+        elif head == BIN_SWAPPED and len(log["topics"]) == 1 and any(
+                l["kind"] == "metric_omm" and l["emitter"] == log["emitter"] and l["log_index"] > log["log_index"]
+                for l in out["pool_swap_logs"]):
+            name = "MetricOmmPool BinSwapped (part of the pool's Swap)"
+        elif head in ALTBC_FRAMES and len(log["topics"]) == 1 and log["emitter"] in altbc:
+            name = f"ALTBC {ALTBC_FRAMES[head]} (with the pool's Swap)"
+        if name:
+            out["known_side"].append(dict(log_index=log["log_index"], emitter=log["emitter"], name=name))
+        else:
+            out["unidentified"].append(dict(log_index=log["log_index"], emitter=log["emitter"], topic0=head))
+    if echoes or deferred:
+        out["unidentified"].sort(key=lambda u: u["log_index"])
+        out["known_side"].sort(key=lambda u: u["log_index"])
     return out
 
 
@@ -338,6 +557,106 @@ def decode_vault_swap(log):
     return dict(log_index=log["log_index"], kind=log["kind"], emitter=log["emitter"], market=address_topic(topics[1]),
                 caller=None, recipient=None, token_in=address_topic(topics[2]), token_out=address_topic(topics[3]),
                 amount_in=w[0], amount_out=w[1])
+
+
+def v4_tokens_from_transfers(classified):
+    """(log index, (currency0, currency1)) of the receipt's PoolManager Swap, fixed by Transfers alone (for a pool key
+    that is not readable): only when it is the receipt's only PoolManager Swap, the PoolManager emitted no ERC-6909/1155
+    event, and its net Transfer flow (out - in) is exactly two tokens equal to amount0 and amount1 (caller's view).
+    V4 orders a pool's currencies by address, so the lower token is currency0. Native ETH has no Transfer, so a native
+    leg is never fixed this way. None otherwise."""
+    managed = [l for l in classified["swap_logs"] if l["kind"] == "uniswap_v4" and l["emitter"] == V4_POOL_MANAGER]
+    if len(managed) != 1 or any(u["emitter"] == V4_POOL_MANAGER and u["topic0"] in TOKEN_MOVING_EVENTS
+                                for u in classified["unidentified"]):
+        return None
+    try:
+        w = words(managed[0]["data"])
+    except ValueError:
+        return None
+    if len(w) != 6:
+        return None
+    a0, a1 = (v - 2**128 if v >= 2**127 else v for v in (w[0] & (2**128 - 1), w[1] & (2**128 - 1)))
+    net = defaultdict(int)
+    for t in classified["transfers"]:
+        if t["sender"] == V4_POOL_MANAGER:
+            net[t["token"]] += t["amount"]
+        if t["recipient"] == V4_POOL_MANAGER:
+            net[t["token"]] -= t["amount"]
+    net = sorted((k, v) for k, v in net.items() if v)
+    if len(net) != 2 or (net[0][1], net[1][1]) != (a0, a1) or not (a0 < 0 < a1 or a1 < 0 < a0):
+        return None
+    return managed[0]["log_index"], (net[0][0], net[1][0])
+
+
+def decode_altbc_swap(log, transfers):
+    """Swap(tokenIn, amountIn, amountOut, minAmountOut, recipient) of an ALTBC pool. The log has no token out: it is the
+    one token other than tokenIn that the pool sent in this transaction's Transfers with exactly amountOut, and the
+    pool must have received amountIn of tokenIn the same way. Native ETH, no such Transfer or two candidate tokens
+    leave the log undecoded. Market = the pool (its boundary is still checked by market_boundaries)."""
+    topics, w = log["topics"], words(log["data"]) if log["data"] not in ("0x", "") else []
+    if len(topics) != 1 or len(w) != 5 or not (w[1] > 0 and w[2] > 0) or w[0] >> 160 or w[4] >> 160:
+        raise ValueError("Unsupported ALTBC Swap ABI")
+    pool, token_in = log["emitter"], "0x%040x" % w[0]
+    received = any(t["recipient"] == pool and t["token"] == token_in and t["amount"] == w[1] for t in transfers)
+    sent = {t["token"] for t in transfers if t["sender"] == pool and t["amount"] == w[2] and t["token"] != token_in}
+    if not received or len(sent) != 1:
+        raise ValueError("ALTBC Swap token out not fixed by this transaction's Transfers")
+    return dict(log_index=log["log_index"], kind=log["kind"], emitter=pool, market=pool, caller=None,
+                recipient="0x%040x" % w[4], token_in=token_in, token_out=sent.pop(), amount_in=w[1], amount_out=w[2])
+
+
+def decode_pool_swap(log, transfers):
+    """A POOL_SWAP_KINDS log as a swap; the tokens are fixed by this transaction's Transfers.
+    algebra: Swap(sender, recipient; amount0, amount1, ..), metric_omm: Swap(sender, recipient; details, amountDeltas,
+    fees) with amount0 in the high and amount1 in the low 128 bits. Both signed from the pool's side (+ received). The
+    pool must have received amount-in of one token and sent amount-out of one other token in single Transfers; an
+    Algebra pool's token0 is the lower address, so the signs must agree with that order.
+    pool_swap: PoolSwap(..; .., amountIn, amountOut) with no verified source: the pool's whole Transfer flow in this
+    transaction must be exactly amountIn of one token in and amountOut of another out.
+    prop_amm: Swapped(sender, tokenIn, tokenOut; amountIn, amountOut, recipient). The market is the one address that
+    received amountIn of tokenIn and paid amountOut of tokenOut to the recipient (the pair's vault).
+    Anything else (native ETH, a fee taken in the token, two candidates) leaves the log undecoded."""
+    kind, pool, t = log["kind"], log["emitter"], log["topics"]
+    w = words(log["data"])
+    if kind == "prop_amm":
+        token_in, token_out, recipient = address_topic(t[2]), address_topic(t[3]), "0x%040x" % w[2]
+        markets = ({x["recipient"] for x in transfers if x["token"] == token_in and x["amount"] == w[0]}
+                   & {x["sender"] for x in transfers if x["token"] == token_out and x["amount"] == w[1]
+                      and x["recipient"] == recipient})
+        if not (w[0] > 0 and w[1] > 0) or token_in == token_out or len(markets) != 1:
+            raise ValueError("Swapped market not fixed by this transaction's Transfers")
+        market = markets.pop()
+        return dict(log_index=log["log_index"], kind=kind, emitter=market, market=market, caller=address_topic(t[1]),
+                    recipient=recipient, token_in=token_in, token_out=token_out, amount_in=w[0], amount_out=w[1])
+    if kind == "pool_swap":
+        a0, a1 = w[6], -w[7]
+    elif kind == "algebra":
+        a0, a1 = signed(w[0]), signed(w[1])
+    else:
+        a0, a1 = ((v & (2**128 - 1)) - 2**128 if v & (2**128 - 1) >= 2**127 else v & (2**128 - 1)
+                  for v in (w[1] >> 128, w[1]))
+    if not (a0 < 0 < a1 or a1 < 0 < a0):
+        raise ValueError(f"Unsupported {kind} Swap amounts")
+    amount_in, amount_out = (a0, -a1) if a0 > 0 else (a1, -a0)
+    received = {x["token"] for x in transfers if x["recipient"] == pool and x["amount"] == amount_in}
+    sent = {x["token"] for x in transfers if x["sender"] == pool and x["amount"] == amount_out} - received
+    if len(received) != 1 or len(sent) != 1:
+        raise ValueError(f"{kind} Swap tokens not fixed by this transaction's Transfers")
+    token_in, token_out = received.pop(), sent.pop()
+    if kind == "algebra" and (token_in < token_out) != (a0 > 0):
+        raise ValueError("Algebra Swap amounts disagree with the token order")
+    if kind == "pool_swap":
+        inflow, outflow = defaultdict(int), defaultdict(int)
+        for x in transfers:
+            if x["recipient"] == pool:
+                inflow[x["token"]] += x["amount"]
+            if x["sender"] == pool:
+                outflow[x["token"]] += x["amount"]
+        if dict(inflow) != {token_in: amount_in} or dict(outflow) != {token_out: amount_out}:
+            raise ValueError("PoolSwap pool flow is not exactly the logged amounts")
+    return dict(log_index=log["log_index"], kind=kind, emitter=pool, market=pool, caller=address_topic(t[1]) if
+                len(t) > 1 else None, recipient=address_topic(t[2]) if len(t) > 2 else None, token_in=token_in,
+                token_out=token_out, amount_in=amount_in, amount_out=amount_out)
 
 
 def asset(token):
@@ -904,7 +1223,7 @@ class Verifier:
                 if log["kind"] == "uniswap_v4":
                     key = self.v4_key(log["topics"][1])
                     if key is None:
-                        raise ValueError("V4 pool key unavailable or does not hash to the pool id")
+                        raise ValueError(V4_KEY_MISSING)
                     tokens = (key["currency0"], key["currency1"])
                     swap = decode_any_swap(log, tokens)
                     swap["v4_hooks"] = key["hooks"]
@@ -920,6 +1239,35 @@ class Verifier:
         for log in classified["vault_swap_logs"]:
             try:
                 swaps.append(decode_vault_swap(log))
+            except ValueError as error:
+                errors.append(dict(log_index=log["log_index"], kind=log["kind"], error=str(error)[:160]))
+        return swaps, errors
+
+    @staticmethod
+    def v4_swaps_from_transfers(classified, swaps, errors):
+        """A PoolManager Swap left undecoded only because its pool key is not readable is decoded with the currencies
+        that v4_tokens_from_transfers fixes. Its hooks are unknown (v4_hooks None), so the hooked-pool checks apply."""
+        found = v4_tokens_from_transfers(classified)
+        if not found or not any(e["log_index"] == found[0] and e["error"] == V4_KEY_MISSING for e in errors):
+            return swaps, errors
+        log = next(l for l in classified["swap_logs"] if l["log_index"] == found[0])
+        swap = dict(decode_any_swap(log, found[1]), v4_hooks=None, v4_key_source="transfers")
+        return swaps + [swap], [e for e in errors if e["log_index"] != found[0]]
+
+    def decode_altbc_swaps(self, classified):
+        swaps, errors = [], []
+        for log in classified["altbc_swap_logs"]:
+            try:
+                swaps.append(decode_altbc_swap(log, classified["transfers"]))
+            except ValueError as error:
+                errors.append(dict(log_index=log["log_index"], kind=log["kind"], error=str(error)[:160]))
+        return swaps, errors
+
+    def decode_pool_swaps(self, classified):
+        swaps, errors = [], []
+        for log in classified["pool_swap_logs"]:
+            try:
+                swaps.append(decode_pool_swap(log, classified["transfers"]))
             except ValueError as error:
                 errors.append(dict(log_index=log["log_index"], kind=log["kind"], error=str(error)[:160]))
         return swaps, errors
@@ -1009,7 +1357,7 @@ class Verifier:
         """Pool state before the transaction: the last same-block log from an earlier transaction, else
         the previous block's state. Returns dict(token0, fee, sqrt_price_x96|reserves, sources) or reason."""
         sources = []
-        if leg["kind"] in ("generic_market", "balancer_v3"):
+        if leg["kind"] in ("generic_market", "balancer_v3", "altbc", "algebra", "metric_omm", "pool_swap", "prop_amm"):
             return dict(reason="no_readable_pre_trade_state", execution_rate=True)
         if leg["kind"] == "uniswap_v4":
             # Hooked pools (v2): the pool's own slot0 before the transaction and the fee in this Swap event; the
@@ -1026,7 +1374,9 @@ class Verifier:
                 params = [dict(to=V4_STATE_VIEW, data=V4_GET_SLOT0 + leg["pool_id"][2:]), hex(block - 1)]
                 sqrt = words(self.src.call("eth_call", params))[0]
                 sources.append(self.src.ref("eth_call", params))
-            return dict(token0=key["currency0"], sqrt_price_x96=sqrt, fee=Fraction(leg["fee_pips"], 10**6),
+            # No readable key (v4_swaps_from_transfers): V4 orders currencies by address, so currency0 is the lower.
+            token0 = key["currency0"] if key else min(leg["token_in"], leg["token_out"])
+            return dict(token0=token0, sqrt_price_x96=sqrt, fee=Fraction(leg["fee_pips"], 10**6),
                         fee_basis="fee field of this V4 Swap event", sources=sources)
         pool = leg["emitter"]
         token0 = self.tokens[pool][0]
@@ -1193,9 +1543,15 @@ class Verifier:
                                            for l in classified["liquidity"]],
                                 lending_or_reward=classified["lending"],
                                 unidentified=classified["unidentified"],
-                                non_erc20_transfer=classified["non_erc20_transfer"])
+                                non_erc20_transfer=classified["non_erc20_transfer"],
+                                known_side=classified["known_side"])
         liquidation = bool(classified["liquidation"])
         swaps, errors = ([], []) if not success else self.decode_swaps(classified)
+        if success:
+            swaps, errors = self.v4_swaps_from_transfers(classified, swaps, errors)
+        altbc, altbc_errors = ([], []) if not success else self.decode_altbc_swaps(classified)
+        pool, pool_errors = ([], []) if not success else self.decode_pool_swaps(classified)
+        swaps, errors = swaps + altbc + pool, errors + altbc_errors + pool_errors  # pool-like legs, kept with the DEX swaps
         vault_swaps, vault_errors = ([], []) if not success else self.decode_vault_swaps(classified)
         record["swaps"] = swaps
         record["vault_swaps"] = vault_swaps
@@ -1242,6 +1598,7 @@ class Verifier:
                                          [where([u["log_index"] for u in classified["unidentified"]])] + flash_where)
         else:
             gates["alternatives"] = gate("met", "all receipt events are transfers, approvals, swaps, syncs or WETH wraps"
+                                         + (" (plus known side events)" if classified["known_side"] else "")
                                          + flash_note, [where([], "all logs")] + flash_where)
         record["flash_loan_funding"] = funded
         deltas = net_deltas(classified["transfers"], accounts)

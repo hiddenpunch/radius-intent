@@ -131,7 +131,7 @@
    "money": null
   },
   "0x03ed618ae7ad0f5feb641ca4750946bca4de9d4c3c95317f8d3c793ed8385fe2": {
-   "status": "hold",
+   "status": "arbitrage_validated",
    "gates": [
     {
      "id": "successful_execution",
@@ -139,34 +139,71 @@
     },
     {
      "id": "distinct_markets",
-     "status": "pending"
+     "status": "met"
     },
     {
      "id": "same_asset_quantity",
-     "status": "pending"
+     "status": "met"
     },
     {
      "id": "complete_cash_flow",
-     "status": "pending"
+     "status": "met"
     },
     {
      "id": "net_profit",
-     "status": "pending"
+     "status": "met"
     },
     {
      "id": "price_gap_source",
-     "status": "pending"
+     "status": "met"
     },
     {
      "id": "alternatives",
-     "status": "pending"
+     "status": "met"
     }
    ],
-   "reasons": [
-    "undecoded_swaps_or_events"
-   ],
-   "cycle": null,
-   "money": null
+   "reasons": [],
+   "cycle": {
+    "start_token": "0x4200000000000000000000000000000000000006",
+    "legs": [
+     {
+      "i": 425,
+      "kind": "metric_omm",
+      "market": "0x3bfd6ed6c918260073d4ffea1e39e4e1e32e1e4d",
+      "pool": null,
+      "token_in": "0x4200000000000000000000000000000000000006",
+      "raw_in": "324683471548956321",
+      "token_out": "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf",
+      "raw_out": "943468"
+     },
+     {
+      "i": 426,
+      "kind": "v3_compatible",
+      "market": "0x5e3c5083f27654fac92126cb3fbd8773306cd90d",
+      "pool": null,
+      "token_in": "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf",
+      "raw_in": "943468",
+      "token_out": "0x2ae3f1ec7f1f5012cfeab0185bfc7aa3cf0dec22",
+      "raw_out": "284201430206845137"
+     },
+     {
+      "i": 427,
+      "kind": "pool_swap",
+      "market": "0xb6e91d9b24092d6cf422c37aff8ccaa9f95abe4e",
+      "pool": null,
+      "token_in": "0x2ae3f1ec7f1f5012cfeab0185bfc7aa3cf0dec22",
+      "raw_in": "284201430206845137",
+      "token_out": "0x4200000000000000000000000000000000000006",
+      "raw_out": "324689751879713792"
+     }
+    ]
+   },
+   "money": {
+    "gain_raw": "6280330757471",
+    "gas_raw": "4494871872158",
+    "net_raw": "1785458885313",
+    "gas_wei": "4494871872158"
+   }
   },
   "0x048197fcd7682ed76cace1b06f7e8c80c65f09f08430d06b33f5ffbbb42f9b54": {
    "status": "arbitrage_validated",
@@ -453,6 +490,71 @@
    "cycle": null,
    "money": null
   },
+  "0x1746e0b0ceff9f9d9d61010709c5431e363a9d5bb0475b3824f319f42c84da19": {
+   "status": "arbitrage_validated",
+   "gates": [
+    {
+     "id": "successful_execution",
+     "status": "met"
+    },
+    {
+     "id": "distinct_markets",
+     "status": "met"
+    },
+    {
+     "id": "same_asset_quantity",
+     "status": "met"
+    },
+    {
+     "id": "complete_cash_flow",
+     "status": "met"
+    },
+    {
+     "id": "net_profit",
+     "status": "met"
+    },
+    {
+     "id": "price_gap_source",
+     "status": "met"
+    },
+    {
+     "id": "alternatives",
+     "status": "met"
+    }
+   ],
+   "reasons": [],
+   "cycle": {
+    "start_token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+    "legs": [
+     {
+      "i": 420,
+      "kind": "v3_compatible",
+      "market": "0xd448990883e3bf9cdd8ebca368a3ecf9d629aaf7",
+      "pool": null,
+      "token_in": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "raw_in": "5118829714",
+      "token_out": "0xfde4c96c8593536e31f229ea8f37b2ada2699bb2",
+      "raw_out": "5129316661"
+     },
+     {
+      "i": 418,
+      "kind": "metric_omm",
+      "market": "0x4ad849516d23cb9768a756270ed0819202932105",
+      "pool": null,
+      "token_in": "0xfde4c96c8593536e31f229ea8f37b2ada2699bb2",
+      "raw_in": "5129316661",
+      "token_out": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "raw_out": "5118848135"
+     }
+    ]
+   },
+   "money": {
+    "gain_raw": "18421",
+    "gas_raw": "8746",
+    "net_raw": "9675",
+    "gas_wei": "3768580042045"
+   }
+  },
   "0x188151123b71ccfb3d63137724521f5bb2f8200193388e2dc0cb42793ee4cc57": {
    "status": "arbitrage_validated",
    "gates": [
@@ -577,7 +679,7 @@
    "money": null
   },
   "0x1ade58c37cdc9174753031ee28e284b08164cce3a952b7bcaa79aa6b6eb27fc0": {
-   "status": "hold",
+   "status": "not_arbitrage",
    "gates": [
     {
      "id": "successful_execution",
@@ -585,31 +687,31 @@
     },
     {
      "id": "distinct_markets",
-     "status": "pending"
+     "status": "not_met"
     },
     {
      "id": "same_asset_quantity",
-     "status": "pending"
+     "status": "not_met"
     },
     {
      "id": "complete_cash_flow",
-     "status": "pending"
+     "status": "not_met"
     },
     {
      "id": "net_profit",
-     "status": "pending"
+     "status": "not_met"
     },
     {
      "id": "price_gap_source",
-     "status": "pending"
+     "status": "not_met"
     },
     {
      "id": "alternatives",
-     "status": "pending"
+     "status": "met"
     }
    ],
    "reasons": [
-    "undecoded_swaps_or_events"
+    "no_swap"
    ],
    "cycle": null,
    "money": null
@@ -798,7 +900,7 @@
    }
   },
   "0x231a2395aefaa8705614782159b2425a034357840440193cd0386f6e1f55c5dd": {
-   "status": "hold",
+   "status": "not_arbitrage",
    "gates": [
     {
      "id": "successful_execution",
@@ -806,31 +908,31 @@
     },
     {
      "id": "distinct_markets",
-     "status": "pending"
+     "status": "not_met"
     },
     {
      "id": "same_asset_quantity",
-     "status": "pending"
+     "status": "not_met"
     },
     {
      "id": "complete_cash_flow",
-     "status": "pending"
+     "status": "not_met"
     },
     {
      "id": "net_profit",
-     "status": "pending"
+     "status": "not_met"
     },
     {
      "id": "price_gap_source",
-     "status": "pending"
+     "status": "not_met"
     },
     {
      "id": "alternatives",
-     "status": "pending"
+     "status": "met"
     }
    ],
    "reasons": [
-    "undecoded_swaps_or_events"
+    "no_closed_cycle"
    ],
    "cycle": null,
    "money": null
@@ -938,6 +1040,71 @@
     "gas_wei": "1591329140935"
    }
   },
+  "0x2bb19d2b264188d3056b98bd02cdc2da9f92a01ea36b91e9370e3ae1868e5dd9": {
+   "status": "arbitrage_validated",
+   "gates": [
+    {
+     "id": "successful_execution",
+     "status": "met"
+    },
+    {
+     "id": "distinct_markets",
+     "status": "met"
+    },
+    {
+     "id": "same_asset_quantity",
+     "status": "met"
+    },
+    {
+     "id": "complete_cash_flow",
+     "status": "met"
+    },
+    {
+     "id": "net_profit",
+     "status": "met"
+    },
+    {
+     "id": "price_gap_source",
+     "status": "met"
+    },
+    {
+     "id": "alternatives",
+     "status": "met"
+    }
+   ],
+   "reasons": [],
+   "cycle": {
+    "start_token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+    "legs": [
+     {
+      "i": 314,
+      "kind": "v3_compatible",
+      "market": "0x2836e062a3fe75943a7f4a552e2365b98e414e75",
+      "pool": null,
+      "token_in": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "raw_in": "538176146",
+      "token_out": "0xb200000000000000000000397293cb8cda9a10c5",
+      "raw_out": "40217791"
+     },
+     {
+      "i": 316,
+      "kind": "metric_omm",
+      "market": "0x367a1a576cd454ef3c6aacf0d9ae14190ae1de34",
+      "pool": null,
+      "token_in": "0xb200000000000000000000397293cb8cda9a10c5",
+      "raw_in": "40217791",
+      "token_out": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "raw_out": "538236976"
+     }
+    ]
+   },
+   "money": {
+    "gain_raw": "60830",
+    "gas_raw": "31775",
+    "net_raw": "29055",
+    "gas_wei": "13508093863593"
+   }
+  },
   "0x2f87c2efcf1dfb4893392579aa7e6747f84ddecba07b6fc1f007592c3a4274d1": {
    "status": "hold",
    "gates": [
@@ -947,11 +1114,11 @@
     },
     {
      "id": "distinct_markets",
-     "status": "pending"
+     "status": "met"
     },
     {
      "id": "same_asset_quantity",
-     "status": "pending"
+     "status": "met"
     },
     {
      "id": "complete_cash_flow",
@@ -963,7 +1130,7 @@
     },
     {
      "id": "price_gap_source",
-     "status": "pending"
+     "status": "met"
     },
     {
      "id": "alternatives",
@@ -971,7 +1138,9 @@
     }
    ],
    "reasons": [
-    "undecoded_swaps_or_events"
+    "complete_cash_flow:pending",
+    "net_profit:pending",
+    "alternatives:pending"
    ],
    "cycle": null,
    "money": null
@@ -1604,8 +1773,8 @@
     "start_token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
     "legs": [
      {
-      "i": 1211,
-      "kind": "generic_market",
+      "i": 1221,
+      "kind": "metric_omm",
       "market": "0xad4c87feedad39597281b898f0ae8ee2e3ab4781",
       "pool": null,
       "token_in": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
@@ -1774,14 +1943,13 @@
     },
     {
      "id": "alternatives",
-     "status": "pending"
+     "status": "met"
     }
    ],
    "reasons": [
     "complete_cash_flow:pending",
     "net_profit:pending",
-    "price_gap_source:pending",
-    "alternatives:pending"
+    "price_gap_source:pending"
    ],
    "cycle": null,
    "money": null
@@ -1890,7 +2058,7 @@
    }
   },
   "0x4bc1aa5d7121d790d50fce1d9498cb4abebb2d72230ba26de9550c580489ad62": {
-   "status": "hold",
+   "status": "arbitrage_validated",
    "gates": [
     {
      "id": "successful_execution",
@@ -1898,34 +2066,71 @@
     },
     {
      "id": "distinct_markets",
-     "status": "pending"
+     "status": "met"
     },
     {
      "id": "same_asset_quantity",
-     "status": "pending"
+     "status": "met"
     },
     {
      "id": "complete_cash_flow",
-     "status": "pending"
+     "status": "met"
     },
     {
      "id": "net_profit",
-     "status": "pending"
+     "status": "met"
     },
     {
      "id": "price_gap_source",
-     "status": "pending"
+     "status": "met"
     },
     {
      "id": "alternatives",
-     "status": "pending"
+     "status": "met"
     }
    ],
-   "reasons": [
-    "undecoded_swaps_or_events"
-   ],
-   "cycle": null,
-   "money": null
+   "reasons": [],
+   "cycle": {
+    "start_token": "0x4200000000000000000000000000000000000006",
+    "legs": [
+     {
+      "i": 1391,
+      "kind": "algebra",
+      "market": "0x3f9b863ef4b295d6ba370215bcca3785fcc44f44",
+      "pool": null,
+      "token_in": "0x4200000000000000000000000000000000000006",
+      "raw_in": "19291456828574848",
+      "token_out": "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf",
+      "raw_out": "56097"
+     },
+     {
+      "i": 1393,
+      "kind": "algebra",
+      "market": "0xacc2874ed22e811afdc47979c7b7985cced53b29",
+      "pool": null,
+      "token_in": "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf",
+      "raw_in": "56097",
+      "token_out": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "raw_out": "45389092"
+     },
+     {
+      "i": 1395,
+      "kind": "pancake_v3",
+      "market": "0x72ab388e2e2f6facef59e3c3fa2c4e29011c2d38",
+      "pool": null,
+      "token_in": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "raw_in": "45389092",
+      "token_out": "0x4200000000000000000000000000000000000006",
+      "raw_out": "19296340291565686"
+     }
+    ]
+   },
+   "money": {
+    "gain_raw": "4883462990838",
+    "gas_raw": "3936200685730",
+    "net_raw": "947262305108",
+    "gas_wei": "3936200685730"
+   }
   },
   "0x4cbebed580c51a668e0769ab56cb1d8e36949e6ade589f25a36608cfef378138": {
    "status": "arbitrage_validated",
@@ -1993,7 +2198,7 @@
    }
   },
   "0x4d3d01d9e8226507eaf9e05e74e1fad9d42c5455edc64f46343bc91499980383": {
-   "status": "hold",
+   "status": "not_arbitrage",
    "gates": [
     {
      "id": "successful_execution",
@@ -2001,31 +2206,31 @@
     },
     {
      "id": "distinct_markets",
-     "status": "pending"
+     "status": "not_met"
     },
     {
      "id": "same_asset_quantity",
-     "status": "pending"
+     "status": "not_met"
     },
     {
      "id": "complete_cash_flow",
-     "status": "pending"
+     "status": "not_met"
     },
     {
      "id": "net_profit",
-     "status": "pending"
+     "status": "not_met"
     },
     {
      "id": "price_gap_source",
-     "status": "pending"
+     "status": "not_met"
     },
     {
      "id": "alternatives",
-     "status": "pending"
+     "status": "met"
     }
    ],
    "reasons": [
-    "undecoded_swaps_or_events"
+    "no_swap"
    ],
    "cycle": null,
    "money": null
@@ -3035,7 +3240,7 @@
    }
   },
   "0x6c8489ddb84123293e1613653ee8103ef116e4cd52490ed18db4e34e349d59ba": {
-   "status": "hold",
+   "status": "not_arbitrage",
    "gates": [
     {
      "id": "successful_execution",
@@ -3043,31 +3248,31 @@
     },
     {
      "id": "distinct_markets",
-     "status": "pending"
+     "status": "not_met"
     },
     {
      "id": "same_asset_quantity",
-     "status": "pending"
+     "status": "not_met"
     },
     {
      "id": "complete_cash_flow",
-     "status": "pending"
+     "status": "not_met"
     },
     {
      "id": "net_profit",
-     "status": "pending"
+     "status": "not_met"
     },
     {
      "id": "price_gap_source",
-     "status": "pending"
+     "status": "not_met"
     },
     {
      "id": "alternatives",
-     "status": "pending"
+     "status": "met"
     }
    ],
    "reasons": [
-    "undecoded_swaps_or_events"
+    "no_swap"
    ],
    "cycle": null,
    "money": null
@@ -3109,6 +3314,71 @@
    ],
    "cycle": null,
    "money": null
+  },
+  "0x733233567a40c0c641ce2228f22f799b28bfa7b6e666258517c8a003c8cbbce4": {
+   "status": "arbitrage_validated",
+   "gates": [
+    {
+     "id": "successful_execution",
+     "status": "met"
+    },
+    {
+     "id": "distinct_markets",
+     "status": "met"
+    },
+    {
+     "id": "same_asset_quantity",
+     "status": "met"
+    },
+    {
+     "id": "complete_cash_flow",
+     "status": "met"
+    },
+    {
+     "id": "net_profit",
+     "status": "met"
+    },
+    {
+     "id": "price_gap_source",
+     "status": "met"
+    },
+    {
+     "id": "alternatives",
+     "status": "met"
+    }
+   ],
+   "reasons": [],
+   "cycle": {
+    "start_token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+    "legs": [
+     {
+      "i": 180,
+      "kind": "metric_omm",
+      "market": "0x367a1a576cd454ef3c6aacf0d9ae14190ae1de34",
+      "pool": null,
+      "token_in": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "raw_in": "311907842",
+      "token_out": "0xb200000000000000000000397293cb8cda9a10c5",
+      "raw_out": "23351157"
+     },
+     {
+      "i": 181,
+      "kind": "v3_compatible",
+      "market": "0x2836e062a3fe75943a7f4a552e2365b98e414e75",
+      "pool": null,
+      "token_in": "0xb200000000000000000000397293cb8cda9a10c5",
+      "raw_in": "23351157",
+      "token_out": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "raw_out": "311928358"
+     }
+    ]
+   },
+   "money": {
+    "gain_raw": "20516",
+    "gas_raw": "13580",
+    "net_raw": "6936",
+    "gas_wei": "5773849205845"
+   }
   },
   "0x746655f63a691e20f50ad84ad0ec81708a42b5f85d0dbcf5b020802e43beef4b": {
    "status": "not_arbitrage",
@@ -4358,14 +4628,13 @@
     },
     {
      "id": "alternatives",
-     "status": "pending"
+     "status": "met"
     }
    ],
    "reasons": [
     "complete_cash_flow:pending",
     "net_profit:pending",
-    "price_gap_source:pending",
-    "alternatives:pending"
+    "price_gap_source:pending"
    ],
    "cycle": null,
    "money": null
@@ -4512,7 +4781,7 @@
    "money": null
   },
   "0xace83c73a0e8bc159f75aac528a5b7752628129a0a77229fc4701d4eb67d3d17": {
-   "status": "hold",
+   "status": "arbitrage_validated",
    "gates": [
     {
      "id": "successful_execution",
@@ -4520,34 +4789,71 @@
     },
     {
      "id": "distinct_markets",
-     "status": "pending"
+     "status": "met"
     },
     {
      "id": "same_asset_quantity",
-     "status": "pending"
+     "status": "met"
     },
     {
      "id": "complete_cash_flow",
-     "status": "pending"
+     "status": "met"
     },
     {
      "id": "net_profit",
-     "status": "pending"
+     "status": "met"
     },
     {
      "id": "price_gap_source",
-     "status": "pending"
+     "status": "met"
     },
     {
      "id": "alternatives",
-     "status": "pending"
+     "status": "met"
     }
    ],
-   "reasons": [
-    "undecoded_swaps_or_events"
-   ],
-   "cycle": null,
-   "money": null
+   "reasons": [],
+   "cycle": {
+    "start_token": "0x4200000000000000000000000000000000000006",
+    "legs": [
+     {
+      "i": 448,
+      "kind": "altbc",
+      "market": "0xd69e78df9972eea3d0a3bcc83243d8b2583052c5",
+      "pool": null,
+      "token_in": "0x4200000000000000000000000000000000000006",
+      "raw_in": "38156261162044253",
+      "token_out": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "raw_out": "89675216"
+     },
+     {
+      "i": 451,
+      "kind": "v3_compatible",
+      "market": "0xfbb6eed8e7aa03b138556eedaf5d271a5e1e43ef",
+      "pool": null,
+      "token_in": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "raw_in": "89675216",
+      "token_out": "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf",
+      "raw_out": "111030"
+     },
+     {
+      "i": 452,
+      "kind": "algebra",
+      "market": "0x3f9b863ef4b295d6ba370215bcca3785fcc44f44",
+      "pool": null,
+      "token_in": "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf",
+      "raw_in": "111030",
+      "token_out": "0x4200000000000000000000000000000000000006",
+      "raw_out": "38161953515879168"
+     }
+    ]
+   },
+   "money": {
+    "gain_raw": "5692353834915",
+    "gas_raw": "4205800048040",
+    "net_raw": "1486553786875",
+    "gas_wei": "4205800048040"
+   }
   },
   "0xad29884057c17d9222941a7ff1cf5547e2e1c5641d5009c5a8bdddc01ac8b988": {
    "status": "not_arbitrage",
@@ -4721,7 +5027,7 @@
      },
      {
       "i": 326,
-      "kind": "generic_market",
+      "kind": "pool_swap",
       "market": "0xb6e91d9b24092d6cf422c37aff8ccaa9f95abe4e",
       "pool": null,
       "token_in": "0x2ae3f1ec7f1f5012cfeab0185bfc7aa3cf0dec22",
@@ -4775,8 +5081,8 @@
     "start_token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
     "legs": [
      {
-      "i": 589,
-      "kind": "generic_market",
+      "i": 590,
+      "kind": "altbc",
       "market": "0xd69e78df9972eea3d0a3bcc83243d8b2583052c5",
       "pool": null,
       "token_in": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
@@ -4795,8 +5101,8 @@
       "raw_out": "45574790"
      },
      {
-      "i": 584,
-      "kind": "generic_market",
+      "i": 594,
+      "kind": "metric_omm",
       "market": "0x16386325559de16076be4edf07a554b321c931f8",
       "pool": null,
       "token_in": "0xb2000000000000000000002d0ba3164cc74f58b7",
@@ -4850,8 +5156,8 @@
     "start_token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
     "legs": [
      {
-      "i": 572,
-      "kind": "generic_market",
+      "i": 579,
+      "kind": "metric_omm",
       "market": "0x931cf242f16e00f05ca4e513b40769b263269d4e",
       "pool": null,
       "token_in": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
@@ -5076,8 +5382,8 @@
       "raw_out": "1359277260"
      },
      {
-      "i": 195,
-      "kind": "generic_market",
+      "i": 203,
+      "kind": "metric_omm",
       "market": "0xad4c87feedad39597281b898f0ae8ee2e3ab4781",
       "pool": null,
       "token_in": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
@@ -5433,7 +5739,7 @@
    "money": null
   },
   "0xdcebf8745f049d6b5b542c70b823ca4d0f44d15793fcfd0d38744f9739d4e294": {
-   "status": "hold",
+   "status": "not_arbitrage",
    "gates": [
     {
      "id": "successful_execution",
@@ -5441,31 +5747,31 @@
     },
     {
      "id": "distinct_markets",
-     "status": "pending"
+     "status": "not_met"
     },
     {
      "id": "same_asset_quantity",
-     "status": "pending"
+     "status": "not_met"
     },
     {
      "id": "complete_cash_flow",
-     "status": "pending"
+     "status": "not_met"
     },
     {
      "id": "net_profit",
-     "status": "pending"
+     "status": "not_met"
     },
     {
      "id": "price_gap_source",
-     "status": "pending"
+     "status": "not_met"
     },
     {
      "id": "alternatives",
-     "status": "pending"
+     "status": "met"
     }
    ],
    "reasons": [
-    "undecoded_swaps_or_events"
+    "no_swap"
    ],
    "cycle": null,
    "money": null
@@ -5638,7 +5944,7 @@
     "legs": [
      {
       "i": 1225,
-      "kind": "generic_market",
+      "kind": "algebra",
       "market": "0x02107bab40bba06ae979a15f67b5ad3853c5e116",
       "pool": null,
       "token_in": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
@@ -5647,8 +5953,8 @@
       "raw_out": "453088132997060676"
      },
      {
-      "i": 1216,
-      "kind": "generic_market",
+      "i": 1217,
+      "kind": "altbc",
       "market": "0x8372e03a80de136e1239b629345b631e7b093366",
       "pool": null,
       "token_in": "0xacfe6019ed1a7dc6f7b508c02d1b04ec88cc21bf",
@@ -6287,7 +6593,7 @@
   }
  },
  "source": {
-  "results": "9c207f44105bec0068352cf9d59dd0d504d328cc793f763b44fc42fbf150f702",
+  "results": "19f00160f4f4111e2d4c29ece3a0d3798f23c92b2c01f05b165538648899db32",
   "to_block": 53182362
  }
 }

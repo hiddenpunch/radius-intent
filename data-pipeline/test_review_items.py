@@ -176,9 +176,59 @@ class PureTest(unittest.TestCase):
         self.assertNotIn(BOT, json.dumps(it))           # 비공개 주소는 가려 적는다
         self.assertNotIn("reveal", it)                   # 검증기 결과는 build 가 따로 붙인다
         self.assertFalse(any("status" in s or "cycle" in s for s in it["swaps"]))
+        self.assertEqual((it["notes"], it["offledger"]), ([], []))  # 토큰 이동과 스왑뿐인 거래: 설명할 다른 로그가 없다
         self.assertEqual(ri.token_meta(src, TOK1), {"symbol": "ONE", "decimals": 6})
         self.assertEqual(ri.token_meta(src, TOK2), {"symbol": None, "decimals": None})  # 읽지 못하면 원시 단위
         self.assertEqual(ri.token_meta(src, de.ZERO), {"symbol": "ETH", "decimals": 18})
+
+    def test_notes_describe_other_logs(self):
+        log = lambda i, addr, topics, data="0x": dict(logIndex=hex(i), address=addr, topics=topics, data=data)
+        erc6909 = de.topic("Transfer(address,address,address,uint256,uint256)")
+        logs = [log(1, TOK1, [TRANSFER, topic_addr(C), topic_addr(B)], "0x" + word(9_913_043)),
+                log(2, C, [de.BRIDGED_WITHDRAWAL], "0x" + word(int(B, 16)) + word(int(TOK1, 16)) + word(9_913_043) + word(128) + word(0)),
+                log(3, de.V4_POOL_MANAGER, [erc6909, topic_addr(de.ZERO), topic_addr(BOT), topic_addr(TOK1)], "0x" + word(int(BOT, 16)) + word(22_892)),
+                log(4, C, [de.topic("BeforeExecution()")]), log(5, C, [de.topic("BeforeExecution()")]),
+                log(6, BOT, ["0x" + "ab" * 32, topic_addr(TOK1)], "0x" + word(9_913_043)),
+                log(7, C, [de.topic("BridgedWithdrawal(address,address,uint256,string)")],  # Transfer 금액과 다르다
+                    "0x" + word(int(B, 16)) + word(int(TOK1, 16)) + word(5) + word(128) + word(0))]
+        r = dict(logs=logs, to=BOT)
+        meta = lambda t: {"symbol": "ONE", "decimals": 6} if t == TOK1 else None
+        groups, off = ri.notes(r, de.classify_logs(logs), [], meta, ri.masker({BOT}))
+        self.assertEqual([(g["kind"], g["name"], g["count"], g["i"]) for g in groups],
+                         [("memo", "BridgedWithdrawal", 1, [2]), ("offledger", "Transfer (ERC-6909)", 1, [3]),
+                          ("frame", "BeforeExecution", 2, [4, 5]), ("matched", None, 1, [6]), ("unknown", "BridgedWithdrawal", 1, [7])])
+        self.assertEqual(groups[0]["texts"], [f"지급 기록 — ONE 9.91304 을 {B[:6]}…{B[-4:]} 에 보냄 (토큰 이동과 같은 금액)"])
+        self.assertEqual(groups[1]["texts"], [f"ONE 0.02289 가 {BOT[:6]}…{BOT[-4:]} 몫의 맡겨 둔 잔고로 새로 생김 (토큰 이동 기록에는 없음)"])
+        self.assertEqual(groups[2]["texts"], ["BeforeExecution — 묶음 실행 시작 표시"])
+        self.assertEqual(groups[3]["texts"], ["이름 없는 기록 — 토큰 이동과 같은 금액 (ONE 9.91304)"])   # 값이 Transfer 금액과 같으면 matched
+        self.assertEqual(groups[4]["texts"], ["BridgedWithdrawal — 무엇인지 확인 못 함"])             # 금액이 안 맞으면 이름과 확인 못 함만
+        self.assertEqual(groups[3]["forms"], ["0x" + "ab" * 32])
+        banned = ("Transfer", "ERC-6909", "topic", "0x0000", "0xabab")  # 문장에는 형식 번호·전문 용어·영(零) 주소를 쓰지 않는다
+        self.assertFalse([t for g in groups if g["kind"] != "frame" for t in g["texts"] if any(x in t.replace("토큰 이동과", "") for x in banned)])
+        self.assertEqual(off, [dict(i=3, standard="ERC-6909", emitter=de.V4_POOL_MANAGER, sender=de.ZERO, recipient=BOT[:6] + "…" + BOT[-4:],
+                                    token=TOK1, id=str(int(TOK1, 16)), raw="22892", decimals=6)])  # 비공개 주소는 가린다
+
+    def test_notes_for_storage_only_and_restating_logs(self):
+        log = lambda i, addr, topics, data="0x": dict(logIndex=hex(i), address=addr, topics=topics, data=data)
+        claim = lambda i, amount: log(i, de.V4_POOL_MANAGER, [de.ERC6909_TRANSFER, topic_addr(de.ZERO), topic_addr(C), topic_addr(TOK1)],
+                                      "0x" + word(int(BOT, 16)) + word(amount))
+        accrued = lambda i, toStakers: log(i, C, [de.FEE_ACCRUED, topic_addr(B), topic_addr(TOK1)],
+                                           "0x" + word(100) + word(20) + word(30) + word(toStakers))
+        logs = [log(1, POOL, [de.topic("GaugeSettled(uint256,uint256)")], "0x" + word(10**20) + word(5)),
+                claim(2, 100), accrued(3, 50), accrued(4, 49)]   # 4: 나눈 몫의 합이 금액과 다르다
+        groups, _ = ri.notes(dict(logs=logs, to=BOT), de.classify_logs(logs), [], lambda t: None, ri.masker({BOT}))
+        self.assertEqual([(g["kind"], g["name"], g["i"]) for g in groups],
+                         [("frame", "GaugeSettled", [1]), ("offledger", "Transfer (ERC-6909)", [2]), ("memo", "FeeAccrued", [3]),
+                          ("unknown", "FeeAccrued", [4])])
+        self.assertEqual([groups[0]["texts"], groups[2]["texts"], groups[3]["texts"]],
+                         [["GaugeSettled — 게이지 보상 지수 갱신 (토큰 이동 없음)"],
+                          ["FeeAccrued — 수수료 배분 기록 (맡겨 둔 잔고가 새로 생긴 금액과 같음)"], ["FeeAccrued — 무엇인지 확인 못 함"]])
+
+    def test_short_units_follows_screen_rule(self):
+        # 화면의 rvShort 와 같은 자릿수: 정수부가 있으면 합쳐 6자리, 없으면 앞 0 뒤 4자리, 자르기
+        for raw, dec, want in (("181031135513582634", 18, "0.181"), ("9913043", 6, "9.91304"), ("22892", 6, "0.02289"),
+                               ("9900000000000", 18, "0.0000099"), ("1234567890", 6, "1,234.56"), ("0", 6, "0"), ("-85850530284716164", 18, "-0.08585")):
+            self.assertEqual(ri.short_units(raw, dec), want, (raw, dec))
 
     def test_failed_transaction_has_no_swaps(self):
         a = answers()
@@ -196,11 +246,12 @@ class ItemsFileTest(unittest.TestCase):
 
     def test_shape_and_sampling(self):
         d = self.d
-        self.assertEqual((d["version"], d["n"], len(d["items"]), d["seed"]), (ri.VERSION, 118, 118, ri.SEED))
+        self.assertEqual((d["version"], d["n"], len(d["items"]), d["seed"]), (ri.VERSION, ri.N + 3, ri.N + 3, ri.SEED))   # 기존 118건 + 추가 층에서 새로 더한 3건
         self.assertEqual((d["columns"], d["labels"], d["guide_version"]), (list(rl.COLUMNS), list(rl.LABELS), rl.GUIDE_VERSION))
-        self.assertEqual([i["n"] for i in d["items"]], [f"R{j:02d}" for j in range(1, 119)])
-        self.assertEqual(len({i["tx"] for i in d["items"]}), 118)
-        self.assertEqual(len({i["id"] for i in d["items"]}), 118)
+        self.assertEqual([i["n"] for i in d["items"]], [f"R{j:02d}" for j in range(1, ri.N + 4)])
+        self.assertEqual(len({i["tx"] for i in d["items"]}), ri.N + 3)
+        self.assertEqual(len({i["id"] for i in d["items"]}), ri.N + 3)
+        self.assertEqual([i["id"] for i in d["items"][ri.N:]], ["RV119", "RV120", "RV121"])   # 추가 층은 RV119 부터 이어 붙인다
         self.assertIn("13,251", d["sampling"]["population"])
         for i in d["items"]:
             self.assertRegex(i["tx"], r"^0x[0-9a-f]{64}$")
@@ -232,18 +283,51 @@ class ItemsFileTest(unittest.TestCase):
             self.assertNotIn(word, self.text)
         for i in self.d["items"]:
             self.assertEqual(set(i), {"n", "id", "tx", "block", "tx_index", "time", "status", "sender", "to", "value_wei", "method",
-                                      "gas", "transfers", "swaps", "undecoded_swaps", "events", "sender_net"})
+                                      "gas", "transfers", "swaps", "undecoded_swaps", "events", "sender_net", "notes", "offledger"} | ({"excluded"} & set(i)))
+            for g in i["notes"]:
+                self.assertIn(g["kind"], ("memo", "frame", "offledger", "liquidity", "lending", "flash", "liquidation", "matched", "unknown"))
+                self.assertEqual((g["count"], len(set(g["i"]))), (len(g["i"]), len(g["i"])))
+            for o in i["offledger"]:
+                self.assertEqual(set(o), {"i", "standard", "emitter", "sender", "recipient", "token", "id", "raw", "decimals"})
             self.assertIn(i["status"], (0, 1))  # 거래 성공 여부 (검증기 상태가 아니다)
+
+    def test_excluded_are_hold_with_unknown_notes(self):
+        # 제외 표시: 제안이 보류이고 notes 에 unknown 줄이 있는 항목만 (항목은 지우지 않는다)
+        sg = json.loads(SUGGESTIONS.read_text(encoding="utf-8"))["items"]
+        want = sorted(i["id"] for i in self.d["items"] if sg[i["tx"]]["status"] == "hold" and any(g["kind"] == "unknown" for g in i["notes"]))
+        self.assertEqual(sorted(i["id"] for i in self.d["items"] if i.get("excluded")), want)
+        self.assertEqual(want, ["RV006", "RV020", "RV031", "RV032", "RV074", "RV083", "RV118"])
+        self.assertTrue(all(i["excluded"] is True for i in self.d["items"] if "excluded" in i))
+        self.assertEqual(len(self.d["items"]), ri.N + 3)
+
+    def test_new_layer_comes_from_newly_validated_and_is_deterministic(self):
+        data = find_data()
+        if data is None or not all((data / "direct_evidence" / run / "results.json").exists() for run in ("random300_v2", ri.SUGGEST_RUN)):
+            self.skipTest("direct_evidence results not available")
+        old = json.loads((data / "direct_evidence" / "random300_v2" / "results.json").read_text())["episodes"]
+        new = json.loads((data / "direct_evidence" / ri.SUGGEST_RUN / "results.json").read_text())["episodes"]
+        was = {e["tx_hash"].lower() for e in old if e["status"] == "arbitrage_validated"}
+        pop = {e["tx_hash"].lower() for e in new if e["status"] == "arbitrage_validated"} - was
+        have = [{"tx_hash": i["tx"]} for i in self.d["items"][:ri.N]]
+        add, summary = ri.choose_new(old, new, have)
+        self.assertEqual((summary["pool"], summary["picked"], summary["added"], summary["already_in_main"]), (ri.NEW_POOL, ri.NEW_QUOTA, 3, 1))
+        self.assertEqual(len(pop), ri.NEW_POOL)
+        self.assertTrue({c["tx_hash"] for c in add} <= pop and {c["tx_hash"] for c in add}.isdisjoint(c["tx_hash"] for c in have))
+        self.assertEqual(add, ri.choose_new(list(reversed(old)), list(reversed(new)), have)[0])   # 결정적, 입력 순서와 무관
+        self.assertEqual({i["tx"] for i in self.d["items"][ri.N:]}, {c["tx_hash"] for c in add})
+        with self.assertRaises(RuntimeError):  # 모집단이 33이 아니면 멈춘다
+            ri.choose_new(old, old, have)
 
     def test_key_when_data_exists(self):
         data = find_data()
         if data is None or not (data / "review" / "review_key.json").exists():
             self.skipTest("review_key.json not available")
         key = json.loads((data / "review" / "review_key.json").read_text())
-        self.assertEqual([k["n"] for k in key], [i["n"] for i in self.d["items"]])
-        self.assertEqual([k["tx_hash"] for k in key], [i["tx"] for i in self.d["items"]])
+        key = key[:ri.N]  # 레포 밖 키 파일은 기존 118건만 있을 수 있다 (추가 층은 다시 만들 때 붙는다). 기존 118건의 번호·해시는 그대로여야 한다
+        self.assertEqual([k["n"] for k in key], [i["n"] for i in self.d["items"][:ri.N]])
+        self.assertEqual([k["tx_hash"] for k in key], [i["tx"] for i in self.d["items"][:ri.N]])
         self.assertEqual(Counter(k["layer"] for k in key), Counter(validated=59, not_arbitrage=29, hold_top=15, hold_random=15))
-        self.assertEqual(len({k["tx_hash"] for k in key}), 118)
+        self.assertEqual(len({k["tx_hash"] for k in key}), ri.N)
         for layer in ("hold_top", "hold_random"):  # 주소 제한은 보류 두 층만
             self.assertLessEqual(max(Counter(k["sender"] for k in key if k["layer"] == layer).values()), ri.PER_SENDER)
         self.assertTrue(all(k["model_rank"] is not None for k in key if k["layer"] in ("hold_top", "hold_random")))
@@ -263,7 +347,7 @@ class ItemsFileTest(unittest.TestCase):
 
     def test_offline_rebuild_is_identical_when_data_exists(self):
         data = find_data()
-        if data is None or not (data / "direct_evidence" / "random300_v2" / "results.json").exists():
+        if data is None or not all((data / "direct_evidence" / run / "results.json").exists() for run in ("random300_v2", ri.SUGGEST_RUN)):
             self.skipTest("radius-data/review not available")
         src = ri.ReviewSource([data / "answer_set" / "raw", data / "direct_evidence" / "cache"], data / "review" / "cache", offline=True)
         review, key, sheet, _, suggestions = ri.build(data, src, progress=lambda s: None)
@@ -329,7 +413,8 @@ class SuggestionsFileTest(unittest.TestCase):
         self.assertEqual((d["version"], d["verifier"], d["guide_version"], d["gates"]),
                          (ri.SUGGESTIONS_VERSION, "direct-evidence-v2", rl.GUIDE_VERSION, list(ri.GATES)))
         self.assertEqual(sorted(d["items"]), sorted(i["tx"] for i in self.items["items"]))
-        self.assertEqual(Counter(s["status"] for s in d["items"].values()), Counter(arbitrage_validated=59, not_arbitrage=29, hold=30))
+        # 제안은 지금 검증기(ri.SUGGEST_RUN)의 결과다. 고를 때(v2)는 59/29/30 이었고 보류 8건이 통과 3·해당 없음 5 로 바뀌었다
+        self.assertEqual(Counter(s["status"] for s in d["items"].values()), Counter(arbitrage_validated=65, not_arbitrage=34, hold=22))   # 추가 층 3건은 모두 통과
         self.assertNotIn("generated_at", d)
         for s in d["items"].values():
             self.assertEqual(set(s), {"status", "gates", "reasons", "cycle", "money"})

@@ -20,12 +20,14 @@
     HOLD_RANKER.md 의 v1→v2 시험(상위 100건 81% 대 무작위 8.6%)에서 큰 차이를 기대했다. 다만 그 시험은 v2 검증기 기준이고 사람 기준이 아니다.
   시드는 SEED(층마다 SEED+층 번호), 화면 순서는 SEED+100 으로 섞어 층이 드러나지 않게 한다.
 해석 (`item`): 거래 영수증·블록 원문에서 토큰 이동(로그 순서), 스왑 순서, 가스비(L2 실행비 + L1 데이터비),
-  이벤트 이름을 뽑는다. 순환·근거·상태 같은 판정은 하지 않는다 (라벨 작성자가 직접 판단한다).
+  이벤트 이름, 그 밖의 로그 설명(`notes`: kind·한 줄 설명·개수)과 Transfer 로그 밖의 잔고 이동(`offledger`)을 뽑는다. 순환·근거·상태 같은 판정은 하지 않는다 (라벨 작성자가 직접 판단한다).
 원문: 기존 캐시(answer_set/raw, direct_evidence/cache)는 읽기만 한다. 거기 없는 응답(토큰 symbol·decimals 의
   고정 블록 eth_call 등)은 <out>/cache 에 바이트 그대로 저장하고, --offline 은 캐시만 읽어 같은 결과를 낸다.
 공개 범위: 비공개 주소(known_arb5 5개와 그 컨트랙트, 대조군)는 화면 자료에서 0x1234…abcd 로 가린다.
   review_items.json 에는 층·검증기 상태·모델 점수·순위를 넣지 않는다 (review_key.json 에만 둔다).
-제안 (`suggestion`): 화면이 "프로그램의 제안"으로 보여 줄 검증기 v2 결과를 review_suggestions.json 에 따로 싣는다 (거래 해시 키).
+제안 (`suggestion`): 화면이 "프로그램의 제안"으로 보여 줄 검증기 결과를 review_suggestions.json 에 따로 싣는다 (거래 해시 키).
+  고르기는 random300_v2 결과 그대로 두고(118건과 RV 번호가 바뀌지 않는다), 제안은 같은 300개 주소를 지금 검증기로 다시 판정한
+  SUGGEST_RUN(random300_known_events/results.json, 새 스왑 형식·부수 이벤트 반영)에서 읽는다.
   상태, 근거 7개의 상태, 사유, 통과면 순환 다리와 순이익·가스. 층·모델 점수·순위·송신 주소는 넣지 않는다.
   검토자는 이 제안을 보고 원문으로 확인해 라벨을 붙인다 (label-guide-v2, 독립 판정이 아니다).
 
@@ -63,6 +65,8 @@ GATES = ("successful_execution", "distinct_markets", "same_asset_quantity", "com
 SEED = 20261120
 LAYERS = (("validated", 59), ("not_arbitrage", 29), ("hold_top", 15), ("hold_random", 15))
 N = sum(q for _, q in LAYERS)
+NEW_LAYER, NEW_QUOTA, NEW_POOL, NEW_SEED = "new_validated", 4, 33, 200  # 추가 층: 새 결과에서 새로 통과한 33건 중 4건 (시드 SEED+200, 기존 층은 0~4·100)
+SUGGEST_RUN = "random300_known_events"  # 제안을 읽는 검증기 결과 (radius-data/direct_evidence/<이름>/results.json)
 PER_SENDER = 3  # 보류 두 층에서 송신 주소 하나가 한 층에 낼 수 있는 최대 (검증 통과·해당 없음 층은 제한 없음)
 TO_BLOCK = de.DEFAULT_TO_BLOCK  # 토큰 symbol·decimals 를 읽는 고정 블록 (정답셋 구간의 끝 블록)
 SYMBOL, DECIMALS = "0x95d89b41", "0x313ce567"
@@ -132,6 +136,24 @@ def choose(episodes, ranking, swaps, seed=SEED):
     return out, summary
 
 
+def choose_new(old_episodes, new_episodes, picked, seed=SEED):
+    """추가 층 `new_validated`: 새 결과(SUGGEST_RUN)에서 arbitrage_validated 이고 v2 에서는 아니었던 거래(모집단 NEW_POOL 건)에서
+    NEW_QUOTA 건을 기존 선택이 끝난 뒤 따로 만든 Random(seed+NEW_SEED)으로 뽑는다(기존 선택·난수 흐름은 그대로).
+    이미 picked(기존 118건)에 있는 거래는 새 항목으로 더하지 않고 그 항목을 그대로 쓴다.
+    -> (새로 더할 [{tx_hash, layer, sender, verifier, rank, score}], 요약). 모집단이 NEW_POOL 이 아니면 멈춘다."""
+    was = {e["tx_hash"].lower() for e in old_episodes if e["status"] == "arbitrage_validated"}
+    pool = sorted((e for e in new_episodes if e["status"] == "arbitrage_validated" and e["tx_hash"].lower() not in was),
+                  key=lambda e: e["tx_hash"].lower())
+    if len(pool) != NEW_POOL:
+        raise RuntimeError(f"새로 통과한 거래가 {len(pool)}건입니다 (기대 {NEW_POOL}건). 고르기를 멈춥니다")
+    got = random.Random(seed + NEW_SEED).sample(pool, NEW_QUOTA)
+    have = {c["tx_hash"] for c in picked}
+    add = [dict(tx_hash=e["tx_hash"].lower(), layer=NEW_LAYER, sender=e["eoa"].lower(), verifier=e["status"], rank=None, score=None)
+           for e in got if e["tx_hash"].lower() not in have]
+    return add, dict(pool=len(pool), picked=len(got), already_in_main=len(got) - len(add), added=len(add), quota=NEW_QUOTA,
+                     senders=len({e["eoa"].lower() for e in got}))
+
+
 def abi_string(result):
     """symbol() 응답: ABI string 또는 bytes32. 읽을 수 없거나 인쇄 가능한 24자 이하가 아니면 None."""
     raw = bytes.fromhex((result or "0x").removeprefix("0x"))
@@ -193,8 +215,241 @@ def masker(private):
     return lambda a: (a[:6] + "…" + a[-4:]) if a and a.lower() in private else a
 
 
-def item(verifier, tx_hash, private=frozenset()):
-    """거래 하나의 해석 자료 (판정 없음). -> (자료, 쓰인 토큰 집합, 나온 주소 집합). 토큰 정보는 build 가 모은다."""
+T = de.topic
+SHORT = lambda a: a[:6] + "…" + a[-4:] if a else a  # 설명 문장 안의 주소는 늘 줄여 쓴다
+ERC6909, ERC1155_ONE = T("Transfer(address,address,address,uint256,uint256)"), T("TransferSingle(address,address,address,uint256,uint256)")
+RECEIVE_ETH = T("ReceiveEth(address,uint256)")
+NATIVE_MARKERS = (de.ZERO, "0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee")
+# 토큰 이동·스왑이 아닌 로그의 한 줄 설명 (notes). kind: memo(다른 로그에 있는 값을 되풀이하는 컨트랙트 자체 기록),
+# frame(금액이 없는 실행·지갑·가격 조회 틀), offledger(Transfer 로그 밖의 잔고 이동), liquidity·lending·flash·liquidation
+# (검증기 분류 또는 검증된 소스의 정의), unknown(무엇인지 확인 못 함). 값까지 대조한 것만 구체적으로 쓰고, 이름만 아는
+# 것은 "이름은 X, 값의 뜻은 확인 못 함" 으로 쓴다. 이름은 컨트랙트가 붙인 것이라 판정이 아니다.
+FRAME_TEXT = {T(s): (k, s.split("(")[0], text) for k, s, text in (
+    ("frame", "BeforeExecution()", "BeforeExecution — 묶음 실행 시작 표시"),
+    ("frame", "ExecutionFromModuleSuccess(address)", "ExecutionFromModuleSuccess — 지갑 호출 성공 표시"),
+    ("frame", "SafeModuleTransaction(address,address,uint256,bytes,uint8)", "SafeModuleTransaction — 지갑 호출 기록 (함께 보낸 ETH 0)"),
+    ("frame", "UserOperationSponsored(bytes32,uint128,address)", "UserOperationSponsored — 수수료 대납 기록 (사용자 부담 0)"),
+    ("frame", "UserOperationSponsored(bytes32,address,uint8,address,uint256,uint256)", "UserOperationSponsored — 수수료 대납 기록 (사용자 부담 0)"),
+    ("frame", "MetadataUpdate(uint256)", "MetadataUpdate — NFT 정보 갱신 알림"),
+    ("frame", "Settled()", "Settled — 정산 완료 표시"),
+    ("frame", "PriceRead(address,bytes32)", "PriceRead — 가격 조회 표시"),
+    ("frame", "ObservationRecorded(address,uint16,uint48)", "ObservationRecorded — 풀 가격 기록"),
+    ("frame", "AccountDeployed(bytes32,address,address,address)", "AccountDeployed — 새 지갑 생성 기록"),
+    ("frame", "AccountCreated(address,bytes[],uint256)", "AccountCreated — 새 지갑 생성 기록"),
+    ("frame", "AddOwner(uint256,bytes)", "AddOwner — 지갑 주인 추가 기록"),
+    ("frame", "ExecutedFromEntryPoint(address)", "ExecutedFromEntryPoint — 묶음 실행에서 호출됨"),
+    ("frame", "ALTBCCurveState((uint256,uint256,uint256,uint256,uint256,uint256,uint256),uint256)",
+     "ALTBCCurveState — 풀 상태 기록 (토큰 이동 없음)"),
+    ("memo", "FeesGenerated(uint256,uint256)", "FeesGenerated — 풀 수수료 기록 (토큰 이동 없음)"),
+    ("memo", "BinSwapped(int256,uint256,uint256)", "BinSwapped — 같은 풀 스왑의 구간별 기록 (토큰 이동 없음)"),
+    ("frame", "MessageReceived(uint256,uint256,uint8)", "MessageReceived — 다른 체인 메시지 받음 표시"),
+    ("frame", "MessageDispatched(uint256,uint256,uint8)", "MessageDispatched — 다른 체인 메시지 보냄 표시"),
+    ("lending", "BorrowRateUpdate(bytes32,uint256,uint256)", "BorrowRateUpdate — 이자율 갱신 기록"),
+    ("frame", "HookExecuted(address,address,address,bool,bytes)", "HookExecuted — 전략 훅 실행 표시"),
+    ("frame", "HooksExecuted(address[])", "HooksExecuted — 전략 훅 묶음 실행 표시"),
+    ("frame", "GaugeSettled(uint256,uint256)", "GaugeSettled — 게이지 보상 지수 갱신 (토큰 이동 없음)"),
+    ("frame", "TokenReturned(address,uint256)", "TokenReturned — NFT 를 풀 대기 목록에 되돌림 (NFT 이동 없음)"),
+    ("memo", "StrategyDebited(address,uint256)", "StrategyDebited — 대납 예산에서 가스비 차감 (토큰 이동 없음)"))}
+# 검증된 소스(Sourcify)나 이름으로 정의만 아는 형식: 이름을 보여 주되 값의 뜻은 확인하지 않았다. kind 는 소스로 분류가 분명할 때만.
+NAMED = {T(s): (k, s.split("(")[0]) for k, s in (
+    ("lending", "Allocate(bytes32,uint256,uint256)"), ("lending", "Allocate(address,address,uint256,bytes32[],int256)"),
+    ("lending", "Deallocate(bytes32,uint256,uint256)"), ("lending", "Deallocate(address,address,uint256,bytes32[],int256)"),
+    ("lending", "GaugeCapSettled(address,uint128,uint128,uint128,uint256)"),
+    ("unknown", "Minted(address,uint256,uint256)"),
+    ("unknown", "RedeemProcessed(uint256,address,uint256,uint256)"), ("unknown", "Redeemed(address,address,uint256)"),
+    ("unknown", "EmissionsMinted(address,address[],uint128[])"), ("unknown", "EmissionsClaimed(address,uint256,address,uint256)"),
+    ("unknown", "Withdraw(address,address,uint256,uint128)"),
+    ("unknown", "SwapExecuted(address,address,uint256,address,uint256)"), ("unknown", "AffiliateFeePaid(address,uint256,address,uint32)"),
+    ("unknown", "CollectedFee(address,uint256)"), ("unknown", "SameChainSwapExecuted(address,address,address,uint256,address,uint256,uint256,uint256,uint32)"),
+    ("unknown", "Claimed(address,uint256,uint256,uint8)"), ("unknown", "Stake(address,uint256,uint256,uint256,uint256)"),
+    ("unknown", "Arbitrage(address,uint256,uint256)"), ("unknown", "FeeAccrued(address,address,uint256,uint256,uint256,uint256)"),
+    ("unknown", "SharesMinted(uint256,uint256,uint256,uint256,uint256[])"),
+    ("unknown", "IndexMint(address,bytes32,address,address,uint256,uint256,uint256,uint256,uint256)"),
+    ("unknown", "IndexFeesTaken(address,bytes32,bool,uint256,uint256)"), ("unknown", "HookFee(bytes32,address,uint128,uint128)"),
+    ("unknown", "ClaimRewards(uint256,uint256)"), ("unknown", "BuyItem(uint256,address,uint256)"),
+    ("unknown", "Swap(address,address,uint256,uint256,uint256)"), ("unknown", "Swapped(address,address,address,uint256,uint256,address)"),
+    ("unknown", "Swap(address,address,int256,int256,uint160,uint128,int24,uint24,uint24)"),
+    ("unknown", "PoolSwap(address,address,(uint256,bool,bool,int32),uint256,uint256)"),
+    ("unknown", "LegFilled(address,address,bytes32,bool,uint256,uint256,uint256,uint8)"),
+    ("unknown", "FeesGenerated(uint256,uint256)"), ("unknown", "BinSwapped(int256,uint256,uint256)"),
+    ("unknown", "ALTBCCurveState((uint256,uint256,uint256,uint256,uint256,uint256,uint256),uint256)"),
+    ("unknown", "BridgedWithdrawal(address,address,uint256,string)"), ("unknown", "MagicSpendWithdrawal(address,address,uint256,uint256)"),
+    ("unknown", "WinRecycled(uint256,address,uint256,address,uint256)"), ("unknown", "ReceiveEth(address,uint256)"),
+    ("unknown", "Swap(address,(address,address,uint24,int24,address),bytes32,(bool,int256,uint160),int128,int128,bytes)"),
+    ("unknown", "Collect(uint256,address,uint256,uint256)"), ("unknown", "Deposit(address,address,uint256,uint256)"),
+    ("unknown", "Withdraw(address,address,address,uint256,uint256)"),
+    ("unknown", "UserOperationEvent(bytes32,address,address,uint256,bool,uint256,uint256)"),
+    ("unknown", "HookSwap(bytes32,address,int128,int128,uint128,uint128)"))}
+USER_OPERATION_EVENT = T("UserOperationEvent(bytes32,address,address,uint256,bool,uint256,uint256)")
+HOOK_SWAP = T("HookSwap(bytes32,address,int128,int128,uint128,uint128)")
+COLLECT = T("Collect(uint256,address,uint256,uint256)")
+DEPOSIT_4626, WITHDRAW_4626 = T("Deposit(address,address,uint256,uint256)"), T("Withdraw(address,address,address,uint256,uint256)")
+SKIP = de.NEUTRAL | set(de.SWAP_KINDS) | set(de.VAULT_SWAP_KINDS)
+# FRAME_TEXT 중 검증기가 조건을 확인했을 때만(known_side) 맞는 설명: 값 0 조건, 같은 풀 스왑과 함께 나올 때
+CONDITIONAL = set(de.KNOWN_SIDE_ZERO_WORD) | set(de.ALTBC_FRAMES) | {de.BIN_SWAPPED}
+# 검증기가 같은 거래의 다른 로그를 되풀이한다고 확인한 것(de.RESTATING_LOGS)의 설명
+RESTATING_TEXT = {de.NPM_COLLECT: ("Collect", "Collect — 같은 거래의 풀 Collect 와 같은 금액"),
+                  de.GAUGE_WITHDRAW: ("Withdraw", "Withdraw — 게이지가 포지션 NFT 를 돌려준 기록 (NFT 이동과 같음)"),
+                  de.FEE_ACCRUED: ("FeeAccrued", "FeeAccrued — 수수료 배분 기록 (맡겨 둔 잔고가 새로 생긴 금액과 같음)"),
+                  de.HOOK_FEE: ("HookFee", "HookFee — 훅 수수료 기록 (맡겨 둔 잔고가 새로 생긴 금액과 같음)")}
+
+
+def short_units(raw, decimals):
+    """화면의 rvShort 와 같은 규칙: 정수부 + 소수부(정수부가 있으면 합쳐 6자리, 없으면 앞 0 뒤 4자리, 뒤 0 제거, 자르기)."""
+    s = str(int(raw)).lstrip("-")
+    p = s.rjust(decimals + 1, "0")
+    ip, fp = p[:len(p) - decimals], (p[len(p) - decimals:].rstrip("0") if decimals else "")
+    lead = len(ip.lstrip("0"))
+    f = fp[:max(0, 6 - lead) if lead else len(fp) - len(fp.lstrip("0")) + 4].rstrip("0")
+    return ("-" if str(raw).startswith("-") else "") + f"{int(ip):,}" + ("." + f if f else "")
+
+
+def amount_text(raw, token, meta):
+    """원시 수량 -> 'USDC 9.913'. 토큰 정보가 없으면 '0x1234…abcd 원시 123'."""
+    info = (meta(token) if token is not None else None) or {}
+    if info.get("decimals") is None:
+        return f"{SHORT(token)} 원시 {raw}" if token else f"원시 {raw}"
+    return f"{info.get('symbol') or SHORT(token)} {short_units(raw, info['decimals'])}"
+
+
+def list_text(items, limit=3):
+    """'A, B, C 외 N개'"""
+    items = list(dict.fromkeys(items))
+    return ", ".join(items[:limit]) + (f" 외 {len(items) - limit}개" if len(items) > limit else "")
+
+
+KIND_TEXT = {"flash": "플래시론 기록", "liquidation": "청산 기록", "lending": "대출·보상 기록", "liquidity": "유동성 기록"}
+
+
+def liquidity_text(name):
+    n = (name or "").lower()
+    return ("수수료 회수 기록" if "collect" in n else "유동성 회수 기록" if "burn" in n or "decrease" in n else
+            "유동성 추가 기록" if "mint" in n or "increase" in n else "유동성 기록")
+
+
+def notes(receipt, c, decoded, meta, m, value_wei=0):
+    """토큰 이동(ERC-20 Transfer, WETH 감싸기)·풀 동기화·승인·해석한 스왑 로그가 아닌 로그마다 (kind, 이름, 한 줄 설명).
+    kind 는 memo·frame·offledger·liquidity·lending·flash·liquidation·matched(뜻은 모르지만 값이 이 거래의 토큰 이동 금액과
+    같다)·unknown. 같은 kind 와 같은 이름(형식)은 한 줄로 묶고 개수(count)를 센다; offledger 는 이동마다 한 줄. 문장은
+    짧게 '이름 — 확인한 사실'. 형식 번호(topic0)는 forms 에만 둔다. Transfer 로그 밖의 잔고 이동(ERC-6909·ERC-1155·ERC-721, ETH)은
+    그래프에 쓸 값(from, to, 토큰 또는 id, 원시 수량, 자릿수)을 offledger 에 한 줄씩 싣는다.
+    -> (묶음 목록, offledger 목록)."""
+    transfers = c["transfers"]
+    side = {k["log_index"]: k["name"] for k in c["known_side"]}
+    bucket = {x["log_index"]: (b, x.get("name")) for b in ("liquidity", "lending", "flash", "liquidation") for x in c[b]}
+    nonerc = {x["log_index"] for x in c["non_erc20_transfer"]}
+    swap_logs = {x["log_index"] for x in c["swap_logs"] + c["vault_swap_logs"] + c["altbc_swap_logs"] + c["pool_swap_logs"]}
+    done = {s["log_index"] for s in decoded}
+    sent = lambda **want: [t for t in transfers if all(t[k] == v for k, v in want.items())]
+    addr = lambda w: "0x%040x" % w
+    groups, off = {}, []
+    for log in receipt["logs"]:
+        topics = [t.lower() for t in log["topics"]]
+        head, i, emitter = (topics[0] if topics else None), de.integer(log["logIndex"]), log["address"].lower()
+        if i in done or i in swap_logs or (head in SKIP and i not in nonerc and i not in bucket):
+            continue  # 해석 못 한 스왑 로그는 undecoded_swaps 에 따로 있다
+        try:
+            w = de.words(log["data"])
+        except ValueError:
+            w = []
+        kind, name, text = "unknown", None, None
+        if head in FRAME_TEXT and (i in side or head not in CONDITIONAL):
+            kind, name, text = FRAME_TEXT[head]
+        elif i in side and head == de.V4_HOOK_SWAP:
+            kind, name, text = "memo", "Swap (V4 훅)", "Swap (V4 훅) — 같은 거래의 스왑과 같은 금액"
+        elif i in side and head == de.LEG_FILLED:
+            kind, name, text = "memo", "LegFilled", "LegFilled — 같은 거래의 스왑과 같은 금액"
+        elif i in side and head in RESTATING_TEXT:
+            kind, (name, text) = "memo", RESTATING_TEXT[head]
+        elif i in side and head == de.BRIDGED_WITHDRAWAL:
+            kind, name = "memo", "BridgedWithdrawal"
+            text = f"지급 기록 — {amount_text(w[2], addr(w[1]), meta)} 을 {SHORT(addr(w[0]))} 에 보냄 (토큰 이동과 같은 금액)"
+        elif i in side and head == de.MAGIC_SPEND_WITHDRAWAL:
+            kind, name = "memo", "MagicSpendWithdrawal"
+            text = (f"인출 기록 — {amount_text(w[0], de.address_topic(topics[2]), meta)} 을 {SHORT(de.address_topic(topics[1]))} 에 "
+                    "내줌 (토큰 이동과 같은 금액)")
+        elif i in side and head == de.WIN_RECYCLED:
+            token = sent(recipient=de.address_topic(topics[2]), amount=w[0])[0]["token"]
+            kind, name = "memo", "WinRecycled"
+            text = (f"지급 기록 — {amount_text(w[0], token, meta)} 을 {SHORT(de.address_topic(topics[2]))} 에, "
+                    f"{amount_text(w[2], token, meta)} 을 {SHORT(addr(w[1]))} 에 보냄 (토큰 이동과 같은 금액)")
+        elif head == de.MAGIC_SPEND_WITHDRAWAL and len(topics) == 3 and len(w) == 2 and de.address_topic(topics[2]) in NATIVE_MARKERS:
+            dst = de.address_topic(topics[1])
+            kind, name = "offledger", "MagicSpendWithdrawal"
+            text = f"{amount_text(w[0], de.ZERO, meta)} 이동으로 보임 (확인 못 함)"
+            off.append(dict(i=i, standard="ETH", emitter=m(emitter), sender=m(emitter), recipient=m(dst), token=de.ZERO, id=None,
+                            raw=str(w[0]), decimals=18))
+        elif head == ERC6909 and len(topics) == 4 and len(w) == 2:
+            token = de.address_topic(topics[3]) if int(topics[3], 16) >> 160 == 0 else None
+            src, dst = de.address_topic(topics[1]), de.address_topic(topics[2])
+            kind, name = "offledger", "Transfer (ERC-6909)"
+            amt = amount_text(w[1], token, meta) if token else f"알 수 없는 토큰 {w[1]}"
+            text = ((f"{amt} 가 {SHORT(dst)} 몫의 맡겨 둔 잔고로 새로 생김" if src == de.ZERO else
+                     f"{amt} 가 {SHORT(src)} 몫의 맡겨 둔 잔고에서 사라짐" if dst == de.ZERO else
+                     f"{amt} 맡겨 둔 잔고가 {SHORT(src)} → {SHORT(dst)} 로 옮겨짐") + " (토큰 이동 기록에는 없음)")
+            off.append(dict(i=i, standard="ERC-6909", emitter=m(emitter), sender=m(src), recipient=m(dst), token=m(token) if token else None,
+                            id=str(int(topics[3], 16)), raw=str(w[1]), decimals=((meta(token) or {}).get("decimals") if token else None)))
+        elif head == ERC1155_ONE and len(topics) == 4 and len(w) == 2:
+            src, dst = de.address_topic(topics[2]), de.address_topic(topics[3])
+            kind, name = "offledger", "TransferSingle (ERC-1155)"
+            what = f"토큰 번호 {str(w[0])[:8]}{'…' if len(str(w[0])) > 8 else ''} {w[1]}개"
+            text = ((f"{what} 가 {SHORT(dst)} 에게 새로 생김" if src == de.ZERO else f"{what} 가 {SHORT(src)} 에게서 사라짐" if dst == de.ZERO
+                     else f"{what} 를 {SHORT(src)} → {SHORT(dst)}") + " (토큰 이동 기록에는 없음)")
+            off.append(dict(i=i, standard="ERC-1155", emitter=m(emitter), sender=m(src), recipient=m(dst), token=None, id=str(w[0]),
+                            raw=str(w[1]), decimals=None))
+        elif i in nonerc and head == de.TRANSFER and len(topics) == 4:
+            src, dst = de.address_topic(topics[1]), de.address_topic(topics[2])
+            kind, name = "offledger", "Transfer (ERC-721)"
+            nft = f"NFT #{int(topics[3], 16)}"
+            text = (f"{nft} 이 {SHORT(dst)} 에게 새로 생김" if src == de.ZERO else f"{nft} 이 {SHORT(src)} 에게서 사라짐" if dst == de.ZERO
+                    else f"{nft} 를 {SHORT(src)} → {SHORT(dst)}")
+            off.append(dict(i=i, standard="ERC-721", emitter=m(emitter), sender=m(src), recipient=m(dst), token=m(emitter),
+                            id=str(int(topics[3], 16)), raw="1", decimals=0))
+        elif i in bucket:
+            kind, name = bucket[i][0], (bucket[i][1] or "").split("(")[0] or None
+            text = liquidity_text(bucket[i][1]) if kind == "liquidity" else KIND_TEXT[kind]
+        elif head == USER_OPERATION_EVENT and len(w) == 4:
+            kind, name = "memo", "UserOperationEvent"
+            text = f"UserOperationEvent — 가스비 {amount_text(w[2], de.ZERO, meta)} 정산 (예치금에서 나감)"
+        elif head == HOOK_SWAP and len(w) == 4:
+            kind, name = "memo", "HookSwap"
+            text = "HookSwap — 훅이 처리한 풀 스왑 기록 (토큰 확인 못 함)"
+        elif head == COLLECT and len(topics) == 2 and len(w) == 3 and any(w[1:]) and all(
+                not a or sent(recipient=addr(w[0]), amount=a) for a in w[1:]):
+            kind, name, text = "liquidity", "Collect", "수수료 회수 기록"
+        elif head in (DEPOSIT_4626, WITHDRAW_4626) and len(w) == 2 and sent(amount=w[0]):
+            kind, name = "lending", "Deposit" if head == DEPOSIT_4626 else "Withdraw"
+            text = f"금고 {'예치' if head == DEPOSIT_4626 else '인출'} 기록"
+        elif head == RECEIVE_ETH and len(topics) == 2 and len(w) == 1:
+            kind, name = "offledger", "ReceiveEth"
+            text = f"{amount_text(w[0], de.ZERO, meta)} 이동으로 보임 (확인 못 함)"
+            off.append(dict(i=i, standard="ETH", emitter=m(emitter), sender=m(de.address_topic(topics[1])), recipient=m(emitter),
+                            token=de.ZERO, id=None, raw=str(w[0]), decimals=18))
+        if text is None:  # 이름만 알거나 이름도 없는 형식: 값이 이 거래의 Transfer 금액과 같으면 matched, 아니면 unknown
+            kind, name = NAMED.get(head, ("unknown", None))
+            values = [int(t, 16) for t in topics[1:]] + w
+            same = [amount_text(v, t["token"], meta) for v in dict.fromkeys(values) if v >= 10**4 for t in sent(amount=v)[:1]]
+            label = name or "이름 없는 기록"
+            if kind == "lending":
+                text = f"{label} — 대출·보상 기록"
+            elif same:
+                kind, text = "matched", f"{label} — 토큰 이동과 같은 금액 ({list_text(same)})"
+            else:
+                text = f"{label} — 무엇인지 확인 못 함"
+        key = (kind, text) if kind in ("offledger", "liquidity", "lending", "flash", "liquidation") else (kind, name or head)
+        g = groups.setdefault(key, dict(kind=kind, name=name, count=0, i=[], texts=[], forms=[]))
+        g["count"] += 1
+        g["i"].append(i)
+        if not g["texts"]:
+            g["texts"].append(text)
+        if head and head not in g["forms"]:
+            g["forms"].append(head)
+    return sorted(groups.values(), key=lambda g: g["i"][0]), off
+
+
+def item(verifier, tx_hash, private=frozenset(), meta=lambda token: None):
+    """거래 하나의 해석 자료 (판정 없음). -> (자료, 쓰인 토큰 집합, 나온 주소 집합). 토큰 정보는 build 가 모은다
+    (meta: 설명 문장에 쓸 토큰 정보, 없으면 원시 단위로 쓴다)."""
     src, m = verifier.src, masker(private)
     receipt = src.call("eth_getTransactionReceipt", [tx_hash])
     block = integer(receipt["blockNumber"])
@@ -205,8 +460,13 @@ def item(verifier, tx_hash, private=frozenset()):
     success = integer(receipt["status"]) == 1
     c = de.classify_logs(receipt["logs"])
     swaps, errors = verifier.decode_swaps(c) if success else ([], [])
+    if success:  # 검증기와 같은 순서: 풀 키를 못 읽은 V4 스왑은 Transfer 로, 그다음 ALTBC·그 밖의 풀 스왑
+        swaps, errors = verifier.v4_swaps_from_transfers(c, swaps, errors)
+    altbc, aerrors = verifier.decode_altbc_swaps(c) if success else ([], [])
+    pool, perrors = verifier.decode_pool_swaps(c) if success else ([], [])
     vault, verrors = verifier.decode_vault_swaps(c) if success else ([], [])
-    swaps = sorted(swaps + vault, key=lambda s: s["log_index"])
+    swaps, verrors = sorted(swaps + altbc + pool + vault, key=lambda s: s["log_index"]), aerrors + perrors + verrors
+    groups, offledger = notes(receipt, c, swaps, meta, m, integer(tx["value"]))
     tokens = {t["token"] for t in c["transfers"]} | {s[k] for s in swaps for k in ("token_in", "token_out")}
     sender, called = receipt["from"].lower(), (receipt.get("to") or "").lower()
     net = Counter()
@@ -229,9 +489,11 @@ def item(verifier, tx_hash, private=frozenset()):
         undecoded_swaps=[dict(i=e["log_index"], kind=e["kind"]) for e in errors + verrors],
         events=dict(liquidation=[x["name"] for x in c["liquidation"]], flash=[x["name"] for x in c["flash"]],
                     liquidity=[x["name"] for x in c["liquidity"]], lending=[x["name"] for x in c["lending"]],
-                    unidentified=len(c["unidentified"]), non_erc20_transfer=len(c["non_erc20_transfer"]),
+                    unidentified=len(c["unidentified"]),
+                    non_erc20_transfer=len(c["non_erc20_transfer"]),
                     logs=len(receipt["logs"])),
         sender_net=[dict(token=m(t), raw=str(v)) for t, v in sorted(net.items()) if v],
+        notes=groups, offledger=offledger,
     ), tokens, seen
 
 
@@ -292,14 +554,31 @@ def build(data, src, seed=SEED, progress=print):
     na = [e["tx_hash"].lower() for e in episodes if e["status"] == "not_arbitrage"]  # 영수증은 기존 캐시에서 읽는다 (오프라인)
     swaps = {h: swap_count(r) for h, r in model_compare.receipts(data, na).items()}
     picked, layers = choose(episodes, ranking["rows"], swaps, seed)
+    suggest_path = d / "direct_evidence" / SUGGEST_RUN / "results.json"
+    current = json.loads(suggest_path.read_text(encoding="utf-8"))
+    extra, layers[NEW_LAYER] = choose_new(episodes, current["episodes"], picked, seed)
+    main_ids = len(picked)
+    picked = picked + extra  # 기존 118건의 순서·번호는 그대로, 새 항목은 뒤에 이어 붙인다
     # 무작위 300개 주소는 공개 대상이다. 대조군과 겹치는 주소를 가리면 가린 표시가 오히려 대조군임을 드러낸다
     public = {l.strip().lower() for l in (d / "random300" / "addresses.txt").read_text().splitlines() if l.strip()}
     private = private_addresses(data) - public
     verifier = de.Verifier(src, TO_BLOCK)
-    ids = {h: f"RV{i:03d}" for i, h in enumerate(sorted(c["tx_hash"] for c in picked), start=1)}  # 화면 순서와 무관한 번호
+    metas = {}
+
+    def meta_of(token):  # 설명 문장의 토큰 정보. 캐시에 없으면(오프라인) 원시 단위로 쓴다
+        if token not in metas:
+            try:
+                metas[token] = token_meta(src, token)
+            except RuntimeError as e:
+                if not str(e).startswith("Offline cache miss"):
+                    raise
+                metas[token] = None
+        return metas[token]
+    ids = {h: f"RV{i:03d}" for i, h in enumerate(sorted(c["tx_hash"] for c in picked[:main_ids]), start=1)}  # 화면 순서와 무관한 번호
+    ids.update({h: f"RV{i:03d}" for i, h in enumerate(sorted(c["tx_hash"] for c in extra), start=main_ids + 1)})   # 추가 층은 RV119 부터
     items, key, tokens, seen = [], [], set(), set()
     for i, c in enumerate(picked, start=1):
-        it, toks, addrs = item(verifier, c["tx_hash"], private)
+        it, toks, addrs = item(verifier, c["tx_hash"], private, meta_of)
         tokens |= toks
         seen |= addrs
         num = f"R{i:02d}"
@@ -315,8 +594,9 @@ def build(data, src, seed=SEED, progress=print):
     review = dict(
         version=VERSION, seed=seed, n=len(items), guide_version=rl.GUIDE_VERSION,
         columns=list(rl.COLUMNS), labels=list(rl.LABELS),
-        sampling=dict(population=f"무작위 300개 주소의 거래 {len(episodes):,}건 (검증기 v2 결과)",
+        sampling=dict(population=f"무작위 300개 주소의 거래 {len(episodes):,}건 (검증기 v2 결과, 추가 층은 새 결과)",
                       rule=f"여러 조건으로 나눈 묶음에서 무작위·순위 순으로 골랐습니다. 일부 묶음은 송신 주소 하나에서 최대 {PER_SENDER}건까지만 골랐습니다. "
+                           f"여기에 새 결과에서 새로 통과한 거래 {layers[NEW_LAYER]['pool']}건 중 {layers[NEW_LAYER]['picked']}건을 무작위로 골랐고, 그중 {layers[NEW_LAYER]['already_in_main']}건은 이미 목록에 있던 거래입니다. "
                            "어느 거래가 어느 묶음인지는 검토가 끝날 때까지 적지 않습니다. 검증기의 판단은 거래 화면에 '프로그램의 제안'으로 보여 줍니다"),
         tokens=meta, items=items,
         source=dict(inputs=dict(results=ev.sha256_file(results_path), ranking=ev.sha256_file(ranking_path)), to_block=TO_BLOCK,
@@ -324,12 +604,15 @@ def build(data, src, seed=SEED, progress=print):
     )
     sheet = [dict(n=k["n"], id=k["id"], tx_hash=k["tx_hash"], block=x["block"], basescan_url=f"https://basescan.org/tx/{k['tx_hash']}",
                   label="", liquidation="", flash_loan="", note="", labeler="") for k, x in zip(key, items)]
-    episode = {e["tx_hash"].lower(): e for e in episodes}
-    suggestions = dict(version=SUGGESTIONS_VERSION, verifier=results["verifier"], guide_version=rl.GUIDE_VERSION, gates=list(GATES),
+    episode = {e["tx_hash"].lower(): e for e in current["episodes"]}
+    suggestions = dict(version=SUGGESTIONS_VERSION, verifier=current["verifier"], guide_version=rl.GUIDE_VERSION, gates=list(GATES),
                        items={h: suggestion(episode[h], private) for h in sorted(c["tx_hash"] for c in picked)},
-                       source=dict(results=ev.sha256_file(results_path), to_block=results["to_block"]))
+                       source=dict(results=ev.sha256_file(suggest_path), to_block=current["to_block"]))
+    for it in items:  # 못 푼 기록이 남은 판단 불가(보류)는 검토 목록에서 뺀다. 항목은 지우지 않고 표시만 한다
+        if suggestions["items"][it["tx"]]["status"] == "hold" and any(g["kind"] == "unknown" for g in it["notes"]):
+            it["excluded"] = True
     return review, key, sheet, dict(layers=layers, population=len(episodes), senders={
-        g: len({k["sender"] for k in key if k["layer"] == g}) for g, _ in LAYERS}, masked_private=masked,
+        g: len({k["sender"] for k in key if k["layer"] == g}) for g in [l for l, _ in LAYERS] + [NEW_LAYER]}, masked_private=masked,
         ranking_version=ranking["version"]), suggestions
 
 
