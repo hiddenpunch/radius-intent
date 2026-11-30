@@ -160,7 +160,9 @@ function rvGraphHtml(it, sg) {
 const RV_T = { PW: 190, TGAP: 130, MAXT: 6 };
 function rvMoveGraphHtml(it) {
   const { NH, PAD, SEP } = RV_G, { PW, TGAP, MAXT } = RV_T, avail = rvGraphWidth(), tone = 'plain', ZERO = '0x0000000000000000000000000000000000000000';
-  const all = it.transfers, rel = all.filter(t => [t.sender, t.recipient].some(a => a === it.sender || a === it.to)).slice(0, MAXT), rest = all.length - rel.length, off = it.offledger || [];
+  // 보낸 쪽이 낀 이동을 먼저, 자리가 남으면 나머지 이동도 그린다 (대납 거래는 보낸 사람이 이동에 끼지 않는다)
+  const all = it.transfers, near = t => [t.sender, t.recipient].some(a => a === it.sender || a === it.to);
+  const rel = [...all.filter(near), ...all.filter(t => !near(t))].slice(0, MAXT), rest = all.length - rel.length, off = it.offledger || [];
   const head = `<p style="margin:0 0 8px;font-size:13.5px">${all.length ? `스왑 없음 · 토큰 이동 ${nf(all.length)}번` : off.length ? '스왑 없음' : '스왑·토큰 이동 없음'}${off.length ? `${all.length ? ' · ' : ' · '}장부 밖 이동 ${nf(off.length)}번` : ''}</p>`;
   const more = rest ? `<p class="note" style="margin:6px 0 0">그 밖의 이동 ${nf(rest)}건</p>` : '';
   // 선: 보통 이동은 실선, Transfer 로그 밖의 이동(장부 밖)은 점선. 장부 밖 이동의 토큰은 token, 없으면 id 를 줄여 쓴다

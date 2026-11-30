@@ -184,13 +184,13 @@ const tick = () => new Promise(r => setTimeout(r, 0));
       assert(g.includes('<title>') && (g.match(/<rect [^>]*fill="transparent"><title>[^<]*로그 #\d+ · /g) || []).length === legs, `${it.n} arrow tooltips`);
       assert(!text(g).includes('번 교환') && !text(g).includes('읽지 못한 기록') && !text(g).includes('로 시작해') && !g.includes('rx="14"'), `${it.n} no conclusion line`);
     } else {
-      const tn = it.transfers.filter(t => [t.sender, t.recipient].some(a => a === it.sender || a === it.to)).length, gt = text(g.replace(/<title>[^<]*<\/title>/g, ''));
+      const tn = it.transfers.length, near = t => [t.sender, t.recipient].some(a => a === it.sender || a === it.to), gt = text(g.replace(/<title>[^<]*<\/title>/g, ''));
       assert.equal((g.match(/<line /g) || []).length, Math.min(6, tn) + it.offledger.length, `${it.n} move edges`);
       const nof = it.offledger.length, gs = text(g.slice(0, g.includes('<div id="rv-notes"') ? g.indexOf('<div id="rv-notes"') : g.length).replace(/<title>[^<]*<\/title>/g, ''));   // 그래프 부분의 글만
       assert(gt.includes(it.transfers.length ? `스왑 없음 · 토큰 이동 ${it.transfers.length}번` : nof ? '스왑 없음' : '스왑·토큰 이동 없음') && gt.includes(nof ? `장부 밖 이동 ${nof}번` : '스왑') && !gt.includes('둥근 칸') && !gt.includes('읽지 못한'), `${it.n} move line`);
       // 장부 밖 이동은 같은 그래프의 점선 화살표 (그 밖의 선은 실선), 0x0 주소는 '새로 생김'·'사라짐'
       assert.equal((g.match(/stroke-dasharray="5 4"/g) || []).length, nof, `${it.n} dashed offledger arrows`);
-      const ln = [...it.transfers.filter(t => [t.sender, t.recipient].some(a => a === it.sender || a === it.to)).slice(0, 6), ...it.offledger];
+      const ln = [...[...it.transfers.filter(near), ...it.transfers.filter(t => !near(t))].slice(0, 6), ...it.offledger];   // 보낸 쪽이 낀 이동 먼저, 나머지도 그린다 (대납 거래)
       assert.equal(ln.filter(o => /^0x0+$/.test(o.sender)).length, (gs.match(/새로 생김/g) || []).length, `${it.n} 새로 생김`);
       assert.equal(ln.filter(o => /^0x0+$/.test(o.recipient)).length, (gs.match(/사라짐/g) || []).length, `${it.n} 사라짐`);
       assert(!/0x0000/.test(gs), `${it.n} no raw zero address`);
