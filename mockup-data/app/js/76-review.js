@@ -162,7 +162,7 @@ function rvGraphHtml(it, sg) {
       const d = BigInt(sw[sw.length - 1].raw_out) - BigInt(sw[0].raw_in), dec = rvTokMeta(sw[0].token_in).decimals, sym = rvClip(rvTokName(sw[0].token_in), 10);
       // 보낸 쪽의 다른 토큰 증감(출발 토큰은 위 줄과 헷갈리니 뺀다): 최대 3줄, 넘으면 `외 N개`
       const oth = it.sender_net.filter(n => n.token !== sw[0].token_in && BigInt(n.raw) !== 0n);
-      const orows = oth.slice(0, 3).map(n => { const v = BigInt(n.raw); return [v > 0n ? '남은 것' : '보탠 것', `${v > 0n ? '+' : '−'}${rvShort((v < 0n ? -v : v).toString(), rvTokMeta(n.token).decimals)} ${rvClip(rvTokName(n.token), 10)}`, 0]; });
+      const orows = oth.slice(0, 3).map(n => { const v = BigInt(n.raw); return [v > 0n ? '남은 것' : '더 넣은 것', `${v > 0n ? '+' : '−'}${rvShort((v < 0n ? -v : v).toString(), rvTokMeta(n.token).decimals)} ${rvClip(rvTokName(n.token), 10)}`, 0]; });
       if (oth.length > 3) orows.push(['', `외 ${oth.length - 3}개`, 0]);
       const tot = rvTotal(it, sw[0].token_in, d, oth);
       const totRow = tot === null ? ['', '합칠 수 없음 — 이 거래 안에 환산할 가격이 없음', 0] : ['합치면', `약 ${tot.text} ${sym}${tot.verdict ? ` · ${tot.verdict[0]}` : ''}`, 1, tot.verdict];
