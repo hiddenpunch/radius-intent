@@ -196,13 +196,23 @@ class PureTest(unittest.TestCase):
         groups, off = ri.notes(r, de.classify_logs(logs), [], meta, ri.masker({BOT}))
         self.assertEqual([(g["kind"], g["name"], g["count"], g["i"]) for g in groups],
                          [("memo", "BridgedWithdrawal", 1, [2]), ("offledger", "Transfer (ERC-6909)", 1, [3]),
-                          ("frame", "BeforeExecution", 2, [4, 5]), ("unknown", None, 1, [6]), ("unknown", "BridgedWithdrawal", 1, [7])])
-        self.assertEqual(groups[0]["texts"], [f"지급 기록 — ONE 9.913043 을 {B[:6]}…{B[-4:]} 에 보냈다는 컨트랙트 자체 기록 (같은 금액 Transfer 있음)"])
-        self.assertEqual(groups[3]["texts"], ["이름 없는 기록 (0xabababab) — 이 거래의 Transfer 금액과 같은 값: ONE 9.913043; 값에 든 주소: 토큰 ONE; "
-                                              "호출 대상 컨트랙트가 남긴 기록"])
-        self.assertEqual(groups[4]["texts"], ["이름은 BridgedWithdrawal, 값의 뜻은 확인 못 함 — 값에 든 주소: 토큰 ONE"])  # 금액이 안 맞으면 이름과 사실만
+                          ("frame", "BeforeExecution", 2, [4, 5]), ("matched", None, 1, [6]), ("unknown", "BridgedWithdrawal", 1, [7])])
+        self.assertEqual(groups[0]["texts"], [f"지급 기록 — ONE 9.91304 을 {B[:6]}…{B[-4:]} 에 보냄 (토큰 이동과 같은 금액)"])
+        self.assertEqual(groups[1]["texts"], [f"ONE 0.02289 가 {BOT[:6]}…{BOT[-4:]} 몫의 맡겨 둔 잔고로 새로 생김 (토큰 이동 기록에는 없음)"])
+        self.assertEqual(groups[2]["texts"], ["BeforeExecution — 묶음 실행 시작 표시"])
+        self.assertEqual(groups[3]["texts"], ["이름 없는 기록 — 토큰 이동과 같은 금액 (ONE 9.91304)"])   # 값이 Transfer 금액과 같으면 matched
+        self.assertEqual(groups[4]["texts"], ["BridgedWithdrawal — 무엇인지 확인 못 함"])             # 금액이 안 맞으면 이름과 확인 못 함만
+        self.assertEqual(groups[3]["forms"], ["0x" + "ab" * 32])
+        banned = ("Transfer", "ERC-6909", "topic", "0x0000", "0xabab")  # 문장에는 형식 번호·전문 용어·영(零) 주소를 쓰지 않는다
+        self.assertFalse([t for g in groups if g["kind"] != "frame" for t in g["texts"] if any(x in t.replace("토큰 이동과", "") for x in banned)])
         self.assertEqual(off, [dict(i=3, standard="ERC-6909", emitter=de.V4_POOL_MANAGER, sender=de.ZERO, recipient=BOT[:6] + "…" + BOT[-4:],
                                     token=TOK1, id=str(int(TOK1, 16)), raw="22892", decimals=6)])  # 비공개 주소는 가린다
+
+    def test_short_units_follows_screen_rule(self):
+        # 화면의 rvShort 와 같은 자릿수: 정수부가 있으면 합쳐 6자리, 없으면 앞 0 뒤 4자리, 자르기
+        for raw, dec, want in (("181031135513582634", 18, "0.181"), ("9913043", 6, "9.91304"), ("22892", 6, "0.02289"),
+                               ("9900000000000", 18, "0.0000099"), ("1234567890", 6, "1,234.56"), ("0", 6, "0"), ("-85850530284716164", 18, "-0.08585")):
+            self.assertEqual(ri.short_units(raw, dec), want, (raw, dec))
 
     def test_failed_transaction_has_no_swaps(self):
         a = answers()
@@ -258,7 +268,7 @@ class ItemsFileTest(unittest.TestCase):
             self.assertEqual(set(i), {"n", "id", "tx", "block", "tx_index", "time", "status", "sender", "to", "value_wei", "method",
                                       "gas", "transfers", "swaps", "undecoded_swaps", "events", "sender_net", "notes", "offledger"})
             for g in i["notes"]:
-                self.assertIn(g["kind"], ("memo", "frame", "offledger", "liquidity", "lending", "flash", "liquidation", "unknown"))
+                self.assertIn(g["kind"], ("memo", "frame", "offledger", "liquidity", "lending", "flash", "liquidation", "matched", "unknown"))
                 self.assertEqual((g["count"], len(set(g["i"]))), (len(g["i"]), len(g["i"])))
             for o in i["offledger"]:
                 self.assertEqual(set(o), {"i", "standard", "emitter", "sender", "recipient", "token", "id", "raw", "decimals"})

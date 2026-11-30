@@ -206,26 +206,26 @@ NATIVE_MARKERS = (de.ZERO, "0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee")
 # (검증기 분류 또는 검증된 소스의 정의), unknown(무엇인지 확인 못 함). 값까지 대조한 것만 구체적으로 쓰고, 이름만 아는
 # 것은 "이름은 X, 값의 뜻은 확인 못 함" 으로 쓴다. 이름은 컨트랙트가 붙인 것이라 판정이 아니다.
 FRAME_TEXT = {T(s): (k, s.split("(")[0], text) for k, s, text in (
-    ("frame", "BeforeExecution()", "실행 틀 — 4337 묶음 실행이 시작됐다는 표시. 금액 없음"),
-    ("frame", "ExecutionFromModuleSuccess(address)", "실행 틀 — Safe 지갑의 모듈 호출이 성공했다는 표시. 금액 없음"),
-    ("frame", "SafeModuleTransaction(address,address,uint256,bytes,uint8)", "실행 틀 — Safe 지갑이 모듈 요청으로 호출을 실행했다는 기록. 함께 보낸 ETH 0"),
-    ("frame", "UserOperationSponsored(bytes32,uint128,address)", "실행 틀 — 수수료 대납(페이마스터) 기록. 사용자가 낸 금액 0"),
-    ("frame", "UserOperationSponsored(bytes32,address,uint8,address,uint256,uint256)", "실행 틀 — 수수료 대납(페이마스터) 기록. 사용자가 낸 토큰 0"),
-    ("frame", "MetadataUpdate(uint256)", "실행 틀 — NFT 정보가 바뀌었다는 알림. 금액 없음"),
-    ("frame", "Settled()", "실행 틀 — 결제 대행 컨트랙트의 정산 완료 표시. 값 없음"),
-    ("frame", "PriceRead(address,bytes32)", "가격 조회 표시 — 오라클 가격을 읽었다는 기록. 금액 없음"),
-    ("frame", "ObservationRecorded(address,uint16,uint48)", "가격 관측 기록 — 풀 가격을 적어 뒀다는 표시. 금액 없음"),
-    ("frame", "AccountDeployed(bytes32,address,address,address)", "지갑 생성 기록 — 4337 진입점이 새 스마트 지갑을 배포. 금액 없음"),
-    ("frame", "AccountCreated(address,bytes[],uint256)", "지갑 생성 기록 — 지갑 공장이 새 스마트 지갑을 만듦. 금액 없음"),
-    ("frame", "AddOwner(uint256,bytes)", "지갑 주인 추가 기록. 금액 없음"),
-    ("frame", "ExecutedFromEntryPoint(address)", "실행 틀 — 4337 진입점에서 호출됨. 금액 없음"),
+    ("frame", "BeforeExecution()", "BeforeExecution — 묶음 실행 시작 표시"),
+    ("frame", "ExecutionFromModuleSuccess(address)", "ExecutionFromModuleSuccess — 지갑 호출 성공 표시"),
+    ("frame", "SafeModuleTransaction(address,address,uint256,bytes,uint8)", "SafeModuleTransaction — 지갑 호출 기록 (함께 보낸 ETH 0)"),
+    ("frame", "UserOperationSponsored(bytes32,uint128,address)", "UserOperationSponsored — 수수료 대납 기록 (사용자 부담 0)"),
+    ("frame", "UserOperationSponsored(bytes32,address,uint8,address,uint256,uint256)", "UserOperationSponsored — 수수료 대납 기록 (사용자 부담 0)"),
+    ("frame", "MetadataUpdate(uint256)", "MetadataUpdate — NFT 정보 갱신 알림"),
+    ("frame", "Settled()", "Settled — 정산 완료 표시"),
+    ("frame", "PriceRead(address,bytes32)", "PriceRead — 가격 조회 표시"),
+    ("frame", "ObservationRecorded(address,uint16,uint48)", "ObservationRecorded — 풀 가격 기록"),
+    ("frame", "AccountDeployed(bytes32,address,address,address)", "AccountDeployed — 새 지갑 생성 기록"),
+    ("frame", "AccountCreated(address,bytes[],uint256)", "AccountCreated — 새 지갑 생성 기록"),
+    ("frame", "AddOwner(uint256,bytes)", "AddOwner — 지갑 주인 추가 기록"),
+    ("frame", "ExecutedFromEntryPoint(address)", "ExecutedFromEntryPoint — 묶음 실행에서 호출됨"),
     ("frame", "ALTBCCurveState((uint256,uint256,uint256,uint256,uint256,uint256,uint256),uint256)",
-     "풀 상태 기록 — 같은 풀 스왑 뒤의 가격 곡선 상태. 토큰 이동 없음"),
-    ("memo", "FeesGenerated(uint256,uint256)", "풀 수수료 기록 — 같은 풀 스왑에서 생긴 수수료 몫. 토큰 이동 없음"),
-    ("memo", "BinSwapped(int256,uint256,uint256)", "스왑 세부 기록 — 같은 풀의 스왑을 가격 구간별로 나눠 적은 것 (풀 내부 단위). 토큰 이동 없음"),
-    ("frame", "MessageReceived(uint256,uint256,uint8)", "체인 간 메시지 받음 기록 — 메시지 번호와 종류만 있음. 금액 없음"),
-    ("frame", "MessageDispatched(uint256,uint256,uint8)", "체인 간 메시지 보냄 기록 — 메시지 번호와 종류만 있음. 금액 없음"),
-    ("lending", "BorrowRateUpdate(bytes32,uint256,uint256)", "대출 이자율 갱신 기록 — 금액 이동 없음"))}
+     "ALTBCCurveState — 풀 상태 기록 (토큰 이동 없음)"),
+    ("memo", "FeesGenerated(uint256,uint256)", "FeesGenerated — 풀 수수료 기록 (토큰 이동 없음)"),
+    ("memo", "BinSwapped(int256,uint256,uint256)", "BinSwapped — 같은 풀 스왑의 구간별 기록 (토큰 이동 없음)"),
+    ("frame", "MessageReceived(uint256,uint256,uint8)", "MessageReceived — 다른 체인 메시지 받음 표시"),
+    ("frame", "MessageDispatched(uint256,uint256,uint8)", "MessageDispatched — 다른 체인 메시지 보냄 표시"),
+    ("lending", "BorrowRateUpdate(bytes32,uint256,uint256)", "BorrowRateUpdate — 이자율 갱신 기록"))}
 # 검증된 소스(Sourcify)나 이름으로 정의만 아는 형식: 이름을 보여 주되 값의 뜻은 확인하지 않았다. kind 는 소스로 분류가 분명할 때만.
 NAMED = {T(s): (k, s.split("(")[0]) for k, s in (
     ("lending", "Allocate(bytes32,uint256,uint256)"), ("lending", "Allocate(address,address,uint256,bytes32[],int256)"),
@@ -266,18 +266,44 @@ SKIP = de.NEUTRAL | set(de.SWAP_KINDS) | set(de.VAULT_SWAP_KINDS)
 CONDITIONAL = set(de.KNOWN_SIDE_ZERO_WORD) | set(de.ALTBC_FRAMES) | {de.BIN_SWAPPED}
 
 
+def short_units(raw, decimals):
+    """화면의 rvShort 와 같은 규칙: 정수부 + 소수부(정수부가 있으면 합쳐 6자리, 없으면 앞 0 뒤 4자리, 뒤 0 제거, 자르기)."""
+    s = str(int(raw)).lstrip("-")
+    p = s.rjust(decimals + 1, "0")
+    ip, fp = p[:len(p) - decimals], (p[len(p) - decimals:].rstrip("0") if decimals else "")
+    lead = len(ip.lstrip("0"))
+    f = fp[:max(0, 6 - lead) if lead else len(fp) - len(fp.lstrip("0")) + 4].rstrip("0")
+    return ("-" if str(raw).startswith("-") else "") + f"{int(ip):,}" + ("." + f if f else "")
+
+
 def amount_text(raw, token, meta):
-    """원시 수량 -> 'USDC 9.913043'. 토큰 정보가 없으면 '원시 123 (토큰 0x1234…abcd)'."""
+    """원시 수량 -> 'USDC 9.913'. 토큰 정보가 없으면 '0x1234…abcd 원시 123'."""
     info = (meta(token) if token is not None else None) or {}
     if info.get("decimals") is None:
-        return f"원시 {raw} (토큰 {SHORT(token)})" if token else f"원시 {raw}"
-    value = format(Decimal(raw).scaleb(-info["decimals"]).normalize(), "f")
-    return f"{info.get('symbol') or SHORT(token)} {value}"
+        return f"{SHORT(token)} 원시 {raw}" if token else f"원시 {raw}"
+    return f"{info.get('symbol') or SHORT(token)} {short_units(raw, info['decimals'])}"
+
+
+def list_text(items, limit=3):
+    """'A, B, C 외 N개'"""
+    items = list(dict.fromkeys(items))
+    return ", ".join(items[:limit]) + (f" 외 {len(items) - limit}개" if len(items) > limit else "")
+
+
+KIND_TEXT = {"flash": "플래시론 기록", "liquidation": "청산 기록", "lending": "대출·보상 기록", "liquidity": "유동성 기록"}
+
+
+def liquidity_text(name):
+    n = (name or "").lower()
+    return ("수수료 회수 기록" if "collect" in n else "유동성 회수 기록" if "burn" in n or "decrease" in n else
+            "유동성 추가 기록" if "mint" in n or "increase" in n else "유동성 기록")
 
 
 def notes(receipt, c, decoded, meta, m, value_wei=0):
     """토큰 이동(ERC-20 Transfer, WETH 감싸기)·풀 동기화·승인·해석한 스왑 로그가 아닌 로그마다 (kind, 이름, 한 줄 설명).
-    같은 형식(topic0)과 같은 kind 는 한 묶음으로 센다. Transfer 로그 밖의 잔고 이동(ERC-6909·ERC-1155·ERC-721, ETH)은
+    kind 는 memo·frame·offledger·liquidity·lending·flash·liquidation·matched(뜻은 모르지만 값이 이 거래의 토큰 이동 금액과
+    같다)·unknown. 같은 kind 와 같은 이름(형식)은 한 줄로 묶고 개수(count)를 센다; offledger 는 이동마다 한 줄. 문장은
+    짧게 '이름 — 확인한 사실'. 형식 번호(topic0)는 forms 에만 둔다. Transfer 로그 밖의 잔고 이동(ERC-6909·ERC-1155·ERC-721, ETH)은
     그래프에 쓸 값(from, to, 토큰 또는 id, 원시 수량, 자릿수)을 offledger 에 한 줄씩 싣는다.
     -> (묶음 목록, offledger 목록)."""
     transfers = c["transfers"]
@@ -302,99 +328,92 @@ def notes(receipt, c, decoded, meta, m, value_wei=0):
         if head in FRAME_TEXT and (i in side or head not in CONDITIONAL):
             kind, name, text = FRAME_TEXT[head]
         elif i in side and head == de.V4_HOOK_SWAP:
-            kind, name, text = "memo", "Swap (V4 훅)", f"스왑 되풀이 기록 — 같은 거래의 V4 스왑(로그 {side[i].rsplit(' ', 1)[-1]})과 금액이 같다"
+            kind, name, text = "memo", "Swap (V4 훅)", "Swap (V4 훅) — 같은 거래의 스왑과 같은 금액"
         elif i in side and head == de.LEG_FILLED:
-            kind, name, text = ("memo", "LegFilled", f"스왑 되풀이 기록 — 풀 {SHORT(de.address_topic(topics[3]))} 의 스왑"
-                                f"(로그 {side[i].rsplit(' ', 1)[-1]})과 금액이 같다")
+            kind, name, text = "memo", "LegFilled", "LegFilled — 같은 거래의 스왑과 같은 금액"
         elif i in side and head == de.BRIDGED_WITHDRAWAL:
             kind, name = "memo", "BridgedWithdrawal"
-            text = f"지급 기록 — {amount_text(w[2], addr(w[1]), meta)} 을 {SHORT(addr(w[0]))} 에 보냈다는 컨트랙트 자체 기록 (같은 금액 Transfer 있음)"
+            text = f"지급 기록 — {amount_text(w[2], addr(w[1]), meta)} 을 {SHORT(addr(w[0]))} 에 보냄 (토큰 이동과 같은 금액)"
         elif i in side and head == de.MAGIC_SPEND_WITHDRAWAL:
             kind, name = "memo", "MagicSpendWithdrawal"
             text = (f"인출 기록 — {amount_text(w[0], de.address_topic(topics[2]), meta)} 을 {SHORT(de.address_topic(topics[1]))} 에 "
-                    "내줬다는 기록 (같은 금액 Transfer 있음)")
+                    "내줌 (토큰 이동과 같은 금액)")
         elif i in side and head == de.WIN_RECYCLED:
             token = sent(recipient=de.address_topic(topics[2]), amount=w[0])[0]["token"]
             kind, name = "memo", "WinRecycled"
             text = (f"지급 기록 — {amount_text(w[0], token, meta)} 을 {SHORT(de.address_topic(topics[2]))} 에, "
-                    f"{amount_text(w[2], token, meta)} 을 {SHORT(addr(w[1]))} 에 보냈다는 기록 (같은 금액 Transfer 있음)")
+                    f"{amount_text(w[2], token, meta)} 을 {SHORT(addr(w[1]))} 에 보냄 (토큰 이동과 같은 금액)")
         elif head == de.MAGIC_SPEND_WITHDRAWAL and len(topics) == 3 and len(w) == 2 and de.address_topic(topics[2]) in NATIVE_MARKERS:
             dst = de.address_topic(topics[1])
             kind, name = "offledger", "MagicSpendWithdrawal"
-            text = (f"인출 기록 — {amount_text(w[0], de.ZERO, meta)} 를 {SHORT(dst)} 에 내줬다는 기록 (이름과 값 모양 기준). "
-                    "Transfer 로그가 없는 ETH 이동이라 대조하지 못했다")
+            text = f"{amount_text(w[0], de.ZERO, meta)} 이동으로 보임 (확인 못 함)"
             off.append(dict(i=i, standard="ETH", emitter=m(emitter), sender=m(emitter), recipient=m(dst), token=de.ZERO, id=None,
                             raw=str(w[0]), decimals=18))
         elif head == ERC6909 and len(topics) == 4 and len(w) == 2:
             token = de.address_topic(topics[3]) if int(topics[3], 16) >> 160 == 0 else None
             src, dst = de.address_topic(topics[1]), de.address_topic(topics[2])
-            what = "발행" if src == de.ZERO else "소각" if dst == de.ZERO else "이동"
             kind, name = "offledger", "Transfer (ERC-6909)"
-            text = (f"장부 밖 이동 — {SHORT(emitter)} 의 예치 잔고(ERC-6909) {amount_text(w[1], token, meta) if token else f'id {int(topics[3], 16)} 원시 {w[1]}'}"
-                    f" {what}: {SHORT(src)} → {SHORT(dst)}. Transfer 로그에는 없다")
+            amt = amount_text(w[1], token, meta) if token else f"알 수 없는 토큰 {w[1]}"
+            text = ((f"{amt} 가 {SHORT(dst)} 몫의 맡겨 둔 잔고로 새로 생김" if src == de.ZERO else
+                     f"{amt} 가 {SHORT(src)} 몫의 맡겨 둔 잔고에서 사라짐" if dst == de.ZERO else
+                     f"{amt} 맡겨 둔 잔고가 {SHORT(src)} → {SHORT(dst)} 로 옮겨짐") + " (토큰 이동 기록에는 없음)")
             off.append(dict(i=i, standard="ERC-6909", emitter=m(emitter), sender=m(src), recipient=m(dst), token=m(token) if token else None,
                             id=str(int(topics[3], 16)), raw=str(w[1]), decimals=((meta(token) or {}).get("decimals") if token else None)))
         elif head == ERC1155_ONE and len(topics) == 4 and len(w) == 2:
             src, dst = de.address_topic(topics[2]), de.address_topic(topics[3])
             kind, name = "offledger", "TransferSingle (ERC-1155)"
-            text = f"장부 밖 이동 — {SHORT(emitter)} 의 ERC-1155 id {w[0]} 수량 {w[1]}: {SHORT(src)} → {SHORT(dst)}. Transfer 로그에는 없다"
+            what = f"토큰 번호 {str(w[0])[:8]}{'…' if len(str(w[0])) > 8 else ''} {w[1]}개"
+            text = ((f"{what} 가 {SHORT(dst)} 에게 새로 생김" if src == de.ZERO else f"{what} 가 {SHORT(src)} 에게서 사라짐" if dst == de.ZERO
+                     else f"{what} 를 {SHORT(src)} → {SHORT(dst)}") + " (토큰 이동 기록에는 없음)")
             off.append(dict(i=i, standard="ERC-1155", emitter=m(emitter), sender=m(src), recipient=m(dst), token=None, id=str(w[0]),
                             raw=str(w[1]), decimals=None))
         elif i in nonerc and head == de.TRANSFER and len(topics) == 4:
             src, dst = de.address_topic(topics[1]), de.address_topic(topics[2])
             kind, name = "offledger", "Transfer (ERC-721)"
-            text = f"장부 밖 이동 — {SHORT(emitter)} 의 NFT(ERC-721) #{int(topics[3], 16)}: {SHORT(src)} → {SHORT(dst)}"
+            nft = f"NFT #{int(topics[3], 16)}"
+            text = (f"{nft} 이 {SHORT(dst)} 에게 새로 생김" if src == de.ZERO else f"{nft} 이 {SHORT(src)} 에게서 사라짐" if dst == de.ZERO
+                    else f"{nft} 를 {SHORT(src)} → {SHORT(dst)}")
             off.append(dict(i=i, standard="ERC-721", emitter=m(emitter), sender=m(src), recipient=m(dst), token=m(emitter),
                             id=str(int(topics[3], 16)), raw="1", decimals=0))
         elif i in bucket:
             kind, name = bucket[i][0], (bucket[i][1] or "").split("(")[0] or None
-            text = {"liquidity": "유동성 추가·회수·수수료 회수 기록", "lending": "대출·예치·보상 기록", "flash": "플래시론 기록",
-                    "liquidation": "청산 기록"}[kind] + (f" ({bucket[i][1]})" if bucket[i][1] else "")
+            text = liquidity_text(bucket[i][1]) if kind == "liquidity" else KIND_TEXT[kind]
         elif head == USER_OPERATION_EVENT and len(w) == 4:
             kind, name = "memo", "UserOperationEvent"
-            text = (f"가스 정산 기록 — 사용자 작업 1건({'성공' if w[1] else '실패'}), 가스비 {amount_text(w[2], de.ZERO, meta)}. "
-                    "이 ETH 는 4337 진입점 예치금에서 빠지며 Transfer 로그에 없다")
+            text = f"UserOperationEvent — 가스비 {amount_text(w[2], de.ZERO, meta)} 정산 (예치금에서 나감)"
         elif head == HOOK_SWAP and len(w) == 4:
-            a0, a1 = de.signed(w[0]), de.signed(w[1])
             kind, name = "memo", "HookSwap"
-            text = (f"훅 스왑 기록 — 훅이 이 풀의 스왑을 직접 처리했다는 기록, 금액 원시 {a0} / {a1} (풀 쪽, +는 받음). "
-                    "어느 토큰인지는 확인 못 함")
+            text = "HookSwap — 훅이 처리한 풀 스왑 기록 (토큰 확인 못 함)"
         elif head == COLLECT and len(topics) == 2 and len(w) == 3 and any(w[1:]) and all(
                 not a or sent(recipient=addr(w[0]), amount=a) for a in w[1:]):
-            kind, name = "liquidity", "Collect"
-            got = [amount_text(a, sent(recipient=addr(w[0]), amount=a)[0]["token"], meta) for a in w[1:] if a]
-            text = f"유동성 수수료 회수 기록 — 포지션 #{int(topics[1], 16)} 에서 {', '.join(got)} 를 {SHORT(addr(w[0]))} 에 (같은 금액 Transfer 있음)"
+            kind, name, text = "liquidity", "Collect", "수수료 회수 기록"
         elif head in (DEPOSIT_4626, WITHDRAW_4626) and len(w) == 2 and sent(amount=w[0]):
             kind, name = "lending", "Deposit" if head == DEPOSIT_4626 else "Withdraw"
-            token = sent(amount=w[0])[0]["token"]
-            text = (f"금고 {'예치' if head == DEPOSIT_4626 else '인출'} 기록 — 자산 {amount_text(w[0], token, meta)}, "
-                    f"지분 원시 {w[1]} (자산 금액과 같은 Transfer 있음)")
+            text = f"금고 {'예치' if head == DEPOSIT_4626 else '인출'} 기록"
         elif head == RECEIVE_ETH and len(topics) == 2 and len(w) == 1:
             kind, name = "offledger", "ReceiveEth"
-            text = (f"이름은 ReceiveEth, 값의 뜻은 확인 못 함 — {amount_text(w[0], de.ZERO, meta)} 를 {SHORT(de.address_topic(topics[1]))} 에게서 "
-                    "받았다는 기록으로 읽히지만 소스가 없다. Transfer 로그 밖의 ETH 이동일 수 있다"
-                    + (" (이 거래가 보낸 ETH 와 같은 값)" if w[0] == value_wei else ""))
+            text = f"{amount_text(w[0], de.ZERO, meta)} 이동으로 보임 (확인 못 함)"
             off.append(dict(i=i, standard="ETH", emitter=m(emitter), sender=m(de.address_topic(topics[1])), recipient=m(emitter),
                             token=de.ZERO, id=None, raw=str(w[0]), decimals=18))
-        if text is None:  # 이름만 알거나 이름도 없는 형식: 확인한 사실만 (값이 이 거래의 Transfer 금액과 같은지)
+        if text is None:  # 이름만 알거나 이름도 없는 형식: 값이 이 거래의 Transfer 금액과 같으면 matched, 아니면 unknown
             kind, name = NAMED.get(head, ("unknown", None))
             values = [int(t, 16) for t in topics[1:]] + w
-            same = [amount_text(v, t["token"], meta) for v in dict.fromkeys(values) if v >= 10**4
-                    for t in sent(amount=v)[:1]]
-            tokens, markets = {t["token"] for t in transfers}, {x["emitter"] for x in decoded}
-            named = [("토큰 " + ((meta(a) or {}).get("symbol") or SHORT(a))) if a in tokens else f"스왑 시장 {SHORT(a)}"
-                     for a in dict.fromkeys(addr(v) for v in values if 0 < v >> 140 and v >> 160 == 0)
-                     if a in tokens or a in markets]
-            facts = ([f"이 거래의 Transfer 금액과 같은 값: {', '.join(same)}"] if same else []) + (
-                [f"값에 든 주소: {', '.join(named)}"] if named else []) + (
-                ["호출 대상 컨트랙트가 남긴 기록"] if emitter == (receipt.get("to") or "").lower() else [])
-            text = (f"이름은 {name}, 값의 뜻은 확인 못 함" if name else f"이름 없는 기록 ({head[:10] if head else '주제 없음'})") + (
-                " — " + "; ".join(facts) if facts else "")
-        g = groups.setdefault((head, kind), dict(kind=kind, name=name, count=0, i=[], texts=[]))
+            same = [amount_text(v, t["token"], meta) for v in dict.fromkeys(values) if v >= 10**4 for t in sent(amount=v)[:1]]
+            label = name or "이름 없는 기록"
+            if kind == "lending":
+                text = f"{label} — 대출·보상 기록"
+            elif same:
+                kind, text = "matched", f"{label} — 토큰 이동과 같은 금액 ({list_text(same)})"
+            else:
+                text = f"{label} — 무엇인지 확인 못 함"
+        key = (kind, text) if kind in ("offledger", "liquidity", "lending", "flash", "liquidation") else (kind, name or head)
+        g = groups.setdefault(key, dict(kind=kind, name=name, count=0, i=[], texts=[], forms=[]))
         g["count"] += 1
         g["i"].append(i)
-        if text not in g["texts"]:
+        if not g["texts"]:
             g["texts"].append(text)
+        if head and head not in g["forms"]:
+            g["forms"].append(head)
     return sorted(groups.values(), key=lambda g: g["i"][0]), off
 
 

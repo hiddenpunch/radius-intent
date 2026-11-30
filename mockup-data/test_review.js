@@ -99,20 +99,28 @@ const tick = () => new Promise(r => setTimeout(r, 0));
     assert(at('rv-suggest') > 0 && at('rv-suggest') < at('rv-graph') && at('rv-graph') < at('rv-form') && at('rv-form') < at('rv-tx'), `${it.n} order: suggestion, graph, form, transaction`);
     assert(h.indexOf('거래 요약') > at('rv-tx'), `${it.n} summary is not below the form`);
     assert(text(top).includes(want[sg.status]), `${it.n} ${sg.status}`);
-    // 그 밖의 기록: notes 가 없으면 블록 없음. 있으면 그래프 바로 아래·라벨 입력 위. 풀지 못함·장부 밖 이동 등은 펼쳐서, memo·frame 은 한 줄 요약 뒤에 접어서
+    // 그 밖의 기록: notes 가 없으면 블록 없음. 있으면 그래프 바로 아래·라벨 입력 위. 머리에 종류별 칩, 풀지 못함·장부 밖 이동만 펼치고 나머지는 '나머지 N줄 보기' 안에
     assert.equal(h.includes('id="rv-notes"'), it.notes.length > 0, `${it.n} notes block`);
     if (it.notes.length) {
-      const nb = h.slice(h.indexOf('<div id="rv-notes"'), at('rv-form')), nbv = text(nb), quiet = it.notes.filter(n => n.kind === 'memo' || n.kind === 'frame'), loud = it.notes.filter(n => !quiet.includes(n));
-      assert(at('rv-graph') < at('rv-notes') && at('rv-notes') < at('rv-form') && nbv.startsWith('그 밖의 기록'), `${it.n} notes position`);
-      const label = { unknown: '풀지 못함', offledger: '장부 밖 이동', liquidity: '유동성', lending: '대출·보상', flash: '플래시', liquidation: '청산' };
-      for (const n of loud) assert(nbv.includes(label[n.kind]) && n.texts.every(t => nb.includes(ctx.esc(t))) && !/<details[^>]*>(?:(?!<\/details>)[\s\S])*풀지 못함/.test(nb), `${it.n} ${n.kind} shown open`);
-      assert.equal((nb.match(/<details/g) || []).length, quiet.length ? 1 : 0, `${it.n} details`);
-      if (quiet.length) {
-        const qn = quiet.reduce((a, n) => a + n.count, 0), dt = nb.slice(nb.indexOf('<details'));
-        assert(dt.includes(`판정과 무관한 기록 ${qn}줄</summary>`) && !dt.includes(' open') && !nb.slice(0, nb.indexOf('<details')).includes('판정과 무관한'), `${it.n} quiet summary`);
-        assert(quiet.every(n => n.texts.every(t => dt.includes(ctx.esc(t)))), `${it.n} quiet texts inside`);
+      const nb = h.slice(h.indexOf('<div id="rv-notes"'), at('rv-form')), nbv = text(nb), tot = k => it.notes.filter(n => k.includes(n.kind)).reduce((a, n) => a + n.count, 0);
+      const open = it.notes.filter(n => n.kind === 'unknown' || n.kind === 'offledger'), rest = it.notes.filter(n => !open.includes(n)), openPart = nb.includes('<details') ? nb.slice(0, nb.indexOf('<details')) : nb;
+      assert(at('rv-graph') < at('rv-notes') && at('rv-notes') < at('rv-form') && nbv.startsWith(`그 밖의 기록 ${tot(['memo', 'frame', 'offledger', 'liquidity', 'lending', 'flash', 'liquidation', 'matched', 'unknown'])}줄`), `${it.n} notes position`);
+      const chip = { unknown: '풀지 못함', offledger: '장부 밖 이동', matched: '금액 일치', liquidity: '유동성', lending: '대출·보상', flash: '플래시', liquidation: '청산' };
+      for (const [k, t] of Object.entries(chip)) assert.equal(nb.includes(`>${t} ${tot([k])}</span>`), tot([k]) > 0, `${it.n} chip ${k}`);   // 0 이면 칩 없음
+      assert.equal(nb.includes(`>무관 ${tot(['memo', 'frame'])}</span>`), tot(['memo', 'frame']) > 0, `${it.n} chip 무관`);
+      assert.equal(nb.includes('title="뜻은 모르지만 같은 금액의 토큰 이동이 이 거래에 있음"'), tot(['matched']) > 0, `${it.n} matched tooltip`);
+      assert.equal(/class="flag r"/.test(openPart), tot(['unknown']) > 0, `${it.n} red chip`);
+      assert(open.every(n => n.texts.every(t => openPart.includes(ctx.esc(t)))), `${it.n} open lines`);
+      assert(rest.every(n => !openPart.includes(ctx.esc(n.texts[0] || n.name))), `${it.n} rest not open`);
+      assert.equal((nb.match(/<details/g) || []).length, rest.length ? 1 : 0, `${it.n} details`);
+      if (rest.length) {
+        const dt = nb.slice(nb.indexOf('<details'));
+        assert(dt.includes(`나머지 ${tot(['matched', 'liquidity', 'lending', 'flash', 'liquidation', 'memo', 'frame'])}줄 보기</summary>`) && !dt.includes(' open'), `${it.n} rest summary`);
+        assert(rest.every(n => n.texts.every(t => dt.includes(ctx.esc(t)))), `${it.n} rest texts inside`);
       }
-      assert(!/overflow-x|white-space:nowrap/.test(nb.replace(/class="flag[^>]*>/g, '').replace(/<span class="muted rv-cnt"[^>]*>/g, '')), `${it.n} notes wrap`);
+      for (const n of it.notes) assert.equal(nb.includes(`×${n.count}</span>`) || n.count === 1, true, `${it.n} ×N`);
+      assert(!/Transfer|ERC-6909|topic|0x[0-9a-f]{8}\b|0x0000…0000/.test(nbv.replace(/Transfer \(ERC-[0-9]+\)/g, '')), `${it.n} no jargon in notes`);
+      assert(!/overflow-x/.test(nb), `${it.n} notes wrap`);
     }
 
     assert(!top.includes('정답'), `${it.n} suggestion says 정답`);
@@ -250,16 +258,19 @@ const tick = () => new Promise(r => setTimeout(r, 0));
     assert.equal(lineYs(gh), (gh.match(/<line /g) || []).length, `${it.n} narrow: one arrow per row`);
     assert(svgW(gh) <= 360, `${it.n} narrow width`);
   }
-  // 그 밖의 기록: 풀지 못함은 펼쳐서(빨강), 장부 밖 이동은 주황, memo·frame 만 있으면 한 줄 요약 뒤에 접는다. notes 가 없으면 블록이 없다
+  // 그 밖의 기록: 풀지 못함은 펼쳐서(빨강), 장부 밖 이동은 주황, 나머지는 '나머지 N줄 보기' 안에. notes 가 없으면 블록이 없다
   const pageOf = id => { ctx.it = review.items.find(x => x.id === id); return run('rvItemHtml(it, empty)'); };
   const memoOnly = review.items.find(x => x.notes.length && x.notes.every(n => n.kind === 'memo' || n.kind === 'frame')), unk = review.items.find(x => x.notes.some(n => n.kind === 'unknown')), noNotes = review.items.find(x => !x.notes.length);
   assert(memoOnly && unk && noNotes);
   const hm = pageOf(memoOnly.id), hu = pageOf(unk.id), hn = pageOf(noNotes.id);
   assert(!hn.includes('id="rv-notes"') && !hn.includes('그 밖의 기록'));
-  assert(!hm.includes('풀지 못함') && /<details style="margin-top:8px"><summary[^>]*>판정과 무관한 기록 \d+줄<\/summary>/.test(hm));
-  const bu = hu.slice(hu.indexOf('<div id="rv-notes"'), hu.indexOf('id="rv-form"')), openPart = bu.includes('<details') ? bu.slice(0, bu.indexOf('<details')) : bu;
-  assert(bu.includes('class="flag r"') && unk.notes.filter(n => n.kind === 'unknown').every(n => n.texts.every(t => openPart.includes(ctx.esc(t)))) && text(openPart).includes('풀지 못함'));
-  assert(pageOf('RV060').includes('지급 기록 — USDC 9.913043 을 0x6a2b…f898 에 보냈다는 컨트랙트 자체 기록') && /판정과 무관한 기록 1줄/.test(pageOf('RV060')));
+  assert(!hm.includes('풀지 못함') && /<details style="margin-top:4px"><summary[^>]*>나머지 \d+줄 보기<\/summary>/.test(hm) && !hm.slice(hm.indexOf('<div id="rv-notes"'), hm.indexOf('<details')).includes('class="rv-note"'));
+  const bu = hu.slice(hu.indexOf('<div id="rv-notes"'), hu.indexOf('id="rv-form"'));
+  assert(bu.includes('class="flag r"') && text(bu).includes('풀지 못함'));
+  const h60 = pageOf('RV060');
+  assert(h60.includes('지급 기록 — USDC 9.91304 을 0x6a2b…f898 에 보냄 (토큰 이동과 같은 금액)') && /나머지 \d+줄 보기/.test(h60));
+  const h96 = pageOf('RV096'), n96 = h96.slice(h96.indexOf('<div id="rv-notes"'), h96.indexOf('id="rv-form"'));   // 금액 일치는 접힌 곳에, 이름만 알면 '무엇인지 확인 못 함'
+  assert(n96.indexOf('<details') > n96.indexOf('GaugeSettled — 무엇인지 확인 못 함') && n96.indexOf('Minted — 토큰 이동과 같은 금액') > n96.indexOf('<details') && n96.includes('>금액 일치 '));
   const hog = pageOf('RV009'), gog = hog.slice(hog.indexOf('id="rv-graph"'), hog.indexOf('<div id="rv-notes"'));   // 스왑 없는 건: 장부 밖 이동 2건이 점선 화살표
   assert((gog.match(/stroke-dasharray="5 4"/g) || []).length === 2 && text(gog).includes('새로 생김') && text(gog).includes('장부 밖 이동 2번') && text(gog).includes('ETH 0.000125') && hog.includes('class="flag o"'));
   const hsw = pageOf('RV001');   // 스왑 그래프는 구조 그대로: 점선 화살표 없이 블록의 줄로만

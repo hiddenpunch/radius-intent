@@ -196,14 +196,17 @@ function rvWhy(sg, quiet) {
   return [...other, ...['not_met', 'alternative_observed'].filter(k => by[k]).map(k => `${by[k].join(', ')} ${DE_GATE_ST[k][0]}`),
     ...(by.pending ? [`확인하지 못한 근거 ${by.pending.length}개`] : [])].map(esc).join(' · ');
 }
-// 그래프 아래 '그 밖의 기록': 토큰 이동·스왑이 아닌 로그를 설명한 줄. 풀지 못한 것·장부 밖 이동·유동성 등은 늘 펼쳐서 보이고, 값 이동이 없거나 다른 로그를 되풀이한 기록(memo·frame)은 한 줄 요약 뒤에 접는다.
-const RV_NK = { unknown: ['풀지 못함', 'r'], offledger: ['장부 밖 이동', 'o'], liquidity: ['유동성', ''], lending: ['대출·보상', ''], flash: ['플래시', ''], liquidation: ['청산', ''] };
+// 그래프 아래 '그 밖의 기록': 토큰 이동·스왑이 아닌 로그를 '이름 — 확인한 사실' 한 줄로. 머리에 종류별 개수 칩(0 이면 칩 없음).
+// 풀지 못한 것·장부 밖 이동만 펼쳐 보이고, 나머지(금액 일치·유동성·대출·보상·무관)는 '나머지 N줄 보기' 안에 접는다.
+const RV_NK = [['unknown', '풀지 못함', 'r'], ['offledger', '장부 밖 이동', 'o'], ['matched', '금액 일치', '', '뜻은 모르지만 같은 금액의 토큰 이동이 이 거래에 있음'],
+  ['liquidity', '유동성', ''], ['lending', '대출·보상', ''], ['flash', '플래시', ''], ['liquidation', '청산', ''], ['memo|frame', '무관', '']];
 function rvNotesHtml(it) {
   const ns = it.notes || []; if (!ns.length) return '';
-  const quiet = ns.filter(n => n.kind === 'memo' || n.kind === 'frame'), loud = ns.filter(n => !quiet.includes(n));
-  const row = (n, tag) => `<div class="rv-note" style="display:flex;gap:8px;align-items:baseline;padding:6px 0 0;margin-top:6px;border-top:1px solid var(--line2)">${tag ? `<span class="flag ${tag[1]}" style="font-size:12px;padding:2px 8px;flex:none;min-width:68px;text-align:center;box-sizing:border-box">${tag[0]}</span>` : ''}<div style="min-width:0;overflow-wrap:anywhere;font-size:13px;line-height:1.5">${(n.texts.length ? n.texts : [n.name || '']).map(esc).join('<br>')}<span class="muted rv-cnt" style="font-size:12px;white-space:nowrap"> · ${nf(n.count)}줄</span></div></div>`;
-  const qn = quiet.reduce((a, n) => a + n.count, 0);
-  return `<div id="rv-notes" style="margin-top:12px;padding-top:10px;border-top:1px solid var(--line)"><b style="font-size:13px">그 밖의 기록</b>${loud.map(n => row(n, RV_NK[n.kind] || ['확인 필요', 'r'])).join('')}${quiet.length ? `<details style="margin-top:8px"><summary class="muted" style="font-size:12.5px;cursor:pointer">판정과 무관한 기록 ${nf(qn)}줄</summary>${quiet.map(n => row(n, null)).join('')}</details>` : ''}</div>`;
+  const sum = a => a.reduce((x, n) => x + n.count, 0), of = k => ns.filter(n => k.split('|').includes(n.kind));
+  const open = ns.filter(n => n.kind === 'unknown' || n.kind === 'offledger'), rest = RV_NK.filter(k => k[0] !== 'unknown' && k[0] !== 'offledger').flatMap(k => of(k[0]));
+  const row = n => `<div class="rv-note" style="padding:3px 0;font-size:13px;line-height:1.5;overflow-wrap:anywhere">${(n.texts.length ? n.texts : [n.name || '']).map(esc).join(' ')}${n.count > 1 ? `<span class="muted rv-cnt" style="white-space:nowrap"> ×${nf(n.count)}</span>` : ''}</div>`;
+  const chips = RV_NK.map(k => [k, sum(of(k[0]))]).filter(x => x[1]).map(([k, c]) => `<span class="flag ${k[2]}" style="font-size:12px;padding:2px 8px"${k[3] ? ` title="${k[3]}"` : ''}>${k[1]} ${nf(c)}</span>`).join('');
+  return `<div id="rv-notes" style="margin-top:12px;padding-top:10px;border-top:1px solid var(--line)"><div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px"><b style="font-size:13px">그 밖의 기록 ${nf(sum(ns))}줄</b>${chips}</div>${open.map(row).join('')}${rest.length ? `<details style="margin-top:4px"><summary class="muted" style="font-size:12.5px;cursor:pointer">나머지 ${nf(sum(rest))}줄 보기</summary>${rest.map(row).join('')}</details>` : ''}</div>`;
 }
 // 프로그램의 제안 + 근거 그래프 (카드 하나): 제안과 핵심 한 줄, 근거 7개 칩(설명은 툴팁), 그래프. 라벨을 미리 고르지는 않는다.
 function rvSuggestHtml(it) {
