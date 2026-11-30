@@ -90,7 +90,14 @@ KNOWN_SIDE_EVENTS = {topic(s): s for s in (
     "Settled()", "PriceRead(address,bytes32)", "ObservationRecorded(address,uint16,uint48)",
     "AccountDeployed(bytes32,address,address,address)", "AccountCreated(address,bytes[],uint256)",
     "AddOwner(uint256,bytes)", "ExecutedFromEntryPoint(address)",
-    "UserOperationSponsored(bytes32,address,uint8,address,uint256,uint256)")}
+    "UserOperationSponsored(bytes32,address,uint8,address,uint256,uint256)",
+    # Third set, sources found behind proxies (EIP-1167 clones of SuperVaultStrategy and CLGauge, ERC-1967 StakingPool)
+    # and SuperSponsorshipPaymaster; each emit site only writes storage: strategy hook frames (the hooks' calls log their
+    # own moves), a gauge's reward index update called by its pool (no Transfer to or from the gauge on any of the 531),
+    # an NFT put back in a pool's eligible set without moving it, and a paymaster's own budget ledger for a strategy's
+    # gas (never below the UserOperationEvent gas cost; no Transfer of that amount).
+    "HookExecuted(address,address,address,bool,bytes)", "HooksExecuted(address[])", "GaugeSettled(uint256,uint256)",
+    "TokenReturned(address,uint256)", "StrategyDebited(address,uint256)")}
 KNOWN_SIDE_ZERO_WORD = {topic("SafeModuleTransaction(address,address,uint256,bytes,uint8)"): 2,
                         topic("UserOperationSponsored(bytes32,uint128,address)"): 0,
                         topic("UserOperationSponsored(bytes32,address,uint8,address,uint256,uint256)"): 2}
@@ -102,6 +109,17 @@ WIN_RECYCLED = topic("WinRecycled(uint256,address,uint256,address,uint256)")
 RESTATING_EVENTS = {BRIDGED_WITHDRAWAL: "BridgedWithdrawal(address,address,uint256,string)",
                     MAGIC_SPEND_WITHDRAWAL: "MagicSpendWithdrawal(address,address,uint256,uint256)",
                     WIN_RECYCLED: "WinRecycled(uint256,address,uint256,address,uint256)"}
+# Logs that restate other logs of the same receipt (verified sources; restates_logs): a NonfungiblePositionManager
+# Collect repeating its pool's V3 Collect, a CLGauge Withdraw repeating the position NFT sent back, and an IndexHook fee
+# (HookFee, FeeSplitter FeeAccrued) repeating the PoolManager ERC-6909 claim it minted. The repeated log keeps its own
+# class (liquidity, NFT transfer, unidentified ERC-6909), so these change no gate by themselves.
+NPM_COLLECT = topic("Collect(uint256,address,uint256,uint256)")
+GAUGE_WITHDRAW = topic("Withdraw(address,address,uint256,uint128)")
+FEE_ACCRUED = topic("FeeAccrued(address,address,uint256,uint256,uint256,uint256)")
+HOOK_FEE = topic("HookFee(bytes32,address,uint128,uint128)")
+ERC6909_TRANSFER = topic("Transfer(address,address,address,uint256,uint256)")  # topics from, to, id; data caller, amount
+RESTATING_LOGS = {NPM_COLLECT: "NonfungiblePositionManager Collect", GAUGE_WITHDRAW: "CLGauge Withdraw",
+                  FEE_ACCRUED: "FeeSplitter FeeAccrued", HOOK_FEE: "IndexHook HookFee"}
 # Logs that are part of a decoded swap of the same receipt (verified sources): a known side event only next to it.
 LEG_FILLED = topic("LegFilled(address,address,bytes32,bool,uint256,uint256,uint256,uint8)")  # IndexHook: a pool swap
 BIN_SWAPPED = topic("BinSwapped(int256,uint256,uint256)")  # MetricOmmPool: one bin of the pool's next Swap
@@ -342,6 +360,47 @@ def restates_transfers(log, transfers):
     return False
 
 
+def restates_logs(log, logs, used):
+    """A RESTATING_LOGS log and the log of this receipt it repeats (None if there is none): NonfungiblePositionManager
+    Collect(tokenId; recipient, amount0, amount1) -> a pool V3 Collect with the same recipient and amounts (one Collect
+    per pool Collect, `used` holds the ones taken); CLGauge Withdraw(caller, user, tokenId; liquidity) -> the ERC-721
+    Transfer of tokenId from the gauge to the caller; FeeAccrued(vault, token; amount, toCreator, toTreasury,
+    toStakers) with the three shares adding up to amount -> a PoolManager ERC-6909 mint of `token` to the splitter
+    (the emitter) of amount; HookFee(poolId, sender; fee0, fee1) with one side 0 -> a PoolManager ERC-6909 mint of the
+    other side's amount."""
+    t, head, emitter = log["topics"], log["topics"][0], log["emitter"]
+    try:
+        w = words(log["data"])
+    except ValueError:
+        return None
+
+    def first(match, once=False):
+        for other in logs:
+            o = [x.lower() for x in other["topics"]]
+            try:
+                v = words(other["data"]) if other["data"] not in ("0x", "") else []
+            except ValueError:
+                continue
+            if o and not (once and integer(other["logIndex"]) in used) and match(o, v, other["address"].lower()):
+                return integer(other["logIndex"])
+        return None
+    mint = lambda to, token, amount: first(lambda o, v, a: a == V4_POOL_MANAGER and o[0] == ERC6909_TRANSFER
+                                           and len(o) == 4 and len(v) == 2 and address_topic(o[1]) == ZERO
+                                           and (to is None or address_topic(o[2]) == to)
+                                           and (token is None or int(o[3], 16) == int(token, 16)) and v[1] == amount)
+    if head == NPM_COLLECT and len(t) == 2 and len(w) == 3:
+        return first(lambda o, v, a: LIQUIDITY_EVENTS.get(o[0]) == "V3 Collect" and len(o) == 4 and len(v) == 3
+                     and tuple(v) == tuple(w), once=True)
+    if head == GAUGE_WITHDRAW and len(t) == 4 and len(w) == 1:
+        return first(lambda o, v, a: o[0] == TRANSFER and len(o) == 4 and o[3] == t[3] and address_topic(o[1]) == emitter
+                     and address_topic(o[2]) == address_topic(t[1]))
+    if head == FEE_ACCRUED and len(t) == 3 and len(w) == 4 and w[0] > 0 and w[1] + w[2] + w[3] == w[0]:
+        return mint(emitter, t[2], w[0])
+    if head == HOOK_FEE and len(t) == 3 and len(w) == 2 and (w[0] == 0) != (w[1] == 0):
+        return mint(None, None, w[0] or w[1])
+    return None
+
+
 def restates_pool_swap(leg, swap):
     """IndexHook LegFilled(vault, token, venueId; buy, amountIn, amountOut, ..) repeats the V3-style Swap log `swap`:
     venueId is that pool and the pool's signed amounts are +amountIn and -amountOut."""
@@ -395,7 +454,8 @@ def classify_logs(logs):
         elif head in POOL_SWAP_KINDS and POOL_SWAP_KINDS[head][1:] == (len(topics), (len(log["data"]) - 2) / 64):
             out["pool_swap_logs"].append(dict(log, kind=POOL_SWAP_KINDS[head][0], log_index=index, emitter=emitter,
                                               topics=topics))
-        elif head in RESTATING_EVENTS or head in (LEG_FILLED, BIN_SWAPPED) or head in ALTBC_FRAMES:
+        elif (head in RESTATING_EVENTS or head in RESTATING_LOGS or head in (LEG_FILLED, BIN_SWAPPED)
+              or head in ALTBC_FRAMES):
             deferred.append(dict(log_index=index, emitter=emitter, topics=topics, data=log["data"]))
         elif known_side(head, log["data"]):
             out["known_side"].append(dict(log_index=index, emitter=emitter, name=KNOWN_SIDE_EVENTS[head]))
@@ -414,10 +474,17 @@ def classify_logs(logs):
             out["unidentified"].append(dict(log_index=echo["log_index"], emitter=echo["emitter"], topic0=V4_HOOK_SWAP))
     pools = [l for l in out["swap_logs"] if l["kind"] in ("v3_compatible", "pancake_v3")]
     altbc = {l["emitter"] for l in out["altbc_swap_logs"]}
+    used = set()
     for log in deferred:
         head, name = log["topics"][0], None
         if head in RESTATING_EVENTS and restates_transfers(log, out["transfers"]):
             name = f"{RESTATING_EVENTS[head]} restating Transfers"
+        elif head in RESTATING_LOGS:
+            other = restates_logs(log, logs, used)
+            if other is not None:
+                if head == NPM_COLLECT:
+                    used.add(other)
+                name = f"{RESTATING_LOGS[head]} restating log {other}"
         elif head == LEG_FILLED:
             swap = next((l for l in pools if restates_pool_swap(log, l)), None)
             if swap:

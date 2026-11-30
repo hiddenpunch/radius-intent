@@ -1541,7 +1541,7 @@
      "AccrueInterest(bytes32,uint256,uint256,uint256)",
      "Supply(bytes32,address,address,uint256,uint256)"
     ],
-    "unidentified": 8,
+    "unidentified": 5,
     "non_erc20_transfer": 0,
     "logs": 22
    },
@@ -1625,28 +1625,28 @@
      ]
     },
     {
-     "kind": "unknown",
+     "kind": "frame",
      "name": "HookExecuted",
      "count": 1,
      "i": [
       1103
      ],
      "texts": [
-      "HookExecuted — 무엇인지 확인 못 함"
+      "HookExecuted — 전략 훅 실행 표시"
      ],
      "forms": [
       "0xedec66be61a678e975773689d9e1b08597890550d0a45c11e6e4014a7a67c713"
      ]
     },
     {
-     "kind": "unknown",
+     "kind": "frame",
      "name": "HooksExecuted",
      "count": 1,
      "i": [
       1104
      ],
      "texts": [
-      "HooksExecuted — 무엇인지 확인 못 함"
+      "HooksExecuted — 전략 훅 묶음 실행 표시"
      ],
      "forms": [
       "0xff9e16ffdb4688c2ca0a0c2405ef9a7237ef140b3830a164e6a28b69c9895ddc"
@@ -1667,14 +1667,14 @@
      ]
     },
     {
-     "kind": "unknown",
+     "kind": "memo",
      "name": "StrategyDebited",
      "count": 1,
      "i": [
       1106
      ],
      "texts": [
-      "StrategyDebited — 무엇인지 확인 못 함"
+      "StrategyDebited — 대납 예산에서 가스비 차감 (토큰 이동 없음)"
      ],
      "forms": [
       "0x9705a055ef6a909aea6ed32a376f3ea2a717a9fb70ba1cf12738802069bac644"
@@ -2317,7 +2317,7 @@
     "flash": [],
     "liquidity": [],
     "lending": [],
-    "unidentified": 2,
+    "unidentified": 1,
     "non_erc20_transfer": 0,
     "logs": 8
    },
@@ -2343,14 +2343,14 @@
      ]
     },
     {
-     "kind": "unknown",
+     "kind": "frame",
      "name": "GaugeSettled",
      "count": 1,
      "i": [
       695
      ],
      "texts": [
-      "GaugeSettled — 무엇인지 확인 못 함"
+      "GaugeSettled — 게이지 보상 지수 갱신 (토큰 이동 없음)"
      ],
      "forms": [
       "0xd14a5bd00daa2f3d53854ba105be35afa78eb389d08398e4bdc0fb5620d02fce"
@@ -3727,7 +3727,7 @@
      "V3 Collect"
     ],
     "lending": [],
-    "unidentified": 11,
+    "unidentified": 8,
     "non_erc20_transfer": 1,
     "logs": 20
    },
@@ -3781,14 +3781,14 @@
      ]
     },
     {
-     "kind": "unknown",
+     "kind": "memo",
      "name": "Collect",
      "count": 1,
      "i": [
       1178
      ],
      "texts": [
-      "Collect — 무엇인지 확인 못 함"
+      "Collect — 같은 거래의 풀 Collect 와 같은 금액"
      ],
      "forms": [
       "0x40d0efd1a53d60ecbf40971b9daf7dc90178c3aadc7aab1765632738fa8b8f01"
@@ -3809,14 +3809,14 @@
      ]
     },
     {
-     "kind": "unknown",
+     "kind": "frame",
      "name": "GaugeSettled",
      "count": 1,
      "i": [
       1180
      ],
      "texts": [
-      "GaugeSettled — 무엇인지 확인 못 함"
+      "GaugeSettled — 게이지 보상 지수 갱신 (토큰 이동 없음)"
      ],
      "forms": [
       "0xd14a5bd00daa2f3d53854ba105be35afa78eb389d08398e4bdc0fb5620d02fce"
@@ -3935,14 +3935,14 @@
      ]
     },
     {
-     "kind": "unknown",
+     "kind": "memo",
      "name": "Withdraw",
      "count": 1,
      "i": [
       1194
      ],
      "texts": [
-      "Withdraw — 무엇인지 확인 못 함"
+      "Withdraw — 게이지가 포지션 NFT 를 돌려준 기록 (NFT 이동과 같음)"
      ],
      "forms": [
       "0xac2f121be0a440c47693663f2118f4d3b12cf85696cbe2c7a1b4a35e68a827d2"
@@ -6114,7 +6114,7 @@
     "flash": [],
     "liquidity": [],
     "lending": [],
-    "unidentified": 1,
+    "unidentified": 0,
     "non_erc20_transfer": 0,
     "logs": 4
    },
@@ -6126,14 +6126,14 @@
    ],
    "notes": [
     {
-     "kind": "unknown",
+     "kind": "frame",
      "name": "TokenReturned",
      "count": 1,
      "i": [
       166
      ],
      "texts": [
-      "TokenReturned — 무엇인지 확인 못 함"
+      "TokenReturned — NFT 를 풀 대기 목록에 되돌림 (NFT 이동 없음)"
      ],
      "forms": [
       "0xeaf449319c042c9ba3474fa0c5329eb58cd1f23be110cdbf9d697b8d303dac15"
@@ -6463,7 +6463,7 @@
      "V3 Collect"
     ],
     "lending": [],
-    "unidentified": 6,
+    "unidentified": 5,
     "non_erc20_transfer": 0,
     "logs": 21
    },
@@ -6486,16 +6486,28 @@
     {
      "kind": "liquidity",
      "name": "V3 Collect",
-     "count": 2,
+     "count": 1,
      "i": [
-      950,
-      951
+      950
      ],
      "texts": [
       "수수료 회수 기록"
      ],
      "forms": [
-      "0x70935338e69775456a85ddef226c395fb668b63fa0115f5f20610b388e6ca9c0",
+      "0x70935338e69775456a85ddef226c395fb668b63fa0115f5f20610b388e6ca9c0"
+     ]
+    },
+    {
+     "kind": "memo",
+     "name": "Collect",
+     "count": 1,
+     "i": [
+      951
+     ],
+     "texts": [
+      "Collect — 같은 거래의 풀 Collect 와 같은 금액"
+     ],
+     "forms": [
       "0x40d0efd1a53d60ecbf40971b9daf7dc90178c3aadc7aab1765632738fa8b8f01"
      ]
     },
@@ -7674,7 +7686,7 @@
      "AccrueInterest(bytes32,uint256,uint256,uint256)",
      "Withdraw(bytes32,address,address,address,uint256,uint256)"
     ],
-    "unidentified": 8,
+    "unidentified": 5,
     "non_erc20_transfer": 0,
     "logs": 18
    },
@@ -7757,28 +7769,28 @@
      ]
     },
     {
-     "kind": "unknown",
+     "kind": "frame",
      "name": "HookExecuted",
      "count": 1,
      "i": [
       1529
      ],
      "texts": [
-      "HookExecuted — 무엇인지 확인 못 함"
+      "HookExecuted — 전략 훅 실행 표시"
      ],
      "forms": [
       "0xedec66be61a678e975773689d9e1b08597890550d0a45c11e6e4014a7a67c713"
      ]
     },
     {
-     "kind": "unknown",
+     "kind": "frame",
      "name": "HooksExecuted",
      "count": 1,
      "i": [
       1530
      ],
      "texts": [
-      "HooksExecuted — 무엇인지 확인 못 함"
+      "HooksExecuted — 전략 훅 묶음 실행 표시"
      ],
      "forms": [
       "0xff9e16ffdb4688c2ca0a0c2405ef9a7237ef140b3830a164e6a28b69c9895ddc"
@@ -7799,14 +7811,14 @@
      ]
     },
     {
-     "kind": "unknown",
+     "kind": "memo",
      "name": "StrategyDebited",
      "count": 1,
      "i": [
       1532
      ],
      "texts": [
-      "StrategyDebited — 무엇인지 확인 못 함"
+      "StrategyDebited — 대납 예산에서 가스비 차감 (토큰 이동 없음)"
      ],
      "forms": [
       "0x9705a055ef6a909aea6ed32a376f3ea2a717a9fb70ba1cf12738802069bac644"
@@ -10568,7 +10580,7 @@
     "flash": [],
     "liquidity": [],
     "lending": [],
-    "unidentified": 2,
+    "unidentified": 1,
     "non_erc20_transfer": 0,
     "logs": 8
    },
@@ -10594,14 +10606,14 @@
      ]
     },
     {
-     "kind": "unknown",
+     "kind": "frame",
      "name": "GaugeSettled",
      "count": 1,
      "i": [
       753
      ],
      "texts": [
-      "GaugeSettled — 무엇인지 확인 못 함"
+      "GaugeSettled — 게이지 보상 지수 갱신 (토큰 이동 없음)"
      ],
      "forms": [
       "0xd14a5bd00daa2f3d53854ba105be35afa78eb389d08398e4bdc0fb5620d02fce"
@@ -11488,7 +11500,7 @@
     "flash": [],
     "liquidity": [],
     "lending": [],
-    "unidentified": 9,
+    "unidentified": 7,
     "non_erc20_transfer": 0,
     "logs": 65
    },
@@ -11544,14 +11556,14 @@
      ]
     },
     {
-     "kind": "unknown",
+     "kind": "memo",
      "name": "FeeAccrued",
      "count": 1,
      "i": [
       254
      ],
      "texts": [
-      "FeeAccrued — 무엇인지 확인 못 함"
+      "FeeAccrued — 수수료 배분 기록 (맡겨 둔 잔고가 새로 생긴 금액과 같음)"
      ],
      "forms": [
       "0x37dae5287b9628f46410bda7dfe58aba7d439e2d3e376d20dd620b24939c37e4"
@@ -11628,14 +11640,14 @@
      ]
     },
     {
-     "kind": "unknown",
+     "kind": "memo",
      "name": "HookFee",
      "count": 1,
      "i": [
       260
      ],
      "texts": [
-      "HookFee — 무엇인지 확인 못 함"
+      "HookFee — 훅 수수료 기록 (맡겨 둔 잔고가 새로 생긴 금액과 같음)"
      ],
      "forms": [
       "0x444083dce778da1269b63671912c00569a2a58fa85827911902301f91793ffd7"

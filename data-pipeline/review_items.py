@@ -225,17 +225,21 @@ FRAME_TEXT = {T(s): (k, s.split("(")[0], text) for k, s, text in (
     ("memo", "BinSwapped(int256,uint256,uint256)", "BinSwapped — 같은 풀 스왑의 구간별 기록 (토큰 이동 없음)"),
     ("frame", "MessageReceived(uint256,uint256,uint8)", "MessageReceived — 다른 체인 메시지 받음 표시"),
     ("frame", "MessageDispatched(uint256,uint256,uint8)", "MessageDispatched — 다른 체인 메시지 보냄 표시"),
-    ("lending", "BorrowRateUpdate(bytes32,uint256,uint256)", "BorrowRateUpdate — 이자율 갱신 기록"))}
+    ("lending", "BorrowRateUpdate(bytes32,uint256,uint256)", "BorrowRateUpdate — 이자율 갱신 기록"),
+    ("frame", "HookExecuted(address,address,address,bool,bytes)", "HookExecuted — 전략 훅 실행 표시"),
+    ("frame", "HooksExecuted(address[])", "HooksExecuted — 전략 훅 묶음 실행 표시"),
+    ("frame", "GaugeSettled(uint256,uint256)", "GaugeSettled — 게이지 보상 지수 갱신 (토큰 이동 없음)"),
+    ("frame", "TokenReturned(address,uint256)", "TokenReturned — NFT 를 풀 대기 목록에 되돌림 (NFT 이동 없음)"),
+    ("memo", "StrategyDebited(address,uint256)", "StrategyDebited — 대납 예산에서 가스비 차감 (토큰 이동 없음)"))}
 # 검증된 소스(Sourcify)나 이름으로 정의만 아는 형식: 이름을 보여 주되 값의 뜻은 확인하지 않았다. kind 는 소스로 분류가 분명할 때만.
 NAMED = {T(s): (k, s.split("(")[0]) for k, s in (
     ("lending", "Allocate(bytes32,uint256,uint256)"), ("lending", "Allocate(address,address,uint256,bytes32[],int256)"),
     ("lending", "Deallocate(bytes32,uint256,uint256)"), ("lending", "Deallocate(address,address,uint256,bytes32[],int256)"),
     ("lending", "GaugeCapSettled(address,uint128,uint128,uint128,uint256)"),
-    ("unknown", "StrategyDebited(address,uint256)"), ("unknown", "HookExecuted(address,address,address,bool,bytes)"),
-    ("unknown", "HooksExecuted(address[])"), ("unknown", "GaugeSettled(uint256,uint256)"), ("unknown", "Minted(address,uint256,uint256)"),
+    ("unknown", "Minted(address,uint256,uint256)"),
     ("unknown", "RedeemProcessed(uint256,address,uint256,uint256)"), ("unknown", "Redeemed(address,address,uint256)"),
     ("unknown", "EmissionsMinted(address,address[],uint128[])"), ("unknown", "EmissionsClaimed(address,uint256,address,uint256)"),
-    ("unknown", "Withdraw(address,address,uint256,uint128)"), ("unknown", "TokenReturned(address,uint256)"),
+    ("unknown", "Withdraw(address,address,uint256,uint128)"),
     ("unknown", "SwapExecuted(address,address,uint256,address,uint256)"), ("unknown", "AffiliateFeePaid(address,uint256,address,uint32)"),
     ("unknown", "CollectedFee(address,uint256)"), ("unknown", "SameChainSwapExecuted(address,address,address,uint256,address,uint256,uint256,uint256,uint32)"),
     ("unknown", "Claimed(address,uint256,uint256,uint8)"), ("unknown", "Stake(address,uint256,uint256,uint256,uint256)"),
@@ -264,6 +268,11 @@ DEPOSIT_4626, WITHDRAW_4626 = T("Deposit(address,address,uint256,uint256)"), T("
 SKIP = de.NEUTRAL | set(de.SWAP_KINDS) | set(de.VAULT_SWAP_KINDS)
 # FRAME_TEXT 중 검증기가 조건을 확인했을 때만(known_side) 맞는 설명: 값 0 조건, 같은 풀 스왑과 함께 나올 때
 CONDITIONAL = set(de.KNOWN_SIDE_ZERO_WORD) | set(de.ALTBC_FRAMES) | {de.BIN_SWAPPED}
+# 검증기가 같은 거래의 다른 로그를 되풀이한다고 확인한 것(de.RESTATING_LOGS)의 설명
+RESTATING_TEXT = {de.NPM_COLLECT: ("Collect", "Collect — 같은 거래의 풀 Collect 와 같은 금액"),
+                  de.GAUGE_WITHDRAW: ("Withdraw", "Withdraw — 게이지가 포지션 NFT 를 돌려준 기록 (NFT 이동과 같음)"),
+                  de.FEE_ACCRUED: ("FeeAccrued", "FeeAccrued — 수수료 배분 기록 (맡겨 둔 잔고가 새로 생긴 금액과 같음)"),
+                  de.HOOK_FEE: ("HookFee", "HookFee — 훅 수수료 기록 (맡겨 둔 잔고가 새로 생긴 금액과 같음)")}
 
 
 def short_units(raw, decimals):
@@ -331,6 +340,8 @@ def notes(receipt, c, decoded, meta, m, value_wei=0):
             kind, name, text = "memo", "Swap (V4 훅)", "Swap (V4 훅) — 같은 거래의 스왑과 같은 금액"
         elif i in side and head == de.LEG_FILLED:
             kind, name, text = "memo", "LegFilled", "LegFilled — 같은 거래의 스왑과 같은 금액"
+        elif i in side and head in RESTATING_TEXT:
+            kind, (name, text) = "memo", RESTATING_TEXT[head]
         elif i in side and head == de.BRIDGED_WITHDRAWAL:
             kind, name = "memo", "BridgedWithdrawal"
             text = f"지급 기록 — {amount_text(w[2], addr(w[1]), meta)} 을 {SHORT(addr(w[0]))} 에 보냄 (토큰 이동과 같은 금액)"

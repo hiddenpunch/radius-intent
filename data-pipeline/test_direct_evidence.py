@@ -1165,6 +1165,46 @@ class PoolSwapAndRestatementTests(unittest.TestCase):
         c = de.classify_logs(logs)
         self.assertEqual(([k["log_index"] for k in c["known_side"]], [u["log_index"] for u in c["unidentified"]]), ([0, 1, 2], [3]))
 
+    def test_third_set_of_storage_only_events(self):
+        logs = [side_log(0, "HookExecuted(address,address,address,bool,bytes)", address=VAULT,
+                         topics=[addr_topic(HOOK), addr_topic(de.ZERO), addr_topic(TKN)], data="0x" + word(0) + word(64) + word(0)),
+                side_log(1, "HooksExecuted(address[])", address=VAULT, data="0x" + word(32) + word(1) + word(int(HOOK, 16))),
+                side_log(2, "GaugeSettled(uint256,uint256)", address=OTHER, data="0x" + word(10**20) + word(5)),
+                side_log(3, "TokenReturned(address,uint256)", address=OTHER, topics=[addr_topic(TKN), "0x" + word(7)]),
+                side_log(4, "StrategyDebited(address,uint256)", address=OTHER, topics=[addr_topic(VAULT)], data="0x" + word(9))]
+        c = de.classify_logs(logs)
+        self.assertEqual(([k["log_index"] for k in c["known_side"]], c["unidentified"]), ([0, 1, 2, 3, 4], []))
+
+    def test_logs_restating_other_logs(self):
+        pm = de.V4_POOL_MANAGER
+        pool_collect = lambda i, a0: dict(address=POOL_A, logIndex=hex(i), data="0x" + word(int(BOT, 16)) + word(a0) + word(3),
+                                          topics=[de.topic("Collect(address,address,int24,int24,uint128,uint128)"),
+                                                  addr_topic(OTHER), "0x" + word(-10), "0x" + word(10)])
+        npm = lambda i, a0: side_log(i, "Collect(uint256,address,uint256,uint256)", address=OTHER, topics=["0x" + word(42)],
+                                     data="0x" + word(int(BOT, 16)) + word(a0) + word(3))
+        nft = lambda i, src, dst: dict(address=OTHER, logIndex=hex(i), data="0x",
+                                       topics=[TRANSFER, addr_topic(src), addr_topic(dst), "0x" + word(42)])
+        withdraw = side_log(5, "Withdraw(address,address,uint256,uint128)", address=VAULT,
+                            topics=[addr_topic(BOT), addr_topic(BOT), "0x" + word(42)], data="0x" + word(1000))
+        claim = lambda i, to, amount: dict(address=pm, logIndex=hex(i), data="0x" + word(int(HOOK, 16)) + word(amount),
+                                           topics=[de.ERC6909_TRANSFER, addr_topic(de.ZERO), addr_topic(to), addr_topic(TKN)])
+        accrued = lambda i, shares: side_log(i, "FeeAccrued(address,address,uint256,uint256,uint256,uint256)", address=OTHER,
+                                             topics=[addr_topic(VAULT), addr_topic(TKN)],
+                                             data="0x" + word(100) + "".join(word(x) for x in shares))
+        fee = lambda i, f0, f1: side_log(i, "HookFee(bytes32,address,uint128,uint128)", address=HOOK,
+                                         topics=["0x" + "22" * 32, addr_topic(BOT)], data="0x" + word(f0) + word(f1))
+        c = de.classify_logs([pool_collect(0, 7), npm(1, 7), nft(4, VAULT, BOT), withdraw, claim(6, OTHER, 100),
+                              accrued(7, (20, 30, 50)), fee(8, 100, 0)])
+        self.assertEqual(c["unidentified"], [u for u in c["unidentified"] if u["log_index"] == 6])  # the claim itself stays
+        self.assertEqual(sorted(k["name"] for k in c["known_side"]),
+                         ["CLGauge Withdraw restating log 4", "FeeSplitter FeeAccrued restating log 6",
+                          "IndexHook HookFee restating log 6", "NonfungiblePositionManager Collect restating log 0"])
+        c = de.classify_logs([pool_collect(0, 7), npm(1, 8), npm(2, 7), npm(3, 7), nft(4, BOT, VAULT), withdraw,
+                              claim(6, BOT, 100), accrued(7, (20, 30, 49)), fee(8, 100, 1)])
+        # amount differs, a second Collect for one pool Collect, the NFT went the other way, claim to someone else,
+        # shares not adding up, both fee sides set
+        self.assertEqual([u["log_index"] for u in c["unidentified"] if u["log_index"] != 6], [1, 3, 5, 7, 8])
+
 
 if __name__ == "__main__":
     unittest.main()

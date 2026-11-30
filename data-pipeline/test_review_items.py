@@ -208,6 +208,22 @@ class PureTest(unittest.TestCase):
         self.assertEqual(off, [dict(i=3, standard="ERC-6909", emitter=de.V4_POOL_MANAGER, sender=de.ZERO, recipient=BOT[:6] + "…" + BOT[-4:],
                                     token=TOK1, id=str(int(TOK1, 16)), raw="22892", decimals=6)])  # 비공개 주소는 가린다
 
+    def test_notes_for_storage_only_and_restating_logs(self):
+        log = lambda i, addr, topics, data="0x": dict(logIndex=hex(i), address=addr, topics=topics, data=data)
+        claim = lambda i, amount: log(i, de.V4_POOL_MANAGER, [de.ERC6909_TRANSFER, topic_addr(de.ZERO), topic_addr(C), topic_addr(TOK1)],
+                                      "0x" + word(int(BOT, 16)) + word(amount))
+        accrued = lambda i, toStakers: log(i, C, [de.FEE_ACCRUED, topic_addr(B), topic_addr(TOK1)],
+                                           "0x" + word(100) + word(20) + word(30) + word(toStakers))
+        logs = [log(1, POOL, [de.topic("GaugeSettled(uint256,uint256)")], "0x" + word(10**20) + word(5)),
+                claim(2, 100), accrued(3, 50), accrued(4, 49)]   # 4: 나눈 몫의 합이 금액과 다르다
+        groups, _ = ri.notes(dict(logs=logs, to=BOT), de.classify_logs(logs), [], lambda t: None, ri.masker({BOT}))
+        self.assertEqual([(g["kind"], g["name"], g["i"]) for g in groups],
+                         [("frame", "GaugeSettled", [1]), ("offledger", "Transfer (ERC-6909)", [2]), ("memo", "FeeAccrued", [3]),
+                          ("unknown", "FeeAccrued", [4])])
+        self.assertEqual([groups[0]["texts"], groups[2]["texts"], groups[3]["texts"]],
+                         [["GaugeSettled — 게이지 보상 지수 갱신 (토큰 이동 없음)"],
+                          ["FeeAccrued — 수수료 배분 기록 (맡겨 둔 잔고가 새로 생긴 금액과 같음)"], ["FeeAccrued — 무엇인지 확인 못 함"]])
+
     def test_short_units_follows_screen_rule(self):
         # 화면의 rvShort 와 같은 자릿수: 정수부가 있으면 합쳐 6자리, 없으면 앞 0 뒤 4자리, 자르기
         for raw, dec, want in (("181031135513582634", 18, "0.181"), ("9913043", 6, "9.91304"), ("22892", 6, "0.02289"),
@@ -368,8 +384,8 @@ class SuggestionsFileTest(unittest.TestCase):
         self.assertEqual((d["version"], d["verifier"], d["guide_version"], d["gates"]),
                          (ri.SUGGESTIONS_VERSION, "direct-evidence-v2", rl.GUIDE_VERSION, list(ri.GATES)))
         self.assertEqual(sorted(d["items"]), sorted(i["tx"] for i in self.items["items"]))
-        # 제안은 지금 검증기(ri.SUGGEST_RUN)의 결과다. 고를 때(v2)는 59/29/30 이었고 보류 7건이 통과 3·해당 없음 4 로 바뀌었다
-        self.assertEqual(Counter(s["status"] for s in d["items"].values()), Counter(arbitrage_validated=62, not_arbitrage=33, hold=23))
+        # 제안은 지금 검증기(ri.SUGGEST_RUN)의 결과다. 고를 때(v2)는 59/29/30 이었고 보류 8건이 통과 3·해당 없음 5 로 바뀌었다
+        self.assertEqual(Counter(s["status"] for s in d["items"].values()), Counter(arbitrage_validated=62, not_arbitrage=34, hold=22))
         self.assertNotIn("generated_at", d)
         for s in d["items"].values():
             self.assertEqual(set(s), {"status", "gates", "reasons", "cycle", "money"})

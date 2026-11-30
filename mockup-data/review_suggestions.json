@@ -614,7 +614,7 @@
    "money": null
   },
   "0x1ade58c37cdc9174753031ee28e284b08164cce3a952b7bcaa79aa6b6eb27fc0": {
-   "status": "hold",
+   "status": "not_arbitrage",
    "gates": [
     {
      "id": "successful_execution",
@@ -622,31 +622,31 @@
     },
     {
      "id": "distinct_markets",
-     "status": "pending"
+     "status": "not_met"
     },
     {
      "id": "same_asset_quantity",
-     "status": "pending"
+     "status": "not_met"
     },
     {
      "id": "complete_cash_flow",
-     "status": "pending"
+     "status": "not_met"
     },
     {
      "id": "net_profit",
-     "status": "pending"
+     "status": "not_met"
     },
     {
      "id": "price_gap_source",
-     "status": "pending"
+     "status": "not_met"
     },
     {
      "id": "alternatives",
-     "status": "pending"
+     "status": "met"
     }
    ],
    "reasons": [
-    "undecoded_swaps_or_events"
+    "no_swap"
    ],
    "cycle": null,
    "money": null
@@ -6398,7 +6398,7 @@
   }
  },
  "source": {
-  "results": "d2ef9e4b295865fd0ecd05a81ebd11a7e5ef2f243ab9866ea94d8c423e0cead2",
+  "results": "19f00160f4f4111e2d4c29ece3a0d3798f23c92b2c01f05b165538648899db32",
   "to_block": 53182362
  }
 }

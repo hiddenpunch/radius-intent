@@ -270,7 +270,9 @@ const tick = () => new Promise(r => setTimeout(r, 0));
   const h60 = pageOf('RV060');
   assert(h60.includes('지급 기록 — USDC 9.91304 을 0x6a2b…f898 에 보냄 (토큰 이동과 같은 금액)') && /나머지 \d+줄 보기/.test(h60));
   const h96 = pageOf('RV096'), n96 = h96.slice(h96.indexOf('<div id="rv-notes"'), h96.indexOf('id="rv-form"'));   // 금액 일치는 접힌 곳에, 이름만 알면 '무엇인지 확인 못 함'
-  assert(n96.indexOf('<details') > n96.indexOf('GaugeSettled — 무엇인지 확인 못 함') && n96.indexOf('Minted — 토큰 이동과 같은 금액') > n96.indexOf('<details') && n96.includes('>금액 일치 '));
+  assert(n96.indexOf('Minted — 토큰 이동과 같은 금액') > n96.indexOf('<details') && n96.includes('>금액 일치 '));
+  const h31 = pageOf('RV031'), n31 = h31.slice(h31.indexOf('<div id="rv-notes"'), h31.indexOf('id="rv-form"'));
+  assert(n31.indexOf('IndexFeesTaken — 무엇인지 확인 못 함') > -1 && n31.indexOf('<details') > n31.indexOf('IndexFeesTaken — 무엇인지 확인 못 함') && n31.indexOf('IndexMint — 토큰 이동과 같은 금액') > n31.indexOf('<details'));
   const hog = pageOf('RV009'), gog = hog.slice(hog.indexOf('id="rv-graph"'), hog.indexOf('<div id="rv-notes"'));   // 스왑 없는 건: 장부 밖 이동 2건이 점선 화살표
   assert((gog.match(/stroke-dasharray="5 4"/g) || []).length === 2 && text(gog).includes('새로 생김') && text(gog).includes('장부 밖 이동 2번') && text(gog).includes('ETH 0.000125') && hog.includes('class="flag o"'));
   const hsw = pageOf('RV001');   // 스왑 그래프는 구조 그대로: 점선 화살표 없이 블록의 줄로만
