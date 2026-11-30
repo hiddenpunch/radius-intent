@@ -91,7 +91,7 @@ const tick = () => new Promise(r => setTimeout(r, 0));
   const sgKeys = new Set(), sgWalk = v => { if (Array.isArray(v)) v.forEach(sgWalk); else if (v && typeof v === 'object') for (const [k, x] of Object.entries(v)) { sgKeys.add(k); sgWalk(x); } };
   sgWalk(suggestions);
   for (const bad of ['layer', 'stratum', 'model_rank', 'model_score', 'score', 'rank', 'group', 'sender', 'eoa', 'contract']) assert(!sgKeys.has(bad), `review_suggestions.json has key ${bad}`);
-  const want = { arbitrage_validated: '제안: 아비트라지', not_arbitrage: '제안: 아비트라지 아님', hold: '제안: 판단 불가' };
+  const want = { arbitrage_validated: '제안: 아비트라지', not_arbitrage: '제안: 아비트라지 아님', hold: '제안 없음' };   // 보류는 제안을 내지 않는다
   // 보는 순서(아비트라지 제안 건 먼저)에서 저장한 건의 다음 미작성 건
   const ordN = [...review.items.filter(x => suggestions.items[x.tx].status === 'arbitrage_validated'), ...review.items.filter(x => suggestions.items[x.tx].status !== 'arbitrage_validated')].map(x => x.n);
   const nextN = (n, done) => { const i = ordN.indexOf(n); return ordN.slice(i + 1).find(x => !done.includes(x)) || ordN[i + 1] || null; };
@@ -134,6 +134,11 @@ const tick = () => new Promise(r => setTimeout(r, 0));
     }
 
     assert(!top.includes('정답'), `${it.n} suggestion says 정답`);
+    if (sg.status === 'hold') {   // 보류: 제목 '제안 없음' 과 회색 한 줄만. '제안:'·이유·근거 칩 줄은 없고, 실패 표시·그래프·그 밖의 기록은 그대로
+      assert(top.includes('<b style="font-size:17px">제안 없음</b>') && text(top).includes('프로그램이 판단하지 못한 거래입니다'), `${it.n} no suggestion`);
+      assert(!text(top).includes('제안:') && !text(top).includes('보류한 이유') && !top.includes('aria-label="근거 7개"') && !text(top).includes('확인 못 한 근거') && !text(top).includes('충족'), `${it.n} hold shows no reason or chips`);
+      assert(top.includes('id="rv-graph"') && top.includes('id="rv-failed"') === !it.status, `${it.n} hold graph and failed mark`);
+    } else {
     // 근거 칩: 7개 모두 충족이면 하나, 아니면 충족 안 된 근거만 칩으로 + '충족 N개' 하나 (충족한 근거 이름은 title)
     const nameOf = id => run(`DE_GATE_NAME[${JSON.stringify(id)}]`), metG = sg.gates.filter(gt => gt.status === 'met'), unmet = sg.gates.filter(gt => gt.status !== 'met');
     assert.equal(sg.gates.length, 7);
@@ -147,6 +152,7 @@ const tick = () => new Promise(r => setTimeout(r, 0));
     single.forEach(gt => assert(top.includes(`>${nameOf(gt.id)} · `), `${it.n} chip ${gt.id}`));
     if (packed) pendG.forEach(gt => assert(top.includes(nameOf(gt.id)) && !top.includes(`>${nameOf(gt.id)} · `), `${it.n} packed name ${gt.id}`));
     metG.forEach(gt => assert(top.includes(nameOf(gt.id)), `${it.n} met gate ${gt.id} in title`));
+    }
     // 폼: 체크박스 없음, 큰 라벨 3개 + 접힌 '다른 라벨' 2개, 메모는 숨김, 저장 단추는 항상 '저장' 하나
     const fm = h.slice(at('rv-form'), h.lastIndexOf('<details', at('rv-tx')));
     assert(!fm.includes('type="checkbox"') && !fm.includes('rv-liq') && !fm.includes('rv-flash') && !fm.includes('청산 이벤트 있음') && !fm.includes('플래시론 있음'), `${it.n} checkbox`);
@@ -159,7 +165,7 @@ const tick = () => new Promise(r => setTimeout(r, 0));
     assert(!/<details[^>]* open/.test(h), `${it.n} opens a fold`);
     if (sg.cycle && sg.money && sg.money.net_raw != null) assert(text(top).includes('가스 뺀 순이익'), it.n);
     assert(!h.includes(' checked'), `${it.n} pre-selects a label`);
-    if (sg.reasons.length) assert(text(top).includes(sg.status === 'hold' ? '보류한 이유' : '해당 없음인 이유'), it.n);
+    if (sg.reasons.length && sg.status !== 'hold') assert(text(top).includes('해당 없음인 이유'), it.n);   // 통과는 이유 줄이 없다(요약 상자)
     // 근거 그래프 (스왑이 있으면 원본 그대로): 순환 다리는 주황색으로 강조, 순환 밖 스왑·해석 못 한 스왑은 흐리게, 요약 상자와 범례 한 줄.
     // 스왑이 없으면 토큰 이동 그래프(알약 + 화살표)
     const g = h.slice(at('rv-graph'), at('rv-form'));
@@ -288,7 +294,7 @@ const tick = () => new Promise(r => setTimeout(r, 0));
   const hsw = pageOf('RV001');   // 스왑 그래프는 구조 그대로: 점선 화살표 없이 블록의 줄로만
   assert(!hsw.slice(hsw.indexOf('id="rv-graph"'), hsw.indexOf('<div id="rv-notes"')).includes('stroke-dasharray="5 4"') && hsw.includes('class="flag o"'));
   // 같은 말을 두 번 하지 않는다: 그 밖의 기록이 있으면 제안 줄에서 '해석하지 못한 스왑·이벤트' 이유를 뺀다
-  review.items.filter(x => x.notes.length && suggestions.items[x.tx].reasons.includes('undecoded_swaps_or_events')).forEach(x => { const ph = pageOf(x.id); assert(!text(ph.slice(0, ph.indexOf('<div id="rv-notes"'))).includes('해석하지 못한 스왑·이벤트가 있음') && text(ph).includes('보류한 이유'), x.id); });
+  review.items.filter(x => x.notes.length && suggestions.items[x.tx].reasons.includes('undecoded_swaps_or_events')).forEach(x => { const ph = pageOf(x.id); assert(!text(ph.slice(0, ph.indexOf('<div id="rv-notes"'))).includes('해석하지 못한 스왑·이벤트가 있음') && (suggestions.items[x.tx].status === 'hold' ? !text(ph).includes('보류한 이유') : true), x.id); });
   // 새로 읽히는 스왑 종류 이름이 화면에 날것으로 나오지 않는다
   const newKinds = ['altbc', 'algebra', 'metric_omm', 'pool_swap', 'prop_amm'], withNew = review.items.filter(x => x.swaps.some(w => newKinds.includes(w.kind)));
   assert(withNew.length > 0);

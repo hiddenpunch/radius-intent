@@ -12,7 +12,7 @@ const RV_SG = (D.reviewSuggestions && D.reviewSuggestions.items) || {};
 const RV_SG_STATUS = { arbitrage_validated: ['통과', 'arbitrage'], not_arbitrage: ['해당 없음', 'not_arbitrage'], hold: ['보류', 'unclear'],
   liquidation: ['청산', 'liquidation'], lp_redemption: ['유동성 회수', 'lp_redemption'] };
 const RV_SG_TEXT = { arbitrage_validated: '근거 7개를 모두 확인했습니다.', not_arbitrage: '근거 중 분명히 아닌 것이 있습니다.',
-  hold: '근거 중 확인하지 못한 것이 있어 판단을 미뤘습니다.', liquidation: '청산 이벤트가 있습니다.', lp_redemption: '출발 토큰이 유동성 회수로 돌아옵니다.' };
+  liquidation: '청산 이벤트가 있습니다.', lp_redemption: '출발 토큰이 유동성 회수로 돌아옵니다.' };
 // 근거 칩 안의 짧은 상태 글자 (긴 문구는 DE_GATE_ST, 칩의 툴팁에 있다)
 const RV_CHIP = { met: '충족', pending: '대기', not_met: '미충족', alternative_observed: '대안 정황' };
 const RV_STORE = 'radius-review-v1';
@@ -225,11 +225,12 @@ function rvSuggestHtml(it) {
       + (packed ? chip(DE_GATE_ST.pending[1], pend.map(gname).join(', '), `확인 못 한 근거 ${pend.length}개`) : '')
       + (met.length ? chip(metCls, metTitle, `충족 ${met.length}개`) : '');
   const sum = c && m && m.net_raw != null ? ''   // 순이익은 그래프의 점선 요약 상자에 있다
-    : sg.reasons.length ? `<span title="${esc(sg.reasons.map(deReason).join(' · '))}"><b>${sg.status === 'hold' ? '보류한 이유' : sg.status === 'not_arbitrage' ? '해당 없음인 이유' : '이유'}</b>: ${rvWhy(sg, (it.notes || []).length > 0) || '아래 그 밖의 기록 참고'}</span>`
+    : sg.reasons.length ? `<span title="${esc(sg.reasons.map(deReason).join(' · '))}"><b>${sg.status === 'not_arbitrage' ? '해당 없음인 이유' : '이유'}</b>: ${rvWhy(sg, (it.notes || []).length > 0) || '아래 그 밖의 기록 참고'}</span>`
     : esc(RV_SG_TEXT[sg.status] || '');
+  const hold = sg.status === 'hold';   // 보류(판단 불가)는 제안을 내지 않는다: 제목만 '제안 없음', 이유·근거 칩 줄 없음
   return `<section class="pn" style="margin-top:16px" id="rv-suggest" aria-label="프로그램의 제안"><div class="pn-b" style="padding-top:14px">
-    <div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px"><b style="font-size:17px">제안: ${lab && RV_LABEL[lab] ? esc(RV_LABEL[lab][0]) : esc(nm)}</b><span style="font-size:13.5px;color:var(--ink2)">${sum}</span>${it.status ? '' : '<b style="color:var(--risk);border:1px solid var(--risk);border-radius:6px;padding:1px 8px;font-size:13px" id="rv-failed">실패한 거래</b>'}</div>
-    <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0 10px" aria-label="근거 7개"><span class="muted" style="font-size:12px">근거</span>${chips}</div>
+    <div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px"><b style="font-size:17px">${hold ? '제안 없음' : `제안: ${lab && RV_LABEL[lab] ? esc(RV_LABEL[lab][0]) : esc(nm)}`}</b>${hold ? '<span class="muted" style="font-size:12.5px">프로그램이 판단하지 못한 거래입니다</span>' : `<span style="font-size:13.5px;color:var(--ink2)">${sum}</span>`}${it.status ? '' : '<b style="color:var(--risk);border:1px solid var(--risk);border-radius:6px;padding:1px 8px;font-size:13px" id="rv-failed">실패한 거래</b>'}</div>
+    ${hold ? '<div style="height:10px"></div>' : `<div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0 10px" aria-label="근거 7개"><span class="muted" style="font-size:12px">근거</span>${chips}</div>`}
     <div id="rv-graph">${it.swaps.length ? rvGraphHtml(it, sg) : rvMoveGraphHtml(it)}</div>${rvNotesHtml(it)}</div></section>`;
 }
 
