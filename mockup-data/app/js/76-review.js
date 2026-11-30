@@ -365,7 +365,60 @@ function rvItemHtml(it, s) {
   const ord = rvOrder(), i = ord.indexOf(it), prev = ord[i - 1], next = ord[i + 1], rec = s.done[it.tx];
   const head = `<div class="ahead"><div class="aid"><span class="dotic" style="width:48px;height:48px;border-radius:12px;font-size:20px">${icTx}</span><div><h1>${esc(it.n)}</h1><div class="sub"><a href="${scanTx(it.tx)}" target="_blank" rel="noopener">Basescan 에서 열기 ↗</a></div></div></div>
     <div style="display:flex;gap:8px;align-items:center"><span class="tag pending">${esc(rvState(it, s))}</span>${prev ? `<a class="btn ghost" href="#/review/${prev.n}">← ${prev.n}</a>` : ''}${next ? `<a class="btn ghost" href="#/review/${next.n}">${next.n} →</a>` : ''}<a class="btn ghost" href="#/review">목록</a></div></div>`;
-  return head + rvSuggestHtml(it) + (rec ? rvSavedHtml(it, rec) : rvFormHtml(it, s.drafts[it.tx] || { labeler: s.name })) + rvTxHtml(it);
+  return head + rvSuggestHtml(it) + (rec ? rvSavedHtml(it, rec) : rvFormHtml(it, s.drafts[it.tx] || { labeler: s.name })) + rvChatHtml(it) + rvTxHtml(it);
+}
+
+/* ── AI에게 물어보기 (GET /api/review/chat/status, POST /api/review/chat) ──
+   서버가 켜 둔 경우(enabled)에만 라벨 카드 아래에 접어 둔다. 서버는 이 건의 자기 쪽 자료만 보낸다.
+   대화는 메모리에만 두고 다른 건으로 넘어가면 비운다. 답은 글자로만 넣는다(esc). 암호는 없고 남용은 서버의 횟수 제한으로 막는다. */
+let rvChat = null;                                   // /api/review/chat/status 응답 (모르면 null)
+let rvChatLog = { id: null, turns: [], open: false }, rvChatAsked = false;
+const RV_CHAT_Q_MAX = 1000, RV_CHAT_TURNS = 6;
+const rvChatTurn = t => `<div class="rv-chat-q" style="margin-top:12px;font-size:14px;font-weight:600;white-space:pre-wrap;overflow-wrap:anywhere">${esc(t.q)}</div><div class="rv-chat-a" style="margin-top:4px;font-size:14px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere">${esc(t.a)}</div>`;
+function rvChatHtml(it) {
+  if (!rvChat || !rvChat.enabled) return '';
+  if (rvChatLog.id !== it.id) rvChatLog = { id: it.id, turns: [], open: false };
+  const inp = 'box-sizing:border-box;display:block;width:100%;margin-top:8px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:16px';
+  return `<details class="rules-d" id="rv-chat" style="margin:12px 4px 0"${rvChatLog.open ? ' open' : ''}><summary>AI에게 물어보기</summary>
+    <p class="muted" style="margin:6px 0 0;font-size:12px">이 거래의 자료만 보고 답합니다. 틀릴 수 있어 참고용입니다.</p>
+    <div id="rv-chat-log">${rvChatLog.turns.map(rvChatTurn).join('')}</div>
+    <textarea id="rv-chat-q" rows="2" maxlength="${RV_CHAT_Q_MAX}" placeholder="질문" aria-label="질문" style="${inp};resize:vertical"></textarea>
+    <div style="display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin-top:8px"><button type="button" class="btn" id="rv-chat-send">보내기</button><span id="rv-chat-msg" class="note" role="status" style="margin:0"></span></div></details>`;
+}
+function rvChatBind(it) {
+  if (!rvChat || !rvChat.enabled) return;
+  const d = $('#rv-chat');
+  d.addEventListener('toggle', () => { rvChatLog.open = !!d.open; });
+  $('#rv-chat-send').addEventListener('click', () => rvChatSend(it));
+}
+// 쓸 수 있는지 페이지를 연 뒤 처음 거래 화면에서 한 번만 묻는다. 켜져 있으면 지금 화면의 '자세히 보기' 위에 끼워 넣는다
+function rvChatProbe(it, n) {
+  if (rvChatAsked || rvChat || location.protocol === 'file:' || typeof fetch === 'undefined') return;
+  rvChatAsked = true;
+  fetch('/api/review/chat/status').then(r => r.json()).then(j => {
+    if (!j || !('enabled' in j) || rvChat) return;
+    rvChat = j;
+    const tx = $('#rv-tx');
+    if (j.enabled && renderReview.cur === n && tx && tx.insertAdjacentHTML) { tx.insertAdjacentHTML('beforebegin', rvChatHtml(it)); rvChatBind(it); }
+  }).catch(() => {});
+}
+function rvChatSend(it) {
+  const log = rvChatLog, q = String($('#rv-chat-q').value || '').trim();
+  if (!q) { $('#rv-chat-msg').textContent = '질문을 적어 주세요.'; return; }
+  if (q.length > RV_CHAT_Q_MAX) { $('#rv-chat-msg').textContent = `질문은 ${nf(RV_CHAT_Q_MAX)}자 이하로 적어 주세요.`; return; }
+  $('#rv-chat-send').disabled = true; $('#rv-chat-msg').textContent = '답하는 중…';
+  // 화면을 다시 그렸을 수 있어 응답 때 요소를 다시 찾는다. 다른 건으로 넘어갔으면(log 가 바뀜) 버린다
+  const done = (text, ok) => { if (rvChatLog !== log) return; $('#rv-chat-send').disabled = false; $('#rv-chat-msg').textContent = text; if (ok) { $('#rv-chat-log').innerHTML = log.turns.map(rvChatTurn).join(''); $('#rv-chat-q').value = ''; } };
+  fetch('/api/review/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: it.id, question: q, history: log.turns.slice(-RV_CHAT_TURNS) }) })
+    .then(r => r.json().then(j => [r.status, j]))
+    .then(([code, j]) => {
+      if (code === 200 && j && typeof j.answer === 'string') {
+        log.turns.push({ q, a: j.answer });
+        return done('', true);
+      }
+      done(`${(j && j.error) || '답을 받지 못했습니다'} (HTTP ${code})`, false);
+    })
+    .catch(() => done('서버에 연결하지 못했습니다', false));
 }
 
 // 서버 저장 상태 한 줄 (글자만)
@@ -443,7 +496,8 @@ function renderReview(n) {
       fetch('/api/review/status').then(r => r.json()).then(j => { if (j && 'enabled' in j) { rvServer = j; const e = $('#rv-server'), l = $('#rv-token-label'), t = $('#rv-step1'); if (e) e.textContent = rvServerText(j); if (l) l.hidden = !!j.open; if (t) t.textContent = rvStep1(j); } }).catch(() => {});
     return;
   }
-  if (s.done[it.tx]) return;
+  rvChatBind(it);
+  if (s.done[it.tx]) return rvChatProbe(it, n);
   // 입력할 때마다 초안을 조용히 저장한다: 창 크기가 바뀌거나 글꼴이 늦게 와서 화면을 다시 그려도 값이 남는다
   const auto = () => { const t = rvLoad(); t.drafts[it.tx] = rvForm(it); rvKeep(t, true); };
   // 메모 칸: 판단 불가이거나 '메모 추가'를 눌렀거나 적어 둔 글이 있으면 보인다
@@ -456,4 +510,5 @@ function renderReview(n) {
   // 서버 상태를 모르면(목록을 거치지 않고 열었을 때) 확인해 둔다 (저장 단추를 눌렀을 때 쓴다)
   if (!rvServer && location.protocol !== 'file:' && typeof fetch !== 'undefined')
     fetch('/api/review/status').then(r => r.json()).then(j => { if (j && 'enabled' in j && !rvServer) rvServer = j; }).catch(() => {});
+  rvChatProbe(it, n);
 }

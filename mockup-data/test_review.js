@@ -552,5 +552,106 @@ const tick = () => new Promise(r => setTimeout(r, 0));
   // 망가진 저장소도 빈 값으로 읽는다
   store['radius-review-v1'] = '{not json';
   assert.deepEqual(JSON.parse(JSON.stringify(run('rvLoad()'))), { name: '', drafts: {}, done: {} });
+
+  // AI에게 물어보기: 서버가 켜 둔 경우에만 라벨 카드 아래·'자세히 보기' 위에 접어 둔다. 답은 글자로만, 대화는 다른 건으로 가면 비운다
+  store = {};
+  const cA = review.items[7], cB = review.items[8];
+  ctx.cA = cA;
+  const pg = () => run('rvItemHtml(cA, rvLoad())');
+  assert(run('rvChatAsked') && !pg().includes('rv-chat'));                 // 위에서 이미 한 번 물어봤고(응답 없음) 블록 없음
+  run('rvChat = { enabled: false }');
+  assert(!pg().includes('rv-chat') && !pg().includes('AI에게 물어보기'));     // 꺼져 있으면 아예 그리지 않는다
+  run('rvChat = { enabled: true }');
+  const ch = pg(), cat = id => ch.indexOf(`id="${id}"`);
+  assert(cat('rv-form') > 0 && cat('rv-form') < cat('rv-chat') && cat('rv-chat') < cat('rv-tx'), 'chat between form and details');
+  assert(ch.lastIndexOf('</section>', cat('rv-chat')) > cat('rv-form') && ch.slice(cat('rv-form'), cat('rv-chat')).includes('저장하면 고칠 수 없습니다'));   // 라벨 카드가 끝난 뒤
+  const cb = ch.slice(ch.lastIndexOf('<details', cat('rv-chat')), ch.lastIndexOf('<details', cat('rv-tx')));
+  assert(cb.startsWith('<details class="rules-d" id="rv-chat"') && !cb.includes(' open>') && text(cb).includes('AI에게 물어보기') && text(cb).includes('이 거래의 자료만 보고 답합니다. 틀릴 수 있어 참고용입니다.'));
+  assert(!/password|암호|rv-chat-key/.test(cb) && cb.includes('id="rv-chat-q"') && cb.includes('<button type="button" class="btn" id="rv-chat-send">보내기</button>'));   // 암호 칸 없음
+  assert((cb.match(/font-size:16px/g) || []).length === 1 && (cb.match(/width:100%/g) || []).length === 1 && (cb.match(/box-sizing:border-box/g) || []).length === 1);   // 휴대폰: 질문 칸 글자 16px, 폭 100%
+  // 저장한 건도 같은 자리 (저장한 라벨 아래, 자세히 보기 위)
+  ctx.dn = { name: '', drafts: {}, done: { [cA.tx]: { label: 'arbitrage', reviewed_at: 'x' } } };
+  const sv = run('rvItemHtml(cA, dn)');
+  assert(sv.indexOf('id="rv-saved"') < sv.indexOf('id="rv-chat"') && sv.indexOf('id="rv-chat"') < sv.indexOf('id="rv-tx"'));
+  // 보내기: 암호 헤더 없이 이 건의 id·질문·이전 대화만. 보내는 동안 단추를 끄고 '답하는 중…'
+  run(`renderReview('${cA.n}')`);
+  requests = [];
+  elem('#rv-chat-q').value = '  왜 손해인가요?  ';
+  const evil = '<script>alert(1)</script><img src=x onerror=alert(2)>\n<a href="javascript:x">둘째 줄</a>';
+  replies.push([200, { answer: evil }]);
+  els['#rv-chat-send'].listeners.click();
+  assert(els['#rv-chat-send'].disabled === true && els['#rv-chat-msg'].textContent === '답하는 중…');
+  assert.equal(requests[0][0], '/api/review/chat');
+  assert.deepEqual(JSON.parse(JSON.stringify(requests[0][1].headers)), { 'Content-Type': 'application/json' });
+  assert.deepEqual(JSON.parse(requests[0][1].body), { id: cA.id, question: '왜 손해인가요?', history: [] });
+  await tick(); await tick();
+  const lg = els['#rv-chat-log'].innerHTML;
+  assert(!/<script|<img|<a /.test(lg) && lg.includes(ctx.esc(evil)) && ctx.esc(evil).includes('\n'));   // 글자로만 (줄바꿈은 pre-wrap)
+  assert(lg.includes('왜 손해인가요?') && lg.includes('white-space:pre-wrap'));
+  assert(els['#rv-chat-send'].disabled === false && els['#rv-chat-msg'].textContent === '' && els['#rv-chat-q'].value === '');
+  assert(!JSON.stringify(store).includes('왜 손해인가요?'));                 // 대화는 브라우저 저장소에 남지 않는다
+  // 두 번째 질문: 앞 대화를 함께 보낸다
+  elem('#rv-chat-q').value = '가스비는?';
+  requests = [];
+  replies.push([200, { answer: '둘째 답' }]);
+  els['#rv-chat-send'].listeners.click();
+  assert.deepEqual(JSON.parse(requests[0][1].body).history, [{ q: '왜 손해인가요?', a: evil }]);
+  await tick(); await tick();
+  assert(els['#rv-chat-log'].innerHTML.includes('둘째 답'));
+  // 같은 건을 다시 그리면(창 크기 변경) 대화가 남고, 다른 건으로 가면 비운다
+  run(`renderReview('${cA.n}')`);
+  assert(main.innerHTML.includes('가스비는?') && main.innerHTML.includes('둘째 답'));
+  run(`renderReview('${cB.n}')`);
+  assert(main.innerHTML.includes('id="rv-chat"') && main.innerHTML.includes('id="rv-chat-q"') && !main.innerHTML.includes('가스비는?'));
+  run(`renderReview('${cA.n}')`);
+  assert(!main.innerHTML.includes('가스비는?'));
+  // 오류: 한 줄 (분당 제한·하루 한도 429, 연결 실패, 빈 질문, 긴 질문). 실패한 질문은 대화에 넣지 않는다
+  elem('#rv-chat-q').value = '질문';
+  replies.push([429, { error: '질문이 너무 잦습니다. 1분에 5회까지입니다. 잠시 뒤 다시 보내 주세요', rate: true }]);
+  els['#rv-chat-send'].listeners.click();
+  await tick(); await tick();
+  assert(els['#rv-chat-msg'].textContent === '질문이 너무 잦습니다. 1분에 5회까지입니다. 잠시 뒤 다시 보내 주세요 (HTTP 429)' && els['#rv-chat-send'].disabled === false);
+  assert.equal(run('rvChatLog.turns.length'), 0);
+  replies.push([429, { error: '오늘(UTC) AI 질문 500회를 모두 썼습니다. 내일 다시 시도해 주세요', quota: true }]);
+  els['#rv-chat-send'].listeners.click();
+  await tick(); await tick();
+  assert(els['#rv-chat-msg'].textContent.includes('500회') && els['#rv-chat-msg'].textContent.includes('HTTP 429'));
+  replies.push(new Error('offline'));
+  els['#rv-chat-send'].listeners.click();
+  await tick(); await tick();
+  assert.equal(els['#rv-chat-msg'].textContent, '서버에 연결하지 못했습니다');
+  requests = [];
+  elem('#rv-chat-q').value = '   ';
+  els['#rv-chat-send'].listeners.click();
+  elem('#rv-chat-q').value = 'x'.repeat(1001);
+  els['#rv-chat-send'].listeners.click();
+  assert(!requests.length && els['#rv-chat-msg'].textContent.includes('1,000자'));
+  // 응답 전에 다른 건으로 넘어가면 늦게 온 답은 버린다
+  elem('#rv-chat-q').value = '늦은 질문';
+  replies.push([200, { answer: '늦은 답' }]);
+  els['#rv-chat-send'].listeners.click();
+  run(`renderReview('${cB.n}')`);
+  await tick(); await tick();
+  assert(!els['#rv-chat-log'].innerHTML.includes('늦은 답') && !run('rvChatLog.turns.length'));
+  // 처음 연 거래 화면에서 상태를 한 번 묻고, 켜져 있으면 '자세히 보기' 앞에 끼워 넣는다. 꺼져 있으면 아무것도 넣지 않는다
+  for (const [st, want] of [[{ enabled: true }, true], [{ enabled: false }, false]]) {
+    run('rvChat = null; rvChatAsked = false; rvServer = { enabled: true, open: true }');
+    let put = null;
+    els['#rv-tx'] = { insertAdjacentHTML: (pos, h) => { put = [pos, h]; } };
+    requests = [];
+    replies.push([200, st]);
+    run(`renderReview('${cA.n}')`);
+    assert(!main.innerHTML.includes('rv-chat'));
+    await tick(); await tick();
+    assert.deepEqual(requests.map(r => r[0]), ['/api/review/chat/status']);
+    assert.equal(!!put, want);
+    if (want) assert(put[0] === 'beforebegin' && put[1].startsWith('<details class="rules-d" id="rv-chat"'));
+    run(`renderReview('${cA.n}')`);
+    assert.equal(main.innerHTML.includes('id="rv-chat"'), want);
+    assert.equal(requests.length, 1);                                       // 다시 묻지 않는다
+    delete els['#rv-tx'];
+  }
+  run('rvChat = null; rvServer = null');
+  console.log('Review chat: hidden when off, between label card and details when on, text-only answers, no key, cleared per item passed');
   console.log('Review page: data without verifier status, suggestion and evidence graph, single save button, server and no-server paths passed');
 })().catch(e => { console.error(e); process.exit(1); });
