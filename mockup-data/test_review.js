@@ -174,15 +174,15 @@ const tick = () => new Promise(r => setTimeout(r, 0));
       assert.equal((g.match(/<line /g) || []).length, legs, `${it.n} graph edges`);
       assert.equal((g.match(/marker-end="url\(#rv-arrow-hot\)"/g) || []).length, sg.cycle ? sg.cycle.legs.length : 0, `${it.n} highlighted legs`);
       assert.equal((g.match(/stroke-dasharray="4 3"\/><text[^>]*>로그 #/g) || []).length, it.undecoded_swaps.length, `${it.n} undecoded`);
-      if (sg.cycle) assert(!text(g).includes('다른 토큰'), it.n + ' hot box unchanged');
-      if (sg.cycle) assert(text(g).includes('출발 토큰 순증가') && text(g).includes('가스비') && text(g).includes('가스 뺀 순이익'), it.n);
+      if (sg.cycle) assert(!/더 넣은 것|남은 것/.test(text(g)), it.n + ' hot box unchanged');
+      if (sg.cycle) assert(text(g).includes('번 것') && !text(g).includes('출발 토큰 순증가') && text(g).includes('가스비') && text(g).includes('가스 뺀 순이익'), it.n);
       else assert(!g.includes('rv-arrow-hot)') && !text(g).includes('순증가'), it.n);
       // 순환이 아니어도 스왑이 한 줄로 이어지고 출발·도착 토큰이 같으면 차이·가스비 두 줄 회색 상자 (순이익·아비트라지 말은 없다)
       const gz = text(g.replace(/<title>[^<]*<\/title>/g, '')), sw = it.swaps, same = !sg.cycle && sw.every((x, k) => !k || sw[k - 1].token_out === x.token_in) && sw[0].token_in === sw[sw.length - 1].token_out;
-      assert.equal(gz.includes('출발 토큰 차이'), same, `${it.n} diff box`);
+      assert.equal(!sg.cycle && /(번 것|잃은 것)/.test(gz), same, `${it.n} diff box`);
       if (same) {
         const d = BigInt(sw[sw.length - 1].raw_out) - BigInt(sw[0].raw_in), sign = d > 0n ? '\\+' : d < 0n ? '−' : '';
-        assert(new RegExp(`출발 토큰 차이 ${d === 0n ? '0' : sign + '[\\d.,]+'} \\S+(다른 토큰 [+−][\\d.,]+ \\S+)*(외 \\d+개)?가스비 [\\d.,]+ ETH`).test(gz) && g.includes('fill="#F6F7F9"') && !g.includes('fill="#FFF8F1"'), `${it.n} diff box rows`);
+        assert(new RegExp(`${d < 0n ? '잃은 것' : '번 것'} ${d === 0n ? '0' : sign + '[\\d.,]+'} \\S+((더 넣은 것|남은 것) [+−][\\d.,]+ \\S+)*(외 \\d+개)?가스비 [\\d.,]+ ETH(합치면 (약 [+−][\\d.,]+|0) \\S+( · (손해|이득))?|\\s?합칠 수 없음 — 이 거래 안에 환산할 가격이 없음)`).test(gz) && g.includes('fill="#F6F7F9"') && !g.includes('fill="#FFF8F1"'), `${it.n} diff box rows`);
       }
       if (!sg.cycle) assert(!gz.includes('순이익') && !gz.includes('순증가') && !/아비트라지/.test(gz), `${it.n} no verdict words`);
       const gv = text(g.replace(/<title>[^<]*<\/title>/g, ''));   // 눈에 보이는 글 (툴팁 제외)
@@ -301,24 +301,60 @@ const tick = () => new Promise(r => setTimeout(r, 0));
   withNew.forEach(x => { const t = text(pageOf(x.id)); newKinds.forEach(k => assert(!t.includes(k), `${x.id} shows raw kind ${k}`)); });
   // 차이 상자: R06 은 +0.00001911 (raw 로 계산), 줄면 −, 같으면 0, 토큰이 다르거나 이어지지 않으면 없음
   const r06 = byOld('R06')
-  assert(/출발 토큰 차이 \+0\.00001911 WETH다른 토큰 −0\.08585 msUSD가스비 0\.000009086 ETH/.test(gtxt(run('(it => rvGraphHtml(it, RV_SG[it.tx]))(' + JSON.stringify(r06) + ')'))));
+  assert(/번 것 \+0\.00001911 WETH더 넣은 것 −0\.08585 msUSD가스비 0\.000009086 ETH/.test(gtxt(run('(it => rvGraphHtml(it, RV_SG[it.tx]))(' + JSON.stringify(r06) + ')'))));
   // 다른 토큰 줄: 보낸 쪽 sender_net 의 출발 토큰이 아닌 0 아닌 항목을 한 줄씩 (RV089: msUSD −0.0859), 없으면 줄 없음, 출발 토큰 항목은 줄로 만들지 않는다
   const r89 = it0 => it0.id === 'RV089', rv89 = review.items.find(r89);
   const ot = x => x.sender_net.filter(n => n.token !== x.swaps[0].token_in && BigInt(n.raw) !== 0n).length;
   const g89 = gtxt(run('(it => rvGraphHtml(it, RV_SG[it.tx]))(' + JSON.stringify(rv89) + ')'));
-  assert(/출발 토큰 차이 [+−][\d.,]+ \S+다른 토큰 −0\.08585 msUSD가스비 [\d.,]+ ETH/.test(g89), g89);
-  assert.equal((g89.match(/다른 토큰/g) || []).length, 1);
+  assert(/(번 것|잃은 것) [+−][\d.,]+ \S+더 넣은 것 −0\.08585 msUSD가스비 [\d.,]+ ETH/.test(g89), g89);
+  assert.equal((g89.match(/더 넣은 것|남은 것/g) || []).length, 1);
   const fl2 = (x, net) => { ctx.f2 = { ...x, sender_net: net }; return gtxt(run('rvGraphHtml(f2, RV_SG[f2.tx])')); };
-  assert(!fl2(rv89, rv89.sender_net.filter(n => n.token === rv89.swaps[0].token_in)).includes('다른 토큰'));
+  assert(!/더 넣은 것|남은 것/.test(fl2(rv89, rv89.sender_net.filter(n => n.token === rv89.swaps[0].token_in))));
   const t0 = rv89.swaps[0].token_in, mk = (k, raw) => ({ token: '0x' + String(k).padStart(40, '0'), raw });
-  assert.equal((fl2(rv89, [{ token: t0, raw: '5' }, mk(1, '7')]).match(/다른 토큰/g) || []).length, 1);
+  assert.equal((fl2(rv89, [{ token: t0, raw: '5' }, mk(1, '7')]).match(/더 넣은 것|남은 것/g) || []).length, 1);
   const g5 = fl2(rv89, [mk(1, '-5'), mk(2, '7'), mk(3, '9'), mk(4, '1'), mk(5, '2')]);
-  assert.equal((g5.match(/다른 토큰/g) || []).length, 3); assert(g5.includes('외 2개'));
+  assert.equal((g5.match(/더 넣은 것|남은 것/g) || []).length, 3); assert(g5.includes('외 2개'));
   const flip = (f) => { const sw = r06.swaps.map((x, k, a) => k === a.length - 1 ? f(x) : x); ctx.fl = { ...r06, swaps: sw }; return gtxt(run('rvGraphHtml(fl, RV_SG[fl.tx])')); };
-  assert(/출발 토큰 차이 −0\.0000\d+ WETH/.test(flip(x => ({ ...x, raw_out: String(BigInt(r06.swaps[0].raw_in) - 5n * 10n ** 12n) }))));
-  assert(/출발 토큰 차이 0 WETH/.test(flip(x => ({ ...x, raw_out: r06.swaps[0].raw_in }))));
-  assert(!flip(x => ({ ...x, token_out: r06.swaps[1].token_out })).includes('출발 토큰 차이'));
-  assert(!gtxt(run('rvGraphHtml({ ...fl, swaps: fl.swaps.slice(0, 2) }, RV_SG[fl.tx])')).includes('출발 토큰 차이'));
+  assert(/잃은 것 −0\.0000\d+ WETH/.test(flip(x => ({ ...x, raw_out: String(BigInt(r06.swaps[0].raw_in) - 5n * 10n ** 12n) }))));
+  assert(/번 것 0 WETH/.test(flip(x => ({ ...x, raw_out: r06.swaps[0].raw_in }))));
+  assert(!/번 것|잃은 것/.test(flip(x => ({ ...x, token_out: r06.swaps[1].token_out }))));
+  assert(!/번 것|잃은 것/.test(gtxt(run('rvGraphHtml({ ...fl, swaps: fl.swaps.slice(0, 2) }, RV_SG[fl.tx])'))));
+  // 점선 상자 합계: 출발 토큰 한 단위로 합친 값과 손해·이득, 환산할 가격이 없으면 '합칠 수 없음'. 이 거래 안의 스왑 비율만 쓴다 (순이익 상자가 있는 건은 줄 이름만 바뀌고 합계 줄이 없다)
+  const unit = (raw, tok) => Number(raw) / 10 ** run(`rvTokMeta(${JSON.stringify(tok)}).decimals`);
+  const valueOf = (x, start) => {   // 테스트용 독립 계산: 스왑을 차례로 훑으며 값을 아는 토큰에서 모르는 토큰으로 번져 나간다 (같은 쌍은 첫 스왑)
+    const val = { [start]: 1 }, seenP = new Set(), sw = x.swaps.filter(w => { const k = [w.token_in, w.token_out].sort().join('|'); if (seenP.has(k)) return false; seenP.add(k); return true; });
+    for (let layer = [start]; layer.length;) {   // 한 걸음(스왑 한 번)씩 번져 나간다: 가장 짧은 경로로 환산
+      const next = [];
+      for (const w of sw) { const a = unit(w.raw_in, w.token_in), b = unit(w.raw_out, w.token_out);
+        if (layer.includes(w.token_in) && val[w.token_out] === undefined) { val[w.token_out] = val[w.token_in] * a / b; next.push(w.token_out); }
+        else if (layer.includes(w.token_out) && val[w.token_in] === undefined) { val[w.token_in] = val[w.token_out] * b / a; next.push(w.token_in); } }
+      layer = next;
+    }
+    return val;
+  };
+  const WETH = '0x4200000000000000000000000000000000000006', boxOf = x => { ctx.bx = x; return gtxt(run('rvGraphHtml(bx, RV_SG[bx.tx])')); };
+  let nTot = 0, nNone = 0, nNet = 0, maxRel = 0;
+  for (const x of review.items.filter(y => y.swaps.length)) {
+    const sg = suggestions.items[x.tx], t = boxOf(x), sw = x.swaps, grey = !sg.cycle && sw.every((w, k) => !k || sw[k - 1].token_out === w.token_in) && sw[0].token_in === sw[sw.length - 1].token_out;
+    const hasTot = t.includes('합치면'), hasNone = t.includes('합칠 수 없음');
+    if (sg.cycle && sg.money && sg.money.net_raw != null) { assert(!hasTot && !hasNone && t.includes('가스 뺀 순이익') && t.includes('번 것'), `${x.n} net box keeps its own net line`); nNet++; continue; }
+    if (!grey) { assert(!hasTot && !hasNone, `${x.n} no box, no total`); continue; }
+    assert.equal(hasTot + hasNone, 1, `${x.n} exactly one of total / 합칠 수 없음`);
+    const start = sw[0].token_in, val = valueOf(x, start), tokVal = k => k === start ? 1 : val[k];
+    const wv = start === WETH ? 1 : val[WETH], oth = x.sender_net.filter(n => n.token !== start && BigInt(n.raw) !== 0n);
+    const dec = run(`rvTokMeta(${JSON.stringify(start)}).decimals`), parts = [[Number(BigInt(sw[sw.length - 1].raw_out) - BigInt(sw[0].raw_in)) / 10 ** dec, 1], ...oth.map(n => [unit(n.raw, n.token), tokVal(n.token)]), [-Number(x.gas.total_wei) / 1e18, wv]];
+    const ok = parts.every(([v, r]) => r !== undefined && isFinite(v));
+    assert.equal(hasTot, ok, `${x.n} total iff every item converts`);
+    if (ok) {
+      nTot++;
+      const want = parts.reduce((a, [v, r]) => a + v * r, 0), m = /합치면 약? ?([+−])?([\d.,]+)/.exec(t.replace(/\s+/g, ' ')), got = Number(m[2].replace(/,/g, '')) * (m[1] === '−' ? -1 : 1);
+      assert(Math.abs(got - want) <= Math.abs(want) * 0.01 + 1e-12, `${x.n} total ${got} vs ${want}`);   // 3~4 자리 표시라 1% 안
+      maxRel = Math.max(maxRel, want === 0 ? 0 : Math.abs(got - want) / Math.abs(want));
+      assert.equal(/ · 손해/.test(t), want < 0, `${x.n} verdict`); assert.equal(/ · 이득/.test(t), want > 0, `${x.n} verdict`);
+    } else nNone++;
+  }
+  const t89 = boxOf(rv89);
+  assert(t89.includes('번 것') && t89.includes('더 넣은 것') && t89.includes('합치면') && t89.includes('손해') && !t89.includes('출발 토큰 차이') && !t89.includes('다른 토큰'));
   // 좁은 폭의 토큰 이동 그래프: 알약 / 아래 화살표 옆에 토큰·양 / 알약, 12px 이상, 줄여 그리지 않는다
   const r02n = run('rvMoveGraphHtml(' + JSON.stringify(r02) + ')');
   const pys = [...r02n.matchAll(/<rect x="[\d.]+" y="([\d.]+)" width="190" height="28" rx="14"/g)].map(m => +m[1]);

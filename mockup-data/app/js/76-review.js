@@ -71,6 +71,32 @@ function rvGraphWidth() {
   const cw = ($('#main') || {}).clientWidth, vw = typeof innerWidth === 'number' ? innerWidth : cw;
   return cw ? cw - 2 * Math.min(32, Math.max(16, vw * 0.03)) - 38 : 1075;
 }
+// 점선 요약 상자의 합계: 출발 토큰·보낸 쪽의 다른 토큰 증감·가스비(ETH=WETH)를 출발 토큰 한 단위로 합친다.
+// 환산 비율은 이 거래 안의 스왑(넣음↔받음)만 쓴다: 토큰을 노드로 한 그래프에서 출발 토큰까지 가장 짧은 경로, 같은 쌍이 여러 번이면 첫 스왑. 경로가 없는 항목이 있으면 null.
+const RV_WETH = '0x4200000000000000000000000000000000000006';
+function rvTotal(it, start, d, others) {
+  const un = (raw, dec) => Number(raw) / 10 ** dec, adj = {}, seen = new Set();
+  for (const w of it.swaps) {
+    const di = rvTokMeta(w.token_in).decimals, dd = rvTokMeta(w.token_out).decimals, key = [w.token_in, w.token_out].sort().join('|');
+    if (di == null || dd == null || seen.has(key) || BigInt(w.raw_in) === 0n || BigInt(w.raw_out) === 0n) continue;
+    seen.add(key); const f = un(w.raw_out, dd) / un(w.raw_in, di);
+    (adj[w.token_in] = adj[w.token_in] || []).push([w.token_out, f]); (adj[w.token_out] = adj[w.token_out] || []).push([w.token_in, 1 / f]);
+  }
+  const rate = from => {   // from 1단위 = ? 출발 토큰 (가장 짧은 경로, 너비 우선)
+    if (from === start) return 1;
+    const seenT = new Set([from]); let q = [[from, 1]];
+    while (q.length) { const nx = []; for (const [t, r] of q) for (const [u, f] of adj[t] || []) { if (seenT.has(u)) continue; if (u === start) return r * f; seenT.add(u); nx.push([u, r * f]); } q = nx; }
+    return null;
+  };
+  const sd = rvTokMeta(start).decimals, wk = start === RV_WETH || start === '0x0000000000000000000000000000000000000000' ? 1 : rate(RV_WETH);
+  const parts = [[un(d.toString(), sd), 1], ...others.map(n => { const dc = rvTokMeta(n.token).decimals; return dc == null ? [0, null] : [un(n.raw, dc), rate(n.token)]; }), [-un(it.gas.total_wei, 18), wk]];
+  if (sd == null || parts.some(p => p[1] === null)) return null;
+  const x = parts.reduce((a, [v, r]) => a + v * r, 0), a = Math.abs(x);
+  if (!isFinite(x)) return null;
+  if (a === 0) return { text: '0', verdict: null };
+  const dec = Math.min(18, Math.max(0, 2 - Math.floor(Math.log10(a)))), t = a.toFixed(dec).replace(/(\.\d*?)0+$/, '$1').replace(/\.$/, '').replace(/^\d+/, i => i.replace(/\B(?=(\d{3})+$)/g, ','));
+  return { text: `${x < 0 ? '−' : '+'}${t}`, verdict: x < 0 ? ['손해', '--risk'] : ['이득', '--ok'] };
+}
 // 근거 그래프 (SVG 글자열): 토큰이 네모, 스왑(시장)이 화살표. 통과면 순환 다리를 주황색으로 맨 위에 그리고 끝에 순증가·가스비 상자를 붙인다.
 // 순환에 들어가지 않은 스왑과 해석하지 못한 스왑 로그는 흐리게 그리되 빠뜨리지 않는다. 보류·해당 없음은 강조 없이 로그 순서로 그린다.
 // 가로 스크롤 대신 줄바꿈: 이어지는 스왑은 한 줄에 화살표 PER개까지(좁으면 더 적게), 짧은 묶음은 폭이 남으면 같은 줄에 나란히 둔다.
@@ -86,7 +112,8 @@ function rvGraphHtml(it, sg) {
   // 점선 상자 (돈 요약): rows = [[이름, 값, 굵게]]. 폭은 글자 폭 어림 (11px)
   const dbox = rows => Math.ceil(Math.max(...rows.map(([k, s]) => [...`${k} ${s}`].reduce((a, ch) => a + (ch.charCodeAt(0) > 0x1100 ? 11 : 6.4), 0)))) + 22;
   const dtxt = (rows, x, top, stroke, fill) => `<rect x="${x}" y="${top}" width="${dbox(rows)}" height="${6 + 15 * rows.length + 1}" rx="7" fill="${fill}" stroke="${stroke}" stroke-dasharray="4 3"/>`
-    + rows.map(([k, s, b], j) => txt(x + 10, top + 16 + 15 * j, `<tspan fill="#738091">${k}</tspan> ${b ? `<tspan font-weight="600">${esc(s)}</tspan>` : esc(s)}`, ' font-size="11" fill="#1C2127"')).join('');
+    + rows.map(([k, s, b, vd], j) => { const cut = vd ? s.lastIndexOf(' · ') : -1, body = cut < 0 ? s : s.slice(0, cut);   // vd: [글자, 색 변수] 이면 마지막 ' · 글자' 만 그 색으로
+      return txt(x + 10, top + 16 + 15 * j, `<tspan fill="#738091">${k}</tspan> ${b ? `<tspan font-weight="600">${esc(body)}</tspan>` : esc(body)}${cut < 0 ? '' : `<tspan font-weight="600"> · </tspan><tspan font-weight="600" style="fill:var(${vd[1]})">${esc(vd[0])}</tspan>`}`, ' font-size="11" fill="#1C2127"'); }).join('');
   // 묶음 하나(이어지는 스왑 1~PER개)를 (x0, cy) 에 그린다. first/last: 순환의 출발·돌아온 토큰 표시
   const chunk = (legs, x0, cy, tone, first, last) => {
     const col = RV_TONE[tone], hot = tone === 'hot', toks = [legs[0].token_in, ...legs.map(l => l.token_out)], g = [];
@@ -110,7 +137,7 @@ function rvGraphHtml(it, sg) {
     cs.forEach((legs, k) => { const cy = y + 16; g.push(chunk(legs, PAD, cy, 'hot', k === 0, k === cs.length - 1)); w = PAD + cw(legs.length); W = Math.max(W, w + PAD); y = cy + (k === 0 || k === cs.length - 1 ? 30 : 24); });
     if (money) {
       const st = cyc.start_token, d = rvTokMeta(st).decimals, sym = rvClip(rvTokName(st), 10), v = raw => raw == null ? '모름' : `${rvShort(raw, d)} ${sym}`;
-      const rows = [['출발 토큰 순증가', `+${v(money.gain_raw)}`, 1], ['가스비', `${rvShort(it.gas.total_wei, 18)} ETH (≈ ${v(money.gas_raw)})`, 0], ['가스 뺀 순이익', v(money.net_raw), 1]];
+      const rows = [['번 것', `+${v(money.gain_raw)}`, 1], ['가스비', `${rvShort(it.gas.total_wei, 18)} ETH (≈ ${v(money.gas_raw)})`, 0], ['가스 뺀 순이익', v(money.net_raw), 1]];
       const bw = dbox(rows);
       const side = w + 20 + bw + PAD <= avail, x = side ? w + 20 : PAD, top = side ? y - 52 : y + 2;
       g.push(dtxt(rows, x, top, RV_TONE.hot, '#FFF8F1'));
@@ -135,9 +162,11 @@ function rvGraphHtml(it, sg) {
       const d = BigInt(sw[sw.length - 1].raw_out) - BigInt(sw[0].raw_in), dec = rvTokMeta(sw[0].token_in).decimals, sym = rvClip(rvTokName(sw[0].token_in), 10);
       // 보낸 쪽의 다른 토큰 증감(출발 토큰은 위 줄과 헷갈리니 뺀다): 최대 3줄, 넘으면 `외 N개`
       const oth = it.sender_net.filter(n => n.token !== sw[0].token_in && BigInt(n.raw) !== 0n);
-      const orows = oth.slice(0, 3).map(n => { const v = BigInt(n.raw); return ['다른 토큰', `${v > 0n ? '+' : '−'}${rvShort((v < 0n ? -v : v).toString(), rvTokMeta(n.token).decimals)} ${rvClip(rvTokName(n.token), 10)}`, 0]; });
+      const orows = oth.slice(0, 3).map(n => { const v = BigInt(n.raw); return [v > 0n ? '남은 것' : '더 넣은 것', `${v > 0n ? '+' : '−'}${rvShort((v < 0n ? -v : v).toString(), rvTokMeta(n.token).decimals)} ${rvClip(rvTokName(n.token), 10)}`, 0]; });
       if (oth.length > 3) orows.push(['', `외 ${oth.length - 3}개`, 0]);
-      const rows = [['출발 토큰 차이', d === 0n ? `0 ${sym}` : `${d > 0n ? '+' : '−'}${rvShort((d < 0n ? -d : d).toString(), dec)} ${sym}`, 1], ...orows, ['가스비', `${rvShort(it.gas.total_wei, 18)} ETH`, 0]];
+      const tot = rvTotal(it, sw[0].token_in, d, oth);
+      const totRow = tot === null ? ['', '합칠 수 없음 — 이 거래 안에 환산할 가격이 없음', 0] : ['합치면', `약 ${tot.text} ${sym}${tot.verdict ? ` · ${tot.verdict[0]}` : ''}`, 1, tot.verdict];
+      const rows = [[d < 0n ? '잃은 것' : '번 것', d === 0n ? `0 ${sym}` : `${d > 0n ? '+' : '−'}${rvShort((d < 0n ? -d : d).toString(), dec)} ${sym}`, 1], ...orows, ['가스비', `${rvShort(it.gas.total_wei, 18)} ETH`, 0], totRow];
       const bw = dbox(rows), right = x - SEP, side = right + 20 + bw + PAD <= avail, bx = side ? right + 20 : PAD, top = side ? cy - 22 : cy + 32;
       parts.push(`<g>${dtxt(rows, bx, top, RV_TONE.dim, '#F6F7F9')}</g>`);
       W = Math.max(W, bx + bw + PAD); y = side ? Math.max(cy + 30, top + 6 + 15 * rows.length + 9) : top + 6 + 15 * rows.length + 12;
