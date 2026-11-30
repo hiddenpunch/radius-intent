@@ -160,7 +160,9 @@ function rvGraphHtml(it, sg) {
 const RV_T = { PW: 190, TGAP: 130, MAXT: 6 };
 function rvMoveGraphHtml(it) {
   const { NH, PAD, SEP } = RV_G, { PW, TGAP, MAXT } = RV_T, avail = rvGraphWidth(), tone = 'plain', ZERO = '0x0000000000000000000000000000000000000000';
-  const all = it.transfers, rel = all.filter(t => [t.sender, t.recipient].some(a => a === it.sender || a === it.to)).slice(0, MAXT), rest = all.length - rel.length, off = it.offledger || [];
+  // 보낸 쪽이 낀 이동을 먼저, 자리가 남으면 나머지 이동도 그린다 (대납 거래는 보낸 사람이 이동에 끼지 않는다)
+  const all = it.transfers, near = t => [t.sender, t.recipient].some(a => a === it.sender || a === it.to);
+  const rel = [...all.filter(near), ...all.filter(t => !near(t))].slice(0, MAXT), rest = all.length - rel.length, off = it.offledger || [];
   const head = `<p style="margin:0 0 8px;font-size:13.5px">${all.length ? `스왑 없음 · 토큰 이동 ${nf(all.length)}번` : off.length ? '스왑 없음' : '스왑·토큰 이동 없음'}${off.length ? `${all.length ? ' · ' : ' · '}장부 밖 이동 ${nf(off.length)}번` : ''}</p>`;
   const more = rest ? `<p class="note" style="margin:6px 0 0">그 밖의 이동 ${nf(rest)}건</p>` : '';
   // 선: 보통 이동은 실선, Transfer 로그 밖의 이동(장부 밖)은 점선. 장부 밖 이동의 토큰은 token, 없으면 id 를 줄여 쓴다
@@ -187,7 +189,7 @@ function rvMoveGraphHtml(it) {
     y = cy + 28;
   }
   const marks = Object.entries(RV_TONE).map(([k, c]) => `<marker id="rv-arrow-${k}" viewBox="0 -5 10 10" refX="9" refY="0" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,-4.5L9,0L0,4.5" fill="${c}"/></marker>`).join('');
-  return `${head}<svg class="rv-graph" width="${W}" height="${y}" viewBox="0 0 ${W} ${y}" role="img" aria-label="토큰 이동 그래프" style="display:block;width:100%;max-width:${W}px;height:auto;font-family:inherit"><defs>${marks}</defs><g>${g.join('')}</g></svg>${more}`;
+  return `${head}<svg class="rv-graph" width="${W}" height="${y}" viewBox="0 0 ${W} ${y}" role="img" aria-label="토큰 이동 그래프" style="display:block;width:100%;max-width:${W}px;height:auto;font-family:inherit;overflow:visible"><defs>${marks}</defs><g>${g.join('')}</g></svg>${more}`;
 }
 // 보류·해당 없음의 이유를 한 줄로: 근거 사유는 상태별로 모아 세고(미충족·대안 정황은 이름까지), 나머지 사유는 그대로 쓴다
 function rvWhy(sg, quiet) {
