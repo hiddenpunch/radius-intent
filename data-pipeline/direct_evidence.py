@@ -61,6 +61,7 @@ SLOT0, GET_RESERVES, FEE, TOKEN0, TOKEN1, STABLE = ("0x3850c7bd", "0x0902f1ac", 
                                                     "0x0dfe1681", "0xd21220a7", "0x22be3de1")
 V4_GET_SLOT0 = "0xc815641c"
 V4_POOL_MANAGER = "0x498581ff718922c3f8e6a244956af099b2652b2b"
+V4_KEY_MISSING = "V4 pool key unavailable or does not hash to the pool id"
 OWNER = "0x8da5cb5b"  # owner()
 
 PANCAKE_V3 = topic("Swap(address,address,int256,int256,uint160,uint128,int24,uint128,uint128)")
@@ -78,6 +79,22 @@ SETTLEMENT_KINDS = ("uniswap_v4", "balancer_v3")  # one contract settles many po
 TOKEN_MOVING_EVENTS = {topic("Transfer(address,address,address,uint256,uint256)"),
                        topic("TransferSingle(address,address,address,uint256,uint256)"),
                        topic("TransferBatch(address,address,address,uint256[],uint256[])")}
+# Known side events: they carry no value, so they take part in no gate (kept apart from `unidentified`). Each was
+# checked on every random300_v2 hold transaction that had it (docs/SPEC.md). KNOWN_SIDE_ZERO_WORD: the data word
+# that must be 0 (Safe module call value; paymaster amount), otherwise the log stays unidentified.
+KNOWN_SIDE_EVENTS = {topic(s): s for s in (
+    "BeforeExecution()", "UserOperationSponsored(bytes32,uint128,address)", "ExecutionFromModuleSuccess(address)",
+    "SafeModuleTransaction(address,address,uint256,bytes,uint8)", "MetadataUpdate(uint256)")}
+KNOWN_SIDE_ZERO_WORD = {topic("SafeModuleTransaction(address,address,uint256,bytes,uint8)"): 2,
+                        topic("UserOperationSponsored(bytes32,uint128,address)"): 0}
+# A V4 hook's own Swap(sender, key, poolId, params, amount0, amount1, hookData): a side event only when it restates
+# a PoolManager Swap of the same receipt exactly (see restates_v4_swap); otherwise unidentified.
+V4_HOOK_SWAP = topic("Swap(address,(address,address,uint24,int24,address),bytes32,(bool,int256,uint160),int128,"
+                     "int128,bytes)")
+# Pools that log Swap(tokenIn, amountIn, amountOut, minAmountOut, recipient) next to ALTBCCurveState. The token out
+# is not in the log; it is read from this transaction's Transfers (decode_altbc_swap). Out of SWAP_KINDS like
+# Balancer V3 (no eth_call, collect_answer_set unchanged).
+ALTBC_SWAP = topic("Swap(address,uint256,uint256,uint256,address)")
 # Public routers / aggregator entry points on Base. They act for anyone, so they are never the sender's side
 # (adjudication: SwapRouter02 and a shared aggregator executor had been taken as helpers).
 PUBLIC_ROUTERS = {
@@ -249,10 +266,38 @@ def address_topic(value):
     return "0x" + value[-40:].lower()
 
 
+def known_side(head, data):
+    """True for a KNOWN_SIDE_EVENTS log whose value word (if it has one) is 0."""
+    if head not in KNOWN_SIDE_EVENTS:
+        return False
+    i = KNOWN_SIDE_ZERO_WORD.get(head)
+    if i is None:
+        return True
+    try:
+        w = words(data)
+    except ValueError:
+        return False
+    return len(w) > i and w[i] == 0
+
+
+def restates_v4_swap(echo, swap):
+    """The hook Swap log `echo` repeats the PoolManager Swap log `swap`: pool id (topics 2 and 3 = the hashed key and
+    the id), sender, and amount0/amount1 are the same."""
+    t, s = echo["topics"], swap["topics"]
+    try:
+        w, v = words(echo["data"]), words(swap["data"])
+    except ValueError:
+        return False
+    return (len(t) == 4 and len(s) == 3 and len(w) >= 7 and len(v) == 6 and t[2] == t[3] == s[1] and t[1] == s[2]
+            and (w[3], w[4]) == (v[0], v[1]))
+
+
 def classify_logs(logs):
-    """Split receipt logs into transfers, WETH wraps, swaps (raw), flash/liquidation/liquidity and unknown."""
+    """Split receipt logs into transfers, WETH wraps, swaps (raw), flash/liquidation/liquidity, known side events
+    and unknown."""
     out = dict(transfers=[], wraps=[], swap_logs=[], flash=[], liquidation=[], liquidity=[], lending=[], unidentified=[],
-               non_erc20_transfer=[], vault_swap_logs=[])
+               non_erc20_transfer=[], vault_swap_logs=[], altbc_swap_logs=[], known_side=[])
+    echoes = []
     for log in logs:
         topics = [t.lower() for t in log["topics"]]
         index, emitter = integer(log["logIndex"]), log["address"].lower()
@@ -282,8 +327,26 @@ def classify_logs(logs):
                                          topics=topics, data=log["data"]))
         elif head in LENDING_OR_REWARD_EVENTS:
             out["lending"].append(dict(log_index=index, emitter=emitter, name=LENDING_OR_REWARD_EVENTS[head]))
+        elif head == ALTBC_SWAP and len(topics) == 1:
+            out["altbc_swap_logs"].append(dict(log, kind="altbc", log_index=index, emitter=emitter, topics=topics))
+        elif known_side(head, log["data"]):
+            out["known_side"].append(dict(log_index=index, emitter=emitter, name=KNOWN_SIDE_EVENTS[head]))
+        elif head == V4_HOOK_SWAP:
+            echoes.append(dict(log_index=index, emitter=emitter, topics=topics, data=log["data"]))
         elif head not in NEUTRAL:
             out["unidentified"].append(dict(log_index=index, emitter=emitter, topic0=head))
+    managed = [l for l in out["swap_logs"] if l["kind"] == "uniswap_v4" and l["emitter"] == V4_POOL_MANAGER]
+    for echo in echoes:
+        swap = next((l for l in managed if restates_v4_swap(echo, l)), None)
+        if swap:
+            managed.remove(swap)  # one hook log per PoolManager Swap
+            out["known_side"].append(dict(log_index=echo["log_index"], emitter=echo["emitter"],
+                                          name=f"V4 hook Swap restating PoolManager Swap log {swap['log_index']}"))
+        else:
+            out["unidentified"].append(dict(log_index=echo["log_index"], emitter=echo["emitter"], topic0=V4_HOOK_SWAP))
+    if echoes:
+        out["unidentified"].sort(key=lambda u: u["log_index"])
+        out["known_side"].sort(key=lambda u: u["log_index"])
     return out
 
 
@@ -338,6 +401,52 @@ def decode_vault_swap(log):
     return dict(log_index=log["log_index"], kind=log["kind"], emitter=log["emitter"], market=address_topic(topics[1]),
                 caller=None, recipient=None, token_in=address_topic(topics[2]), token_out=address_topic(topics[3]),
                 amount_in=w[0], amount_out=w[1])
+
+
+def v4_tokens_from_transfers(classified):
+    """(log index, (currency0, currency1)) of the receipt's PoolManager Swap, fixed by Transfers alone (for a pool key
+    that is not readable): only when it is the receipt's only PoolManager Swap, the PoolManager emitted no ERC-6909/1155
+    event, and its net Transfer flow (out - in) is exactly two tokens equal to amount0 and amount1 (caller's view).
+    V4 orders a pool's currencies by address, so the lower token is currency0. Native ETH has no Transfer, so a native
+    leg is never fixed this way. None otherwise."""
+    managed = [l for l in classified["swap_logs"] if l["kind"] == "uniswap_v4" and l["emitter"] == V4_POOL_MANAGER]
+    if len(managed) != 1 or any(u["emitter"] == V4_POOL_MANAGER and u["topic0"] in TOKEN_MOVING_EVENTS
+                                for u in classified["unidentified"]):
+        return None
+    try:
+        w = words(managed[0]["data"])
+    except ValueError:
+        return None
+    if len(w) != 6:
+        return None
+    a0, a1 = (v - 2**128 if v >= 2**127 else v for v in (w[0] & (2**128 - 1), w[1] & (2**128 - 1)))
+    net = defaultdict(int)
+    for t in classified["transfers"]:
+        if t["sender"] == V4_POOL_MANAGER:
+            net[t["token"]] += t["amount"]
+        if t["recipient"] == V4_POOL_MANAGER:
+            net[t["token"]] -= t["amount"]
+    net = sorted((k, v) for k, v in net.items() if v)
+    if len(net) != 2 or (net[0][1], net[1][1]) != (a0, a1) or not (a0 < 0 < a1 or a1 < 0 < a0):
+        return None
+    return managed[0]["log_index"], (net[0][0], net[1][0])
+
+
+def decode_altbc_swap(log, transfers):
+    """Swap(tokenIn, amountIn, amountOut, minAmountOut, recipient) of an ALTBC pool. The log has no token out: it is the
+    one token other than tokenIn that the pool sent in this transaction's Transfers with exactly amountOut, and the
+    pool must have received amountIn of tokenIn the same way. Native ETH, no such Transfer or two candidate tokens
+    leave the log undecoded. Market = the pool (its boundary is still checked by market_boundaries)."""
+    topics, w = log["topics"], words(log["data"]) if log["data"] not in ("0x", "") else []
+    if len(topics) != 1 or len(w) != 5 or not (w[1] > 0 and w[2] > 0) or w[0] >> 160 or w[4] >> 160:
+        raise ValueError("Unsupported ALTBC Swap ABI")
+    pool, token_in = log["emitter"], "0x%040x" % w[0]
+    received = any(t["recipient"] == pool and t["token"] == token_in and t["amount"] == w[1] for t in transfers)
+    sent = {t["token"] for t in transfers if t["sender"] == pool and t["amount"] == w[2] and t["token"] != token_in}
+    if not received or len(sent) != 1:
+        raise ValueError("ALTBC Swap token out not fixed by this transaction's Transfers")
+    return dict(log_index=log["log_index"], kind=log["kind"], emitter=pool, market=pool, caller=None,
+                recipient="0x%040x" % w[4], token_in=token_in, token_out=sent.pop(), amount_in=w[1], amount_out=w[2])
 
 
 def asset(token):
@@ -904,7 +1013,7 @@ class Verifier:
                 if log["kind"] == "uniswap_v4":
                     key = self.v4_key(log["topics"][1])
                     if key is None:
-                        raise ValueError("V4 pool key unavailable or does not hash to the pool id")
+                        raise ValueError(V4_KEY_MISSING)
                     tokens = (key["currency0"], key["currency1"])
                     swap = decode_any_swap(log, tokens)
                     swap["v4_hooks"] = key["hooks"]
@@ -920,6 +1029,26 @@ class Verifier:
         for log in classified["vault_swap_logs"]:
             try:
                 swaps.append(decode_vault_swap(log))
+            except ValueError as error:
+                errors.append(dict(log_index=log["log_index"], kind=log["kind"], error=str(error)[:160]))
+        return swaps, errors
+
+    @staticmethod
+    def v4_swaps_from_transfers(classified, swaps, errors):
+        """A PoolManager Swap left undecoded only because its pool key is not readable is decoded with the currencies
+        that v4_tokens_from_transfers fixes. Its hooks are unknown (v4_hooks None), so the hooked-pool checks apply."""
+        found = v4_tokens_from_transfers(classified)
+        if not found or not any(e["log_index"] == found[0] and e["error"] == V4_KEY_MISSING for e in errors):
+            return swaps, errors
+        log = next(l for l in classified["swap_logs"] if l["log_index"] == found[0])
+        swap = dict(decode_any_swap(log, found[1]), v4_hooks=None, v4_key_source="transfers")
+        return swaps + [swap], [e for e in errors if e["log_index"] != found[0]]
+
+    def decode_altbc_swaps(self, classified):
+        swaps, errors = [], []
+        for log in classified["altbc_swap_logs"]:
+            try:
+                swaps.append(decode_altbc_swap(log, classified["transfers"]))
             except ValueError as error:
                 errors.append(dict(log_index=log["log_index"], kind=log["kind"], error=str(error)[:160]))
         return swaps, errors
@@ -1009,7 +1138,7 @@ class Verifier:
         """Pool state before the transaction: the last same-block log from an earlier transaction, else
         the previous block's state. Returns dict(token0, fee, sqrt_price_x96|reserves, sources) or reason."""
         sources = []
-        if leg["kind"] in ("generic_market", "balancer_v3"):
+        if leg["kind"] in ("generic_market", "balancer_v3", "altbc"):
             return dict(reason="no_readable_pre_trade_state", execution_rate=True)
         if leg["kind"] == "uniswap_v4":
             # Hooked pools (v2): the pool's own slot0 before the transaction and the fee in this Swap event; the
@@ -1026,7 +1155,9 @@ class Verifier:
                 params = [dict(to=V4_STATE_VIEW, data=V4_GET_SLOT0 + leg["pool_id"][2:]), hex(block - 1)]
                 sqrt = words(self.src.call("eth_call", params))[0]
                 sources.append(self.src.ref("eth_call", params))
-            return dict(token0=key["currency0"], sqrt_price_x96=sqrt, fee=Fraction(leg["fee_pips"], 10**6),
+            # No readable key (v4_swaps_from_transfers): V4 orders currencies by address, so currency0 is the lower.
+            token0 = key["currency0"] if key else min(leg["token_in"], leg["token_out"])
+            return dict(token0=token0, sqrt_price_x96=sqrt, fee=Fraction(leg["fee_pips"], 10**6),
                         fee_basis="fee field of this V4 Swap event", sources=sources)
         pool = leg["emitter"]
         token0 = self.tokens[pool][0]
@@ -1193,9 +1324,14 @@ class Verifier:
                                            for l in classified["liquidity"]],
                                 lending_or_reward=classified["lending"],
                                 unidentified=classified["unidentified"],
-                                non_erc20_transfer=classified["non_erc20_transfer"])
+                                non_erc20_transfer=classified["non_erc20_transfer"],
+                                known_side=classified["known_side"])
         liquidation = bool(classified["liquidation"])
         swaps, errors = ([], []) if not success else self.decode_swaps(classified)
+        if success:
+            swaps, errors = self.v4_swaps_from_transfers(classified, swaps, errors)
+        altbc, altbc_errors = ([], []) if not success else self.decode_altbc_swaps(classified)
+        swaps, errors = swaps + altbc, errors + altbc_errors  # pool-like legs, kept with the DEX swaps
         vault_swaps, vault_errors = ([], []) if not success else self.decode_vault_swaps(classified)
         record["swaps"] = swaps
         record["vault_swaps"] = vault_swaps
@@ -1242,6 +1378,7 @@ class Verifier:
                                          [where([u["log_index"] for u in classified["unidentified"]])] + flash_where)
         else:
             gates["alternatives"] = gate("met", "all receipt events are transfers, approvals, swaps, syncs or WETH wraps"
+                                         + (" (plus known side events)" if classified["known_side"] else "")
                                          + flash_note, [where([], "all logs")] + flash_where)
         record["flash_loan_funding"] = funded
         deltas = net_deltas(classified["transfers"], accounts)

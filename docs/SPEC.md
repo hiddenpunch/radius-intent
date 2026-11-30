@@ -201,9 +201,12 @@ v2 는 이름 붙인 규칙 11개(`RULES`, 결과 파일의 `rules` 키)를 더�
 | `Source(out, key=None, offline=False, transport=None)` | 캐시 폴더, 키, 오프라인 여부, 시험용 전송 함수 | 객체 | 응답을 바이트 그대로 `responses/` 에 SHA-256 과 함께 저장. 허용 메서드 목록 밖이거나 `latest` 같은 움직이는 블록 태그면 거부. 오프라인에서 캐시가 없으면 오류 |
 | `Source.call(self, method, params)` | 메서드, 인자 | 결과 | 캐시 우선, 없으면 요청(간격 0.15초, 최대 6회, 대기 2·(시도+1)초) |
 | `Source.ref(self, method, params)` | 같음 | `{method, response}` | 근거에 붙일 원문 파일 위치 |
-| `classify_logs(logs)` | 영수증 로그 | 분류 dict | `swaps`, `transfers`, `wraps`, `flash`, `liquidation`, `liquidity`, `lending`, `non_erc20_transfer`, `unidentified`, `vault_swap_logs`(Balancer V3) 등으로 나눔 |
+| `classify_logs(logs)` | 영수증 로그 | 분류 dict | `swaps`, `transfers`, `wraps`, `flash`, `liquidation`, `liquidity`, `lending`, `non_erc20_transfer`, `unidentified`, `vault_swap_logs`(Balancer V3), `altbc_swap_logs`, `known_side` 등으로 나눔. `known_side` 는 아래 "알려진 곁가지 이벤트" 로, 어느 근거에도 쓰지 않는다 |
+| `known_side(head, data)`, `restates_v4_swap(echo, swap)` | topic0·데이터, 로그 2개 | 참/거짓 | `KNOWN_SIDE_EVENTS` 인지(값 워드가 있는 형식은 그 워드가 0 일 때만), V4 훅의 Swap 로그가 같은 영수증의 PoolManager Swap 을 그대로 되풀이하는지(풀 id·sender·amount0/1 같음) |
 | `decode_any_swap(log, tokens)` | Swap 로그, 풀 토큰 | 스왑 다리 dict | Uniswap V2, Aerodrome V2, V3 호환, Pancake V3, Uniswap V4 |
 | `decode_vault_swap(log)` | Balancer V3 Vault Swap 로그 | 스왑 다리 dict | 시장 = 풀(topic 1), 정산 = Vault. 규칙 `balancer_v3_swap` |
+| `decode_altbc_swap(log, transfers)` | ALTBC 풀 `Swap(tokenIn, amountIn, amountOut, minAmountOut, recipient)` 로그, Transfer 목록 | 스왑 다리 dict | 로그에 받는 토큰이 없다. 풀이 이 거래에서 tokenIn 을 amountIn 만큼 받았고, tokenIn 이 아닌 토큰 하나를 정확히 amountOut 만큼 보냈을 때만 그 토큰을 받는 토큰으로 정한다. 네이티브 ETH·해당 Transfer 없음·후보 둘 이상이면 해석 실패(`kind=altbc`). 시장 = 풀 |
+| `v4_tokens_from_transfers(classified)` | 분류 | (로그 순번, (currency0, currency1)) 또는 없음 | 풀 키를 읽지 못한 PoolManager Swap 의 통화를 Transfer 만으로 정한다. 영수증의 PoolManager Swap 이 하나뿐이고, PoolManager 가 ERC-6909·1155 이벤트를 내지 않았고, PoolManager 의 토큰별 Transfer 순액(보낸 것 − 받은 것)이 정확히 두 토큰이며 그 값이 amount0·amount1 과 같을 때만. V4 는 통화를 주소 순으로 놓으므로 낮은 주소가 currency0. 네이티브 ETH 다리는 Transfer 가 없어 정하지 않는다 |
 | `asset(token)`, `cycle_view(swaps)` | 토큰, 스왑 다리 | 자산 주소, 순환용 다리 | 네이티브 ETH(0x0)를 WETH 로 합치고 둘 사이 랩은 순환에서 뺀다. 규칙 `eth_weth_one_asset` |
 | `generic_legs(logs, classified, accounts, excluded)` | | 후보 다리 목록 | 해석 못 한 시장 중 이 거래에서 한 토큰을 받고 다른 한 토큰을 낸, 자기 로그가 있는 컨트랙트. 규칙 `generic_market` (공개 시장 확인은 `Verifier.public_market`) |
 | `code_contains(code, address)`, `delegation_target(code)` | 바이트코드, 주소 | 참/거짓, 위임 대상 | 바이트 경계에 맞춘 20바이트 검색, EIP-7702 위임(`0xef0100…`) 대상. 규칙 `recipient_hardcoded_or_owner` |
@@ -232,11 +235,12 @@ v2 는 이름 붙인 규칙 11개(`RULES`, 결과 파일의 `rules` 키)를 더�
 | 메서드 | 입력 | 출력 | 설명 |
 | --- | --- | --- | --- |
 | `pool_tokens(self, pool)`, `v4_key(self, pool_id)`, `is_stable(self, pool)` | 풀 | 토큰 쌍 등 | `eth_call` 로 읽고 캐시 |
-| `decode_swaps(self, classified)`, `decode_vault_swaps(self, classified)` | 분류 | (스왑, 해석 오류) | V4 다리에는 풀 키의 `v4_hooks` 를 붙인다 |
+| `decode_swaps(self, classified)`, `decode_vault_swaps(self, classified)`, `decode_altbc_swaps(self, classified)` | 분류 | (스왑, 해석 오류) | V4 다리에는 풀 키의 `v4_hooks` 를 붙인다. ALTBC 다리는 `assess`·청산 검증기에서 스왑 목록에 합친다(`collect_answer_set`·샌드위치·검토 항목은 쓰지 않음) |
+| `v4_swaps_from_transfers(classified, swaps, errors)` | 분류, 스왑, 해석 오류 | (스왑, 해석 오류) | 풀 키를 읽지 못해서만 실패한 PoolManager Swap 을 `v4_tokens_from_transfers` 가 정한 통화로 해석한다(`v4_key_source="transfers"`). 훅을 모르므로 `v4_hooks=None` 이고 훅 풀 검사(`v4_hook_price_check`, lp_redemption 의 V4 거부)가 그대로 적용된다. `assess` 에서만 쓴다 |
 | `public_market(self, market, block, tx_hash, eoa, contract)` | 시장, 블록, 거래, 송신자, 호출 대상 | `{ok, reason, used_by, sources}` | 코드가 있고, 블록 -5~+4, -15~-6, +5~+14 창(eth_getLogs 10블록 제한)에서 송신자·호출 대상이 모두 다른 거래가 그 시장 로그를 냈는지. 창마다 다른 거래 3건까지 확인 |
 | `generic_markets(self, record, receipt, classified, decoded, accounts)` | | 인정한 일반 시장 다리 | 닫힌 순환에 드는 후보만 `public_market` 으로 확인. 확인 기록은 `generic_markets` |
 | `code_at(self, account, block)`, `owner_of(self, account, block)`, `linked_recipients(self, receipt, classified, accounts, candidates, block)` | | 코드, owner, {수령 주소: 근거} | 이익만 받은 밖 주소가 호출 컨트랙트 코드에 박혀 있거나 그 `owner()` 이면 토큰 계정에 넣는다 |
-| `pre_trade_state(self, leg, block, tx_index)` | 다리, 블록, 거래 순번 | 직전 풀 상태 또는 `reason` | 같은 블록의 앞선 거래가 남긴 마지막 풀 로그, 없으면 직전 블록 상태. 훅 V4 풀은 그 풀의 slot0 과 Swap 이벤트 fee 를 쓰고, 호출 쪽에서 체결이 그 가격(수수료 뺌)보다 좋지 않은지 확인한다(`v4_hook_price_check`). 일반 시장·Balancer V3 는 `execution_rate=True` 를 돌려 체결 비율로 값을 매긴다(`execution_rate_for_opaque_markets`) |
+| `pre_trade_state(self, leg, block, tx_index)` | 다리, 블록, 거래 순번 | 직전 풀 상태 또는 `reason` | 같은 블록의 앞선 거래가 남긴 마지막 풀 로그, 없으면 직전 블록 상태. 훅 V4 풀은 그 풀의 slot0 과 Swap 이벤트 fee 를 쓰고, 호출 쪽에서 체결이 그 가격(수수료 뺌)보다 좋지 않은지 확인한다(`v4_hook_price_check`). 일반 시장·Balancer V3·ALTBC 풀은 `execution_rate=True` 를 돌려 체결 비율로 값을 매긴다(`execution_rate_for_opaque_markets`). 키를 못 읽은 V4 다리는 낮은 주소의 통화를 token0 으로 쓴다 |
 | `gas_in(self, token, fee_wei, block)` | 시작 토큰, 가스비, 블록 | (환산 가스비, 근거) | WETH 는 1:1. USDC 는 Uniswap V3 WETH/USDC 0.05% 풀(`0xd0b5…f224`) 직전 블록 slot0 으로 환산. 풀 주소는 팩토리 `getPool` 로 확인. 그 밖의 토큰은 환산하지 않음 |
 | `native_reconciliation(self, tx_hash, block, accounts, extra_native=0, attribute_shortfall=False)` | 거래, 블록, 주체 묶음, V4 네이티브 정산, 부족분 귀속 여부 | `met` 또는 `pending` | 블록 전후 잔고 차이 = 같은 블록의 주체 묶음 거래들의 (WETH 풀기 - 감싸기) - 가스비 - 밖으로 보낸 ETH + 받은 ETH + `extra_native`. 정수로 정확히 같아야 `met`. 묶음은 최대 4회까지 넓힌다. `attribute_shortfall` 이면 잔고가 적게 남은 경우에 한해, 모은 다른 그룹 거래가 모두 실패했고 블록 전체에서 그룹 주소가 보내거나 받은 다른 성공 거래가 없을 때 부족분을 `shortfall_wei`(지급)로 적고 `met` (`native_outflow_as_cost`). v2 필드: `v4_native_wei`, `value_net_wei`, `shortfall_wei`, `rule`, `other_block_transactions` |
 | `assess(self, tx_hash, timestamp=None)` | 거래 해시 | 에피소드 dict | 거래 1건 판정의 시작점 |
@@ -290,9 +294,11 @@ return "hold"
 | `complete_cash_flow` | 주체의 Transfer 가 모두 설명되고 네이티브 대사 `met` | (순환 없음일 때만) | 설명 안 된 전송, ERC-6909·1155 이동 이벤트, 같은 자산 근거가 pending, 네이티브 대사 불일치 |
 | `net_profit` | 시작 토큰 순증가 - 환산 가스비 > 0 | 0 이하 | 자금 흐름 미확인, 가스비 환산 불가 |
 | `price_gap_source` | 직전 상태 기준 가격차 비중 ≥ 0.7 | 0.7 미만 | 순환·순수익 조건 미충족, 직전 가격을 읽지 못함, 훅 풀 체결이 직전 가격보다 좋음, 모든 다리가 체결 비율 |
-| `alternatives` | 로그가 모두 전송·승인·스왑·sync·WETH 감싸기, 또는 상환이 맞은 플래시론. 자금 흐름이 met 이면 `side_events` 가 인정한 미식별 이벤트도 | - (`alternative_observed`: 청산, 상환이 안 맞은 플래시론, 유동성 추가·회수, 대출·보상 이벤트, NFT 등 비 ERC-20 전송) | 이름을 모르는 이벤트(곁가지로 인정되지 않은 것) |
+| `alternatives` | 로그가 모두 전송·승인·스왑·sync·WETH 감싸기·알려진 곁가지 이벤트, 또는 상환이 맞은 플래시론. 자금 흐름이 met 이면 `side_events` 가 인정한 미식별 이벤트도 | - (`alternative_observed`: 청산, 상환이 안 맞은 플래시론, 유동성 추가·회수, 대출·보상 이벤트, NFT 등 비 ERC-20 전송) | 이름을 모르는 이벤트(곁가지로 인정되지 않은 것) |
 
 닫힌 순환이 없으면 2~6번째 근거 5개를 모두 `not_met` 으로 두고, 스왑 해석 오류가 있거나 토큰이 움직였는데 미식별·유동성·대출 이벤트가 있으면 `pending` 으로 둔다. 실패 거래는 5개 모두 `not_met`.
+
+알려진 곁가지 이벤트(`KNOWN_SIDE_EVENTS`, `classified["known_side"]`): 값을 담지 않아 어느 근거에도 쓰지 않는 이벤트다. random300_v2 의 보류 거래 중 그 이벤트가 나온 거래 전부(괄호는 거래 수)에서 확인했다. ERC-4337 `BeforeExecution()`(670, 데이터 없음), `UserOperationSponsored(bytes32,uint128,address)`(323, 데이터 워드가 모두 0 — 0 이 아니면 미식별로 둔다), Safe `ExecutionFromModuleSuccess(address)`(315, 데이터 없음), `SafeModuleTransaction(address,address,uint256,bytes,uint8)`(312, value 워드가 모두 0 — 0 이 아니면 미식별), ERC-4906 `MetadataUpdate(uint256)`(625, NFT id 1워드). 그리고 V4 훅이 내는 `Swap(address,(address,address,uint24,int24,address),bytes32,(bool,int256,uint160),int128,int128,bytes)` 는 같은 영수증의 PoolManager Swap 을 그대로 되풀이할 때만(`restates_v4_swap`, 526건 모두 해당) 곁가지로 둔다. ERC-6909·1155 이동 이벤트(`TOKEN_MOVING_EVENTS`)는 토큰을 옮기므로 여기에 넣지 않는다. 같은 조사에서 넣지 않은 형식: `UserOperationEvent`(actualGasCost 가 0 이 아닌 로그 435개 — Transfer 에 없는 네이티브 가스 정산), `MagicSpendWithdrawal`(네이티브 ETH 출금 4건), Across `FilledRelay`(출력이 Transfer 와 맞지 않는 1건), 집계기 요약(`OrderRecord`·`SwapExecuted`·`SameChainSwapExecuted`·`AffiliateFeePaid`·`CollectedFee`: 하위 풀 스왑을 못 읽은 거래가 있음), 보상·발행·상환(`Minted`·`Redeemed`·`RedeemProcessed`·`EmissionsMinted`·`EmissionsClaimed`·`RewardClaimedWithBonus`)과 ERC-4626 `Deposit`(값은 Transfer 와 맞지만 보상·예치는 대안 설명이므로 곁가지가 아님).
 
 ### 2.7 `data-pipeline/collect_answer_set.py` (버전 `answer-set-v1`)
 
@@ -1658,8 +1664,8 @@ CLI: `python3 data-pipeline/review_eval.py --labels CSV --key radius-data/review
 | `frame`, `frame_address`, `target_group`, `target_label` | 문자열 | 어느 대상에서 뽑혔는지 |
 | `receipt` | `{method, response}` | 영수증 원문 위치 |
 | `gas` | `{fee_wei, l1_fee_wei, payer, in_start_token, conversion}` | 가스비와 시작 토큰 환산 |
-| `events` | `{flash, liquidation, liquidity, lending_or_reward, unidentified, non_erc20_transfer}` | 분류된 이벤트 |
-| `swaps`, `swap_decode_errors` | 목록 | 해석된 스왑 다리(V4 는 `v4_hooks`), 해석 실패 |
+| `events` | `{flash, liquidation, liquidity, lending_or_reward, unidentified, non_erc20_transfer, known_side}` | 분류된 이벤트(`known_side`: 알려진 곁가지 이벤트 `{log_index, emitter, name}`) |
+| `swaps`, `swap_decode_errors` | 목록 | 해석된 스왑 다리(V4 는 `v4_hooks`, Transfer 로 통화를 정한 V4 는 `v4_key_source`, ALTBC 풀은 `kind=altbc`), 해석 실패 |
 | `vault_swaps` | 목록 | v2: Balancer V3 Vault Swap 다리 |
 | `generic_markets` | 목록 | v2: 일반 시장 후보와 `public_market` 확인 결과(`ok`, `reason`, `used_by`, `sources`) |
 | `cycles`, `primary_cycle` | 목록, dict | 닫힌 순환 전체와 판정에 쓴 대표 순환 |

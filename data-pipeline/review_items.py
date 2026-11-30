@@ -229,7 +229,9 @@ def item(verifier, tx_hash, private=frozenset()):
         undecoded_swaps=[dict(i=e["log_index"], kind=e["kind"]) for e in errors + verrors],
         events=dict(liquidation=[x["name"] for x in c["liquidation"]], flash=[x["name"] for x in c["flash"]],
                     liquidity=[x["name"] for x in c["liquidity"]], lending=[x["name"] for x in c["lending"]],
-                    unidentified=len(c["unidentified"]), non_erc20_transfer=len(c["non_erc20_transfer"]),
+                    # 공개된 review.json 은 known_side·ALTBC 스왑 분류 전에 만들었다: 같은 파일이 다시 나오도록 함께 센다
+                    unidentified=len(c["unidentified"]) + len(c["known_side"]) + len(c["altbc_swap_logs"]),
+                    non_erc20_transfer=len(c["non_erc20_transfer"]),
                     logs=len(receipt["logs"])),
         sender_net=[dict(token=m(t), raw=str(v)) for t, v in sorted(net.items()) if v],
     ), tokens, seen
