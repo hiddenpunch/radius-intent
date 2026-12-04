@@ -1809,18 +1809,19 @@
    ],
    "notes": [
     {
-     "kind": "unknown",
+     "kind": "memo",
      "name": null,
      "count": 1,
      "i": [
       54
      ],
      "texts": [
-      "이름 없는 기록 — 무엇인지 확인 못 함"
+      "이름 없는 기록 — 이 거래가 호출한 컨트랙트가 남긴 자체 기록 (돈 이동 없음)"
      ],
      "forms": [
       "0xa329905b70489ac1b6c97c77b3d841044f80645f5983c85c2a4e0cff1f5ab8de"
-     ]
+     ],
+     "self_log": true
     }
    ],
    "offledger": [],
@@ -2725,18 +2726,19 @@
    ],
    "notes": [
     {
-     "kind": "unknown",
+     "kind": "memo",
      "name": null,
      "count": 1,
      "i": [
       128
      ],
      "texts": [
-      "이름 없는 기록 — 무엇인지 확인 못 함"
+      "이름 없는 기록 — 이 거래가 호출한 컨트랙트가 남긴 자체 기록 (돈 이동 없음)"
      ],
      "forms": [
       "0xa329905b70489ac1b6c97c77b3d841044f80645f5983c85c2a4e0cff1f5ab8de"
-     ]
+     ],
+     "self_log": true
     }
    ],
    "offledger": []
@@ -4049,18 +4051,19 @@
    ],
    "notes": [
     {
-     "kind": "unknown",
+     "kind": "memo",
      "name": null,
      "count": 1,
      "i": [
       801
      ],
      "texts": [
-      "이름 없는 기록 — 무엇인지 확인 못 함"
+      "이름 없는 기록 — 이 거래가 호출한 컨트랙트가 남긴 자체 기록 (돈 이동 없음)"
      ],
      "forms": [
       "0xf8049356e1b3ca94adb1be603b1799182e9a1a027cde85a956935944ea895f34"
-     ]
+     ],
+     "self_log": true
     }
    ],
    "offledger": []
@@ -4569,18 +4572,19 @@
    ],
    "notes": [
     {
-     "kind": "unknown",
+     "kind": "memo",
      "name": null,
      "count": 1,
      "i": [
       73
      ],
      "texts": [
-      "이름 없는 기록 — 무엇인지 확인 못 함"
+      "이름 없는 기록 — 이 거래가 호출한 컨트랙트가 남긴 자체 기록 (돈 이동 없음)"
      ],
      "forms": [
       "0xa329905b70489ac1b6c97c77b3d841044f80645f5983c85c2a4e0cff1f5ab8de"
-     ]
+     ],
+     "self_log": true
     }
    ],
    "offledger": [],
@@ -5784,18 +5788,19 @@
    ],
    "notes": [
     {
-     "kind": "unknown",
+     "kind": "memo",
      "name": null,
      "count": 1,
      "i": [
       125
      ],
      "texts": [
-      "이름 없는 기록 — 무엇인지 확인 못 함"
+      "이름 없는 기록 — 이 거래가 호출한 컨트랙트가 남긴 자체 기록 (돈 이동 없음)"
      ],
      "forms": [
       "0x278fb204c3cbeeeb839eb32ee4543e543a20ee59f36ea17e6d271fbb9319ec37"
-     ]
+     ],
+     "self_log": true
     }
    ],
    "offledger": []
@@ -6061,18 +6066,19 @@
    ],
    "notes": [
     {
-     "kind": "unknown",
+     "kind": "memo",
      "name": null,
      "count": 1,
      "i": [
       153
      ],
      "texts": [
-      "이름 없는 기록 — 무엇인지 확인 못 함"
+      "이름 없는 기록 — 이 거래가 호출한 컨트랙트가 남긴 자체 기록 (돈 이동 없음)"
      ],
      "forms": [
       "0xf8049356e1b3ca94adb1be603b1799182e9a1a027cde85a956935944ea895f34"
-     ]
+     ],
+     "self_log": true
     }
    ],
    "offledger": []
@@ -6334,18 +6340,19 @@
    ],
    "notes": [
     {
-     "kind": "unknown",
+     "kind": "memo",
      "name": null,
      "count": 1,
      "i": [
       982
      ],
      "texts": [
-      "이름 없는 기록 — 무엇인지 확인 못 함"
+      "이름 없는 기록 — 이 거래가 호출한 컨트랙트가 남긴 자체 기록 (돈 이동 없음)"
      ],
      "forms": [
       "0xf8049356e1b3ca94adb1be603b1799182e9a1a027cde85a956935944ea895f34"
-     ]
+     ],
+     "self_log": true
     }
    ],
    "offledger": []
@@ -7923,18 +7930,19 @@
    ],
    "notes": [
     {
-     "kind": "unknown",
+     "kind": "memo",
      "name": null,
      "count": 1,
      "i": [
       348
      ],
      "texts": [
-      "이름 없는 기록 — 무엇인지 확인 못 함"
+      "이름 없는 기록 — 이 거래가 호출한 컨트랙트가 남긴 자체 기록 (돈 이동 없음)"
      ],
      "forms": [
       "0x278fb204c3cbeeeb839eb32ee4543e543a20ee59f36ea17e6d271fbb9319ec37"
-     ]
+     ],
+     "self_log": true
     }
    ],
    "offledger": []
@@ -8552,18 +8560,19 @@
      ]
     },
     {
-     "kind": "unknown",
+     "kind": "memo",
      "name": null,
      "count": 1,
      "i": [
       1207
      ],
      "texts": [
-      "이름 없는 기록 — 무엇인지 확인 못 함"
+      "이름 없는 기록 — 이 거래가 호출한 컨트랙트가 남긴 자체 기록 (돈 이동 없음)"
      ],
      "forms": [
       "0xa6074124268d80199a7232e12a4aa28c9fb325a0709c64b42f38c699d2d49d06"
-     ]
+     ],
+     "self_log": true
     },
     {
      "kind": "memo",
@@ -9053,18 +9062,19 @@
    ],
    "notes": [
     {
-     "kind": "unknown",
+     "kind": "memo",
      "name": null,
      "count": 1,
      "i": [
       358
      ],
      "texts": [
-      "이름 없는 기록 — 무엇인지 확인 못 함"
+      "이름 없는 기록 — 이 거래가 호출한 컨트랙트가 남긴 자체 기록 (돈 이동 없음)"
      ],
      "forms": [
       "0xf8049356e1b3ca94adb1be603b1799182e9a1a027cde85a956935944ea895f34"
-     ]
+     ],
+     "self_log": true
     }
    ],
    "offledger": []
@@ -9880,18 +9890,19 @@
    ],
    "notes": [
     {
-     "kind": "unknown",
+     "kind": "memo",
      "name": null,
      "count": 1,
      "i": [
       363
      ],
      "texts": [
-      "이름 없는 기록 — 무엇인지 확인 못 함"
+      "이름 없는 기록 — 이 거래가 호출한 컨트랙트가 남긴 자체 기록 (돈 이동 없음)"
      ],
      "forms": [
       "0xa329905b70489ac1b6c97c77b3d841044f80645f5983c85c2a4e0cff1f5ab8de"
-     ]
+     ],
+     "self_log": true
     }
    ],
    "offledger": []
@@ -10725,18 +10736,19 @@
    ],
    "notes": [
     {
-     "kind": "unknown",
+     "kind": "memo",
      "name": null,
      "count": 1,
      "i": [
       571
      ],
      "texts": [
-      "이름 없는 기록 — 무엇인지 확인 못 함"
+      "이름 없는 기록 — 이 거래가 호출한 컨트랙트가 남긴 자체 기록 (돈 이동 없음)"
      ],
      "forms": [
       "0xa6074124268d80199a7232e12a4aa28c9fb325a0709c64b42f38c699d2d49d06"
-     ]
+     ],
+     "self_log": true
     },
     {
      "kind": "memo",
@@ -10881,18 +10893,19 @@
    ],
    "notes": [
     {
-     "kind": "unknown",
+     "kind": "memo",
      "name": null,
      "count": 1,
      "i": [
       231
      ],
      "texts": [
-      "이름 없는 기록 — 무엇인지 확인 못 함"
+      "이름 없는 기록 — 이 거래가 호출한 컨트랙트가 남긴 자체 기록 (돈 이동 없음)"
      ],
      "forms": [
       "0xa329905b70489ac1b6c97c77b3d841044f80645f5983c85c2a4e0cff1f5ab8de"
-     ]
+     ],
+     "self_log": true
     }
    ],
    "offledger": [],
@@ -11917,18 +11930,19 @@
      ]
     },
     {
-     "kind": "unknown",
+     "kind": "memo",
      "name": "BuyItem",
      "count": 1,
      "i": [
       902
      ],
      "texts": [
-      "BuyItem — 무엇인지 확인 못 함"
+      "BuyItem — 이 거래가 호출한 컨트랙트가 남긴 자체 기록 (돈 이동 없음)"
      ],
      "forms": [
       "0xf461c622a6e4dc8ac5adbc9612b5217496c5b9066ca330c6c0d7d310cd97a2b5"
-     ]
+     ],
+     "self_log": true
     }
    ],
    "offledger": [],
@@ -12046,18 +12060,19 @@
    ],
    "notes": [
     {
-     "kind": "unknown",
+     "kind": "memo",
      "name": null,
      "count": 1,
      "i": [
       520
      ],
      "texts": [
-      "이름 없는 기록 — 무엇인지 확인 못 함"
+      "이름 없는 기록 — 이 거래가 호출한 컨트랙트가 남긴 자체 기록 (돈 이동 없음)"
      ],
      "forms": [
       "0xa329905b70489ac1b6c97c77b3d841044f80645f5983c85c2a4e0cff1f5ab8de"
-     ]
+     ],
+     "self_log": true
     }
    ],
    "offledger": []
@@ -12286,18 +12301,19 @@
    ],
    "notes": [
     {
-     "kind": "unknown",
+     "kind": "memo",
      "name": null,
      "count": 1,
      "i": [
       789
      ],
      "texts": [
-      "이름 없는 기록 — 무엇인지 확인 못 함"
+      "이름 없는 기록 — 이 거래가 호출한 컨트랙트가 남긴 자체 기록 (돈 이동 없음)"
      ],
      "forms": [
       "0xa329905b70489ac1b6c97c77b3d841044f80645f5983c85c2a4e0cff1f5ab8de"
-     ]
+     ],
+     "self_log": true
     }
    ],
    "offledger": []
@@ -12573,18 +12589,19 @@
    ],
    "notes": [
     {
-     "kind": "unknown",
+     "kind": "memo",
      "name": null,
      "count": 1,
      "i": [
       631
      ],
      "texts": [
-      "이름 없는 기록 — 무엇인지 확인 못 함"
+      "이름 없는 기록 — 이 거래가 호출한 컨트랙트가 남긴 자체 기록 (돈 이동 없음)"
      ],
      "forms": [
       "0xf8049356e1b3ca94adb1be603b1799182e9a1a027cde85a956935944ea895f34"
-     ]
+     ],
+     "self_log": true
     }
    ],
    "offledger": []
@@ -12787,18 +12804,19 @@
    ],
    "notes": [
     {
-     "kind": "unknown",
+     "kind": "memo",
      "name": null,
      "count": 1,
      "i": [
       244
      ],
      "texts": [
-      "이름 없는 기록 — 무엇인지 확인 못 함"
+      "이름 없는 기록 — 이 거래가 호출한 컨트랙트가 남긴 자체 기록 (돈 이동 없음)"
      ],
      "forms": [
       "0xa329905b70489ac1b6c97c77b3d841044f80645f5983c85c2a4e0cff1f5ab8de"
-     ]
+     ],
+     "self_log": true
     }
    ],
    "offledger": []

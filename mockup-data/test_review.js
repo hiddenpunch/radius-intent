@@ -56,9 +56,9 @@ const tick = () => new Promise(r => setTimeout(r, 0));
   assert.equal(run("rvCheck({label: 'arbitrage', note: '첫 줄\\n둘째\\t칸', labeler: '정'})"), null);
   assert.deepEqual(Object.keys(run('RV_LABEL')), review.labels);
 
-  // 제외: 제안이 보류(hold)이고 notes 에 풀지 못함(unknown) 줄이 있는 건은 표시만 하고(excluded) 목록·번호·진행 수에서 뺀다. 자료의 항목은 그대로 118건
-  const ALL = review.items, NX = ALL.filter(x => suggestions.items[x.tx].status === 'hold' && x.notes.some(g => g.kind === 'unknown')).length;
-  assert.deepEqual(ALL.filter(x => x.excluded).map(x => x.id).sort(), ALL.filter(x => suggestions.items[x.tx].status === 'hold' && x.notes.some(g => g.kind === 'unknown')).map(x => x.id).sort());
+  // 제외: 제안이 보류(hold)이고 notes 에 풀지 못함(unknown) 줄이나 자체 기록으로 바꾼(self_log) 줄이 있는 건은 표시만 하고(excluded) 목록·번호·진행 수에서 뺀다. 자료의 항목은 그대로 118건
+  const ALL = review.items, NX = ALL.filter(x => suggestions.items[x.tx].status === 'hold' && x.notes.some(g => g.kind === 'unknown' || g.self_log)).length;
+  assert.deepEqual(ALL.filter(x => x.excluded).map(x => x.id).sort(), ALL.filter(x => suggestions.items[x.tx].status === 'hold' && x.notes.some(g => g.kind === 'unknown' || g.self_log)).map(x => x.id).sort());
   assert(NX > 0 && ALL.every(x => !x.excluded || x.excluded === true) && ALL.filter(x => !x.excluded).every(x => !('excluded' in x)));
   assert.equal(run('RV_VIS.length'), ALL.length - NX);
   review.items = ALL.filter(x => !x.excluded); const origV = orig.items.filter(x => !x.excluded);   // 이하 화면에 보이는 건만
