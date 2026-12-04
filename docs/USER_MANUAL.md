@@ -420,7 +420,7 @@ data-pipeline 테스트 232개 통과, llm-baseline 테스트 22개 통과, node
 | `Alchemy 권한 오류로 멈춥니다 (…, HTTP 403)` (`screen_addresses.py`) | 무료 플랜에서 막힌 메서드이거나 키 권한 문제입니다. 재시도해도 풀리지 않습니다. `direct_evidence.py` 는 같은 상황에서 멈추지 않고 거부 응답(`http_403`)을 원문으로 저장합니다 |
 | HTTP 429 가 반복되다 실패 | 요청이 너무 빠르거나 월 한도에 가깝습니다. `--workers` 를 줄이거나 시간을 두고 다시 실행합니다. `direct_evidence.py`·`collect_answer_set.py` 는 받은 응답을 캐시에 남겨 다시 요청하지 않지만, `screen_addresses.py` 의 온라인 실행은 주소 원문을 처음부터 다시 받습니다 |
 | `eth_getLogs` 범위 오류 | 무료 플랜은 10블록 범위까지만 됩니다. 스크립트는 10블록씩 나눠 요청합니다 |
-| `Offline cache miss: <메서드> …` | `--offline` 인데 필요한 응답이 캐시에 없습니다. `--cache` 경로가 맞는지 확인하고, 맞으면 키를 주고 온라인으로 한 번 돌립니다 |
+| `Offline cache miss: <메서드> …` | `--offline` 인데 필요한 응답이 캐시에 없습니다. `--cache` 경로가 맞는지 확인하고, 맞으면 키를 주고 온라인으로 한 번 돌립니다. `direct_evidence.py` 실행(`--targets`·`--tx-list`)은 멈추지 않고 그 응답이 필요한 관문을 보류로 두며, 빠진 요청을 거래마다 `offline_cache_misses` 에 남깁니다 |
 | `Cached response checksum mismatch` | 캐시 파일이 바뀌었거나 깨졌습니다. 해당 파일을 지우고 온라인으로 다시 받습니다 |
 | `TypeError: can only concatenate str …` (`screen_addresses.py`) | 키를 찾지 못했습니다. 저장소 루트 `.env` 에 `ALCHEMY_API_KEY` 가 있는지, 오프라인 재현이라면 `--offline` 을 빠뜨리지 않았는지 확인합니다 |
 | 워크트리에서 키를 못 찾음 | `direct_evidence.py`·`collect_answer_set.py` 는 `RADIUS_ENV_FILE` 로 원래 체크아웃의 `.env` 를 지정합니다. `screen_addresses.py`·`audit_screen_gains.py` 는 이 변수를 보지 않으므로 워크트리 루트에 `.env` 가 있어야 합니다 |
