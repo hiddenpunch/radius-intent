@@ -18,6 +18,7 @@ Usage:
   RADIUS_ENV_FILE=/path/to/.env python3 data-pipeline/direct_evidence.py \
       --targets radius-data/direct_evidence/targets.json --out radius-data/direct_evidence/run
   python3 data-pipeline/direct_evidence.py --targets ... --out ... --offline
+  python3 data-pipeline/direct_evidence.py --targets ... --out ... --offline --disable-rules A,H   # v3 rules off by name
   python3 data-pipeline/direct_evidence.py --tx-list radius-data/answer_set/tx_hashes.txt \
       --out radius-data/answer_set --cache radius-data/answer_set/raw   # -> predictions.json
 Results contain full addresses and stay outside the repository (radius-data/).
@@ -40,7 +41,8 @@ from verify_atomic import decimal, words
 from verify_pokt import keccak256
 
 ROOT = Path(__file__).resolve().parent.parent
-VERSION = "direct-evidence-v2"
+VERSION = "direct-evidence-v3"
+V2_VERSION = "direct-evidence-v2"  # label of a run with every v3 rule off: its judgement is exactly v2's
 ENDPOINT = "alchemy:base-mainnet"  # recorded label; the real URL carries the API key
 DEFAULT_TO_BLOCK = 0x32B7F9A  # newest transaction in radius-data/known_arb5 raw (2026-10-28 02:21 UTC)
 
@@ -207,6 +209,36 @@ GATE_ORDER = ("successful_execution", "distinct_markets", "same_asset_quantity",
 assert set(GATE_ORDER) == GATES
 STATUSES = ("arbitrage_validated", "liquidation", "lp_redemption", "hold", "not_arbitrage")
 MAX_CYCLE_LEGS = 6
+# Rules added in direct-evidence-v3 (review of 114 random300 transactions, 2026-12-04; usdc_valuation is a report only). Each can be switched off by name or
+# letter (--disable-rules); with all of them off the verifier judges exactly as v2. The Verifier class itself starts with
+# none of them, so modules that reuse it for decoding or balances (liquidation, sandwich, review_items) keep v2 behaviour;
+# run(), run_tx_list() and main() use all of them unless told otherwise.
+V3_RULES = {"A": "aerodrome_pool_fee", "B": "pool_overpaid_dust", "C": "residual_dust", "D": "v4_claims_as_transfers",
+            "E": "destination_not_judged", "H": "no_cycle_non_market_events", "U": "usdc_valuation"}
+ALL_V3_RULES = frozenset(V3_RULES.values())
+POOL_SURPLUS_TOLERANCE = Fraction(1, 1000)  # pool_overpaid_dust: largest surplus seen on random300 was 9.55e-4, next 1.0
+RESIDUAL_TOLERANCE = Fraction(1, 1000)  # residual_dust: largest leftover seen on random300 was 5.25e-4 of the cycle flow
+
+
+def version(rules):
+    """Version label of a run with these v3 rules enabled."""
+    return VERSION if rules else V2_VERSION
+
+
+def v3_rules(disabled=()):
+    """Enabled v3 rules after switching off `disabled` (names, letters of V3_RULES, or "all").
+    v4_claims_as_transfers needs destination_not_judged: a claim minted to an outside wallet is often the whole profit,
+    and without the second rule it would be read as a loss."""
+    names = {V3_RULES.get(x.strip(), x.strip()) for x in disabled if x.strip()}
+    if "all" in names:
+        names = set(ALL_V3_RULES)
+    unknown = names - ALL_V3_RULES
+    if unknown:
+        raise ValueError("Unknown v3 rule(s): " + ", ".join(sorted(unknown)))
+    rules = ALL_V3_RULES - names
+    if "v4_claims_as_transfers" in rules and "destination_not_judged" not in rules:
+        raise ValueError("v4_claims_as_transfers (D) needs destination_not_judged (E); switch both off or neither")
+    return frozenset(rules)
 
 
 def env_key(name):
@@ -222,6 +254,13 @@ class RPCError(RuntimeError):
     def __init__(self, method, error):
         super().__init__(f"{method}: {encoded(error)[:200]}")
         self.error = error
+
+
+class CacheMiss(RuntimeError):
+    """An --offline request whose response is not in the cache (message kept as before for callers that match it)."""
+    def __init__(self, method, params):
+        super().__init__(f"Offline cache miss: {method} {encoded(params)[:120]}")
+        self.method, self.params = method, params
 
 
 class Source:
@@ -259,7 +298,7 @@ class Source:
                 raise ValueError("Cached response checksum mismatch")
         else:
             if self.offline or (self.url is None and self.transport == self.fetch):
-                raise RuntimeError(f"Offline cache miss: {method} {encoded(params)[:120]}")
+                raise CacheMiss(method, params)
             body = self.transport(request)
             self.requests += 1
             meta = dict(endpoint=ENDPOINT, request=request, retrieved_at=now(), sha256=digest(body),
@@ -414,16 +453,30 @@ def restates_pool_swap(leg, swap):
             and sorted((signed(v[0]), signed(v[1]))) == sorted((w[1], -w[2])))
 
 
-def classify_logs(logs):
+def classify_logs(logs, v4_claims=False):
     """Split receipt logs into transfers, WETH wraps, swaps (raw), flash/liquidation/liquidity, known side events
-    and unknown."""
+    and unknown. Aerodrome V2 Fees logs stay neutral but are kept in `aero_fees` (rule aerodrome_pool_fee).
+    v4_claims (rule v4_claims_as_transfers): a V4 PoolManager ERC-6909 Transfer(from, to, id; caller, amount) of a token
+    currency (id != 0) is read as a token movement of currency `id` (marked claim=True): a mint (from 0x0) is paid by the
+    PoolManager, a burn (to 0x0) is paid to it. A native-ETH claim (id 0) stays unidentified."""
     out = dict(transfers=[], wraps=[], swap_logs=[], flash=[], liquidation=[], liquidity=[], lending=[], unidentified=[],
-               non_erc20_transfer=[], vault_swap_logs=[], altbc_swap_logs=[], pool_swap_logs=[], known_side=[])
+               non_erc20_transfer=[], vault_swap_logs=[], altbc_swap_logs=[], pool_swap_logs=[], known_side=[],
+               aero_fees=[])
     echoes, deferred = [], []
     for log in logs:
         topics = [t.lower() for t in log["topics"]]
         index, emitter = integer(log["logIndex"]), log["address"].lower()
         head = topics[0] if topics else None
+        if head == AERO_FEES and len(topics) == 2 and len(log["data"]) == 2 + 2 * 64:
+            out["aero_fees"].append(dict(log_index=index, emitter=emitter, amounts=tuple(words(log["data"]))))
+        if (v4_claims and head == ERC6909_TRANSFER and emitter == V4_POOL_MANAGER and len(topics) == 4
+                and len(log["data"]) == 2 + 2 * 64 and 0 < int(topics[3], 16) < 2**160):
+            sender, recipient = address_topic(topics[1]), address_topic(topics[2])
+            out["transfers"].append(dict(log_index=index, token="0x%040x" % int(topics[3], 16),
+                                         sender=V4_POOL_MANAGER if sender == ZERO else sender,
+                                         recipient=V4_POOL_MANAGER if recipient == ZERO else recipient,
+                                         amount=words(log["data"])[1], claim=True))
+            continue
         if head == TRANSFER:
             if len(topics) == 3 and len(log["data"]) == 66:
                 out["transfers"].append(dict(log_index=index, token=emitter, sender=address_topic(topics[1]),
@@ -567,7 +620,7 @@ def v4_tokens_from_transfers(classified):
     leg is never fixed this way. None otherwise."""
     managed = [l for l in classified["swap_logs"] if l["kind"] == "uniswap_v4" and l["emitter"] == V4_POOL_MANAGER]
     if len(managed) != 1 or any(u["emitter"] == V4_POOL_MANAGER and u["topic0"] in TOKEN_MOVING_EVENTS
-                                for u in classified["unidentified"]):
+                                for u in classified["unidentified"]) or any(t.get("claim") for t in classified["transfers"]):
         return None
     try:
         w = words(managed[0]["data"])
@@ -751,6 +804,31 @@ def find_cycles(swaps, max_legs=MAX_CYCLE_LEGS):
     return cycles
 
 
+def swap_path(token, swaps, targets, max_hops=3):
+    """Shortest chain of this transaction's decoded swaps from `token` to one of `targets` (ETH and WETH one asset),
+    read in either direction at each swap's own execution rate. Returns (target, target raw per token raw, log indices)
+    or None. Ties go to the fewest hops, then the lowest log indices."""
+    edges = defaultdict(list)
+    for s in sorted(swaps, key=lambda s: s["log_index"]):
+        a, b = asset(s["token_in"]), asset(s["token_out"])
+        if a != b and s["amount_in"] > 0 and s["amount_out"] > 0:
+            edges[a].append((b, Fraction(s["amount_out"], s["amount_in"]), s["log_index"]))
+            edges[b].append((a, Fraction(s["amount_in"], s["amount_out"]), s["log_index"]))
+    token = asset(token)
+    frontier, seen = [(token, Fraction(1), [])], {token}
+    for _ in range(max_hops):
+        nxt = []
+        for node, rate, legs in frontier:
+            for other, r, i in edges[node]:
+                if other in targets:
+                    return other, rate * r, legs + [i]
+                if other not in seen:
+                    seen.add(other)
+                    nxt.append((other, rate * r, legs + [i]))
+        frontier = nxt
+    return None
+
+
 def net_deltas(transfers, accounts):
     """Token deltas of the account group from ERC-20 Transfer logs (transfers inside the group cancel)."""
     deltas = defaultdict(int)
@@ -908,14 +986,40 @@ def flash_repaid(classified, accounts):
     return bool(status) and all(status.values())
 
 
-def market_boundaries(classified, swaps, v4_tokens_ok=True, redemptions=()):
+def pool_fee_transfers(classified, swaps, rules=frozenset()):
+    """Rule aerodrome_pool_fee: log indices of Transfers by which an aerodrome_v2-style pool forwarded the fee its own
+    Fees(sender; amount0, amount1) log states (exactly one amount nonzero) in the token its swap took in. The fee is
+    part of the amount the pool was paid, so it is part of the swap's boundary, not a cost on top. Each Fees log
+    matches one Transfer."""
+    if "aerodrome_pool_fee" not in rules:
+        return set()
+    took = defaultdict(set)
+    for s in swaps:
+        if s["kind"] == "aerodrome_v2":
+            took[s["emitter"]].add(s["token_in"])
+    used = set()
+    for f in classified.get("aero_fees", []):
+        a0, a1 = f["amounts"]
+        if f["emitter"] not in took or (a0 == 0) == (a1 == 0):
+            continue
+        t = next((t for t in classified["transfers"] if t["log_index"] not in used and t["sender"] == f["emitter"]
+                  and t["amount"] == (a0 or a1) and t["token"] in took[f["emitter"]]), None)
+        if t:
+            used.add(t["log_index"])
+    return used
+
+
+def market_boundaries(classified, swaps, v4_tokens_ok=True, redemptions=(), rules=frozenset()):
     """Which markets' token flows in this transaction equal their decoded swaps exactly.
     pool_ok: per pool-like market (V2/V3 pools, generic markets): what it received/sent equals the swap amounts
     (plus liquidity-removal amounts of `redemptions`). manager_ok: per settlement contract (V4 PoolManager,
     Balancer V3 Vault) that settled a decoded swap or appears in a Transfer: its net Transfer flow per token equals
     the net of the swaps it settled (zero when it settled none). Native ETH has no
     Transfer log, so a V4 native leg is left out here and must be confirmed by the native balance check
-    (`v4_native_settlement`). v4_tokens_ok=False (v1 behaviour, kept for lp_redemption) refuses V4 managers."""
+    (`v4_native_settlement`). v4_tokens_ok=False (v1 behaviour, kept for lp_redemption) refuses V4 managers.
+    v3 rules: aerodrome_pool_fee adds the pool's stated fee forward to what it may send (pool_fee_transfers);
+    pool_overpaid_dust accepts a pool that sent exactly its swap outputs and received at most POOL_SURPLUS_TOLERANCE
+    more of a token it took in (the surplus stays in the pool; whoever paid it already shows the outflow)."""
     transfers = classified["transfers"]
     pools, extra_in, extra_out = {}, defaultdict(lambda: defaultdict(int)), defaultdict(lambda: defaultdict(int))
     for s in swaps:
@@ -928,6 +1032,10 @@ def market_boundaries(classified, swaps, v4_tokens_ok=True, redemptions=()):
         if leg["kind"] == "v2_burn":  # LP tokens go back to the pair, which burns them (pair -> 0x0)
             extra_in[leg["pool"]][leg["lp_token"]] += leg["lp_amount"]
             extra_out[leg["pool"]][leg["lp_token"]] += leg["lp_amount"]
+    fees = pool_fee_transfers(classified, swaps, rules)
+    for t in transfers:
+        if t["log_index"] in fees:
+            extra_out[t["sender"]][t["token"]] += t["amount"]
     pool_ok = {}
     for pool, rows in pools.items():
         inflow, outflow = defaultdict(int), defaultdict(int)
@@ -942,6 +1050,10 @@ def market_boundaries(classified, swaps, v4_tokens_ok=True, redemptions=()):
             need_out[s["token_out"]] += s["amount_out"]
         # Exact boundary: what the pool received/sent equals the decoded swap amounts.
         pool_ok[pool] = (dict(inflow) == dict(need_in) and dict(outflow) == dict(need_out))
+        if (not pool_ok[pool] and "pool_overpaid_dust" in rules and rows and dict(outflow) == dict(need_out)
+                and set(inflow) == set(need_in) and all(need_in[k] <= inflow[k] <= need_in[k] * (1 + POOL_SURPLUS_TOLERANCE)
+                                                        for k in need_in)):
+            pool_ok[pool] = True
     # A settlement contract that only lent within its unlock callback (take + settle, no swap event) is checked the
     # same way: its net per token must be zero (v1 reached the same result by taking it as a pass-through helper).
     parties = {t["sender"] for t in transfers} | {t["recipient"] for t in transfers}
@@ -972,14 +1084,14 @@ def v4_native_settlement(swaps):
                for s in swaps if s["kind"] == "uniswap_v4")
 
 
-def explain_transfers(classified, swaps, accounts, v4_tokens_ok, redemptions=()):
+def explain_transfers(classified, swaps, accounts, v4_tokens_ok, redemptions=(), rules=frozenset()):
     """Every token transfer between the subject group and an outside counterparty must be explained by a
     decoded swap whose pool boundary matches exactly, a flash loan repaid with its stated fee, or a settlement
     contract (V4 PoolManager, Balancer V3 Vault) whose per-token net equals the decoded swaps it settled. With
     `redemptions` (see redemption_legs) the liquidity-removal amounts join the pool boundary and the linked
     share-token burns are explained. Returns (explained, unexplained list)."""
     transfers = classified["transfers"]
-    pool_ok, manager_ok = market_boundaries(classified, swaps, v4_tokens_ok, redemptions)
+    pool_ok, manager_ok = market_boundaries(classified, swaps, v4_tokens_ok, redemptions, rules)
     lender_ok = lender_status(classified, accounts)
     burned = {leg["burn_log_index"] for leg in redemptions if "burn_log_index" in leg}
     unexplained = []
@@ -998,16 +1110,18 @@ def explain_transfers(classified, swaps, accounts, v4_tokens_ok, redemptions=())
     return not unexplained, unexplained
 
 
-def delivered_outside(classified, swaps, accounts):
+def delivered_outside(classified, swaps, accounts, rules=frozenset()):
     """Market outputs delivered to an address that is neither in the subject group nor itself a market or flash
     lender of this transaction (e.g. a swap's proceeds taken straight to an unlinked wallet). The subject's
-    balance does not show them, so a missing profit there is not evidence of no profit."""
+    balance does not show them, so a missing profit there is not evidence of no profit. A pool's own fee forward
+    (rule aerodrome_pool_fee) is not an output."""
     markets = {s["emitter"] for s in swaps} | {f["emitter"] for f in classified["flash"]}
+    fees = pool_fee_transfers(classified, swaps, rules)
     return [dict(log_index=t["log_index"], token=t["token"], market=t["sender"], recipient=t["recipient"],
                  amount=str(t["amount"]))
             for t in classified["transfers"]
             if t["sender"] in markets and t["recipient"] not in accounts and t["recipient"] not in markets
-            and t["recipient"] != ZERO]
+            and t["recipient"] != ZERO and t["log_index"] not in fees]
 
 
 def side_events(classified, accounts, exact_markets):
@@ -1162,14 +1276,27 @@ def decide(gates, liquidation, transfers_explained=False, native_settled=True, v
 # ------------------------------------------------------------------ evidence gathering per transaction
 
 class Verifier:
-    def __init__(self, src, to_block=DEFAULT_TO_BLOCK):
+    def __init__(self, src, to_block=DEFAULT_TO_BLOCK, rules=frozenset(), miss_as_pending=False):
+        """rules: enabled v3 rules (none by default, see V3_RULES). miss_as_pending: with an --offline source, a
+        response missing from the cache leaves the gate that needed it pending (listed in the episode's
+        offline_cache_misses) instead of stopping the run."""
         self.src, self.to_block = src, to_block
+        self.rules, self.miss_as_pending, self.misses = frozenset(rules), miss_as_pending, []
         self.tokens, self.v4_keys, self.stable = {}, {}, {}
         self.activity = {}  # account -> {block: [tx hashes]} from collected transfer lists
         self.values, self.list_values = {}, set()  # tx hash -> top-level ETH value (wei)
         self.reference_pool = None
         self.excluded_helpers = set()  # helpers shared by unrelated senders in the run's window (shared_helpers)
         self.market_checks, self.code_cache, self.owner_cache = {}, {}, {}
+
+    def classify(self, logs):
+        return classify_logs(logs, v4_claims="v4_claims_as_transfers" in self.rules)
+
+    def missed(self, miss):
+        """An offline cache miss the verifier may leave pending (re-raised unless miss_as_pending)."""
+        if not self.miss_as_pending:
+            raise miss
+        self.misses.append(dict(method=miss.method, params=miss.params))
 
     def note(self, account, row):
         hashes = self.activity.setdefault(account, defaultdict(list))[row["block"]]
@@ -1279,32 +1406,39 @@ class Verifier:
         reading at most three other transactions per window."""
         key = (market, block, tx_hash)
         if key not in self.market_checks:
-            code_params = [market, hex(block)]
-            out = dict(market=market, sources=[self.src.ref("eth_getCode", code_params)])
-            if self.src.call("eth_getCode", code_params) in ("0x", ""):
-                out.update(ok=False, reason="no code")
-            else:
-                out.update(ok=False, reason="no other unrelated sender used it in blocks -15..+14")
-                for lo, hi in ((block - 5, block + 4), (block - 15, block - 6), (block + 5, block + 14)):
-                    params = [dict(address=market, fromBlock=hex(lo), toBlock=hex(hi))]
-                    logs = self.src.call("eth_getLogs", params)
-                    out["sources"].append(self.src.ref("eth_getLogs", params))
-                    others = []
-                    for l in sorted(logs, key=lambda l: (integer(l["blockNumber"]), integer(l["logIndex"]))):
-                        h = l["transactionHash"].lower()
-                        if h != tx_hash and h not in others:
-                            others.append(h)
-                    for h in others[:3]:
-                        tx = self.src.call("eth_getTransactionByHash", [h])
-                        out["sources"].append(self.src.ref("eth_getTransactionByHash", [h]))
-                        sender, to = tx["from"].lower(), (tx.get("to") or "").lower()
-                        if sender != eoa and to not in (contract, eoa):
-                            out.update(ok=True, reason=None, used_by=dict(tx_hash=h, sender=sender, to=to))
-                            break
-                    if out["ok"]:
-                        break
-            self.market_checks[key] = out
+            try:
+                self.market_checks[key] = self.read_public_market(market, block, tx_hash, eoa, contract)
+            except CacheMiss as miss:
+                self.missed(miss)
+                return dict(market=market, sources=[], ok=False, reason="offline cache miss: " + miss.method)
         return self.market_checks[key]
+
+    def read_public_market(self, market, block, tx_hash, eoa, contract):
+        code_params = [market, hex(block)]
+        out = dict(market=market, sources=[self.src.ref("eth_getCode", code_params)])
+        if self.src.call("eth_getCode", code_params) in ("0x", ""):
+            out.update(ok=False, reason="no code")
+        else:
+            out.update(ok=False, reason="no other unrelated sender used it in blocks -15..+14")
+            for lo, hi in ((block - 5, block + 4), (block - 15, block - 6), (block + 5, block + 14)):
+                params = [dict(address=market, fromBlock=hex(lo), toBlock=hex(hi))]
+                logs = self.src.call("eth_getLogs", params)
+                out["sources"].append(self.src.ref("eth_getLogs", params))
+                others = []
+                for l in sorted(logs, key=lambda l: (integer(l["blockNumber"]), integer(l["logIndex"]))):
+                    h = l["transactionHash"].lower()
+                    if h != tx_hash and h not in others:
+                        others.append(h)
+                for h in others[:3]:
+                    tx = self.src.call("eth_getTransactionByHash", [h])
+                    out["sources"].append(self.src.ref("eth_getTransactionByHash", [h]))
+                    sender, to = tx["from"].lower(), (tx.get("to") or "").lower()
+                    if sender != eoa and to not in (contract, eoa):
+                        out.update(ok=True, reason=None, used_by=dict(tx_hash=h, sender=sender, to=to))
+                        break
+                if out["ok"]:
+                    break
+        return out
 
     def code_at(self, account, block):
         """Bytecode at the block; an EIP-7702 delegated account is followed one hop to its implementation."""
@@ -1343,11 +1477,15 @@ class Verifier:
         for r in sorted(candidates):
             if r in accounts or r in senders or r == ZERO:
                 continue
-            code, delegate, sources = self.code_at(contract, block)
+            try:
+                code, delegate, sources = self.code_at(contract, block)
+                owner, source = (None, None) if code_contains(code, r) else self.owner_of(contract, block)
+            except CacheMiss as miss:
+                self.missed(miss)
+                continue
             if code_contains(code, r):
                 linked[r] = dict(basis="hardcoded_in_called_code", delegate=delegate, sources=sources)
                 continue
-            owner, source = self.owner_of(contract, block)
             if owner == r:
                 linked[r] = dict(basis="owner_of_called_contract", sources=[source])
         return linked
@@ -1421,22 +1559,90 @@ class Verifier:
 
     # --- gas in the start token -----------------------------------------------------------
     def gas_in(self, token, fee_wei, block):
+        try:
+            return self.gas_in_read(token, fee_wei, block)
+        except CacheMiss as miss:
+            self.missed(miss)
+            return None, dict(basis="offline cache miss: " + miss.method, sources=[])
+
+    def gas_in_read(self, token, fee_wei, block):
         if token == WETH:
             return Fraction(fee_wei), dict(basis="WETH = ETH 1:1 (wei)", sources=[])
         if token == USDC:
-            if self.reference_pool is None:
-                data = ("0x1698ee82" + WETH[2:].zfill(64) + USDC[2:].zfill(64) + f"{500:064x}")
-                found = self.src.call("eth_call", [dict(to=UNIV3_FACTORY, data=data), hex(self.to_block)])
-                self.reference_pool = "0x" + found[-40:] == ETH_USDC_POOL
-            if not self.reference_pool:
+            price, params = self.reference_price(block)
+            if price is None:
                 return None, dict(basis="reference pool identity check failed", sources=[])
-            params = [dict(to=ETH_USDC_POOL, data=SLOT0), hex(block - 1)]
-            sqrt = words(self.src.call("eth_call", params))[0]
-            price = Fraction(sqrt * sqrt, 2**192)  # USDC raw per WETH raw (token0=WETH)
             return fee_wei * price, dict(
                 basis="Uniswap V3 WETH/USDC 0.05% slot0 at previous block (marginal, fee excluded)",
                 pool=ETH_USDC_POOL, sources=[self.src.ref("eth_call", params)])
         return None, dict(basis="no gas conversion for this start token", sources=[])
+
+    def reference_price(self, block):
+        """USDC raw per WETH raw from the reference pool (ETH_USDC_POOL, identity checked once through the factory)
+        slot0 at the previous block, with the eth_call params read; (None, None) if the identity check fails."""
+        if self.reference_pool is None:
+            data = ("0x1698ee82" + WETH[2:].zfill(64) + USDC[2:].zfill(64) + f"{500:064x}")
+            found = self.src.call("eth_call", [dict(to=UNIV3_FACTORY, data=data), hex(self.to_block)])
+            self.reference_pool = "0x" + found[-40:] == ETH_USDC_POOL
+        if not self.reference_pool:
+            return None, None
+        params = [dict(to=ETH_USDC_POOL, data=SLOT0), hex(block - 1)]
+        sqrt = words(self.src.call("eth_call", params))[0]
+        return Fraction(sqrt * sqrt, 2**192), params  # token0=WETH
+
+    def usdc_view(self, record, start, profit, leftover, swaps, fee_wei, block):
+        """Rule usdc_valuation (a report; no gate reads it): the start-token profit, the other tokens left with the
+        subject and the gas, each in USDC (USDC counts 1), and their sum net_usdc (net profit after gas). ETH/WETH is
+        priced like the gas (ETH_USDC_POOL slot0 at the previous block); any other token through this transaction's own
+        swaps to USDC or WETH (swap_path, recorded). A start token without a price leaves net_usdc null; another token
+        without one counts 0 and is listed in `unpriced`, with net_usdc_uncertain when its unknown value could flip
+        net_usdc's sign."""
+        try:
+            per_wei, _ = self.reference_price(block)
+        except CacheMiss as miss:
+            self.missed(miss)
+            per_wei = None
+        basis = dict(usdc="1 (unit of account)")
+        if per_wei is not None:
+            basis.update(source="uniswap_v3_slot0", pool=ETH_USDC_POOL, block=block - 1,
+                         usdc_per_eth=decimal(per_wei * 10**12))
+        else:
+            basis.update(source=None, reason="ETH price unavailable (reference pool unread or not identified)")
+        per_raw = {USDC: Fraction(1, 10**6)}
+        if per_wei is not None:
+            per_raw[WETH] = per_wei / 10**6
+        paths = {}
+
+        def usdc_per_raw(token):
+            token = asset(token)
+            if token == WETH and token not in per_raw:
+                return None  # ETH is priced by the reference pool only, never through this transaction's swaps
+            if token not in per_raw:
+                found = swap_path(token, swaps, set(per_raw))
+                if not found:
+                    return None
+                target, rate, legs = found
+                paths[token] = dict(to=target, log_indices=legs, rate=decimal(rate))
+                per_raw[token] = rate * per_raw[target]
+            return per_raw[token]
+        p = usdc_per_raw(start)
+        start_usdc = None if p is None else Fraction(profit) * p
+        others, unpriced = {}, []
+        for k, v in sorted(leftover.items()):
+            q = usdc_per_raw(k)
+            if q is None:
+                unpriced.append(dict(token=k, raw=str(v)))
+            else:
+                others[k] = v * q
+        gas_usdc = None if per_wei is None else fee_wei * per_wei / 10**6
+        net = None if start_usdc is None or gas_usdc is None else start_usdc + sum(others.values()) - gas_usdc
+        fmt = lambda x: None if x is None else decimal(Fraction(x))
+        out = dict(start_token=start, start_profit_usdc=fmt(start_usdc),
+                   other_tokens_usdc={k: fmt(v) for k, v in others.items()}, gas_usdc=fmt(gas_usdc), net_usdc=fmt(net),
+                   unpriced=unpriced, price_basis=dict(basis, paths=paths))
+        if net is not None and any((net <= 0 < int(u["raw"])) or (int(u["raw"]) < 0 < net) for u in unpriced):
+            out["net_usdc_uncertain"] = True
+        record["usdc"] = out
 
     # --- native ETH -----------------------------------------------------------------------
     def tx_value(self, tx_hash):
@@ -1446,6 +1652,14 @@ class Verifier:
         return self.values[tx_hash]
 
     def native_reconciliation(self, tx_hash, block, accounts, extra_native=0, attribute_shortfall=False):
+        try:
+            return self.reconcile_native(tx_hash, block, accounts, extra_native, attribute_shortfall)
+        except CacheMiss as miss:
+            self.missed(miss)
+            return dict(status="pending", reason="offline cache miss: " + miss.method, accounts=sorted(accounts),
+                        sources=[])
+
+    def reconcile_native(self, tx_hash, block, accounts, extra_native=0, attribute_shortfall=False):
         """Block-level check: the native balance change of the subject group over the block must equal,
         summed over every collected transaction of the group in that block, WETH withdrawals minus
         deposits by the group, minus fees the group paid, minus ETH value sent out of the group, plus
@@ -1463,7 +1677,7 @@ class Verifier:
                 receipt = self.src.call("eth_getTransactionReceipt", [h])
                 if integer(receipt["blockNumber"]) != block:
                     raise ValueError("Collected transaction list and receipt disagree on the block")
-                classified = classify_logs(receipt["logs"])
+                classified = self.classify(receipt["logs"])
                 groups[h] = (receipt, classified, transaction_group(receipt, classified, self.excluded_helpers))
             grown = accounts.union(*(g[2] for g in groups.values()))
             if grown == accounts and found == txs:
@@ -1519,6 +1733,7 @@ class Verifier:
 
     # --- one transaction ------------------------------------------------------------------
     def assess(self, tx_hash, timestamp=None):
+        self.misses = []
         receipt = self.src.call("eth_getTransactionReceipt", [tx_hash])
         ref = self.src.ref("eth_getTransactionReceipt", [tx_hash])
         eoa, contract = receipt["from"].lower(), (receipt.get("to") or "").lower() or None
@@ -1535,7 +1750,7 @@ class Verifier:
         success = integer(receipt["status"]) == 1
         gates["successful_execution"] = gate("met" if success else "not_met", f"receipt.status={receipt['status']}",
                                              [where([], "receipt.status")])
-        classified = classify_logs(receipt["logs"])
+        classified = self.classify(receipt["logs"])
         record["events"] = dict(flash=[dict(log_index=f["log_index"], name=f["name"], emitter=f["emitter"])
                                        for f in classified["flash"]],
                                 liquidation=classified["liquidation"],
@@ -1616,7 +1831,16 @@ class Verifier:
         elif not cycles:
             moved = bool(classified["transfers"] or classified["wraps"])
             # Unknown events or liquidity redemptions may close a cycle outside decoded swaps.
-            undecodable = bool(errors or vault_errors) or (moved and bool(classified["unidentified"] or classified["liquidity"]
+            unidentified = classified["unidentified"]
+            if "no_cycle_non_market_events" in self.rules:
+                # Rule no_cycle_non_market_events: an unidentified event can only hide a market leg if its emitter moved
+                # tokens; one emitted by an EntryPoint, the subject, or a contract in no Transfer (token-moving
+                # signatures excluded) cannot close a cycle (same roles as side_events).
+                parties = ({t["sender"] for t in classified["transfers"]} | {t["recipient"] for t in classified["transfers"]}
+                           | {t["token"] for t in classified["transfers"]})
+                unidentified = [u for u in unidentified if u["topic0"] in TOKEN_MOVING_EVENTS or not (
+                    u["emitter"] in ENTRYPOINTS or u["emitter"] in subject or u["emitter"] not in parties)]
+            undecodable = bool(errors or vault_errors) or (moved and bool(unidentified or classified["liquidity"]
                                                           or classified["lending"]))
             for k in ("distinct_markets", "same_asset_quantity", "complete_cash_flow", "net_profit", "price_gap_source"):
                 gates[k] = gate("pending" if undecodable else "not_met",
@@ -1662,6 +1886,8 @@ class Verifier:
             if record["lp_redemption"]["status"] == "met":
                 record["status"] = "lp_redemption"
                 record["reasons"].append("lp_redemption")
+        if self.misses:
+            record["offline_cache_misses"] = self.misses
         return record
 
     def lp_redemption(self, record, receipt, classified, swaps, errors, accounts, deltas, block, fee_wei):
@@ -1705,7 +1931,7 @@ class Verifier:
         if other:
             return out(False, "events outside the redemption legs", legs=legs, log_indices=sorted(other))
         v4_ok = all(s.get("v4_hooks") == ZERO for s in swaps if s["kind"] == "uniswap_v4")
-        explained, unexplained = explain_transfers(classified, swaps, accounts, v4_ok, legs)
+        explained, unexplained = explain_transfers(classified, swaps, accounts, v4_ok, legs, self.rules)
         if not explained:
             return out(False, "transfers not explained by swaps, flash repayments and liquidity legs",
                        legs=legs, unexplained=unexplained)
@@ -1722,6 +1948,48 @@ class Verifier:
                    path=[dict(log_index=l["log_index"], token_in=l["token_in"], token_out=l["token_out"],
                               market=l["market"], kind=l["kind"]) for l in path["legs"]],
                    legs=legs, native_reconciliation=native, gas_conversion=basis)
+
+    def destination_not_judged(self, record, classified, cycles, swaps, token_accounts, explained, unexplained, outside,
+                               deltas):
+        """Rule destination_not_judged (where the profit went is not judged): among the cycle tokens, the start token
+        (chosen as judge_cycle does, counting what pure receivers got and native ETH the V4 PoolManager paid) that the
+        subject, a cycle market or a settlement contract paid to a pure receiver joins the subject's accounting (the
+        receiver gets nothing else, sends nothing, is no market, token or 0x0); judge_cycle caps the profit at the
+        cycle's own surplus. A pure receiver paid another cycle token by the subject is a cost (payout_as_cost): the
+        transfer is explained and stays an outflow. Updates token_accounts in place; returns explained, unexplained,
+        outside and deltas."""
+        fees = pool_fee_transfers(classified, swaps, self.rules)
+        transfers = classified["transfers"]
+        senders, tokens = {t["sender"] for t in transfers}, {t["token"] for t in transfers}
+        markets = {s["emitter"] for s in swaps} | {f["emitter"] for f in classified["flash"]}
+        payers = ({l["emitter"] for c in cycles for l in c["legs"]}
+                  | ({V4_POOL_MANAGER, BALANCER_V3_VAULT} & senders) | set(token_accounts))
+        cycle_tokens = {c["start_token"] for c in cycles}
+        pay = [t for t in transfers if t["log_index"] not in fees and t["sender"] in payers
+               and t["recipient"] not in set(token_accounts) | senders | tokens | markets | {ZERO}
+               and asset(t["token"]) in cycle_tokens]
+        if not pay:
+            return explained, unexplained, outside, deltas
+        hyp = defaultdict(int, {WETH: v4_native_settlement(swaps)})
+        for k, v in net_deltas(transfers, set(token_accounts) | {t["recipient"] for t in pay}).items():
+            hyp[asset(k)] += v
+        start = min(cycle_tokens, key=lambda k: (not hyp.get(k, 0) > 0, not hyp.get(k, 0), k))
+        join = {t["recipient"] for t in pay if asset(t["token"]) == start}
+        cost = {t["log_index"] for t in pay if asset(t["token"]) != start and t["sender"] in token_accounts
+                and t["recipient"] not in join}
+        if join:
+            token_accounts |= join
+            record["subject"]["profit_recipients"] = dict(record["subject"].get("profit_recipients", {}),
+                                                          **{r: "destination_not_judged" for r in sorted(join)})
+            record["profit_cap_token"] = start
+        if cost:
+            record["payouts_as_cost"] = sorted(cost)
+        explained, unexplained = explain_transfers(classified, swaps, token_accounts, True, rules=self.rules)
+        unexplained = [u for u in unexplained if u["log_index"] not in cost]
+        outside = delivered_outside(classified, swaps, token_accounts, self.rules)
+        deltas = net_deltas(transfers, token_accounts)
+        record["net_token_deltas"] = {k: str(v) for k, v in sorted(deltas.items())}
+        return not unexplained, unexplained, outside, deltas
 
     def generic_markets(self, record, receipt, classified, decoded, accounts):
         """Accepted generic-market legs (see generic_legs): only candidates that take part in a closed cycle
@@ -1756,8 +2024,8 @@ class Verifier:
         accepted generic-market legs (original currencies; cycles use cycle_view). Returns the context decide()
         and the side-event rule need."""
         token_accounts = set(accounts)
-        explained, unexplained = explain_transfers(classified, swaps, token_accounts, True)
-        outside = delivered_outside(classified, swaps, token_accounts)
+        explained, unexplained = explain_transfers(classified, swaps, token_accounts, True, rules=self.rules)
+        outside = delivered_outside(classified, swaps, token_accounts, self.rules)
         candidates = ({u["counterparty"] for u in unexplained if u["reason"] == "counterparty_not_a_decoded_market"
                        and any(t["log_index"] == u["log_index"] and t["sender"] in token_accounts
                                for t in classified["transfers"])} | {o["recipient"] for o in outside})
@@ -1767,10 +2035,13 @@ class Verifier:
                 token_accounts |= set(linked)
                 record["subject"]["profit_recipients"] = {r: v["basis"] for r, v in linked.items()}
                 record["subject"]["profit_recipient_evidence"] = linked
-                explained, unexplained = explain_transfers(classified, swaps, token_accounts, True)
-                outside = delivered_outside(classified, swaps, token_accounts)
+                explained, unexplained = explain_transfers(classified, swaps, token_accounts, True, rules=self.rules)
+                outside = delivered_outside(classified, swaps, token_accounts, self.rules)
                 deltas = net_deltas(classified["transfers"], token_accounts)
                 record["net_token_deltas"] = {k: str(v) for k, v in sorted(deltas.items())}
+        if "destination_not_judged" in self.rules and not errors:
+            explained, unexplained, outside, deltas = self.destination_not_judged(
+                record, classified, cycles, swaps, token_accounts, explained, unexplained, outside, deltas)
         record["unexplained_transfers"] = unexplained
         if outside:
             record["delivered_outside"] = outside
@@ -1801,6 +2072,18 @@ class Verifier:
         gates["distinct_markets"] = gate("met" if len(markets) >= 2 else "not_met",
                                          f"{len(markets)} distinct market(s) in the cycle", [where(legs_idx)])
         residual = {k: v for k, v in merged.items() if k != start}
+        leftover = dict(residual)  # before residual_dust: the USDC view still values the dust
+        if residual and "residual_dust" in self.rules:
+            # Rule residual_dust: a positive leftover of a cycle token no larger than RESIDUAL_TOLERANCE of the most
+            # that token moved in the cycle counts as closed; the leftover is valued 0 (never a profit). A negative
+            # leftover (inventory spent) is never dust.
+            flow = defaultdict(int)
+            for l in primary["legs"]:
+                flow[asset(l["token_out"])] = max(flow[asset(l["token_out"])], l["amount_out"])
+                flow[asset(l["token_in"])] = max(flow[asset(l["token_in"])], l["amount_in"])
+            if all(0 < v <= RESIDUAL_TOLERANCE * flow.get(k, 0) for k, v in residual.items()):
+                record["residual_dust"] = {k: str(v) for k, v in sorted(residual.items())}
+                residual = {}
         # The subject must itself have exchanged tokens with a market of the cycle (or a helper must have).
         cycle_markets = {l["emitter"] for l in primary["legs"]}
         linked = any((t["sender"] in token_accounts and t["recipient"] in cycle_markets) or
@@ -1815,12 +2098,19 @@ class Verifier:
             gates["same_asset_quantity"] = gate("pending", "leftover ETH/WETH while native balances are not reconciled: "
                                                 + ", ".join(f"{k}:{v}" for k, v in sorted(residual.items())),
                                                 [where(legs_idx)])
+        elif residual and record.get("profit_cap_token"):
+            # Receivers joined by destination_not_judged and other tokens remain: which token the profit is in is open.
+            gates["same_asset_quantity"] = gate("pending", "receivers joined by destination_not_judged; other tokens "
+                                                "remain: " + ", ".join(f"{k}:{v}" for k, v in sorted(residual.items())),
+                                                [where(legs_idx)])
         elif residual:
             gates["same_asset_quantity"] = gate("not_met", "subject keeps other tokens: " + ", ".join(
                 f"{k}:{v}" for k, v in sorted(residual.items())), [where(legs_idx)])
         else:
             gates["same_asset_quantity"] = gate("met", f"cycle closes on {start}; no other token left with the subject"
-                                                + (" (ETH and WETH counted as one asset)" if start == WETH else ""),
+                                                + (" (ETH and WETH counted as one asset)" if start == WETH else "")
+                                                + ("; leftover dust valued 0 (rule residual_dust)"
+                                                   if record.get("residual_dust") else ""),
                                                 [where(legs_idx)])
         structural = gates["same_asset_quantity"]["status"] == "met" and gates["distinct_markets"]["status"] == "met"
         cash = False
@@ -1851,6 +2141,13 @@ class Verifier:
                                                [where([t["log_index"] for t in classified["transfers"]])] +
                                                [dict(s, tx_hash=record["tx_hash"]) for s in native.get("sources", [])])
         profit = merged.get(start, 0)
+        if record.get("profit_cap_token") == start:
+            # Rule destination_not_judged: what joined receivers got counts, but never more than the cycle itself made.
+            surplus = (sum(l["amount_out"] for l in primary["legs"] if asset(l["token_out"]) == start)
+                       - sum(l["amount_in"] for l in primary["legs"] if asset(l["token_in"]) == start))
+            if profit > surplus:
+                record["profit_capped"] = dict(observed=str(profit), cycle_surplus=str(surplus))
+                profit = surplus
         if cash:
             gas, basis = self.gas_in(start, fee_wei, block)
             record["gas"].update(in_start_token=None if gas is None else decimal(Fraction(gas)), conversion=basis)
@@ -1863,10 +2160,12 @@ class Verifier:
                                            f"subject net {profit} {start} raw - gas {decimal(gas)} = {decimal(net)}",
                                            [where([t["log_index"] for t in classified["transfers"]
                                                    if asset(t["token"]) == start]), *basis["sources"]])
+            if "usdc_valuation" in self.rules:
+                self.usdc_view(record, start, profit, leftover, swaps, fee_wei, block)
         else:
             record["provisional_start_token_delta"] = str(profit)
             gates["net_profit"] = gate("pending", "subject cash flow not fully verified")
-        pool_ok, manager_ok = market_boundaries(classified, swaps)
+        pool_ok, manager_ok = market_boundaries(classified, swaps, rules=self.rules)
         context = dict(cash_met=cash, native_settled=native_ok, token_accounts=token_accounts,
                        value_left_unlinked=bool(outside) or shortfall > 0,
                        exact_markets={m for m, ok in {**pool_ok, **manager_ok}.items() if ok})
@@ -1879,6 +2178,9 @@ class Verifier:
                 state = self.pre_trade_state(leg, block, tx_index)
             except (RPCError, ValueError) as error:  # e.g. slot0 reverts at the previous block
                 state = dict(reason="pre_trade_state_unreadable: " + str(error)[:80])
+            except CacheMiss as miss:
+                self.missed(miss)
+                state = dict(reason="pre_trade_state_unreadable: " + str(miss)[:80])
             rate = marginal_rate(leg, state) if "reason" not in state else None
             if state.get("execution_rate"):
                 # Rule execution_rate_for_opaque_markets: no readable pre-trade state (generic market, Balancer V3),
@@ -1991,14 +2293,15 @@ def mark_shared_helpers(verifier, hashes):
         receipt = verifier.src.call("eth_getTransactionReceipt", [h])
         if integer(receipt["status"]) != 1:
             continue
-        for helper in group_helpers(receipt, classify_logs(receipt["logs"])):
+        for helper in group_helpers(receipt, verifier.classify(receipt["logs"])):
             users[helper].add((receipt["from"].lower(), (receipt.get("to") or "").lower()))
     verifier.excluded_helpers = shared_helpers(users)
     return {h: sorted(users[h]) for h in sorted(verifier.excluded_helpers)}
 
 
-def run(src, targets, n, to_block, progress=print):
-    verifier = Verifier(src, to_block)
+def run(src, targets, n, to_block, progress=print, rules=ALL_V3_RULES, miss_as_pending=None):
+    """miss_as_pending: None follows src.offline (an offline cache miss leaves its gate pending instead of stopping)."""
+    verifier = Verifier(src, to_block, rules, miss_as_pending=src.offline if miss_as_pending is None else miss_as_pending)
     episodes, frames, samples = [], [], []
     for target in targets:
         frame, address = target["frame"], target["address"].lower()
@@ -2035,10 +2338,10 @@ def run(src, targets, n, to_block, progress=print):
     return episodes, frames
 
 
-def run_tx_list(src, hashes, to_block, progress=print):
+def run_tx_list(src, hashes, to_block, progress=print, rules=ALL_V3_RULES, miss_as_pending=None):
     """Judge a given list of transactions (EOA frame). The sender's other transactions in the same block,
     read from the full block, enter the block-level native check, as the EOA frame's sent list does."""
-    verifier = Verifier(src, to_block)
+    verifier = Verifier(src, to_block, rules, miss_as_pending=src.offline if miss_as_pending is None else miss_as_pending)
     episodes, noted = [], set()
     mark_shared_helpers(verifier, hashes)
     for i, tx_hash in enumerate(hashes):
@@ -2076,7 +2379,7 @@ def summarize(episodes, frames):
                 total=block(episodes))
 
 
-# Rules added in direct-evidence-v2 (named in gate details and episode fields; documented in DIRECT_EVIDENCE.md).
+# Rules added in direct-evidence-v2 and v3 (named in gate details and episode fields; v2 documented in DIRECT_EVIDENCE.md).
 RULES = {
     "eth_weth_one_asset": "native ETH (V4 currency 0x0) and WETH are one asset for cycles and net deltas; wraps move value between them",
     "native_outflow_as_cost": "native ETH that left the group with no log (no other successful tx in the block sent by or to the group) is counted as paid out, never as profit",
@@ -2089,6 +2392,14 @@ RULES = {
     "shared_helper_not_subject": "public routers and helpers used by unrelated senders in the run window are never part of the subject",
     "recipient_hardcoded_or_owner": "an outside address that only received tokens joins the subject's token accounting if hard-coded in the called contract's code (EIP-7702: implementation) or equal to its owner()",
     "unlinked_value_blocks_negative": "if value left to an unlinked party, failed same_asset_quantity/net_profit gates give hold, not not_arbitrage",
+    # direct-evidence-v3 (V3_RULES; each can be switched off with --disable-rules)
+    "aerodrome_pool_fee": "an aerodrome_v2-style pool's Transfer of the fee its own Fees log states, in the token its swap took in, is part of that swap's boundary (not a cost on top, not an output)",
+    "pool_overpaid_dust": "a pool that sent exactly its swap outputs and received at most 0.1% more of a token it took in still has an exact boundary; the surplus stays in the pool",
+    "residual_dust": "a positive leftover of a cycle token of at most 0.1% of the most that token moved in the cycle counts as closed; it is valued 0",
+    "v4_claims_as_transfers": "V4 PoolManager ERC-6909 transfers, mints and burns of a token currency are token movements (native-ETH claims stay unidentified); needs destination_not_judged",
+    "destination_not_judged": "a pure receiver of the cycle's start token joins the subject's accounting (profit capped at the cycle's own surplus); another cycle token paid by the subject to a pure receiver is a cost; with other tokens left, same_asset_quantity stays pending",
+    "no_cycle_non_market_events": "with no closed cycle, unidentified events from an EntryPoint, the subject or a contract in no Transfer do not keep the swap gates pending",
+    "usdc_valuation": "report only (no gate reads it): with the cash flow complete, the start-token profit, leftover tokens and gas in USDC (USDC = 1, ETH by the gas reference pool, other tokens through this transaction's swaps) and net_usdc with its price basis",
 }
 
 
@@ -2145,8 +2456,16 @@ def main():
     ap.add_argument("--cache", type=Path, help="response cache (default: <out>/../cache)")
     ap.add_argument("--n", type=int, default=200)
     ap.add_argument("--to-block", type=lambda v: int(v, 0), default=DEFAULT_TO_BLOCK)
-    ap.add_argument("--offline", action="store_true")
+    ap.add_argument("--offline", action="store_true",
+                    help="cache only; a missing response leaves the gate that needed it pending (offline_cache_misses)")
+    ap.add_argument("--disable-rules", default="",
+                    help="comma list of v3 rules to switch off, by name or letter (" +
+                         ", ".join(f"{k}={v}" for k, v in V3_RULES.items()) + ") or 'all' (v2 judgement)")
     args = ap.parse_args()
+    try:
+        rules = v3_rules(args.disable_rules.split(","))
+    except ValueError as error:
+        raise SystemExit(str(error))
     if not 0 < args.n <= 200:
         raise SystemExit("--n must be 1..200")
     if not (args.targets or args.tx_list):
@@ -2162,24 +2481,26 @@ def main():
         return
     if args.tx_list:
         hashes = [h.strip().lower() for h in args.tx_list.read_text().split() if h.strip()]
-        episodes = run_tx_list(src, hashes, args.to_block)
+        episodes = run_tx_list(src, hashes, args.to_block, rules=rules)
         args.out.mkdir(parents=True, exist_ok=True)
-        result = dict(verifier=VERSION, generated_at=now(), to_block=args.to_block,
+        result = dict(verifier=version(rules), generated_at=now(), to_block=args.to_block,
                       tx_list_sha256=digest(args.tx_list.read_bytes()), cache=str(cache),
                       code_sha256=digest(Path(__file__).read_bytes()), new_requests=src.requests,
-                      summary=summarize(episodes, []), rules=RULES, shared_helpers=excluded_shared(episodes),
+                      summary=summarize(episodes, []), rules=RULES, v3_rules_enabled=sorted(rules),
+                      shared_helpers=excluded_shared(episodes),
                       episodes=episodes, scope="Verifier predictions for a given transaction list; not labels.")
         write_json(args.out / args.predictions_name, result)
         total = result["summary"]["total"]
         print(json.dumps({k: total[k] for k in ("transactions", *STATUSES)}), "new requests", src.requests)
         return
     targets = json.loads(args.targets.read_text())
-    episodes, frames = run(src, targets, args.n, args.to_block)
+    episodes, frames = run(src, targets, args.n, args.to_block, rules=rules)
     args.out.mkdir(parents=True, exist_ok=True)
-    result = dict(verifier=VERSION, generated_at=now(), to_block=args.to_block, n_per_target=args.n,
+    result = dict(verifier=version(rules), generated_at=now(), to_block=args.to_block, n_per_target=args.n,
                   targets_sha256=digest(args.targets.read_bytes()), cache=str(cache),
                   code_sha256=digest(Path(__file__).read_bytes()), new_requests=src.requests,
-                  summary=summarize(episodes, frames), rules=RULES, shared_helpers=excluded_shared(episodes),
+                  summary=summarize(episodes, frames), rules=RULES, v3_rules_enabled=sorted(rules),
+                  shared_helpers=excluded_shared(episodes),
                   frames=frames, episodes=episodes,
                   scope="Atomic one-transaction episodes from receipts; not ground truth. Gates that cannot be "
                         "checked from raw responses are pending.")

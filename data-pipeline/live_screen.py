@@ -46,6 +46,9 @@ import screen_scoring  # noqa: E402
 DEFAULT_CACHE = ROOT / "site-server" / "state" / "live"
 URL = "https://base-mainnet.g.alchemy.com/v2/"
 KST = timezone(timedelta(hours=9))
+# 실시간 판정의 검증기 v3 규칙. 300개 화면 자료(screen_review.json)와 screen_scoring.DIRECT_VERSIONS 가 아직 v2 라
+# 같은 판정을 내도록 모두 끈다(결과 라벨도 direct-evidence-v2). 화면 자료를 v3 로 다시 만들 때 de.ALL_V3_RULES 로 바꾼다.
+LIVE_VERIFIER_RULES = frozenset()
 # 결과를 만든 코드. 300개 보고서(system_code_sha256)와 비교해 같은 코드인지 화면에 보인다.
 CODE_FILES = ["data-pipeline/screen_addresses.py", "data-pipeline/screen_checks.py", "data-pipeline/screen_scoring.py",
               "llm-baseline/build_packs.py", "llm-baseline/run_rules.js", "mockup-data/rules.js",
@@ -310,8 +313,9 @@ def screen_address(address, *, n=50, to_block=None, progress=None, cache_dir=Non
     targets = de.plan_targets(src, [address], raw_dir, "live", v_block, eoa_only=True)
     calls, _ = de.transfer_list(src, "fromAddress", address, v_block, n)  # run() 이 같은 요청을 캐시에서 다시 읽는다
     sample.update(c["hash"] for c in [c for c in calls if c["sender"] == address][:n])
-    episodes, frames = de.run(src, targets, n, v_block, progress=None)
-    direct_doc = dict(verifier=de.VERSION, generated_at=datetime.now(timezone.utc).isoformat(), to_block=v_block,
+    episodes, frames = de.run(src, targets, n, v_block, progress=None, rules=LIVE_VERIFIER_RULES,
+                              miss_as_pending=False)  # offline(테스트)에서 캐시가 빠지면 지금처럼 멈춘다
+    direct_doc = dict(verifier=de.version(LIVE_VERIFIER_RULES), generated_at=datetime.now(timezone.utc).isoformat(), to_block=v_block,
                       n_per_target=n, frames=frames, summary=de.summarize(episodes, frames), episodes=episodes,
                       scope="Live screen of one address; atomic one-transaction episodes from receipts; not ground truth.")
     # 3b. 청산 판정기: 청산 이벤트가 있는 거래만 (일괄 처리 liquidation.py 와 같은 함수, 같은 원문 캐시)
@@ -345,7 +349,7 @@ def screen_address(address, *, n=50, to_block=None, progress=None, cache_dir=Non
         to_block_time=to_time.isoformat().replace("+00:00", "Z") if to_time else None,
         verifier_to_block=v_block, computed_at=started.isoformat(timespec="seconds"),
         n_per_target=n, eth_back_limit=eth_back_limit, offline=offline,
-        versions=dict(criteria=sa.VERSION, checks=screen_checks.VERSION, scoring=screen_scoring.VERSION, verifier=de.VERSION,
+        versions=dict(criteria=sa.VERSION, checks=screen_checks.VERSION, scoring=screen_scoring.VERSION, verifier=de.version(LIVE_VERIFIER_RULES),
                       liquidation=lq.VERSION),
         code_sha256=code_sha256(), seconds=seconds,
         requests=dict(total=sum(transport.counts.values()) if transport else 0,
