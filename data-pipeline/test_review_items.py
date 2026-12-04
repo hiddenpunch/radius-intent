@@ -224,6 +224,15 @@ class PureTest(unittest.TestCase):
                          [["GaugeSettled — 게이지 보상 지수 갱신 (토큰 이동 없음)"],
                           ["FeeAccrued — 수수료 배분 기록 (맡겨 둔 잔고가 새로 생긴 금액과 같음)"], ["FeeAccrued — 무엇인지 확인 못 함"]])
 
+    def test_unnamed_log_from_called_contract_is_memo(self):
+        log = lambda i, addr: dict(logIndex=hex(i), address=addr, topics=["0x" + "cd" * 32], data="0x" + word(7))
+        logs = [log(1, BOT), log(2, C)]  # 1: 거래가 호출한 컨트랙트가 남김, 2: 다른 컨트랙트
+        groups, _ = ri.notes(dict(logs=logs, to=BOT.upper().replace("0X", "0x")), de.classify_logs(logs), [], lambda t: None, ri.masker(set()))
+        self.assertEqual([(g["kind"], g["name"], g["i"], g["texts"]) for g in groups],
+                         [("memo", None, [1], ["이름 없는 기록 — 이 거래가 호출한 컨트랙트가 남긴 자체 기록 (돈 이동 없음)"]),
+                          ("unknown", None, [2], ["이름 없는 기록 — 무엇인지 확인 못 함"])])
+        self.assertEqual([g.get("self_log") for g in groups], [True, None])  # 자체 기록으로 바꾼 묶음에만 표시 (제외 판단이 unknown 처럼 센다)
+
     def test_short_units_follows_screen_rule(self):
         # 화면의 rvShort 와 같은 자릿수: 정수부가 있으면 합쳐 6자리, 없으면 앞 0 뒤 4자리, 자르기
         for raw, dec, want in (("181031135513582634", 18, "0.181"), ("9913043", 6, "9.91304"), ("22892", 6, "0.02289"),
@@ -292,9 +301,9 @@ class ItemsFileTest(unittest.TestCase):
             self.assertIn(i["status"], (0, 1))  # 거래 성공 여부 (검증기 상태가 아니다)
 
     def test_excluded_are_hold_with_unknown_notes(self):
-        # 제외 표시: 제안이 보류이고 notes 에 unknown 줄이 있는 항목만 (항목은 지우지 않는다)
+        # 제외 표시: 제안이 보류이고 notes 에 unknown 줄이나 자체 기록(self_log)으로 바꾼 줄이 있는 항목만 (항목은 지우지 않는다)
         sg = json.loads(SUGGESTIONS.read_text(encoding="utf-8"))["items"]
-        want = sorted(i["id"] for i in self.d["items"] if sg[i["tx"]]["status"] == "hold" and any(g["kind"] == "unknown" for g in i["notes"]))
+        want = sorted(i["id"] for i in self.d["items"] if sg[i["tx"]]["status"] == "hold" and any(g["kind"] == "unknown" or g.get("self_log") for g in i["notes"]))
         self.assertEqual(sorted(i["id"] for i in self.d["items"] if i.get("excluded")), want)
         self.assertEqual(want, ["RV006", "RV020", "RV031", "RV032", "RV074", "RV083", "RV118"])
         self.assertTrue(all(i["excluded"] is True for i in self.d["items"] if "excluded" in i))

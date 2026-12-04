@@ -222,7 +222,7 @@ RECEIVE_ETH = T("ReceiveEth(address,uint256)")
 NATIVE_MARKERS = (de.ZERO, "0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee")
 # 토큰 이동·스왑이 아닌 로그의 한 줄 설명 (notes). kind: memo(다른 로그에 있는 값을 되풀이하는 컨트랙트 자체 기록),
 # frame(금액이 없는 실행·지갑·가격 조회 틀), offledger(Transfer 로그 밖의 잔고 이동), liquidity·lending·flash·liquidation
-# (검증기 분류 또는 검증된 소스의 정의), unknown(무엇인지 확인 못 함). 값까지 대조한 것만 구체적으로 쓰고, 이름만 아는
+# (검증기 분류 또는 검증된 소스의 정의), unknown(무엇인지 확인 못 함; 이름 없는 로그라도 남긴 주소가 거래의 to 이면 memo). 값까지 대조한 것만 구체적으로 쓰고, 이름만 아는
 # 것은 "이름은 X, 값의 뜻은 확인 못 함" 으로 쓴다. 이름은 컨트랙트가 붙인 것이라 판정이 아니다.
 FRAME_TEXT = {T(s): (k, s.split("(")[0], text) for k, s, text in (
     ("frame", "BeforeExecution()", "BeforeExecution — 묶음 실행 시작 표시"),
@@ -330,7 +330,7 @@ def liquidity_text(name):
 def notes(receipt, c, decoded, meta, m, value_wei=0):
     """토큰 이동(ERC-20 Transfer, WETH 감싸기)·풀 동기화·승인·해석한 스왑 로그가 아닌 로그마다 (kind, 이름, 한 줄 설명).
     kind 는 memo·frame·offledger·liquidity·lending·flash·liquidation·matched(뜻은 모르지만 값이 이 거래의 토큰 이동 금액과
-    같다)·unknown. 같은 kind 와 같은 이름(형식)은 한 줄로 묶고 개수(count)를 센다; offledger 는 이동마다 한 줄. 문장은
+    같다)·unknown (남긴 주소가 거래의 to 인 unknown 은 memo). 같은 kind 와 같은 이름(형식)은 한 줄로 묶고 개수(count)를 센다; offledger 는 이동마다 한 줄. 문장은
     짧게 '이름 — 확인한 사실'. 형식 번호(topic0)는 forms 에만 둔다. Transfer 로그 밖의 잔고 이동(ERC-6909·ERC-1155·ERC-721, ETH)은
     그래프에 쓸 값(from, to, 토큰 또는 id, 원시 수량, 자릿수)을 offledger 에 한 줄씩 싣는다.
     -> (묶음 목록, offledger 목록)."""
@@ -353,6 +353,7 @@ def notes(receipt, c, decoded, meta, m, value_wei=0):
         except ValueError:
             w = []
         kind, name, text = "unknown", None, None
+        self_log = False
         if head in FRAME_TEXT and (i in side or head not in CONDITIONAL):
             kind, name, text = FRAME_TEXT[head]
         elif i in side and head == de.V4_HOOK_SWAP:
@@ -434,10 +435,14 @@ def notes(receipt, c, decoded, meta, m, value_wei=0):
                 text = f"{label} — 대출·보상 기록"
             elif same:
                 kind, text = "matched", f"{label} — 토큰 이동과 같은 금액 ({list_text(same)})"
+            elif emitter == (receipt.get("to") or "").lower() != "":
+                kind, text, self_log = "memo", f"{label} — 이 거래가 호출한 컨트랙트가 남긴 자체 기록 (돈 이동 없음)", True
             else:
                 text = f"{label} — 무엇인지 확인 못 함"
         key = (kind, text) if kind in ("offledger", "liquidity", "lending", "flash", "liquidation") else (kind, name or head)
         g = groups.setdefault(key, dict(kind=kind, name=name, count=0, i=[], texts=[], forms=[]))
+        if self_log:
+            g["self_log"] = True  # 자체 기록으로 바꾼 묶음에만 둔다 (build 의 제외 판단이 읽는다)
         g["count"] += 1
         g["i"].append(i)
         if not g["texts"]:
@@ -609,7 +614,8 @@ def build(data, src, seed=SEED, progress=print):
                        items={h: suggestion(episode[h], private) for h in sorted(c["tx_hash"] for c in picked)},
                        source=dict(results=ev.sha256_file(suggest_path), to_block=current["to_block"]))
     for it in items:  # 못 푼 기록이 남은 판단 불가(보류)는 검토 목록에서 뺀다. 항목은 지우지 않고 표시만 한다
-        if suggestions["items"][it["tx"]]["status"] == "hold" and any(g["kind"] == "unknown" for g in it["notes"]):
+        # 자체 기록으로 바꾼 것도 라벨링 중 목록 고정을 위해 제외 판단에서는 풀지 못한 것으로 센다
+        if suggestions["items"][it["tx"]]["status"] == "hold" and any(g["kind"] == "unknown" or g.get("self_log") for g in it["notes"]):
             it["excluded"] = True
     return review, key, sheet, dict(layers=layers, population=len(episodes), senders={
         g: len({k["sender"] for k in key if k["layer"] == g}) for g in [l for l, _ in LAYERS] + [NEW_LAYER]}, masked_private=masked,
