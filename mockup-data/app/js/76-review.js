@@ -286,9 +286,11 @@ function rvBody(it, f) {
     note: String(f.note || '').trim(), labeler: String(f.labeler).trim(), guide_version: RV.guide_version };
 }
 // 저장한 뒤: 내 라벨과 저장 경로를 보여 준다 (프로그램의 제안은 위쪽에 그대로 있다)
-function rvSavedHtml(it, rec) {
+// me: 지금 검토자 이름 (주면, 저장한 사람이 다를 때 첫 칸 이름을 '저장한 라벨 (이름)'으로)
+function rvSavedHtml(it, rec, me) {
+  const who = me !== undefined && rec.labeler && rec.labeler !== me ? `저장한 라벨 (${esc(rec.labeler)})` : '내 라벨';
   return `<section class="pn" style="margin-top:16px" id="rv-saved"><div class="pn-h"><h3>저장한 라벨</h3><p>고칠 수 없습니다</p></div><div class="pn-b">
-    <table class="rules"><tr style="cursor:default"><td style="width:120px" class="nm">내 라벨</td><td><b>${esc(RV_LABEL[rec.label][0])}</b> <span class="muted mono">${esc(rec.label)}</span>${rec.flash_loan ? ' · 플래시론' : ''}${rec.liquidation ? ' · 청산 표시' : ''}</td></tr></table>
+    <table class="rules"><tr style="cursor:default"><td style="width:120px" class="nm">${who}</td><td><b>${esc(RV_LABEL[rec.label][0])}</b> <span class="muted mono">${esc(rec.label)}</span>${rec.flash_loan ? ' · 플래시론' : ''}${rec.liquidation ? ' · 청산 표시' : ''}</td></tr></table>
     <p class="note">서버에 저장됨 (${esc(rec.reviewed_at)}).</p></div></section>`;
 }
 
@@ -359,13 +361,30 @@ const RV_VIS = RV.items.filter(it => !it.excluded), RV_EXCL = RV.items.length - 
 const rvOrder = () => [...RV_VIS.filter(rvFirst), ...RV_VIS.filter(it => !rvFirst(it))];
 // 번호(R01…)는 이 순서대로 다시 붙인다 (이전엔 무작위 순서). id(RV###)와 tx 는 그대로라 저장된 라벨·완료 표시와 묶인 값은 변하지 않는다
 rvOrder().forEach((it, i) => { it.n = `R${String(i + 1).padStart(2, '0')}`; });
-function rvState(it, s) { return s.done[it.tx] ? '서버에 저장' : s.drafts[it.tx] ? '입력 중' : '미작성'; }
+/* 서버에 저장된 기록 (GET /api/review/saved): {tx: {label, flash_loan, liquidation, labeler, reviewed_at}}. 못 받으면 null (이 브라우저 기록만 쓴다) */
+let rvSaved = null, rvSavedAsked = false;
+const rvSrvRec = it => (rvSaved && rvSaved[it.tx]) || null;
+const rvIsSaved = (it, s) => !!(rvSrvRec(it) || s.done[it.tx]);
+function rvState(it, s) { const r = rvSrvRec(it); return r ? `저장됨 · ${r.labeler}` : s.done[it.tx] ? '서버에 저장' : s.drafts[it.tx] ? '입력 중' : '미작성'; }
+// 화면을 연 뒤 한 번만 받는다. 실패·403 이면 조용히 넘어간다. 늦게 오면 지금 화면을 갱신한다
+function rvSavedProbe() {
+  if (rvSavedAsked || location.protocol === 'file:' || typeof fetch === 'undefined') return;
+  rvSavedAsked = true;
+  fetch('/api/review/saved').then(r => r.status === 200 ? r.json() : null).then(j => {
+    if (!j || !j.items || typeof j.items !== 'object') return;
+    rvSaved = { ...j.items, ...(rvSaved || {}) };
+    const n = renderReview.cur, it = n && RV_VIS.find(x => x.n === n), s = rvLoad();
+    if (!it) { const w = $('#rv-who'); if (w && typeof w.value === 'string' && w.value.trim() !== s.name) { s.name = w.value.trim(); rvKeep(s); } return renderReview(null); }
+    if (rvSrvRec(it) && !s.done[it.tx]) return renderReview(n);   // 입력 폼이 있던 건: 서버에 저장된 경우에만 다시 그린다
+    const t = $('#rv-state'); if (t) t.textContent = rvState(it, s);
+  }).catch(() => {});
+}
 
 function rvItemHtml(it, s) {
-  const ord = rvOrder(), i = ord.indexOf(it), prev = ord[i - 1], next = ord[i + 1], rec = s.done[it.tx];
+  const ord = rvOrder(), i = ord.indexOf(it), prev = ord[i - 1], next = ord[i + 1], rec = s.done[it.tx], srv = rvSrvRec(it);
   const head = `<div class="ahead"><div class="aid"><span class="dotic" style="width:48px;height:48px;border-radius:12px;font-size:20px">${icTx}</span><div><h1>${esc(it.n)}</h1><div class="sub"><a href="${scanTx(it.tx)}" target="_blank" rel="noopener">Basescan 에서 열기 ↗</a></div></div></div>
-    <div style="display:flex;gap:8px;align-items:center"><span class="tag pending">${esc(rvState(it, s))}</span>${prev ? `<a class="btn ghost" href="#/review/${prev.n}">← ${prev.n}</a>` : ''}${next ? `<a class="btn ghost" href="#/review/${next.n}">${next.n} →</a>` : ''}<a class="btn ghost" href="#/review">목록</a></div></div>`;
-  return head + rvSuggestHtml(it) + (rec ? rvSavedHtml(it, rec) : rvFormHtml(it, s.drafts[it.tx] || { labeler: s.name })) + rvChatHtml(it) + rvTxHtml(it);
+    <div style="display:flex;gap:8px;align-items:center"><span class="tag pending" id="rv-state">${esc(rvState(it, s))}</span>${prev ? `<a class="btn ghost" href="#/review/${prev.n}">← ${prev.n}</a>` : ''}${next ? `<a class="btn ghost" href="#/review/${next.n}">${next.n} →</a>` : ''}<a class="btn ghost" href="#/review">목록</a></div></div>`;
+  return head + rvSuggestHtml(it) + (rec ? rvSavedHtml(it, rec) : srv ? rvSavedHtml(it, srv, s.name) : rvFormHtml(it, s.drafts[it.tx] || { labeler: s.name })) + rvChatHtml(it) + rvTxHtml(it);
 }
 
 /* ── AI에게 물어보기 (GET /api/review/chat/status, POST /api/review/chat) ──
@@ -432,7 +451,7 @@ function rvServerText(srv) {
 // 사용 순서 1번: 열린 모드(토큰 없이 저장)이면 이름만
 const rvStep1 = srv => srv && srv.open ? '이름을 적습니다.' : '이름을 적고, 받은 검토 토큰이 있으면 넣습니다 (토큰은 창을 닫으면 지워집니다).';
 function rvListHtml(s) {
-  const done = RV_VIS.filter(it => s.done[it.tx]).length;
+  const done = RV_VIS.filter(it => rvIsSaved(it, s)).length;
   return `<div class="ahead"><div class="aid"><span class="dotic" style="width:48px;height:48px;border-radius:12px;font-size:20px;background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)">${icGrid}</span><div><h1>검토 · 라벨 남기기</h1><div class="sub">${esc(RV.sampling.population)}에서 고른 거래 ${nf(RV_VIS.length)}건 · 거래마다 프로그램의 제안을 보여 주고, 사람이 원문으로 확인합니다</div></div></div><div><span class="tag pending">${nf(done)}/${nf(RV_VIS.length)} 저장</span></div></div>
   <section class="pn" style="margin-top:16px"><div class="pn-h"><h3>사용 순서</h3><p>한 건에 5~10분</p></div><div class="pn-b"><ol style="margin:0;padding-left:18px;font-size:13.5px;line-height:1.7">
     <li id="rv-step1">${rvStep1(rvServer)}</li>
@@ -456,7 +475,7 @@ function rvForm(it) {
 }
 // 저장한 뒤 갈 곳: 다음 미작성 건, 없으면 다음 번호, 마지막이면 목록
 function rvNextHash(it) {
-  const s = rvLoad(), ord = rvOrder(), i = ord.indexOf(it), nx = ord.slice(i + 1).find(x => !s.done[x.tx]) || ord[i + 1];
+  const s = rvLoad(), ord = rvOrder(), i = ord.indexOf(it), nx = ord.slice(i + 1).find(x => !rvIsSaved(x, s)) || ord[i + 1];
   return nx ? `/review/${nx.n}` : '/review';
 }
 // 서버 저장에 성공하면: 기록을 이 브라우저의 done(저장 완료 표시)으로 옮기고 다음 건으로 간다
@@ -464,6 +483,8 @@ function rvFinish(it, rec) {
   const s = rvLoad();
   s.done[it.tx] = rec; delete s.drafts[it.tx]; s.name = rec.labeler;
   rvKeep(s);
+  rvSaved = rvSaved || {};
+  rvSaved[it.tx] = { label: rec.label, flash_loan: rec.flash_loan, liquidation: rec.liquidation, labeler: rec.labeler, reviewed_at: rec.reviewed_at };
   location.hash = rvNextHash(it);
 }
 // 서버 저장이 안 되는 환경(서버 없음, file://, 꺼짐, 토큰 없음)에서는 저장하지 않고 한 줄만 보여 준다
@@ -488,6 +509,7 @@ function renderReview(n) {
   renderReview.cur = n;
   document.title = (it ? `${it.n} 검토` : '검토 · 라벨 남기기') + ' · Intent';
   $('#main').innerHTML = it ? rvItemHtml(it, s) : rvListHtml(s);
+  rvSavedProbe();
   if (!it) {
     $$('#main tr.row[data-href]').forEach(tr => tr.addEventListener('click', () => { location.hash = tr.dataset.href.slice(1); }));
     $('#rv-who').addEventListener('change', e => { const t = rvLoad(); t.name = e.target.value.trim(); rvKeep(t); });
@@ -497,7 +519,7 @@ function renderReview(n) {
     return;
   }
   rvChatBind(it);
-  if (s.done[it.tx]) return rvChatProbe(it, n);
+  if (s.done[it.tx] || rvSrvRec(it)) return rvChatProbe(it, n);
   // 입력할 때마다 초안을 조용히 저장한다: 창 크기가 바뀌거나 글꼴이 늦게 와서 화면을 다시 그려도 값이 남는다
   const auto = () => { const t = rvLoad(); t.drafts[it.tx] = rvForm(it); rvKeep(t, true); };
   // 메모 칸: 판단 불가이거나 '메모 추가'를 눌렀거나 적어 둔 글이 있으면 보인다

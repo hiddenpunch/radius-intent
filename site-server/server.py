@@ -9,6 +9,7 @@
 - POST /api/review              사람 검토 라벨 1건 추가 저장 (헤더 X-Review-Token 필요, append-only)
 - GET  /api/review/status       {"enabled", "used", "limit", "guide_version"} (토큰 없이)
 - GET  /api/review/export       저장된 라벨 전체 CSV (헤더 X-Review-Token 필요, evaluate_answer_set --human-labels 입력)
+- GET  /api/review/saved        거래별 마지막 라벨 {"items": {tx: {label, flash_loan, liquidation, labeler, reviewed_at}}} (export 와 같은 접근 규칙, note 없음)
 - GET  /api/review/chat/status  {"enabled"} (검토 화면 'AI에게 물어보기')
 - POST /api/review/chat         {"id", "question", "history"} -> {"answer"} (암호 없음, 아래 '검토 화면 AI 질문')
 
@@ -705,6 +706,20 @@ class Handler(SimpleHTTPRequestHandler):
                                         "guide_version": labels().GUIDE_VERSION})
         if self.path == "/api/review/chat/status":
             return self.send_json(200, {"enabled": chat_on() and chat_cli_ready()})
+        if self.path == "/api/review/saved":
+            if not self.review_auth():
+                return
+            items = {}
+            for r in review_records():     # 파일 순서가 시간 순이라 거래마다 뒤의 기록이 앞을 덮는다
+                items[r["tx_hash"]] = {k: r.get(k) for k in ("label", "flash_loan", "liquidation", "labeler", "reviewed_at")}
+            b = json.dumps({"items": items}, ensure_ascii=False).encode()
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Content-Length", str(len(b)))
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            self.wfile.write(b)
+            return
         if self.path == "/api/review/export":
             if not self.review_auth():
                 return
