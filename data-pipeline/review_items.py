@@ -1,6 +1,6 @@
 """검토 루프(G): 사람 검토자에게 줄 거래 118건을 고르고, 화면 #/review 가 쓸 거래 해석 자료를 만든다.
 
-모집단: 무작위 300개 주소의 거래 13,251건 (직접 근거 검증기 v2 결과 random300_v2/results.json).
+모집단: 무작위 300개 주소의 거래 13,251건 (직접 근거 검증기 v2 결과 random300_v2/results.json. 고르기는 이 v2 결과로 고정).
 고르기 (`choose`): 네 층에서 뽑는다. 건수는 말하려는 주장에서 거꾸로 구했다 (아래 근거).
   validated     59  v2 `arbitrage_validated` 에서 단순 무작위 (송신 주소 제한 없음)
   not_arbitrage 29  v2 `not_arbitrage` 중 스왑 이벤트 2개 이상인 거래에서 단순 무작위 (송금 같은 뻔한 거래를 피한다. 송신 주소 제한 없음).
@@ -26,8 +26,9 @@
 공개 범위: 비공개 주소(known_arb5 5개와 그 컨트랙트, 대조군)는 화면 자료에서 0x1234…abcd 로 가린다.
   review_items.json 에는 층·검증기 상태·모델 점수·순위를 넣지 않는다 (review_key.json 에만 둔다).
 제안 (`suggestion`): 화면이 "프로그램의 제안"으로 보여 줄 검증기 결과를 review_suggestions.json 에 따로 싣는다 (거래 해시 키).
-  고르기는 random300_v2 결과 그대로 두고(118건과 RV 번호가 바뀌지 않는다), 제안은 같은 300개 주소를 지금 검증기로 다시 판정한
-  SUGGEST_RUN(random300_known_events/results.json, 새 스왑 형식·부수 이벤트 반영)에서 읽는다.
+  고르기는 random300_v2 결과 그대로 두고(118건과 RV 번호가 바뀌지 않는다), 추가 층은 NEW_LAYER_RUN(random300_known_events,
+  새 스왑 형식·부수 이벤트를 반영한 v2 재판정)에서 고른 그대로 둔다. 제안은 같은 300개 주소를 지금 검증기(v3)로 다시 판정한
+  SUGGEST_RUN(random300_v3/results.json)에서 읽는다. 제안이 바뀌면 제외 표시(excluded)도 따라 바뀔 수 있다.
   상태, 근거 7개의 상태, 사유, 통과면 순환 다리와 순이익·가스. 층·모델 점수·순위·송신 주소는 넣지 않는다.
   검토자는 이 제안을 보고 원문으로 확인해 라벨을 붙인다 (label-guide-v2, 독립 판정이 아니다).
 
@@ -66,7 +67,8 @@ SEED = 20261120
 LAYERS = (("validated", 59), ("not_arbitrage", 29), ("hold_top", 15), ("hold_random", 15))
 N = sum(q for _, q in LAYERS)
 NEW_LAYER, NEW_QUOTA, NEW_POOL, NEW_SEED = "new_validated", 4, 33, 200  # 추가 층: 새 결과에서 새로 통과한 33건 중 4건 (시드 SEED+200, 기존 층은 0~4·100)
-SUGGEST_RUN = "random300_known_events"  # 제안을 읽는 검증기 결과 (radius-data/direct_evidence/<이름>/results.json)
+NEW_LAYER_RUN = "random300_known_events"  # 추가 층을 고른 결과 (고르기 고정: 바꾸지 않는다)
+SUGGEST_RUN = "random300_v3"  # 제안을 읽는 검증기 결과 (radius-data/direct_evidence/<이름>/results.json)
 PER_SENDER = 3  # 보류 두 층에서 송신 주소 하나가 한 층에 낼 수 있는 최대 (검증 통과·해당 없음 층은 제한 없음)
 TO_BLOCK = de.DEFAULT_TO_BLOCK  # 토큰 symbol·decimals 를 읽는 고정 블록 (정답셋 구간의 끝 블록)
 SYMBOL, DECIMALS = "0x95d89b41", "0x313ce567"
@@ -137,7 +139,7 @@ def choose(episodes, ranking, swaps, seed=SEED):
 
 
 def choose_new(old_episodes, new_episodes, picked, seed=SEED):
-    """추가 층 `new_validated`: 새 결과(SUGGEST_RUN)에서 arbitrage_validated 이고 v2 에서는 아니었던 거래(모집단 NEW_POOL 건)에서
+    """추가 층 `new_validated`: 새 결과(NEW_LAYER_RUN)에서 arbitrage_validated 이고 v2 에서는 아니었던 거래(모집단 NEW_POOL 건)에서
     NEW_QUOTA 건을 기존 선택이 끝난 뒤 따로 만든 Random(seed+NEW_SEED)으로 뽑는다(기존 선택·난수 흐름은 그대로).
     이미 picked(기존 118건)에 있는 거래는 새 항목으로 더하지 않고 그 항목을 그대로 쓴다.
     -> (새로 더할 [{tx_hash, layer, sender, verifier, rank, score}], 요약). 모집단이 NEW_POOL 이 아니면 멈춘다."""
@@ -508,7 +510,7 @@ def raw_int(value):
 
 
 def suggestion(e, private=frozenset()):
-    """검증기 v2 에피소드 하나 -> 화면의 '프로그램의 제안' 자료. 송신 주소·층·모델 점수는 싣지 않는다.
+    """검증기 에피소드 하나 -> 화면의 '프로그램의 제안' 자료. 송신 주소·층·모델 점수는 싣지 않는다.
     순환과 돈은 통과(arbitrage_validated)일 때만 싣는다. 다리는 review_items 의 swaps 와 같은 키에 pool 을 더한다
     (V4 는 market 이 'PoolManager:풀 id' 라 market 에 주소, pool 에 풀 id. 그 밖은 None).
     전송으로 확인한 generic_market 다리는 review_items 의 swaps 에 없다. 돈은 시작 토큰 원시 단위(정수로 반올림)와 가스 wei."""
@@ -559,9 +561,10 @@ def build(data, src, seed=SEED, progress=print):
     na = [e["tx_hash"].lower() for e in episodes if e["status"] == "not_arbitrage"]  # 영수증은 기존 캐시에서 읽는다 (오프라인)
     swaps = {h: swap_count(r) for h, r in model_compare.receipts(data, na).items()}
     picked, layers = choose(episodes, ranking["rows"], swaps, seed)
+    new_layer = json.loads((d / "direct_evidence" / NEW_LAYER_RUN / "results.json").read_text(encoding="utf-8"))
+    extra, layers[NEW_LAYER] = choose_new(episodes, new_layer["episodes"], picked, seed)
     suggest_path = d / "direct_evidence" / SUGGEST_RUN / "results.json"
     current = json.loads(suggest_path.read_text(encoding="utf-8"))
-    extra, layers[NEW_LAYER] = choose_new(episodes, current["episodes"], picked, seed)
     main_ids = len(picked)
     picked = picked + extra  # 기존 118건의 순서·번호는 그대로, 새 항목은 뒤에 이어 붙인다
     # 무작위 300개 주소는 공개 대상이다. 대조군과 겹치는 주소를 가리면 가린 표시가 오히려 대조군임을 드러낸다
@@ -628,7 +631,7 @@ def main():
     ap.add_argument("--out", required=True, help="출력 폴더 (예: radius-data/review). 새 원문은 <out>/cache")
     ap.add_argument("--items", default=str(ev.ROOT / "mockup-data" / "review_items.json"), help="화면 자료 경로")
     ap.add_argument("--suggestions", default=str(ev.ROOT / "mockup-data" / "review_suggestions.json"),
-                    help="프로그램의 제안(검증기 v2 상태·근거·순환) 경로")
+                    help="프로그램의 제안(검증기 상태·근거·순환) 경로")
     ap.add_argument("--seed", type=int, default=SEED)
     ap.add_argument("--offline", action="store_true", help="캐시만 읽는다 (네트워크·키 없이)")
     args = ap.parse_args()

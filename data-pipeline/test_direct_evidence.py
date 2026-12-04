@@ -1621,25 +1621,33 @@ class V3RuleTests(unittest.TestCase):
 
 class AllRulesOffReproducesV2(unittest.TestCase):
     """With every v3 rule off, random300 from the response cache (offline) gives the v2 result the review suggestions
-    were read from (review_items.SUGGEST_RUN): the same episodes and summary."""
+    were read from before v3 (review_items.NEW_LAYER_RUN, which still fixes the added review layer): the same episodes
+    and summary. With every rule on it gives the v3 result the suggestions and the screen read now (review_items.SUGGEST_RUN)."""
 
-    def test_random300_matches_the_suggestion_run(self):
+    def check(self, run, rules):
         import review_items
         de_dir = next((b / "radius-data" / "direct_evidence" for b in Path(__file__).resolve().parents
                        if (b / "radius-data" / "direct_evidence" / "cache" / "responses").is_dir()), None)
-        if de_dir is None or not (de_dir / review_items.SUGGEST_RUN / "results.json").exists():
+        if de_dir is None or not (de_dir / run / "results.json").exists():
             self.skipTest("radius-data/direct_evidence not available")
-        saved = json.loads((de_dir / review_items.SUGGEST_RUN / "results.json").read_text())
+        saved = json.loads((de_dir / run / "results.json").read_text())
         targets_path = de_dir / "targets_random300.json"
         self.assertEqual(de.digest(targets_path.read_bytes()), saved["targets_sha256"])
         src = de.Source(de_dir / "cache", offline=True)
         episodes, frames = de.run(src, json.loads(targets_path.read_text()), saved["n_per_target"], saved["to_block"],
-                                  progress=None, rules=de.v3_rules(["all"]))
+                                  progress=None, rules=rules)
         self.assertEqual(src.requests, 0)
-        self.assertEqual(de.version(de.v3_rules(["all"])), saved["verifier"])
+        self.assertEqual(de.version(rules), saved["verifier"])
         self.assertEqual(de.summarize(episodes, frames), saved["summary"])
         self.assertEqual(json.loads(de.encoded(episodes)), saved["episodes"])
 
+    def test_random300_matches_the_previous_suggestion_run(self):
+        import review_items
+        self.check(review_items.NEW_LAYER_RUN, de.v3_rules(["all"]))
+
+    def test_random300_all_rules_matches_the_suggestion_run(self):
+        import review_items
+        self.check(review_items.SUGGEST_RUN, de.ALL_V3_RULES)
 
 if __name__ == "__main__":
     unittest.main()

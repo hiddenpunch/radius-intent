@@ -305,16 +305,17 @@ class ItemsFileTest(unittest.TestCase):
         sg = json.loads(SUGGESTIONS.read_text(encoding="utf-8"))["items"]
         want = sorted(i["id"] for i in self.d["items"] if sg[i["tx"]]["status"] == "hold" and any(g["kind"] == "unknown" or g.get("self_log") for g in i["notes"]))
         self.assertEqual(sorted(i["id"] for i in self.d["items"] if i.get("excluded")), want)
-        self.assertEqual(want, ["RV006", "RV020", "RV031", "RV032", "RV074", "RV083", "RV118"])
+        # 제안이 v3 로 바뀌며 RV020(보류 -> 통과)·RV032(보류 -> 해당 없음)는 제외에서 빠졌다 (v2 제안일 때 7건)
+        self.assertEqual(want, ["RV006", "RV031", "RV074", "RV083", "RV118"])
         self.assertTrue(all(i["excluded"] is True for i in self.d["items"] if "excluded" in i))
         self.assertEqual(len(self.d["items"]), ri.N + 3)
 
     def test_new_layer_comes_from_newly_validated_and_is_deterministic(self):
         data = find_data()
-        if data is None or not all((data / "direct_evidence" / run / "results.json").exists() for run in ("random300_v2", ri.SUGGEST_RUN)):
+        if data is None or not all((data / "direct_evidence" / run / "results.json").exists() for run in ("random300_v2", ri.NEW_LAYER_RUN)):
             self.skipTest("direct_evidence results not available")
         old = json.loads((data / "direct_evidence" / "random300_v2" / "results.json").read_text())["episodes"]
-        new = json.loads((data / "direct_evidence" / ri.SUGGEST_RUN / "results.json").read_text())["episodes"]
+        new = json.loads((data / "direct_evidence" / ri.NEW_LAYER_RUN / "results.json").read_text())["episodes"]
         was = {e["tx_hash"].lower() for e in old if e["status"] == "arbitrage_validated"}
         pop = {e["tx_hash"].lower() for e in new if e["status"] == "arbitrage_validated"} - was
         have = [{"tx_hash": i["tx"]} for i in self.d["items"][:ri.N]]
@@ -356,7 +357,8 @@ class ItemsFileTest(unittest.TestCase):
 
     def test_offline_rebuild_is_identical_when_data_exists(self):
         data = find_data()
-        if data is None or not all((data / "direct_evidence" / run / "results.json").exists() for run in ("random300_v2", ri.SUGGEST_RUN)):
+        if data is None or not all((data / "direct_evidence" / run / "results.json").exists()
+                                   for run in ("random300_v2", ri.NEW_LAYER_RUN, ri.SUGGEST_RUN)):
             self.skipTest("radius-data/review not available")
         src = ri.ReviewSource([data / "answer_set" / "raw", data / "direct_evidence" / "cache"], data / "review" / "cache", offline=True)
         review, key, sheet, _, suggestions = ri.build(data, src, progress=lambda s: None)
@@ -420,10 +422,11 @@ class SuggestionsFileTest(unittest.TestCase):
         d = self.d
         self.assertEqual(set(d), {"version", "verifier", "guide_version", "gates", "items", "source"})
         self.assertEqual((d["version"], d["verifier"], d["guide_version"], d["gates"]),
-                         (ri.SUGGESTIONS_VERSION, "direct-evidence-v2", rl.GUIDE_VERSION, list(ri.GATES)))
+                         (ri.SUGGESTIONS_VERSION, "direct-evidence-v3", rl.GUIDE_VERSION, list(ri.GATES)))
         self.assertEqual(sorted(d["items"]), sorted(i["tx"] for i in self.items["items"]))
-        # 제안은 지금 검증기(ri.SUGGEST_RUN)의 결과다. 고를 때(v2)는 59/29/30 이었고 보류 8건이 통과 3·해당 없음 5 로 바뀌었다
-        self.assertEqual(Counter(s["status"] for s in d["items"].values()), Counter(arbitrage_validated=65, not_arbitrage=34, hold=22))   # 추가 층 3건은 모두 통과
+        # 제안은 지금 검증기(ri.SUGGEST_RUN, v3)의 결과다. 고를 때(v2)는 59/29/30 이었고, 이전 제안(random300_known_events)은
+        # 65/34/22 였다. v3 에서 보류 11건이 통과 8·해당 없음 3 으로, 해당 없음 1건이 통과로 바뀌었다
+        self.assertEqual(Counter(s["status"] for s in d["items"].values()), Counter(arbitrage_validated=74, not_arbitrage=36, hold=11))   # 추가 층 3건은 모두 통과
         self.assertNotIn("generated_at", d)
         for s in d["items"].values():
             self.assertEqual(set(s), {"status", "gates", "reasons", "cycle", "money"})

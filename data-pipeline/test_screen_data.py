@@ -6,7 +6,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 SITE = ROOT / "site" / "index.html"
 RESULTS = ROOT / "data-pipeline" / "criteria_case_results.json"
 SCREEN = ROOT / "mockup-data" / "screen_review.json"
-SOURCE = "radius-data/liquidation/deliverables-v9-liquidation/review_report.json"  # gitignore: 레포 밖 원본 (검증기 v2 + 청산 판정기 켠 보고서. v8 은 random300/deliverables-v8-direct, 끈 v6 은 deliverables-v6, v1 은 deliverables-v7-direct)
+SOURCE = "radius-data/liquidation/deliverables-v10-direct-v3/review_report.json"  # gitignore: 레포 밖 원본 (검증기 v3 + 청산 판정기 켠 보고서. 검증기 v2 는 liquidation/deliverables-v9-liquidation, v8 은 random300/deliverables-v8-direct, 끈 v6 은 deliverables-v6, v1 은 deliverables-v7-direct)
 
 
 def embedded_data(html):
@@ -39,9 +39,10 @@ class ScreenReviewFileTest(unittest.TestCase):
         # v8-direct: 직접 근거 검증기 v2 가 25개 주소를 아비트라지 단계로 올렸다
         # (v7-direct·검증기 v1 은 127/103/61, 에피소드 5·강함 4. v6 은 132/107/61, 아비트라지 0)
         # v9-liquidation: 청산 판정기를 켜도 같다 (무작위 300개의 검사 거래에 청산 이벤트가 0건)
+        # v10-direct-v3: 검증기 v3 로 8개 주소가 더 에피소드 근거로 올랐다 (자동화 의심 123→121, 근거 부족 91→85, 에피소드 16→24)
         counts = Counter(a["group"] for a in self.data["addresses"])
-        self.assertEqual(dict(counts), {"automation_suspect": 123, "insufficient": 91, "pending_data": 61,
-                                        "arbitrage_episode": 16, "arbitrage_strong": 9})
+        self.assertEqual(dict(counts), {"automation_suspect": 121, "insufficient": 85, "pending_data": 61,
+                                        "arbitrage_episode": 24, "arbitrage_strong": 9})
         self.assertEqual(self.data["counts"], dict(counts))
         self.assertEqual(len({a["address"] for a in self.data["addresses"]}), 300)
 
@@ -71,7 +72,7 @@ class ScreenReviewFileTest(unittest.TestCase):
 
 
 REGEN = ("재생성 순서는 mockup-data/VERIFY.md: 분석 코드가 바뀌었으면 build_screen_report.py → "
-         "python3 mockup-data/export_screen_review.py (기본: deliverables-v9-liquidation) → python3 mockup-data/export_direct_evidence.py → "
+         "python3 mockup-data/export_screen_review.py (기본: deliverables-v10-direct-v3) → python3 mockup-data/export_direct_evidence.py → "
          "python3 mockup-data/verify_expected.py → bash deploy/build.sh")
 
 

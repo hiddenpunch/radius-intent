@@ -15,7 +15,7 @@
 - 레포: data-pipeline/criteria_case_inputs.json (증거 DB 내보내기), pokt_evidence.json (블록 헤더·잔고 RPC 원문),
   pokt_competing_buy.json (Blockscout 거래·로그 원문), pokt_link_evidence.json (동일 자산 조사 기록)
 - 레포 밖: radius-data/random300/ (review-v3/raw, selected-v4/raw: 주소별 Alchemy 전송 원문, addresses.txt, selected10.txt)
-  radius-data/direct_evidence/random300_v2/results.json (직접 근거 검증기 v2 결과: 단계의 아비트라지 승격 입력. 원문과 같은 입력으로만 읽고,
+  radius-data/direct_evidence/random300_v3/results.json (직접 근거 검증기 v3 결과: 단계의 아비트라지 승격 입력. 원문과 같은 입력으로만 읽고,
   승격 규칙은 여기서 따로 쓴다. 이 파일이 없으면 승격 없이 점수 단계만 계산한다)
   없으면 그 원본이 필요한 검사는 커밋된 verify_expected.json 값을 그대로 쓴다. 그때 검사마다
   recomputed=false 와 원래 계산 시각(computed_at)을 남기고, 화면은 '저장된 기대값 재사용'으로 표시한다.
@@ -713,7 +713,7 @@ ADDR_NOTE = "부동소수 항목(균등도·기간)은 허용오차 1e-9, 비율
 
 def direct_validated(radius):
     """직접 근거 검증기가 아비트라지로 검증한 거래: 송신 주소 → 서로 다른 거래 해시 집합. 결과 파일이 없으면 None (단계에 반영하지 않음)."""
-    path = radius.parent / "direct_evidence" / "random300_v2" / "results.json"
+    path = radius.parent / "direct_evidence" / "random300_v3" / "results.json"
     if not path.exists():
         return None, None
     res = json.loads(path.read_text(encoding="utf-8"))

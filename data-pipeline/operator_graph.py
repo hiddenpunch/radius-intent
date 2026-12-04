@@ -557,13 +557,13 @@ def load_sets(data):
 
 def load_results(data):
     de_dir = data / "direct_evidence"
-    return {name: json.loads((de_dir / f"{name}_v2" / "results.json").read_text())
+    return {name: json.loads((de_dir / f"{name}_v3" / "results.json").read_text())  # 화면과 같은 검증기 v3 결과
             for name in ("random300", "known_arb5", "controls")}
 
 
 def unique_episodes(lists):
-    """여러 결과의 에피소드를 (eoa, tx_hash) 로 한 번씩만. 대조군과 v6_gain_signal 주소는 random300_v2 와
-    controls_v2 에 같은 거래가 두 번 들어 있다 (상태·스왑은 같고 target_group 만 다르다). 먼저 나온 쪽을 쓴다."""
+    """여러 결과의 에피소드를 (eoa, tx_hash) 로 한 번씩만. 대조군과 v6_gain_signal 주소는 random300_v3 와
+    controls_v3 에 같은 거래가 두 번 들어 있다 (상태·스왑은 같고 target_group 만 다르다). 먼저 나온 쪽을 쓴다."""
     seen = set()
     for eps in lists:
         for e in eps:

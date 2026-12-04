@@ -17,9 +17,9 @@ GATES = {'successful_execution','distinct_markets','same_asset_quantity','comple
 DEFAULT = dict(weights=dict(activity=1,concentration=1,alternating_trades=1), threshold=2)
 
 
-DIRECT_VERSION = 'direct-evidence-v2'  # direct_evidence.py output accepted as independent evidence
-# v1 documents stay readable so earlier deliverables (deliverables-v7-direct) can be regenerated as they were.
-DIRECT_VERSIONS = ('direct-evidence-v1', DIRECT_VERSION)
+DIRECT_VERSION = 'direct-evidence-v3'  # direct_evidence.py output accepted as independent evidence
+# v1/v2 documents stay readable so earlier deliverables (deliverables-v7-direct, v8-direct, v9-liquidation) can be regenerated as they were.
+DIRECT_VERSIONS = ('direct-evidence-v1', 'direct-evidence-v2', DIRECT_VERSION)
 LIQUIDATION_VERSIONS = ('liquidation-v1',)  # liquidation.py output accepted for the liquidation stages
 LIQUIDATION_GATES = {'successful_execution','liquidation_event','repay_seize_recovered','complete_cash_flow',
                      'net_profit','bonus_source','alternatives'}

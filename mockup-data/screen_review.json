@@ -1,12 +1,12 @@
 {
  "meta": {
-  "source_file": "radius-data/liquidation/deliverables-v9-liquidation/review_report.json",
-  "source_sha256": "432f5cc6b96ea91b7969a6e8cf8bf04f3a2e44a781588c4de4ca0082cd2d35c3",
+  "source_file": "radius-data/liquidation/deliverables-v10-direct-v3/review_report.json",
+  "source_sha256": "c27bae3b4c1c720f4b7b02d457f150a5bf53bcc5c3fb5eb8cb158c389d8664d2",
   "criteria_version": "address-screen-v5-scoring",
   "checks_version": "screen-checks-v1",
   "scoring_version": "grouped-score-v2",
-  "source_generated_at": "2026-11-14T20:36:21+09:00",
-  "exported_at": "2026-11-14T20:36:25+09:00",
+  "source_generated_at": "2026-12-04T14:58:36+09:00",
+  "exported_at": "2026-12-04T14:58:54+09:00",
   "collection": {
    "to_block": "0x32bc53b",
    "chain_id": 8453,
@@ -17,7 +17,7 @@
    "data-pipeline/screen_addresses.py": "6bbccfa3e7201ecf748af44b43c9507caeb4960eaf0fb2c5c407054e55429e8d",
    "data-pipeline/build_screen_report.py": "4f69cc1834b4c34ba097fc436631a7303d137e44fd7505561da81dafddd9a1de",
    "data-pipeline/screen_checks.py": "f45c0f23ac30b869ba5593c3f993cc2815c8c539cd30a1f51dda7fd00b0b7141",
-   "data-pipeline/screen_scoring.py": "649672aa70e2503790e2ff6ca06fe3d9b02679dce8b3088f88f4aad99a1d86b0",
+   "data-pipeline/screen_scoring.py": "cd55d7f59ba058ba24029c841398b65974d16fc4d74814b46eb14e048f1e98de",
    "data-pipeline/screen_flows.py": "ce2faac18f8124bf3f77679d698f4072c6d34faf59a86e066aa2fc296bfc67c0",
    "data-pipeline/audit_screen_gains.py": "6e9cda4213afbac34e8f0b04e99604e797fc07f6b3a4d129233c4673dd1f7fbf",
    "llm-baseline/build_packs.py": "d4dd3d5d97163ec7f8d218b2c18a8bfe8e0e7d722d7a85b6c2bb29149bbe3ee8",
@@ -26,7 +26,7 @@
   },
   "generator": {
    "file": "mockup-data/export_screen_review.py",
-   "sha256": "cf13c507cec175a05651efc70250602e7d80fa9b3d462ac22819f731b99abf01"
+   "sha256": "65faac91563908e93da7e0bdbf395e98e3c402400a09aa8d0e75981f932f8746"
   },
   "raw_sources": {
    "files": 300,
@@ -35,10 +35,10 @@
   }
  },
  "counts": {
-  "automation_suspect": 123,
-  "insufficient": 91,
+  "automation_suspect": 121,
+  "insufficient": 85,
   "pending_data": 61,
-  "arbitrage_episode": 16,
+  "arbitrage_episode": 24,
   "arbitrage_strong": 9
  },
  "thresholds": {
@@ -628,8 +628,8 @@
     "sha256": "fd4037a43d1c2772888e1ab7740dd5ba0cf8ac2026741980a096c814c226d6af"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -723,8 +723,8 @@
     "sha256": "73bcd7bd45931d6897e5b568fffc725ee0709c05b0a5d0763653a5627537e617"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -817,8 +817,8 @@
     "sha256": "c077812db0596f59a046a05c9475f4fd2c28e263403c000b9ddb7c15ca49bf3b"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 15
    },
    "liquidation": {
@@ -934,8 +934,8 @@
     "sha256": "32082c82c0ae5129db216df2766565d1696ee4b247eee2d2b93b8463c0f8f412"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -1029,8 +1029,8 @@
     "sha256": "5a6c8245de2eba9a2833f698844cd601d327b07a8251b0ba26a873f03fe77741"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -1346,8 +1346,8 @@
     "sha256": "0513e4036581bdb6bb842292ab8267eaa115058c7fe541a6b119fe0520756f86"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -1511,7 +1511,7 @@
    },
    "entrypoint_match": false,
    "entrypoint_note": null,
-   "independent_episodes": 13,
+   "independent_episodes": 23,
    "reasons": [
     "고빈도 송신 (UTC 하루 최대 637건, 100건 이상 21일)",
     "24시간 고른 활동 (시간대 균등도 0.9797426678485431)"
@@ -1542,9 +1542,9 @@
     "sha256": "c0d5d2f505977b0e940315879f1d7bfdc243d1edf3e5f61662fb512b577331a9"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
-    "validated": 13
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
+    "validated": 23
    },
    "liquidation": {
     "version": "liquidation-v1",
@@ -1637,8 +1637,8 @@
     "sha256": "f47b71317c44b6ac4f66888504294ddf236ab4c8dc9c3e65b22027ab7c6918cf"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -1813,8 +1813,8 @@
     "sha256": "8454ec0ed0e6d4b33ac09391b574bedc306d13cc1d864895d9321d4de7917c4d"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -1907,8 +1907,8 @@
     "sha256": "7b93742c764ee679837990d7af02e2c1a299b3dedc6741553d0d0810d7db9ae7"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -2042,8 +2042,8 @@
     "sha256": "ac972c73cc2049181d9d2b5af7e784e5aea17a3ec009c99b23145fc943711ece"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -2106,7 +2106,7 @@
    },
    "entrypoint_match": false,
    "entrypoint_note": null,
-   "independent_episodes": 16,
+   "independent_episodes": 25,
    "reasons": [
     "고빈도 송신 (UTC 하루 최대 461건, 100건 이상 16일)",
     "상대 주소 집중 (100%, 호출 기능 미확인)",
@@ -2138,9 +2138,9 @@
     "sha256": "42462f63ddf8f7761f89426267626a462044a7dfb2f413b723676908d478ad35"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
-    "validated": 16
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
+    "validated": 25
    },
    "liquidation": {
     "version": "liquidation-v1",
@@ -2234,8 +2234,8 @@
     "sha256": "6ab56f15b3deeecc5ad49e9dedda1ca36c864da101f6c63342ed721fd9374b04"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -2329,8 +2329,8 @@
     "sha256": "db3d7386cf1762c38725da8f7ff2a520a0054305194f0d98da86e9060a292d71"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -2423,8 +2423,8 @@
     "sha256": "1d71242a5d38592448e39a66d6abf51608952c27575853815715774ab3839d1f"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -2520,8 +2520,8 @@
     "sha256": "a0178c1e4aa5d0500271ca951eaa022160571b02543778b9bc8918a930e492b8"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -2706,8 +2706,8 @@
     "sha256": "0266d9186c90f13bb063479d30420fa47591f6c04cffdfc37f319313e6aec79f"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -2853,8 +2853,8 @@
     "sha256": "67b531d1fa8b7200c308640c3e3b5882844a1b37c35b0faec219cbd4810fa933"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -2948,8 +2948,8 @@
     "sha256": "065096a427ebd5ffed903c2a848ffa6239ac34104c77eb1551cbc9d1260ed116"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -3043,8 +3043,8 @@
     "sha256": "0f6e73d5f74547ccc6aba6e691bb5606863c7a68cf39f5906e1210a0aeb1f860"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -3138,8 +3138,8 @@
     "sha256": "ee30e7643fa6f613cd2597a2e30b6148051ed01bf1758248c0cf91c4c0dae0c0"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -3232,8 +3232,8 @@
     "sha256": "086d4a88e71c263628e891afc5c721d8306bae66be1ba934cff40d3ac3c650b5"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -3467,8 +3467,8 @@
     "sha256": "5e5a58726e1eaaf208a8ac5a13fe222eabcbe1b1ec363da47022bf780ca44112"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -3562,8 +3562,8 @@
     "sha256": "1cf8271aedbe1f4126901618eef4ea167963db4386e77b5b02b63c8724db2fe5"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -3654,8 +3654,8 @@
     "sha256": "94a135f862f9c6fb12501a1d281165567d8a3ed8428f452e18bb7257991677b6"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -3767,8 +3767,8 @@
     "sha256": "132a6a33cc3ae62a7c9081c617f9cac2e957161457604e5834cb6e1327c0c451"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -3831,7 +3831,7 @@
    },
    "entrypoint_match": false,
    "entrypoint_note": null,
-   "independent_episodes": 27,
+   "independent_episodes": 29,
    "reasons": [
     "고빈도 송신 (UTC 하루 최대 668건, 100건 이상 14일)",
     "상대 주소 집중 (100%, 호출 기능 미확인)",
@@ -3863,9 +3863,9 @@
     "sha256": "649da0082247371b0b689173d3c313b2bcb9f8d7b850379afb134269232d2115"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
-    "validated": 27
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
+    "validated": 29
    },
    "liquidation": {
     "version": "liquidation-v1",
@@ -3959,8 +3959,8 @@
     "sha256": "a9f410288a9e269ddf2911c63a06052d47bd7648c1d66764728f762f301065fb"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 10
    },
    "liquidation": {
@@ -4054,8 +4054,8 @@
     "sha256": "9fa61205440a71f79d39081b5242e75773910fd8b7a6b61295b3213814348030"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -4270,8 +4270,8 @@
     "sha256": "175d21aa608f90575232ae98f588eafd0c230855afca9ae4193ba873b8ef288b"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -4366,8 +4366,8 @@
     "sha256": "4388c3cc512facc198a753a462cd9fedb765cd4560dc8b21657e70eb36bc52de"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -4461,8 +4461,8 @@
     "sha256": "d5404e166c81328fb8d572d417d06f08026b3e50e6601ee8c720f010f9fa6bda"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -4553,8 +4553,8 @@
     "sha256": "6b1e05de434c06a0a8fc86f5101b9c934c77a4090846ccf744b87e73b8be77b0"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -4645,8 +4645,8 @@
     "sha256": "2e945092e99fca4e0add20b0c5a2c94ee944fd757d15a056d50184385faf893c"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -4962,8 +4962,8 @@
     "sha256": "cf971d965beaa8fb77389418c2475408aea94643993c99bddbd2488e467911ea"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -5139,8 +5139,8 @@
     "sha256": "4e8769a8de32ba5a5eeec258900844890877c634671dcee810a8fdb1282ef0bc"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -5234,8 +5234,8 @@
     "sha256": "6ba85c9f331662a875a880006da2c0c075687ca42439d89c641a7eb31d61de5d"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -5329,8 +5329,8 @@
     "sha256": "181ab43510c0955adca9d8977cc06c497e0d89fbbd22126818b8b13f11590fe6"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -5466,8 +5466,8 @@
     "sha256": "d46da166d86e31f2042bc58f00a6e3b6a297501ae757773105f868029f651a3d"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -5643,8 +5643,8 @@
     "sha256": "fe21f2e61e9511fbdc056078424a846e0c955e591cc3425e599323e3948e3e87"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -5738,8 +5738,8 @@
     "sha256": "fb6f875b6bcac57299e97ce07819c25acb842eda124c3899cb22d525dd34203e"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -5833,8 +5833,8 @@
     "sha256": "c3ab9fe80a25c848fe2a6743278a28f784f5205f935b39f20d1a0e58a02a5270"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -5928,8 +5928,8 @@
     "sha256": "56eda4fe046e51af6d8821a72ff735dbe63d2c4c05d9ebed8d1c4a382da35f8f"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -6023,8 +6023,8 @@
     "sha256": "05b849b09ec3c28023850c5e1307a776759b38a74ff53cb42ece040e68c6ffef"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -6087,7 +6087,7 @@
    },
    "entrypoint_match": false,
    "entrypoint_note": null,
-   "independent_episodes": 23,
+   "independent_episodes": 29,
    "reasons": [
     "고빈도 송신 (UTC 하루 최대 1540건, 100건 이상 8일)",
     "상대 주소 집중 (100%, 호출 기능 미확인)"
@@ -6118,9 +6118,9 @@
     "sha256": "5a5a3e350c3518bf4ab33c2e8605ea0eb381f909931dc8cdb93c45a81862f021"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
-    "validated": 23
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
+    "validated": 29
    },
    "liquidation": {
     "version": "liquidation-v1",
@@ -6214,8 +6214,8 @@
     "sha256": "e2c675f929579a5596478609900d5fde7e775f1d9b9131d817d5b3c07ef05204"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -6310,8 +6310,8 @@
     "sha256": "c23d71d3922c7300395293aaa97810742cb88c9ccc7a5f24e3a99738fc840c0d"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -6406,8 +6406,8 @@
     "sha256": "e989c13d00a7da6edfe961578d9db739d0a9ff1ed55f1055b1d4f92719f88fad"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -6501,8 +6501,8 @@
     "sha256": "040395f749ae9a413b3c53d85fe0c908fbd9bfea1339c54ba664a9427bd353d5"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -6774,8 +6774,8 @@
   },
   {
    "address": "0x47cabeb806188fd6bfc07248e797dc0c2d3a4983",
-   "group": "insufficient",
-   "label": "근거 부족",
+   "group": "arbitrage_episode",
+   "label": "아비트라지 에피소드 근거 충족 · 봇 여부 보류",
    "score": 1.0,
    "components": {
     "activity": 1.0,
@@ -6784,7 +6784,7 @@
    },
    "entrypoint_match": false,
    "entrypoint_note": null,
-   "independent_episodes": 0,
+   "independent_episodes": 7,
    "reasons": [
     "고빈도 송신 (UTC 하루 최대 152건, 100건 이상 2일)",
     "24시간 고른 활동 (시간대 균등도 0.985584642540487)"
@@ -6815,9 +6815,9 @@
     "sha256": "672dfc035208bde070bd92acaf3380c5c01cb4918032c084893909bee091be8f"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
-    "validated": 0
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
+    "validated": 7
    },
    "liquidation": {
     "version": "liquidation-v1",
@@ -6931,8 +6931,8 @@
     "sha256": "c8e4ceaa28c0db0166b3978a755928df26f319a2ef01fc87b3189d76bd141a92"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -7025,8 +7025,8 @@
     "sha256": "83fcbb91ba8e900e1f6f48f709d50f18cf8ba9dae2cf8bdba3223e080fba3caf"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -7230,8 +7230,8 @@
     "sha256": "efea6175261e74a037993fc97672055360087e776ae27d4b4fbd4bea9de0e79c"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -7324,8 +7324,8 @@
     "sha256": "6742a9fd30f917f98c0be35a8173dbb056da08aa940d7dcfcbdc817f10833581"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -7420,8 +7420,8 @@
     "sha256": "92a47135f10d8bf0ac587b09f122bf6079c6bc524c5d1e6f787bcb7c009bcfe4"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -7772,8 +7772,8 @@
     "sha256": "17495f91bcfe08b4a1f2ae7303e844fca7c2062d057ffe306ec150349d28bad2"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -7867,8 +7867,8 @@
     "sha256": "260f01164a7f20e98a2439d75643e2d2342fcb5a96c763a447b567bfa7a61056"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -7963,8 +7963,8 @@
     "sha256": "5c4df7ddb4ae58f77773d47b5617063df137a48c3333bde6c429ec9cc67e202c"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -8382,8 +8382,8 @@
     "sha256": "865a937a30efb7cd2eba0726bc47af9896393c8670370c4e85c7c017671a3de6"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -8477,8 +8477,8 @@
     "sha256": "1221834c5514c072163858c3936a549a56f5f8781ac1e53c53e82108ede28073"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -8572,8 +8572,8 @@
     "sha256": "c851e57f642f231b90ca7a7651ea4a03819d61d948ea553e71fbf7b4bded72b2"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -8667,8 +8667,8 @@
     "sha256": "b1962a4626962b782963449fe8eedc4d3a981e8dacb6cbf90f9455abfcd0300b"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -8762,8 +8762,8 @@
     "sha256": "a8b4eb333f5617088feb22fa7d1cb82a301c55bc461c310f891e0950d31f8b84"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -8857,8 +8857,8 @@
     "sha256": "376b4b6ed0caffb764f8d3a9a3e8e95317436b697a89987b0997b59d61f57517"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -8952,8 +8952,8 @@
     "sha256": "17dcc5f424a9aaf798c586e4fb287f933597625990a82f8d3891e9a36748eaa5"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -9047,8 +9047,8 @@
     "sha256": "8c2132bf06bc3cbc752357b9390eecc38fed5ccda483be2142c2e44199490dcf"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -9142,8 +9142,8 @@
     "sha256": "7e083dfee97d1783fb3b6a2eb83abb3f171e20a5bd442581eebd856201d76cb8"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -9234,8 +9234,8 @@
     "sha256": "fa3585fae81ddf3459bdab2d0f300af219c35acfe2076a9e352e23c94f8904ac"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -9450,8 +9450,8 @@
     "sha256": "079b85eca20bc930deb7fe594cf19afe99502c2ca258a6df1360b6f12434e2d9"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -9545,8 +9545,8 @@
     "sha256": "059ffae22a7e5934330fd24c3efcce345260c6c1923a521b3b0977fd01d750ce"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -9692,8 +9692,8 @@
     "sha256": "fa8dbb92d306fada659adbcbb6b8108de1f738c7e59d9d69e7fb16c98e1144aa"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -9825,8 +9825,8 @@
     "sha256": "9f9961ae38763d2e77a90776b4511c9d554aa6227d0da5e3ec2357f79da703ca"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -9941,8 +9941,8 @@
     "sha256": "c417c9fdfc9107751bf068be3cf0e002d7efc2cefddd5ecf1715f6c7178aec57"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -10035,8 +10035,8 @@
     "sha256": "b903cc0150d23569c2bf3fd52f47866d11077ae4dda2901fc08ab2eb71852e78"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -10390,8 +10390,8 @@
     "sha256": "f7f295ed7e27f20702957fca566eaaaa57d20e2664d3d81a9b78ee2c75930667"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -10634,7 +10634,7 @@
    },
    "entrypoint_match": false,
    "entrypoint_note": null,
-   "independent_episodes": 37,
+   "independent_episodes": 38,
    "reasons": [
     "고빈도 송신 (UTC 하루 최대 949건, 100건 이상 10일)",
     "상대 주소 집중 (100%, 호출 기능 미확인)",
@@ -10666,9 +10666,9 @@
     "sha256": "eb72bf47568b0d575ebda9381417d05ec849b1420f19ad392249cfdff736b78e"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
-    "validated": 37
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
+    "validated": 38
    },
    "liquidation": {
     "version": "liquidation-v1",
@@ -10761,8 +10761,8 @@
     "sha256": "622e864df7ee54860df688e38864a535c611b8e349de33391f1eea5fc6865722"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -10993,8 +10993,8 @@
     "sha256": "3b568b536c6decbefb0a6672a8a38f6a47d8593064d14b01aaff2fbddc8145c0"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -11078,7 +11078,7 @@
    },
    "entrypoint_match": false,
    "entrypoint_note": null,
-   "independent_episodes": 40,
+   "independent_episodes": 42,
    "reasons": [
     "고빈도 송신 (UTC 하루 최대 410건, 100건 이상 11일)",
     "상대 주소 집중 (100%, 호출 기능 미확인)",
@@ -11111,9 +11111,9 @@
     "sha256": "94155265a322107d052beab96ec9628572a106fd7414c465945ce1435a97631a"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
-    "validated": 40
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
+    "validated": 42
    },
    "liquidation": {
     "version": "liquidation-v1",
@@ -11328,8 +11328,8 @@
     "sha256": "3f8d66ac8380cac08ec960e9184303bb7033730d99ae39a21900fe0828330c17"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 36
    },
    "liquidation": {
@@ -11422,8 +11422,8 @@
     "sha256": "1fe051041e286fe8eb58354412f00feb851b71dc47b13537fb1ab5ce2f690269"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -11565,8 +11565,8 @@
     "sha256": "e22c1ae4e9f77e2a9e6f472761c10cd0ca0f81ace5afcb5c243b16acb8d1a2f8"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -11661,8 +11661,8 @@
     "sha256": "5504e20418b5eea60834f4c529a57415f18d16cc76d47f479b9f93ea4a42b9d4"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -11846,8 +11846,8 @@
     "sha256": "0d0d287094cbb84c45bfc6ea5924bbfaf53fb8821e25ddd6b428a7e1a345baab"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -12111,8 +12111,8 @@
     "sha256": "d8632503b164ee184ab2318402e28af154a717795b2101e68d8a9c69ca37b082"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -12206,8 +12206,8 @@
     "sha256": "8ed08b97582a89fb7046c68f585b20c50a6c1223ac8d53353b729a251ecb8cfc"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -12298,8 +12298,8 @@
     "sha256": "aaa5a3a83e9df61f48fc7b5e728ae6597ce098c621f44c47c2635b842027605a"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -12394,8 +12394,8 @@
     "sha256": "da06d8be15606293b2a86e48163085bdef430a609cd424859cc776c68b5ff008"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -12630,8 +12630,8 @@
     "sha256": "5ed1c819e0b85b6a8809b29e93e11798389c002569a91493aceb822d0893a90c"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -12722,8 +12722,8 @@
     "sha256": "dc0dad0d52312374941bd6fa23dc41dca5d1d2eb4fd4d45779149a760064e5c9"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -12869,8 +12869,8 @@
     "sha256": "c5c064961bc8215b49de20c73edc06af26d05ca501a9c3f39457ac4b45262353"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -12965,8 +12965,8 @@
     "sha256": "b87fc677c066f20a97137badb40e6f42ae8303a3ce57b401630d750d11648979"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -13277,8 +13277,8 @@
     "sha256": "c019045359f9ec6020ff51887703fe0bcc1b9190f1530ee542bc0097aae77c5b"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -13372,8 +13372,8 @@
     "sha256": "a9094f7f016833db5859b631a7c6e4945b62337a1fa63c7eb889f8910df6c0e4"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -13468,8 +13468,8 @@
     "sha256": "925a1a9d46db5fc995662708e7985dc62b25a719e2ac256fb3e461195a64cb42"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -13752,8 +13752,8 @@
     "sha256": "6d6d4ee5a80fc668cb093f51ff2101b1321365b3f4d9475df4ed4476ef164f5b"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -13958,8 +13958,8 @@
     "sha256": "96c4344b83ac4f83339b62328ef13b8e1d4999833f6fc08c5805d5ebecb44400"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -14052,8 +14052,8 @@
     "sha256": "754fac7262cbdb8ba01f9126d778313ae7ddd31934f1463e296cd157aab66c57"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -14486,8 +14486,8 @@
     "sha256": "73b6d5f1955e41aab247fcdb9a9c2020440a94ca52adbc66dc3cb2fd5e72045e"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 20
    },
    "liquidation": {
@@ -14641,8 +14641,8 @@
     "sha256": "f23489e961ce90c9672cc238bcd8aa14c4a42552190061bf16092434b00aa955"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -14876,8 +14876,8 @@
     "sha256": "2b60511fde3ad15dee8ebb0c2f3b1a23a3d2e711ee3034a2b5fb7817d19b7b82"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -15111,8 +15111,8 @@
     "sha256": "3fc5b9ec78fe517c4d2a051d9ca5338e3cf76d4a5d30f098aabc7f403c362fe3"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -15206,8 +15206,8 @@
     "sha256": "b57f057bdff464a111bcc928b2ddc5310890d6d98de3aa1c8570322df1be7e27"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -15351,7 +15351,7 @@
    },
    "entrypoint_match": false,
    "entrypoint_note": null,
-   "independent_episodes": 42,
+   "independent_episodes": 47,
    "reasons": [
     "고빈도 송신 (UTC 하루 최대 815건, 100건 이상 18일)",
     "24시간 고른 활동 (시간대 균등도 0.9703079167369908)"
@@ -15382,9 +15382,9 @@
     "sha256": "6a8847cb8f153e5f78e4ab7e44179a7e66a6cc247589f42c5087c57e742eb7f8"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
-    "validated": 42
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
+    "validated": 47
    },
    "liquidation": {
     "version": "liquidation-v1",
@@ -15538,8 +15538,8 @@
     "sha256": "793a2501d2faf9a8f54775f6ca09c03c75fc81f16bfae9bdf3e6f0d879b0d0c0"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -15634,8 +15634,8 @@
     "sha256": "2c2d7504e70c77597107fe457d75286b9e89fc18e24d85690c122f12ad937772"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -15730,8 +15730,8 @@
     "sha256": "6224cea360074f49dcf6c73f8740f3871a77c74900ad75284c1e817b548e5f82"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -15866,8 +15866,8 @@
     "sha256": "04bb758d2ca2f3af9689de9c25d7b6c15b23fe49e53f53378f2e98aaffed54a8"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -15962,8 +15962,8 @@
     "sha256": "45758e37d7fe5b0a8fd6c4c0049fe166ccd593d4473c1b004e2f336fed5459ed"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -16058,8 +16058,8 @@
     "sha256": "a1dc1763981202a01e541e2d04bf13c331472986d308f5d85388300816c89337"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -16153,8 +16153,8 @@
     "sha256": "ec918e255a25473f61ff2438c28f903e078f60e568f113fe0af24eff9489b466"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -16248,8 +16248,8 @@
     "sha256": "7a44e64ecb99d4d93ff7b158e114bdca9d1c6a36686e1a273947ca0d3f6d7eb0"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -16340,8 +16340,8 @@
     "sha256": "bf96c5aa3b7ab3fb9a8ab65a3c8aa4b30ae3ba119049951273bb915844fc2000"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -16495,8 +16495,8 @@
     "sha256": "a6aed0feb0646740d4094f32287e89ddb55a05e233bc8570eb286b8f6102bac1"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -16589,8 +16589,8 @@
     "sha256": "91225a6e4018597c16bc39df285096f85d84466dca30c9fdfdde6813ba282829"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -16854,8 +16854,8 @@
     "sha256": "71cd34bdfb14225e956743baec0b82db6e90bbab6c259367c6882e28115ead1f"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -17058,8 +17058,8 @@
   },
   {
    "address": "0x889e0663cc8c436539560ab45f23aa9bca315af6",
-   "group": "insufficient",
-   "label": "근거 부족",
+   "group": "arbitrage_episode",
+   "label": "아비트라지 에피소드 근거 충족 · 봇 여부 보류",
    "score": 1.0,
    "components": {
     "activity": 1.0,
@@ -17068,7 +17068,7 @@
    },
    "entrypoint_match": false,
    "entrypoint_note": null,
-   "independent_episodes": 0,
+   "independent_episodes": 3,
    "reasons": [
     "고빈도 송신 (UTC 하루 최대 128건, 100건 이상 3일)",
     "24시간 고른 활동 (시간대 균등도 0.9866319756952759)"
@@ -17099,9 +17099,9 @@
     "sha256": "9bc84993d60b78fe3222695f40deb6afcb66d10fb76b6372f6ef0f970ca27965"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
-    "validated": 0
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
+    "validated": 3
    },
    "liquidation": {
     "version": "liquidation-v1",
@@ -17216,8 +17216,8 @@
     "sha256": "52b4912ba0984ae77bcf08a2a1bbb2a1f8b6614340db604189f918e95195387d"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -17547,7 +17547,7 @@
    },
    "entrypoint_match": false,
    "entrypoint_note": null,
-   "independent_episodes": 12,
+   "independent_episodes": 14,
    "reasons": [
     "상대 주소 집중 (86%, 호출 기능 미확인)"
    ],
@@ -17577,9 +17577,9 @@
     "sha256": "ed436beb5f294ee08ecebf89c83fdc48a529a20885325ef6b653f8fbb392036f"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
-    "validated": 12
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
+    "validated": 14
    },
    "liquidation": {
     "version": "liquidation-v1",
@@ -17734,8 +17734,8 @@
     "sha256": "d4772770b8ddc900789224dfcaa1322e35b0148d9c369d965747dd2dad4ebc0a"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 13
    },
    "liquidation": {
@@ -17870,8 +17870,8 @@
     "sha256": "9a0efed4b0069a030a95abbffb1233b5f1f07e05fee4fb5488b5aa637ae49200"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -17965,8 +17965,8 @@
     "sha256": "bf0d62edbc821cdab110752dd5e1e57ec7087d9189f2a5ba132d4171486b0ca4"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -18061,8 +18061,8 @@
     "sha256": "455940be8493c11fe937ad326f93f3a54cb6073ec4011836f558305542ef8c48"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 3
    },
    "liquidation": {
@@ -18216,8 +18216,8 @@
     "sha256": "73042b3654f7c8f4606f678e01aa0e4635b5b3d3905d4ffbb8e9c1a600cc728a"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -18362,8 +18362,8 @@
     "sha256": "1f6722486cb9b9841799266b58b42246a32758a44e6448c0c4eced7327271eac"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -18458,8 +18458,8 @@
     "sha256": "04a209f28371e5b62dcac6b614ad06dc5e05224d1880cf00f9c6356140d829e5"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -18694,8 +18694,8 @@
     "sha256": "d21507552d4425635b047df586fce4b60a349735f1230368cb73e4da92e061cf"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -18758,7 +18758,7 @@
    },
    "entrypoint_match": false,
    "entrypoint_note": null,
-   "independent_episodes": 39,
+   "independent_episodes": 41,
    "reasons": [
     "고빈도 송신 (UTC 하루 최대 933건, 100건 이상 10일)",
     "상대 주소 집중 (100%, 호출 기능 미확인)",
@@ -18790,9 +18790,9 @@
     "sha256": "056426c72ce81ff18b9fe7131e2c2ccd3132b63e93aab0304a9c7caa1ad0f85b"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
-    "validated": 39
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
+    "validated": 41
    },
    "liquidation": {
     "version": "liquidation-v1",
@@ -18885,8 +18885,8 @@
     "sha256": "7ba4b1c4b1c4be09aa0edbefd5aa2f48a31cde365c9c6b5ca77facdc1b48a569"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -18980,8 +18980,8 @@
     "sha256": "5e85c2c50573276c370853e8a0d62df0a5a2bee4de89d97d68510e11a59d08b4"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -19074,8 +19074,8 @@
     "sha256": "77c449e7eb0bab1105d6b77a14c779efbd9bc547c4a4a2e953f83ab4fc7ba896"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -19166,8 +19166,8 @@
     "sha256": "ef00e26ccb05cf459a225ef91d98b2bc3229187bae4a871bee921d3549afa51d"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 13
    },
    "liquidation": {
@@ -19283,8 +19283,8 @@
     "sha256": "b2cccb732862caf755ce1f5ef9b8f0a78087c2de7fcccc5890f2b857370b122c"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -19687,8 +19687,8 @@
     "sha256": "1763001e70eb74b853729660fc3420201437edc703428b0f306e0bf9ca770754"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -19924,8 +19924,8 @@
     "sha256": "73e028f9cb2c902285f905b372d92b08c5ef8d7fe2312da260c4de9b41bf6767"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -20019,8 +20019,8 @@
     "sha256": "705575719c0354a1b070473b8d2d253214cf157590e9d66db38eb167f9f448fd"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -20115,8 +20115,8 @@
     "sha256": "e2508f633bacbf0de5e0fc388bba6748e51ce992937e6e0161c3dc553af0f409"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -20210,8 +20210,8 @@
     "sha256": "46d79a0663f7dc2fdfcd010d58f4a6d6e36491585de1a18684e6586805534633"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -20305,8 +20305,8 @@
     "sha256": "5faf572059a43c16ca1c1b498a0da2497e3bb06d7ae2a12cd1788ba7df605343"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -20400,8 +20400,8 @@
     "sha256": "c2df2cbe991a2e7606b5dc58d788ffdacdeb56417079b710d1f4010d4cafced3"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -20664,8 +20664,8 @@
     "sha256": "830f24623b6fdff9997b01417e1d2f7537081764533913f253007f83d8e45e13"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -20978,8 +20978,8 @@
     "sha256": "86a17d2b3825955c474972e7e2ba987cf01c75451f2f06adcc397247f930b294"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -21353,8 +21353,8 @@
     "sha256": "d578d78ca930b858e43633ae1795820123838c9650356f3e5bee11f9143bf766"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -21449,8 +21449,8 @@
     "sha256": "8e2de751a8af4206ac9126f2c39a6da1e35a78bd5df393eb6521a345f07034da"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -21543,8 +21543,8 @@
     "sha256": "c34f76b955337796a23d4cdcaf6177406c6ec1ec0d2f060e55e09a1397deadd0"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -21789,8 +21789,8 @@
     "sha256": "e816e8d92691bd2f80b0a7a6e0bc7caf49861f702f1bf2cc15d9590353caf283"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -21881,8 +21881,8 @@
     "sha256": "99ab735646544f4ec837f4e2685f1cdd7a13e869af62735b20d653bb938b0258"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -22205,8 +22205,8 @@
     "sha256": "5baf3c258faf999bdeaaf858e6b1d891e6b2ce2c69478038e7dc7211dcd85f74"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -22441,8 +22441,8 @@
     "sha256": "8d0e6f23b46f1ba4387c77ab09d9c3a177744bd3f742336c13c3641bd5f593ae"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -22596,8 +22596,8 @@
     "sha256": "5cedccc22a750231ac9684872725e3470583d110ce76b07e434653d8d4e69382"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -22871,8 +22871,8 @@
     "sha256": "c81265708efa7d0bd78eec9024e0b3909390ebc32a879f7e5ef095e399851b97"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -23037,8 +23037,8 @@
     "sha256": "06210c7101f98cf029da429e81c382f63c8504ac1bbbdc2d6663d0787d527ad5"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -23232,8 +23232,8 @@
     "sha256": "bb01f44ef000b5eb0d0a593faa39a261811314112716e278c2ece1cb85e19107"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -23326,8 +23326,8 @@
     "sha256": "2b00561fe17b0bd094c30cac5c3c38f9c10c950cee9e23a11ceb839bddd22732"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -23531,8 +23531,8 @@
     "sha256": "125a62c149151d81ee522f7016bc3471feb2454f49ba0ecb9826086093c13191"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -23885,8 +23885,8 @@
     "sha256": "92ca63e312690097b16d4e5875001f877be4449678890d97f2b8e3059b1a3a33"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -23980,8 +23980,8 @@
     "sha256": "3bcafef9304fb14c0a92a27f5994b71fd0b387a109fdec22830ac62c5d3dd3e3"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -24157,8 +24157,8 @@
     "sha256": "59db07dc398e471736809b69bfd3fc9482841b5477d63fc758cef67235374463"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -24211,8 +24211,8 @@
   },
   {
    "address": "0x9142042e7d0c1df8471579ea9566fba2a132fe30",
-   "group": "automation_suspect",
-   "label": "자동화 의심",
+   "group": "arbitrage_episode",
+   "label": "아비트라지 에피소드 근거 충족 · 봇 여부 보류",
    "score": 2.0,
    "components": {
     "activity": 1.0,
@@ -24221,7 +24221,7 @@
    },
    "entrypoint_match": false,
    "entrypoint_note": null,
-   "independent_episodes": 0,
+   "independent_episodes": 1,
    "reasons": [
     "고빈도 송신 (UTC 하루 최대 1039건, 100건 이상 15일)",
     "상대 주소 집중 (100%, 호출 기능 미확인)",
@@ -24253,9 +24253,9 @@
     "sha256": "de25e36e768f8684f0ea18b512ffc8a46a098a01f37c3c81aed8712b9340558c"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
-    "validated": 0
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
+    "validated": 1
    },
    "liquidation": {
     "version": "liquidation-v1",
@@ -24347,8 +24347,8 @@
     "sha256": "62d4319a2d4711961b0ac4bd768c2151eb046422824ed49b097d05950fc2e1fb"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -24585,8 +24585,8 @@
     "sha256": "3318eee32eb4ed002d605366ca56cf1aa513170d31316e37a39c56231064f4a5"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -25050,8 +25050,8 @@
     "sha256": "a57c35e03cc1a7316b41dfccbe207b93bbce5d5c75377fce13a3fbdbb7adca47"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -25145,8 +25145,8 @@
     "sha256": "55b40a60643f386c94d498c68b0783280302e08c84ec8f7a6359241600b1eb07"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -25240,8 +25240,8 @@
     "sha256": "7749a70bed098f167c62eb41186d65a2c7beb241f6940fd6afaad315ccfe3225"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -25335,8 +25335,8 @@
     "sha256": "45779a1127fd9bba9b590a838084ea63e52a7dac331ab6c32f0eaeb48cbafb91"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -25429,8 +25429,8 @@
     "sha256": "dbe2c90e90e11809eb76974c870b6017d961c4b3e675487736569cbeff017a0f"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -25565,8 +25565,8 @@
     "sha256": "76131290a60ea9ea88d1f804bc5642dda866ec98d7c0d33d9775a723a4c1aea7"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -25659,8 +25659,8 @@
     "sha256": "2b057b0a49c000f14629bdaf40eb7ed87114a17e8f8920c0545d8c76386e6b89"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -25805,8 +25805,8 @@
     "sha256": "d8a0644756d2c1bca0803a1ec6ca54655fecff6daadd09434a932c13ceff1495"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -25900,8 +25900,8 @@
     "sha256": "0fb6711fa6fda2f71578fab200a8f315cd292de812330bab559175389e839d10"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -25964,7 +25964,7 @@
    },
    "entrypoint_match": false,
    "entrypoint_note": null,
-   "independent_episodes": 26,
+   "independent_episodes": 37,
    "reasons": [
     "고빈도 송신 (UTC 하루 최대 380건, 100건 이상 21일)",
     "24시간 고른 활동 (시간대 균등도 0.9864767133483779)"
@@ -25995,9 +25995,9 @@
     "sha256": "dbd99ee396917eb5d61d94348fb62fe20f911bb8415d98d0f0cd2dcb18ae1ad7"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
-    "validated": 26
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
+    "validated": 37
    },
    "liquidation": {
     "version": "liquidation-v1",
@@ -26090,8 +26090,8 @@
     "sha256": "6dbed1a7834988e0bb4616df0e344fb5f3c727997a025b64eeeda9533f9e6a95"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -26186,8 +26186,8 @@
     "sha256": "b6919c327814fdf08d4fddda394a0829c36baacaefd90d6cde5c9413311c3beb"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -26342,8 +26342,8 @@
     "sha256": "a097eb7fea41d58564c20503bf2a4ebcf04afc3792fca041d751584bb87992a7"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -26436,8 +26436,8 @@
     "sha256": "7e21eda42e75056f32b6632de9c14a82d8ecb79d5752398a0e4e7f6c7e6fd626"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -26582,8 +26582,8 @@
     "sha256": "a61ff51cacfa2ab8668b00f88caa62ccd9928cb0dd8b889d6eac2140f83b9fcf"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -26677,8 +26677,8 @@
     "sha256": "00a6d7b50e17248fc4752d335f94e8be4eacafea125c02d33ef6cf6dc4c64909"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -26771,8 +26771,8 @@
     "sha256": "85e75678ccd74f2d9eac1a5f0cff7507dcd8303346e08fb5bdd813414c90f1e7"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -27007,8 +27007,8 @@
     "sha256": "bb12e24bb18d8380417ce15a2553e7141eb529a42164a1024b1e7ee9dce531b4"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -27102,8 +27102,8 @@
     "sha256": "a0c9ca856e2c7e41805f9ad9dce2f363c99f16cdf134920d1ff2001245fb09f4"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -27197,8 +27197,8 @@
     "sha256": "3f36c6f72741c0867b4124cf5d530e2573715db23635016b41a2b1ee1c9426fb"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -27322,7 +27322,7 @@
    },
    "entrypoint_match": false,
    "entrypoint_note": null,
-   "independent_episodes": 1,
+   "independent_episodes": 3,
    "reasons": [
     "규칙: 수신 후 송신 패턴",
     "고빈도 송신 (UTC 하루 최대 273건, 100건 이상 8일)",
@@ -27354,9 +27354,9 @@
     "sha256": "7009079b4577d7fe0072f5d4cc2b405dd4b05bd24121fdc72196b2e9d9ddcac9"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
-    "validated": 1
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
+    "validated": 3
    },
    "liquidation": {
     "version": "liquidation-v1",
@@ -27510,8 +27510,8 @@
     "sha256": "48d3b0b480da77cd82bd793c31a45b856b72421430c86411b56cfa071ed9702c"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -27602,8 +27602,8 @@
     "sha256": "af7448721e5992756aafe1f6d0efd3999b9933740ff80418cc33410fe8e7b970"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -27758,8 +27758,8 @@
     "sha256": "24705deb7561978453dcbce05b46ccd445f5a13c2f108e95b9077ea23d74a613"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -27854,8 +27854,8 @@
     "sha256": "c96f735c6acdac6795c0af6a17e3052c0c6449cf226e33e13f6bc2262a7945a2"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -27949,8 +27949,8 @@
     "sha256": "5c56e3f5d29998d47a9aad4f7c36c2e4ef3148cddb4d60c9a3168c0b698ba38b"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -28044,8 +28044,8 @@
     "sha256": "15e4afd75d5a25da85314daa6d84c50241df8fc860b69dc9312a709ed3a66527"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -28140,8 +28140,8 @@
     "sha256": "a12de6f105d80004972f06b56784e23b2a5ca551eccfa2853b0befa46e222ee6"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -28277,8 +28277,8 @@
     "sha256": "75b869a8b7e1c082b0c84907663374598cd3e25e2043c6663e46d7133351922e"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -28369,8 +28369,8 @@
     "sha256": "9e26f829bf603aa9cff60163bef6632a8a8c895fd7a4b9a63819886b227d5525"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -28675,8 +28675,8 @@
     "sha256": "a31b048be5cf3cdeda7c30f795bb72068faa6adcf45f2fd9ddfc4f5b25951cf2"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -28770,8 +28770,8 @@
     "sha256": "48c3daccd3f60d85b524b3cb2fc43dedc937e5fd0ee3b78648eeefbc8f06cf7f"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -28865,8 +28865,8 @@
     "sha256": "4ff10ca1904ecf9b0568b768146df1ba0f48129ce12da7a65323a3d48080faea"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -28960,8 +28960,8 @@
     "sha256": "be73d10475d191c17965bc181af97698e50f67b7249ed14933d60aac08df2070"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -29052,8 +29052,8 @@
     "sha256": "2e1715c36e870dc0527e9ca755ab5d55f986215d5ab649cb6a819ec4732bfa02"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -29208,8 +29208,8 @@
     "sha256": "ff11e44a7f0daa45cfa1b831b796ee91deba40946456293192e641f5e860bc83"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -29303,8 +29303,8 @@
     "sha256": "b925d3cb882c45daab691d132cb51290eb08e98a4342027ab0703f9f5beb684f"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -29399,8 +29399,8 @@
     "sha256": "536eebde099c407814c5d58d95ffb9745b8376fe9ebf978b81d314732609daf1"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -29495,8 +29495,8 @@
     "sha256": "0660027d2566d69ada80ac07cbc614fa61974b81c9e5f83cb952ae19d189e86f"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -29810,8 +29810,8 @@
     "sha256": "a41afdcf50a30487cd1a9d46559ab3572294fdcfdff9a4ba17267b0c87cf7beb"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -29943,8 +29943,8 @@
     "sha256": "20da870a745d7f11a44f4dab15c2b5df89aaa4165f0b3e61bed1011cc16ec5ed"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -30156,8 +30156,8 @@
     "sha256": "a254e80621fc14389c16055c680629cee25750ec8a8904502cec7d33231f0d10"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -30269,8 +30269,8 @@
     "sha256": "27da325d073e1bc473b56503760a330b6babbf2fbdaa077d7826759c3adf3150"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 2
    },
    "liquidation": {
@@ -30363,8 +30363,8 @@
     "sha256": "6d49ec966f8b87594e450b6132e628864123c821091e3f2b5909219fa05858a4"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -30509,8 +30509,8 @@
     "sha256": "86d5fdbc342ee58b072df5c5e4be4c5c39b2e636bbbeb2ae9b7780945a27f943"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -30812,8 +30812,8 @@
     "sha256": "55d045106d12a167cf8b252d3e4fde6a3336ca2514d5e51a7700213a84f2e3e1"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -30969,8 +30969,8 @@
     "sha256": "51c36aef5ffd87c7f06fca260910d3fef6db76ca74bdd64972ce02d13b2b7b55"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -31125,8 +31125,8 @@
     "sha256": "c908b8cf1898e7f794e3436eee722be4972abc6a1c5c89bef4816b7912c9739c"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -31179,8 +31179,8 @@
   },
   {
    "address": "0x945ab5a2ee3b1738986893e5e5ab7de975d3ea9d",
-   "group": "insufficient",
-   "label": "근거 부족",
+   "group": "arbitrage_episode",
+   "label": "아비트라지 에피소드 근거 충족 · 봇 여부 보류",
    "score": 1.0,
    "components": {
     "activity": 1.0,
@@ -31189,7 +31189,7 @@
    },
    "entrypoint_match": false,
    "entrypoint_note": null,
-   "independent_episodes": 0,
+   "independent_episodes": 15,
    "reasons": [
     "고빈도 송신 (UTC 하루 최대 157건, 100건 이상 5일)",
     "24시간 고른 활동 (시간대 균등도 0.9918236210419905)"
@@ -31220,9 +31220,9 @@
     "sha256": "f3e163c5aa0e9a6b5f236e0d511a04bee7c2ffe85f3257c409539ff77f83da20"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
-    "validated": 0
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
+    "validated": 15
    },
    "liquidation": {
     "version": "liquidation-v1",
@@ -31315,8 +31315,8 @@
     "sha256": "cd694e68bcc7c3680083c2cbf6577d34b1891ffdb14479432a2a75452edb1f6c"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -31407,8 +31407,8 @@
     "sha256": "b00f2e261faa7ee54a4a0dbc3efe31540c1b926c7a24a02d2c8aa733eccd5f77"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -31523,8 +31523,8 @@
     "sha256": "80e14d68a4da569d0477ebcfb32f5dd21616335608cf5dc9510bdf93ddc0150f"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -31618,8 +31618,8 @@
     "sha256": "13b0f48d1ca84f4c6d0a85a549ef127fe8fecf7ad304271b30217177597e3592"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -31713,8 +31713,8 @@
     "sha256": "72111f0d2e461d759cbd221e4d406b2e26c251b8fb9f292b106c2bdc86362209"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -31807,8 +31807,8 @@
     "sha256": "990498361158788719e6f4af46ba4a50a112a5a1b5e0057f44fe3f48b308a786"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -32043,8 +32043,8 @@
     "sha256": "3d528a7e4cf5c1a5d7fdab1a14f130cc96c48e8473e2d394a78d9cceeda1e9df"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -32138,8 +32138,8 @@
     "sha256": "32a5902ba635586ff378fb8b4156c6eecf9e5ba820aa076225f3a976b73ddca9"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -32233,8 +32233,8 @@
     "sha256": "8ad7abefe71e798d262509d71fb6616928479130c02804728ed46ba9185df074"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -32588,8 +32588,8 @@
     "sha256": "b14ac634006b75fcec8a3af9d1ab47e055a27cc7f008ba6b478702c36d2e1df3"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -32882,8 +32882,8 @@
     "sha256": "29bd16639c10c312286cd7bafb3d0b2abd80db127ba67e89fc7bbbd772bff6f2"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -33065,8 +33065,8 @@
     "sha256": "dee0973612b0353c817037d949e2fa3c87577d247bdac0c7af17f2b1ab7cadaa"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -33160,8 +33160,8 @@
     "sha256": "6f4fa08f7d8dc83b52deed490eed73757c976f87f4580fc4426da1086aed3ab2"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -33258,8 +33258,8 @@
     "sha256": "e412322dcf15fdf063089c2cc5105133ddda3052838c93a2995b79d92dd2834d"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -33455,8 +33455,8 @@
     "sha256": "194f24cd1a101f72dbccf335b30138c5e11a50a3292b08be07b4182c5f0e6047"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -33547,8 +33547,8 @@
     "sha256": "95a225357b7e9115b104cdbf6f170e18aecda3a404ed25e475e08c2c336ad417"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -33693,8 +33693,8 @@
     "sha256": "af395ed0df3367713755aedeac7c80d8af7b4a5b4b8f81f285389908e0abb866"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -33788,8 +33788,8 @@
     "sha256": "c308d808a0b763230489b047d2732dd988f05442c27d8787dca026bfa969adfe"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -33882,8 +33882,8 @@
     "sha256": "4e24386aaa2d7fabfecefa1352b1fb7093da59b579718a94aa20d0f7234d5a86"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -34258,8 +34258,8 @@
     "sha256": "bd3f146b548d0c09e5b45ca3cc38a5a895f8521ec5250496134075b25d00f5a6"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -34350,8 +34350,8 @@
     "sha256": "14294543e72a53001adf56a99f6967077cb8e5eb38147469d03c2694de0696aa"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -34523,8 +34523,8 @@
     "sha256": "d8a2d69c7bf5f1ad62b7d544b2cfa171dc8e50fc54eab9cf24486c9bec7cd504"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -34680,8 +34680,8 @@
     "sha256": "fbaab7b3850886a3bb7dee3f74e23c493c58cc9a28de19635f4a3252c286682a"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -34866,8 +34866,8 @@
     "sha256": "8456d6f6746c0bccb065c885f9ed15c0b83433527a3de92441c84fd9dc87cca6"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -34961,8 +34961,8 @@
     "sha256": "639aebdd4130793541a4b2e47b8debe0fb9de42e1e0875cd5ef20f87f7549c7a"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -35056,8 +35056,8 @@
     "sha256": "465adc40da78dec5ac0d2e6d79f3488017e8c9c2e9839a7662e13a8643fdcb66"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -35151,8 +35151,8 @@
     "sha256": "2f3ab15e6a1cc6a6e67954f21cb2d8f23e0997333909ecc4dec59dabae00d4da"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -35267,8 +35267,8 @@
     "sha256": "66ecda14bdb0d647961615b31aad14a33e352667124f7adb820207c1ce2c79ad"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -35363,8 +35363,8 @@
     "sha256": "7115717f6981d178f122ee6d5b7452080c4e385146b6325fec37a7ae36bedd2a"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 1
    },
    "liquidation": {
@@ -35520,8 +35520,8 @@
     "sha256": "4c41bc12c5e5bcab0376fe06874429984a15966b1c475fc2afbf6e0977352a91"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -35696,8 +35696,8 @@
     "sha256": "a9d05d68c1bf181895f8ff07529b6f1c44a0dc30e776588a002d2c38748abe88"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -35961,8 +35961,8 @@
     "sha256": "b80b5a2b3d0cc09758d847eeadc75861f6fa616551ad185fbdd06f6a4e331627"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -36025,7 +36025,7 @@
    },
    "entrypoint_match": false,
    "entrypoint_note": null,
-   "independent_episodes": 13,
+   "independent_episodes": 15,
    "reasons": [
     "규칙: 소액 동일 금액 반복 송신",
     "고빈도 송신 (UTC 하루 최대 1136건, 100건 이상 19일)",
@@ -36057,9 +36057,9 @@
     "sha256": "0d99ccb1a9f2869751f471ea32a4d433e02a1759761a5018ca7cb6cbd66d7607"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
-    "validated": 13
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
+    "validated": 15
    },
    "liquidation": {
     "version": "liquidation-v1",
@@ -36152,8 +36152,8 @@
   },
   {
    "address": "0xa33ae041bb3d0d1a3da16d91ff522fb9b35b93cd",
-   "group": "insufficient",
-   "label": "근거 부족",
+   "group": "arbitrage_episode",
+   "label": "아비트라지 에피소드 근거 충족 · 봇 여부 보류",
    "score": 1.0,
    "components": {
     "activity": 1.0,
@@ -36162,7 +36162,7 @@
    },
    "entrypoint_match": false,
    "entrypoint_note": null,
-   "independent_episodes": 0,
+   "independent_episodes": 12,
    "reasons": [
     "고빈도 송신 (UTC 하루 최대 126건, 100건 이상 6일)",
     "24시간 고른 활동 (시간대 균등도 0.9914356799956243)"
@@ -36193,9 +36193,9 @@
     "sha256": "bcd38b848e941f2f6c52a0e2acb19ceabda8ab3a3d870a7ea771428512f06caa"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
-    "validated": 0
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
+    "validated": 12
    },
    "liquidation": {
     "version": "liquidation-v1",
@@ -36310,8 +36310,8 @@
     "sha256": "0b20dff0de03fc783ff1c70b00ee99e893843cb65a7ca2aae33af75c24df45f7"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -36402,8 +36402,8 @@
     "sha256": "522555eac3cb5371531fefcc14670341223923f25c2cd51f1fe98590887b6681"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -36558,8 +36558,8 @@
     "sha256": "941d25f165eefeed9ed82c53215367a874dd76645f56419dcd8ed291f340292e"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -36650,8 +36650,8 @@
     "sha256": "75a70495003cd8ced86970ee522de3ea16d79f7edad851f1ed01e2a8c002f282"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -36766,8 +36766,8 @@
     "sha256": "59a86f04daf17b6359f080229077052ac162430f93c82d268618a6f4aa49e999"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -36862,8 +36862,8 @@
     "sha256": "24b8bea19ba35d48a0d863aa80f639ea3ff560f7b24bd40efd3c673e5211e42d"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -37077,8 +37077,8 @@
     "sha256": "9c497743b3ec52df15d0362d74a5599293fae7f10ef274abb1793e6278bb5468"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -37312,8 +37312,8 @@
     "sha256": "45dbf3f648eb4e668d4ba4d9850df800819f00078a510dffa5ac50359ebbe26a"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -37686,8 +37686,8 @@
     "sha256": "a7f3f7c2e2be09b26098eae4f4d975146cf1ae8acb27511aee5e2bf51fb45be2"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -37823,8 +37823,8 @@
     "sha256": "b3107ff122f4846b05d36928f5c959aea8d3a4a99d24d5dd064f011ae2fd62ef"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -37919,8 +37919,8 @@
     "sha256": "6daf6823052bfe0a1521c45e0369be29f949e52fffa8242953da9728351f63aa"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -38014,8 +38014,8 @@
     "sha256": "af7cd2c47cfd55ad62087f9f453e22aa20a4b8e286552221ee4106e18ecc84e8"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 27
    },
    "liquidation": {
@@ -38190,8 +38190,8 @@
     "sha256": "862c4d4c6ec0e4577c4857f741564e32c220f1a805ead6fe86e5559359930a50"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -38426,8 +38426,8 @@
     "sha256": "60ee9b962e7fd2ce55910b70d56cf207fab4f73d1a02d4d0aa14a9985b1fa7c8"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -38582,8 +38582,8 @@
     "sha256": "fd207c9cf1e6d06b25aab2bb2ae51136edcd08a82bff4a5b2553a47c0a2872b0"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -38677,8 +38677,8 @@
     "sha256": "60f060366facbee5b45228afa3af5edc0ffc9b54233d89601679d7ec07dc1523"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -38773,8 +38773,8 @@
     "sha256": "9b9ef18e1d3f4bb21cdcba3618c1774d206f266f2732b8a7fd5569ea0924a7a3"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -38920,8 +38920,8 @@
     "sha256": "881600649d80a82e9e75f57be2a29fa7687ddeffe35c937decd1efd2d8998455"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -39015,8 +39015,8 @@
     "sha256": "468d6bec02ac443ab183730c8fc2808c29b7696f51ff62da45f837d0adf5d882"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -39110,8 +39110,8 @@
     "sha256": "334ec8c6a9edadf6cd6e3bfaca9208fea7d862f655b0e4c4dc9d8336a881a136"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -39206,8 +39206,8 @@
     "sha256": "26a3e51580f0ea2d5b11961cde8b775d64f5bd8da771a1506f647dcab0639580"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -39270,7 +39270,7 @@
    },
    "entrypoint_match": false,
    "entrypoint_note": null,
-   "independent_episodes": 26,
+   "independent_episodes": 38,
    "reasons": [
     "고빈도 송신 (UTC 하루 최대 386건, 100건 이상 21일)",
     "24시간 고른 활동 (시간대 균등도 0.9878265571173186)"
@@ -39301,9 +39301,9 @@
     "sha256": "68215e44bbc7b26a86d2f0b0726d505d45027a46e5acf03e5e94c5b25a84feac"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
-    "validated": 26
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
+    "validated": 38
    },
    "liquidation": {
     "version": "liquidation-v1",
@@ -39393,8 +39393,8 @@
     "sha256": "828da4f471b57003644c24f95c09f1ff746fb036f680fb4b65b40fdb028784bf"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -39625,8 +39625,8 @@
     "sha256": "adec77df9a49e4e13cce0bf1ee520ca9d6eb6bb72e8ad6e02d29eb3d7744be26"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -39720,8 +39720,8 @@
   },
   {
    "address": "0x604e76e8d204fefc6f28b3f9234e1d1aba14c2bf",
-   "group": "automation_suspect",
-   "label": "자동화 의심",
+   "group": "arbitrage_episode",
+   "label": "아비트라지 에피소드 근거 충족 · 봇 여부 보류",
    "score": 2.0,
    "components": {
     "activity": 1.0,
@@ -39730,7 +39730,7 @@
    },
    "entrypoint_match": false,
    "entrypoint_note": null,
-   "independent_episodes": 0,
+   "independent_episodes": 1,
    "reasons": [
     "고빈도 송신 (UTC 하루 최대 1038건, 100건 이상 15일)",
     "상대 주소 집중 (100%, 호출 기능 미확인)",
@@ -39762,9 +39762,9 @@
     "sha256": "a169e55091aefc5093932878e4877aa439cf0c10e57cd32adc16216d60badfed"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
-    "validated": 0
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
+    "validated": 1
    },
    "liquidation": {
     "version": "liquidation-v1",
@@ -39856,8 +39856,8 @@
     "sha256": "561696c25ff7431ff56edc8a89d021e4f14523425f972381beec314d25ea5341"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -40088,8 +40088,8 @@
     "sha256": "ed5e52bd30a155c947c17a14b61feba87f52467db93edd2cc0097824650a0d9d"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -40204,8 +40204,8 @@
     "sha256": "734c7f682ac01a82063a743dc8638003493b125eb31d50365e6a1e6e727a0664"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -40268,7 +40268,7 @@
    },
    "entrypoint_match": false,
    "entrypoint_note": null,
-   "independent_episodes": 26,
+   "independent_episodes": 27,
    "reasons": [
     "고빈도 송신 (UTC 하루 최대 788건, 100건 이상 13일)",
     "상대 주소 집중 (100%, 호출 기능 미확인)",
@@ -40300,9 +40300,9 @@
     "sha256": "af1534ebad654fc148a646bf22ef37a8733fea43f0968f9ff4f9b9cf0b109de8"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
-    "validated": 26
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
+    "validated": 27
    },
    "liquidation": {
     "version": "liquidation-v1",
@@ -40394,8 +40394,8 @@
     "sha256": "e279c712ace25bfe0aa81345168d100fb5b9d7af302838a6532e191288422d80"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -40751,8 +40751,8 @@
     "sha256": "056a257b64d3a04067c83dbbba034d7e6e65958ac9378849fb3e21d1eccb64d2"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -40916,8 +40916,8 @@
     "sha256": "a1692175a03e2937c9be7d2f13dd4a1cf1e1c18a52334955d49aa2c9b37e864c"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -41181,8 +41181,8 @@
     "sha256": "b5ce0dfdfff780093a1cdba5962de38480617866842eeb5792b60090b7d059f5"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 40
    },
    "liquidation": {
@@ -41276,8 +41276,8 @@
     "sha256": "1531281123363a05e30404b2b932f152437783175a0e142159f1792db9381a79"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -41330,8 +41330,8 @@
   },
   {
    "address": "0x1595fbc770f14ae9bee21ddd45ba7d31c3d16ce0",
-   "group": "insufficient",
-   "label": "근거 부족",
+   "group": "arbitrage_episode",
+   "label": "아비트라지 에피소드 근거 충족 · 봇 여부 보류",
    "score": 1.0,
    "components": {
     "activity": 1.0,
@@ -41340,7 +41340,7 @@
    },
    "entrypoint_match": false,
    "entrypoint_note": null,
-   "independent_episodes": 0,
+   "independent_episodes": 11,
    "reasons": [
     "고빈도 송신 (UTC 하루 최대 141건, 100건 이상 1일)",
     "24시간 고른 활동 (시간대 균등도 0.9873762394786619)"
@@ -41371,9 +41371,9 @@
     "sha256": "103d9bb4fde78fa2d0258be584a3ac1e39ef413e193c5171e8b3d0f06687f9b4"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
-    "validated": 0
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
+    "validated": 11
    },
    "liquidation": {
     "version": "liquidation-v1",
@@ -41465,8 +41465,8 @@
     "sha256": "2916d4e5b496e8d11ee2f8f01be35c856d58fc435c7ef061361fd3d839d428fe"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -41730,8 +41730,8 @@
     "sha256": "f62fa11d5d863e1e65735bd9a1122b0a849d56a1595cac068424937659514ce8"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -41825,8 +41825,8 @@
     "sha256": "a69e6a08b85c7314e9f8becddd020f54780554899a7cf7454d95cc3216bf01d9"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -41968,8 +41968,8 @@
     "sha256": "f81b1865321942b994ca5cf87f5620e07c00c7f67be54baf76dffa7a1f5346e2"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -42125,8 +42125,8 @@
     "sha256": "8aa0f90142b65f4f82ecd4342bc169e3a0c737e2a19c6889737185163eaf1766"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -42403,8 +42403,8 @@
     "sha256": "c9b852981f54bf3e07af41ee6d44c5fd062c8fdc506c1083e20a084426bfbfea"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -42519,8 +42519,8 @@
     "sha256": "4176e0d3a86fd1913e5e90f31a4a3942f2b512c7384a4d23bfeeafa056274a47"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -42613,8 +42613,8 @@
     "sha256": "48335b9b54bbb4f1716f3c320161dc2b909aeddde6d5e7289aafafce4d6fd466"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -42797,8 +42797,8 @@
   },
   {
    "address": "0x6c3bf3082548d5a94ac216d934dac23524e9560f",
-   "group": "insufficient",
-   "label": "근거 부족",
+   "group": "arbitrage_episode",
+   "label": "아비트라지 에피소드 근거 충족 · 봇 여부 보류",
    "score": 1.0,
    "components": {
     "activity": 1.0,
@@ -42807,7 +42807,7 @@
    },
    "entrypoint_match": false,
    "entrypoint_note": null,
-   "independent_episodes": 0,
+   "independent_episodes": 1,
    "reasons": [
     "고빈도 송신 (UTC 하루 최대 630건, 100건 이상 15일)",
     "24시간 고른 활동 (시간대 균등도 0.9546017907435395)"
@@ -42838,9 +42838,9 @@
     "sha256": "a69b3845d2d0e2290ec9c5776417ac5ecd60dca2a78856032ed413453e5d289f"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
-    "validated": 0
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
+    "validated": 1
    },
    "liquidation": {
     "version": "liquidation-v1",
@@ -42934,8 +42934,8 @@
     "sha256": "16a6b2ce14f1223cd564695b26e3af67ae6ee96a0163118b2f44d2190a8b10a3"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -43247,8 +43247,8 @@
     "sha256": "882c2eaadb8da19cfae86b0f164bd66d7b2595577710785e48c0a377aa5f2ddb"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -43342,8 +43342,8 @@
     "sha256": "08cdb0d7579698c0ed2230414c38bd1105bb1ae754ad06cf133a6fcc1563d3bd"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -43434,8 +43434,8 @@
     "sha256": "fd62d6895bab3b171d6668fdc9b20a1cf732a23c3a3b74d9c0194f6056d3972a"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -43589,8 +43589,8 @@
     "sha256": "8bba8a395fd08ea920198e2bc3a6f29cbbf64a2020940e4e580751bfe86b1aeb"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -43795,8 +43795,8 @@
     "sha256": "2cd7694d68732553a254cc4073aa0b78a34051aefebe0713afe0d76fb73f2f38"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -43890,8 +43890,8 @@
     "sha256": "5aeb1a1fc3f8b4648eb08f423d49dc3cb37a1801bb63429d86dc473f6532e26c"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -43986,8 +43986,8 @@
     "sha256": "163155b1e0ae7070faa7556cee23ef520af0a040a5a3e67890adc9a946f8e777"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -44081,8 +44081,8 @@
     "sha256": "7888d5ed7e61a917dc9e492321267e5255964805d3e4c0bb21f582de780f3815"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -44177,8 +44177,8 @@
     "sha256": "158ab99d6cc45bfe235dacbe8749ae28f1cdc863401ec6db228b632aee3fc104"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -44313,8 +44313,8 @@
     "sha256": "9636d506b1cfafc6b4580ecf6dabdf00c842db347720c6a2496fa487dd46a610"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {
@@ -44408,8 +44408,8 @@
     "sha256": "c12442e04c21532442fee4a892d6a705719d2a8058c931f65f18e9efd8991cc5"
    },
    "direct_evidence": {
-    "verifier": "direct-evidence-v2",
-    "sha256": "ffbb4d1f7e90141cd35c0cc7e2d175610084d14a1a1dbdd532e8618b46849a84",
+    "verifier": "direct-evidence-v3",
+    "sha256": "08211e3aef04e55d5d1d0038efe50f8ecf772c60142f3d3c3202fdd23fa218e8",
     "validated": 0
    },
    "liquidation": {

@@ -1,9 +1,9 @@
 {
  "meta": {
   "version": "verify-expected-v1",
-  "generated_at": "2026-11-12T18:43:11+09:00",
+  "generated_at": "2026-12-04T15:00:00+09:00",
   "generator": "mockup-data/verify_expected.py",
-  "generator_sha256": "46d3042f7d77bad49a1acb2f91280ad9bf2c922952c15efb68014b6b3d898e79",
+  "generator_sha256": "341229d7afc75d500ab97d47c98dcaf48fc33c5ff888f4aa79824173a88414c0",
   "address_checks": {
    "recomputed": true,
    "status": "재계산"
@@ -138,7 +138,7 @@
    ],
    "tolerance": "정확한 분수 비교 · 허용오차 0",
    "recomputed": true,
-   "computed_at": "2026-11-12T18:43:11+09:00"
+   "computed_at": "2026-12-04T15:00:00+09:00"
   },
   {
    "id": "a.pokt.candidate_b",
@@ -239,7 +239,7 @@
    ],
    "tolerance": "정확한 분수 비교 · 허용오차 0",
    "recomputed": true,
-   "computed_at": "2026-11-12T18:43:11+09:00"
+   "computed_at": "2026-12-04T15:00:00+09:00"
   },
   {
    "id": "a.pokt.no_double_link",
@@ -310,7 +310,7 @@
     "cross_chain:0xddaace7d11713563d0b3ec40897a8715484b69a34ef546a0400fbb6f65b92dd9:0xf97bdad11ec2e641d928a7ff4223b96fba5f579674ec2be748ba0c3764c948fe"
    ],
    "recomputed": true,
-   "computed_at": "2026-11-12T18:43:11+09:00"
+   "computed_at": "2026-12-04T15:00:00+09:00"
   },
   {
    "id": "b.pokt.pnl",
@@ -511,7 +511,7 @@
    "note": "성분 합 = 총손익은 기대값 쪽에서 분수로 확인(다르면 생성 중단). 시스템 쪽은 세 성분을 더해 총손익 기대값과 비교한다.",
    "tolerance": "정확한 분수 비교 · 허용오차 0",
    "recomputed": true,
-   "computed_at": "2026-11-12T18:43:11+09:00"
+   "computed_at": "2026-12-04T15:00:00+09:00"
   },
   {
    "id": "b.atomic.0x21805963",
@@ -599,7 +599,7 @@
    "note": "가스비는 ETH, 손익은 정산 토큰(USDC) 원시 단위라 같은 단위 환산 없이는 순손익을 내지 않는 것이 기대값. 가격차 성분은 거래 직전 동적 수수료 미확보로 계산 대상 아님.",
    "tolerance": "정수·분수 정확 비교 · 허용오차 0",
    "recomputed": true,
-   "computed_at": "2026-11-12T18:43:11+09:00"
+   "computed_at": "2026-12-04T15:00:00+09:00"
   },
   {
    "id": "b.atomic.0x878a4e0f",
@@ -687,7 +687,7 @@
    "note": "가스비는 ETH, 손익은 정산 토큰(USDC) 원시 단위라 같은 단위 환산 없이는 순손익을 내지 않는 것이 기대값. 가격차 성분은 거래 직전 동적 수수료 미확보로 계산 대상 아님.",
    "tolerance": "정수·분수 정확 비교 · 허용오차 0",
    "recomputed": true,
-   "computed_at": "2026-11-12T18:43:11+09:00"
+   "computed_at": "2026-12-04T15:00:00+09:00"
   },
   {
    "id": "b.atomic.0xea324fbe",
@@ -775,7 +775,7 @@
    "note": "가스비는 ETH, 손익은 정산 토큰(USDC) 원시 단위라 같은 단위 환산 없이는 순손익을 내지 않는 것이 기대값. 가격차 성분은 거래 직전 동적 수수료 미확보로 계산 대상 아님.",
    "tolerance": "정수·분수 정확 비교 · 허용오차 0",
    "recomputed": true,
-   "computed_at": "2026-11-12T18:43:11+09:00"
+   "computed_at": "2026-12-04T15:00:00+09:00"
   },
   {
    "id": "b.atomic.0xf9a04848",
@@ -863,7 +863,7 @@
    "note": "가스비는 ETH, 손익은 정산 토큰(USDC) 원시 단위라 같은 단위 환산 없이는 순손익을 내지 않는 것이 기대값. 가격차 성분은 거래 직전 동적 수수료 미확보로 계산 대상 아님.",
    "tolerance": "정수·분수 정확 비교 · 허용오차 0",
    "recomputed": true,
-   "computed_at": "2026-11-12T18:43:11+09:00"
+   "computed_at": "2026-12-04T15:00:00+09:00"
   },
   {
    "id": "b.gas_raw",
@@ -881,7 +881,7 @@
     "cross_chain:0xddaace7d11713563d0b3ec40897a8715484b69a34ef546a0400fbb6f65b92dd9:0xf97bdad11ec2e641d928a7ff4223b96fba5f579674ec2be748ba0c3764c948fe"
    ],
    "recomputed": true,
-   "computed_at": "2026-11-12T18:43:11+09:00"
+   "computed_at": "2026-12-04T15:00:00+09:00"
   },
   {
    "id": "c.thresholds",
@@ -989,7 +989,7 @@
    "refs": [],
    "note": "기준값은 초기 탐색값이며 보정되지 않았다. 여기서는 화면에 실린 값이 문서와 같은지만 본다.",
    "recomputed": true,
-   "computed_at": "2026-11-12T18:43:11+09:00"
+   "computed_at": "2026-12-04T15:00:00+09:00"
   },
   {
    "id": "c.rep.01",
@@ -1003,8 +1003,8 @@
      "sha256": "5c4df7ddb4ae58f77773d47b5617063df137a48c3333bde6c429ec9cc67e202c"
     },
     {
-     "file": "radius-data/direct_evidence/random300_v2/results.json",
-     "sha256": "9c207f44105bec0068352cf9d59dd0d504d328cc793f763b44fc42fbf150f702"
+     "file": "radius-data/direct_evidence/random300_v3/results.json",
+     "sha256": "6ca74b44ea72a50202122c2640758009c25d1f21788ce71b9c6ac9da9758b895"
     }
    ],
    "field_specs": [
@@ -1293,7 +1293,7 @@
    "note": "부동소수 항목(균등도·기간)은 허용오차 1e-9, 비율은 1e-12. 같은 초의 거래는 원문 수집 순서를 유지한다.",
    "tolerance": "정수·불리언 정확 비교, 부동소수 1e-9",
    "recomputed": true,
-   "computed_at": "2026-11-12T18:43:11+09:00"
+   "computed_at": "2026-12-04T15:00:00+09:00"
   },
   {
    "id": "c.rep.02",
@@ -1307,8 +1307,8 @@
      "sha256": "a7f3f7c2e2be09b26098eae4f4d975146cf1ae8acb27511aee5e2bf51fb45be2"
     },
     {
-     "file": "radius-data/direct_evidence/random300_v2/results.json",
-     "sha256": "9c207f44105bec0068352cf9d59dd0d504d328cc793f763b44fc42fbf150f702"
+     "file": "radius-data/direct_evidence/random300_v3/results.json",
+     "sha256": "6ca74b44ea72a50202122c2640758009c25d1f21788ce71b9c6ac9da9758b895"
     }
    ],
    "field_specs": [
@@ -1597,7 +1597,7 @@
    "note": "부동소수 항목(균등도·기간)은 허용오차 1e-9, 비율은 1e-12. 같은 초의 거래는 원문 수집 순서를 유지한다.",
    "tolerance": "정수·불리언 정확 비교, 부동소수 1e-9",
    "recomputed": true,
-   "computed_at": "2026-11-12T18:43:11+09:00"
+   "computed_at": "2026-12-04T15:00:00+09:00"
   },
   {
    "id": "c.rep.03",
@@ -1611,8 +1611,8 @@
      "sha256": "92a47135f10d8bf0ac587b09f122bf6079c6bc524c5d1e6f787bcb7c009bcfe4"
     },
     {
-     "file": "radius-data/direct_evidence/random300_v2/results.json",
-     "sha256": "9c207f44105bec0068352cf9d59dd0d504d328cc793f763b44fc42fbf150f702"
+     "file": "radius-data/direct_evidence/random300_v3/results.json",
+     "sha256": "6ca74b44ea72a50202122c2640758009c25d1f21788ce71b9c6ac9da9758b895"
     }
    ],
    "field_specs": [
@@ -1901,7 +1901,7 @@
    "note": "부동소수 항목(균등도·기간)은 허용오차 1e-9, 비율은 1e-12. 같은 초의 거래는 원문 수집 순서를 유지한다.",
    "tolerance": "정수·불리언 정확 비교, 부동소수 1e-9",
    "recomputed": true,
-   "computed_at": "2026-11-12T18:43:11+09:00"
+   "computed_at": "2026-12-04T15:00:00+09:00"
   },
   {
    "id": "c.rep.04",
@@ -1915,8 +1915,8 @@
      "sha256": "9b9ef18e1d3f4bb21cdcba3618c1774d206f266f2732b8a7fd5569ea0924a7a3"
     },
     {
-     "file": "radius-data/direct_evidence/random300_v2/results.json",
-     "sha256": "9c207f44105bec0068352cf9d59dd0d504d328cc793f763b44fc42fbf150f702"
+     "file": "radius-data/direct_evidence/random300_v3/results.json",
+     "sha256": "6ca74b44ea72a50202122c2640758009c25d1f21788ce71b9c6ac9da9758b895"
     }
    ],
    "field_specs": [
@@ -2205,7 +2205,7 @@
    "note": "부동소수 항목(균등도·기간)은 허용오차 1e-9, 비율은 1e-12. 같은 초의 거래는 원문 수집 순서를 유지한다.",
    "tolerance": "정수·불리언 정확 비교, 부동소수 1e-9",
    "recomputed": true,
-   "computed_at": "2026-11-12T18:43:11+09:00"
+   "computed_at": "2026-12-04T15:00:00+09:00"
   },
   {
    "id": "c.rep.05",
@@ -2219,8 +2219,8 @@
      "sha256": "8d0e6f23b46f1ba4387c77ab09d9c3a177744bd3f742336c13c3641bd5f593ae"
     },
     {
-     "file": "radius-data/direct_evidence/random300_v2/results.json",
-     "sha256": "9c207f44105bec0068352cf9d59dd0d504d328cc793f763b44fc42fbf150f702"
+     "file": "radius-data/direct_evidence/random300_v3/results.json",
+     "sha256": "6ca74b44ea72a50202122c2640758009c25d1f21788ce71b9c6ac9da9758b895"
     }
    ],
    "field_specs": [
@@ -2509,7 +2509,7 @@
    "note": "부동소수 항목(균등도·기간)은 허용오차 1e-9, 비율은 1e-12. 같은 초의 거래는 원문 수집 순서를 유지한다.",
    "tolerance": "정수·불리언 정확 비교, 부동소수 1e-9",
    "recomputed": true,
-   "computed_at": "2026-11-12T18:43:11+09:00"
+   "computed_at": "2026-12-04T15:00:00+09:00"
   },
   {
    "id": "c.rep.06",
@@ -2523,8 +2523,8 @@
      "sha256": "830f24623b6fdff9997b01417e1d2f7537081764533913f253007f83d8e45e13"
     },
     {
-     "file": "radius-data/direct_evidence/random300_v2/results.json",
-     "sha256": "9c207f44105bec0068352cf9d59dd0d504d328cc793f763b44fc42fbf150f702"
+     "file": "radius-data/direct_evidence/random300_v3/results.json",
+     "sha256": "6ca74b44ea72a50202122c2640758009c25d1f21788ce71b9c6ac9da9758b895"
     }
    ],
    "field_specs": [
@@ -2813,7 +2813,7 @@
    "note": "부동소수 항목(균등도·기간)은 허용오차 1e-9, 비율은 1e-12. 같은 초의 거래는 원문 수집 순서를 유지한다.",
    "tolerance": "정수·불리언 정확 비교, 부동소수 1e-9",
    "recomputed": true,
-   "computed_at": "2026-11-12T18:43:11+09:00"
+   "computed_at": "2026-12-04T15:00:00+09:00"
   },
   {
    "id": "c.rep.07",
@@ -2827,8 +2827,8 @@
      "sha256": "99ab735646544f4ec837f4e2685f1cdd7a13e869af62735b20d653bb938b0258"
     },
     {
-     "file": "radius-data/direct_evidence/random300_v2/results.json",
-     "sha256": "9c207f44105bec0068352cf9d59dd0d504d328cc793f763b44fc42fbf150f702"
+     "file": "radius-data/direct_evidence/random300_v3/results.json",
+     "sha256": "6ca74b44ea72a50202122c2640758009c25d1f21788ce71b9c6ac9da9758b895"
     }
    ],
    "field_specs": [
@@ -3117,7 +3117,7 @@
    "note": "부동소수 항목(균등도·기간)은 허용오차 1e-9, 비율은 1e-12. 같은 초의 거래는 원문 수집 순서를 유지한다.",
    "tolerance": "정수·불리언 정확 비교, 부동소수 1e-9",
    "recomputed": true,
-   "computed_at": "2026-11-12T18:43:11+09:00"
+   "computed_at": "2026-12-04T15:00:00+09:00"
   },
   {
    "id": "c.rep.08",
@@ -3131,8 +3131,8 @@
      "sha256": "fa3585fae81ddf3459bdab2d0f300af219c35acfe2076a9e352e23c94f8904ac"
     },
     {
-     "file": "radius-data/direct_evidence/random300_v2/results.json",
-     "sha256": "9c207f44105bec0068352cf9d59dd0d504d328cc793f763b44fc42fbf150f702"
+     "file": "radius-data/direct_evidence/random300_v3/results.json",
+     "sha256": "6ca74b44ea72a50202122c2640758009c25d1f21788ce71b9c6ac9da9758b895"
     }
    ],
    "field_specs": [
@@ -3421,7 +3421,7 @@
    "note": "부동소수 항목(균등도·기간)은 허용오차 1e-9, 비율은 1e-12. 같은 초의 거래는 원문 수집 순서를 유지한다.",
    "tolerance": "정수·불리언 정확 비교, 부동소수 1e-9",
    "recomputed": true,
-   "computed_at": "2026-11-12T18:43:11+09:00"
+   "computed_at": "2026-12-04T15:00:00+09:00"
   },
   {
    "id": "c.rep.09",
@@ -3435,8 +3435,8 @@
      "sha256": "14294543e72a53001adf56a99f6967077cb8e5eb38147469d03c2694de0696aa"
     },
     {
-     "file": "radius-data/direct_evidence/random300_v2/results.json",
-     "sha256": "9c207f44105bec0068352cf9d59dd0d504d328cc793f763b44fc42fbf150f702"
+     "file": "radius-data/direct_evidence/random300_v3/results.json",
+     "sha256": "6ca74b44ea72a50202122c2640758009c25d1f21788ce71b9c6ac9da9758b895"
     }
    ],
    "field_specs": [
@@ -3725,7 +3725,7 @@
    "note": "부동소수 항목(균등도·기간)은 허용오차 1e-9, 비율은 1e-12. 같은 초의 거래는 원문 수집 순서를 유지한다.",
    "tolerance": "정수·불리언 정확 비교, 부동소수 1e-9",
    "recomputed": true,
-   "computed_at": "2026-11-12T18:43:11+09:00"
+   "computed_at": "2026-12-04T15:00:00+09:00"
   },
   {
    "id": "c.rep.10",
@@ -3739,8 +3739,8 @@
      "sha256": "9f9961ae38763d2e77a90776b4511c9d554aa6227d0da5e3ec2357f79da703ca"
     },
     {
-     "file": "radius-data/direct_evidence/random300_v2/results.json",
-     "sha256": "9c207f44105bec0068352cf9d59dd0d504d328cc793f763b44fc42fbf150f702"
+     "file": "radius-data/direct_evidence/random300_v3/results.json",
+     "sha256": "6ca74b44ea72a50202122c2640758009c25d1f21788ce71b9c6ac9da9758b895"
     }
    ],
    "field_specs": [
@@ -4029,7 +4029,7 @@
    "note": "부동소수 항목(균등도·기간)은 허용오차 1e-9, 비율은 1e-12. 같은 초의 거래는 원문 수집 순서를 유지한다.",
    "tolerance": "정수·불리언 정확 비교, 부동소수 1e-9",
    "recomputed": true,
-   "computed_at": "2026-11-12T18:43:11+09:00"
+   "computed_at": "2026-12-04T15:00:00+09:00"
   },
   {
    "id": "c.rest",
@@ -4044,8 +4044,8 @@
      "digest_basis": "파일별 '경로 SHA-256' 줄을 이어 붙인 텍스트의 SHA-256 · 파일별 해시는 항목에"
     },
     {
-     "file": "radius-data/direct_evidence/random300_v2/results.json",
-     "sha256": "9c207f44105bec0068352cf9d59dd0d504d328cc793f763b44fc42fbf150f702"
+     "file": "radius-data/direct_evidence/random300_v3/results.json",
+     "sha256": "6ca74b44ea72a50202122c2640758009c25d1f21788ce71b9c6ac9da9758b895"
     }
    ],
    "field_specs": [
@@ -6134,7 +6134,7 @@
       "concentration": 0.0,
       "alternating": 0.0,
       "score": 1.0,
-      "group": "insufficient"
+      "group": "arbitrage_episode"
      },
      "source_sha256": "672dfc035208bde070bd92acaf3380c5c01cb4918032c084893909bee091be8f",
      "source_file": "radius-data/random300/review-v3/raw/0x47cabeb806188fd6bfc07248e797dc0c2d3a4983.json"
@@ -8465,7 +8465,7 @@
       "concentration": 0.0,
       "alternating": 0.0,
       "score": 1.0,
-      "group": "insufficient"
+      "group": "arbitrage_episode"
      },
      "source_sha256": "9bc84993d60b78fe3222695f40deb6afcb66d10fb76b6372f6ef0f970ca27965",
      "source_file": "radius-data/random300/review-v3/raw/0x889e0663cc8c436539560ab45f23aa9bca315af6.json"
@@ -9908,7 +9908,7 @@
       "concentration": 1.0,
       "alternating": 0.0,
       "score": 2.0,
-      "group": "automation_suspect"
+      "group": "arbitrage_episode"
      },
      "source_sha256": "de25e36e768f8684f0ea18b512ffc8a46a098a01f37c3c81aed8712b9340558c",
      "source_file": "radius-data/random300/review-v3/raw/0x9142042e7d0c1df8471579ea9566fba2a132fe30.json"
@@ -11795,7 +11795,7 @@
       "concentration": 0.0,
       "alternating": 0.0,
       "score": 1.0,
-      "group": "insufficient"
+      "group": "arbitrage_episode"
      },
      "source_sha256": "f3e163c5aa0e9a6b5f236e0d511a04bee7c2ffe85f3257c409539ff77f83da20",
      "source_file": "radius-data/random300/review-v3/raw/0x945ab5a2ee3b1738986893e5e5ab7de975d3ea9d.json"
@@ -13016,7 +13016,7 @@
       "concentration": 0.0,
       "alternating": 0.0,
       "score": 1.0,
-      "group": "insufficient"
+      "group": "arbitrage_episode"
      },
      "source_sha256": "bcd38b848e941f2f6c52a0e2acb19ceabda8ab3a3d870a7ea771428512f06caa",
      "source_file": "radius-data/random300/review-v3/raw/0xa33ae041bb3d0d1a3da16d91ff522fb9b35b93cd.json"
@@ -13867,7 +13867,7 @@
       "concentration": 1.0,
       "alternating": 0.0,
       "score": 2.0,
-      "group": "automation_suspect"
+      "group": "arbitrage_episode"
      },
      "source_sha256": "a169e55091aefc5093932878e4877aa439cf0c10e57cd32adc16216d60badfed",
      "source_file": "radius-data/random300/review-v3/raw/0x604e76e8d204fefc6f28b3f9234e1d1aba14c2bf.json"
@@ -14237,7 +14237,7 @@
       "concentration": 0.0,
       "alternating": 0.0,
       "score": 1.0,
-      "group": "insufficient"
+      "group": "arbitrage_episode"
      },
      "source_sha256": "103d9bb4fde78fa2d0258be584a3ac1e39ef413e193c5171e8b3d0f06687f9b4",
      "source_file": "radius-data/random300/review-v3/raw/0x1595fbc770f14ae9bee21ddd45ba7d31c3d16ce0.json"
@@ -14570,7 +14570,7 @@
       "concentration": 0.0,
       "alternating": 0.0,
       "score": 1.0,
-      "group": "insufficient"
+      "group": "arbitrage_episode"
      },
      "source_sha256": "a69b3845d2d0e2290ec9c5776417ac5ecd60dca2a78856032ed413453e5d289f",
      "source_file": "radius-data/random300/review-v3/raw/0x6c3bf3082548d5a94ac216d934dac23524e9560f.json"
@@ -15316,7 +15316,7 @@
    "note": "부동소수 항목(균등도·기간)은 허용오차 1e-9, 비율은 1e-12. 같은 초의 거래는 원문 수집 순서를 유지한다.",
    "tolerance": "정수·불리언 정확 비교, 부동소수 1e-9",
    "recomputed": true,
-   "computed_at": "2026-11-12T18:43:11+09:00"
+   "computed_at": "2026-12-04T15:00:00+09:00"
   },
   {
    "id": "d.hold.pokt",
@@ -15395,7 +15395,7 @@
    ],
    "note": "대안 설명 검토(샌드위치·청산 등)는 검토 기록이 원본에 없어 기대값이 '검증 대기'. 단방향 사례는 반대 매매가 없어 미충족이지만 일반 매매로 확정하지 않는다.",
    "recomputed": true,
-   "computed_at": "2026-11-12T18:43:11+09:00"
+   "computed_at": "2026-12-04T15:00:00+09:00"
   },
   {
    "id": "d.hold.0x21805963",
@@ -15469,7 +15469,7 @@
    ],
    "note": "대안 설명 검토(샌드위치·청산 등)는 검토 기록이 원본에 없어 기대값이 '검증 대기'. 단방향 사례는 반대 매매가 없어 미충족이지만 일반 매매로 확정하지 않는다.",
    "recomputed": true,
-   "computed_at": "2026-11-12T18:43:11+09:00"
+   "computed_at": "2026-12-04T15:00:00+09:00"
   },
   {
    "id": "d.hold.0x878a4e0f",
@@ -15543,7 +15543,7 @@
    ],
    "note": "대안 설명 검토(샌드위치·청산 등)는 검토 기록이 원본에 없어 기대값이 '검증 대기'. 단방향 사례는 반대 매매가 없어 미충족이지만 일반 매매로 확정하지 않는다.",
    "recomputed": true,
-   "computed_at": "2026-11-12T18:43:11+09:00"
+   "computed_at": "2026-12-04T15:00:00+09:00"
   },
   {
    "id": "d.hold.0xea324fbe",
@@ -15617,7 +15617,7 @@
    ],
    "note": "대안 설명 검토(샌드위치·청산 등)는 검토 기록이 원본에 없어 기대값이 '검증 대기'. 단방향 사례는 반대 매매가 없어 미충족이지만 일반 매매로 확정하지 않는다.",
    "recomputed": true,
-   "computed_at": "2026-11-12T18:43:11+09:00"
+   "computed_at": "2026-12-04T15:00:00+09:00"
   },
   {
    "id": "d.hold.0xf9a04848",
@@ -15691,7 +15691,7 @@
    ],
    "note": "대안 설명 검토(샌드위치·청산 등)는 검토 기록이 원본에 없어 기대값이 '검증 대기'. 단방향 사례는 반대 매매가 없어 미충족이지만 일반 매매로 확정하지 않는다.",
    "recomputed": true,
-   "computed_at": "2026-11-12T18:43:11+09:00"
+   "computed_at": "2026-12-04T15:00:00+09:00"
   },
   {
    "id": "d.hold.0x0bfc822b",
@@ -15769,7 +15769,7 @@
    ],
    "note": "대안 설명 검토(샌드위치·청산 등)는 검토 기록이 원본에 없어 기대값이 '검증 대기'. 단방향 사례는 반대 매매가 없어 미충족이지만 일반 매매로 확정하지 않는다.",
    "recomputed": true,
-   "computed_at": "2026-11-12T18:43:11+09:00"
+   "computed_at": "2026-12-04T15:00:00+09:00"
   },
   {
    "id": "d.hold.0x41bbc45a",
@@ -15847,7 +15847,7 @@
    ],
    "note": "대안 설명 검토(샌드위치·청산 등)는 검토 기록이 원본에 없어 기대값이 '검증 대기'. 단방향 사례는 반대 매매가 없어 미충족이지만 일반 매매로 확정하지 않는다.",
    "recomputed": true,
-   "computed_at": "2026-11-12T18:43:11+09:00"
+   "computed_at": "2026-12-04T15:00:00+09:00"
   },
   {
    "id": "d.pending_addresses",
@@ -16713,7 +16713,7 @@
    ],
    "note": "화면의 보류 사유 문구(매도 후 ETH 수령 미관측 / ETH 수령 판단 불가)는 이 건수에서 만든다. 미관측 건수가 0보다 크면 '미관측', 판단 불가 건수가 0보다 크면 '판단 불가'.",
    "recomputed": true,
-   "computed_at": "2026-11-12T18:43:11+09:00"
+   "computed_at": "2026-12-04T15:00:00+09:00"
   },
   {
    "id": "e.pokt.buy_a",
@@ -16830,7 +16830,7 @@
    ],
    "note": "수량은 트레이더 WPOKT 잔고 변화(블록 26061688 → 26061689), 소수 자릿수는 원문 decimals() = 6.",
    "recomputed": true,
-   "computed_at": "2026-11-12T18:43:11+09:00"
+   "computed_at": "2026-12-04T15:00:00+09:00"
   },
   {
    "id": "e.pokt.sell",
@@ -16943,7 +16943,7 @@
    ],
    "note": "수량은 트레이더 POKT 잔고 변화(블록 51818563 → 51818564). 매수 이후 매도 직전까지 조회한 블록에서 잔고 변화 없음.",
    "recomputed": true,
-   "computed_at": "2026-11-12T18:43:11+09:00"
+   "computed_at": "2026-12-04T15:00:00+09:00"
   },
   {
    "id": "e.pokt.buy_b",
@@ -17017,7 +17017,7 @@
    ],
    "note": "원문: 블록 26061678, 상태 ok, 송신자 트레이더, 로그 전체 수집.",
    "recomputed": true,
-   "computed_at": "2026-11-12T18:43:11+09:00"
+   "computed_at": "2026-12-04T15:00:00+09:00"
   },
   {
    "id": "e.receipt_logs",
@@ -17035,7 +17035,7 @@
     "cross_chain:0xddaace7d11713563d0b3ec40897a8715484b69a34ef546a0400fbb6f65b92dd9:0xf97bdad11ec2e641d928a7ff4223b96fba5f579674ec2be748ba0c3764c948fe"
    ],
    "recomputed": true,
-   "computed_at": "2026-11-12T18:43:11+09:00"
+   "computed_at": "2026-12-04T15:00:00+09:00"
   },
   {
    "id": "e.atomic",
@@ -17058,7 +17058,7 @@
     "8453:transaction:0x41bbc45aed07cc1a92d6b5d953f8b9de9c479da6d185e8de1f202701f3993d4a"
    ],
    "recomputed": true,
-   "computed_at": "2026-11-12T18:43:11+09:00"
+   "computed_at": "2026-12-04T15:00:00+09:00"
   }
  ]
 }

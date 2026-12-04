@@ -15,16 +15,16 @@ vm.createContext(ctx);
 vm.runInContext(source, ctx);
 const text = () => main.innerHTML.replace(/<[^>]+>/g, '');
 
-// 분포 (v8-direct, 검증기 v2): 123 / 91 / 61, 아비트라지 단계 25 (정황 강함 9 · 에피소드 16). v7-direct(검증기 v1) 는 127 / 103 / 61 / 9, v6 은 132 / 107 / 61 / 0
+// 분포 (v10-direct-v3, 검증기 v3): 121 / 85 / 61, 아비트라지 단계 33 (정황 강함 9 · 에피소드 24). v8-direct·v9(검증기 v2) 는 123 / 91 / 61 / 25, v7-direct(검증기 v1) 는 127 / 103 / 61 / 9, v6 은 132 / 107 / 61 / 0
 const groups = {};
 for (const a of screen.addresses) groups[a.group] = (groups[a.group] || 0) + 1;
-assert.deepEqual(groups, { automation_suspect: 123, insufficient: 91, pending_data: 61, arbitrage_episode: 16, arbitrage_strong: 9 });
+assert.deepEqual(groups, { automation_suspect: 121, insufficient: 85, pending_data: 61, arbitrage_episode: 24, arbitrage_strong: 9 });
 assert.deepEqual(screen.counts, groups);
 vm.runInContext('renderScreenList()', ctx);
 let t = text();
-for (const [label, n] of [['전체', 300], ['자동화 의심', 123], ['근거 부족', 91], ['판정 보류', 61], ['아비트라지 단계', 25]]) assert(t.includes(`${label}${n}개`), label);
+for (const [label, n] of [['전체', 300], ['자동화 의심', 121], ['근거 부족', 85], ['판정 보류', 61], ['아비트라지 단계', 33]]) assert(t.includes(`${label}${n}개`), label);
 assert(t.includes('저장된 검사 결과 조회 · 새 분석 아님'));
-assert(t.includes('직접 근거 검증기가 거래 단위로 확인한 주소입니다 (정황 강함 9 · 에피소드 근거 16)'));
+assert(t.includes('직접 근거 검증기가 거래 단위로 확인한 주소입니다 (정황 강함 9 · 에피소드 근거 24)'));
 assert(!t.includes('구조상 0'));
 assert(t.includes('#' + ctx.nf(parseInt(screen.meta.collection.to_block, 16))));
 assert.equal((main.innerHTML.match(/data-href="#\/screen\/0x/g) || []).length, 300 + 10);
@@ -37,7 +37,7 @@ for (const r of screen.representatives) {
 }
 assert(t.includes('아비트라지봇(정황강함)→근거 부족'));
 // 필터: 단계별 개수만 남는다
-for (const [g, n] of [['automation_suspect', 123], ['insufficient', 91], ['pending_data', 61], ['arbitrage_strong', 9], ['arbitrage_episode', 16], ['rep', 10]]) {
+for (const [g, n] of [['automation_suspect', 121], ['insufficient', 85], ['pending_data', 61], ['arbitrage_strong', 9], ['arbitrage_episode', 24], ['rep', 10]]) {
   vm.runInContext(`renderScreenList('${g}')`, ctx);
   assert.equal((main.innerHTML.match(/data-href="#\/screen\/0x/g) || []).length, n + 10, g);
 }
