@@ -19,14 +19,15 @@ const source = fs.readFileSync(path.join(__dirname, 'app/js/76-review.js'), 'utf
 const els = {};
 const elem = id => els[id] || (els[id] = { id, value: '', checked: false, textContent: '', innerHTML: '', listeners: {}, addEventListener(ev, fn) { this.listeners[ev] = fn; } });
 const main = elem('#main');
-let store = {}, replies = [], requests = [], routed = 0, toasts = [];
+let store = {}, replies = [], requests = [], routed = 0, toasts = [], savedReqs = 0, savedReply = new Error('no server');   // /api/review/saved 는 따로 센다(replies 를 쓰지 않음)
 const ctx = {
   D: { review, reviewSuggestions: suggestions }, esc: s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`), short: s => s.slice(0, 6) + '…' + s.slice(-4),
   scanTx: s => `tx:${s}`, scanAddr: s => `addr:${s}`, nf: v => Number(v).toLocaleString('ko-KR'), icTx: '', icGrid: '',
   toast: m => toasts.push(m), route: Object.assign(() => { routed++; }, { keepScroll: false }), location: { protocol: 'https:', hash: '' },
   localStorage: { getItem: k => store[k] ?? null, setItem: (k, v) => { store[k] = String(v); } },
   document: { title: '' }, $: s => elem(s), $$: () => [],
-  fetch: (url, opt) => { requests.push([url, opt]); const r = replies.shift() ?? new Error('no server'); return r instanceof Error ? Promise.reject(r) : Promise.resolve({ status: r[0], json: () => Promise.resolve(r[1]) }); },
+  fetch: (url, opt) => { if (url === '/api/review/saved') { savedReqs++; return savedReply instanceof Error ? Promise.reject(savedReply) : Promise.resolve({ status: savedReply[0], json: () => Promise.resolve(savedReply[1]) }); }
+    requests.push([url, opt]); const r = replies.shift() ?? new Error('no server'); return r instanceof Error ? Promise.reject(r) : Promise.resolve({ status: r[0], json: () => Promise.resolve(r[1]) }); },
 };
 vm.createContext(ctx);
 vm.runInContext(evidence, ctx);
@@ -486,7 +487,7 @@ const tick = () => new Promise(r => setTimeout(r, 0));
   assert(!saved.done[it2.tx]);
   run('renderReview(null)');
   const lt2 = text(main.innerHTML);
-  assert(lt2.includes(`1/${review.items.length} 저장`) && lt2.includes('서버에 저장') && lt2.includes('입력 중') && !lt2.includes('CSV'));
+  assert(lt2.includes(`1/${review.items.length} 저장`) && lt2.includes('저장됨 · 정') && lt2.includes('입력 중') && !lt2.includes('CSV'));
   // 입력하면 초안이 자동 저장되어, 다시 그려도(창 크기 변경·글꼴 로드) 값이 남는다
   const it3 = review.items[3];
   run(`renderReview('${it3.n}')`);
@@ -653,5 +654,56 @@ const tick = () => new Promise(r => setTimeout(r, 0));
   }
   run('rvChat = null; rvServer = null');
   console.log('Review chat: hidden when off, between label card and details when on, text-only answers, no key, cleared per item passed');
+  // 서버 기록 기준 상태: 다른 기기에서 저장한 건은 '저장됨 · 이름', 다음 미작성 이동이 건너뛴다, 늦게 와도 화면을 갱신한다
+  {
+    store = {}; run('rvSaved = null; rvSavedAsked = false; rvServer = null; rvToken = ""');
+    const ord = run('rvOrder()'), a0 = ord[0], a1 = ord[1], a2 = ord[2];
+    const rec = (it, who, label = 'arbitrage') => ({ label, flash_loan: 0, liquidation: 0, labeler: who, reviewed_at: '2026-11-15T03:04:05Z' });
+    savedReqs = 0; savedReply = [200, { items: { [a0.tx]: rec(a0, '김기덕'), [a1.tx]: rec(a1, '<b>이</b>', 'not_arbitrage') } }];
+    run('renderReview(null)');
+    assert.equal(savedReqs, 1);
+    await tick(); await tick();
+    const lt2 = main.innerHTML;
+    assert(text(lt2).includes(`2/${review.items.length} 저장`) && lt2.includes('저장됨 · 김기덕') && !lt2.includes('<b>이</b>') && lt2.includes('저장됨 · &#60;b&#62;이&#60;/b&#62;'));
+    assert.equal(run(`rvNextHash(RV.items.find(x => x.id === '${a0.id}'))`), `/review/${a2.n}`);   // 둘째도 서버 기록이라 건너뛴다
+    run(`renderReview('${a2.n}')`); run(`renderReview(null)`);
+    assert.equal(savedReqs, 1);                                         // 다시 받지 않는다
+    // 상세: 로컬 done 없이 서버 기록이 있으면 폼 대신 저장한 라벨, 이름이 다르면 '저장한 라벨 (이름)'
+    run(`renderReview('${a0.n}')`);
+    let d = main.innerHTML;
+    assert(d.includes('id="rv-saved"') && !d.includes('id="rv-form"') && text(d).includes('저장한 라벨 (김기덕)아비트라지') && !text(d).includes('내 라벨') && text(d).includes('서버에 저장됨 (2026-11-15T03:04:05Z).') && d.includes('저장됨 · 김기덕'));
+    store['radius-review-v1'] = JSON.stringify({ name: '김기덕', drafts: {}, done: {} });
+    run(`renderReview('${a0.n}')`);
+    assert(text(main.innerHTML).includes('내 라벨아비트라지'));
+    run(`renderReview('${a1.n}')`);
+    assert(main.innerHTML.includes('저장한 라벨 (&#60;b&#62;이&#60;/b&#62;)') && !main.innerHTML.includes('<b>이</b>'));
+    // 받지 못하면(403·오류) 지금처럼 로컬만
+    for (const bad of [[403, { error: 'x' }], new Error('offline')]) {
+      store = {}; run('rvSaved = null; rvSavedAsked = false'); savedReply = bad; savedReqs = 0;
+      run('renderReview(null)'); await tick(); await tick();
+      assert(savedReqs === 1 && text(main.innerHTML).includes(`0/${review.items.length} 저장`) && !main.innerHTML.includes('저장됨 ·') && run('rvSaved') === null);
+    }
+    // 상세를 먼저 열고 응답이 늦게 오면: 그 건이 서버에 저장됐으면 다시 그리고, 아니면 입력 폼은 그대로 두고 태그만 갱신
+    for (const [it, saved] of [[a0, true], [a2, false]]) {
+      store = {}; run('rvSaved = null; rvSavedAsked = false'); savedReply = [200, { items: { [a0.tx]: rec(a0, '김기덕') } }];
+      run(`renderReview('${it.n}')`);
+      const before = main.innerHTML;
+      assert(before.includes('id="rv-form"'));                            // 응답 전에는 둘 다 폼
+      els['#rv-state'] = { textContent: '' };
+      await tick(); await tick();
+      assert.equal(main.innerHTML.includes('id="rv-saved"'), saved);
+      if (!saved) assert(main.innerHTML === before && els['#rv-state'].textContent === '미작성');
+      delete els['#rv-state'];
+    }
+    // 저장 성공 직후에는 메모리에도 반영된다
+    store = {}; run('rvSaved = null; rvSavedAsked = true; rvServer = { enabled: true, open: true }');
+    ctx.itF = a2; els['input[name="rv-label"]:checked'] = { value: 'not_arbitrage' }; elem('#rv-note').value = ''; elem('#rv-name').value = '정';
+    replies.push([201, { ok: true, record_id: 'r-7', reviewed_at: '2026-11-16T00:00:00Z' }]);
+    run('rvSend(itF)'); await tick(); await tick();
+    assert.deepEqual(JSON.parse(JSON.stringify(run('rvSaved')[a2.tx])), { label: 'not_arbitrage', flash_loan: 0, liquidation: 0, labeler: '정', reviewed_at: '2026-11-16T00:00:00Z' });
+    assert.equal(run(`rvState(itF, rvLoad())`), '저장됨 · 정');
+    run('rvSaved = null; rvSavedAsked = false; rvServer = null; rvToken = ""'); store = {}; savedReply = new Error('no server');
+    console.log('Review server state: saved-by-other shown as 저장됨 · 이름, next skips it, late response, 403/offline fallback, esc passed');
+  }
   console.log('Review page: data without verifier status, suggestion and evidence graph, single save button, server and no-server paths passed');
 })().catch(e => { console.error(e); process.exit(1); });

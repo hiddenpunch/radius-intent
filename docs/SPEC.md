@@ -1447,6 +1447,7 @@ CLI: `python3 data-pipeline/review_eval.py --labels CSV --key radius-data/review
 | `GET /api/review/status` | `200 {enabled, used, limit, guide_version}`. `enabled` 는 토큰이 설정됐는지, `used` 는 오늘(UTC) 저장 건수. 토큰 없이 부른다 |
 | `POST /api/review` | 토큰 확인(서버에 없으면 `503 {disabled: true, error}`, 헤더 `X-Review-Token` 이 다르면 `401`) → `Content-Length` 없음 `411`, 4096 바이트 초과 `413` → JSON 아님 `400` → `validate` 실패 `400 {error}` → 오늘 한도면 `429 {quota: true}` → 한 줄 추가 후 `201 {ok, record_id, reviewed_at}` |
 | `GET /api/review/export` | 토큰 확인(503/401 같음) → `200` `text/csv`, 저장된 기록 전체(`to_csv`). 검토자 이름이 들어 있어 토큰을 요구한다 |
+| `GET /api/review/saved` | `export` 와 같은 접근 규칙(`review_auth()`) → `200 {items: {tx_hash: {label, flash_loan, liquidation, labeler, reviewed_at}}}`, 거래마다 가장 마지막 기록 하나. `note` 는 넣지 않는다. `Cache-Control: no-store`. 화면이 목록·상세의 저장 상태를 서버 기준으로 정하는 데 쓴다 |
 
 | 함수 | 설명 |
 | --- | --- |
@@ -1485,7 +1486,8 @@ CLI: `python3 data-pipeline/review_eval.py --labels CSV --key radius-data/review
 | `rvShort(raw, dec)` | 그래프용 짧은 수량(유효숫자 약 6자리). 정확한 값은 SVG `<title>` 과 표에 있다 |
 | `rvTxHtml(it)` | 카드 없이 기본으로 닫힌 `<details id="rv-tx">` 하나('자세히 보기 (스왑 N건 · 토큰 이동 M건)')만 폼 아래에 둔다. 거래 요약 한 줄은 없고, 펼치면 차례로 요약 항목(실행 결과·거래 해시와 id·거래 순번·블록·시각·보낸 EOA·호출 컨트랙트·함께 보낸 ETH·호출 함수·L2/L1 가스비), 스왑 순서, 토큰 이동, 이벤트·보낸 쪽 순변화 |
 | `rvFormHtml(it, f)` | 라벨 폼 한 줄(좁으면 두 줄, 위에 '라벨 남기기 · 기준' 줄은 없고 기준 문서·버전은 접힌 '판단 순서와 아비트라지의 네 조건' 첫 줄). 큰 선택지 3개(아비트라지·아비트라지 아님·판단 불가)와 접힌 '다른 라벨'(청산·유동성 회수), 검토자 이름, 저장 단추. 청산·플래시론 체크박스는 없다(`rvForm` 이 `it.events` 에서 채움). 메모는 판단 불가를 고르면 나타나고, 다른 라벨이면 '메모 추가'로 연다. 단추는 환경과 관계없이 '저장' 하나뿐이다(CSV 확정·초안 저장·'다른 저장 방법'은 없다). 서버 저장이 불가한 환경(서버 없음, file://, 꺼짐, 토큰 없음)에서 누르면 저장하지 않고 `지금은 저장할 수 없습니다` 한 줄만 보인다. 좁은 폭(560px 이하)에서는 라벨 pill 3개가 한 줄에 같은 폭(높이 44px, 선택은 배경색으로 표시)이고, 검토자 이름 input 과 저장 버튼이 한 줄이며, 위쪽 메뉴 띠(`body.rv-page` 일 때, `10-router.js` 가 `#/review*` 에서만 붙임)는 숨긴다. 판정 순서·네 조건은 접힌 작은 `<details>` 로 둔다 |
-| `rvSavedHtml(it, rec)` | 저장한 뒤: 내 라벨과 서버 저장 시각. 프로그램의 제안은 위쪽에 그대로 있다 |
+| `rvSaved`, `rvSrvRec(it)`, `rvIsSaved(it, s)`, `rvSavedProbe()` | 화면을 연 뒤 한 번 `GET /api/review/saved` 를 받아 메모리에 둔다(실패·403 이면 조용히 이 브라우저 기록만 씀, 저장 성공 시 `rvFinish` 가 같이 반영). `rvState` 는 서버 기록이 있으면 `저장됨 · {labeler}`, 없으면 로컬 규칙(서버에 저장 / 입력 중 / 미작성). 목록의 상태·진행 수와 `rvNextHash` 도 같은 판정(`rvIsSaved`)을 쓴다. 늦게 받으면 목록은 다시 그리고, 상세는 그 건이 서버에 저장된 경우에만 다시 그리고 아니면 상태 태그(`#rv-state`)만 고친다 |
+| `rvSavedHtml(it, rec, me)` | 저장한 뒤: 내 라벨과 서버 저장 시각. 서버 기록을 보일 때 `me`(현재 이름)와 저장한 사람이 다르면 첫 칸이 `저장한 라벨 ({labeler})`. 프로그램의 제안은 위쪽에 그대로 있다 |
 | `rvOrder()` | 보는 순서: 프로그램의 제안이 아비트라지(`arbitrage_validated`)인 건(자료에서 센다, 지금 62건)을 먼저, 나머지(지금 56건)는 '선택 (시간이 남으면)'. 화면은 읽을 때 `RV.items[].n` 을 이 순서대로 다시 붙인다: 먼저 볼 건이 R01부터, 나머지가 그 뒤 R118 까지(묶음 안 상대 순서는 `review_items.json` 의 번호 순서 그대로, `id`·`tx` 는 그대로라 서버에 저장된 라벨·브라우저 완료 표시와 묶인 값은 변하지 않는다). `#/review/Rxx` 주소와 이전·다음 단추와 저장 뒤 자동 이동(`rvNextHash`: 이 순서에서 다음 미작성 건, 없으면 다음, 마지막이면 목록)이 따른다 |
 | `rvItemHtml(it, s)` | 확정 기록이 없으면 `rvSuggestHtml + rvFormHtml + rvChatHtml + rvTxHtml`, 있으면 `rvSuggestHtml + rvSavedHtml + rvChatHtml + rvTxHtml`. 라벨 선택지는 미리 고르지 않는다 |
 | `rvChatHtml(it)`, `rvChatProbe(it, n)`, `rvChatSend(it)` | 'AI에게 물어보기'(2.3b). 페이지를 연 뒤 첫 거래 화면에서 `GET /api/review/chat/status` 를 한 번 묻고, `enabled` 일 때만 라벨 카드(또는 저장한 라벨) 아래·'자세히 보기' 위에 접힌 `<details id="rv-chat">` 를 둔다(꺼져 있으면 그리지 않음). 안내 한 줄, 대화(암호 칸 없음), 질문 칸(16px), '보내기'(보내는 동안 비활성, `답하는 중…`). 답은 `esc` 로 글자만 넣고 줄바꿈은 `pre-wrap`. 대화는 메모리에만 두고 다른 건으로 넘어가면 비운다(늦게 온 답은 버림) |

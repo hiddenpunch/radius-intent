@@ -179,6 +179,39 @@ class ReviewApiTest(unittest.TestCase):
         self.assertEqual((code, res["quota"]), (429, True))
         self.assertEqual(len(self.lines()), 2)
 
+    def test_saved_returns_last_record_per_tx_without_note(self):
+        os.environ["REVIEW_TOKEN"] = TOKEN
+        tx2 = "0x" + "cd" * 32
+        self.post(body(label="arbitrage", labeler="A", note="첫 기록"))
+        self.post(body(tx_hash=tx2, label="lp_redemption", labeler="B", note="비밀 메모"))
+        self.post(body(label="not_arbitrage", labeler="C", note="나중 기록", flash_loan=0, liquidation=1))
+        code, b, headers = self.req("GET", "/api/review/saved", token=TOKEN)
+        self.assertEqual(code, 200)
+        self.assertEqual(headers["Cache-Control"], "no-store")
+        self.assertTrue(headers["Content-Type"].startswith("application/json"))
+        items = json.loads(b)["items"]
+        self.assertEqual(set(items), {TX, tx2})
+        keys = {"label", "flash_loan", "liquidation", "labeler", "reviewed_at"}
+        self.assertEqual(set(items[TX]), keys)
+        self.assertEqual((items[TX]["label"], items[TX]["labeler"], items[TX]["flash_loan"], items[TX]["liquidation"]),
+                         ("not_arbitrage", "C", 0, 1))
+        self.assertEqual(items[tx2]["labeler"], "B")
+        self.assertNotIn("note", b.decode())
+        self.assertNotIn("비밀 메모", b.decode())
+
+    def test_saved_empty_and_same_access_rule_as_export(self):
+        for path in ("/api/review/saved", "/api/review/export"):          # 토큰 설정 없음 503
+            self.assertEqual(self.req("GET", path, token=TOKEN)[0], 503)
+        os.environ["REVIEW_TOKEN"] = TOKEN
+        for path in ("/api/review/saved", "/api/review/export"):          # 없음·틀림 401
+            self.assertEqual(self.req("GET", path)[0], 401)
+            self.assertEqual(self.req("GET", path, token="wrong")[0], 401)
+        code, b, _ = self.req("GET", "/api/review/saved", token=TOKEN)
+        self.assertEqual((code, json.loads(b)), (200, {"items": {}}))
+        os.environ["REVIEW_OPEN"] = "1"                                   # 열린 모드는 토큰 없이
+        self.assertEqual(self.req("GET", "/api/review/saved")[0], 200)
+        self.assertEqual(self.req("GET", "/api/review/export")[0], 200)
+
     def test_export_csv_feeds_the_evaluation(self):
         os.environ["REVIEW_TOKEN"] = TOKEN
         self.post(body(label="arbitrage", labeler="A"))
