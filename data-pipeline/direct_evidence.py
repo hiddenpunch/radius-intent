@@ -457,8 +457,9 @@ def classify_logs(logs, v4_claims=False):
     """Split receipt logs into transfers, WETH wraps, swaps (raw), flash/liquidation/liquidity, known side events
     and unknown. Aerodrome V2 Fees logs stay neutral but are kept in `aero_fees` (rule aerodrome_pool_fee).
     v4_claims (rule v4_claims_as_transfers): a V4 PoolManager ERC-6909 Transfer(from, to, id; caller, amount) of a token
-    currency (id != 0) is read as a token movement of currency `id` (marked claim=True): a mint (from 0x0) is paid by the
-    PoolManager, a burn (to 0x0) is paid to it. A native-ETH claim (id 0) stays unidentified."""
+    currency (id != 0) is read as a token movement of currency `id` (marked claim=True, with the `caller` that had it
+    moved): a mint (from 0x0) is paid by the PoolManager, a burn (to 0x0) is paid to it. A native-ETH claim (id 0) stays
+    unidentified."""
     out = dict(transfers=[], wraps=[], swap_logs=[], flash=[], liquidation=[], liquidity=[], lending=[], unidentified=[],
                non_erc20_transfer=[], vault_swap_logs=[], altbc_swap_logs=[], pool_swap_logs=[], known_side=[],
                aero_fees=[])
@@ -475,7 +476,8 @@ def classify_logs(logs, v4_claims=False):
             out["transfers"].append(dict(log_index=index, token="0x%040x" % int(topics[3], 16),
                                          sender=V4_POOL_MANAGER if sender == ZERO else sender,
                                          recipient=V4_POOL_MANAGER if recipient == ZERO else recipient,
-                                         amount=words(log["data"])[1], claim=True))
+                                         amount=words(log["data"])[1], claim=True,
+                                         caller="0x%040x" % (words(log["data"])[0] % 2**160)))
             continue
         if head == TRANSFER:
             if len(topics) == 3 and len(log["data"]) == 66:
@@ -1009,6 +1011,16 @@ def pool_fee_transfers(classified, swaps, rules=frozenset()):
     return used
 
 
+def market_side_claims(classified, accounts):
+    """Rule v4_claims_as_transfers: log indices of ERC-6909 claims moved at another party's call (caller outside the
+    subject group) between two parties outside it, e.g. a V4 hook minting its fee to its own fee wallet. They still
+    count in the PoolManager's boundary (with them its net equals the swap amounts: the swap's stated output minus what
+    the subject received is the hook's take), but they are the market's, never a payout of the subject. One whose caller
+    is no hook of this transaction's V4 swaps still counts as value left to an unlinked party (a loss is not final)."""
+    return {t["log_index"] for t in classified["transfers"] if t.get("claim") and t["caller"] not in accounts
+            and t["sender"] not in accounts and t["recipient"] not in accounts}
+
+
 def market_boundaries(classified, swaps, v4_tokens_ok=True, redemptions=(), rules=frozenset()):
     """Which markets' token flows in this transaction equal their decoded swaps exactly.
     pool_ok: per pool-like market (V2/V3 pools, generic markets): what it received/sent equals the swap amounts
@@ -1114,9 +1126,9 @@ def delivered_outside(classified, swaps, accounts, rules=frozenset()):
     """Market outputs delivered to an address that is neither in the subject group nor itself a market or flash
     lender of this transaction (e.g. a swap's proceeds taken straight to an unlinked wallet). The subject's
     balance does not show them, so a missing profit there is not evidence of no profit. A pool's own fee forward
-    (rule aerodrome_pool_fee) is not an output."""
+    (rule aerodrome_pool_fee) and a claim moved at another party's call (market_side_claims) are not outputs."""
     markets = {s["emitter"] for s in swaps} | {f["emitter"] for f in classified["flash"]}
-    fees = pool_fee_transfers(classified, swaps, rules)
+    fees = pool_fee_transfers(classified, swaps, rules) | market_side_claims(classified, accounts)
     return [dict(log_index=t["log_index"], token=t["token"], market=t["sender"], recipient=t["recipient"],
                  amount=str(t["amount"]))
             for t in classified["transfers"]
@@ -1955,10 +1967,11 @@ class Verifier:
         (chosen as judge_cycle does, counting what pure receivers got and native ETH the V4 PoolManager paid) that the
         subject, a cycle market or a settlement contract paid to a pure receiver joins the subject's accounting (the
         receiver gets nothing else, sends nothing, is no market, token or 0x0); judge_cycle caps the profit at the
-        cycle's own surplus. A pure receiver paid another cycle token by the subject is a cost (payout_as_cost): the
+        cycle's own surplus. A claim moved at another party's call (market_side_claims, e.g. a V4 hook's fee) never
+        joins. A pure receiver paid another cycle token by the subject is a cost (payout_as_cost): the
         transfer is explained and stays an outflow. Updates token_accounts in place; returns explained, unexplained,
         outside and deltas."""
-        fees = pool_fee_transfers(classified, swaps, self.rules)
+        fees = pool_fee_transfers(classified, swaps, self.rules) | market_side_claims(classified, token_accounts)
         transfers = classified["transfers"]
         senders, tokens = {t["sender"] for t in transfers}, {t["token"] for t in transfers}
         markets = {s["emitter"] for s in swaps} | {f["emitter"] for f in classified["flash"]}
@@ -2028,7 +2041,11 @@ class Verifier:
         outside = delivered_outside(classified, swaps, token_accounts, self.rules)
         candidates = ({u["counterparty"] for u in unexplained if u["reason"] == "counterparty_not_a_decoded_market"
                        and any(t["log_index"] == u["log_index"] and t["sender"] in token_accounts
-                               for t in classified["transfers"])} | {o["recipient"] for o in outside})
+                               for t in classified["transfers"])} | {o["recipient"] for o in outside}
+                      # a claim moved at another party's call is not an output, but its recipient may still be the
+                      # subject's by hard evidence (then the claim is the subject's own)
+                      | {t["recipient"] for t in classified["transfers"]
+                         if t["log_index"] in market_side_claims(classified, token_accounts)})
         if candidates and not errors:
             linked = self.linked_recipients(receipt, classified, token_accounts, candidates, block)
             if linked:
@@ -2043,6 +2060,15 @@ class Verifier:
             explained, unexplained, outside, deltas = self.destination_not_judged(
                 record, classified, cycles, swaps, token_accounts, explained, unexplained, outside, deltas)
         record["unexplained_transfers"] = unexplained
+        market_claims = market_side_claims(classified, token_accounts)
+        hooks = {s.get("v4_hooks") for s in swaps} - {None, ZERO}
+        unlinked_claims = False  # a market-side claim called by no hook of this transaction's V4 swaps
+        if market_claims:  # e.g. a V4 hook's fee: in the PoolManager's boundary, never the subject's
+            record["market_side_claims"] = [dict(log_index=t["log_index"], token=t["token"], caller=t["caller"],
+                                                 recipient=t["recipient"], amount=str(t["amount"]),
+                                                 caller_is_v4_hook=t["caller"] in hooks)
+                                            for t in classified["transfers"] if t["log_index"] in market_claims]
+            unlinked_claims = any(not c["caller_is_v4_hook"] for c in record["market_side_claims"])
         if outside:
             record["delivered_outside"] = outside
         v4_native = v4_native_settlement(swaps)
@@ -2167,7 +2193,7 @@ class Verifier:
             gates["net_profit"] = gate("pending", "subject cash flow not fully verified")
         pool_ok, manager_ok = market_boundaries(classified, swaps, rules=self.rules)
         context = dict(cash_met=cash, native_settled=native_ok, token_accounts=token_accounts,
-                       value_left_unlinked=bool(outside) or shortfall > 0,
+                       value_left_unlinked=bool(outside) or shortfall > 0 or unlinked_claims,
                        exact_markets={m for m, ok in {**pool_ok, **manager_ok}.items() if ok})
         if not structural or gates["net_profit"]["status"] == "not_met":
             gates["price_gap_source"] = gate("pending", "not computed: no closed profitable cycle")

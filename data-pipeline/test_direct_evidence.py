@@ -1258,11 +1258,11 @@ def pool_tokens(chain, pool, token0, token1, sqrt=2**96):
     chain.put("eth_call", [dict(to=pool, data=de.SLOT0), hex(BLOCK - 1)], "0x" + word(sqrt) + word(0) * 6)
 
 
-def claim(i, sender, recipient, currency, amount):
+def claim(i, sender, recipient, currency, amount, caller=BOT):
     """V4 PoolManager ERC-6909 Transfer(from, to, id; caller, amount)."""
     return dict(address=PM, topics=[de.ERC6909_TRANSFER, addr_topic(sender), addr_topic(recipient),
                                     "0x" + word(int(currency, 16))],
-                data="0x" + word(int(BOT, 16)) + word(amount), logIndex=hex(i))
+                data="0x" + word(int(caller, 16)) + word(amount), logIndex=hex(i))
 
 
 class V3RuleTests(unittest.TestCase):
@@ -1365,8 +1365,9 @@ class V3RuleTests(unittest.TestCase):
             self.assertEqual(record["gates"]["same_asset_quantity"]["status"], "not_met", kept)
 
     # --- D v4_claims_as_transfers (with E) -----------------------------------------------------
-    def claim_case(self, recipient=BOT, sqrt=2**96 * 9 // 20):
-        """WETH -> TKN on V3 pool A, TKN -> WETH on a V4 WETH/TKN pool whose output is minted as an ERC-6909 claim."""
+    def claim_case(self, recipient=BOT, sqrt=2**96 * 9 // 20, caller=BOT, second_leg=None):
+        """WETH -> TKN on V3 pool A, TKN -> WETH on a V4 WETH/TKN pool whose output is minted as an ERC-6909 claim
+        (second_leg: logs 3-4 replacing the TKN payment and the claim)."""
         chain = Chain([])
         raw = bytes.fromhex("".join(word(v) for v in (int(de.WETH, 16), int(TKN, 16), 3000, 60, int(HOOK, 16))))
         pool_id = "0x" + de.keccak256(raw).hex()
@@ -1376,8 +1377,9 @@ class V3RuleTests(unittest.TestCase):
                                        toBlock=hex(BLOCK))], [])
         chain.put("eth_call", [dict(to=de.V4_STATE_VIEW, data=de.V4_GET_SLOT0 + pool_id[2:]), hex(BLOCK - 1)],
                   "0x" + word(sqrt) + word(0) * 3)
-        logs = first_leg() + [transfer(3, TKN, BOT, PM, 500_000), claim(4, de.ZERO, recipient, de.WETH, 1_100_000),
-                              v4_swap(5, pool_id, 1_100_000, -500_000)]
+        logs = first_leg() + (second_leg or [transfer(3, TKN, BOT, PM, 500_000),
+                                             claim(4, de.ZERO, recipient, de.WETH, 1_100_000, caller)]) + \
+            [v4_swap(5, pool_id, 1_100_000, -500_000)]
         chain.answers.update(Chain(logs).answers)
         pool_a_price(chain)
         return chain
@@ -1395,6 +1397,54 @@ class V3RuleTests(unittest.TestCase):
         record, _ = assess(self.claim_case(recipient=RECIP), rules=ALL)
         self.assertEqual(record["subject"]["profit_recipients"], {RECIP: "destination_not_judged"})
         self.assertEqual(record["status"], "arbitrage_validated")
+
+    def test_claim_to_the_subject_counts_whoever_called(self):
+        # e.g. minted through a public router: the claim is still the subject's balance
+        record, _ = assess(self.claim_case(caller=OTHER), rules=ALL)
+        self.assertEqual((record["net_token_deltas"], record["status"]), ({de.WETH: "100000"}, "arbitrage_validated"))
+        self.assertNotIn("market_side_claims", record)
+
+    def test_claim_at_a_hard_linked_recipients_call_is_the_subjects(self):
+        # The recipient is hard-coded in the called contract and had the claim minted to itself: it is linked first
+        # (hard evidence), so the claim is the subject's own, not the market's.
+        chain = self.claim_case(recipient=RECIP, caller=RECIP)
+        chain.put("eth_getCode", [BOT, hex(BLOCK)], "0x73" + RECIP[2:] + "60")
+        record, _ = assess(chain, rules=ALL)
+        self.assertEqual(record["subject"]["profit_recipients"], {RECIP: "hardcoded_in_called_code"})
+        self.assertNotIn("market_side_claims", record)
+        self.assertEqual((record["net_token_deltas"], record["status"]), ({de.WETH: "100000"}, "arbitrage_validated"))
+        # No hard evidence and the caller is no V4 hook: not the subject's profit, but value left to an unlinked
+        # party, so the apparent loss is not final.
+        record, _ = assess(self.claim_case(recipient=RECIP, caller=RECIP), rules=ALL)
+        self.assertEqual([(c["recipient"], c["caller_is_v4_hook"]) for c in record["market_side_claims"]], [(RECIP, False)])
+        self.assertNotIn("profit_recipients", record["subject"])
+        self.assertEqual((record["gates"]["net_profit"]["status"], record["status"]), ("not_met", "hold"))
+
+    def hook_fee_case(self, to_bot, take):
+        """The V4 swap states 1.1M WETH out; the PoolManager pays the bot `to_bot` by Transfer and the hook (caller)
+        mints its take as a claim to its own fee wallet: 1.1M = to_bot + take (v3_online 0x40afea37..., in USDC)."""
+        second = [transfer(3, TKN, BOT, PM, 500_000), dict(transfer(4, de.WETH, PM, BOT, to_bot), logIndex=hex(4)),
+                  dict(claim(6, de.ZERO, FEE_SINK, de.WETH, take, caller=HOOK), logIndex=hex(6))]
+        return self.claim_case(second_leg=second)
+
+    def test_hook_fee_claim_is_the_markets_not_profit(self):
+        record, _ = assess(self.hook_fee_case(1_090_000, 10_000), rules=ALL)
+        self.assertNotIn("profit_recipients", record["subject"])
+        self.assertNotIn("delivered_outside", record)
+        self.assertEqual(record["market_side_claims"], [dict(log_index=6, token=de.WETH, caller=HOOK, recipient=FEE_SINK,
+                                                             amount="10000", caller_is_v4_hook=True)])
+        self.assertEqual(record["gates"]["complete_cash_flow"]["status"], "met")  # PoolManager net = swap amounts
+        self.assertEqual((record["net_profit_start_token"], record["status"]), (str(90_000 - 100), "arbitrage_validated"))
+
+    def test_hook_fee_larger_than_the_gap_makes_it_a_loss(self):
+        # Counted as the subject's (fee wallet joined), the 101,000 take would have shown +100,000; it is a loss, and
+        # final: the hook of the swap is the caller, so nothing left to an unlinked party.
+        record, _ = assess(self.hook_fee_case(999_000, 101_000), rules=ALL)
+        self.assertNotIn("profit_recipients", record["subject"])
+        self.assertEqual(record["net_token_deltas"], {de.WETH: "-1000"})
+        self.assertEqual(record["gates"]["net_profit"]["status"], "not_met")
+        self.assertEqual(record["status"], "not_arbitrage")
+        self.assertEqual(self.status(self.hook_fee_case(999_000, 101_000), frozenset()), "hold")  # v2: claim undecoded
 
     def test_native_eth_or_malformed_claim_stays_unidentified(self):
         for currency in (de.ZERO, "0x01" + "00" * 20):  # id 0 (native ETH); id of 2**160 is no address
