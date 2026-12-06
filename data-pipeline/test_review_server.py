@@ -78,7 +78,8 @@ class ReviewApiTest(unittest.TestCase):
         code, b, _ = self.req("GET", "/api/review/export", token=TOKEN)
         self.assertEqual(code, 503)
         code, b, _ = self.req("GET", "/api/review/status")
-        self.assertEqual(json.loads(b), {"enabled": False, "open": False, "used": 0, "limit": 5, "guide_version": rl.GUIDE_VERSION})
+        self.assertEqual(json.loads(b), {"enabled": False, "open": False, "used": 0, "limit": 5, "guide_version": rl.GUIDE_VERSION,
+                                         "sandwich_guide_version": rl.SANDWICH_GUIDE_VERSION})
         self.assertFalse((server.STATE / "reviews").exists())
 
     def test_open_mode_saves_without_token(self):
@@ -207,7 +208,7 @@ class ReviewApiTest(unittest.TestCase):
             self.assertEqual(self.req("GET", path)[0], 401)
             self.assertEqual(self.req("GET", path, token="wrong")[0], 401)
         code, b, _ = self.req("GET", "/api/review/saved", token=TOKEN)
-        self.assertEqual((code, json.loads(b)), (200, {"items": {}}))
+        self.assertEqual((code, json.loads(b)), (200, {"items": {}, "sandwich": {}}))
         os.environ["REVIEW_OPEN"] = "1"                                   # 열린 모드는 토큰 없이
         self.assertEqual(self.req("GET", "/api/review/saved")[0], 200)
         self.assertEqual(self.req("GET", "/api/review/export")[0], 200)
@@ -221,7 +222,7 @@ class ReviewApiTest(unittest.TestCase):
         self.assertEqual(code, 200)
         self.assertTrue(headers["Content-Type"].startswith("text/csv"))
         rows = list(csv.DictReader(io.StringIO(b.decode())))
-        self.assertEqual(list(rows[0]), list(rl.COLUMNS))
+        self.assertEqual(list(rows[0]), list(rl.EXPORT_COLUMNS))
         self.assertEqual(len(rows), 3)
         self.assertEqual(rows[1]["note"], '쉼표, "따옴표"\n둘째 줄')
         self.assertEqual(rows[2]["note"], "'=1+2 수식 아님")  # 엑셀이 수식으로 읽지 않게
@@ -233,6 +234,52 @@ class ReviewApiTest(unittest.TestCase):
         labels, conflicts = rl.resolve(records)
         self.assertEqual((labels[TX]["label"], labels["0x" + "cd" * 32]["label"], conflicts), ("not_arbitrage", "lp_redemption", {}))
         self.assertNotIn(TOKEN.encode(), b)
+
+    def sw(self, **kw):
+        b = dict(set="sandwich", id="SW001", tx_hash=TX, label="sandwich", note="", labeler="검토자A",
+                 guide_version=rl.SANDWICH_GUIDE_VERSION)
+        b.update(kw)
+        return b
+
+    def test_sandwich_saves_with_set_and_its_own_labels(self):
+        os.environ["REVIEW_TOKEN"] = TOKEN
+        code, res = self.post(self.sw())
+        self.assertEqual(code, 201)
+        rec = json.loads(self.lines()[0])
+        self.assertEqual((rec["set"], rec["id"], rec["label"], rec["guide_version"], rec["liquidation"], rec["flash_loan"], rec["channel"]),
+                         ("sandwich", "SW001", "sandwich", rl.SANDWICH_GUIDE_VERSION, 0, 0, "server"))
+        for b in (self.sw(label="arbitrage"), body(label="sandwich"), self.sw(guide_version=rl.GUIDE_VERSION), self.sw(id="RV001"),
+                  self.sw(label="unclear"), self.sw(set="other"), self.sw(liquidation=1)):
+            code, res = self.post(b)
+            self.assertEqual(code, 400, b)
+            self.assertTrue(res["error"])
+        self.assertEqual(len(self.lines()), 1)
+        self.assertEqual(self.post(self.sw(label="not_sandwich", labeler="B"))[0], 201)   # 고치지 않고 한 줄 더 (append-only)
+        self.assertEqual([json.loads(l)["label"] for l in self.lines()], ["sandwich", "not_sandwich"])
+
+    def test_saved_and_export_keep_the_sets_apart(self):
+        """샌드위치 앞 거래가 아비트라지 검토 거래와 같은 해시여도 서로 덮지 않는다."""
+        os.environ["REVIEW_TOKEN"] = TOKEN
+        self.post(body(label="arbitrage", labeler="A"))
+        self.post(self.sw(label="not_sandwich", labeler="B", note="비밀 메모"))
+        self.post(self.sw(id="SW002", tx_hash="0x" + "cd" * 32, label="unclear", note="조각 모름", labeler="C"))
+        code, b, _ = self.req("GET", "/api/review/saved", token=TOKEN)
+        d = json.loads(b)
+        self.assertEqual(d["items"], {TX: {"label": "arbitrage", "flash_loan": 1, "liquidation": 0, "labeler": "A",
+                                           "reviewed_at": d["items"][TX]["reviewed_at"]}})
+        self.assertEqual({k: (v["tx_hash"], v["label"], v["labeler"]) for k, v in d["sandwich"].items()},
+                         {"SW001": (TX, "not_sandwich", "B"), "SW002": ("0x" + "cd" * 32, "unclear", "C")})
+        self.assertEqual(set(d["sandwich"]["SW001"]), {"tx_hash", "label", "labeler", "reviewed_at"})
+        self.assertNotIn("비밀 메모", b.decode())
+        code, b, _ = self.req("GET", "/api/review/export", token=TOKEN)
+        rows = list(csv.DictReader(io.StringIO(b.decode())))
+        self.assertEqual([(r["id"], r["set"], r["guide_version"]) for r in rows],
+                         [("AS001", "arbitrage", rl.GUIDE_VERSION), ("SW001", "sandwich", rl.SANDWICH_GUIDE_VERSION),
+                          ("SW002", "sandwich", rl.SANDWICH_GUIDE_VERSION)])
+        p = server.STATE / "export.csv"
+        p.write_bytes(b)
+        self.assertEqual([r["label"] for r in rl.read_csv(p)[0]], ["arbitrage"])          # 아비트라지 채점에는 샌드위치가 섞이지 않는다
+        self.assertEqual([r["label"] for r in rl.read_csv(p, review_set="sandwich")[0]], ["not_sandwich", "unclear"])
 
 
 if __name__ == "__main__":

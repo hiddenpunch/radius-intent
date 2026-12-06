@@ -1455,6 +1455,7 @@ CLI: `export_calibration.py [--root DIR] [출력]`.
 | `guide_version` | `GUIDE_VERSION` 과 같음 | 400 "라벨 기준 문서가 바뀌었습니다…" |
 
 CSV 열 (`COLUMNS`): `id, tx_hash, label, liquidation, flash_loan, note, labeler, reviewed_at, guide_version, record_id, channel`. 앞 7개는 `answer_set/label_sheet.csv` 와 이름이 같다. `channel` 은 `server`(서버에 저장) 또는 `browser`(화면에서 CSV 용으로 확정).
+서버 내보내기는 `EXPORT_COLUMNS` = `COLUMNS` + `set`(묶음, 비면 `arbitrage`)이다. `review_items.json` 의 `columns` 는 `COLUMNS` 그대로다. 샌드위치 묶음 규칙은 2.4b.
 
 ##### 2.2 `data-pipeline/review_items.py` (버전 `review-items-v2`)
 
@@ -1493,10 +1494,10 @@ CLI: `python3 data-pipeline/review_eval.py --labels CSV --key radius-data/review
 
 | 요청 | 응답 |
 | --- | --- |
-| `GET /api/review/status` | `200 {enabled, used, limit, guide_version}`. `enabled` 는 토큰이 설정됐는지, `used` 는 오늘(UTC) 저장 건수. 토큰 없이 부른다 |
+| `GET /api/review/status` | `200 {enabled, used, limit, guide_version, sandwich_guide_version}`. `enabled` 는 토큰이 설정됐는지, `used` 는 오늘(UTC) 저장 건수. 토큰 없이 부른다 |
 | `POST /api/review` | 토큰 확인(서버에 없으면 `503 {disabled: true, error}`, 헤더 `X-Review-Token` 이 다르면 `401`) → `Content-Length` 없음 `411`, 4096 바이트 초과 `413` → JSON 아님 `400` → `validate` 실패 `400 {error}` → 오늘 한도면 `429 {quota: true}` → 한 줄 추가 후 `201 {ok, record_id, reviewed_at}` |
 | `GET /api/review/export` | 토큰 확인(503/401 같음) → `200` `text/csv`, 저장된 기록 전체(`to_csv`). 검토자 이름이 들어 있어 토큰을 요구한다 |
-| `GET /api/review/saved` | `export` 와 같은 접근 규칙(`review_auth()`) → `200 {items: {tx_hash: {label, flash_loan, liquidation, labeler, reviewed_at}}}`, 거래마다 가장 마지막 기록 하나. `note` 는 넣지 않는다. `Cache-Control: no-store`. 화면이 목록·상세의 저장 상태를 서버 기준으로 정하는 데 쓴다 |
+| `GET /api/review/saved` | `export` 와 같은 접근 규칙(`review_auth()`) → `200 {items: {tx_hash: {label, flash_loan, liquidation, labeler, reviewed_at}}, sandwich: {id: {tx_hash, label, labeler, reviewed_at}}}`, 거래(샌드위치는 검토 번호)마다 가장 마지막 기록 하나. `items` 에는 아비트라지 기록(`set` 없음)만 든다. `note` 는 넣지 않는다. `Cache-Control: no-store`. 화면이 목록·상세의 저장 상태를 서버 기준으로 정하는 데 쓴다 |
 
 | 함수 | 설명 |
 | --- | --- |
@@ -1545,6 +1546,23 @@ CLI: `python3 data-pipeline/review_eval.py --labels CSV --key radius-data/review
 
 공유 파일 변경: `00-core.js` 사이드바 한 줄('프로그램 제안 표시'), `10-router.js` 경로 한 줄, `build_mockup.py` `data["review"]`·`data["reviewSuggestions"]`(단일 템플릿 story.html 에는 싣지 않음).
 
+##### 2.4b 샌드위치 묶음 `review_sandwich.py`·`77-review-sandwich.js` (화면 `#/review/sandwich`, 라벨 기준 `sandwich-guide-v1`)
+
+아비트라지 묶음과 섞지 않는 두 번째 검토 묶음이다. 아비트라지 `review_items.json`·`review_suggestions.json`·번호·id·`GUIDE_SHA256` 은 바꾸지 않는다(`test_review_sandwich.py` 가 두 파일의 SHA-256 을 고정한다).
+
+```
+radius-data/sandwich/review_candidates_v3.json (91건) + sandwich/v3/<실행>.json -> review_sandwich.py -> mockup-data/review_sandwich.json
+  -> 화면 #/review/sandwich (S01~S91) -> POST /api/review {set: "sandwich"} -> state/reviews/*.jsonl -> export(set 열)·saved(sandwich)
+```
+
+| 위치 | 설명 |
+| --- | --- |
+| `review_sandwich.entry(c, v, m)` | 후보 1건 → 항목: `case`(후보 id), `chain`, `block`, `market`·`pool`(V4 는 주소와 풀 id), `kind`, `detected_by`, `closure`, `legs[]{role(front/victim/back), tx, tx_index, eoa, contract, token_in, raw_in, token_out, raw_out}`(블록 안 순서), `between{transactions, victims, others}`, `flashblocks{front, victims(legs 의 피해자 순서, 거래 순번으로 맞춤), back, block}`(Base 만, 이더리움은 null), `suggestion{status, reasons, gates[{id, status, detail}]}`(근거 8개, 판정기 원문), `profit{token, gain_raw, gas_wei, net_raw, payout_wei, net_after_payout_raw}`(시작 토큰 원시 단위, 참고용) |
+| `review_sandwich.build(data)` | 체인(이더리움 먼저)·블록·앞 순번·뒤 순번·후보 id 순으로 `n` S01~, `id` SW001~. 토큰 기호·자릿수는 실행 결과의 `base/other_token_meta`, 없으면(Base) `review_items.json` 의 `tokens`, 그래도 없으면 null(화면은 원시 단위). 비공개 주소는 `review_items.private_addresses` − 무작위 300개 주소로 가린다(현재 1개: 이더리움 후보 1건의 피해자 호출 컨트랙트). 네트워크 요청 없음, 시각 없음(다시 만들면 바이트가 같다) |
+| `review_labels` | `set` 이 `sandwich` 인 본문: `id` 는 `SW` + 숫자 3개, `label` 은 `SANDWICH_LABELS`(`sandwich`, `not_sandwich`, `unclear`), 청산·플래시론 표시는 0 만, `guide_version` 은 `SANDWICH_GUIDE_VERSION`. 기록에 `set: "sandwich"` 가 붙는다. `set` 이 없거나 `arbitrage` 면 예전 규칙·예전 기록 그대로. `read_csv(path, review_set="arbitrage")` 는 다른 묶음의 행을 읽지 않는다(버린 행에도 넣지 않아 아비트라지 채점에 섞이지 않는다). 기준 문서 `docs/LABEL_GUIDE_SANDWICH.md` 는 `SANDWICH_GUIDE_SHA256` 으로 고정 |
+| `server.py` | 저장·한도·접근 규칙·append-only 는 아비트라지와 같다(하루 한도도 함께 센다). AI 질문은 `id` 가 `SW###` 이면 `review_sandwich.json` 의 그 건을 `chat_sandwich_summary` 로 글로 만들고 `CHAT_SYSTEM_SANDWICH`(모양과 순서만, 이익은 기준 아님, 체인별 순서 설명)로 부른다 |
+| `77-review-sandwich.js` | 목록(탭, 사용 순서, 이름·토큰, 체인별 표 `번호·블록·피해자·상태`), 상세(`rsSuggestHtml`: 제안 이름 `샌드위치`/`샌드위치 + 공격자 손해`/`샌드위치 아님`(+ 미충족 근거)/`제안 없음`, 근거 칩, `rsFactsHtml` 같은 풀·사이 거래 수·Base 조각, `rsSeqHtml` 순서 그림(76 의 상자·화살표·색, 피해자 최대 3줄, 줄 사이 다른 거래 수, 줄마다 원문 링크), `rsProfitHtml` 참고 손익 상자, `rsGatesHtml` 접힌 근거 8개 표), 라벨 폼(pill 3개), `rsTxHtml` 접힌 거래·주소 표, AI 질문(76 의 것 그대로). 브라우저 저장소 `radius-review-sandwich-v1`(검토 번호 키), 서버 기록은 `saved.sandwich` 에서 `tx_hash` 가 앞 거래와 같을 때만 쓴다. 76 쪽 변경: 목록 탭(`rvTabsHtml`, `D.reviewSandwich` 가 있을 때만), 샌드위치 화면으로 옮긴 뒤 늦게 온 아비트라지 저장 상태가 화면을 덮지 않게 `renderReview.away` |
+
 ##### 2.5 `data-pipeline/evaluate_answer_set.py` 추가분 (`--human-labels`)
 
 | 함수 | 변경 |
@@ -1572,6 +1590,8 @@ CLI: `python3 data-pipeline/review_eval.py --labels CSV --key radius-data/review
 | 메모·이름 길이 | 500, 40 | 자 | `review_labels.py:24`, `76-review.js:18` | 탐색값, 근거 없음 |
 | 요청 본문 상한 | 4096 | 바이트 | `server.py:359` | 라벨 1건(메모 500자 한글 1500바이트) 여유. 탐색값 |
 | 하루 저장 한도 | 300 (`REVIEW_LIMIT`) | 건/UTC 하루 | `server.py:358` | 118건 × 검토자 여러 명 + 여유. 탐색값 |
+| 샌드위치 라벨 기준 판 | `sandwich-guide-v1`, SHA-256 `a0316e07…22da` | | `review_labels.py` `SANDWICH_GUIDE_*` | `docs/LABEL_GUIDE_SANDWICH.md`. 사람은 모양과 순서만, 공격자 이익은 기준이 아니다(EigenPhi, arXiv:2601.19570 처럼) |
+| 샌드위치 순서 그림의 피해자 줄 | 3 | 줄 | `77-review-sandwich.js` `RS_MAXV` | 휴대폰 한 화면. 탐색값, 근거 없음 |
 | 라벨 기준 판 | `label-guide-v2`, SHA-256 `9e9ba4b5…cd47` | | `review_labels.py:17-18` | `docs/LABEL_GUIDE.md` 현재 판. v2 는 화면이 프로그램의 제안을 보여 준 뒤의 라벨(독립 판정 아님), v1 은 블라인드 라벨 |
 
 #### 4. 데이터 형식
