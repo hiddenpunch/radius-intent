@@ -1,5 +1,7 @@
 /* ── 검토 · 샌드위치 묶음 (#/review/sandwich, #/review/sandwich/S01, mockup-data/review_sandwich.json) ──
-   판정기 sandwich-v4 의 후보(이더리움·Base)를 docs/LABEL_GUIDE_SANDWICH.md(sandwich-guide-v1) 기준으로 라벨한다.
+   판정기 sandwich-v4 의 이더리움 후보와, 같은 시간의 뒤 거래만 있는 건(앞 거래 없음, 판정기 제안은 아님)을 섞어
+   docs/LABEL_GUIDE_SANDWICH.md(sandwich-guide-v1) 기준으로 라벨한다. 뒤 거래만 있는 건은 legs 에 front 가 없고 closure·between·profit 이 null.
+   Base 후보는 지금 자료에 없다(조각 추정에 달려 원문으로 판단할 수 없음). Base 줄·문구는 Base 건이 있을 때만 보인다.
    사람은 모양과 순서만 본다: 같은 풀에서 앞에서 사고, 다른 쪽이 같은 방향으로 거래하고, 같은 공격자가 뒤에서 되팔고, 끼어들 수 있던 순서인가.
    공격자의 손익은 참고로만 보인다. 아비트라지 묶음(76-review.js)의 화면 요소(제안 카드·근거 칩·SVG 상자와 화살표·라벨 pill·이름·저장·AI 질문)를
    그대로 쓰고, 저장은 같은 서버 API(POST /api/review, set: "sandwich")에 한다. 서버 저장 상태는 GET /api/review/saved 의 sandwich(검토 번호 키).
@@ -36,19 +38,22 @@ function rsAddr(it, a) {
 }
 const rsTxLink = (it, h, t) => `<a href="${rsScan(it.chain, 'tx', h)}" target="_blank" rel="noopener">${t}</a>`;
 const rsVictims = it => it.legs.filter(l => l.role === 'victim');
+const rsFront = it => it.legs.find(l => l.role === 'front');   // 뒤 거래만 있는 건은 없음
+const rsChains = () => ['eth', 'base'].filter(ch => (RS.sampling.by_chain || {})[ch]);
+const RS_NO_FRONT = '피해자 앞에 같은 공격자의 거래가 없음';
 const rsSame = (it, l) => l.token_in === it.legs[0].token_in && l.token_out === it.legs[0].token_out;
 
 /* ── 순서 그림: 블록 안 순서대로 앞 → 피해자 → 뒤. 거래 하나가 한 줄(낸 토큰 상자 → 받은 토큰 상자, 화살표 아래 수량).
    공격자 줄은 주황(76-review.js 순환 다리와 같은 색), 피해자는 회색. 줄 사이에 그 사이 다른 거래 수 ── */
 function rsSeqHtml(it) {
   const { NW, NH, GAP, PAD } = RV_G, W = 2 * PAD + 2 * NW + GAP, fb = it.flashblocks, legs = it.legs, vic = rsVictims(it);
-  const front = legs[0], back = legs[legs.length - 1], shown = vic.slice(0, RS_MAXV), hidden = vic.length - shown.length;
+  const front = rsFront(it), back = legs[legs.length - 1], shown = vic.slice(0, RS_MAXV), hidden = vic.length - shown.length;
   const txt = (x, y, s, a = '') => `<text x="${x}" y="${y}"${a}>${s}</text>`, g = [];
   let y = 0, k = 0;
   const row = l => {
     const hot = l.role !== 'victim', tone = hot ? 'hot' : 'plain', col = RV_TONE[tone], cy = y + 18 + NH / 2, x2 = PAD + NW + GAP;
     k += l.role === 'victim';
-    const name = l.role === 'front' ? '앞 거래 · 공격자' : l.role === 'back' ? '뒤 거래 · 공격자' : `피해자 ${k} · ${rsSame(it, l) ? '같은 방향' : '다른 방향'}`;
+    const name = l.role === 'front' ? '앞 거래 · 공격자' : l.role === 'back' ? '뒤 거래 · 공격자' : `피해자 ${k}${front ? ` · ${rsSame(it, l) ? '같은 방향' : '다른 방향'}` : ''}`;
     const seg = fb ? ` · 조각 ${l.role === 'front' ? fb.front : l.role === 'back' ? fb.back : fb.victims[k - 1]}` : '';
     const di = rsTok(it, l.token_in).decimals, dd = rsTok(it, l.token_out).decimals;
     const full = (raw, d, t) => `${esc(rvUnits(raw, d).replace(/<[^>]+>/g, ''))} ${esc(rsTokName(it, t))}`;
@@ -65,8 +70,15 @@ function rsSeqHtml(it) {
   const gap = t => { const x = PAD + NW / 2; g.push(`<line x1="${x}" y1="${y + 1}" x2="${x}" y2="${y + 17}" stroke="${RV_TONE.dim}" stroke-dasharray="3 3"/>` + txt(x + 10, y + 13, esc(t), ' font-size="11" fill="#5F6B7C"')); y += 20; };
   const between = (a, b) => b.tx_index - a.tx_index - 1;
   const gapText = n => n ? `사이 다른 거래 ${nf(n)}건` : '바로 다음 거래';
-  row(front);
-  shown.forEach((v, i) => { gap(gapText(between(i ? shown[i - 1] : front, v))); row(v); });
+  // 앞 거래가 없는 건: 앞 거래 자리에 점선 상자와 한 줄 설명
+  const none = () => {
+    g.push(txt(PAD, y + 11, '앞 거래 없음', ' font-size="11.5" font-weight="600" fill="#738091"')
+      + `<rect x="${PAD}" y="${y + 18}" width="${W - 2 * PAD}" height="${NH}" rx="7" fill="#F6F7F9" stroke="${RV_TONE.dim}" stroke-dasharray="4 3"/>`
+      + txt(W / 2, y + 18 + NH / 2 + 4, esc(RS_NO_FRONT), ' font-size="12" text-anchor="middle" fill="#5F6B7C"'));
+    y += 18 + NH + 12;
+  };
+  if (front) row(front); else none();
+  shown.forEach((v, i) => { if (i || front) gap(gapText(between(i ? shown[i - 1] : front, v))); row(v); });
   if (hidden) {
     const last = shown[shown.length - 1], rest = vic.slice(RS_MAXV), same = rest.filter(l => rsSame(it, l)).length;
     gap(`피해자 ${nf(hidden)}건 더 (같은 방향 ${nf(same)}건)${between(last, back) - hidden ? ` · 그 밖 다른 거래 ${nf(between(last, back) - hidden)}건` : ''}`);
@@ -82,10 +94,12 @@ function rsClosureText(it) {
 }
 // 그림 위 한 눈 요약: 같은 풀, 사이 거래 수, 되판 양 차이(참고), (Base) 추정 Flashblock 조각
 function rsFactsHtml(it) {
-  const f = it.legs[0], b = it.between, fb = it.flashblocks, vs = rsVictims(it);
-  const lines = [`<b>같은 풀</b> ${esc(rsTokName(it, f.token_in))} / ${esc(rsTokName(it, f.token_out))} · ${esc(RV_KIND[it.kind] || it.kind)} · 공격자는 앞·뒤 ${it.detected_by === 'eoa' ? '같은 보낸 주소' : '같은 호출 컨트랙트'}`,
-    `앞과 뒤 사이 거래 ${nf(b.transactions)}건 (피해자 ${nf(b.victims)} · 그 밖 ${nf(b.others)})`,
-    `<span id="rs-closure">앞에서 산 양과 되판 양 차이: ${rsClosureText(it)} <span class="muted" style="font-size:12px">· 참고 (라벨 기준 아님)</span></span>`];
+  const f = it.legs[0], b = it.between, fb = it.flashblocks, vs = rsVictims(it), front = rsFront(it), back = it.legs[it.legs.length - 1];
+  const after = back.tx_index - vs[vs.length - 1].tx_index - 1;
+  const lines = [`<b>같은 풀</b> ${esc(rsTokName(it, f.token_in))} / ${esc(rsTokName(it, f.token_out))} · ${esc(RV_KIND[it.kind] || it.kind)}${front ? ` · 공격자는 앞·뒤 ${it.detected_by === 'eoa' ? '같은 보낸 주소' : '같은 호출 컨트랙트'}` : ''}`,
+    b ? `앞과 뒤 사이 거래 ${nf(b.transactions)}건 (피해자 ${nf(b.victims)} · 그 밖 ${nf(b.others)})`
+      : `앞 거래 없음 (${RS_NO_FRONT}) · 뒤 거래는 피해자 ${after ? `${nf(after)}건 뒤` : '바로 다음 거래'}`];
+  if (it.closure != null) lines.push(`<span id="rs-closure">앞에서 산 양과 되판 양 차이: ${rsClosureText(it)} <span class="muted" style="font-size:12px">· 참고 (라벨 기준 아님)</span></span>`);
   if (fb) {
     const sameSeg = fb.victims.filter(v => v === fb.front).length;
     const why = sameSeg ? `피해자 ${nf(vs.length)}건 중 ${nf(sameSeg)}건이 앞과 같은 조각` : `앞이 모든 피해자보다 이른 조각 (피해자를 볼 수 없던 때)`;
@@ -96,6 +110,7 @@ function rsFactsHtml(it) {
 // 손익 (참고, 라벨 기준 아님): 76-review.js 의 점선 요약 상자와 같은 모양.
 // 풀에 ETH 가 없어 시작 토큰을 ETH 로 환산한 건(p.eth)은 가스 뺀 값을 ETH 로 보인다 (환산 근거는 마우스를 올리면)
 function rsProfitHtml(it) {
+  if (!it.profit) return '';   // 뒤 거래만 있는 건: 손익 없음
   const p = it.profit, t = p.token, dec = t ? rsTok(it, t).decimals : null, sym = t ? esc(rsTokName(it, t)) : '', e = p.eth;
   const v = raw => raw == null ? '<span class="muted">환산 못 함</span>' : `${rsSigned(raw, dec)} ${sym}`;
   const ve = wei => `${rsSigned(wei, 18)} ETH <span class="muted" title="${esc(e.basis)}">(ETH 로 환산)</span>`;
@@ -105,12 +120,13 @@ function rsProfitHtml(it) {
   else if (t && p.payout_wei && BigInt(p.payout_wei) > 0n && e && e.net_after_payout_wei != null) rows.push(['밖으로 보낸 ETH 까지 뺀 값', ve(e.net_after_payout_wei)]);
   return `<div id="rs-profit" style="margin-top:10px;padding:6px 10px;border:1px dashed ${RV_TONE.dim};border-radius:7px;background:#F6F7F9;font-size:12px;line-height:1.7"><div class="muted">공격자 손익 · 참고 (라벨 기준 아님)</div>${rows.map(([k, s]) => `<div><span style="color:#738091">${k}</span> <b>${s}</b></div>`).join('')}</div>`;
 }
-// 근거 8개 표 (접힘): 이름, 상태, 무엇을 보는지, 판정기 원문
+// 근거 표 (접힘, 후보는 8개): 이름, 상태, 무엇을 보는지, 판정기 원문. 앞 거래가 없는 건은 되팖 근거 하나만
 function rsGatesHtml(it) {
-  return `<details id="rs-gates" style="margin-top:10px"><summary class="muted" style="font-size:12.5px;cursor:pointer">근거 8개 보기</summary><table class="rules" style="margin-top:6px">${it.suggestion.gates.map(g => {
+  const gs = it.suggestion.gates, rest = rsFront(it) ? '' : '<div class="muted" style="font-size:12px;margin-top:6px">앞 거래가 없어 나머지 근거는 따지지 않았습니다</div>';
+  return `<details id="rs-gates" style="margin-top:10px"><summary class="muted" style="font-size:12.5px;cursor:pointer">근거 ${nf(gs.length)}개 보기</summary><table class="rules" style="margin-top:6px">${gs.map(g => {
     const st = DE_GATE_ST[g.status] || [g.status, ''], [nm, what] = RS_GATE[g.id] || [g.id, ''];
     return `<tr style="cursor:default"><td class="nm" style="width:120px;padding-right:10px">${esc(nm)}</td><td><span class="flag ${st[1]}" style="font-size:12px;padding:1px 8px">${esc(st[0])}</span> <span style="font-size:12.5px">${esc(what)}</span><div class="muted mono" style="font-size:11px;overflow-wrap:anywhere">${esc(g.detail)}</div></td></tr>`;
-  }).join('')}</table></details>`;
+  }).join('')}</table>${rest}</details>`;
 }
 // 판정기의 제안 + 순서 그림 (카드 하나, 76-review.js rvSuggestHtml 과 같은 틀). 라벨을 미리 고르지는 않는다
 function rsSuggestHtml(it) {
@@ -122,11 +138,11 @@ function rsSuggestHtml(it) {
       + (packed ? chip(DE_GATE_ST.pending[1], pend.map(gname).join(', '), `확인 못 한 근거 ${pend.length}개`) : '')
       + (met.length ? chip(DE_GATE_ST.met[1], met.map(gname).join(', '), `충족 ${met.length}개`) : '');
   const notMet = sg.gates.filter(g => g.status === 'not_met').map(gname);
-  const sum = sg.status === 'not_sandwich' ? `<b>이유</b>: ${esc(notMet.join(', '))} 미충족` : sg.status === 'sandwich_unprofitable' ? '모양은 맞고, 공격자가 손해를 봤습니다'
+  const sum = sg.status === 'not_sandwich' ? (rsFront(it) ? `<b>이유</b>: ${esc(notMet.join(', '))} 미충족` : `<b>이유</b>: ${esc(RS_NO_FRONT)}`) : sg.status === 'sandwich_unprofitable' ? '모양은 맞고, 공격자가 손해를 봤습니다'
     : sg.status === 'sandwich_profit_unknown' ? '모양은 맞고, 공격자 손익은 계산하지 못했습니다' : '';
   return `<section class="pn" style="margin-top:16px" id="rv-suggest" aria-label="판정기의 제안"><div class="pn-b" style="padding-top:14px">
     <div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px"><b style="font-size:17px">${hold ? '제안 없음' : `제안: ${esc(name)}`}</b>${hold ? '<span class="muted" style="font-size:12.5px">판정기가 판단하지 못한 후보입니다</span>' : sum ? `<span style="font-size:13.5px;color:var(--ink2)">${sum}</span>` : ''}</div>
-    ${hold ? '<div style="height:10px"></div>' : `<div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0 10px" aria-label="근거 8개"><span class="muted" style="font-size:12px">근거</span>${chips}</div>`}
+    ${hold ? '<div style="height:10px"></div>' : `<div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0 10px" aria-label="근거 ${nf(sg.gates.length)}개"><span class="muted" style="font-size:12px">근거</span>${chips}</div>`}
     ${rsFactsHtml(it)}<div id="rv-graph">${rsSeqHtml(it)}</div>${rsProfitHtml(it)}${rsGatesHtml(it)}</div></section>`;
 }
 
@@ -161,7 +177,7 @@ function rsFormHtml(it, f) {
       <div class="muted" style="font-size:12px;margin-top:6px">기준 <span class="mono">docs/LABEL_GUIDE_SANDWICH.md</span> · ${esc(RS.guide_version)}</div>
       <ol style="margin:6px 0 0;padding-left:18px;font-size:13px;line-height:1.7"><li>앞에서 산다: 공격자가 피해자보다 먼저, 같은 풀에서 X 를 내고 Y 를 받았다.</li><li>피해자가 같은 방향: 공격자가 아닌 쪽이 같은 풀에서 같은 방향으로 거래했다.</li>
       <li>뒤에서 되판다: 같은 공격자가 피해자 뒤에 앞에서 산 Y 를 거의 그대로 X 로 되팔았다.</li><li>끼어든 순서: 공격자가 피해자 거래를 보고 그 앞에 끼어들 수 있었던 순서다.</li></ol>
-      <p class="note">공격자가 돈을 벌었는지는 기준이 아닙니다. 모양과 순서가 맞으면 손해여도 샌드위치입니다. 이더리움은 대기 거래가 공개돼 끼어들 수 있습니다. Base 는 대기 거래가 보이지 않아 끼어들기 어렵고, 앞 거래가 모든 피해자보다 이른 조각(Flashblock)에 있으면 피해자를 볼 수 없던 때입니다. 확신이 없으면 판단 불가로 두고 이유를 씁니다.</p></details></div></div></section>`;
+      <p class="note">공격자가 돈을 벌었는지는 기준이 아닙니다. 모양과 순서가 맞으면 손해여도 샌드위치입니다. 이더리움은 대기 거래가 공개돼 끼어들 수 있습니다.${rsChains().includes('base') ? ' Base 는 대기 거래가 보이지 않아 끼어들기 어렵고, 앞 거래가 모든 피해자보다 이른 조각(Flashblock)에 있으면 피해자를 볼 수 없던 때입니다.' : ''} 확신이 없으면 판단 불가로 두고 이유를 씁니다.</p></details></div></div></section>`;
 }
 function rsSavedHtml(it, rec, me) {
   const who = me !== undefined && rec.labeler && rec.labeler !== me ? `저장한 라벨 (${esc(rec.labeler)})` : '내 라벨';
@@ -179,7 +195,7 @@ function rsTxHtml(it) {
   return `<details class="rules-d" id="rv-tx" aria-label="후보 원문" style="margin:12px 4px 0"><summary>자세히 보기 (거래 ${nf(it.legs.length)}건 · 주소)</summary>
     ${sec('후보 요약', kv([['체인 · 블록', `${RS_CHAIN[it.chain][0]} · <a href="${rsScan(it.chain, 'block', it.block)}" target="_blank" rel="noopener">#${nf(it.block)}</a>`],
       ['풀', `${rsAddr(it, it.market)} <span class="muted" style="font-size:12px">${esc(RV_KIND[it.kind] || it.kind)}</span>${it.pool ? `<div class="mono muted" style="font-size:11px;word-break:break-all">풀 id ${esc(it.pool)}</div>` : ''}`],
-      ['되판 비율', `<span class="mono">${esc(it.closure.slice(0, 12))}</span> <span class="muted" style="font-size:12px">뒤에서 판 양 / 앞에서 산 양</span>`],
+      ...(it.closure != null ? [['되판 비율', `<span class="mono">${esc(it.closure.slice(0, 12))}</span> <span class="muted" style="font-size:12px">뒤에서 판 양 / 앞에서 산 양</span>`]] : [['앞 거래', `<span class="muted">${esc(RS_NO_FRONT)}</span>`]]),
       ['검토 번호', `${esc(it.id)} <span class="muted mono" style="font-size:11px">${esc(it.case)}</span>`]]))}
     ${sec(`거래 ${nf(it.legs.length)}건 (블록 안 순서)`, `<div class="xscroll"><table class="tbl" style="font-size:12.5px"><thead><tr><th>역할</th><th>순번</th><th>거래</th><th>보낸 EOA</th><th>호출 컨트랙트</th><th>낸 것</th><th>받은 것</th></tr></thead><tbody>${rows}</tbody></table></div>`)}</details>`;
 }
@@ -220,17 +236,18 @@ function rsItemHtml(it, s) {
   return head + rsSuggestHtml(it) + (rec ? rsSavedHtml(it, rec) : srv ? rsSavedHtml(it, srv, s.name) : rsFormHtml(it, s.drafts[it.id] || { labeler: s.name })) + rvChatHtml(it) + rsTxHtml(it);
 }
 function rsListHtml(s) {
-  const done = RS.items.filter(it => rsIsSaved(it, s)).length, by = RS.sampling.by_chain;
+  const done = RS.items.filter(it => rsIsSaved(it, s)).length, by = RS.sampling.by_chain, chains = rsChains();
+  const where = chains.length === 1 ? `${RS_CHAIN[chains[0]][0]}만` : chains.map(ch => `${RS_CHAIN[ch][0]} ${nf(by[ch])}`).join(' · ');
   const inp = 'display:block;margin-top:4px;padding:7px 8px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:13px';
-  return `<div class="ahead"><div class="aid"><span class="dotic" style="width:48px;height:48px;border-radius:12px;font-size:20px;background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)">${icGrid}</span><div><h1>검토 · 라벨 남기기</h1><div class="sub">샌드위치 후보 ${nf(RS.n)}건 (이더리움 ${nf(by.eth)} · Base ${nf(by.base)}) · 후보마다 판정기의 제안을 보여 주고, 사람이 원문으로 모양과 순서를 확인합니다</div></div></div><div><span class="tag pending">${nf(done)}/${nf(RS.n)} 저장</span></div></div>${rvTabsHtml('review/sandwich')}
+  return `<div class="ahead"><div class="aid"><span class="dotic" style="width:48px;height:48px;border-radius:12px;font-size:20px;background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)">${icGrid}</span><div><h1>검토 · 라벨 남기기</h1><div class="sub">샌드위치 검토 ${nf(RS.n)}건 (${where}) · 건마다 판정기의 제안을 보여 주고, 사람이 원문으로 모양과 순서를 확인합니다</div></div></div><div><span class="tag pending">${nf(done)}/${nf(RS.n)} 저장</span></div></div>${rvTabsHtml('review/sandwich')}
   <section class="pn" style="margin-top:16px"><div class="pn-h"><h3>사용 순서</h3><p>모양과 순서만 봅니다</p></div><div class="pn-b"><ol style="margin:0;padding-left:18px;font-size:13.5px;line-height:1.7">
     <li id="rv-step1">${rvStep1(rvServer)}</li>
-    <li>후보를 열어 맨 위의 <b>판정기의 제안</b>과 순서 그림(앞 거래 → 피해자 → 뒤 거래)을 보고, 필요하면 원문(이더리움 Etherscan, Base Basescan)으로 확인합니다.</li>
+    <li>건을 열어 맨 위의 <b>판정기의 제안</b>과 순서 그림(앞 거래 → 피해자 → 뒤 거래)을 보고, 필요하면 원문(${chains.map(ch => `${RS_CHAIN[ch][0]} ${RS_CHAIN[ch][1]}`).join(', ')})으로 확인합니다. 판정기가 샌드위치가 아니라고 본 건도 섞여 있습니다.</li>
     <li>라벨 하나를 골라 <b>저장</b>합니다. 모양과 순서만 봅니다. 공격자가 손해를 봤어도 모양이 맞으면 샌드위치입니다. 저장한 라벨은 고치지 않습니다(기준 ${esc(RS.guide_version)}).</li></ol>
     <div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:12px;font-size:12.5px;color:var(--ink3)"><label>검토자 이름<input id="rv-who" maxlength="${RV_NAME_MAX}" value="${esc(s.name)}" style="width:200px;${inp}"></label>
       <label id="rv-token-label"${rvServer && rvServer.open ? ' hidden' : ''}>검토 토큰 (저장하지 않음)<input id="rv-token" type="password" autocomplete="off" value="${esc(rvToken)}" style="width:240px;${inp}"></label></div>
     <p class="note" id="rv-server">${esc(rvServerText(rvServer))}</p></div></section>
-  <section class="pn" style="margin-top:16px;overflow:hidden"><div class="pn-h" style="padding-bottom:10px"><h3>후보 ${nf(RS.n)}건</h3><p>체인·블록 순</p></div><div class="xscroll"><table class="tbl"><thead><tr><th>번호</th><th style="text-align:right">블록</th><th style="text-align:right">피해자</th><th>상태</th></tr></thead><tbody>${['eth', 'base'].map(ch => {
+  <section class="pn" style="margin-top:16px;overflow:hidden"><div class="pn-h" style="padding-bottom:10px"><h3>${nf(RS.n)}건</h3><p>${chains.length > 1 ? '체인·블록 순' : '블록 순'}</p></div><div class="xscroll"><table class="tbl"><thead><tr><th>번호</th><th style="text-align:right">블록</th><th style="text-align:right">피해자</th><th>상태</th></tr></thead><tbody>${chains.map(ch => {
       const l = RS.items.filter(it => it.chain === ch);
       return `<tr><td colspan="4" style="background:var(--bg2,#F6F7F9);font-size:12.5px"><b>${RS_CHAIN[ch][0]}</b> ${nf(l.length)}건</td></tr>`
         + l.map(it => `<tr class="row" data-href="#/review/sandwich/${it.n}"><td><b>${esc(it.n)}</b></td><td class="num" style="text-align:right">${nf(it.block)}</td><td class="num" style="text-align:right">${nf(rsVictims(it).length)}</td><td>${esc(rsState(it, s))}</td></tr>`).join('');

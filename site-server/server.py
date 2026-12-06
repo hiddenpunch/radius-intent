@@ -639,7 +639,8 @@ def chat_summary(it, sg, tokens):
 
 
 def chat_sandwich_summary(it, tokens):
-    """샌드위치 후보 한 건을 사람이 읽는 글로 (풀, 블록 안 순서대로 거래마다 방향과 수량, 사이 거래 수, Base 조각, 판정기 제안·근거 8개, 참고 손익)."""
+    """샌드위치 후보 한 건을 사람이 읽는 글로 (풀, 블록 안 순서대로 거래마다 방향과 수량, 사이 거래 수, Base 조각, 판정기 제안·근거, 참고 손익).
+    뒤 거래만 있는 건(앞 거래 없음)은 between·closure·profit 이 null 이라 그 줄 대신 앞 거래가 없다고 적는다."""
     tk = tokens.get(it["chain"]) or {}
 
     def tok(a):
@@ -647,10 +648,12 @@ def chat_sandwich_summary(it, tokens):
 
     def amt(raw, a):
         return f"{chat_units(raw, (tk.get(a) or {}).get('decimals'))} {tok(a)}"
-    sg, b, fb, pf = it["suggestion"], it["between"], it.get("flashblocks"), it["profit"]
+    sg, b, fb, pf = it["suggestion"], it.get("between"), it.get("flashblocks"), it.get("profit")
+    front = any(x["role"] == "front" for x in it["legs"])
     lines = [f"샌드위치 후보 {it['id']} ({it['n']}) · 체인 {'이더리움' if it['chain'] == 'eth' else 'Base'} · 블록 {it['block']}",
              f"풀: {it['market']} ({it['kind']})" + (f" · V4 풀 id {it['pool']}" if it.get("pool") else ""),
-             f"공격자 확인 방식: {'같은 보낸 EOA' if it['detected_by'] == 'eoa' else '같은 호출 컨트랙트'}",
+             f"공격자 확인 방식: {'같은 보낸 EOA' if it['detected_by'] == 'eoa' else '같은 호출 컨트랙트'}" if front
+             else "앞 거래: 없음 (피해자 앞에 같은 공격자의 거래가 없음. 피해자 바로 뒤에 다른 쪽이 반대 방향으로 거래한 건)",
              "", "블록 안 순서 (거래 순번 순):"]
     k = 0
     for x in it["legs"]:
@@ -658,13 +661,18 @@ def chat_sandwich_summary(it, tokens):
         name = CHAT_SW_ROLE[x["role"]] + (f" {k}" if x["role"] == "victim" else "")
         lines.append(f"- {name} · 순번 {x['tx_index']} · 해시 {x['tx']} · 보낸 EOA {x['eoa']} · 호출 컨트랙트 {x['contract']} · "
                      f"{amt(x['raw_in'], x['token_in'])} 내고 {amt(x['raw_out'], x['token_out'])} 받음")
-    lines += [f"앞과 뒤 사이 거래 {b['transactions']}건 (피해자 {b['victims']}건, 그 밖 {b['others']}건)",
-              f"되판 비율 (뒤에서 판 양 / 앞에서 산 양): {it['closure']}"]
+    if b:
+        lines.append(f"앞과 뒤 사이 거래 {b['transactions']}건 (피해자 {b['victims']}건, 그 밖 {b['others']}건)")
+    if it.get("closure") is not None:
+        lines.append(f"되판 비율 (뒤에서 판 양 / 앞에서 산 양): {it['closure']}")
     if fb:
         lines.append(f"추정 Flashblock 조각: 앞 {fb['front']} · 피해자 {fb['victims']} · 뒤 {fb['back']} (블록 조각 수 {fb['block']})")
     lines += ["", "판정기 제안: " + CHAT_SW_STATUS.get(sg["status"], sg["status"]),
-              "근거 8개: " + ", ".join(f"{CHAT_SW_GATE.get(g['id'], g['id'])} {CHAT_SW_ST.get(g['status'], g['status'])} ({g['detail']})"
+              f"근거 {len(sg['gates'])}개: " + ", ".join(f"{CHAT_SW_GATE.get(g['id'], g['id'])} {CHAT_SW_ST.get(g['status'], g['status'])} ({g['detail']})"
                                      for g in sg["gates"])]
+    if not pf:
+        lines += ["", "손익: 없음 (앞 거래가 없어 계산하지 않음)"]
+        return "\n".join(lines)
     t = pf.get("token")
     v = lambda raw: "모름" if raw is None else (amt(raw, t) if t else f"{raw} (원시 단위, 토큰 확인 못 함)")
     lines += ["", "손익 (참고, 라벨 기준 아님. 시작 토큰 기준): "

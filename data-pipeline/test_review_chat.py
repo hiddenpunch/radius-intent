@@ -309,14 +309,24 @@ print(json.dumps({{"type": "result", "subtype": "success", "is_error": False, "r
             self.assertIn(want, prompt)
         self.assertEqual(self.ask({"id": "SW999", "question": "?"})[0], 404)
         self.assertEqual(len(calls), 1)
-        base = next(x for x in sw.values() if x["chain"] == "base")
-        self.assertEqual(self.ask({"id": base["id"], "question": "조각은?"})[0], 200)
-        self.assertIn("추정 Flashblock 조각", calls[-1][0])
+        # 지금 자료에는 Base 건이 없다. Base 건이 다시 들어오면 조각 줄이 붙는다 (같은 요약 함수)
+        self.assertFalse([x for x in sw.values() if x["chain"] == "base"])
+        base = dict(it, chain="base", flashblocks=dict(front=2, victims=[3], back=4, block=6))
+        self.assertIn("추정 Flashblock 조각: 앞 2 · 피해자 [3] · 뒤 4", server.chat_sandwich_summary(base, {}))
+        # 뒤 거래만 있는 건(앞 거래 없음): 사이 거래 수·되판 비율·손익 대신 앞 거래가 없다고 적는다
+        br = next(x for x in sw.values() if not any(l["role"] == "front" for l in x["legs"]))
+        self.assertEqual(self.ask({"id": br["id"], "question": "앞 거래가 있나요?"})[0], 200)
+        text = calls[-1][0]
+        for want in ("앞 거래: 없음 (피해자 앞에 같은 공격자의 거래가 없음", "피해자 1", "뒤 거래 (공격자)", "판정기 제안: 샌드위치 아님",
+                     "근거 1개: 앞에서 산 만큼 되팖 미충족", "손익: 없음", br["legs"][0]["tx"], br["legs"][1]["tx"]):
+            self.assertIn(want, text)
+        for unwanted in ("되판 비율", "앞과 뒤 사이 거래", "앞 거래 (공격자)", "None"):
+            self.assertNotIn(unwanted, text)
         # 손익 계산 못 한 샌드위치의 제안 이름, ETH 로 환산한 손익과 그 근거
         pu = next(x for x in sw.values() if x["suggestion"]["status"] == "sandwich_profit_unknown")
         self.assertEqual(self.ask({"id": pu["id"], "question": "?"})[0], 200)
         self.assertIn("판정기 제안: 샌드위치 (손익 계산 못 함, 모양은 맞음)", calls[-1][0])
-        pe = next(x for x in sw.values() if x["profit"]["eth"])
+        pe = next(x for x in sw.values() if x["profit"] and x["profit"]["eth"])
         self.assertEqual(self.ask({"id": pe["id"], "question": "?"})[0], 200)
         self.assertIn("ETH 로 환산한 가스 뺀 값", calls[-1][0])
         self.assertIn(pe["profit"]["eth"]["basis"], calls[-1][0])
