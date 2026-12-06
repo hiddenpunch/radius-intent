@@ -1,7 +1,8 @@
-/* Offline regression for #/review/sandwich (77-review-sandwich.js): list S01~S91 apart from the 116 arbitrage items,
-   item screen (suggestion name, order picture front → victims → back, Etherscan/Basescan links, Flashblock line, profit as reference,
-   folded gates), sandwich label values, save body (set: sandwich, own guide version), server-saved state by id, and that the
-   arbitrage list keeps its numbers and is not redrawn over the sandwich page. */
+/* Offline regression for #/review/sandwich (77-review-sandwich.js): list S01~S68 (Ethereum only) apart from the 116 arbitrage items,
+   item screen (suggestion name, order picture front → victims → back, Etherscan links, profit as reference, folded gates),
+   back-run items without a front (placeholder row, reason, no closure/profit, no crash), Base-only lines hidden without Base items
+   and shown again for a synthetic Base item, sandwich label values, save body (set: sandwich, own guide version), server-saved
+   state by id, and that the arbitrage list keeps its numbers and is not redrawn over the sandwich page. */
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -10,12 +11,12 @@ const read = f => JSON.parse(fs.readFileSync(path.join(__dirname, f), 'utf8'));
 const review = read('review_items.json'), suggestions = read('review_suggestions.json'), sandwich = read('review_sandwich.json');
 const src = f => fs.readFileSync(path.join(__dirname, 'app/js', f), 'utf8');
 
-function context() {
+function context(sw = sandwich) {
   const els = {};
   const elem = id => els[id] || (els[id] = { id, value: '', checked: false, textContent: '', innerHTML: '', hidden: false, listeners: {}, addEventListener(ev, fn) { this.listeners[ev] = fn; } });
   const t = { els, elem, store: {}, replies: [], requests: [], savedReply: new Error('no server') };
   const ctx = {
-    D: { review: JSON.parse(JSON.stringify(review)), reviewSuggestions: suggestions, reviewSandwich: sandwich },
+    D: { review: JSON.parse(JSON.stringify(review)), reviewSuggestions: suggestions, reviewSandwich: sw },
     esc: s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`), short: s => s.slice(0, 6) + '…' + s.slice(-4),
     scanTx: s => `https://basescan.org/tx/${s}`, scanAddr: s => `https://basescan.org/address/${s}`, nf: v => Number(v).toLocaleString('ko-KR'), icTx: '', icGrid: '',
     toast: () => {}, location: { protocol: 'https:', hash: '' }, document: { title: '' }, $: s => elem(s), $$: () => [],
@@ -34,22 +35,28 @@ function context() {
 const text = h => h.replace(/<[^>]+>/g, '');
 const tick = () => new Promise(r => setTimeout(r, 0));
 const items = sandwich.items, byStatus = st => items.find(x => x.suggestion.status === st);
+const isBackrun = x => !x.legs.some(l => l.role === 'front');
 
 (async () => {
   const t = context(), { run, main } = t;
   t.ctx.location.hash = '#/review/sandwich';
 
-  // 목록: 91건, 체인별 묶음, 탭(샌드위치가 선택됨), 아비트라지와 섞이지 않는다
+  // 목록: 68건(이더리움만), 블록 순, 탭(샌드위치가 선택됨), 아비트라지와 섞이지 않는다. Base 묶음·Basescan 은 없다
   run('renderReviewSandwich(null)');
   const rows = [...main.innerHTML.matchAll(/data-href="#\/review\/sandwich\/(S\d+)"/g)].map(m => m[1]);
   assert.deepEqual(rows, items.map(x => x.n));
-  assert.equal(rows.length, 91);
+  assert.equal(rows.length, 68);
   assert(!/data-href="#\/review\/R\d+"/.test(main.innerHTML));
   const lt = text(main.innerHTML);
-  assert(lt.includes('0/91 저장') && lt.includes('이더리움 53건') && lt.includes('Base 38건') && lt.includes('sandwich-guide-v1'));
-  assert(main.innerHTML.includes('data-tab="#/review/sandwich" class="on"') && main.innerHTML.includes('data-tab="#/review"') && lt.includes('아비트라지 116건') && lt.includes('샌드위치 91건'));
-  assert(main.innerHTML.indexOf('이더리움</b>') < main.innerHTML.indexOf('data-href') && main.innerHTML.indexOf('Base</b>') > main.innerHTML.indexOf('data-href="#/review/sandwich/S53"'));
+  assert(lt.includes('0/68 저장') && lt.includes('샌드위치 검토 68건 (이더리움만)') && lt.includes('이더리움 68건') && lt.includes('블록 순') && lt.includes('sandwich-guide-v1'));
+  assert(main.innerHTML.includes('data-tab="#/review/sandwich" class="on"') && main.innerHTML.includes('data-tab="#/review"') && lt.includes('아비트라지 116건') && lt.includes('샌드위치 68건'));
+  assert(!main.innerHTML.includes('Base</b>') && !lt.includes('Basescan') && lt.includes('원문(이더리움 Etherscan)'));
   for (const w of ['정답', '정밀도', '정확도']) assert(!lt.includes(w), w);
+  // 뒤 거래만 있는 15건은 블록 순으로 후보 사이에 섞여 있다 (끝에 몰리지 않음)
+  const negIdx = items.map((x, i) => isBackrun(x) ? i : -1).filter(i => i >= 0);
+  assert.equal(negIdx.length, 15);
+  assert(negIdx[0] < 10 && negIdx.join() !== Array.from({ length: 15 }, (_, i) => 53 + i).join());
+  assert.deepEqual(items.map(x => x.block), [...items.map(x => x.block)].sort((a, b) => a - b));
 
   // 아비트라지 목록: 번호·건수 그대로, 탭만 더해진다
   run('renderReview(null)');
@@ -74,26 +81,66 @@ const items = sandwich.items, byStatus = st => items.find(x => x.suggestion.stat
   assert(h.includes('value="sandwich"') && h.includes('value="not_sandwich"') && h.includes('value="unclear"') && !h.includes('checked') && !h.includes('arbitrage"'));
   assert(h.indexOf('id="rv-suggest"') < h.indexOf('id="rv-form"') && h.indexOf('id="rv-form"') < h.indexOf('id="rv-tx"'));
   assert(h.includes('<details class="rules-d" id="rv-tx"'));   // 주소·순번 표는 접혀 있다
+  // 되판 양 차이: 참고 한 줄 (라벨 기준 아님). 0.01% 이하는 '정확히 되팖'
+  assert(Math.abs(Number(e.closure) - 1) <= 1e-4 && ht.includes('앞에서 산 양과 되판 양 차이: ') && ht.includes('(정확히 되팖) · 참고 (라벨 기준 아님)'));
+  assert(ht.includes('차이 10% 안') && !ht.includes('1만분의 1'));
+
+  // sandwich-v4: 되판 양이 1.8% 달라도 되팖 근거는 충족. 모양은 모두 충족이고 스왑 해석 확인만 판단 불가라 손익 계산 못 함 (S02, 이더리움)
+  const s02 = items.find(x => x.n === 'S02');
+  assert.equal(sandwich.verifier, 'sandwich-v4');
+  assert.equal(s02.suggestion.gates.find(g => g.id === 'closed_round_trip').status, 'met');
+  run(`renderReviewSandwich('S02')`);
+  ht = text(main.innerHTML);
+  assert(ht.includes('앞에서 산 양과 되판 양 차이: 1.8% · 참고 (라벨 기준 아님)') && !ht.includes('정확히 되팖') && ht.includes('제안: 샌드위치 (손익 계산 못 함)'));
+  for (const w of ['정답', '정밀도', '정확도']) assert(!ht.includes(w), w);
+  assert.equal(run(`rsClosureText({ closure: '1.0001' })`), '0.01% 이하 (정확히 되팖)');
+  assert.equal(run(`rsClosureText({ closure: '1' })`), '0% (정확히 되팖)');
+  assert.equal(run(`rsClosureText({ closure: '0.9' })`), '10%');
+  assert.equal(run(`rsClosureText({ closure: '1.00011' })`), '0.011%');
 
   // 판정기 상태 이름: 손해인 샌드위치, 보류, 아님
   run(`renderReviewSandwich('${byStatus('sandwich_unprofitable').n}')`);
   assert(text(main.innerHTML).includes('제안: 샌드위치 + 공격자 손해') && text(main.innerHTML).includes('모양은 맞고'));
-  run(`renderReviewSandwich('${byStatus('hold').n}')`);
-  assert(text(main.innerHTML).includes('제안 없음') && text(main.innerHTML).includes('판정기가 판단하지 못한 후보입니다'));
-  run(`renderReviewSandwich('${byStatus('not_sandwich').n}')`);
-  assert(text(main.innerHTML).includes('제안: 샌드위치 아님') && text(main.innerHTML).includes('이유'));
+  assert(!byStatus('hold'));   // 이더리움 후보에는 보류가 없다 (보류 화면은 아래 Base 건으로 본다)
+  // 모양은 모두 충족, 손익 근거만 판단 불가: 샌드위치 (손익 계산 못 함). 보류(제안 없음)는 모양 근거가 판단 불가인 건만
+  assert(sandwich.statuses.includes('sandwich_profit_unknown'));
+  const pu = byStatus('sandwich_profit_unknown');
+  run(`renderReviewSandwich('${pu.n}')`);
+  ht = text(main.innerHTML);
+  assert(ht.includes('제안: 샌드위치 (손익 계산 못 함)') && ht.includes('모양은 맞고, 공격자 손익은 계산하지 못했습니다') && !ht.includes('제안 없음'));
+  const SHAPE = ['closed_round_trip', 'victim_same_direction', 'attacker_identity', 'victim_distinct', 'ordering_feasible'];
+  for (const x of items) {
+    const shapeMet = x.suggestion.gates.filter(g => SHAPE.includes(g.id)).every(g => g.status === 'met');
+    if (x.suggestion.status === 'sandwich_profit_unknown') assert(shapeMet, x.n);
+    if (x.suggestion.status === 'hold') assert(!shapeMet, x.n);
+  }
+  // 풀에 ETH 가 없는 건: 시작 토큰을 ETH 로 환산해 가스 뺀 값을 ETH 로 보인다 (환산 근거는 title)
+  const pe = items.find(x => x.profit && x.profit.eth && x.profit.net_raw == null);
+  run(`renderReviewSandwich('${pe.n}')`);
+  ht = text(main.innerHTML);
+  assert(ht.includes('(ETH 로 환산)') && main.innerHTML.includes(`title="${t.ctx.esc(pe.profit.eth.basis)}"`), pe.n);
+  // Base 줄은 Base 건이 없으면 보이지 않는다 (상세의 Flashblock 줄·순서 그림의 조각·라벨 설명의 Base 문장)
+  assert(!ht.includes('Flashblock') && !main.innerHTML.includes('· 조각 ') && !ht.includes('Base 는 대기 거래'));
 
-  // Base 건: Basescan 링크, 추정 Flashblock 조각, 피해자가 많으면 3건만 그리고 나머지는 한 줄
-  const b = items.find(x => x.chain === 'base' && x.legs.length > 6);
-  run(`renderReviewSandwich('${b.n}')`);
+  // 뒤 거래만 있는 건: 제안 아님(이유: 앞 거래 없음), 순서 그림은 '앞 거래 없음' 자리 → 피해자 → 뒤, Etherscan 링크,
+  // 되판 양 차이·손익 상자 없음, 근거 1개, '자세히 보기' 표에도 앞 거래 없음. undefined·NaN·null 글자가 나오지 않는다
+  const br = items.find(isBackrun);
+  assert.equal(byStatus('not_sandwich'), br);
+  run(`renderReviewSandwich('${br.n}')`);
   h = main.innerHTML; ht = text(h);
-  assert(h.includes(`https://basescan.org/tx/${b.legs[0].tx}`) && !h.includes('etherscan.io'));
-  assert(ht.includes('추정 Flashblock 조각:') && h.includes('· 조각 '));
-  assert(ht.includes(`피해자 ${b.legs.length - 2 - 3}건 더`) && !h.slice(0, h.indexOf('id="rv-tx"')).includes('피해자 4 ·'));
-  for (const l of b.legs) assert(h.includes(l.tx), l.tx);   // 숨긴 피해자도 '자세히 보기' 표에는 있다
-  const early = items.find(x => x.chain === 'base' && x.flashblocks.victims.every(v => v > x.flashblocks.front) && x.flashblocks.block <= 10);
-  run(`renderReviewSandwich('${early.n}')`);
-  assert(text(main.innerHTML).includes('앞이 모든 피해자보다 이른 조각'));
+  assert(ht.includes('제안: 샌드위치 아님') && ht.includes('이유: 피해자 앞에 같은 공격자의 거래가 없음'));
+  const jN = h.indexOf('앞 거래 없음'), jV = h.indexOf('피해자 1'), jB = h.indexOf('뒤 거래 · 공격자');
+  assert(jN > 0 && jN < jV && jV < jB, 'backrun order');
+  assert(!h.includes('앞 거래 · 공격자') && !ht.includes('피해자 1 · 같은 방향') && !ht.includes('피해자 1 · 다른 방향'));
+  for (const l of br.legs) assert(h.includes(`https://etherscan.io/tx/${l.tx}`), l.tx);
+  assert(!h.includes('basescan.org') && h.includes(`https://etherscan.io/block/${br.block}`));
+  assert(ht.includes('앞 거래 없음 (피해자 앞에 같은 공격자의 거래가 없음) · 뒤 거래는 피해자 바로 다음 거래'));
+  assert(!h.includes('id="rs-closure"') && !h.includes('id="rs-profit"') && !ht.includes('되판 비율') && !ht.includes('공격자는 앞·뒤'));
+  assert(ht.includes('앞에서 산 만큼 되팖 · 미충족') && ht.includes('근거 1개 보기') && ht.includes('나머지 근거는 따지지 않았습니다'));
+  assert(h.includes('<details class="rules-d" id="rv-tx"') && ht.includes('자세히 보기 (거래 2건'));
+  assert(h.includes('value="not_sandwich"') && !h.includes('checked'));
+  for (const w of ['undefined', 'NaN', 'null']) assert(!ht.includes(w), w);
+  for (const x of items.filter(isBackrun)) { run(`renderReviewSandwich('${x.n}')`); assert(text(main.innerHTML).includes('제안: 샌드위치 아님'), x.n); }
 
   // 비공개 주소는 가린 글자로만 (링크 없음)
   const masked = items.find(x => JSON.stringify(x.legs).includes('…'));
@@ -131,9 +178,19 @@ const items = sandwich.items, byStatus = st => items.find(x => x.suggestion.stat
   run(`renderReviewSandwich('${e.n}')`);
   assert(main.innerHTML.includes('id="rv-saved"') && text(main.innerHTML).includes('내 라벨샌드위치') && !main.innerHTML.includes('id="rv-form"'));
 
+  // 뒤 거래만 있는 건 저장: 앞 거래가 없어 첫 거래(피해자) 해시를 싣는다 (서버 저장 상태도 같은 해시로 맞춘다)
+  t.ctx.location.hash = '#/review/sandwich';
+  run(`renderReviewSandwich('${br.n}')`);
+  t.elem('input[name="rv-label"]:checked').value = 'not_sandwich';
+  t.replies.push([201, { ok: true, record_id: 'r-2', reviewed_at: '2026-12-07T09:00:00Z' }]);
+  run(`rsSend(RS.items.find(x => x.n === '${br.n}'))`);
+  await tick(); await tick();
+  assert.deepEqual(JSON.parse(posts()[1][1].body), { set: 'sandwich', id: br.id, tx_hash: br.legs[0].tx, label: 'not_sandwich', liquidation: 0, flash_loan: 0, note: '', labeler: '정', guide_version: 'sandwich-guide-v1' });
+  assert.equal(br.legs[0].role, 'victim');
+
   // AI 질문: 켜져 있으면 같은 접힌 칸이 저장 칸 아래·자세히 보기 위에 (id 는 SW###)
   run('rvChat = { enabled: true }');
-  run(`renderReviewSandwich('${byStatus('hold').n}')`);
+  run(`renderReviewSandwich('${items.find(x => isBackrun(x) && x !== br).n}')`);
   h = main.innerHTML;
   assert(h.indexOf('id="rv-form"') < h.indexOf('id="rv-chat"') && h.indexOf('id="rv-chat"') < h.indexOf('id="rv-tx"'));
 
@@ -147,7 +204,7 @@ const items = sandwich.items, byStatus = st => items.find(x => x.suggestion.stat
     u.run('renderReviewSandwich(null)');
     await tick(); await tick();
     const l = text(u.main.innerHTML);
-    assert(l.includes('저장됨 · 김') && !l.includes('다른 후보') && !l.includes('ARBNAME') && l.includes('1/91 저장'));
+    assert(l.includes('저장됨 · 김') && !l.includes('다른 후보') && !l.includes('ARBNAME') && l.includes('1/68 저장'));
     u.run(`renderReviewSandwich('${a0.n}')`);
     assert(u.main.innerHTML.includes('id="rv-saved"') && text(u.main.innerHTML).includes('저장한 라벨 (김)샌드위치'));
   }
@@ -163,6 +220,29 @@ const items = sandwich.items, byStatus = st => items.find(x => x.suggestion.stat
     u.run('renderReviewSandwich(null)');
     await tick(); await tick();
     assert(u.main.innerHTML.includes('data-href="#/review/sandwich/S01"') && !/data-href="#\/review\/R\d+"/.test(u.main.innerHTML));
+  }
+
+  // Base 건이 다시 들어오면(지금 자료에는 없음) Base 줄이 되살아난다: 목록의 Base 묶음, Basescan 링크, 추정 Flashblock 조각,
+  // 피해자가 많으면 3건만 그리고 나머지는 한 줄, 보류(제안 없음), 라벨 설명의 Base 문장
+  {
+    const sw = JSON.parse(JSON.stringify(sandwich)), base = JSON.parse(JSON.stringify(items.find(x => !isBackrun(x))));
+    const vic = base.legs[1];
+    base.legs = [base.legs[0], ...[1, 2, 3, 4, 5].map(k => ({ ...vic, tx_index: vic.tx_index + k - 1, tx: '0x' + String(k).repeat(64) })), { ...base.legs[2], tx_index: vic.tx_index + 5 }];
+    Object.assign(base, { n: 'S69', id: 'SW069', chain: 'base', block: 99, flashblocks: { front: 2, victims: [3, 3, 4, 4, 5], back: 6, block: 8 },
+      between: { transactions: 5, victims: 5, others: 0 }, suggestion: { ...base.suggestion, status: 'hold' } });
+    sw.items.push(base); sw.n = sw.items.length; sw.sampling.by_chain = { eth: 68, base: 1 };
+    const u = context(sw); u.ctx.location.hash = '#/review/sandwich';
+    u.run('renderReviewSandwich(null)');
+    const lh = u.main.innerHTML, l = text(lh);
+    assert(l.includes('샌드위치 검토 69건 (이더리움 68 · Base 1)') && l.includes('체인·블록 순') && l.includes('Base Basescan'));
+    assert(lh.indexOf('이더리움</b>') < lh.indexOf('data-href') && lh.indexOf('Base</b>') > lh.indexOf('data-href="#/review/sandwich/S68"'));
+    u.run(`renderReviewSandwich('S69')`);
+    const bh = u.main.innerHTML, bt = text(bh);
+    assert(bh.includes(`https://basescan.org/tx/${base.legs[0].tx}`) && !bh.includes('etherscan.io'));
+    assert(bt.includes('추정 Flashblock 조각:') && bh.includes('· 조각 ') && bt.includes('앞이 모든 피해자보다 이른 조각'));
+    assert(bt.includes('피해자 2건 더') && !bh.slice(0, bh.indexOf('id="rv-tx"')).includes('피해자 4 ·'));
+    for (const x of base.legs) assert(bh.includes(x.tx), x.tx);   // 숨긴 피해자도 '자세히 보기' 표에는 있다
+    assert(bt.includes('제안 없음') && bt.includes('판정기가 판단하지 못한 후보입니다') && bt.includes('Base 는 대기 거래가 보이지 않아'));
   }
 
   console.log('test_review_sandwich.js ok');

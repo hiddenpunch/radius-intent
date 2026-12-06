@@ -319,16 +319,19 @@ def candidate(**over):
 SENDERS = {A_BOT: {A_EOA}, V_APP: {V_EOA}}
 
 
-def statuses(c, chain="eth", senders=SENDERS):
-    return {k: g["status"] for k, g in sw.candidate_gates(c, chain, senders).items()}
+def statuses(c, chain="eth", senders=SENDERS, rules=sw.ALL_RULES):
+    return {k: g["status"] for k, g in sw.candidate_gates(c, chain, senders, rules).items()}
 
 
-def verdict(c, chain="eth", senders=SENDERS, rules=sw.ALL_V3_RULES):
-    return sw.decide(sw.candidate_gates(c, chain, senders), rules)
+def verdict(c, chain="eth", senders=SENDERS, rules=sw.ALL_RULES):
+    return sw.decide(sw.candidate_gates(c, chain, senders, rules), rules)
+
+
+V3_ON = sw.ALL_V3_RULES  # sandwich-v4 with loose_closure off
 
 
 class Gates(unittest.TestCase):
-    """sandwich-v3: named gates and statuses of one candidate, and the v2 decision with the rules off."""
+    """sandwich-v3/v4: named gates and statuses of one candidate, and the v2 decision with the rules off."""
 
     def test_clean_sandwich_is_validated(self):
         self.assertEqual(set(statuses(candidate()).values()), {"met"})
@@ -339,9 +342,10 @@ class Gates(unittest.TestCase):
         self.assertEqual([sw.closure_band(Fraction(x)) for x in ("1", "1.0001", "0.9999", "1.00011", "1.001", "0.999",
                                                                    "1.0011", "0.95")],
                          ["strict", "strict", "strict", "near", "near", "near", "loose", "loose"])
-        self.assertEqual(statuses(candidate(band="near"))["closed_round_trip"], "pending")
-        self.assertEqual(verdict(candidate(band="near")), "hold")
-        self.assertEqual(verdict(candidate(band="loose")), "not_sandwich")
+        # v3: only the strict band closes; the near band is pending
+        self.assertEqual(statuses(candidate(band="near"), rules=V3_ON)["closed_round_trip"], "pending")
+        self.assertEqual(verdict(candidate(band="near"), rules=V3_ON), "hold")
+        self.assertEqual(verdict(candidate(band="loose"), rules=V3_ON), "not_sandwich")
 
     def test_profit_after_gas(self):
         # gain <= 0: no pricing needed; shape and decoding met -> unprofitable
@@ -351,8 +355,9 @@ class Gates(unittest.TestCase):
         # gas eats the gain
         c = candidate(money=dict(candidate()["money"], net_raw="-1"))
         self.assertEqual((statuses(c)["profit_after_gas"], verdict(c)), ("not_met", "sandwich_unprofitable"))
-        # ... but with the decoding unconfirmed the loss may be a decoding artefact -> hold
-        self.assertEqual(verdict(dict(c, transfer_matches_swaps=False)), "hold")
+        # ... but with the decoding unconfirmed the loss may be a decoding artefact: profit unknown (v3: hold)
+        self.assertEqual(verdict(dict(c, transfer_matches_swaps=False)), sw.PROFIT_UNKNOWN)
+        self.assertEqual(verdict(dict(c, transfer_matches_swaps=False), rules=V3_ON), "hold")
         # ETH that left the group is deducted when measured
         paid = dict(candidate()["money"], payout_in_base="4", net_after_payout_raw="-1")
         self.assertEqual(statuses(candidate(money=paid, payout_check="measured"))["profit_after_gas"], "not_met")
@@ -363,13 +368,15 @@ class Gates(unittest.TestCase):
         unpriced = dict(candidate()["money"], net_raw=None, gas_basis="no ETH leg: gas not converted")
         self.assertEqual(statuses(candidate(money=unpriced))["profit_after_gas"], "pending")
         self.assertEqual(statuses(candidate(payout_check="cache_miss"))["profit_after_gas"], "pending")
-        self.assertEqual(verdict(candidate(money=unpriced)), "hold")
+        self.assertEqual(verdict(candidate(money=unpriced)), sw.PROFIT_UNKNOWN)
+        self.assertEqual(verdict(candidate(money=unpriced), rules=V3_ON), "hold")
 
     def test_swap_decoding(self):
         self.assertEqual(statuses(candidate(transfer_matches_swaps=False, transfer_delta_base="0"))["swap_decoding"],
                          "pending")
         self.assertEqual(statuses(candidate(transfer_matches_swaps=None, money=None))["swap_decoding"], "pending")
-        self.assertEqual(verdict(candidate(transfer_matches_swaps=False, transfer_delta_base="0")), "hold")
+        self.assertEqual(verdict(candidate(transfer_matches_swaps=False, transfer_delta_base="0")), sw.PROFIT_UNKNOWN)
+        self.assertEqual(verdict(candidate(transfer_matches_swaps=False, transfer_delta_base="0"), rules=V3_ON), "hold")
 
     def test_attacker_identity_by_contract(self):
         c = candidate(detected_by="contract", attacker=A_BOT, back=leg("b", 2, A_EOA2, A_BOT, TKN, WETH))
@@ -442,23 +449,145 @@ class Gates(unittest.TestCase):
         self.assertEqual(verdict(candidate(victim_touches={"v": [A_BOT]}), rules={"victim_distinct"}), "not_sandwich")
 
     def test_rule_names(self):
-        self.assertEqual(sw.v3_rules([""]), sw.ALL_V3_RULES)
-        self.assertEqual(sw.v3_rules(["all"]), frozenset())
-        self.assertEqual(sw.v3_rules(["O", "profit_after_gas"]), sw.ALL_V3_RULES - {"ordering_feasible", "profit_after_gas"})
+        self.assertEqual(sw.enabled_rules([""]), sw.ALL_RULES)
+        self.assertEqual(sw.enabled_rules(["all"]), frozenset())
+        self.assertEqual(sw.enabled_rules(["O", "profit_after_gas"]), sw.ALL_RULES - {"ordering_feasible", "profit_after_gas"})
+        self.assertEqual(sw.enabled_rules(["L", "T", "U"]), sw.ALL_V3_RULES)  # --disable-rules L,T,U: sandwich-v3
+        self.assertEqual(sw.enabled_rules(["loose_closure", "token_gain_eth", "profit_unknown"]), sw.ALL_V3_RULES)
+        self.assertEqual(sw.ALL_RULES - sw.ALL_V3_RULES, sw.ALL_V4_RULES)
+        self.assertEqual(sw.version(sw.ALL_RULES - {"loose_closure"}), "sandwich-v4")  # any v4 rule on: v4
+        self.assertEqual(sw.status_names(sw.ALL_RULES), sw.STATUSES)
+        self.assertEqual(sw.status_names(sw.ALL_V3_RULES), ("sandwich_validated", "sandwich_unprofitable", "hold",
+                                                            "not_sandwich"))
         with self.assertRaises(ValueError):
-            sw.v3_rules(["Z"])
-        self.assertEqual((sw.version(sw.ALL_V3_RULES), sw.version(frozenset())), ("sandwich-v3", "sandwich-v2"))
+            sw.enabled_rules(["Z"])
+        self.assertEqual((sw.version(sw.ALL_RULES), sw.version(sw.ALL_V3_RULES), sw.version(frozenset())),
+                         ("sandwich-v4", "sandwich-v3", "sandwich-v2"))
 
     def test_judge_and_summary(self):
-        rows = sw.judge([candidate(), candidate(band="near"), candidate(band="loose"), candidate(gain="0")], "eth", SENDERS)
+        rows = sw.judge([candidate(), candidate(band="near"), candidate(band="loose"), candidate(gain="0")], "eth", SENDERS,
+                        V3_ON)
         self.assertEqual([c["status"] for c in rows], ["sandwich_validated", "hold", "not_sandwich",
                                                        "sandwich_unprofitable"])
         self.assertEqual(rows[1]["reasons"], ["closed_round_trip:pending"])
-        s = sw.verifier_summary(rows, sw.ALL_V3_RULES)
+        s = sw.verifier_summary(rows, V3_ON)
         self.assertEqual(s["statuses"], dict(sandwich_validated=1, sandwich_unprofitable=1, hold=1, not_sandwich=1))
         self.assertEqual(s["without_v3_rules"]["statuses"], dict(sandwich_validated=1, sandwich_unprofitable=1, hold=0,
                                                                  not_sandwich=2))
         self.assertEqual(s["gate_status"]["closed_round_trip"], {"met": 2, "pending": 1, "not_met": 1})
+
+    def test_v4_closure_within_ten_percent(self):
+        """v4: closed_round_trip met within 1 +/- 10%, the detail telling exact (<= 1e-4) from the % difference."""
+        def closing(x):
+            return candidate(closure=x, band=sw.closure_band(Fraction(x)))
+        cases = {"1": ("met", "exact round trip"), "1.0001": ("met", "exact round trip"),
+                 "0.9999": ("met", "exact round trip"), "1.00011": ("met", "0.011% off 1"),
+                 "0.982": ("met", "1.8% off 1"), "1.018": ("met", "1.8% off 1"), "1.1": ("met", "10% off 1"),
+                 "0.9": ("met", "10% off 1"), "1.101": ("not_met", "10.1% off 1"), "0.899": ("not_met", "10.1% off 1")}
+        for x, (status, words) in cases.items():
+            g = sw.closure_gate(closing(x))
+            self.assertEqual(g["status"], status, x)
+            self.assertIn(words, g["detail"], x)
+            self.assertEqual("exact round trip" in g["detail"], abs(Fraction(x) - 1) <= sw.CLOSURE_TOLERANCE, x)
+        self.assertIn("reference only", sw.closure_gate(closing("1"))["detail"])
+        self.assertIn("did not sell", sw.closure_gate(closing("1.101"))["detail"])
+        # an otherwise clean candidate: v4 validates up to 10%, v3 only the strict band (near: hold, loose: not)
+        got = {x: (verdict(closing(x)), verdict(closing(x), rules=V3_ON)) for x in ("1.0001", "1.0005", "0.982", "1.1", "1.101")}
+        self.assertEqual(got, {"1.0001": ("sandwich_validated", "sandwich_validated"),
+                               "1.0005": ("sandwich_validated", "hold"),
+                               "0.982": ("sandwich_validated", "not_sandwich"),
+                               "1.1": ("sandwich_validated", "not_sandwich"),
+                               "1.101": ("not_sandwich", "not_sandwich")})
+        # no pending from this gate in v4
+        for x in ("1.0002", "1.0009", "0.999", "1.05"):
+            self.assertNotEqual(statuses(closing(x))["closed_round_trip"], "pending", x)
+
+    def test_v4_judged_rows_redecide_as_v3_and_v2(self):
+        """decide_as re-reads closed_round_trip: v4 gates -> the v3 run's statuses (loose_closure off) and v2's."""
+        rows = [candidate(), candidate(closure="1.0005", band="near"), candidate(closure="0.982", band="loose"),
+                candidate(closure="1.05", band="loose", gain="0"), candidate(closure="1.0005", band="near", gain="0")]
+        v4 = sw.judge([dict(c) for c in rows], "eth", SENDERS)
+        v3 = sw.judge([dict(c) for c in rows], "eth", SENDERS, V3_ON)
+        self.assertEqual([c["status"] for c in v4], ["sandwich_validated", "sandwich_validated", "sandwich_validated",
+                                                      "sandwich_unprofitable", "sandwich_unprofitable"])
+        self.assertEqual([c["status"] for c in v3], ["sandwich_validated", "hold", "not_sandwich", "not_sandwich",
+                                                      "hold"])
+        self.assertEqual([sw.decide_as(c, V3_ON) for c in v4], [c["status"] for c in v3])
+        self.assertEqual([c["gates"]["closed_round_trip"] for c in v3], [sw.closure_gate(c, V3_ON) for c in v4])
+        s = sw.verifier_summary(v4, sw.ALL_RULES)
+        self.assertEqual(s["statuses"], dict(sandwich_validated=3, sandwich_unprofitable=2, sandwich_profit_unknown=0,
+                                             hold=0, not_sandwich=0))
+        self.assertEqual(s["by_band"]["loose"], dict(sandwich_validated=1, sandwich_unprofitable=1,
+                                                     sandwich_profit_unknown=0, hold=0, not_sandwich=0))
+        self.assertEqual(s["gate_status"]["closed_round_trip"], {"met": 5})
+        # v2 counts are those of the v3 summary: strict & gain -> validated, the rest not closed
+        self.assertEqual(s["without_v3_rules"], sw.verifier_summary(v3, V3_ON)["without_v3_rules"])
+        self.assertEqual(s["without_v3_rules"]["statuses"], dict(sandwich_validated=1, sandwich_unprofitable=0, hold=0,
+                                                                 not_sandwich=4))
+
+    def test_v4_profit_unknown_status(self):
+        """Every shape gate met, only profit-side gates undecided: sandwich_profit_unknown; v3 (rule off): hold."""
+        no_rule = sw.ALL_RULES - {"profit_unknown"}
+        cases = {
+            "decoding unconfirmed": candidate(transfer_matches_swaps=False, transfer_delta_base="0"),
+            "unpriced": candidate(money=dict(candidate()["money"], net_raw=None, gas_basis="no ETH leg: gas not converted")),
+            "tokens not read": candidate(money=None, transfer_matches_swaps=None),
+            "payout not read": candidate(payout_check="cache_miss"),
+            "loss, decoding unconfirmed": candidate(gain="0", transfer_matches_swaps=False, transfer_delta_base="1"),
+        }
+        for name, c in cases.items():
+            self.assertEqual(verdict(c), sw.PROFIT_UNKNOWN, name)
+            self.assertEqual(verdict(c, rules=no_rule), "hold", name)
+        # a shape gate pending keeps hold, also with an undecided profit (Base ordering, crowded bot contract)
+        base_same = candidate(block_segments=10, transfer_matches_swaps=False, transfer_delta_base="0")
+        self.assertEqual(verdict(base_same, "base"), "hold")
+        crowd = {A_BOT: {f"0x{i:040x}" for i in range(sw.MAX_BOT_SENDERS + 1)}, V_APP: {V_EOA}}
+        self.assertEqual(verdict(candidate(detected_by="contract", attacker=A_BOT, money=None,
+                                           transfer_matches_swaps=None), senders=crowd), "hold")
+        # validated, unprofitable and not_sandwich are unchanged by the rule
+        self.assertEqual(verdict(candidate()), "sandwich_validated")
+        self.assertEqual(verdict(candidate(gain="0")), "sandwich_unprofitable")
+        self.assertEqual(verdict(candidate(victim_touches={"v": [A_BOT]}, money=None, transfer_matches_swaps=None)),
+                         "not_sandwich")
+        # with the swap_decoding rule off a loss is unprofitable even when the decoding is unconfirmed (as v3)
+        loss = candidate(gain="0", transfer_matches_swaps=False, transfer_delta_base="1")
+        self.assertEqual(verdict(loss, rules=sw.ALL_RULES - {"swap_decoding"}), "sandwich_unprofitable")
+
+    def test_token_gain_eth_gate(self):
+        """profit_after_gas reads gain_eth (gain priced in ETH) only with the rule token_gain_eth; the detail is in wei."""
+        unpriced = dict(candidate()["money"], net_raw=None, gas_basis="no ETH leg: gas not converted", gas_wei="2")
+        priced = dict(wei_per_raw="3", basis="front transaction's own swaps to WETH (log [7]), execution rate",
+                      source=dict(front_log_indices=[7], to=WETH), gain_wei="15", gas_wei="2", net_wei="13")
+        c = candidate(money=unpriced, gain_eth=priced)
+        g = sw.profit_gate(c)
+        self.assertEqual(g["status"], "met")
+        self.assertIn("gain 5 x 3 wei = 15 wei (front transaction's own swaps to WETH (log [7]), execution rate) - gas 2 "
+                      "= 13 (wei); payout not measurable", g["detail"])
+        self.assertEqual(verdict(c), "sandwich_validated")
+        # rule off: as v3, the gate does not read it (same detail as v3)
+        off = sw.ALL_RULES - {"token_gain_eth"}
+        self.assertEqual(sw.profit_gate(c, off), dict(sw.profit_gate(candidate(money=unpriced), V3_ON)))
+        self.assertEqual(sw.profit_gate(c, off)["detail"], "gas not converted: no ETH leg: gas not converted")
+        self.assertEqual(verdict(c, rules=V3_ON), "hold")
+        self.assertEqual(sw.decide_as(sw.judge([dict(c)], "eth", SENDERS)[0], V3_ON), "hold")
+        # gas eats the gain in wei -> unprofitable (decoding confirmed)
+        c = candidate(money=unpriced, gain_eth=dict(priced, net_wei="-1"))
+        self.assertEqual((sw.profit_gate(c)["status"], verdict(c)), ("not_met", "sandwich_unprofitable"))
+        # measured payout is subtracted; cache miss of the balances stays pending
+        c = candidate(money=unpriced, payout_check="measured",
+                      gain_eth=dict(priced, payout_wei="20", net_after_payout_wei="-7"))
+        g = sw.profit_gate(c)
+        self.assertEqual(g["status"], "not_met")
+        self.assertIn("- payout 20 = -7 (wei)", g["detail"])
+        self.assertEqual(sw.profit_gate(candidate(money=unpriced, payout_check="cache_miss", gain_eth=priced))["status"],
+                         "pending")
+        # not priced: pending with the reason
+        c = candidate(money=unpriced, gain_eth=dict(reason="no swap of the front transaction leads from the base "
+                                                           "token to WETH; no reference price for it"))
+        g = sw.profit_gate(c)
+        self.assertEqual(g["status"], "pending")
+        self.assertIn("gain not priced in ETH: no swap of the front transaction", g["detail"])
+        self.assertEqual(verdict(c), sw.PROFIT_UNKNOWN)
 
     def test_review_candidates_fixed_seed(self):
         rows = [dict(candidate(band=b, block=BLOCK + i, front=leg(f"f{i}", 0, A_EOA, A_BOT)),  # ids: run:block:logs
@@ -480,11 +609,81 @@ class Gates(unittest.TestCase):
         self.assertEqual(set(c["gates"]), set(sw.GATE_ORDER))
 
 
+USDT_ETH = "0xdac17f958d2ee523a2206206994597c13d831ec7"  # sandwich.REFERENCES["eth"]["stable"]
+ETH_WETH = "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+
+
+def real_leg(i, token_in, token_out, amount_in, amount_out, market=POOL):
+    return dict(log_index=i, market=market, token_in=token_in, token_out=token_out, amount_in=amount_in,
+                amount_out=amount_out)
+
+
+class PriceGain(unittest.TestCase):
+    """Rule token_gain_eth: a gain in a token whose pool has no ETH leg, priced in ETH like direct_evidence does."""
+
+    REF = sw.REFERENCES["eth"]
+    MONEY = dict(base_token=TKN, other_token="0x" + "5d" * 20, gain_raw="10", gas_wei="100", net_raw=None,
+                 payout_wei=None)
+
+    def test_front_transaction_swaps_to_weth(self):
+        """The front transaction also sold TKN for WETH (4 wei per TKN raw): its execution rate prices the gain."""
+        front = [real_leg(3, TKN, self.MONEY["other_token"], 1000, 50), real_leg(5, ETH_WETH, TKN, 400, 100, POOL2)]
+        p = sw.price_gain(self.MONEY, 10, front, ETH_WETH, self.REF, stable_rate=lambda: self.fail("no reference"))
+        self.assertEqual((p["wei_per_raw"], p["gain_wei"], p["net_wei"]), ("4", "40", "-60"))
+        self.assertEqual(p["source"], dict(front_log_indices=[5], to=ETH_WETH))
+        self.assertEqual(p["basis"], "front transaction's own swaps to WETH (log [5]), execution rate")
+        self.assertNotIn("net_after_payout_wei", p)
+        # native ETH counts as the chain's WETH
+        p = sw.price_gain(self.MONEY, 10, [real_leg(5, ZERO, TKN, 400, 100)], ETH_WETH)
+        self.assertEqual(p["wei_per_raw"], "4")
+        # a measured payout is subtracted (a negative one counts 0, as for the base-token net)
+        p = sw.price_gain(dict(self.MONEY, payout_wei="7"), 10, front, ETH_WETH)
+        self.assertEqual((p["payout_wei"], p["net_after_payout_wei"]), ("7", "-67"))
+        p = sw.price_gain(dict(self.MONEY, payout_wei="-7"), 10, front, ETH_WETH)
+        self.assertEqual(p["net_after_payout_wei"], "-60")
+
+    def test_reference_stable(self):
+        """Base token is the reference stable (USDT on Ethereum): the reference pool's price; reached through the
+        front transaction's swaps: that rate times the reference."""
+        usdt = dict(self.MONEY, base_token=USDT_ETH)
+        p = sw.price_gain(usdt, 10, [real_leg(3, USDT_ETH, TKN, 1000, 50)], ETH_WETH, self.REF,
+                          stable_rate=lambda: Fraction(250_000_000), block=BLOCK)
+        self.assertEqual((p["wei_per_raw"], p["gain_wei"], p["net_wei"]), ("250000000", "2500000000", "2499999900"))
+        self.assertEqual(p["source"], dict(front_log_indices=[], to=USDT_ETH, reference_pool=self.REF["pool"],
+                                           reference_block=BLOCK - 1, wei_per_stable="250000000"))
+        self.assertEqual(p["basis"], "USDT by Uniswap V3 WETH/USDT 0.05% slot0 at previous block (marginal, fee excluded)")
+        # TKN -> USDT at the front's own rate (2 USDT raw per TKN raw), then the reference
+        p = sw.price_gain(self.MONEY, 10, [real_leg(3, TKN, USDT_ETH, 100, 200)], ETH_WETH, self.REF,
+                          stable_rate=lambda: Fraction(3), block=BLOCK)
+        self.assertEqual((p["wei_per_raw"], p["source"]["front_log_indices"]), ("6", [3]))
+        self.assertTrue(p["basis"].startswith("front transaction's own swaps to USDT (log [3]), execution rate; then USDT"))
+        # reference pool not confirmed: pending
+        p = sw.price_gain(usdt, 10, [], ETH_WETH, self.REF, stable_rate=lambda: None, block=BLOCK)
+        self.assertEqual(p, dict(reason="reference pool for USDT failed its identity check"))
+
+    def test_no_weth_and_no_reference_stays_unpriced(self):
+        """A pair without WETH whose token reaches neither WETH nor the reference stable (e.g. USDC on Ethereum)."""
+        usdc = "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+        p = sw.price_gain(dict(self.MONEY, base_token=usdc), 10, [real_leg(3, usdc, TKN, 1000, 50)], ETH_WETH, self.REF,
+                          stable_rate=lambda: self.fail("no reference"), block=BLOCK)
+        self.assertEqual(p, dict(reason="no swap of the front transaction leads from the base token to WETH or USDT; "
+                                        "no reference price for it"))
+        self.assertNotIn("or USDT", sw.price_gain(self.MONEY, 10, [], ETH_WETH)["reason"])
+
+    def test_gain_eth_prices_only_confirmed_unconverted_gains(self):
+        c = candidate(money=dict(self.MONEY), gain="10")
+        self.assertEqual(sw.gain_eth(None, None, dict(c, transfer_matches_swaps=False), None, "eth", BLOCK, {}),
+                         dict(reason="base-token gain not confirmed by the Transfer logs (swap_decoding not met)"))
+        self.assertIsNone(sw.gain_eth(None, None, dict(c, gain="0"), None, "eth", BLOCK, {}))      # no gain: not_met anyway
+        self.assertIsNone(sw.gain_eth(None, None, candidate(), None, "eth", BLOCK, {}))            # gas already converted
+        self.assertIsNone(sw.gain_eth(None, None, candidate(money=None), None, "eth", BLOCK, {}))
+
+
 class FakeChain:
     """JSON-RPC answers for one synthetic block: receipts, pool tokens, token metadata, block time."""
 
-    def __init__(self, receipts, tokens, balances=None):
-        self.receipts, self.tokens, self.calls = receipts, tokens, []
+    def __init__(self, receipts, tokens, balances=None, reference=None):
+        self.receipts, self.tokens, self.calls, self.reference = receipts, tokens, [], reference
         self.balances = balances or {}  # (address, block) -> wei
 
     def __call__(self, request):
@@ -500,6 +699,10 @@ class FakeChain:
             to, data = params[0]["to"], params[0]["data"]
             if data in ("0x0dfe1681", "0xd21220a7"):
                 result = "0x" + self.tokens[to][data == "0xd21220a7"][2:].rjust(64, "0")
+            elif data.startswith("0x1698ee82"):  # Uniswap V3 factory getPool: the reference pool
+                result = "0x" + self.reference[2:].rjust(64, "0")
+            elif data == "0x3850c7bd":  # slot0 of the reference pool: sqrtPriceX96 = 2^82 (token1 per token0 = 2^-28)
+                result = "0x" + word(2**82) + word(0) * 6
             elif data == "0x313ce567":
                 result = "0x" + word(18)
             else:  # symbol(): ABI string "TKN"
@@ -567,6 +770,48 @@ class Runs(unittest.TestCase):
             with self.assertRaises(RuntimeError):
                 sw.ChainSource(Path(tmp), "eth", offline=True).call("eth_getBlockReceipts", [hex(BLOCK)])
 
+    def test_token_gain_eth_by_reference_pool_online_then_offline(self):
+        """Ethereum USDT/TKN pool (no WETH): the USDT gain is priced by the reference pool (factory-checked once, slot0
+        at the previous block) and gas is subtracted in wei; an offline rerun repeats it without requests."""
+        rec = sandwich_block()
+        rec[0]["logs"] += [transfer(1, USDT_ETH, A_BOT, POOL, 100), transfer(2, TKN, POOL, A_BOT, 50)]
+        rec[2]["logs"] += [transfer(21, TKN, A_BOT, POOL, 50), transfer(22, USDT_ETH, POOL, A_BOT, 105)]
+        balances = {(A_EOA, BLOCK - 1): 10_000_000, (A_EOA, BLOCK): 8_000_000}
+        fake = FakeChain(rec, {POOL: (USDT_ETH, TKN)}, balances, reference=sw.REFERENCES["eth"]["pool"])
+        with tempfile.TemporaryDirectory() as tmp:
+            src = sw.ChainSource(Path(tmp), "eth", transport=fake)
+            candidates = sw.run_blocks(src, "eth", [BLOCK], BLOCK, progress=None)[5]
+            c = candidates[0]
+            self.assertIsNone(c["money"]["net_raw"])                       # no ETH leg: gas not converted in USDT
+            p = c["gain_eth"]
+            self.assertEqual((p["wei_per_raw"], p["gain_wei"], p["gas_wei"]), (str(2**28), str(5 * 2**28), "2000000"))
+            self.assertEqual(p["source"]["reference_block"], BLOCK - 1)
+            self.assertEqual((c["payout_check"], p["payout_wei"]), ("measured", "0"))
+            self.assertEqual(c["gates"]["profit_after_gas"]["status"], "met")
+            self.assertEqual(c["status"], "sandwich_validated")
+            # v3 (every v4 rule off) left it pending and held
+            self.assertEqual(sw.profit_gate(c, V3_ON)["status"], "pending")
+            self.assertEqual(sw.decide_as(c, V3_ON), "hold")
+            # the reference pool's identity is read once, slot0 once
+            calls = len(fake.calls)
+            again = sw.ChainSource(Path(tmp), "eth", offline=True)
+            replay = sw.run_blocks(again, "eth", [BLOCK], BLOCK, progress=None)[5]
+            self.assertEqual(replay, candidates)
+            self.assertEqual((again.requests, len(fake.calls)), (0, calls))
+            # rule off: no gain_eth field and no reference request
+            fresh = FakeChain(rec, {POOL: (USDT_ETH, TKN)}, balances, reference=sw.REFERENCES["eth"]["pool"])
+            v3 = sw.run_blocks(sw.ChainSource(Path(tmp) / "v3", "eth", transport=fresh), "eth", [BLOCK], BLOCK,
+                               progress=None, rules=V3_ON)[5]
+            self.assertNotIn("gain_eth", v3[0])
+            self.assertEqual(v3[0]["status"], "hold")
+            self.assertEqual(sum(m == "eth_call" for m in fresh.calls), sum(m == "eth_call" for m in fake.calls) - 2)
+        # a factory answer that is not the reference pool: not priced, pending
+        with tempfile.TemporaryDirectory() as tmp:
+            wrong = FakeChain(rec, {POOL: (USDT_ETH, TKN)}, balances, reference=POOL2)
+            c = sw.run_blocks(sw.ChainSource(Path(tmp), "eth", transport=wrong), "eth", [BLOCK], BLOCK, progress=None)[5][0]
+            self.assertEqual(c["gain_eth"], dict(reason="reference pool for USDT failed its identity check"))
+            self.assertEqual((c["gates"]["profit_after_gas"]["status"], c["status"]), ("pending", sw.PROFIT_UNKNOWN))
+
     def test_rate_limit_is_never_cached(self):
         def busy(*args, **kwargs):
             raise urllib.error.HTTPError("", 429, "rate", None, None)
@@ -615,7 +860,8 @@ class Runs(unittest.TestCase):
         self.assertEqual((c["gates"]["swap_decoding"]["status"], c["gates"]["profit_after_gas"]["status"]),
                          ("pending", "pending"))
         self.assertIn("offline cache miss", c["gates"]["profit_after_gas"]["detail"])
-        self.assertEqual(c["status"], "hold")
+        # every shape gate met (Ethereum, contiguous): profit unknown; v3 held it
+        self.assertEqual((c["status"], sw.decide_as(c, V3_ON)), (sw.PROFIT_UNKNOWN, "hold"))
 
     def test_v3_rules_off_repeat_v2_counts(self):
         """One block, three markets: a strict sandwich, a strict round trip without gain, a loose round trip."""
@@ -642,7 +888,15 @@ class Runs(unittest.TestCase):
                              Counter(sandwich_validated=1, sandwich_unprofitable=1, not_sandwich=1))
             # v3: no Transfer logs in these receipts. The gainful one's decoding is unconfirmed (delta 0 != gain 5):
             # held; the one without gain agrees (0 == 0): unprofitable; the loose one is not closed
-            self.assertEqual(sorted(c["status"] for c in candidates), ["hold", "not_sandwich", "sandwich_unprofitable"])
+            v3 = sw.run_blocks(sw.ChainSource(Path(tmp), "eth", offline=True), "eth", [BLOCK], BLOCK,
+                               progress=None, rules=V3_ON)[5]
+            self.assertEqual(sorted(c["status"] for c in v3), ["hold", "not_sandwich", "sandwich_unprofitable"])
+            # v4: the loose one (49 of the 50 bought sold back, 2% off) closes; its decoding is unconfirmed too. Both
+            # unconfirmed ones have every shape gate met: profit unknown (v3 held them)
+            self.assertEqual(sorted(c["status"] for c in candidates),
+                             ["sandwich_profit_unknown", "sandwich_profit_unknown", "sandwich_unprofitable"])
+            self.assertEqual([sw.decide_as(c, V3_ON) for c in candidates], [c["status"] for c in v3])
+            self.assertEqual([sw.decide_as(c, frozenset()) for c in candidates], [c["status"] for c in again])
 
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -745,7 +999,7 @@ class V3Results(unittest.TestCase):
                              (s["sandwiches"], s["closed_round_trips_without_gain"], 0), name)
             self.assertEqual(sum("loose" in c["found_by"] for c in v3["candidates"]), s["loose_round_trips"], name)
             self.assertEqual(v3["summary"]["verifier"]["without_v3_rules"]["statuses"],
-                             {k: got.get(k, 0) for k in sw.STATUSES}, name)
+                             {k: got.get(k, 0) for k in sw.status_names(frozenset())}, name)
         self.assertEqual({n: v2["summary"]["sandwiches"] for n, (v2, _) in self.runs.items()},
                          dict(answer_set=0, base_1h=1, eth_1h=43, random300_validated=1))
 
@@ -764,6 +1018,79 @@ class V3Results(unittest.TestCase):
             for c in v3["candidates"]:
                 self.assertEqual(c["status"], sw.decide(c["gates"], rules), (name, c["block"]))
                 self.assertEqual(list(c["gates"]), list(sw.GATE_ORDER))
+
+
+class V4Results(unittest.TestCase):
+    """The four --offline v4 runs (radius-data/sandwich/v4) against the v3 runs: same candidates and v2 fields, the
+    v3 statuses and gates again with the v4 rules off, closed_round_trip never pending. The v3 runs read an older cache:
+    the money gates of the candidates whose requests were missing then (filled online for v4) may differ."""
+
+    def setUp(self):
+        root = find_root()
+        if root is None or not (root / "sandwich" / "v4" / "eth_1h.json").exists():
+            self.skipTest("radius-data/sandwich/v4 not available")
+        self.runs = {n: (json.loads((root / "sandwich" / "v3" / f"{n}.json").read_text()),
+                         json.loads((root / "sandwich" / "v4" / f"{n}.json").read_text())) for n in sw.RUNS}
+
+    def test_v4_rules_off_repeat_v3(self):
+        v3_rules = sw.ALL_V3_RULES
+        for name, (v3, v4) in self.runs.items():
+            self.assertEqual((v4["version"], v4["rules"]), ("sandwich-v4", sorted(sw.ALL_RULES)), name)
+            self.assertEqual(len(v4["candidates"]), len(v3["candidates"]), name)
+            self.assertEqual(sum(bool(c["offline_cache_misses"]) for c in v4["candidates"]), 0, name)  # all filled
+            for a, b in zip(v3["candidates"], v4["candidates"]):
+                self.assertEqual((a["block"], a["front"]["tx"], a["back"]["tx"]), (b["block"], b["front"]["tx"], b["back"]["tx"]))
+                self.assertEqual(sw.decide_as(b, v3_rules), a["status"], (name, b["block"]))
+                again = dict(b["gates"], closed_round_trip=sw.closure_gate(b, v3_rules),
+                             profit_after_gas=sw.profit_gate(b, v3_rules))
+                keys = [k for k in sw.GATE_ORDER
+                        if not a["offline_cache_misses"] or k not in ("swap_decoding", "profit_after_gas")]
+                self.assertEqual({k: again[k] for k in keys}, {k: a["gates"][k] for k in keys}, (name, b["block"]))
+            self.assertEqual(v4["summary"]["verifier"]["without_v3_rules"], v3["summary"]["verifier"]["without_v3_rules"])
+
+    def test_profit_unknown_only_with_every_shape_gate_met(self):
+        """sandwich_profit_unknown: every shape gate met, not validated or unprofitable. hold: a shape gate pending."""
+        n = Counter()
+        for name, (_, v4) in self.runs.items():
+            for c in v4["candidates"]:
+                shape = {c["gates"][k]["status"] for k in sw.SHAPE_GATES}
+                if c["status"] == sw.PROFIT_UNKNOWN:
+                    self.assertEqual(shape, {"met"}, (name, c["block"]))
+                    self.assertTrue({k for k in sw.GATE_ORDER if c["gates"][k]["status"] != "met"}
+                                    <= {"swap_decoding", "same_token_gain", "profit_after_gas"})
+                if c["status"] == "hold":
+                    self.assertIn("pending", shape, (name, c["block"]))
+                n[name, c["status"]] += 1
+        self.assertEqual(n["eth_1h", sw.PROFIT_UNKNOWN], 26)
+        self.assertEqual(n["eth_1h", "hold"], 0)
+
+    def test_gain_priced_in_eth_records_its_basis(self):
+        """token_gain_eth: every priced gain has its rate, basis and source; the gate reads it in wei."""
+        priced = 0
+        for name, (_, v4) in self.runs.items():
+            for c in v4["candidates"]:
+                p = c.get("gain_eth")
+                if p and "net_wei" in p:
+                    priced += 1
+                    self.assertTrue(c["transfer_matches_swaps"], (name, c["block"]))
+                    self.assertIsNone(c["money"]["net_raw"])
+                    self.assertTrue(p["basis"] and p["source"]["to"], (name, c["block"]))
+                    self.assertIn("(wei)", c["gates"]["profit_after_gas"]["detail"])
+                    # decimal strings of 40 significant digits
+                    self.assertLess(abs(Fraction(p["net_wei"]) - Fraction(p["gain_wei"]) + int(p["gas_wei"])), 1)
+        self.assertGreater(priced, 0)
+
+    def test_keeps_v2_fields_and_follows_gates(self):
+        for name, (v3, v4) in self.runs.items():
+            a, b = dict(v3["summary"]), dict(v4["summary"])
+            a.pop("verifier"), b.pop("verifier")
+            self.assertEqual(b, a, name)
+            for k in ("sandwiches", "loose", "backruns", "validated_check"):
+                self.assertEqual(v4.get(k), v3.get(k), (name, k))
+            for c in v4["candidates"]:
+                self.assertEqual(c["status"], sw.decide(c["gates"], frozenset(v4["rules"])), (name, c["block"]))
+                within = abs(Fraction(c["closure"]) - 1) <= sw.LOOSE_TOLERANCE
+                self.assertEqual(c["gates"]["closed_round_trip"]["status"], "met" if within else "not_met")
 
 
 if __name__ == "__main__":
