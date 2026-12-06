@@ -14,6 +14,18 @@ different EOAs behind one bot contract); public routers are never an identity. A
 transaction after a swap on the same market, from another party, trading the opposite direction; it is
 counted as a back-run arbitrage when that transaction holds a closed token cycle over 2+ markets through it.
 
+sandwich-v3 judges every candidate (strict sandwich, loose round trip within LOOSE_TOLERANCE, near miss) with named
+gates and a status, like direct_evidence (arbitrage) and liquidation:
+
+  closed_round_trip, victim_same_direction, attacker_identity, victim_distinct, swap_decoding, same_token_gain,
+  profit_after_gas, ordering_feasible
+
+  -> sandwich_validated / sandwich_unprofitable / hold / not_sandwich
+
+A gate that cannot be checked from the cached receipts is `pending`, never `met`. The v3 additions are rules
+(V3_RULES) that can be switched off (--disable-rules); with all of them off the statuses repeat sandwich-v2's counts
+(validated = sandwiches, unprofitable = closed round trips without gain, not_sandwich = the other loose round trips).
+
 Swap decoding reuses direct_evidence (classify_logs, decode_any_swap, decode_vault_swap). Detection needs only
 direction inside one market, so it runs on placeholder tokens ("token0"/"token1"); real tokens are read
 (Verifier.decode_swaps, eth_call at a fixed block) only for the transactions of a detected pattern.
@@ -26,6 +38,9 @@ Online invocations append their request counts to <root>/sandwich/requests_log.j
 Usage:
   RADIUS_ENV_FILE=/path/to/.env python3 data-pipeline/sandwich.py --root <radius-data>
   python3 data-pipeline/sandwich.py --root <radius-data> --offline [--only base_1h eth_1h]
+  python3 data-pipeline/sandwich.py --root <radius-data> --offline --out <radius-data>/sandwich/v3 \
+      --review-candidates <radius-data>/sandwich/review_candidates_v3.json
+  ... --disable-rules all   # v3 rules off: sandwich-v2 counts
 Results contain full addresses and stay outside the repository (<radius-data>/sandwich/).
 """
 import argparse
@@ -42,14 +57,15 @@ from pathlib import Path
 
 from pipeline import digest, encoded, integer, now, write_json
 from direct_evidence import (PUBLIC_ROUTERS, V4_POSITION_MANAGER, VAULT_SWAP_KINDS, WETH, WETH_DEPOSIT,
-                             WETH_WITHDRAWAL, ZERO, RPCError, Source, Verifier, address_topic, classify_logs,
-                             decode_any_swap, decode_vault_swap, env_key, find_cycles, net_deltas)
+                             WETH_WITHDRAWAL, ZERO, CacheMiss, RPCError, Source, Verifier, address_topic,
+                             classify_logs, decode_any_swap, decode_vault_swap, env_key, find_cycles, gate, net_deltas)
 from evaluate_answer_set import wilson
 from verify_atomic import decimal, words
 from verify_pokt import keccak256
 
 ROOT = Path(__file__).resolve().parent.parent
-VERSION = "sandwich-v2"
+VERSION = "sandwich-v3"
+V2_VERSION = "sandwich-v2"
 # The Y sold back must equal the Y bought within 1e-4. In the 2026-09-18 Ethereum hour (base-mev-check.md 4.2)
 # the closure ratio of same-block round trips had an empty bin at 1 +/- 1e-3 between closed round trips and
 # large directional traders; the cut sits inside that gap.
@@ -60,6 +76,27 @@ MIN_INTERVAL = 0.2  # seconds between request starts over all threads (<= 5 requ
 RETRIES = 10
 PLACEHOLDER = ("token0", "token1")
 NULL_ROUNDS, NULL_SEED = 10, 20261114
+
+# sandwich-v3 gates and statuses (docs/SPEC.md 2.17, reports/SANDWICH.md 11).
+GATE_ORDER = ("closed_round_trip", "victim_same_direction", "attacker_identity", "victim_distinct", "swap_decoding",
+              "same_token_gain", "profit_after_gas", "ordering_feasible")
+STATUSES = ("sandwich_validated", "sandwich_unprofitable", "hold", "not_sandwich")
+# The shape of a sandwich: one of these not_met settles not_sandwich.
+SHAPE_GATES = ("closed_round_trip", "victim_same_direction", "attacker_identity", "victim_distinct", "ordering_feasible")
+# v3 rules, each switchable by name or letter. A gate rule off: the decision does not read that gate (v2 had no such
+# check, or its v2 form holds for every candidate by construction). profit_after_gas off: the decision reads
+# same_token_gain (v2's gain > 0). near_closure_pending off: a closure between 1e-4 and 1e-3 counts as not closed.
+V3_RULES = {"N": "near_closure_pending", "I": "attacker_identity", "V": "victim_distinct", "D": "swap_decoding",
+            "P": "profit_after_gas", "O": "ordering_feasible"}
+ALL_V3_RULES = frozenset(V3_RULES.values())
+# A non-router contract shared by front and back is an attacker identity only when few EOAs call it: the bot of the
+# Base hour's contract-key sandwich rotates 10 EOAs (SANDWICH.md 4.1); a contract called by more senders over the
+# run's swap transactions may be an aggregator missing from ENTRY_POINTS (attacker_identity pending).
+MAX_BOT_SENDERS = 20
+# Base builds a 2 s block from 10 Flashblocks of 200 ms; a block with more fee segments than that has rises of the
+# priority fee inside a Flashblock, so its segment boundaries are not trusted (ordering_feasible pending).
+BASE_FLASHBLOCKS = 10
+REVIEW_SEED = 20261206
 
 CHAINS = {
     "base": dict(endpoint="alchemy:base-mainnet", host="base-mainnet", weth=WETH, block_seconds=2,
@@ -417,16 +454,216 @@ def ratio(k, n):
     return dict(k=k, n=n, value=round(k / n, 6) if n else None, ci=wilson(k, n))
 
 
+# ------------------------------------------------------------------ sandwich-v3: gates and status (pure)
+
+def version(rules):
+    """Version label of a run with these v3 rules enabled."""
+    return VERSION if rules else V2_VERSION
+
+
+def v3_rules(disabled=()):
+    """Enabled v3 rules after switching off `disabled` (names, letters of V3_RULES, or "all")."""
+    names = {V3_RULES.get(x.strip(), x.strip()) for x in disabled if x.strip()}
+    if "all" in names:
+        names = set(ALL_V3_RULES)
+    unknown = names - ALL_V3_RULES
+    if unknown:
+        raise ValueError("Unknown v3 rule(s): " + ", ".join(sorted(unknown)))
+    return ALL_V3_RULES - names
+
+
+def closure_band(closure):
+    """strict (|closure - 1| <= 1e-4), near (<= 1e-3) or loose (<= 10%)."""
+    off = abs(closure - 1)
+    return "strict" if off <= CLOSURE_TOLERANCE else "near" if off <= NEAR_TOLERANCE else "loose"
+
+
+def sender_index(swaps):
+    """Called contract -> sender EOAs over the run's swap transactions."""
+    out = defaultdict(set)
+    for s in swaps:
+        if s["contract"]:
+            out[s["contract"]].add(s["eoa"])
+    return out
+
+
+def private_contract(contract, senders):
+    return bool(contract) and contract not in ENTRY_POINTS and len(senders.get(contract, ())) <= MAX_BOT_SENDERS
+
+
+def victim_problems(c, senders):
+    """Victim transaction -> reasons it may belong to the attacker (empty list: distinct). Beyond v2's check (victim's
+    EOA and called contract differ from front and back): the victim's EOA also called the attacker's private contract
+    in this run (another key of the same bot), an attacker EOA also called the victim's private contract, or the
+    victim transaction moved tokens to or from the attacker group (c["victim_touches"])."""
+    eoas = {c["front"]["eoa"], c["back"]["eoa"]}
+    bots = {x for x in (c["front"]["contract"], c["back"]["contract"]) if private_contract(x, senders)}
+    out = {}
+    for v in c["victims"]:
+        if v["tx"] in out:
+            continue
+        reasons = []
+        if v["eoa"] in eoas or v["contract"] in bots:
+            reasons.append("same sender EOA or contract as the attacker")
+        if any(v["eoa"] in senders.get(b, ()) for b in bots):
+            reasons.append("victim EOA also called the attacker contract in this run")
+        if private_contract(v["contract"], senders) and eoas & senders.get(v["contract"], set()):
+            reasons.append("attacker EOA also called the victim contract in this run")
+        touched = set(c["victim_touches"].get(v["tx"], ())) & (eoas | bots)
+        if touched:
+            reasons.append("victim transaction moved tokens to or from the attacker group: " + ", ".join(sorted(touched)))
+        out[v["tx"]] = reasons
+    return out
+
+
+def profit_gate(c):
+    """Gain minus gas, and minus ETH that left the attacker group when that can be measured (payout_check)."""
+    gain, m = int(c["gain"]), c["money"]
+    if gain <= 0:
+        return gate("not_met", f"same-token gain {gain} <= 0 before gas")
+    if m is None:
+        return gate("pending", "real tokens not read" + (" (offline cache miss)" if c["offline_cache_misses"] else ""))
+    if m["net_raw"] is None:
+        return gate("pending", "gas not converted: " + m["gas_basis"])
+    check = c["payout_check"]
+    if check == "measured":
+        net = Fraction(m["net_after_payout_raw"])
+        return gate("met" if net > 0 else "not_met",
+                    f"gain {m['gain_raw']} - gas {m['gas_in_base']} - payout {m['payout_in_base']} = {m['net_after_payout_raw']}"
+                    " (base token units)")
+    if check == "cache_miss":
+        return gate("pending", f"gain - gas = {m['net_raw']}; ETH that left the group not read (offline cache miss)")
+    net = Fraction(m["net_raw"])
+    return gate("met" if net > 0 else "not_met",
+                f"gain {m['gain_raw']} - gas {m['gas_in_base']} = {m['net_raw']} (base token units); payout not "
+                f"measurable: {check}")
+
+
+def ordering_gate(c, chain):
+    """Could the front have been placed after seeing the victim? Ethereum: front, victims and back contiguous (the
+    bundle shape) -> met, else pending. Base (private mempool): a transaction is seen only once its Flashblock is out,
+    so a front in an earlier estimated Flashblock than every victim -> not_met, when the block's fee segments look
+    like Flashblocks (<= BASE_FLASHBLOCKS); a victim in the front's segment, or more segments -> pending."""
+    if chain == "eth":
+        other = c["between"]["other_transactions"]
+        if other == 0:
+            return gate("met", f"front, {c['between']['victim_transactions']} victim transaction(s) and back are "
+                               "contiguous (bundle shape)")
+        return gate("pending", f"{other} other transaction(s) between front and back")
+    seg = c["segments"]
+    shape = f"estimated Flashblock front {seg['front']} / victims {seg['victims']} / back {seg['back']}"
+    if seg["front"] in seg["victims"]:
+        return gate("pending", shape + ": a victim is in the front's Flashblock; whether the front was placed after "
+                                       "seeing it is not visible in receipts")
+    if c["block_segments"] > BASE_FLASHBLOCKS:
+        return gate("pending", shape + f"; block has {c['block_segments']} fee segments (> {BASE_FLASHBLOCKS}), "
+                                       "boundaries not trusted")
+    return gate("not_met", shape + ": the front was in an earlier Flashblock than every victim, before the victim "
+                                   "could be seen")
+
+
+def candidate_gates(c, chain, senders):
+    """Named gates of one candidate (front / victims / back with the facts gathered in run_blocks)."""
+    g = {}
+    band, closure = c["band"], c["closure"]
+    g["closed_round_trip"] = (
+        gate("met", f"closure {closure} within 1 +/- {CLOSURE_TOLERANCE}") if band == "strict" else
+        gate("pending", f"closure {closure}: between {CLOSURE_TOLERANCE} and {NEAR_TOLERANCE} off 1, the bin empty on "
+                        "Ethereum but not on Base") if band == "near" else
+        gate("not_met", f"closure {closure} more than {NEAR_TOLERANCE} off 1: the back did not sell what the front "
+                        "bought"))
+    f = c["front"]
+    same = [v for v in c["victims"] if (v["token_in"], v["token_out"]) == (f["token_in"], f["token_out"])]
+    g["victim_same_direction"] = (
+        gate("met", f"{len(same)} swap(s) in {len({v['tx'] for v in same})} transaction(s) of other parties trade the "
+                    "front's direction between front and back") if same else
+        gate("not_met", "no other party trades the front's direction between front and back"))
+    if c["detected_by"] == "eoa":
+        g["attacker_identity"] = gate("met", "front and back sent by the same EOA")
+    else:
+        n = len(senders.get(c["attacker"], ()))
+        g["attacker_identity"] = (
+            gate("met", f"same contract (not a listed public router) behind front and back, called by {n} EOA(s) in "
+                        "this run") if n <= MAX_BOT_SENDERS else
+            gate("pending", f"same contract behind front and back is called by {n} EOAs in this run (> "
+                            f"{MAX_BOT_SENDERS}): may be an unlisted public router"))
+    problems = victim_problems(c, senders)
+    clean = [tx for tx, why in problems.items() if not why]
+    g["victim_distinct"] = (
+        gate("met", f"{len(clean)} of {len(problems)} victim transaction(s) unlinked to the attacker") if clean else
+        gate("not_met", "; ".join(sorted({r for why in problems.values() for r in why}))))
+    tm = c["transfer_matches_swaps"]
+    g["swap_decoding"] = (
+        gate("met", "attacker group's Transfer delta of the base token equals the swap gain") if tm else
+        gate("pending", f"Transfer delta {c['transfer_delta_base']} != swap gain {c['money']['gain_raw']}: native ETH "
+                        "leg, profit kept at another address, or other activity in front/back") if tm is False else
+        gate("pending", "real tokens not read" + (" (offline cache miss)" if c["offline_cache_misses"] else "")))
+    gain = int(c["gain"])
+    g["same_token_gain"] = gate("met" if gain > 0 else "not_met", f"back received - front paid = {gain} (base token)")
+    g["profit_after_gas"] = profit_gate(c)
+    g["ordering_feasible"] = ordering_gate(c, chain)
+    return {k: g[k] for k in GATE_ORDER}
+
+
+def decide(gates, rules=ALL_V3_RULES):
+    """not_sandwich when a shape gate is not_met; all read gates met -> sandwich_validated; every shape gate met, the
+    decoding confirmed, and a loss (no gain, or no profit after gas) -> sandwich_unprofitable; otherwise hold.
+    The decision reads closed_round_trip, victim_same_direction and same_token_gain always (v2), the other gates
+    only when their v3 rule is on; with no rules this is v2: strict & gain > 0 / strict & no gain / not closed."""
+    s = {k: gates[k]["status"] for k in GATE_ORDER}
+    if "near_closure_pending" not in rules and s["closed_round_trip"] == "pending":
+        s["closed_round_trip"] = "not_met"
+    read = [k for k in GATE_ORDER if k in ("closed_round_trip", "victim_same_direction", "same_token_gain") or k in rules]
+    shape = [k for k in SHAPE_GATES if k in read]
+    if any(s[k] == "not_met" for k in shape):
+        return "not_sandwich"
+    if all(s[k] == "met" for k in read):
+        return "sandwich_validated"
+    loss = s["same_token_gain"] == "not_met" or ("profit_after_gas" in read and s["profit_after_gas"] == "not_met")
+    if loss and all(s[k] == "met" for k in shape) and ("swap_decoding" not in read or s["swap_decoding"] == "met"):
+        return "sandwich_unprofitable"
+    return "hold"
+
+
+def judge(candidates, chain, senders, rules=ALL_V3_RULES):
+    """Gates, status and the non-met gates (reasons) of every candidate, in place."""
+    for c in candidates:
+        c["gates"] = candidate_gates(c, chain, senders)
+        c["status"] = decide(c["gates"], rules)
+        c["reasons"] = [f"{k}:{c['gates'][k]['status']}" for k in GATE_ORDER if c["gates"][k]["status"] != "met"]
+    return candidates
+
+
+def verifier_summary(candidates, rules):
+    """Status and gate counts of the candidates; the same candidates decided with no v3 rule (v2 counts)."""
+    def statuses(rows, rs):
+        n = Counter(decide(r["gates"], rs) for r in rows)
+        return {s: n.get(s, 0) for s in STATUSES}
+    bands = ("strict", "near", "loose")
+    return dict(
+        rules=sorted(rules), candidates=len(candidates),
+        found_by=dict(Counter("+".join(c["found_by"]) for c in candidates)),
+        bands={b: sum(c["band"] == b for c in candidates) for b in bands},
+        statuses=statuses(candidates, rules),
+        by_band={b: statuses([c for c in candidates if c["band"] == b], rules) for b in bands},
+        gate_status={k: dict(Counter(c["gates"][k]["status"] for c in candidates)) for k in GATE_ORDER},
+        reasons=dict(Counter(x for c in candidates for x in c["reasons"]).most_common()),
+        offline_cache_misses=sum(bool(c["offline_cache_misses"]) for c in candidates),
+        without_v3_rules=dict(statuses=statuses(candidates, frozenset()),
+                              loose_round_trips=sum("loose" in c["found_by"] for c in candidates)))
+
+
 # ------------------------------------------------------------------ token metadata and runs (RPC, cached)
 
 def token_meta(src, token, block, weth):
-    """Symbol and decimals read with eth_call at a fixed block (display only). Native ETH is ETH/18."""
+    """Symbol and decimals read with eth_call at a fixed block (display only; an offline cache miss leaves them None).
+    Native ETH is ETH/18."""
     if token == ZERO:
         return dict(symbol="ETH", decimals=18)
     meta = dict(symbol=None, decimals=None)
     try:
         meta["decimals"] = words(src.call("eth_call", [dict(to=token, data="0x313ce567"), hex(block)]))[0]
-    except (RPCError, ValueError):
+    except (RPCError, ValueError, CacheMiss):
         pass
     try:
         raw = src.call("eth_call", [dict(to=token, data="0x95d89b41"), hex(block)]).removeprefix("0x")
@@ -435,7 +672,7 @@ def token_meta(src, token, block, weth):
             meta["symbol"] = bytes.fromhex(raw[128:128 + 2 * n]).decode(errors="replace")
         elif len(raw) == 64:  # bytes32 symbol (old tokens)
             meta["symbol"] = bytes.fromhex(raw).rstrip(b"\0").decode(errors="replace")
-    except (RPCError, ValueError):
+    except (RPCError, ValueError, CacheMiss):
         pass
     if token == weth and meta["symbol"] is None:
         meta["symbol"] = "WETH"
@@ -489,13 +726,116 @@ def prefetch(src, blocks, workers, progress=print):
                 progress(f"{src.chain}: receipts {done}/{len(blocks)} (http {src.http_requests})")
 
 
-def run_blocks(src, chain, blocks, to_block, progress=print, workers=1):
-    """Detect sandwiches and back-runs block by block. Real tokens and money only for detected patterns."""
+def leg_key(t):
+    return t["front"]["tx"], t["front"]["log_index"], t["back"]["tx"], t["back"]["log_index"]
+
+
+def triple_record(src, verifier, t, by_tx, receipts, segs, chain, strict=True):
+    """Record of one front / victims / back triple: real tokens, money, Transfer check, wraps, ETH payout (the
+    sandwich-v2 record), plus what v3 needs (payout_check, attacker group, offline cache misses). An --offline cache
+    miss leaves its field None (listed in misses) instead of stopping the run. Native balances: for every gainful
+    strict triple (as v2), for a loose one only when the payout is measurable from the receipts."""
+    cfg, misses = CHAINS[chain], []
+    weth, block = cfg["weth"], t["block"]
+
+    def real(leg):
+        try:
+            return with_real(t[leg], real_swaps(verifier, by_tx[t[leg]["tx"]]))
+        except CacheMiss as miss:
+            misses.append(dict(method=miss.method, params=miss.params))
+            return None
+    real_f, real_b = real("front"), real("back")
+    m = money(real_f, real_b, weth) if real_f and real_b else None
+    accounts = {t["front"]["eoa"], t["back"]["eoa"]} | ({t["front"]["contract"], t["back"]["contract"]}
+                                                        - ENTRY_POINTS - {""})
+    delta = attacker_delta([by_tx[t["front"]["tx"]], by_tx[t["back"]["tx"]]], accounts, weth) if m else None
+    legs_only = all(len(c["swap_logs"]) + len(c["vault_swap_logs"]) == 1
+                    for c in (classify_logs(by_tx[t[k]["tx"]]["logs"]) for k in ("front", "back")))
+    group_transactions = sum(r["from"].lower() in accounts or (r.get("to") or "").lower() in accounts
+                             for r in receipts)
+    matches = None if delta is None else delta["transfers"].get(m["base_token"], 0) == m["gain_raw"]
+    # payout measurable from the receipts alone (eth_payout's conditions except the balances)
+    check = ("no real tokens" if m is None else "no gain" if not t["is_sandwich"] else
+             "other swaps in front or back" if not legs_only else
+             f"{group_transactions} attacker-group transactions in the block (needs 2)" if group_transactions != 2 else
+             "Transfer delta != swap gain" if not matches else None)
+    # native balances only for gainful triples with known tokens (2 eth_getBalance per group account)
+    flow, balance_missed = None, False
+    if m and t["is_sandwich"] and (strict or check is None):
+        try:
+            flow = balance_flow(src, block, receipts, accounts)
+        except CacheMiss as miss:
+            misses.append(dict(method=miss.method, params=miss.params))
+            balance_missed = True
+    payout = eth_payout(m, delta, flow, weth, legs_only) if m else None
+    payout_in_base = None if payout is None else eth_in_base(max(payout, 0), real_f, weth)[0]
+    net_after = (None if payout_in_base is None or m["net_raw"] is None
+                 else m["net_raw"] - payout_in_base)
+    record = dict(
+        block=t["block"], market=t["market"], kind=t["kind"], detected_by=t["detected_by"],
+        attacker=t["attacker"], closure=decimal(t["closure"]), index_gap=t["index_gap"],
+        segments=dict(front=segs[t["front"]["tx_index"]], victims=[segs[v["tx_index"]] for v in t["victims"]],
+                      back=segs[t["back"]["tx_index"]]),
+        front_victim_same_segment=any(segs[v["tx_index"]] == segs[t["front"]["tx_index"]]
+                                      for v in t["victims"]),
+        is_sandwich=t["is_sandwich"], front=swap_view(real_f or t["front"]),
+        back=swap_view(real_b or t["back"]),
+        # victims trade the front's direction on the same market, so they take its real tokens
+        victims=[swap_view(dict(v, token_in=real_f["token_in"], token_out=real_f["token_out"]) if real_f else v)
+                 for v in t["victims"]],
+        money=None if m is None else dict(
+            base_token=m["base_token"], other_token=m["other_token"], gain_raw=str(m["gain_raw"]),
+            gas_wei=str(m["gas_wei"]), gas_basis=m["gas_basis"],
+            gas_in_base=None if m["gas_in_base"] is None else decimal(m["gas_in_base"]),
+            net_raw=None if m["net_raw"] is None else decimal(m["net_raw"]), profitable=m["profitable"],
+            leftover_other_raw=str(m["leftover_other_raw"]),
+            payout_wei=None if payout is None else str(payout),
+            payout_in_base=None if payout_in_base is None else decimal(payout_in_base),
+            net_after_payout_raw=None if net_after is None else decimal(net_after),
+            profitable_after_payout=None if net_after is None else net_after > 0),
+        # Transfer logs of the base token agree with the swap decoding (a decoding check, not what was kept)
+        transfer_delta_base=None if delta is None else str(delta["transfers"].get(m["base_token"], 0)),
+        transfer_matches_swaps=matches,
+        # WETH the group wrapped / unwrapped in F and B (chain WETH), its WETH change, native balance check
+        wraps=None if delta is None else dict(deposit_wei=str(delta["deposit_wei"]),
+                                              withdrawal_wei=str(delta["withdrawal_wei"]),
+                                              unwrapped_wei=str(delta["withdrawal_wei"] - delta["deposit_wei"]),
+                                              weth_change_wei=str(delta["weth_change"])),
+        eth_balance=None if flow is None else dict(flow, kept_wei=str(flow["kept_wei"])),
+        explorer=cfg["explorer"])
+    payout_check = ("measured" if payout is not None else
+                    "cache_miss" if check is None and balance_missed else
+                    check or "native balance not readable")
+    return record, dict(misses=misses, payout_check=payout_check, accounts=accounts)
+
+
+def candidate_facts(t, record, extra, found_by, by_tx, segs):
+    """A v3 candidate: the triple's record plus the facts its gates read (closure band, transactions between front
+    and back, the block's fee segments, attacker-group accounts each victim transaction moved tokens with)."""
+    victim_txs = sorted({v["tx"] for v in t["victims"]})
+    touches = {}
+    for tx in victim_txs:
+        hit = {a for x in classify_logs(by_tx[tx]["logs"])["transfers"] for a in (x["sender"], x["recipient"])
+               if a in extra["accounts"]}
+        if hit:
+            touches[tx] = sorted(hit)
+    between = t["back"]["tx_index"] - t["front"]["tx_index"] - 1
+    return dict(record, found_by=sorted(found_by), band=closure_band(t["closure"]), gain=str(t["gain"]),
+                between=dict(transactions=between, victim_transactions=len(victim_txs),
+                             other_transactions=between - len(victim_txs)),
+                block_segments=max(segs.values(), default=-1) + 1, victim_touches=touches,
+                payout_check=extra["payout_check"], offline_cache_misses=extra["misses"])
+
+
+def run_blocks(src, chain, blocks, to_block, progress=print, workers=1, rules=ALL_V3_RULES):
+    """Detect sandwiches and back-runs block by block. Real tokens and money only for detected patterns.
+    v3 candidates (strict and loose triples, each once) are judged after the last block: attacker_identity and
+    victim_distinct read the senders of every contract over the whole run."""
     cfg = CHAINS[chain]
     weth = cfg["weth"]
     verifier = ChainVerifier(src, to_block, cfg["position_manager"])
     prefetch(src, blocks, workers, progress)
-    all_swaps, stats, sandwiches, loose, backruns = [], Counter(), [], [], []
+    all_swaps, stats, sandwiches, loose, backruns, candidates = [], Counter(), [], [], [], []
     for n, block in enumerate(blocks):
         receipts = src.call("eth_getBlockReceipts", [hex(block)])
         swaps, s = block_swaps(block, receipts)
@@ -506,57 +846,24 @@ def run_blocks(src, chain, blocks, to_block, progress=print, workers=1):
         all_swaps.extend(swaps)
         by_tx = {r["transactionHash"].lower(): r for r in receipts}
         found = union_sandwiches(swaps)
+        loose_found = union_sandwiches(swaps, tolerance=LOOSE_TOLERANCE)
         loose.extend(dict(block=t["block"], market=t["market"], front=t["front"]["tx"], back=t["back"]["tx"],
                           victims=[v["tx"] for v in t["victims"]], closure=decimal(t["closure"]), gain=str(t["gain"]),
                           detected_by=t["detected_by"])
-                     for t in union_sandwiches(swaps, tolerance=LOOSE_TOLERANCE))
+                     for t in loose_found)
+        triples = {}
         for t in found:
-            real_f = with_real(t["front"], real_swaps(verifier, by_tx[t["front"]["tx"]]))
-            real_b = with_real(t["back"], real_swaps(verifier, by_tx[t["back"]["tx"]]))
-            m = money(real_f, real_b, weth) if real_f and real_b else None
-            accounts = {t["front"]["eoa"], t["back"]["eoa"]} | ({t["front"]["contract"], t["back"]["contract"]}
-                                                                - ENTRY_POINTS - {""})
-            delta = attacker_delta([by_tx[t["front"]["tx"]], by_tx[t["back"]["tx"]]], accounts, weth) if m else None
-            # native balances only for gainful triples with known tokens (2 eth_getBalance per group account)
-            flow = balance_flow(src, block, receipts, accounts) if m and t["is_sandwich"] else None
-            legs_only = all(len(c["swap_logs"]) + len(c["vault_swap_logs"]) == 1
-                            for c in (classify_logs(by_tx[t[k]["tx"]]["logs"]) for k in ("front", "back")))
-            payout = eth_payout(m, delta, flow, weth, legs_only) if m else None
-            payout_in_base = None if payout is None else eth_in_base(max(payout, 0), real_f, weth)[0]
-            net_after = (None if payout_in_base is None or m["net_raw"] is None
-                         else m["net_raw"] - payout_in_base)
-            sandwiches.append(dict(
-                block=t["block"], market=t["market"], kind=t["kind"], detected_by=t["detected_by"],
-                attacker=t["attacker"], closure=decimal(t["closure"]), index_gap=t["index_gap"],
-                segments=dict(front=segs[t["front"]["tx_index"]], victims=[segs[v["tx_index"]] for v in t["victims"]],
-                              back=segs[t["back"]["tx_index"]]),
-                front_victim_same_segment=any(segs[v["tx_index"]] == segs[t["front"]["tx_index"]]
-                                              for v in t["victims"]),
-                is_sandwich=t["is_sandwich"], front=swap_view(real_f or t["front"]),
-                back=swap_view(real_b or t["back"]),
-                # victims trade the front's direction on the same market, so they take its real tokens
-                victims=[swap_view(dict(v, token_in=real_f["token_in"], token_out=real_f["token_out"]) if real_f else v)
-                         for v in t["victims"]],
-                money=None if m is None else dict(
-                    base_token=m["base_token"], other_token=m["other_token"], gain_raw=str(m["gain_raw"]),
-                    gas_wei=str(m["gas_wei"]), gas_basis=m["gas_basis"],
-                    gas_in_base=None if m["gas_in_base"] is None else decimal(m["gas_in_base"]),
-                    net_raw=None if m["net_raw"] is None else decimal(m["net_raw"]), profitable=m["profitable"],
-                    leftover_other_raw=str(m["leftover_other_raw"]),
-                    payout_wei=None if payout is None else str(payout),
-                    payout_in_base=None if payout_in_base is None else decimal(payout_in_base),
-                    net_after_payout_raw=None if net_after is None else decimal(net_after),
-                    profitable_after_payout=None if net_after is None else net_after > 0),
-                # Transfer logs of the base token agree with the swap decoding (a decoding check, not what was kept)
-                transfer_delta_base=None if delta is None else str(delta["transfers"].get(m["base_token"], 0)),
-                transfer_matches_swaps=None if delta is None else delta["transfers"].get(m["base_token"], 0) == m["gain_raw"],
-                # WETH the group wrapped / unwrapped in F and B (chain WETH), its WETH change, native balance check
-                wraps=None if delta is None else dict(deposit_wei=str(delta["deposit_wei"]),
-                                                      withdrawal_wei=str(delta["withdrawal_wei"]),
-                                                      unwrapped_wei=str(delta["withdrawal_wei"] - delta["deposit_wei"]),
-                                                      weth_change_wei=str(delta["weth_change"])),
-                eth_balance=None if flow is None else dict(flow, kept_wei=str(flow["kept_wei"])),
-                explorer=cfg["explorer"]))
+            record, extra = triple_record(src, verifier, t, by_tx, receipts, segs, chain, strict=True)
+            sandwiches.append(record)
+            triples[leg_key(t)] = [t, record, extra, {"strict"}]
+        for t in loose_found:
+            if leg_key(t) in triples:
+                triples[leg_key(t)][3].add("loose")
+            else:
+                record, extra = triple_record(src, verifier, t, by_tx, receipts, segs, chain, strict=False)
+                triples[leg_key(t)] = [t, record, extra, {"loose"}]
+        candidates.extend(candidate_facts(t, record, extra, found_by, by_tx, segs)
+                          for t, record, extra, found_by in triples.values())
         backs = {t["back"]["tx"] for t in found}
         for p in find_backruns(swaps, skip_backs=backs):
             real = real_swaps(verifier, by_tx[p["backrun"]["tx"]])
@@ -568,11 +875,12 @@ def run_blocks(src, chain, blocks, to_block, progress=print, workers=1):
         if progress and (n + 1) % 100 == 0:
             progress(f"{chain}: {n + 1}/{len(blocks)} blocks, sandwiches {sum(t['is_sandwich'] for t in sandwiches)}, "
                      f"backruns {len(backruns)} (new {src.requests}, http {src.http_requests})")
-    for t in sandwiches:
-        if t["money"]:
+    for t in sandwiches + candidates:  # a strict candidate shares its money dict with its sandwiches record
+        if t["money"] and "base_token_meta" not in t["money"]:
             for k in ("base_token", "other_token"):
                 t["money"][k + "_meta"] = token_meta(src, t["money"][k], to_block, weth)
-    return all_swaps, dict(stats), sandwiches, loose, backruns
+    judge(candidates, chain, sender_index(all_swaps), rules)
+    return all_swaps, dict(stats), sandwiches, loose, backruns, candidates
 
 
 def segment_spread(stats):
@@ -672,33 +980,104 @@ def logged_requests(out, name):
     return [r for r in map(json.loads, path.read_text().splitlines()) if r["run"] == name]
 
 
-def run(root, name, key, offline, workers, progress=print):
+def run(root, name, key, offline, workers, progress=print, rules=ALL_V3_RULES, results=None):
+    """results: folder for <name>.json (default <root>/sandwich, next to the cache and the request log)."""
     cfg = RUNS[name]
     out = root / "sandwich"
     src = ChainSource(out / "cache" / cfg["chain"], cfg["chain"], key, offline)
     blocks, to_block, hashes = plan_blocks(root, name)
-    swaps, stats, sandwiches, loose, backruns = run_blocks(src, cfg["chain"], blocks, to_block, progress, workers)
+    swaps, stats, sandwiches, loose, backruns, candidates = run_blocks(src, cfg["chain"], blocks, to_block, progress,
+                                                                       workers, rules)
     null_counts = shuffled_control(swaps)
     times = block_times(src, blocks)
     if not offline:
         with (out / REQUESTS_LOG).open("a") as log:
             log.write(encoded(dict(run=name, at=now(), new_requests=src.requests, http_requests=src.http_requests,
                                    source="this module, online invocation")) + "\n")
-    result = dict(version=VERSION, generated_at=now(), name=name, label=cfg["label"], chain=cfg["chain"],
+    summary = summarize(cfg["chain"], blocks, swaps, stats, sandwiches, loose, backruns, null_counts)
+    summary["verifier"] = verifier_summary(candidates, rules)
+    result = dict(version=version(rules), generated_at=now(), name=name, label=cfg["label"], chain=cfg["chain"],
                   first_block=blocks[0], last_block=blocks[-1], to_block=to_block, block_times=times,
                   code_sha256=digest(Path(__file__).read_bytes()), new_requests=src.requests,
                   http_requests=src.http_requests, online_requests=logged_requests(out, name),
                   closure_tolerance=str(CLOSURE_TOLERANCE),
-                  loose_tolerance=str(LOOSE_TOLERANCE),
-                  summary=summarize(cfg["chain"], blocks, swaps, stats, sandwiches, loose, backruns, null_counts),
-                  sandwiches=sandwiches, loose=loose, backruns=backruns,
+                  loose_tolerance=str(LOOSE_TOLERANCE), near_tolerance=str(NEAR_TOLERANCE), rules=sorted(rules),
+                  gates=list(GATE_ORDER), summary=summary,
+                  sandwiches=sandwiches, loose=loose, backruns=backruns, candidates=candidates,
                   scope="Same-block, same-market patterns from receipts; not labels. ETH that left the attacker "
                         "group (payout_wei) is measured from balances; where it went (e.g. the block builder) is not "
-                        "observed without traces.")
+                        "observed without traces. Candidate statuses are the verifier's suggestion, not labels.")
     if hashes is not None:
         result["validated_check"] = membership(hashes, sandwiches, loose, backruns)
-    write_json(out / f"{name}.json", result)
+    write_json((results or out) / f"{name}.json", result)
     return result
+
+
+# ------------------------------------------------------------------ review candidates (for human labels)
+
+# Per run: every strict and near candidate, and a fixed-seed sample of the loose ones (None: all).
+REVIEW_PLAN = {"eth_1h": dict(loose=10), "base_1h": dict(loose=None), "answer_set": dict(loose=None),
+               "random300_validated": dict(loose=20)}
+
+
+def units(raw, decimals):
+    """Raw token amount (int or decimal string) in token units, or None when the decimals are unknown."""
+    if raw is None or decimals is None:
+        return None
+    return decimal(Fraction(raw) / 10 ** decimals)
+
+
+def review_entry(name, chain, c):
+    m, meta = c["money"], (c["money"] or {}).get("base_token_meta") or {}
+    dec = meta.get("decimals")
+    leg = lambda x: dict(tx=x["tx"], tx_index=x["tx_index"], eoa=x["eoa"], contract=x["contract"],
+                         token_in=x["token_in"], token_out=x["token_out"], amount_in=x["amount_in"],
+                         amount_out=x["amount_out"], url=c["explorer"] + x["tx"])
+    victims = {}
+    for v in c["victims"]:
+        victims.setdefault(v["tx"], leg(v))
+    return dict(
+        id=f"{name}:{c['block']}:{c['front']['log_index']}:{c['back']['log_index']}", run=name, chain=chain, block=c["block"],
+        market=c["market"], kind=c["kind"], band=c["band"], found_by=c["found_by"], detected_by=c["detected_by"],
+        attacker=c["attacker"], closure=c["closure"], index_gap=c["index_gap"], segments=c["segments"],
+        block_segments=c["block_segments"], front=leg(c["front"]), victims=list(victims.values()), back=leg(c["back"]),
+        gates={k: dict(status=g["status"], detail=g["detail"]) for k, g in c["gates"].items()},
+        suggestion=c["status"], reasons=c["reasons"],
+        profit=dict(base_token=m["base_token"] if m else None, base_symbol=meta.get("symbol"), base_decimals=dec,
+                    gain_raw=c["gain"], gain=units(c["gain"], dec),
+                    gas_wei=m["gas_wei"] if m else None, gas_basis=m["gas_basis"] if m else None,
+                    net_after_gas=units(m["net_raw"], dec) if m else None,
+                    payout_wei=m["payout_wei"] if m else None, payout_check=c["payout_check"],
+                    net_after_payout=units(m["net_after_payout_raw"], dec) if m else None),
+        offline_cache_misses=len(c["offline_cache_misses"]), label=None, label_note="")
+
+
+def review_candidates(results, plan=REVIEW_PLAN, seed=REVIEW_SEED):
+    """Candidates for human labels from v3 run results ({name: result}): per run every strict and near candidate and
+    a sample of `plan[name]["loose"]` loose ones (random.Random(f"{seed}:{name}") over candidates sorted by block,
+    front transaction and log index; None takes all)."""
+    picked, composition = [], {}
+    for name in sorted(plan):
+        if name not in results:
+            continue
+        r = results[name]
+        rows = sorted(r["candidates"], key=lambda c: (c["block"], c["front"]["tx_index"], c["front"]["log_index"]))
+        loose = [c for c in rows if c["band"] == "loose"]
+        k = plan[name]["loose"]
+        chosen = loose if k is None or k >= len(loose) else random.Random(f"{seed}:{name}").sample(loose, k)
+        chosen_ids = {id(c) for c in chosen}
+        take = [c for c in rows if c["band"] != "loose" or id(c) in chosen_ids]
+        picked.extend(review_entry(name, r["chain"], c) for c in take)
+        composition[name] = dict(
+            chain=r["chain"], candidates=len(rows),
+            taken={b: sum(c["band"] == b for c in take) for b in ("strict", "near", "loose")},
+            available={b: sum(c["band"] == b for c in rows) for b in ("strict", "near", "loose")},
+            suggestions=dict(Counter(c["status"] for c in take)))
+    return dict(version=VERSION, generated_at=now(), seed=seed, plan=plan, composition=composition,
+                total=len(picked), gates=list(GATE_ORDER), statuses=list(STATUSES),
+                note="Verifier suggestions from receipts, not labels. Fill `label` (sandwich / not_sandwich / unsure) "
+                     "and `label_note` by hand.",
+                candidates=picked)
 
 
 def cache_requests(out):
@@ -717,26 +1096,36 @@ def main():
     ap.add_argument("--only", nargs="*", choices=sorted(RUNS), help="runs to do (default: all)")
     ap.add_argument("--offline", action="store_true")
     ap.add_argument("--workers", type=int, default=3, help="threads for block receipts (online only)")
+    ap.add_argument("--out", type=Path, help="folder for the run results and summary.json (default <root>/sandwich)")
+    ap.add_argument("--disable-rules", default="",
+                    help="v3 rules to switch off, by name or letter (" + ", ".join(f"{k}={v}" for k, v in
+                                                                             sorted(V3_RULES.items())) + ") or all")
+    ap.add_argument("--review-candidates", type=Path, help="write the label candidates (REVIEW_PLAN) to this file")
     args = ap.parse_args()
+    rules = v3_rules(args.disable_rules.split(","))
     key = None if args.offline else env_key("ALCHEMY_API_KEY")
+    results = args.out or args.root / "sandwich"
+    results.mkdir(parents=True, exist_ok=True)
     totals = {}
     for name in args.only or RUNS:
-        r = run(args.root, name, key, args.offline, args.workers)
+        r = run(args.root, name, key, args.offline, args.workers, rules=rules, results=results)
         s = r["summary"]
         totals[name] = dict(new_requests=r["new_requests"], http_requests=r["http_requests"])
         print(json.dumps(dict(run=name, blocks=s["blocks"], sandwiches=s["sandwiches"],
                               backruns_adjacent=s["backruns_adjacent"], backrun_arbitrage=s["backrun_arbitrage"],
+                              statuses=s["verifier"]["statuses"],
                               new_requests=r["new_requests"], http_requests=r["http_requests"])))
-    summary_path = args.root / "sandwich" / "summary.json"
-    runs = {n: json.loads((args.root / "sandwich" / f"{n}.json").read_text()) for n in RUNS
-            if (args.root / "sandwich" / f"{n}.json").exists()}
-    write_json(summary_path, dict(version=VERSION, generated_at=now(),
+    summary_path = results / "summary.json"
+    runs = {n: json.loads((results / f"{n}.json").read_text()) for n in RUNS if (results / f"{n}.json").exists()}
+    write_json(summary_path, dict(version=version(rules), generated_at=now(),
                                   runs={n: dict(label=r["label"], chain=r["chain"], first_block=r["first_block"],
                                                 last_block=r["last_block"], block_times=r["block_times"],
                                                 new_requests=r["new_requests"], http_requests=r["http_requests"],
                                                 online_requests=r.get("online_requests", []),
                                                 summary=r["summary"]) for n, r in runs.items()},
                                   this_invocation=totals, cache_responses=cache_requests(args.root / "sandwich")))
+    if args.review_candidates:
+        write_json(args.review_candidates, review_candidates(runs))
 
 
 if __name__ == "__main__":
