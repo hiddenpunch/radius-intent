@@ -1,6 +1,6 @@
 {
  "version": "review-sandwich-v1",
- "verifier": "sandwich-v3",
+ "verifier": "sandwich-v4",
  "n": 91,
  "guide_version": "sandwich-guide-v1",
  "labels": [
@@ -29,7 +29,7 @@
    "eth": 53,
    "base": 38
   },
-  "rule": "판정기 sandwich-v3 가 찾은 후보에서 실행마다 되판 비율이 엄격·근처인 후보는 모두, 느슨한 후보는 정해 둔 수만큼 무작위로 골랐습니다 (시드 20261206). 이더리움 53건, Base 38건"
+  "rule": "판정기 sandwich-v4 가 찾은 후보에서 실행마다 되판 비율이 엄격·근처인 후보는 모두, 느슨한 후보는 정해 둔 수만큼 무작위로 골랐습니다 (시드 20261206). 이더리움 53건, Base 38건"
  },
  "tokens": {
   "eth": {
@@ -265,7 +265,7 @@
      {
       "id": "closed_round_trip",
       "status": "met",
-      "detail": "closure 0.9999999999450899919478604254476436552962 within 1 +/- 1/10000"
+      "detail": "closure 0.9999999999450899919478604254476436552962 within 1 +/- 1/10000: exact round trip, professional-bot shape (reference only)"
      },
      {
       "id": "victim_same_direction",
@@ -366,16 +366,15 @@
    },
    "flashblocks": null,
    "suggestion": {
-    "status": "not_sandwich",
+    "status": "hold",
     "reasons": [
-     "closed_round_trip:not_met",
      "swap_decoding:pending"
     ],
     "gates": [
      {
       "id": "closed_round_trip",
-      "status": "not_met",
-      "detail": "closure 1.018105117860332247518893954894680267143 more than 1/1000 off 1: the back did not sell what the front bought"
+      "status": "met",
+      "detail": "closure 1.018105117860332247518893954894680267143: 1.81% off 1, within 1 +/- 1/10; not exact (more than 1/10000 off)"
      },
      {
       "id": "victim_same_direction",
@@ -484,7 +483,7 @@
      {
       "id": "closed_round_trip",
       "status": "met",
-      "detail": "closure 0.9999999769303449231584342943476643825159 within 1 +/- 1/10000"
+      "detail": "closure 0.9999999769303449231584342943476643825159 within 1 +/- 1/10000: exact round trip, professional-bot shape (reference only)"
      },
      {
       "id": "victim_same_direction",
@@ -591,7 +590,7 @@
      {
       "id": "closed_round_trip",
       "status": "met",
-      "detail": "closure 0.9999999996020346296340394544197385150307 within 1 +/- 1/10000"
+      "detail": "closure 0.9999999996020346296340394544197385150307 within 1 +/- 1/10000: exact round trip, professional-bot shape (reference only)"
      },
      {
       "id": "victim_same_direction",
@@ -700,7 +699,7 @@
      {
       "id": "closed_round_trip",
       "status": "met",
-      "detail": "closure 0.9999999996662730914909941917329584038805 within 1 +/- 1/10000"
+      "detail": "closure 0.9999999996662730914909941917329584038805 within 1 +/- 1/10000: exact round trip, professional-bot shape (reference only)"
      },
      {
       "id": "victim_same_direction",
@@ -801,9 +800,8 @@
    },
    "flashblocks": null,
    "suggestion": {
-    "status": "not_sandwich",
+    "status": "hold",
     "reasons": [
-     "closed_round_trip:not_met",
      "swap_decoding:pending",
      "same_token_gain:not_met",
      "profit_after_gas:not_met"
@@ -811,8 +809,8 @@
     "gates": [
      {
       "id": "closed_round_trip",
-      "status": "not_met",
-      "detail": "closure 0.9871273665647583242680559805890755271580 more than 1/1000 off 1: the back did not sell what the front bought"
+      "status": "met",
+      "detail": "closure 0.9871273665647583242680559805890755271580: 1.29% off 1, within 1 +/- 1/10; not exact (more than 1/10000 off)"
      },
      {
       "id": "victim_same_direction",
@@ -921,7 +919,7 @@
      {
       "id": "closed_round_trip",
       "status": "met",
-      "detail": "closure 0.9999999990041724666124423670457618393562 within 1 +/- 1/10000"
+      "detail": "closure 0.9999999990041724666124423670457618393562 within 1 +/- 1/10000: exact round trip, professional-bot shape (reference only)"
      },
      {
       "id": "victim_same_direction",
@@ -1030,7 +1028,7 @@
      {
       "id": "closed_round_trip",
       "status": "met",
-      "detail": "closure 0.9999999996988517311584518592458633813465 within 1 +/- 1/10000"
+      "detail": "closure 0.9999999996988517311584518592458633813465 within 1 +/- 1/10000: exact round trip, professional-bot shape (reference only)"
      },
      {
       "id": "victim_same_direction",
@@ -1140,7 +1138,7 @@
      {
       "id": "closed_round_trip",
       "status": "met",
-      "detail": "closure 1 within 1 +/- 1/10000"
+      "detail": "closure 1 within 1 +/- 1/10000: exact round trip, professional-bot shape (reference only)"
      },
      {
       "id": "victim_same_direction",
@@ -1247,7 +1245,7 @@
      {
       "id": "closed_round_trip",
       "status": "met",
-      "detail": "closure 0.9999999986602669458570318099236366494282 within 1 +/- 1/10000"
+      "detail": "closure 0.9999999986602669458570318099236366494282 within 1 +/- 1/10000: exact round trip, professional-bot shape (reference only)"
      },
      {
       "id": "victim_same_direction",
@@ -1354,7 +1352,7 @@
      {
       "id": "closed_round_trip",
       "status": "met",
-      "detail": "closure 0.9999999999999999999999999999999718281551 within 1 +/- 1/10000"
+      "detail": "closure 0.9999999999999999999999999999999718281551 within 1 +/- 1/10000: exact round trip, professional-bot shape (reference only)"
      },
      {
       "id": "victim_same_direction",
@@ -1461,7 +1459,7 @@
      {
       "id": "closed_round_trip",
       "status": "met",
-      "detail": "closure 0.9999999994833620357495709248085990280844 within 1 +/- 1/10000"
+      "detail": "closure 0.9999999994833620357495709248085990280844 within 1 +/- 1/10000: exact round trip, professional-bot shape (reference only)"
      },
      {
       "id": "victim_same_direction",
@@ -1568,7 +1566,7 @@
      {
       "id": "closed_round_trip",
       "status": "met",
-      "detail": "closure 1 within 1 +/- 1/10000"
+      "detail": "closure 1 within 1 +/- 1/10000: exact round trip, professional-bot shape (reference only)"
      },
      {
       "id": "victim_same_direction",
@@ -1675,7 +1673,7 @@
      {
       "id": "closed_round_trip",
       "status": "met",
-      "detail": "closure 0.9999989999998311100557740503993643652148 within 1 +/- 1/10000"
+      "detail": "closure 0.9999989999998311100557740503993643652148 within 1 +/- 1/10000: exact round trip, professional-bot shape (reference only)"
      },
      {
       "id": "victim_same_direction",
@@ -1782,7 +1780,7 @@
      {
       "id": "closed_round_trip",
       "status": "met",
-      "detail": "closure 0.9999999999874367541588245407327320228226 within 1 +/- 1/10000"
+      "detail": "closure 0.9999999999874367541588245407327320228226 within 1 +/- 1/10000: exact round trip, professional-bot shape (reference only)"
      },
      {
       "id": "victim_same_direction",
@@ -1889,7 +1887,7 @@
      {
       "id": "closed_round_trip",
       "status": "met",
-      "detail": "closure 0.9999999958738026880189961409714882513790 within 1 +/- 1/10000"
+      "detail": "closure 0.9999999958738026880189961409714882513790 within 1 +/- 1/10000: exact round trip, professional-bot shape (reference only)"
      },
      {
       "id": "victim_same_direction",
@@ -1996,7 +1994,7 @@
      {
       "id": "closed_round_trip",
       "status": "met",
-      "detail": "closure 0.9999994999999999990047374267716844788763 within 1 +/- 1/10000"
+      "detail": "closure 0.9999994999999999990047374267716844788763 within 1 +/- 1/10000: exact round trip, professional-bot shape (reference only)"
      },
      {
       "id": "victim_same_direction",
@@ -2106,7 +2104,7 @@
      {
       "id": "closed_round_trip",
       "status": "met",
-      "detail": "closure 1 within 1 +/- 1/10000"
+      "detail": "closure 1 within 1 +/- 1/10000: exact round trip, professional-bot shape (reference only)"
      },
      {
       "id": "victim_same_direction",
@@ -2216,7 +2214,7 @@
      {
       "id": "closed_round_trip",
       "status": "met",
-      "detail": "closure 1 within 1 +/- 1/10000"
+      "detail": "closure 1 within 1 +/- 1/10000: exact round trip, professional-bot shape (reference only)"
      },
      {
       "id": "victim_same_direction",
@@ -2325,7 +2323,7 @@
      {
       "id": "closed_round_trip",
       "status": "met",
-      "detail": "closure 1 within 1 +/- 1/10000"
+      "detail": "closure 1 within 1 +/- 1/10000: exact round trip, professional-bot shape (reference only)"
      },
      {
       "id": "victim_same_direction",
@@ -2432,7 +2430,7 @@
      {
       "id": "closed_round_trip",
       "status": "met",
-      "detail": "closure 0.9999999882279520991132975675758811786932 within 1 +/- 1/10000"
+      "detail": "closure 0.9999999882279520991132975675758811786932 within 1 +/- 1/10000: exact round trip, professional-bot shape (reference only)"
      },
      {
       "id": "victim_same_direction",
@@ -2539,7 +2537,7 @@
      {
       "id": "closed_round_trip",
       "status": "met",
-      "detail": "closure 0.9999994999999999994774030141992426411646 within 1 +/- 1/10000"
+      "detail": "closure 0.9999994999999999994774030141992426411646 within 1 +/- 1/10000: exact round trip, professional-bot shape (reference only)"
      },
      {
       "id": "victim_same_direction",
@@ -2646,7 +2644,7 @@
      {
       "id": "closed_round_trip",
       "status": "met",
-      "detail": "closure 0.9999999963607723444056313132161365435887 within 1 +/- 1/10000"
+      "detail": "closure 0.9999999963607723444056313132161365435887 within 1 +/- 1/10000: exact round trip, professional-bot shape (reference only)"
      },
      {
       "id": "victim_same_direction",
@@ -2753,7 +2751,7 @@
      {
       "id": "closed_round_trip",
       "status": "met",
-      "detail": "closure 0.9999999928533818472454250084167508639529 within 1 +/- 1/10000"
+      "detail": "closure 0.9999999928533818472454250084167508639529 within 1 +/- 1/10000: exact round trip, professional-bot shape (reference only)"
      },
      {
       "id": "victim_same_direction",
@@ -2863,7 +2861,7 @@
      {
       "id": "closed_round_trip",
       "status": "met",
-      "detail": "closure 0.9999998877777507161664537084848651227146 within 1 +/- 1/10000"
+      "detail": "closure 0.9999998877777507161664537084848651227146 within 1 +/- 1/10000: exact round trip, professional-bot shape (reference only)"
      },
      {
       "id": "victim_same_direction",
@@ -2964,9 +2962,8 @@
    },
    "flashblocks": null,
    "suggestion": {
-    "status": "not_sandwich",
+    "status": "hold",
     "reasons": [
-     "closed_round_trip:not_met",
      "swap_decoding:pending",
      "same_token_gain:not_met",
      "profit_after_gas:not_met"
@@ -2974,8 +2971,8 @@
     "gates": [
      {
       "id": "closed_round_trip",
-      "status": "not_met",
-      "detail": "closure 0.9966597003003736382204075407877057547080 more than 1/1000 off 1: the back did not sell what the front bought"
+      "status": "met",
+      "detail": "closure 0.9966597003003736382204075407877057547080: 0.334% off 1, within 1 +/- 1/10; not exact (more than 1/10000 off)"
      },
      {
       "id": "victim_same_direction",
@@ -3084,7 +3081,7 @@
      {
       "id": "closed_round_trip",
       "status": "met",
-      "detail": "closure 0.9999997700987604080807182772552771293794 within 1 +/- 1/10000"
+      "detail": "closure 0.9999997700987604080807182772552771293794 within 1 +/- 1/10000: exact round trip, professional-bot shape (reference only)"
      },
      {
       "id": "victim_same_direction",
@@ -3194,7 +3191,7 @@
      {
       "id": "closed_round_trip",
       "status": "met",
-      "detail": "closure 1 within 1 +/- 1/10000"
+      "detail": "closure 1 within 1 +/- 1/10000: exact round trip, professional-bot shape (reference only)"
      },
      {
       "id": "victim_same_direction",
@@ -3303,7 +3300,7 @@
      {
       "id": "closed_round_trip",
       "status": "met",
-      "detail": "closure 0.9999999900263196733162766754482446120224 within 1 +/- 1/10000"
+      "detail": "closure 0.9999999900263196733162766754482446120224 within 1 +/- 1/10000: exact round trip, professional-bot shape (reference only)"
      },
      {
       "id": "victim_same_direction",
@@ -3412,7 +3409,7 @@
      {
       "id": "closed_round_trip",
       "status": "met",
-      "detail": "closure 0.9999923520087163864589108439923125423162 within 1 +/- 1/10000"
+      "detail": "closure 0.9999923520087163864589108439923125423162 within 1 +/- 1/10000: exact round trip, professional-bot shape (reference only)"
      },
      {
       "id": "victim_same_direction",
@@ -3522,7 +3519,7 @@
      {
       "id": "closed_round_trip",
       "status": "met",
-      "detail": "closure 1 within 1 +/- 1/10000"
+      "detail": "closure 1 within 1 +/- 1/10000: exact round trip, professional-bot shape (reference only)"
      },
      {
       "id": "victim_same_direction",
@@ -3629,7 +3626,7 @@
      {
       "id": "closed_round_trip",
       "status": "met",
-      "detail": "closure 0.9999999760499131306399161440398460469256 within 1 +/- 1/10000"
+      "detail": "closure 0.9999999760499131306399161440398460469256 within 1 +/- 1/10000: exact round trip, professional-bot shape (reference only)"
      },
      {
       "id": "victim_same_direction",
@@ -3736,7 +3733,7 @@
      {
       "id": "closed_round_trip",
       "status": "met",
-      "detail": "closure 1 within 1 +/- 1/10000"
+      "detail": "closure 1 within 1 +/- 1/10000: exact round trip, professional-bot shape (reference only)"
      },
      {
       "id": "victim_same_direction",
@@ -3843,7 +3840,7 @@
      {
       "id": "closed_round_trip",
       "status": "met",
-      "detail": "closure 0.9999999935126361133279154330079254308142 within 1 +/- 1/10000"
+      "detail": "closure 0.9999999935126361133279154330079254308142 within 1 +/- 1/10000: exact round trip, professional-bot shape (reference only)"
      },
      {
       "id": "victim_same_direction",
@@ -3950,7 +3947,7 @@
      {
       "id": "closed_round_trip",
       "status": "met",
-      "detail": "closure 1 within 1 +/- 1/10000"
+      "detail": "closure 1 within 1 +/- 1/10000: exact round trip, professional-bot shape (reference only)"
      },
      {
       "id": "victim_same_direction",
@@ -4051,9 +4048,8 @@
    },
    "flashblocks": null,
    "suggestion": {
-    "status": "not_sandwich",
+    "status": "hold",
     "reasons": [
-     "closed_round_trip:not_met",
      "swap_decoding:pending",
      "same_token_gain:not_met",
      "profit_after_gas:not_met"
@@ -4061,8 +4057,8 @@
     "gates": [
      {
       "id": "closed_round_trip",
-      "status": "not_met",
-      "detail": "closure 0.9964679282918537894894182709464909350283 more than 1/1000 off 1: the back did not sell what the front bought"
+      "status": "met",
+      "detail": "closure 0.9964679282918537894894182709464909350283: 0.353% off 1, within 1 +/- 1/10; not exact (more than 1/10000 off)"
      },
      {
       "id": "victim_same_direction",
@@ -4163,9 +4159,8 @@
    },
    "flashblocks": null,
    "suggestion": {
-    "status": "not_sandwich",
+    "status": "hold",
     "reasons": [
-     "closed_round_trip:not_met",
      "swap_decoding:pending",
      "same_token_gain:not_met",
      "profit_after_gas:not_met"
@@ -4173,8 +4168,8 @@
     "gates": [
      {
       "id": "closed_round_trip",
-      "status": "not_met",
-      "detail": "closure 0.9958348865691488299810646581969700923759 more than 1/1000 off 1: the back did not sell what the front bought"
+      "status": "met",
+      "detail": "closure 0.9958348865691488299810646581969700923759: 0.417% off 1, within 1 +/- 1/10; not exact (more than 1/10000 off)"
      },
      {
       "id": "victim_same_direction",
@@ -4283,7 +4278,7 @@
      {
       "id": "closed_round_trip",
       "status": "met",
-      "detail": "closure 0.9999999999999999999999828247110585785644 within 1 +/- 1/10000"
+      "detail": "closure 0.9999999999999999999999828247110585785644 within 1 +/- 1/10000: exact round trip, professional-bot shape (reference only)"
      },
      {
       "id": "victim_same_direction",
@@ -4393,7 +4388,7 @@
      {
       "id": "closed_round_trip",
       "status": "met",
-      "detail": "closure 0.9999999467760014257254857848454504600156 within 1 +/- 1/10000"
+      "detail": "closure 0.9999999467760014257254857848454504600156 within 1 +/- 1/10000: exact round trip, professional-bot shape (reference only)"
      },
      {
       "id": "victim_same_direction",
@@ -4502,7 +4497,7 @@
      {
       "id": "closed_round_trip",
       "status": "met",
-      "detail": "closure 0.9999999999999999609366596441247780576445 within 1 +/- 1/10000"
+      "detail": "closure 0.9999999999999999609366596441247780576445 within 1 +/- 1/10000: exact round trip, professional-bot shape (reference only)"
      },
      {
       "id": "victim_same_direction",
@@ -4611,7 +4606,7 @@
      {
       "id": "closed_round_trip",
       "status": "met",
-      "detail": "closure 1 within 1 +/- 1/10000"
+      "detail": "closure 1 within 1 +/- 1/10000: exact round trip, professional-bot shape (reference only)"
      },
      {
       "id": "victim_same_direction",
@@ -4720,7 +4715,7 @@
      {
       "id": "closed_round_trip",
       "status": "met",
-      "detail": "closure 1 within 1 +/- 1/10000"
+      "detail": "closure 1 within 1 +/- 1/10000: exact round trip, professional-bot shape (reference only)"
      },
      {
       "id": "victim_same_direction",
@@ -4821,16 +4816,15 @@
    },
    "flashblocks": null,
    "suggestion": {
-    "status": "not_sandwich",
+    "status": "hold",
     "reasons": [
-     "closed_round_trip:not_met",
      "swap_decoding:pending"
     ],
     "gates": [
      {
       "id": "closed_round_trip",
-      "status": "not_met",
-      "detail": "closure 1.020855180193866837185195702663630327745 more than 1/1000 off 1: the back did not sell what the front bought"
+      "status": "met",
+      "detail": "closure 1.020855180193866837185195702663630327745: 2.09% off 1, within 1 +/- 1/10; not exact (more than 1/10000 off)"
      },
      {
       "id": "victim_same_direction",
@@ -4940,7 +4934,7 @@
      {
       "id": "closed_round_trip",
       "status": "met",
-      "detail": "closure 0.9999999999999999999999999980005848768029 within 1 +/- 1/10000"
+      "detail": "closure 0.9999999999999999999999999980005848768029 within 1 +/- 1/10000: exact round trip, professional-bot shape (reference only)"
      },
      {
       "id": "victim_same_direction",
@@ -5047,7 +5041,7 @@
      {
       "id": "closed_round_trip",
       "status": "met",
-      "detail": "closure 0.9999999988684122208569703679244391946869 within 1 +/- 1/10000"
+      "detail": "closure 0.9999999988684122208569703679244391946869 within 1 +/- 1/10000: exact round trip, professional-bot shape (reference only)"
      },
      {
       "id": "victim_same_direction",
@@ -5156,7 +5150,7 @@
      {
       "id": "closed_round_trip",
       "status": "met",
-      "detail": "closure 0.9999993984269109929134601811807764912013 within 1 +/- 1/10000"
+      "detail": "closure 0.9999993984269109929134601811807764912013 within 1 +/- 1/10000: exact round trip, professional-bot shape (reference only)"
      },
      {
       "id": "victim_same_direction",
@@ -5257,9 +5251,8 @@
    },
    "flashblocks": null,
    "suggestion": {
-    "status": "not_sandwich",
+    "status": "hold",
     "reasons": [
-     "closed_round_trip:not_met",
      "swap_decoding:pending",
      "same_token_gain:not_met",
      "profit_after_gas:not_met"
@@ -5267,8 +5260,8 @@
     "gates": [
      {
       "id": "closed_round_trip",
-      "status": "not_met",
-      "detail": "closure 0.9982831455191745328585826639583364435787 more than 1/1000 off 1: the back did not sell what the front bought"
+      "status": "met",
+      "detail": "closure 0.9982831455191745328585826639583364435787: 0.172% off 1, within 1 +/- 1/10; not exact (more than 1/10000 off)"
      },
      {
       "id": "victim_same_direction",
@@ -5369,16 +5362,15 @@
    },
    "flashblocks": null,
    "suggestion": {
-    "status": "not_sandwich",
+    "status": "hold",
     "reasons": [
-     "closed_round_trip:not_met",
      "profit_after_gas:pending"
     ],
     "gates": [
      {
       "id": "closed_round_trip",
-      "status": "not_met",
-      "detail": "closure 0.9800999996618152568294153162553092747673 more than 1/1000 off 1: the back did not sell what the front bought"
+      "status": "met",
+      "detail": "closure 0.9800999996618152568294153162553092747673: 1.99% off 1, within 1 +/- 1/10; not exact (more than 1/10000 off)"
      },
      {
       "id": "victim_same_direction",
@@ -5479,17 +5471,16 @@
    },
    "flashblocks": null,
    "suggestion": {
-    "status": "not_sandwich",
+    "status": "sandwich_unprofitable",
     "reasons": [
-     "closed_round_trip:not_met",
      "same_token_gain:not_met",
      "profit_after_gas:not_met"
     ],
     "gates": [
      {
       "id": "closed_round_trip",
-      "status": "not_met",
-      "detail": "closure 0.9750978006688955983493176077016152422424 more than 1/1000 off 1: the back did not sell what the front bought"
+      "status": "met",
+      "detail": "closure 0.9750978006688955983493176077016152422424: 2.49% off 1, within 1 +/- 1/10; not exact (more than 1/10000 off)"
      },
      {
       "id": "victim_same_direction",
@@ -5590,9 +5581,8 @@
    },
    "flashblocks": null,
    "suggestion": {
-    "status": "not_sandwich",
+    "status": "hold",
     "reasons": [
-     "closed_round_trip:not_met",
      "swap_decoding:pending",
      "same_token_gain:not_met",
      "profit_after_gas:not_met"
@@ -5600,8 +5590,8 @@
     "gates": [
      {
       "id": "closed_round_trip",
-      "status": "not_met",
-      "detail": "closure 0.9259130540453790212162007050558573763894 more than 1/1000 off 1: the back did not sell what the front bought"
+      "status": "met",
+      "detail": "closure 0.9259130540453790212162007050558573763894: 7.41% off 1, within 1 +/- 1/10; not exact (more than 1/10000 off)"
      },
      {
       "id": "victim_same_direction",
@@ -5710,7 +5700,7 @@
      {
       "id": "closed_round_trip",
       "status": "met",
-      "detail": "closure 0.9999999869522570559845247505767363336114 within 1 +/- 1/10000"
+      "detail": "closure 0.9999999869522570559845247505767363336114 within 1 +/- 1/10000: exact round trip, professional-bot shape (reference only)"
      },
      {
       "id": "victim_same_direction",
@@ -5817,7 +5807,7 @@
      {
       "id": "closed_round_trip",
       "status": "met",
-      "detail": "closure 1 within 1 +/- 1/10000"
+      "detail": "closure 1 within 1 +/- 1/10000: exact round trip, professional-bot shape (reference only)"
      },
      {
       "id": "victim_same_direction",
@@ -5924,7 +5914,7 @@
      {
       "id": "closed_round_trip",
       "status": "met",
-      "detail": "closure 1 within 1 +/- 1/10000"
+      "detail": "closure 1 within 1 +/- 1/10000: exact round trip, professional-bot shape (reference only)"
      },
      {
       "id": "victim_same_direction",
@@ -6041,7 +6031,7 @@
      {
       "id": "closed_round_trip",
       "status": "met",
-      "detail": "closure 1 within 1 +/- 1/10000"
+      "detail": "closure 1 within 1 +/- 1/10000: exact round trip, professional-bot shape (reference only)"
      },
      {
       "id": "victim_same_direction",
@@ -6161,9 +6151,8 @@
     "block": 11
    },
    "suggestion": {
-    "status": "not_sandwich",
+    "status": "hold",
     "reasons": [
-     "closed_round_trip:not_met",
      "swap_decoding:pending",
      "same_token_gain:not_met",
      "profit_after_gas:not_met",
@@ -6172,8 +6161,8 @@
     "gates": [
      {
       "id": "closed_round_trip",
-      "status": "not_met",
-      "detail": "closure 0.9496558812347742592941359554454622132852 more than 1/1000 off 1: the back did not sell what the front bought"
+      "status": "met",
+      "detail": "closure 0.9496558812347742592941359554454622132852: 5.03% off 1, within 1 +/- 1/10; not exact (more than 1/10000 off)"
      },
      {
       "id": "victim_same_direction",
@@ -6281,9 +6270,8 @@
     "block": 10
    },
    "suggestion": {
-    "status": "not_sandwich",
+    "status": "hold",
     "reasons": [
-     "closed_round_trip:not_met",
      "swap_decoding:pending",
      "profit_after_gas:pending",
      "ordering_feasible:pending"
@@ -6291,8 +6279,8 @@
     "gates": [
      {
       "id": "closed_round_trip",
-      "status": "not_met",
-      "detail": "closure 1.034340577081047630809508006221712818293 more than 1/1000 off 1: the back did not sell what the front bought"
+      "status": "met",
+      "detail": "closure 1.034340577081047630809508006221712818293: 3.43% off 1, within 1 +/- 1/10; not exact (more than 1/10000 off)"
      },
      {
       "id": "victim_same_direction",
@@ -6402,7 +6390,6 @@
    "suggestion": {
     "status": "not_sandwich",
     "reasons": [
-     "closed_round_trip:not_met",
      "attacker_identity:pending",
      "swap_decoding:pending",
      "profit_after_gas:pending",
@@ -6411,8 +6398,8 @@
     "gates": [
      {
       "id": "closed_round_trip",
-      "status": "not_met",
-      "detail": "closure 1.016997400119133542694565198354722462842 more than 1/1000 off 1: the back did not sell what the front bought"
+      "status": "met",
+      "detail": "closure 1.016997400119133542694565198354722462842: 1.7% off 1, within 1 +/- 1/10; not exact (more than 1/10000 off)"
      },
      {
       "id": "victim_same_direction",
@@ -6628,9 +6615,8 @@
     "block": 13
    },
    "suggestion": {
-    "status": "not_sandwich",
+    "status": "hold",
     "reasons": [
-     "closed_round_trip:not_met",
      "same_token_gain:not_met",
      "profit_after_gas:not_met",
      "ordering_feasible:pending"
@@ -6638,8 +6624,8 @@
     "gates": [
      {
       "id": "closed_round_trip",
-      "status": "not_met",
-      "detail": "closure 0.9743371660989103377537637368088500367926 more than 1/1000 off 1: the back did not sell what the front bought"
+      "status": "met",
+      "detail": "closure 0.9743371660989103377537637368088500367926: 2.57% off 1, within 1 +/- 1/10; not exact (more than 1/10000 off)"
      },
      {
       "id": "victim_same_direction",
@@ -6795,17 +6781,16 @@
     "block": 13
    },
    "suggestion": {
-    "status": "not_sandwich",
+    "status": "hold",
     "reasons": [
-     "closed_round_trip:not_met",
      "profit_after_gas:pending",
      "ordering_feasible:pending"
     ],
     "gates": [
      {
       "id": "closed_round_trip",
-      "status": "not_met",
-      "detail": "closure 1.047834276122795666634409213407259066564 more than 1/1000 off 1: the back did not sell what the front bought"
+      "status": "met",
+      "detail": "closure 1.047834276122795666634409213407259066564: 4.78% off 1, within 1 +/- 1/10; not exact (more than 1/10000 off)"
      },
      {
       "id": "victim_same_direction",
@@ -7069,17 +7054,16 @@
     "block": 14
    },
    "suggestion": {
-    "status": "not_sandwich",
+    "status": "hold",
     "reasons": [
-     "closed_round_trip:not_met",
      "profit_after_gas:pending",
      "ordering_feasible:pending"
     ],
     "gates": [
      {
       "id": "closed_round_trip",
-      "status": "not_met",
-      "detail": "closure 1.064766335454767155862682248844197366637 more than 1/1000 off 1: the back did not sell what the front bought"
+      "status": "met",
+      "detail": "closure 1.064766335454767155862682248844197366637: 6.48% off 1, within 1 +/- 1/10; not exact (more than 1/10000 off)"
      },
      {
       "id": "victim_same_direction",
@@ -7307,9 +7291,8 @@
     "block": 14
    },
    "suggestion": {
-    "status": "not_sandwich",
+    "status": "hold",
     "reasons": [
-     "closed_round_trip:not_met",
      "same_token_gain:not_met",
      "profit_after_gas:not_met",
      "ordering_feasible:pending"
@@ -7317,8 +7300,8 @@
     "gates": [
      {
       "id": "closed_round_trip",
-      "status": "not_met",
-      "detail": "closure 0.9755480906860589294225095871468096118203 more than 1/1000 off 1: the back did not sell what the front bought"
+      "status": "met",
+      "detail": "closure 0.9755480906860589294225095871468096118203: 2.45% off 1, within 1 +/- 1/10; not exact (more than 1/10000 off)"
      },
      {
       "id": "victim_same_direction",
@@ -7558,17 +7541,16 @@
     "block": 14
    },
    "suggestion": {
-    "status": "not_sandwich",
+    "status": "hold",
     "reasons": [
-     "closed_round_trip:not_met",
      "profit_after_gas:pending",
      "ordering_feasible:pending"
     ],
     "gates": [
      {
       "id": "closed_round_trip",
-      "status": "not_met",
-      "detail": "closure 1.032837087442621571641261712798657994286 more than 1/1000 off 1: the back did not sell what the front bought"
+      "status": "met",
+      "detail": "closure 1.032837087442621571641261712798657994286: 3.28% off 1, within 1 +/- 1/10; not exact (more than 1/10000 off)"
      },
      {
       "id": "victim_same_direction",
@@ -7700,9 +7682,8 @@
     "block": 14
    },
    "suggestion": {
-    "status": "not_sandwich",
+    "status": "hold",
     "reasons": [
-     "closed_round_trip:not_met",
      "same_token_gain:not_met",
      "profit_after_gas:not_met",
      "ordering_feasible:pending"
@@ -7710,8 +7691,8 @@
     "gates": [
      {
       "id": "closed_round_trip",
-      "status": "not_met",
-      "detail": "closure 0.9773875158195329833401436363185004905100 more than 1/1000 off 1: the back did not sell what the front bought"
+      "status": "met",
+      "detail": "closure 0.9773875158195329833401436363185004905100: 2.26% off 1, within 1 +/- 1/10; not exact (more than 1/10000 off)"
      },
      {
       "id": "victim_same_direction",
@@ -7977,15 +7958,14 @@
    "suggestion": {
     "status": "hold",
     "reasons": [
-     "closed_round_trip:pending",
      "profit_after_gas:pending",
      "ordering_feasible:pending"
     ],
     "gates": [
      {
       "id": "closed_round_trip",
-      "status": "pending",
-      "detail": "closure 1.000650519254410216812335088073937505062: between 1/10000 and 1/1000 off 1, the bin empty on Ethereum but not on Base"
+      "status": "met",
+      "detail": "closure 1.000650519254410216812335088073937505062: 0.0651% off 1, within 1 +/- 1/10; not exact (more than 1/10000 off)"
      },
      {
       "id": "victim_same_direction",
@@ -8297,17 +8277,16 @@
     "block": 17
    },
    "suggestion": {
-    "status": "not_sandwich",
+    "status": "hold",
     "reasons": [
-     "closed_round_trip:not_met",
      "profit_after_gas:pending",
      "ordering_feasible:pending"
     ],
     "gates": [
      {
       "id": "closed_round_trip",
-      "status": "not_met",
-      "detail": "closure 1.074535177554341574194199048069924966227 more than 1/1000 off 1: the back did not sell what the front bought"
+      "status": "met",
+      "detail": "closure 1.074535177554341574194199048069924966227: 7.45% off 1, within 1 +/- 1/10; not exact (more than 1/10000 off)"
      },
      {
       "id": "victim_same_direction",
@@ -8487,17 +8466,16 @@
     "block": 17
    },
    "suggestion": {
-    "status": "not_sandwich",
+    "status": "hold",
     "reasons": [
-     "closed_round_trip:not_met",
      "profit_after_gas:pending",
      "ordering_feasible:pending"
     ],
     "gates": [
      {
       "id": "closed_round_trip",
-      "status": "not_met",
-      "detail": "closure 1.003458036578237969298555539893896453443 more than 1/1000 off 1: the back did not sell what the front bought"
+      "status": "met",
+      "detail": "closure 1.003458036578237969298555539893896453443: 0.346% off 1, within 1 +/- 1/10; not exact (more than 1/10000 off)"
      },
      {
       "id": "victim_same_direction",
@@ -8713,9 +8691,8 @@
     "block": 22
    },
    "suggestion": {
-    "status": "not_sandwich",
+    "status": "hold",
     "reasons": [
-     "closed_round_trip:not_met",
      "swap_decoding:pending",
      "profit_after_gas:pending",
      "ordering_feasible:pending"
@@ -8723,8 +8700,8 @@
     "gates": [
      {
       "id": "closed_round_trip",
-      "status": "not_met",
-      "detail": "closure 1.057429201377745676476910881358537473164 more than 1/1000 off 1: the back did not sell what the front bought"
+      "status": "met",
+      "detail": "closure 1.057429201377745676476910881358537473164: 5.74% off 1, within 1 +/- 1/10; not exact (more than 1/10000 off)"
      },
      {
       "id": "victim_same_direction",
@@ -8832,9 +8809,8 @@
     "block": 13
    },
    "suggestion": {
-    "status": "not_sandwich",
+    "status": "hold",
     "reasons": [
-     "closed_round_trip:not_met",
      "swap_decoding:pending",
      "same_token_gain:not_met",
      "profit_after_gas:not_met",
@@ -8843,8 +8819,8 @@
     "gates": [
      {
       "id": "closed_round_trip",
-      "status": "not_met",
-      "detail": "closure 0.9151999599330343577439981849854349072219 more than 1/1000 off 1: the back did not sell what the front bought"
+      "status": "met",
+      "detail": "closure 0.9151999599330343577439981849854349072219: 8.48% off 1, within 1 +/- 1/10; not exact (more than 1/10000 off)"
      },
      {
       "id": "victim_same_direction",
@@ -9132,9 +9108,8 @@
     "block": 13
    },
    "suggestion": {
-    "status": "not_sandwich",
+    "status": "hold",
     "reasons": [
-     "closed_round_trip:not_met",
      "same_token_gain:not_met",
      "profit_after_gas:not_met",
      "ordering_feasible:pending"
@@ -9142,8 +9117,8 @@
     "gates": [
      {
       "id": "closed_round_trip",
-      "status": "not_met",
-      "detail": "closure 0.9086693046262726284377480223381805543827 more than 1/1000 off 1: the back did not sell what the front bought"
+      "status": "met",
+      "detail": "closure 0.9086693046262726284377480223381805543827: 9.13% off 1, within 1 +/- 1/10; not exact (more than 1/10000 off)"
      },
      {
       "id": "victim_same_direction",
@@ -9251,9 +9226,8 @@
     "block": 12
    },
    "suggestion": {
-    "status": "not_sandwich",
+    "status": "hold",
     "reasons": [
-     "closed_round_trip:not_met",
      "attacker_identity:pending",
      "profit_after_gas:pending",
      "ordering_feasible:pending"
@@ -9261,8 +9235,8 @@
     "gates": [
      {
       "id": "closed_round_trip",
-      "status": "not_met",
-      "detail": "closure 1.001228569308441017619953267417660843221 more than 1/1000 off 1: the back did not sell what the front bought"
+      "status": "met",
+      "detail": "closure 1.001228569308441017619953267417660843221: 0.123% off 1, within 1 +/- 1/10; not exact (more than 1/10000 off)"
      },
      {
       "id": "victim_same_direction",
@@ -9382,9 +9356,8 @@
     "block": 13
    },
    "suggestion": {
-    "status": "not_sandwich",
+    "status": "hold",
     "reasons": [
-     "closed_round_trip:not_met",
      "attacker_identity:pending",
      "swap_decoding:pending",
      "profit_after_gas:pending",
@@ -9393,8 +9366,8 @@
     "gates": [
      {
       "id": "closed_round_trip",
-      "status": "not_met",
-      "detail": "closure 1.025310121768009316819464710187878438187 more than 1/1000 off 1: the back did not sell what the front bought"
+      "status": "met",
+      "detail": "closure 1.025310121768009316819464710187878438187: 2.53% off 1, within 1 +/- 1/10; not exact (more than 1/10000 off)"
      },
      {
       "id": "victim_same_direction",
@@ -9514,9 +9487,8 @@
     "block": 11
    },
    "suggestion": {
-    "status": "not_sandwich",
+    "status": "hold",
     "reasons": [
-     "closed_round_trip:not_met",
      "attacker_identity:pending",
      "same_token_gain:not_met",
      "profit_after_gas:not_met",
@@ -9525,8 +9497,8 @@
     "gates": [
      {
       "id": "closed_round_trip",
-      "status": "not_met",
-      "detail": "closure 0.9370611350387441079267795488079123250695 more than 1/1000 off 1: the back did not sell what the front bought"
+      "status": "met",
+      "detail": "closure 0.9370611350387441079267795488079123250695: 6.29% off 1, within 1 +/- 1/10; not exact (more than 1/10000 off)"
      },
      {
       "id": "victim_same_direction",
@@ -9658,9 +9630,8 @@
     "block": 14
    },
    "suggestion": {
-    "status": "not_sandwich",
+    "status": "hold",
     "reasons": [
-     "closed_round_trip:not_met",
      "attacker_identity:pending",
      "same_token_gain:not_met",
      "profit_after_gas:not_met",
@@ -9669,8 +9640,8 @@
     "gates": [
      {
       "id": "closed_round_trip",
-      "status": "not_met",
-      "detail": "closure 0.9483182537689848666497953729858909037817 more than 1/1000 off 1: the back did not sell what the front bought"
+      "status": "met",
+      "detail": "closure 0.9483182537689848666497953729858909037817: 5.17% off 1, within 1 +/- 1/10; not exact (more than 1/10000 off)"
      },
      {
       "id": "victim_same_direction",
@@ -9790,7 +9761,7 @@
      {
       "id": "closed_round_trip",
       "status": "met",
-      "detail": "closure 1.000081140111273909864656284400428482535 within 1 +/- 1/10000"
+      "detail": "closure 1.000081140111273909864656284400428482535 within 1 +/- 1/10000: exact round trip, professional-bot shape (reference only)"
      },
      {
       "id": "victim_same_direction",
@@ -9922,9 +9893,8 @@
     "block": 15
    },
    "suggestion": {
-    "status": "not_sandwich",
+    "status": "hold",
     "reasons": [
-     "closed_round_trip:not_met",
      "attacker_identity:pending",
      "swap_decoding:pending",
      "same_token_gain:not_met",
@@ -9934,8 +9904,8 @@
     "gates": [
      {
       "id": "closed_round_trip",
-      "status": "not_met",
-      "detail": "closure 0.9035046752650890080249551268440785776419 more than 1/1000 off 1: the back did not sell what the front bought"
+      "status": "met",
+      "detail": "closure 0.9035046752650890080249551268440785776419: 9.65% off 1, within 1 +/- 1/10; not exact (more than 1/10000 off)"
      },
      {
       "id": "victim_same_direction",
@@ -10055,7 +10025,7 @@
      {
       "id": "closed_round_trip",
       "status": "met",
-      "detail": "closure 0.9999793159852426918506016249640093238489 within 1 +/- 1/10000"
+      "detail": "closure 0.9999793159852426918506016249640093238489 within 1 +/- 1/10000: exact round trip, professional-bot shape (reference only)"
      },
      {
       "id": "victim_same_direction",
@@ -10199,9 +10169,8 @@
     "block": 14
    },
    "suggestion": {
-    "status": "not_sandwich",
+    "status": "hold",
     "reasons": [
-     "closed_round_trip:not_met",
      "attacker_identity:pending",
      "swap_decoding:pending",
      "same_token_gain:not_met",
@@ -10211,8 +10180,8 @@
     "gates": [
      {
       "id": "closed_round_trip",
-      "status": "not_met",
-      "detail": "closure 0.9194796880905375824205508526235358093934 more than 1/1000 off 1: the back did not sell what the front bought"
+      "status": "met",
+      "detail": "closure 0.9194796880905375824205508526235358093934: 8.05% off 1, within 1 +/- 1/10; not exact (more than 1/10000 off)"
      },
      {
       "id": "victim_same_direction",
@@ -10356,9 +10325,8 @@
     "block": 13
    },
    "suggestion": {
-    "status": "not_sandwich",
+    "status": "hold",
     "reasons": [
-     "closed_round_trip:not_met",
      "attacker_identity:pending",
      "swap_decoding:pending",
      "same_token_gain:not_met",
@@ -10368,8 +10336,8 @@
     "gates": [
      {
       "id": "closed_round_trip",
-      "status": "not_met",
-      "detail": "closure 0.9034469472095045501928544927759981445989 more than 1/1000 off 1: the back did not sell what the front bought"
+      "status": "met",
+      "detail": "closure 0.9034469472095045501928544927759981445989: 9.66% off 1, within 1 +/- 1/10; not exact (more than 1/10000 off)"
      },
      {
       "id": "victim_same_direction",
@@ -10477,9 +10445,8 @@
     "block": 13
    },
    "suggestion": {
-    "status": "not_sandwich",
+    "status": "hold",
     "reasons": [
-     "closed_round_trip:not_met",
      "attacker_identity:pending",
      "swap_decoding:pending",
      "same_token_gain:not_met",
@@ -10489,8 +10456,8 @@
     "gates": [
      {
       "id": "closed_round_trip",
-      "status": "not_met",
-      "detail": "closure 0.9339507467117185865158921592140436706797 more than 1/1000 off 1: the back did not sell what the front bought"
+      "status": "met",
+      "detail": "closure 0.9339507467117185865158921592140436706797: 6.6% off 1, within 1 +/- 1/10; not exact (more than 1/10000 off)"
      },
      {
       "id": "victim_same_direction",
@@ -10598,9 +10565,8 @@
     "block": 11
    },
    "suggestion": {
-    "status": "not_sandwich",
+    "status": "hold",
     "reasons": [
-     "closed_round_trip:not_met",
      "attacker_identity:pending",
      "profit_after_gas:pending",
      "ordering_feasible:pending"
@@ -10608,8 +10574,8 @@
     "gates": [
      {
       "id": "closed_round_trip",
-      "status": "not_met",
-      "detail": "closure 1.033732194632531514955514267478907126951 more than 1/1000 off 1: the back did not sell what the front bought"
+      "status": "met",
+      "detail": "closure 1.033732194632531514955514267478907126951: 3.37% off 1, within 1 +/- 1/10; not exact (more than 1/10000 off)"
      },
      {
       "id": "victim_same_direction",
@@ -10717,9 +10683,8 @@
     "block": 12
    },
    "suggestion": {
-    "status": "not_sandwich",
+    "status": "hold",
     "reasons": [
-     "closed_round_trip:not_met",
      "attacker_identity:pending",
      "swap_decoding:pending",
      "profit_after_gas:pending",
@@ -10728,8 +10693,8 @@
     "gates": [
      {
       "id": "closed_round_trip",
-      "status": "not_met",
-      "detail": "closure 1.059368707652287931303534226129566284115 more than 1/1000 off 1: the back did not sell what the front bought"
+      "status": "met",
+      "detail": "closure 1.059368707652287931303534226129566284115: 5.94% off 1, within 1 +/- 1/10; not exact (more than 1/10000 off)"
      },
      {
       "id": "victim_same_direction",
@@ -10861,7 +10826,7 @@
      {
       "id": "closed_round_trip",
       "status": "met",
-      "detail": "closure 1.000022428281663301960435456110719984958 within 1 +/- 1/10000"
+      "detail": "closure 1.000022428281663301960435456110719984958 within 1 +/- 1/10000: exact round trip, professional-bot shape (reference only)"
      },
      {
       "id": "victim_same_direction",
@@ -10993,7 +10958,7 @@
      {
       "id": "closed_round_trip",
       "status": "met",
-      "detail": "closure 1.000027801070919337331208251174453519545 within 1 +/- 1/10000"
+      "detail": "closure 1.000027801070919337331208251174453519545 within 1 +/- 1/10000: exact round trip, professional-bot shape (reference only)"
      },
      {
       "id": "victim_same_direction",
@@ -11101,9 +11066,8 @@
     "block": 12
    },
    "suggestion": {
-    "status": "not_sandwich",
+    "status": "hold",
     "reasons": [
-     "closed_round_trip:not_met",
      "attacker_identity:pending",
      "profit_after_gas:pending",
      "ordering_feasible:pending"
@@ -11111,8 +11075,8 @@
     "gates": [
      {
       "id": "closed_round_trip",
-      "status": "not_met",
-      "detail": "closure 1.008128395756324440286456029531592343009 more than 1/1000 off 1: the back did not sell what the front bought"
+      "status": "met",
+      "detail": "closure 1.008128395756324440286456029531592343009: 0.813% off 1, within 1 +/- 1/10; not exact (more than 1/10000 off)"
      },
      {
       "id": "victim_same_direction",
@@ -11234,7 +11198,6 @@
    "suggestion": {
     "status": "hold",
     "reasons": [
-     "closed_round_trip:pending",
      "attacker_identity:pending",
      "swap_decoding:pending",
      "profit_after_gas:pending",
@@ -11243,8 +11206,8 @@
     "gates": [
      {
       "id": "closed_round_trip",
-      "status": "pending",
-      "detail": "closure 1.000573676056911261536092615476139351241: between 1/10000 and 1/1000 off 1, the bin empty on Ethereum but not on Base"
+      "status": "met",
+      "detail": "closure 1.000573676056911261536092615476139351241: 0.0574% off 1, within 1 +/- 1/10; not exact (more than 1/10000 off)"
      },
      {
       "id": "victim_same_direction",
@@ -11352,9 +11315,8 @@
     "block": 28
    },
    "suggestion": {
-    "status": "not_sandwich",
+    "status": "hold",
     "reasons": [
-     "closed_round_trip:not_met",
      "attacker_identity:pending",
      "swap_decoding:pending",
      "profit_after_gas:pending",
@@ -11363,8 +11325,8 @@
     "gates": [
      {
       "id": "closed_round_trip",
-      "status": "not_met",
-      "detail": "closure 0.9702552078563320361486153037587706420917 more than 1/1000 off 1: the back did not sell what the front bought"
+      "status": "met",
+      "detail": "closure 0.9702552078563320361486153037587706420917: 2.97% off 1, within 1 +/- 1/10; not exact (more than 1/10000 off)"
      },
      {
       "id": "victim_same_direction",
@@ -11493,7 +11455,7 @@
      {
       "id": "closed_round_trip",
       "status": "met",
-      "detail": "closure 1 within 1 +/- 1/10000"
+      "detail": "closure 1 within 1 +/- 1/10000: exact round trip, professional-bot shape (reference only)"
      },
      {
       "id": "victim_same_direction",
@@ -11637,9 +11599,8 @@
     "block": 21
    },
    "suggestion": {
-    "status": "not_sandwich",
+    "status": "hold",
     "reasons": [
-     "closed_round_trip:not_met",
      "attacker_identity:pending",
      "swap_decoding:pending",
      "same_token_gain:not_met",
@@ -11649,8 +11610,8 @@
     "gates": [
      {
       "id": "closed_round_trip",
-      "status": "not_met",
-      "detail": "closure 0.9715757955454861083777720737681060083281 more than 1/1000 off 1: the back did not sell what the front bought"
+      "status": "met",
+      "detail": "closure 0.9715757955454861083777720737681060083281: 2.84% off 1, within 1 +/- 1/10; not exact (more than 1/10000 off)"
      },
      {
       "id": "victim_same_direction",
@@ -11770,9 +11731,8 @@
     "block": 9
    },
    "suggestion": {
-    "status": "not_sandwich",
+    "status": "hold",
     "reasons": [
-     "closed_round_trip:not_met",
      "attacker_identity:pending",
      "swap_decoding:pending",
      "profit_after_gas:pending",
@@ -11781,8 +11741,8 @@
     "gates": [
      {
       "id": "closed_round_trip",
-      "status": "not_met",
-      "detail": "closure 1.088021270074397976439960500538656732191 more than 1/1000 off 1: the back did not sell what the front bought"
+      "status": "met",
+      "detail": "closure 1.088021270074397976439960500538656732191: 8.8% off 1, within 1 +/- 1/10; not exact (more than 1/10000 off)"
      },
      {
       "id": "victim_same_direction",
@@ -11914,9 +11874,8 @@
     "block": 13
    },
    "suggestion": {
-    "status": "not_sandwich",
+    "status": "hold",
     "reasons": [
-     "closed_round_trip:not_met",
      "same_token_gain:not_met",
      "profit_after_gas:not_met",
      "ordering_feasible:pending"
@@ -11924,8 +11883,8 @@
     "gates": [
      {
       "id": "closed_round_trip",
-      "status": "not_met",
-      "detail": "closure 0.9751447307800158848672958136809984509132 more than 1/1000 off 1: the back did not sell what the front bought"
+      "status": "met",
+      "detail": "closure 0.9751447307800158848672958136809984509132: 2.49% off 1, within 1 +/- 1/10; not exact (more than 1/10000 off)"
      },
      {
       "id": "victim_same_direction",
@@ -12071,7 +12030,6 @@
    "suggestion": {
     "status": "hold",
     "reasons": [
-     "closed_round_trip:pending",
      "attacker_identity:pending",
      "swap_decoding:pending",
      "same_token_gain:not_met",
@@ -12081,8 +12039,8 @@
     "gates": [
      {
       "id": "closed_round_trip",
-      "status": "pending",
-      "detail": "closure 0.9993984137835524061574179388918296146932: between 1/10000 and 1/1000 off 1, the bin empty on Ethereum but not on Base"
+      "status": "met",
+      "detail": "closure 0.9993984137835524061574179388918296146932: 0.0602% off 1, within 1 +/- 1/10; not exact (more than 1/10000 off)"
      },
      {
       "id": "victim_same_direction",
@@ -12134,10 +12092,10 @@
  "source": {
   "candidates": "175824db7cbb22991175c506ad3d46908bc11c2a7b9bff89cc9097d10301e474",
   "results": {
-   "answer_set": "f225e21eb090e31d0678832e78c34add33d616459e5e79fc7d992a92eaafa618",
-   "base_1h": "345febf02e442d92c32aff8d396b85a6fcea648e335149350356e2bc47650f58",
-   "eth_1h": "70eeae081be5778635171b16c4a25421e2699ef98ec410c8cbb0ccefdd219f1f",
-   "random300_validated": "30875c872fa3a9f190e34b46affcb0d68360b39b25b5f170982a9b68abf72842"
+   "answer_set": "c0e0b55372de4a4a383c45dab6b54fc3fc71b91fb13a25b5544286c31aadde16",
+   "base_1h": "a0761990fc251ad3e209747943f86513d610cfdbaa6b674ff134ba14098170fb",
+   "eth_1h": "27e8d24c77c741a409f2ecc482d78abc1e81cdcb88bd3639a43da6a1a677a2ba",
+   "random300_validated": "bb150b2b77a8060e4fa7ad6e5ba1cbcda2ae7b7f9513cda7863831b0c20700d7"
   },
   "masked_private": 1
  }

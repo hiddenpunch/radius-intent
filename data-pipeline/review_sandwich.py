@@ -1,15 +1,16 @@
-"""검토 화면의 샌드위치 묶음(#/review/sandwich): 판정기 sandwich-v3 의 라벨링 후보를 화면 자료로 옮긴다.
+"""검토 화면의 샌드위치 묶음(#/review/sandwich): 판정기 sandwich-v4 의 제안을 라벨링 후보와 함께 화면 자료로 옮긴다.
 
 입력 (레포 밖, 읽기만):
-  <data>/sandwich/review_candidates_v3.json   후보 91건 (sandwich.py --review-candidates 출력, 전체 주소 포함)
-  <data>/sandwich/v3/<실행>.json              같은 실행 결과 (후보마다 토큰 기호·자릿수, 앞·뒤 사이 거래 수)
+  <data>/sandwich/review_candidates_v3.json   후보 91건 (sandwich.py --review-candidates 출력, 전체 주소 포함).
+                                              후보 집합·순서만 읽는다. v4 도 같은 후보를 찾아 같은 표본이 나온다
+  <data>/sandwich/v4/<실행>.json              같은 실행의 v4 결과 (후보마다 제안·근거, 토큰 기호·자릿수, 앞·뒤 사이 거래 수)
   mockup-data/review_items.json               Base 토큰 기호·자릿수가 실행 결과에 없을 때만 (공개 자료)
 새로 요청하지 않는다 (네트워크 없음). 토큰 정보가 어디에도 없으면 null 로 두고 화면은 원시 단위로 보인다.
 
 출력 mockup-data/review_sandwich.json (시각을 싣지 않아 같은 입력이면 바이트가 같다):
   번호 S01~ 와 id SW001~ 은 체인(이더리움 먼저)·블록·앞 거래 순번·뒤 거래 순번·후보 id 순으로 매긴다.
   거래마다 순서(앞 → 피해자 → 뒤), 방향과 원시 수량, 같은 풀, 사이 거래 수, Base 추정 Flashblock 조각,
-  판정기 제안(상태·근거 8개·사유)과 손익(참고용, 시작 토큰 원시 단위).
+  판정기 제안(v4 실행 결과의 상태·근거 8개·사유)과 손익(참고용, 시작 토큰 원시 단위).
 공개 범위: 비공개 주소(review_items.private_addresses, 무작위 300개 주소는 빼고)는 0x1234…abcd 로 가린다.
   거래 해시는 전체를 싣는다(탐색기 링크).
 
@@ -26,7 +27,7 @@ import review_labels as rl
 
 VERSION = "review-sandwich-v1"
 CANDIDATES = "sandwich/review_candidates_v3.json"
-RESULTS = "sandwich/v3"
+RESULTS = "sandwich/v4"
 CHAIN_ORDER = ("eth", "base")
 CHAIN_NAME = {"eth": "이더리움", "base": "Base"}
 
@@ -46,7 +47,8 @@ def leg(role, x, m):
 
 
 def entry(c, v, m):
-    """후보(review_candidates) 하나와 그 실행 결과(v) -> 화면 항목 (n·id 없음). m: 주소 가리기."""
+    """후보(review_candidates) 하나와 그 실행 결과(v) -> 화면 항목 (n·id 없음). m: 주소 가리기.
+    제안(상태·사유·근거)은 실행 결과에서 읽는다(후보 파일의 제안은 v3 것)."""
     market, _, pool = c["market"].partition(":")
     money = v["money"]
     legs = [leg("front", c["front"], m), *(leg("victim", x, m) for x in c["victims"]), leg("back", c["back"], m)]
@@ -62,9 +64,9 @@ def entry(c, v, m):
         # Base 만: 블록 안 수수료 구간으로 추정한 Flashblock 조각 번호 (victims 는 legs 의 피해자 순서). 이더리움은 조각이 없다
         flashblocks=dict(front=seg["front"], victims=[seg_of[x["tx_index"]] for x in legs[1:-1]], back=seg["back"],
                          block=c["block_segments"]) if c["chain"] == "base" else None,
-        suggestion=dict(status=c["suggestion"], reasons=list(c["reasons"]),
-                        gates=[dict(id=g, status=c["gates"][g]["status"], detail=c["gates"][g]["detail"])
-                               for g in c["gates"]]),
+        suggestion=dict(status=v["status"], reasons=list(v["reasons"]),
+                        gates=[dict(id=g, status=v["gates"][g]["status"], detail=v["gates"][g]["detail"])
+                               for g in v["gates"]]),
         # 참고용 손익: 시작 토큰(앞에서 내고 뒤에서 받은 토큰) 원시 단위. 실제 토큰을 못 읽었으면 token 이 null
         profit=dict(token=m(money["base_token"]) if money else None, gain_raw=str(c["profit"]["gain_raw"]),
                     gas_wei=money["gas_wei"] if money else None,
@@ -95,12 +97,17 @@ def build(data, items_path=ev.ROOT / "mockup-data" / "review_items.json"):
     cand_path = d / CANDIDATES
     doc = json.loads(cand_path.read_text(encoding="utf-8"))
     cands = sorted(doc["candidates"], key=order_key)
-    results, runs = {}, {}
+    results, runs, versions = {}, {}, set()
     for name in sorted({c["run"] for c in cands}):
         p = d / RESULTS / f"{name}.json"
         results[name] = ev.sha256_file(p)
-        for v in json.loads(p.read_text(encoding="utf-8"))["candidates"]:
+        r = json.loads(p.read_text(encoding="utf-8"))
+        versions.add(r["version"])
+        for v in r["candidates"]:
             runs[key_of(name, v)] = v
+    if len(versions) != 1:
+        raise RuntimeError(f"실행 결과의 판정기 판이 섞였다: {sorted(versions)}")
+    verifier = versions.pop()
     missing = [c["id"] for c in cands if c["id"] not in runs]
     if missing:
         raise RuntimeError(f"실행 결과에 없는 후보 {len(missing)}건: {missing[:3]}")
@@ -115,10 +122,10 @@ def build(data, items_path=ev.ROOT / "mockup-data" / "review_items.json"):
         items.append(dict(n=f"S{i:02d}", id=f"SW{i:03d}", **entry(c, runs[c["id"]], m)))
     by_chain = {ch: sum(c["chain"] == ch for c in cands) for ch in CHAIN_ORDER}
     return dict(
-        version=VERSION, verifier=doc["version"], n=len(items), guide_version=rl.SANDWICH_GUIDE_VERSION,
+        version=VERSION, verifier=verifier, n=len(items), guide_version=rl.SANDWICH_GUIDE_VERSION,
         labels=list(rl.SANDWICH_LABELS), gates=list(doc["gates"]), statuses=list(doc["statuses"]),
         sampling=dict(by_chain=by_chain,
-                      rule=f"판정기 {doc['version']} 가 찾은 후보에서 실행마다 되판 비율이 엄격·근처인 후보는 모두, 느슨한 후보는 "
+                      rule=f"판정기 {verifier} 가 찾은 후보에서 실행마다 되판 비율이 엄격·근처인 후보는 모두, 느슨한 후보는 "
                            f"정해 둔 수만큼 무작위로 골랐습니다 (시드 {doc['seed']}). 이더리움 {by_chain['eth']}건, Base {by_chain['base']}건"),
         tokens=token_table(cands, runs, fallback, m), items=items,
         source=dict(candidates=ev.sha256_file(cand_path), results=results, masked_private=len(seen & private)),

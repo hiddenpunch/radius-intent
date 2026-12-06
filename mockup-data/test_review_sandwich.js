@@ -74,6 +74,22 @@ const items = sandwich.items, byStatus = st => items.find(x => x.suggestion.stat
   assert(h.includes('value="sandwich"') && h.includes('value="not_sandwich"') && h.includes('value="unclear"') && !h.includes('checked') && !h.includes('arbitrage"'));
   assert(h.indexOf('id="rv-suggest"') < h.indexOf('id="rv-form"') && h.indexOf('id="rv-form"') < h.indexOf('id="rv-tx"'));
   assert(h.includes('<details class="rules-d" id="rv-tx"'));   // 주소·순번 표는 접혀 있다
+  // 되판 양 차이: 참고 한 줄 (라벨 기준 아님). 0.01% 이하는 '정확히 되팖'
+  assert(Math.abs(Number(e.closure) - 1) <= 1e-4 && ht.includes('앞에서 산 양과 되판 양 차이: ') && ht.includes('(정확히 되팖) · 참고 (라벨 기준 아님)'));
+  assert(ht.includes('차이 10% 안') && !ht.includes('1만분의 1'));
+
+  // sandwich-v4: 되판 양이 1.8% 달라도 되팖 근거는 충족. 다른 근거가 판단 불가면 제안 없음 (S02, 이더리움)
+  const s02 = items.find(x => x.n === 'S02');
+  assert.equal(sandwich.verifier, 'sandwich-v4');
+  assert.equal(s02.suggestion.gates.find(g => g.id === 'closed_round_trip').status, 'met');
+  run(`renderReviewSandwich('S02')`);
+  ht = text(main.innerHTML);
+  assert(ht.includes('앞에서 산 양과 되판 양 차이: 1.8% · 참고 (라벨 기준 아님)') && !ht.includes('정확히 되팖') && ht.includes('제안 없음'));
+  for (const w of ['정답', '정밀도', '정확도']) assert(!ht.includes(w), w);
+  assert.equal(run(`rsClosureText({ closure: '1.0001' })`), '0.01% 이하 (정확히 되팖)');
+  assert.equal(run(`rsClosureText({ closure: '1' })`), '0% (정확히 되팖)');
+  assert.equal(run(`rsClosureText({ closure: '0.9' })`), '10%');
+  assert.equal(run(`rsClosureText({ closure: '1.00011' })`), '0.011%');
 
   // 판정기 상태 이름: 손해인 샌드위치, 보류, 아님
   run(`renderReviewSandwich('${byStatus('sandwich_unprofitable').n}')`);

@@ -1,7 +1,7 @@
 # 샌드위치 탐지 (갈래 D): Base 와 비슷한 시간대 이더리움 실측
 
 2026-11-14. 코드: `data-pipeline/sandwich.py` (버전 `sandwich-v2`), 화면 자료 `mockup-data/export_sandwich.py` → `mockup-data/sandwich.json`, 화면 `#/sandwich`.
-2026-12-06 에 `sandwich-v3`(근거별 판정)를 더했다(11장). 1–10장의 숫자는 v2 결과이고 v3 에서도 그대로다. 화면은 아직 v2 결과를 보여 준다.
+2026-12-06 에 `sandwich-v3`(근거별 판정)를 더했다(11장). 2026-12-07 에 `sandwich-v4`(되팖 근거를 ±10% 로)를 더했다(12장). 1–10장의 숫자는 v2 결과이고 v3·v4 에서도 그대로다. `#/sandwich` 화면은 아직 v2 결과를, 검토 화면의 샌드위치 묶음은 v4 의 제안을 보여 준다.
 명세는 `docs/SPEC.md` 2.17절, 사용법은 `docs/USER_MANUAL.md` 2.10·3.7절. 결과 원본(전체 주소)과 RPC 원문은 레포 밖 `radius-data/sandwich/` 에 있다.
 이더리움 사례는 거래 해시 전체(Etherscan 링크)를 적고 주소는 앞 6자·끝 4자만 적는다. Base 는 블록 번호만 적고 거래 해시·주소는 적지 않는다.
 
@@ -200,9 +200,13 @@
 ```bash
 # 오프라인 (저장된 원문만, 네트워크·키 불필요). 워크트리에서는 --root 로 원래 체크아웃의 radius-data
 python3 data-pipeline/sandwich.py --root radius-data --offline
-# v3 결과와 라벨링 후보를 v2 파일과 다른 곳에 (11장). --disable-rules all 이면 v2 개수
-python3 data-pipeline/sandwich.py --root radius-data --offline --out radius-data/sandwich/v3 \
+# v4 결과를 v2·v3 파일과 다른 곳에 (12장)
+python3 data-pipeline/sandwich.py --root radius-data --offline --out radius-data/sandwich/v4
+# v3 결과와 라벨링 후보 (11장): 규칙 L 을 끄면 v3 와 같다. --disable-rules all 이면 v2 개수
+python3 data-pipeline/sandwich.py --root radius-data --offline --out radius-data/sandwich/v3 --disable-rules L \
     --review-candidates radius-data/sandwich/review_candidates_v3.json
+# 검토 화면의 샌드위치 묶음 (후보는 review_candidates_v3.json, 제안은 v4 결과)
+python3 data-pipeline/review_sandwich.py --data radius-data
 python3 mockup-data/export_sandwich.py --root radius-data
 bash deploy/build.sh
 # 온라인 (캐시에 없는 것만 요청)
@@ -284,3 +288,51 @@ v3 에서 더한 판단은 규칙 6개로 끌 수 있다(`--disable-rules`, SPEC
 - 공격자 동일성의 "EOA 20개" 는 손으로 정한 값이다(Base 1시간 봇이 EOA 10개를 썼다). 검증 거래 블록의 컨트랙트 기준 후보에서 그 컨트랙트를 부른 EOA 수는 2·5·9·10·18 다음이 27·62·82… 로 뚜렷한 골이 없다.
 - 피해자 구분의 "같은 컨트랙트를 부른 적" 은 이 실행의 스왑 거래만 본다.
 - Base 의 순서 근거는 수수료로 추정한 조각에 기댄다. 피해자를 미리 예측했을 가능성은 여전히 배제하지 못한다.
+
+## 12. v4: 되팖 근거를 ±10% 로 (2026-12-07)
+
+### 12.1 왜 바꿨나
+
+- 팀이 정한 라벨 기준은 모양과 순서다(`docs/LABEL_GUIDE_SANDWICH.md`). 뒤 거래가 앞에서 산 양을 거의 그대로 되팔았으면 되팖 모양이다. 전문 봇처럼 정확히 되팔았는지는 기준이 아니다.
+- v3 의 1e-4 는 2026-09-18 이더리움 1시간의 후보 66건에서 본 빈 구간(1 ± 1e-3)에서 왔다(`base-mev-check.md` 4.2). 이더리움 전문 봇의 모양이고, 한 체인 한 시간의 표본이다. Base 에는 그 구간에도 후보가 있다(11.1).
+- 그래서 v4 는 논문 arXiv:2601.19570 의 strong signature(±10%)를 기준으로 쓴다. 후보를 찾는 범위와 같은 값이다.
+
+### 12.2 바뀐 것
+
+- `closed_round_trip`: 비율 차가 10% 이하면 충족, 넘으면 불충족이다. 판단 불가는 없다. 설명에는 1e-4 안이면 "exact round trip, professional-bot shape (reference only)", 아니면 차이(%)를 적는다.
+- 다른 근거 7개, 후보, v2 필드는 그대로다.
+- 규칙 `L loose_closure` 를 끄면(`--disable-rules L`) v3 결과가 다시 나온다. 4개 실행 모두 생성 시각과 코드 해시 말고는 모든 필드가 `v3/` 파일과 같았다. `--disable-rules all` 은 여전히 v2 개수다. 테스트 `test_sandwich.V4Results` 가 고정한다.
+- 지금 후보는 모두 비율 차가 10% 안이다(가장 큰 값 9.998%). 그래서 이 근거는 모든 후보에서 충족이다.
+
+### 12.3 결과 (`--offline`, 새 요청 0건, `radius-data/sandwich/v4/`)
+
+| 실행 | 후보 (엄격 / 근처 / 느슨) | 통과 | 손해 | 판단 불가 | 아님 | v3 (통과 / 손해 / 판단 불가 / 아님) |
+| --- | --- | --- | --- | --- | --- | --- |
+| 이더리움 1시간 | 58 (43 / 0 / 15) | **21** | 2 | 35 | 0 | 21 / 1 / 21 / 15 |
+| Base 1시간 | 4 (1 / 0 / 3) | 0 | 0 | 2 | 2 | 0 / 0 / 0 / 4 |
+| `answer_set` 60블록 | 6 (0 / 0 / 6) | 0 | 0 | 6 | 0 | 0 / 0 / 0 / 6 |
+| 검증 거래 블록 509 | 107 (5 / 3 / 99) | 0 | 0 | 106 | 1 | 0 / 0 / 8 / 99 |
+
+- 엄격 후보의 상태는 v3 와 같다. 바뀐 것은 근처·느슨 후보뿐이다.
+- 이더리움 느슨 15건은 판단 불가 14, 손해 1(블록 26,001,500, 차이 2.5%)이다. 판단 불가의 이유는 스왑 해석 확인이 맞지 않음 12건, 가스를 시작 토큰으로 못 바꿈 2건이다. 통과는 늘지 않았다.
+- Base 는 대부분 판단 불가가 됐다. 순서 근거가 판단 불가이기 때문이다(조각이 10개 초과이거나 피해자가 앞과 같은 조각). 아님으로 남은 3건은 앞 거래가 모든 피해자보다 이른 추정 Flashblock 에 있다(Base 1시간 2건, 검증 거래 블록 1건).
+- `answer_set` 6건은 모두 판단 불가다. 6건 모두 순서 근거가 판단 불가다.
+- 규칙을 모두 끈 개수(`without_v3_rules`)는 v3 와 같다(v2 개수).
+
+### 12.4 라벨링 후보 91건의 제안
+
+후보 집합, 번호(S01~S91), id(SW001~SW091)는 그대로다. 후보는 계속 `review_candidates_v3.json` 에서 읽고, 제안(상태·근거·사유)만 v4 실행 결과에서 읽는다. v4 결과로 표본을 다시 뽑아도 같은 91건이 나온다.
+
+| | 통과 | 손해 | 판단 불가 | 아님 |
+| --- | --- | --- | --- | --- |
+| v3 | 21 | 1 | 29 | 40 |
+| v4 | 21 | 2 | 66 | 2 |
+
+- 제안이 바뀐 것은 38건이고, 모두 v3 에서 아님이었다. 이더리움 10건(판단 불가 9, 손해 1: S49), Base 28건(모두 판단 불가)이다.
+- 비율 차가 1e-4 를 넘는데 제안이 그대로인 것은 4건이다. 근처 3건(S64·S85·S91)은 v3 에서도 판단 불가였다. S57 은 순서 근거가 불충족이라 아님이다.
+- 검토 화면 상세에 "앞에서 산 양과 되판 양 차이" 한 줄을 더했다. 0.01% 이하는 "정확히 되팖"으로 적는다. 손익 상자처럼 참고이고 라벨 기준이 아니다.
+
+### 12.5 한계
+
+- `base-mev-check.md` 4.2 는 비율 0.9965 인 USDT 큰 손실 건을 샌드위치가 아닌 방향성 거래로 봤다. 같은 비율·같은 토큰의 건이 S36(블록 26,001,426, 차이 0.35%)이다. v4 에서는 되팖 근거가 충족이고, 스왑 해석 확인이 맞지 않아 판단 불가로 남는다. 이런 건은 사람이 원문으로 본다.
+- 10% 는 논문의 값을 그대로 쓴 것이다. 이 표본의 분포에서 고른 값이 아니다.

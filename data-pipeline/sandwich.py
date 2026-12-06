@@ -26,6 +26,12 @@ A gate that cannot be checked from the cached receipts is `pending`, never `met`
 (V3_RULES) that can be switched off (--disable-rules); with all of them off the statuses repeat sandwich-v2's counts
 (validated = sandwiches, unprofitable = closed round trips without gain, not_sandwich = the other loose round trips).
 
+sandwich-v4 changes one gate: closed_round_trip is met when the Y sold back is within LOOSE_TOLERANCE (+/-10%) of the
+Y bought, not only within CLOSURE_TOLERANCE (1e-4); its detail tells an exact round trip (the professional-bot shape,
+reference only) from the % difference. A label judges a sandwich by shape and order; 1e-4 came from the gap of one
+Ethereum hour of professional bots. The rule loose_closure (V4_RULES) switches it off: --disable-rules L repeats v3,
+--disable-rules all still repeats v2.
+
 Swap decoding reuses direct_evidence (classify_logs, decode_any_swap, decode_vault_swap). Detection needs only
 direction inside one market, so it runs on placeholder tokens ("token0"/"token1"); real tokens are read
 (Verifier.decode_swaps, eth_call at a fixed block) only for the transactions of a detected pattern.
@@ -38,9 +44,10 @@ Online invocations append their request counts to <root>/sandwich/requests_log.j
 Usage:
   RADIUS_ENV_FILE=/path/to/.env python3 data-pipeline/sandwich.py --root <radius-data>
   python3 data-pipeline/sandwich.py --root <radius-data> --offline [--only base_1h eth_1h]
-  python3 data-pipeline/sandwich.py --root <radius-data> --offline --out <radius-data>/sandwich/v3 \
-      --review-candidates <radius-data>/sandwich/review_candidates_v3.json
-  ... --disable-rules all   # v3 rules off: sandwich-v2 counts
+  python3 data-pipeline/sandwich.py --root <radius-data> --offline --out <radius-data>/sandwich/v4
+  python3 data-pipeline/sandwich.py --root <radius-data> --offline --out <radius-data>/sandwich/v3 --disable-rules L \
+      --review-candidates <radius-data>/sandwich/review_candidates_v3.json   # sandwich-v3
+  ... --disable-rules all   # v3 and v4 rules off: sandwich-v2 counts
 Results contain full addresses and stay outside the repository (<radius-data>/sandwich/).
 """
 import argparse
@@ -64,20 +71,22 @@ from verify_atomic import decimal, words
 from verify_pokt import keccak256
 
 ROOT = Path(__file__).resolve().parent.parent
-VERSION = "sandwich-v3"
+VERSION = "sandwich-v4"
+V3_VERSION = "sandwich-v3"
 V2_VERSION = "sandwich-v2"
-# The Y sold back must equal the Y bought within 1e-4. In the 2026-09-18 Ethereum hour (base-mev-check.md 4.2)
-# the closure ratio of same-block round trips had an empty bin at 1 +/- 1e-3 between closed round trips and
-# large directional traders; the cut sits inside that gap.
+# Exact round trip: the Y sold back equals the Y bought within 1e-4 (v2's sandwich, v3's closed_round_trip; in v4
+# reference only). In the 2026-09-18 Ethereum hour (base-mev-check.md 4.2) the closure ratio of same-block round trips
+# had an empty bin at 1 +/- 1e-3 between closed round trips and large directional traders; the cut sits inside that gap.
 CLOSURE_TOLERANCE = Fraction(1, 10_000)
-LOOSE_TOLERANCE = Fraction(1, 10)  # +/-10%: the "strong signature" of arXiv:2601.19570, reported for comparison only
+# +/-10%: the "strong signature" of arXiv:2601.19570. Candidates are found within it; sandwich-v4's closed_round_trip.
+LOOSE_TOLERANCE = Fraction(1, 10)
 NEAR_TOLERANCE = Fraction(1, 1_000)  # loose round trips with 1e-4 < |closure - 1| <= 1e-3: how close the cut is
 MIN_INTERVAL = 0.2  # seconds between request starts over all threads (<= 5 requests per second)
 RETRIES = 10
 PLACEHOLDER = ("token0", "token1")
 NULL_ROUNDS, NULL_SEED = 10, 20261114
 
-# sandwich-v3 gates and statuses (docs/SPEC.md 2.17, reports/SANDWICH.md 11).
+# sandwich-v3/v4 gates and statuses (docs/SPEC.md 2.17, reports/SANDWICH.md 11, 12).
 GATE_ORDER = ("closed_round_trip", "victim_same_direction", "attacker_identity", "victim_distinct", "swap_decoding",
               "same_token_gain", "profit_after_gas", "ordering_feasible")
 STATUSES = ("sandwich_validated", "sandwich_unprofitable", "hold", "not_sandwich")
@@ -89,6 +98,10 @@ SHAPE_GATES = ("closed_round_trip", "victim_same_direction", "attacker_identity"
 V3_RULES = {"N": "near_closure_pending", "I": "attacker_identity", "V": "victim_distinct", "D": "swap_decoding",
             "P": "profit_after_gas", "O": "ordering_feasible"}
 ALL_V3_RULES = frozenset(V3_RULES.values())
+# v4 rule. loose_closure off: closed_round_trip as in v3 (met within CLOSURE_TOLERANCE, the near band pending).
+V4_RULES = {"L": "loose_closure"}
+RULES = {**V3_RULES, **V4_RULES}
+ALL_RULES = frozenset(RULES.values())
 # A non-router contract shared by front and back is an attacker identity only when few EOAs call it: the bot of the
 # Base hour's contract-key sandwich rotates 10 EOAs (SANDWICH.md 4.1); a contract called by more senders over the
 # run's swap transactions may be an aggregator missing from ENTRY_POINTS (attacker_identity pending).
@@ -454,22 +467,22 @@ def ratio(k, n):
     return dict(k=k, n=n, value=round(k / n, 6) if n else None, ci=wilson(k, n))
 
 
-# ------------------------------------------------------------------ sandwich-v3: gates and status (pure)
+# ------------------------------------------------------------------ sandwich-v3/v4: gates and status (pure)
 
 def version(rules):
-    """Version label of a run with these v3 rules enabled."""
-    return VERSION if rules else V2_VERSION
+    """Version label of a run with these rules enabled: v4 with loose_closure, v3 with other rules only, else v2."""
+    return VERSION if "loose_closure" in rules else V3_VERSION if rules else V2_VERSION
 
 
-def v3_rules(disabled=()):
-    """Enabled v3 rules after switching off `disabled` (names, letters of V3_RULES, or "all")."""
-    names = {V3_RULES.get(x.strip(), x.strip()) for x in disabled if x.strip()}
+def enabled_rules(disabled=()):
+    """Enabled v3/v4 rules after switching off `disabled` (names, letters of RULES, or "all")."""
+    names = {RULES.get(x.strip(), x.strip()) for x in disabled if x.strip()}
     if "all" in names:
-        names = set(ALL_V3_RULES)
-    unknown = names - ALL_V3_RULES
+        names = set(ALL_RULES)
+    unknown = names - ALL_RULES
     if unknown:
-        raise ValueError("Unknown v3 rule(s): " + ", ".join(sorted(unknown)))
-    return ALL_V3_RULES - names
+        raise ValueError("Unknown rule(s): " + ", ".join(sorted(unknown)))
+    return ALL_RULES - names
 
 
 def closure_band(closure):
@@ -562,16 +575,34 @@ def ordering_gate(c, chain):
                                    "could be seen")
 
 
-def candidate_gates(c, chain, senders):
+def closure_gate(c, rules=ALL_RULES):
+    """closed_round_trip. v4 (loose_closure): met within LOOSE_TOLERANCE, the detail telling an exact round trip
+    (within CLOSURE_TOLERANCE, the professional-bot shape, reference only) from the % difference; else not_met.
+    Without the rule as in v3: met within CLOSURE_TOLERANCE, pending in the near band, else not_met."""
+    band, closure = c["band"], c["closure"]
+    if "loose_closure" not in rules:
+        return (
+            gate("met", f"closure {closure} within 1 +/- {CLOSURE_TOLERANCE}") if band == "strict" else
+            gate("pending", f"closure {closure}: between {CLOSURE_TOLERANCE} and {NEAR_TOLERANCE} off 1, the bin empty "
+                            "on Ethereum but not on Base") if band == "near" else
+            gate("not_met", f"closure {closure} more than {NEAR_TOLERANCE} off 1: the back did not sell what the front "
+                            "bought"))
+    off = abs(Fraction(closure) - 1)
+    pct = f"{float(off * 100):.3g}%"
+    if off <= CLOSURE_TOLERANCE:
+        return gate("met", f"closure {closure} within 1 +/- {CLOSURE_TOLERANCE}: exact round trip, professional-bot "
+                           "shape (reference only)")
+    if off <= LOOSE_TOLERANCE:
+        return gate("met", f"closure {closure}: {pct} off 1, within 1 +/- {LOOSE_TOLERANCE}; not exact (more than "
+                           f"{CLOSURE_TOLERANCE} off)")
+    return gate("not_met", f"closure {closure}: {pct} off 1, more than {LOOSE_TOLERANCE}: the back did not sell what "
+                           "the front bought")
+
+
+def candidate_gates(c, chain, senders, rules=ALL_RULES):
     """Named gates of one candidate (front / victims / back with the facts gathered in run_blocks)."""
     g = {}
-    band, closure = c["band"], c["closure"]
-    g["closed_round_trip"] = (
-        gate("met", f"closure {closure} within 1 +/- {CLOSURE_TOLERANCE}") if band == "strict" else
-        gate("pending", f"closure {closure}: between {CLOSURE_TOLERANCE} and {NEAR_TOLERANCE} off 1, the bin empty on "
-                        "Ethereum but not on Base") if band == "near" else
-        gate("not_met", f"closure {closure} more than {NEAR_TOLERANCE} off 1: the back did not sell what the front "
-                        "bought"))
+    g["closed_round_trip"] = closure_gate(c, rules)
     f = c["front"]
     same = [v for v in c["victims"] if (v["token_in"], v["token_out"]) == (f["token_in"], f["token_out"])]
     g["victim_same_direction"] = (
@@ -605,11 +636,12 @@ def candidate_gates(c, chain, senders):
     return {k: g[k] for k in GATE_ORDER}
 
 
-def decide(gates, rules=ALL_V3_RULES):
+def decide(gates, rules=ALL_RULES):
     """not_sandwich when a shape gate is not_met; all read gates met -> sandwich_validated; every shape gate met, the
     decoding confirmed, and a loss (no gain, or no profit after gas) -> sandwich_unprofitable; otherwise hold.
     The decision reads closed_round_trip, victim_same_direction and same_token_gain always (v2), the other gates
-    only when their v3 rule is on; with no rules this is v2: strict & gain > 0 / strict & no gain / not closed."""
+    only when their v3 rule is on; with no rules this is v2: strict & gain > 0 / strict & no gain / not closed.
+    loose_closure acts on the closed_round_trip gate itself (closure_gate); decide_as re-reads it for other rules."""
     s = {k: gates[k]["status"] for k in GATE_ORDER}
     if "near_closure_pending" not in rules and s["closed_round_trip"] == "pending":
         s["closed_round_trip"] = "not_met"
@@ -625,19 +657,24 @@ def decide(gates, rules=ALL_V3_RULES):
     return "hold"
 
 
-def judge(candidates, chain, senders, rules=ALL_V3_RULES):
+def decide_as(c, rules):
+    """Status of a judged candidate under `rules`, its closed_round_trip gate re-read for them (v4 gates -> v3, v2)."""
+    return decide(dict(c["gates"], closed_round_trip=closure_gate(c, rules)), rules)
+
+
+def judge(candidates, chain, senders, rules=ALL_RULES):
     """Gates, status and the non-met gates (reasons) of every candidate, in place."""
     for c in candidates:
-        c["gates"] = candidate_gates(c, chain, senders)
+        c["gates"] = candidate_gates(c, chain, senders, rules)
         c["status"] = decide(c["gates"], rules)
         c["reasons"] = [f"{k}:{c['gates'][k]['status']}" for k in GATE_ORDER if c["gates"][k]["status"] != "met"]
     return candidates
 
 
 def verifier_summary(candidates, rules):
-    """Status and gate counts of the candidates; the same candidates decided with no v3 rule (v2 counts)."""
+    """Status and gate counts of the candidates; the same candidates decided with no v3/v4 rule (v2 counts)."""
     def statuses(rows, rs):
-        n = Counter(decide(r["gates"], rs) for r in rows)
+        n = Counter(decide_as(r, rs) for r in rows)
         return {s: n.get(s, 0) for s in STATUSES}
     bands = ("strict", "near", "loose")
     return dict(
@@ -827,7 +864,7 @@ def candidate_facts(t, record, extra, found_by, by_tx, segs):
                 payout_check=extra["payout_check"], offline_cache_misses=extra["misses"])
 
 
-def run_blocks(src, chain, blocks, to_block, progress=print, workers=1, rules=ALL_V3_RULES):
+def run_blocks(src, chain, blocks, to_block, progress=print, workers=1, rules=ALL_RULES):
     """Detect sandwiches and back-runs block by block. Real tokens and money only for detected patterns.
     v3 candidates (strict and loose triples, each once) are judged after the last block: attacker_identity and
     victim_distinct read the senders of every contract over the whole run."""
@@ -980,7 +1017,7 @@ def logged_requests(out, name):
     return [r for r in map(json.loads, path.read_text().splitlines()) if r["run"] == name]
 
 
-def run(root, name, key, offline, workers, progress=print, rules=ALL_V3_RULES, results=None):
+def run(root, name, key, offline, workers, progress=print, rules=ALL_RULES, results=None):
     """results: folder for <name>.json (default <root>/sandwich, next to the cache and the request log)."""
     cfg = RUNS[name]
     out = root / "sandwich"
@@ -1053,7 +1090,7 @@ def review_entry(name, chain, c):
 
 
 def review_candidates(results, plan=REVIEW_PLAN, seed=REVIEW_SEED):
-    """Candidates for human labels from v3 run results ({name: result}): per run every strict and near candidate and
+    """Candidates for human labels from v3/v4 run results ({name: result}): per run every strict and near candidate and
     a sample of `plan[name]["loose"]` loose ones (random.Random(f"{seed}:{name}") over candidates sorted by block,
     front transaction and log index; None takes all)."""
     picked, composition = [], {}
@@ -1073,7 +1110,8 @@ def review_candidates(results, plan=REVIEW_PLAN, seed=REVIEW_SEED):
             taken={b: sum(c["band"] == b for c in take) for b in ("strict", "near", "loose")},
             available={b: sum(c["band"] == b for c in rows) for b in ("strict", "near", "loose")},
             suggestions=dict(Counter(c["status"] for c in take)))
-    return dict(version=VERSION, generated_at=now(), seed=seed, plan=plan, composition=composition,
+    return dict(version=next((r["version"] for r in results.values() if "version" in r), VERSION), generated_at=now(),
+                seed=seed, plan=plan, composition=composition,
                 total=len(picked), gates=list(GATE_ORDER), statuses=list(STATUSES),
                 note="Verifier suggestions from receipts, not labels. Fill `label` (sandwich / not_sandwich / unsure) "
                      "and `label_note` by hand.",
@@ -1098,11 +1136,11 @@ def main():
     ap.add_argument("--workers", type=int, default=3, help="threads for block receipts (online only)")
     ap.add_argument("--out", type=Path, help="folder for the run results and summary.json (default <root>/sandwich)")
     ap.add_argument("--disable-rules", default="",
-                    help="v3 rules to switch off, by name or letter (" + ", ".join(f"{k}={v}" for k, v in
-                                                                             sorted(V3_RULES.items())) + ") or all")
+                    help="v3/v4 rules to switch off, by name or letter (" + ", ".join(f"{k}={v}" for k, v in
+                                                                                sorted(RULES.items())) + ") or all")
     ap.add_argument("--review-candidates", type=Path, help="write the label candidates (REVIEW_PLAN) to this file")
     args = ap.parse_args()
-    rules = v3_rules(args.disable_rules.split(","))
+    rules = enabled_rules(args.disable_rules.split(","))
     key = None if args.offline else env_key("ALCHEMY_API_KEY")
     results = args.out or args.root / "sandwich"
     results.mkdir(parents=True, exist_ok=True)

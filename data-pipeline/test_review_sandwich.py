@@ -1,7 +1,8 @@
 """검토 화면 샌드위치 묶음 자료(review_sandwich.py, mockup-data/review_sandwich.json)와 아비트라지 검토 자료 불변.
 
 - entry: 블록 안 순서(앞 → 피해자 → 뒤), 비공개 주소 가리기, Base 만 조각 번호(거래 순번으로 맞춤), 참고 손익 원시 단위
-- 레포의 review_sandwich.json: 91건(이더리움 53, Base 38), 번호·id, 정렬, 상태·근거 8개, 기준 판
+- 제안(상태·근거·사유)은 후보 파일(v3 제안)이 아니라 실행 결과(v4)에서 읽는다
+- 레포의 review_sandwich.json: 91건(이더리움 53, Base 38), 번호·id, 정렬, 상태·근거 8개(sandwich-v4), 기준 판
 - radius-data 가 있으면: 다시 만들면 바이트가 같고, 비공개 주소가 그대로 나오지 않는다
 - 아비트라지 review_items.json·review_suggestions.json 은 이 작업 전과 바이트가 같다 (116건 목록·id 그대로)
 """
@@ -31,13 +32,16 @@ def leg(i, eoa, contract, t_in, t_out, a_in, a_out, log=1):
 def candidate(chain="base"):
     front, back = leg(10, A, BOT, X, Y, 100, 50), leg(14, A, BOT, Y, X, 50, 103)
     victims = [leg(11, PRIV, B, X, Y, 7, 3), leg(13, B, "", X, Y, 9, 4)]
-    gates = {g: dict(status="met", detail="d " + g) for g in GATES}
+    gates = {g: dict(status="met", detail="d " + g, evidence=[]) for g in GATES}
+    # 후보 파일에는 v3 제안이 들어 있다. 화면은 실행 결과(v)의 제안을 쓴다
+    old = dict(gates, closed_round_trip=dict(status="not_met", detail="v3"))
     c = dict(id=f"run:5:{front['log_index']}:{back['log_index']}", run="run", chain=chain, block=5, market=f"{POOL}:0xabc",
-             kind="uniswap_v4", detected_by="eoa", closure="1.0", front=front, back=back, victims=victims,
-             segments=dict(front=2, victims=[2, 3], back=4), block_segments=6, gates=gates, suggestion="sandwich_validated",
-             reasons=[], profit=dict(gain_raw="3"))
+             kind="uniswap_v4", detected_by="eoa", closure="1.02", front=front, back=back, victims=victims,
+             segments=dict(front=2, victims=[2, 3], back=4), block_segments=6, gates=old, suggestion="not_sandwich",
+             reasons=["closed_round_trip:not_met"], profit=dict(gain_raw="3"))
     v = dict(victims=victims, between=dict(transactions=3, victim_transactions=2, other_transactions=1),
-             money=dict(base_token=X, gas_wei="21", net_raw="2.5", payout_wei="0", net_after_payout_raw="1.5"))
+             money=dict(base_token=X, gas_wei="21", net_raw="2.5", payout_wei="0", net_after_payout_raw="1.5"),
+             gates=gates, status="sandwich_validated", reasons=[])
     return c, v
 
 
@@ -53,6 +57,8 @@ class EntryTest(unittest.TestCase):
         self.assertEqual(it["flashblocks"], dict(front=2, victims=[2, 3], back=4, block=6))
         self.assertEqual(it["between"], dict(transactions=3, victims=2, others=1))
         self.assertEqual([g["id"] for g in it["suggestion"]["gates"]], list(GATES))
+        self.assertEqual((it["suggestion"]["status"], it["suggestion"]["reasons"]), ("sandwich_validated", []))   # v 의 제안
+        self.assertEqual(it["suggestion"]["gates"][0], dict(id="closed_round_trip", status="met", detail="d closed_round_trip"))
         self.assertEqual(it["profit"], dict(token=X, gain_raw="3", gas_wei="21", net_raw="2", payout_wei="0", net_after_payout_raw="2"))
 
     def test_ethereum_has_no_flashblocks_and_missing_money(self):
@@ -78,6 +84,7 @@ class CommittedDataTest(unittest.TestCase):
     def test_shape_numbering_and_order(self):
         d, items = self.d, self.d["items"]
         self.assertEqual((d["version"], d["guide_version"], d["labels"]), (rs.VERSION, rl.SANDWICH_GUIDE_VERSION, list(rl.SANDWICH_LABELS)))
+        self.assertEqual(d["verifier"], "sandwich-v4")
         self.assertEqual((d["n"], len(items), d["sampling"]["by_chain"]), (91, 91, {"eth": 53, "base": 38}))
         self.assertEqual([it["n"] for it in items], [f"S{i:02d}" for i in range(1, 92)])
         self.assertEqual([it["id"] for it in items], [f"SW{i:03d}" for i in range(1, 92)])
@@ -104,7 +111,24 @@ class CommittedDataTest(unittest.TestCase):
                 self.assertEqual(len(it["flashblocks"]["victims"]), len(legs) - 2)
         st = [it["suggestion"]["status"] for it in self.d["items"]]
         self.assertEqual({s: st.count(s) for s in set(st)},
-                         {"sandwich_validated": 21, "sandwich_unprofitable": 1, "hold": 29, "not_sandwich": 40})
+                         {"sandwich_validated": 21, "sandwich_unprofitable": 2, "hold": 66, "not_sandwich": 2})
+
+    def test_closure_within_ten_percent_is_met(self):
+        """sandwich-v4: 후보는 모두 되판 양 차이 10% 안이라 되팖 근거가 충족이다. 정확히(1e-4 안) 되판 것은 설명에만 적힌다."""
+        from fractions import Fraction
+        exact = 0
+        for it in self.d["items"]:
+            g = it["suggestion"]["gates"][0]
+            off = abs(Fraction(it["closure"]) - 1)
+            self.assertTrue(off <= Fraction(1, 10), it["n"])
+            self.assertEqual(g["status"], "met", it["n"])
+            self.assertEqual("exact round trip" in g["detail"], off <= Fraction(1, 10_000), it["n"])
+            exact += off <= Fraction(1, 10_000)
+        self.assertEqual(exact, 49)
+        # 이더리움 S02(1.8%)·S43(2.1%)·S48(2.0%) 는 v3 에서 아님이었고, v4 에서는 다른 근거가 판단 불가라 제안 없음
+        by_n = {it["n"]: it for it in self.d["items"]}
+        self.assertEqual([by_n[n]["suggestion"]["status"] for n in ("S02", "S43", "S48", "S49")],
+                         ["hold", "hold", "hold", "sandwich_unprofitable"])
 
     @unittest.skipUnless(DATA, "radius-data 없음")
     def test_rebuild_is_identical_and_private_addresses_masked(self):

@@ -1,5 +1,5 @@
 /* ── 검토 · 샌드위치 묶음 (#/review/sandwich, #/review/sandwich/S01, mockup-data/review_sandwich.json) ──
-   판정기 sandwich-v3 의 후보(이더리움·Base)를 docs/LABEL_GUIDE_SANDWICH.md(sandwich-guide-v1) 기준으로 라벨한다.
+   판정기 sandwich-v4 의 후보(이더리움·Base)를 docs/LABEL_GUIDE_SANDWICH.md(sandwich-guide-v1) 기준으로 라벨한다.
    사람은 모양과 순서만 본다: 같은 풀에서 앞에서 사고, 다른 쪽이 같은 방향으로 거래하고, 같은 공격자가 뒤에서 되팔고, 끼어들 수 있던 순서인가.
    공격자의 손익은 참고로만 보인다. 아비트라지 묶음(76-review.js)의 화면 요소(제안 카드·근거 칩·SVG 상자와 화살표·라벨 pill·이름·저장·AI 질문)를
    그대로 쓰고, 저장은 같은 서버 API(POST /api/review, set: "sandwich")에 한다. 서버 저장 상태는 GET /api/review/saved 의 sandwich(검토 번호 키).
@@ -13,7 +13,7 @@ const RS_STATUS = { sandwich_validated: '샌드위치', sandwich_unprofitable: '
 const RS_LABEL = { sandwich: ['샌드위치', '네 가지(모양과 순서)를 모두 확인했다'], not_sandwich: ['샌드위치 아님', '네 가지 중 하나가 분명히 아니다'], unclear: ['판단 불가', '원문만으로 판단할 수 없다. 이유를 메모에 쓴다'] };
 // 근거 8개: [이름, 무엇을 보는지]. 손익 근거 둘은 라벨 기준이 아니다
 const RS_GATE = {
-  closed_round_trip: ['앞에서 산 만큼 되팖', '뒤 거래가 앞에서 산 양을 거의 그대로(1만분의 1 안) 되팔았는가'],
+  closed_round_trip: ['앞에서 산 만큼 되팖', '뒤 거래가 앞에서 산 양을 거의 그대로(차이 10% 안) 되팔았는가'],
   victim_same_direction: ['피해자가 같은 방향', '앞과 뒤 사이에 다른 쪽이 앞과 같은 방향으로 거래했는가'],
   attacker_identity: ['앞·뒤가 같은 공격자', '앞과 뒤를 같은 EOA, 또는 공개 라우터가 아닌 같은 컨트랙트가 보냈는가'],
   victim_distinct: ['피해자가 공격자와 별개', '피해자 거래가 공격자와 돈을 주고받거나 공격자 컨트랙트를 부르지 않았는가'],
@@ -75,11 +75,17 @@ function rsSeqHtml(it) {
   const marks = Object.entries(RV_TONE).map(([kk, c]) => `<marker id="rv-arrow-${kk}" viewBox="0 -5 10 10" refX="9" refY="0" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,-4.5L9,0L0,4.5" fill="${c}"/></marker>`).join('');
   return `<svg class="rv-graph" id="rs-seq" width="${W}" height="${y + 4}" viewBox="0 0 ${W} ${y + 4}" role="img" aria-label="블록 안 순서" style="display:block;width:100%;max-width:${W}px;height:auto;font-family:inherit"><defs>${marks}</defs>${g.join('')}</svg>`;
 }
-// 그림 위 한 눈 요약: 같은 풀, 사이 거래 수, (Base) 추정 Flashblock 조각
+// 앞에서 산 양과 뒤에서 되판 양의 차이 (%). 0.01% 이하는 정확히 되판 것(이더리움 전문 봇의 모양)으로 참고만 한다
+function rsClosureText(it) {
+  const d = Math.abs(Number(it.closure) - 1) * 100;
+  return d <= 0.01 ? `${d === 0 ? '0%' : '0.01% 이하'} (정확히 되팖)` : `${Number(d.toPrecision(2))}%`;
+}
+// 그림 위 한 눈 요약: 같은 풀, 사이 거래 수, 되판 양 차이(참고), (Base) 추정 Flashblock 조각
 function rsFactsHtml(it) {
   const f = it.legs[0], b = it.between, fb = it.flashblocks, vs = rsVictims(it);
   const lines = [`<b>같은 풀</b> ${esc(rsTokName(it, f.token_in))} / ${esc(rsTokName(it, f.token_out))} · ${esc(RV_KIND[it.kind] || it.kind)} · 공격자는 앞·뒤 ${it.detected_by === 'eoa' ? '같은 보낸 주소' : '같은 호출 컨트랙트'}`,
-    `앞과 뒤 사이 거래 ${nf(b.transactions)}건 (피해자 ${nf(b.victims)} · 그 밖 ${nf(b.others)})`];
+    `앞과 뒤 사이 거래 ${nf(b.transactions)}건 (피해자 ${nf(b.victims)} · 그 밖 ${nf(b.others)})`,
+    `<span id="rs-closure">앞에서 산 양과 되판 양 차이: ${rsClosureText(it)} <span class="muted" style="font-size:12px">· 참고 (라벨 기준 아님)</span></span>`];
   if (fb) {
     const sameSeg = fb.victims.filter(v => v === fb.front).length;
     const why = sameSeg ? `피해자 ${nf(vs.length)}건 중 ${nf(sameSeg)}건이 앞과 같은 조각` : `앞이 모든 피해자보다 이른 조각 (피해자를 볼 수 없던 때)`;

@@ -739,7 +739,7 @@ wei 값은 정수가 아닐 수 있어(오라클 비율) 소수 문자열로 둔
 | 사이드바·경로 | `00-core.js`, `10-router.js` | `#/liquidation` |
 | 데이터 싣기 | `mockup-data/build_mockup.py` | `liquidation.json` 이 있으면 `D.liquidation` (story.html 에는 싣지 않음) |
 
-### 2.17 샌드위치 탐지 `data-pipeline/sandwich.py` (버전 `sandwich-v3`)
+### 2.17 샌드위치 탐지 `data-pipeline/sandwich.py` (버전 `sandwich-v4`)
 
 형식은 SPEC 과 같다. 함수 이름과 인자는 코드 시그니처 그대로 적고, 주소는 `0x1234…abcd` 처럼 앞뒤만 적는다.
 결과 숫자와 해석은 `data-pipeline/reports/SANDWICH.md` 에 있다.
@@ -766,11 +766,13 @@ wei 값은 정수가 아닐 수 있어(오라클 비율) 소수 문자열로 둔
 
 #### 2. 모듈별 명세
 
-##### 2.1 `data-pipeline/sandwich.py` (버전 `sandwich-v3`)
+##### 2.1 `data-pipeline/sandwich.py` (버전 `sandwich-v4`)
 
 v1 → v2 (리뷰 반영): 체인 WETH 의 Deposit/Withdrawal 반영, 블록 전후 잔액으로 밖으로 나간 ETH 측정, 거래별 수수료 단가, `union_sandwiches` 의 한 스왑 한 번 사용, 1e-3 근처 왕복 수, 온라인 요청 기록. 판정 규칙과 건수는 같다.
 
 v2 → v3: 후보(엄격 기준 샌드위치 + 느슨한 왕복 + 근처 왕복) 하나하나에 근거 8개와 상태를 매긴다(2.4). v2 의 필드(`summary`, `sandwiches`, `loose`, `backruns`, `validated_check`)는 그대로이고, `candidates[]` 와 `summary.verifier` 가 더해진다. v3 규칙을 모두 끄면(`--disable-rules all`) 상태 개수가 v2 의 개수와 같다.
+
+v3 → v4: 근거 `closed_round_trip` 하나만 바뀐다. 되판 양이 앞에서 산 양과 10% 안이면 충족이다(v3 는 1e-4 안만 충족, 1e-3 안은 판단 불가). 라벨은 모양과 순서로 샌드위치를 가린다. 1e-4 는 이더리움 1시간의 전문 봇에서 본 골이라 라벨 기준으로 쓰지 않고, 근거 설명에 "정확히 되팖"으로만 남긴다. v2 의 필드, 후보, 다른 근거 7개는 그대로다. 규칙 `L loose_closure` 를 끄면(`--disable-rules L`) v3 결과 파일이 그대로 나온다(생성 시각·코드 해시만 다름). `--disable-rules all` 은 여전히 v2 개수다.
 
 블록 하나의 영수증만으로 샌드위치와 백런을 판정한다. 방향 판정은 한 풀 안에서만 필요하므로 자리표시 토큰(`token0`/`token1`)으로 하고, 실제 토큰은 판정된 거래에서만 `eth_call` 로 읽는다.
 
@@ -822,14 +824,14 @@ v2 → v3: 후보(엄격 기준 샌드위치 + 느슨한 왕복 + 근처 왕복)
 | `main()` | 명령행 | 파일 | 아래 CLI. 끝에 `summary.json`(실행별 요약, 실행별 `online_requests`, 이번 호출의 요청 수, `cache_responses`)을 다시 쓴다 |
 
 CLI: `sandwich.py [--root RADIUS_DATA] [--only NAME ...] [--offline] [--workers N] [--out DIR] [--disable-rules A,B|all] [--review-candidates FILE]`.
-`--out` 은 실행 결과와 `summary.json` 을 쓸 폴더(기본 `<root>/sandwich`, 캐시·요청 기록은 늘 `<root>/sandwich`). `--disable-rules` 는 2.4 의 v3 규칙을 이름이나 글자로 끈다. `--review-candidates` 는 라벨링 후보 파일을 쓴다(2.4).
+`--out` 은 실행 결과와 `summary.json` 을 쓸 폴더(기본 `<root>/sandwich`, 캐시·요청 기록은 늘 `<root>/sandwich`). `--disable-rules` 는 2.4 의 v3·v4 규칙을 이름이나 글자로 끈다. `--review-candidates` 는 라벨링 후보 파일을 쓴다(2.4).
 기본값은 `--root <레포>/radius-data`, 실행 4개 전부, `--workers 3`. 워크트리에서는 `--root` 로 원래 체크아웃의 `radius-data` 를 준다.
 키는 `RADIUS_ENV_FILE` 이 가리키는 `.env` 의 `ALCHEMY_API_KEY`(`direct_evidence.env_key`).
 
 판정 규칙을 고른 이유:
 
 - 같은 블록만 본다. 블록이 1초 이하인 체인에서 블록을 넘는 샌드위치를 허용하면 거짓 샌드위치가 생긴다는 Dune Spellbook PR #9987 의 수정과 같은 이유다(`base-mev-check.md` 6.3).
-- 되판 비율 1 ± 1e-4 는 2026-09-18 이더리움 1시간의 비율 분포에서 1 ± 1e-3 구간이 비어 있던 골에서 정했다(`base-mev-check.md` 4.2). 같은 표본을 이 모듈로 다시 돌린 결과는 SANDWICH.md.
+- 되판 비율 1 ± 1e-4 는 2026-09-18 이더리움 1시간의 비율 분포에서 1 ± 1e-3 구간이 비어 있던 골에서 정했다(`base-mev-check.md` 4.2, 후보 66건). 같은 표본을 이 모듈로 다시 돌린 결과는 SANDWICH.md. v2 의 샌드위치 수와 v3 의 근거는 이 값을 쓴다. v4 의 근거는 논문 arXiv:2601.19570 의 ±10% 를 쓰고, 1e-4 는 참고로만 적는다(2.4).
 - 공격자를 컨트랙트로도 보는 것은 앞·뒤에 다른 EOA 를 쓰는 봇을 잡기 위해서다. 공개 진입점(`ENTRY_POINTS`)은 누구나 부르므로 공격자 동일성에 쓰지 않는다.
 - 밖으로 나간 ETH 를 잔액으로 재는 것은 블록 생산자 직접 지급이 내부 거래라 로그에 없기 때문이다(무료 플랜은 trace 불가). 잔액은 블록 전체 값이라, 묶음의 다른 거래나 앞·뒤 거래 안의 다른 스왑이 섞이면 재지 않는다. 2026-09-18 이더리움 1시간에서 잰 26건 중 24건이 정확히 0 wei 로 맞아떨어져 계산이 닫힌다는 것을 확인했다.
 
@@ -863,13 +865,14 @@ CLI: `export_sandwich.py [--root RADIUS_DATA] [출력 경로]`. 기본 출력 `m
 
 공유 파일에 더한 줄: `10-router.js` 경로 1줄, `00-core.js` 사이드바 1줄, `build_mockup.py` 불러오기 2줄 + `data` 키 1개 + `story.html` 에서 비우기.
 
-##### 2.4 v3 근거와 상태 (`sandwich-v3`)
+##### 2.4 v3·v4 근거와 상태 (`sandwich-v3`, `sandwich-v4`)
 
-후보는 한 실행에서 엄격 기준(1 ± 1e-4)과 느슨한 기준(1 ± 10%)으로 찾은 묶음을 합친 것이다(같은 앞·뒤 스왑이면 한 번). 후보마다 근거 8개를 `met`/`pending`/`not_met` 으로 매긴다. 영수증·캐시로 확인할 수 없으면 `pending` 이고 `met` 으로 두지 않는다. 화면은 아직 v3 를 쓰지 않는다.
+후보는 한 실행에서 엄격 기준(1 ± 1e-4)과 느슨한 기준(1 ± 10%)으로 찾은 묶음을 합친 것이다(같은 앞·뒤 스왑이면 한 번). 그래서 후보는 모두 비율 차가 10% 안이다. 후보마다 근거 8개를 `met`/`pending`/`not_met` 으로 매긴다. 영수증·캐시로 확인할 수 없으면 `pending` 이고 `met` 으로 두지 않는다. `#/sandwich` 화면은 아직 v2 결과를 쓴다. 검토 화면의 샌드위치 묶음은 v4 의 제안을 쓴다(2.4b).
 
 | 근거 | met | pending | not_met |
 | --- | --- | --- | --- |
-| `closed_round_trip` | 되판 비율 1 ± 1e-4 | 1e-4 < 비율 차 ≤ 1e-3 (이더리움에서는 빈 구간, Base 에는 있음) | 비율 차 > 1e-3 |
+| `closed_round_trip` (v4) | 비율 차 ≤ 10%. 설명에 1e-4 안이면 "exact round trip, professional-bot shape (reference only)", 아니면 차이 % 를 적는다 | 없음 | 비율 차 > 10% |
+| `closed_round_trip` (v3, `L` 끔) | 되판 비율 1 ± 1e-4 | 1e-4 < 비율 차 ≤ 1e-3 (이더리움에서는 빈 구간, Base 에는 있음) | 비율 차 > 1e-3 |
 | `victim_same_direction` | 앞·뒤 사이에 다른 주체가 같은 풀·같은 방향으로 거래 | | 없음 |
 | `attacker_identity` | 앞·뒤가 같은 EOA, 또는 같은 컨트랙트(공개 라우터 아님)이고 그 컨트랙트를 이 실행에서 부른 EOA 가 20개 이하 | 같은 컨트랙트를 부른 EOA 가 20개 초과(목록에 없는 공개 라우터일 수 있음) | |
 | `victim_distinct` | 공격자와 엮이지 않은 피해자 거래가 1건 이상 | | 피해자 거래가 모두 공격자와 엮임: 피해자 EOA 가 이 실행에서 공격자 컨트랙트를 부름, 공격자 EOA 가 피해자 컨트랙트를 부름, 피해자 거래가 공격자 묶음과 토큰을 주고받음 |
@@ -885,39 +888,40 @@ CLI: `export_sandwich.py [--root RADIUS_DATA] [출력 경로]`. 기본 출력 `m
 - `sandwich_unprofitable`: 모양 근거가 모두 `met`, `swap_decoding` 도 `met` 인데 `same_token_gain` 이나 `profit_after_gas` 가 `not_met` (모양은 맞는데 손해).
 - `hold`: 그 밖(판단 불가).
 
-v3 규칙(`V3_RULES`, 글자 또는 이름으로 끔): `N near_closure_pending`, `I attacker_identity`, `V victim_distinct`, `D swap_decoding`, `P profit_after_gas`, `O ordering_feasible`. 근거 이름과 같은 규칙을 끄면 상태가 그 근거를 읽지 않는다(`P` 를 끄면 `same_token_gain` 만 본다). `N` 을 끄면 근처 비율을 `not_met` 으로 본다. 모두 끄면 상태는 v2 와 같다: 엄격 & 순증가 > 0 → `sandwich_validated`(= v2 `sandwiches`), 엄격 & 순증가 ≤ 0 → `sandwich_unprofitable`(= `closed_round_trips_without_gain`), 나머지 → `not_sandwich`. 피해자 방향·공격자 동일성·피해자 구분의 v2 형태는 후보를 찾을 때 이미 걸러지므로 따로 읽지 않는다.
+v3 규칙(`V3_RULES`, 글자 또는 이름으로 끔): `N near_closure_pending`, `I attacker_identity`, `V victim_distinct`, `D swap_decoding`, `P profit_after_gas`, `O ordering_feasible`. 근거 이름과 같은 규칙을 끄면 상태가 그 근거를 읽지 않는다(`P` 를 끄면 `same_token_gain` 만 본다). `N` 을 끄면 근처 비율을 `not_met` 으로 본다(`L` 이 켜져 있으면 근처도 충족이라 영향 없음). v4 규칙(`V4_RULES`): `L loose_closure`. 끄면 `closed_round_trip` 을 v3 처럼 매긴다. 규칙 전체는 `RULES`. 모두 끄면 상태는 v2 와 같다: 엄격 & 순증가 > 0 → `sandwich_validated`(= v2 `sandwiches`), 엄격 & 순증가 ≤ 0 → `sandwich_unprofitable`(= `closed_round_trips_without_gain`), 나머지 → `not_sandwich`. 피해자 방향·공격자 동일성·피해자 구분의 v2 형태는 후보를 찾을 때 이미 걸러지므로 따로 읽지 않는다.
 
 | 함수 | 입력 | 출력 | 설명 |
 | --- | --- | --- | --- |
-| `version(rules)`, `v3_rules(disabled=())` | | 문자열, 규칙 집합 | 규칙이 하나라도 켜져 있으면 `sandwich-v3`, 아니면 `sandwich-v2` |
+| `version(rules)`, `enabled_rules(disabled=())` | | 문자열, 규칙 집합 | `loose_closure` 가 켜져 있으면 `sandwich-v4`, 다른 규칙만 켜져 있으면 `sandwich-v3`, 하나도 없으면 `sandwich-v2`. `enabled_rules` 는 `RULES` 에서 끈 것(이름·글자·`all`)을 뺀다 |
 | `closure_band(closure)` | 되판 비율 | `strict`/`near`/`loose` | |
 | `sender_index(swaps)` | 실행 전체 스왑 | {컨트랙트: 송신 EOA 집합} | 스왑 거래만 센다 |
 | `triple_record(src, verifier, t, by_tx, receipts, segs, chain, strict=True)` | 묶음 1개 | (v2 기록, 덧붙임) | v2 의 샌드위치 기록과 같고, 지급을 잴 수 있는지(`payout_check`), 공격자 묶음, 캐시에 없는 요청을 덧붙인다. 오프라인에서 캐시에 없으면 멈추지 않고 그 칸을 비운다 |
 | `candidate_facts(t, record, extra, found_by, by_tx, segs)` | | 후보 dict | 비율 구간, 앞·뒤 사이 거래 수, 블록 조각 수, 피해자 거래가 공격자 묶음과 주고받은 주소 |
-| `candidate_gates(c, chain, senders)`, `profit_gate(c)`, `ordering_gate(c, chain)`, `victim_problems(c, senders)` | 후보 | 근거 dict | 위 표 |
-| `decide(gates, rules=ALL_V3_RULES)`, `judge(candidates, chain, senders, rules)` | | 상태 | 위 규칙. `judge` 는 `gates`, `status`, `reasons`(met 이 아닌 근거) 를 채운다 |
-| `verifier_summary(candidates, rules)` | | dict | 상태·근거별 개수, 비율 구간별 상태, 캐시 없음 후보 수, 규칙을 모두 끈 상태 개수(`without_v3_rules`) |
+| `candidate_gates(c, chain, senders, rules=ALL_RULES)`, `closure_gate(c, rules=ALL_RULES)`, `profit_gate(c)`, `ordering_gate(c, chain)`, `victim_problems(c, senders)` | 후보 | 근거 dict | 위 표. `closure_gate` 는 `loose_closure` 가 있으면 v4, 없으면 v3 형태 |
+| `decide(gates, rules=ALL_RULES)`, `judge(candidates, chain, senders, rules=ALL_RULES)` | | 상태 | 위 규칙. `judge` 는 `gates`, `status`, `reasons`(met 이 아닌 근거) 를 채운다 |
+| `decide_as(c, rules)` | 판정한 후보, 규칙 | 상태 | `closed_round_trip` 을 그 규칙으로 다시 매겨 `decide`. v4 결과에서 v3(`ALL_V3_RULES`)·v2(빈 집합) 상태를 낸다 |
+| `verifier_summary(candidates, rules)` | | dict | 상태·근거별 개수, 비율 구간별 상태, 캐시 없음 후보 수, 규칙을 모두 끈 상태 개수(`without_v3_rules`, v2 개수, `decide_as`) |
 | `review_candidates(results, plan=REVIEW_PLAN, seed=REVIEW_SEED)` | 실행 결과 | dict | 라벨링 후보: 실행마다 엄격·근처 전부 + 느슨한 후보 표본(`random.Random(f"{seed}:{실행}")`, 블록·앞 거래 순으로 정렬한 뒤). 4.3 형식 |
 
 #### 3. 파라미터 표
 
 | 이름 | 값 | 단위 | 위치 | 근거 |
 | --- | --- | --- | --- | --- |
-| 되판 비율 허용 오차 | 1/10,000 | 비율 | `data-pipeline/sandwich.py:72` | 2026-09-18 이더리움 1시간 분포의 빈 구간(1 ± 1e-3) 안 (`base-mev-check.md` 4.2) |
-| 느슨한 허용 오차 | 1/10 | 비율 | `sandwich.py:73` | arXiv:2601.19570 의 strong signature(±10%). 비교용으로만 센다 |
-| 근처 왕복 경계 | 1/1,000 | 비율 | `sandwich.py:74` (`NEAR_TOLERANCE`) | 1e-4 < 비율 차 ≤ 1e-3 인 느슨한 왕복 수(`loose_near`). 기준이 이더리움 빈 구간에서 왔으므로 Base 에서 기준 근처가 얼마나 있는지 보려고 센다 |
-| 요청 시작 간격 | 0.2 | 초 | `sandwich.py:75` | 같은 키를 다른 작업과 나눠 쓰므로 초당 5건 이하 |
-| 재시도 | 10회, 대기 `min(60, 2^시도)` × 0.5~1 | 회, 초 | `sandwich.py:76,165` | 429 지수 백오프. 탐색값, 근거 없음 |
-| 순서 섞은 대조 | 10회, 시드 20261114 | 회 | `sandwich.py:78` | 작성 날짜 시드. 회수는 탐색값 |
-| 공개 진입점 | `direct_evidence.PUBLIC_ROUTERS` 10개 + 이더리움 Uniswap Universal Router `0x66a9…af`, V2 Router02 `0x7a25…488d`, SwapRouter02 `0x68b3…fc45` | 주소 | `sandwich.py:110` | 손으로 적은 목록. 빠진 라우터가 있을 수 있다(되판 비율 조건이 남은 오탐을 막는다) |
-| 체인 설정 | Base: WETH `0x4200…0006`, V4 PositionManager `0x7c5f…9bdc`, 블록 2초. 이더리움: WETH `0xc02a…6cc2`, V4 PositionManager `0xbd21…ee9e`, 블록 12초 | | `sandwich.py:101` | 공식 배포 주소. V4 키는 풀 ID 해시로 다시 확인. WETH 는 Deposit/Withdrawal 읽기에도 쓴다 |
-| Base 1시간 | 51,454,088 – 51,455,913 (1,826블록) | 블록 | `sandwich.py:117` (`RUNS`) | `base-mev-check.md` 와 같은 구간 (옛 스크립트와 견주려고) |
-| 이더리움 1시간 | 26,001,213 – 26,001,512 (300블록) | 블록 | `sandwich.py:117` | 비슷한 시간대 (2026-09-18 01:52–02:52 UTC, Base 구간보다 20분 먼저 시작해 40분 겹침) |
-| 정답셋 구간 | `answer_set/candidates.json` 의 W1·W2·W3 (60블록) | 블록 | `sandwich.py:126` | 정답셋과 같은 블록 |
-| 검증 거래 | `direct_evidence/random300_v2/results.json` 의 `arbitrage_validated` | 거래 | `sandwich.py:123` | 화면이 쓰는 검증기 v2 결과 |
-| 요청 기록 | `requests_log.jsonl` | 파일 | `sandwich.py:125` (`REQUESTS_LOG`) | `--offline` 재실행이 요청 수를 0 으로 덮지 않게 온라인 호출만 한 줄씩 남긴다 |
-| 봇 컨트랙트 송신 EOA 상한 | 20 | EOA 수 | `sandwich.py:95` (`MAX_BOT_SENDERS`) | Base 1시간 컨트랙트 기준 1건의 봇이 EOA 10개를 돌려 씀(SANDWICH.md 4.1). 그 두 배로 손으로 정한 값, 분포에서 고른 값이 아니다 |
-| Base Flashblock 수 | 10 | 개/블록 | `sandwich.py:98` (`BASE_FLASHBLOCKS`) | 2초 블록 = 200ms × 10. 조각이 이보다 많은 블록은 조각 경계를 믿지 않는다 |
+| 되판 비율 허용 오차 | 1/10,000 | 비율 | `data-pipeline/sandwich.py:80` | 2026-09-18 이더리움 1시간 분포의 빈 구간(1 ± 1e-3) 안 (`base-mev-check.md` 4.2). v2 샌드위치 수, v3 근거. v4 에서는 근거 설명의 "정확히 되팖"(참고) |
+| 느슨한 허용 오차 | 1/10 | 비율 | `sandwich.py:82` | arXiv:2601.19570 의 strong signature(±10%). 후보를 찾는 범위이고, v4 의 `closed_round_trip` 기준 |
+| 근처 왕복 경계 | 1/1,000 | 비율 | `sandwich.py:83` (`NEAR_TOLERANCE`) | 1e-4 < 비율 차 ≤ 1e-3 인 느슨한 왕복 수(`loose_near`). 기준이 이더리움 빈 구간에서 왔으므로 Base 에서 기준 근처가 얼마나 있는지 보려고 센다 |
+| 요청 시작 간격 | 0.2 | 초 | `sandwich.py:84` | 같은 키를 다른 작업과 나눠 쓰므로 초당 5건 이하 |
+| 재시도 | 10회, 대기 `min(60, 2^시도)` × 0.5~1 | 회, 초 | `sandwich.py:85,178` | 429 지수 백오프. 탐색값, 근거 없음 |
+| 순서 섞은 대조 | 10회, 시드 20261114 | 회 | `sandwich.py:87` | 작성 날짜 시드. 회수는 탐색값 |
+| 공개 진입점 | `direct_evidence.PUBLIC_ROUTERS` 10개 + 이더리움 Uniswap Universal Router `0x66a9…af`, V2 Router02 `0x7a25…488d`, SwapRouter02 `0x68b3…fc45` | 주소 | `sandwich.py:123` | 손으로 적은 목록. 빠진 라우터가 있을 수 있다(되판 비율 조건이 남은 오탐을 막는다) |
+| 체인 설정 | Base: WETH `0x4200…0006`, V4 PositionManager `0x7c5f…9bdc`, 블록 2초. 이더리움: WETH `0xc02a…6cc2`, V4 PositionManager `0xbd21…ee9e`, 블록 12초 | | `sandwich.py:114` | 공식 배포 주소. V4 키는 풀 ID 해시로 다시 확인. WETH 는 Deposit/Withdrawal 읽기에도 쓴다 |
+| Base 1시간 | 51,454,088 – 51,455,913 (1,826블록) | 블록 | `sandwich.py:130` (`RUNS`) | `base-mev-check.md` 와 같은 구간 (옛 스크립트와 견주려고) |
+| 이더리움 1시간 | 26,001,213 – 26,001,512 (300블록) | 블록 | `sandwich.py:130` | 비슷한 시간대 (2026-09-18 01:52–02:52 UTC, Base 구간보다 20분 먼저 시작해 40분 겹침) |
+| 정답셋 구간 | `answer_set/candidates.json` 의 W1·W2·W3 (60블록) | 블록 | `sandwich.py:139` | 정답셋과 같은 블록 |
+| 검증 거래 | `direct_evidence/random300_v2/results.json` 의 `arbitrage_validated` | 거래 | `sandwich.py:136` | 화면이 쓰는 검증기 v2 결과 |
+| 요청 기록 | `requests_log.jsonl` | 파일 | `sandwich.py:138` (`REQUESTS_LOG`) | `--offline` 재실행이 요청 수를 0 으로 덮지 않게 온라인 호출만 한 줄씩 남긴다 |
+| 봇 컨트랙트 송신 EOA 상한 | 20 | EOA 수 | `sandwich.py:108` (`MAX_BOT_SENDERS`) | Base 1시간 컨트랙트 기준 1건의 봇이 EOA 10개를 돌려 씀(SANDWICH.md 4.1). 그 두 배로 손으로 정한 값, 분포에서 고른 값이 아니다 |
+| Base Flashblock 수 | 10 | 개/블록 | `sandwich.py:111` (`BASE_FLASHBLOCKS`) | 2초 블록 = 200ms × 10. 조각이 이보다 많은 블록은 조각 경계를 믿지 않는다 |
 | 라벨링 후보 표본 | 이더리움 1시간 느슨 10, 검증 거래 블록 느슨 20, 나머지 전부. 시드 20261206 | 건 | `sandwich.py` (`REVIEW_PLAN`, `REVIEW_SEED`) | 총 60~100건 안에서 엄격·근처 후보를 모두 넣도록 |
 | 잔액 측정 대상 | 순증가가 있는 샌드위치의 공격자 묶음, 블록과 블록 −1 | | `run_blocks` | 주소당 `eth_getBalance` 2건. 리뷰 뒤 추가 요청 178건(이더리움 168, Base 10) |
 | 토큰 조회 블록 | Base·이더리움 1시간: 구간 끝 블록. 정답셋·검증 거래: 각 파일의 `to_block`(53,182,362) | 블록 | `plan_blocks` | 고정 블록이라 다시 돌려도 캐시가 맞는다 |
@@ -934,7 +938,9 @@ v3 규칙(`V3_RULES`, 글자 또는 이름으로 끔): `N near_closure_pending`,
 - `backruns[]`: `target`, `backrun`(스왑), `cycle`(참이면 백런 아비트라지), `cycle_markets`
 - `validated_check`(실행 `random300_validated` 만): `membership` 출력
 
-- v3 에서 더한 것: `rules`(켜진 v3 규칙), `gates`(근거 순서), `near_tolerance`, `summary.verifier`(`verifier_summary`), `candidates[]`(v2 샌드위치 기록의 필드 + `found_by`(`strict`/`loose`), `band`, `gain`, `between{transactions, victim_transactions, other_transactions}`, `block_segments`, `victim_touches`, `payout_check`(`measured`/`cache_miss`/잴 수 없는 이유), `offline_cache_misses`, `gates{근거: {status, detail, evidence}}`, `status`, `reasons`)
+- v3 에서 더한 것: `rules`(켜진 v3·v4 규칙), `gates`(근거 순서), `near_tolerance`, `summary.verifier`(`verifier_summary`), `candidates[]`(v2 샌드위치 기록의 필드 + `found_by`(`strict`/`loose`), `band`, `gain`, `between{transactions, victim_transactions, other_transactions}`, `block_segments`, `victim_touches`, `payout_check`(`measured`/`cache_miss`/잴 수 없는 이유), `offline_cache_misses`, `gates{근거: {status, detail, evidence}}`, `status`, `reasons`)
+
+- v4 는 필드를 더하지 않는다. `version` 이 `sandwich-v4`, `rules` 에 `loose_closure` 가 들고, `closed_round_trip` 의 상태·설명과 그에 따른 `status`·`reasons`·`summary.verifier` 가 바뀐다. 결과는 `radius-data/sandwich/v4/`(v3 는 `v3/`, v2 는 `sandwich/` 바로 아래)
 
 `summary.json` 은 실행별 `summary`·`online_requests` 와 이번 호출의 요청 수, `cache_responses` 를 모은 것이다.
 `requests_log.jsonl` 은 온라인 호출마다 한 줄이다. 이 기록이 생기기 전의 첫 온라인 실행 4개는 실행 출력과 `online_base_run.log` 에서 되살린 값이고, `source` 에 출처를 적었다.
@@ -949,7 +955,8 @@ v3 규칙(`V3_RULES`, 글자 또는 이름으로 끔): `N near_closure_pending`,
 
 ##### 4.3 `radius-data/sandwich/review_candidates_v3.json` (레포 밖, 전체 주소 포함)
 
-- `version`, `generated_at`, `seed`, `plan`, `composition`(실행별 후보 수, 비율 구간별 가져온 수·있는 수, 판정기 제안 개수), `total`, `gates`, `statuses`, `note`
+- `version`(실행 결과의 버전), `generated_at`, `seed`, `plan`, `composition`(실행별 후보 수, 비율 구간별 가져온 수·있는 수, 판정기 제안 개수), `total`, `gates`, `statuses`, `note`
+- 표본은 비율 구간과 시드로만 뽑는다. v4 도 후보와 구간이 같아 같은 91건이 나온다(확인함). 파일은 v3 판 그대로 두고, 검토 화면은 제안을 v4 실행 결과에서 읽는다
 - `candidates[]`: `id`(`실행:블록:앞 로그 번호:뒤 로그 번호`), `run`, `chain`, `block`, `market`, `kind`, `band`, `found_by`, `detected_by`, `attacker`, `closure`, `index_gap`, `segments`, `block_segments`, `front`·`victims[]`·`back`(거래 해시, 순서, EOA, 컨트랙트, 토큰, 양, 탐색기 링크), `gates{근거: {status, detail}}`, `suggestion`(판정기 상태), `reasons`, `profit{base_token, base_symbol, base_decimals, gain_raw, gain, gas_wei, gas_basis, net_after_gas, payout_wei, payout_check, net_after_payout}`, `offline_cache_misses`(개수), `label`(비어 있음), `label_note`
 
 ### 2.18 규칙 vs 학습 모델 `data-pipeline/model_compare.py` (버전 `model-compare-v1`, F-08)
@@ -1551,17 +1558,17 @@ CLI: `python3 data-pipeline/review_eval.py --labels CSV --key radius-data/review
 아비트라지 묶음과 섞지 않는 두 번째 검토 묶음이다. 아비트라지 `review_items.json`·`review_suggestions.json`·번호·id·`GUIDE_SHA256` 은 바꾸지 않는다(`test_review_sandwich.py` 가 두 파일의 SHA-256 을 고정한다).
 
 ```
-radius-data/sandwich/review_candidates_v3.json (91건) + sandwich/v3/<실행>.json -> review_sandwich.py -> mockup-data/review_sandwich.json
+radius-data/sandwich/review_candidates_v3.json (91건, 후보 집합·순서) + sandwich/v4/<실행>.json (제안) -> review_sandwich.py -> mockup-data/review_sandwich.json
   -> 화면 #/review/sandwich (S01~S91) -> POST /api/review {set: "sandwich"} -> state/reviews/*.jsonl -> export(set 열)·saved(sandwich)
 ```
 
 | 위치 | 설명 |
 | --- | --- |
-| `review_sandwich.entry(c, v, m)` | 후보 1건 → 항목: `case`(후보 id), `chain`, `block`, `market`·`pool`(V4 는 주소와 풀 id), `kind`, `detected_by`, `closure`, `legs[]{role(front/victim/back), tx, tx_index, eoa, contract, token_in, raw_in, token_out, raw_out}`(블록 안 순서), `between{transactions, victims, others}`, `flashblocks{front, victims(legs 의 피해자 순서, 거래 순번으로 맞춤), back, block}`(Base 만, 이더리움은 null), `suggestion{status, reasons, gates[{id, status, detail}]}`(근거 8개, 판정기 원문), `profit{token, gain_raw, gas_wei, net_raw, payout_wei, net_after_payout_raw}`(시작 토큰 원시 단위, 참고용) |
-| `review_sandwich.build(data)` | 체인(이더리움 먼저)·블록·앞 순번·뒤 순번·후보 id 순으로 `n` S01~, `id` SW001~. 토큰 기호·자릿수는 실행 결과의 `base/other_token_meta`, 없으면(Base) `review_items.json` 의 `tokens`, 그래도 없으면 null(화면은 원시 단위). 비공개 주소는 `review_items.private_addresses` − 무작위 300개 주소로 가린다(현재 1개: 이더리움 후보 1건의 피해자 호출 컨트랙트). 네트워크 요청 없음, 시각 없음(다시 만들면 바이트가 같다) |
+| `review_sandwich.entry(c, v, m)` | 후보 1건 → 항목: `case`(후보 id), `chain`, `block`, `market`·`pool`(V4 는 주소와 풀 id), `kind`, `detected_by`, `closure`, `legs[]{role(front/victim/back), tx, tx_index, eoa, contract, token_in, raw_in, token_out, raw_out}`(블록 안 순서), `between{transactions, victims, others}`, `flashblocks{front, victims(legs 의 피해자 순서, 거래 순번으로 맞춤), back, block}`(Base 만, 이더리움은 null), `suggestion{status, reasons, gates[{id, status, detail}]}`(근거 8개, 판정기 원문. 후보 파일의 v3 제안이 아니라 실행 결과 `v` 에서 읽는다), `profit{token, gain_raw, gas_wei, net_raw, payout_wei, net_after_payout_raw}`(시작 토큰 원시 단위, 참고용) |
+| `review_sandwich.build(data)` | 체인(이더리움 먼저)·블록·앞 순번·뒤 순번·후보 id 순으로 `n` S01~, `id` SW001~. 토큰 기호·자릿수는 실행 결과의 `base/other_token_meta`, 없으면(Base) `review_items.json` 의 `tokens`, 그래도 없으면 null(화면은 원시 단위). `verifier` 는 실행 결과의 판(지금 `sandwich-v4`). 실행 결과의 판이 섞이면 멈춘다. 비공개 주소는 `review_items.private_addresses` − 무작위 300개 주소로 가린다(현재 1개: 이더리움 후보 1건의 피해자 호출 컨트랙트). 네트워크 요청 없음, 시각 없음(다시 만들면 바이트가 같다) |
 | `review_labels` | `set` 이 `sandwich` 인 본문: `id` 는 `SW` + 숫자 3개, `label` 은 `SANDWICH_LABELS`(`sandwich`, `not_sandwich`, `unclear`), 청산·플래시론 표시는 0 만, `guide_version` 은 `SANDWICH_GUIDE_VERSION`. 기록에 `set: "sandwich"` 가 붙는다. `set` 이 없거나 `arbitrage` 면 예전 규칙·예전 기록 그대로. `read_csv(path, review_set="arbitrage")` 는 다른 묶음의 행을 읽지 않는다(버린 행에도 넣지 않아 아비트라지 채점에 섞이지 않는다). 기준 문서 `docs/LABEL_GUIDE_SANDWICH.md` 는 `SANDWICH_GUIDE_SHA256` 으로 고정 |
 | `server.py` | 저장·한도·접근 규칙·append-only 는 아비트라지와 같다(하루 한도도 함께 센다). AI 질문은 `id` 가 `SW###` 이면 `review_sandwich.json` 의 그 건을 `chat_sandwich_summary` 로 글로 만들고 `CHAT_SYSTEM_SANDWICH`(모양과 순서만, 이익은 기준 아님, 체인별 순서 설명)로 부른다 |
-| `77-review-sandwich.js` | 목록(탭, 사용 순서, 이름·토큰, 체인별 표 `번호·블록·피해자·상태`), 상세(`rsSuggestHtml`: 제안 이름 `샌드위치`/`샌드위치 + 공격자 손해`/`샌드위치 아님`(+ 미충족 근거)/`제안 없음`, 근거 칩, `rsFactsHtml` 같은 풀·사이 거래 수·Base 조각, `rsSeqHtml` 순서 그림(76 의 상자·화살표·색, 피해자 최대 3줄, 줄 사이 다른 거래 수, 줄마다 원문 링크), `rsProfitHtml` 참고 손익 상자, `rsGatesHtml` 접힌 근거 8개 표), 라벨 폼(pill 3개), `rsTxHtml` 접힌 거래·주소 표, AI 질문(76 의 것 그대로). 브라우저 저장소 `radius-review-sandwich-v1`(검토 번호 키), 서버 기록은 `saved.sandwich` 에서 `tx_hash` 가 앞 거래와 같을 때만 쓴다. 76 쪽 변경: 목록 탭(`rvTabsHtml`, `D.reviewSandwich` 가 있을 때만), 샌드위치 화면으로 옮긴 뒤 늦게 온 아비트라지 저장 상태가 화면을 덮지 않게 `renderReview.away` |
+| `77-review-sandwich.js` | 목록(탭, 사용 순서, 이름·토큰, 체인별 표 `번호·블록·피해자·상태`), 상세(`rsSuggestHtml`: 제안 이름 `샌드위치`/`샌드위치 + 공격자 손해`/`샌드위치 아님`(+ 미충족 근거)/`제안 없음`, 근거 칩, `rsFactsHtml` 같은 풀·사이 거래 수·앞에서 산 양과 되판 양 차이(`rsClosureText`, %, 0.01% 이하는 "정확히 되팖", 참고·라벨 기준 아님)·Base 조각, `rsSeqHtml` 순서 그림(76 의 상자·화살표·색, 피해자 최대 3줄, 줄 사이 다른 거래 수, 줄마다 원문 링크), `rsProfitHtml` 참고 손익 상자, `rsGatesHtml` 접힌 근거 8개 표), 라벨 폼(pill 3개), `rsTxHtml` 접힌 거래·주소 표, AI 질문(76 의 것 그대로). 브라우저 저장소 `radius-review-sandwich-v1`(검토 번호 키), 서버 기록은 `saved.sandwich` 에서 `tx_hash` 가 앞 거래와 같을 때만 쓴다. 76 쪽 변경: 목록 탭(`rvTabsHtml`, `D.reviewSandwich` 가 있을 때만), 샌드위치 화면으로 옮긴 뒤 늦게 온 아비트라지 저장 상태가 화면을 덮지 않게 `renderReview.away` |
 
 ##### 2.5 `data-pipeline/evaluate_answer_set.py` 추가분 (`--human-labels`)
 

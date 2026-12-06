@@ -319,16 +319,19 @@ def candidate(**over):
 SENDERS = {A_BOT: {A_EOA}, V_APP: {V_EOA}}
 
 
-def statuses(c, chain="eth", senders=SENDERS):
-    return {k: g["status"] for k, g in sw.candidate_gates(c, chain, senders).items()}
+def statuses(c, chain="eth", senders=SENDERS, rules=sw.ALL_RULES):
+    return {k: g["status"] for k, g in sw.candidate_gates(c, chain, senders, rules).items()}
 
 
-def verdict(c, chain="eth", senders=SENDERS, rules=sw.ALL_V3_RULES):
-    return sw.decide(sw.candidate_gates(c, chain, senders), rules)
+def verdict(c, chain="eth", senders=SENDERS, rules=sw.ALL_RULES):
+    return sw.decide(sw.candidate_gates(c, chain, senders, rules), rules)
+
+
+V3_ON = sw.ALL_V3_RULES  # sandwich-v4 with loose_closure off
 
 
 class Gates(unittest.TestCase):
-    """sandwich-v3: named gates and statuses of one candidate, and the v2 decision with the rules off."""
+    """sandwich-v3/v4: named gates and statuses of one candidate, and the v2 decision with the rules off."""
 
     def test_clean_sandwich_is_validated(self):
         self.assertEqual(set(statuses(candidate()).values()), {"met"})
@@ -339,9 +342,10 @@ class Gates(unittest.TestCase):
         self.assertEqual([sw.closure_band(Fraction(x)) for x in ("1", "1.0001", "0.9999", "1.00011", "1.001", "0.999",
                                                                    "1.0011", "0.95")],
                          ["strict", "strict", "strict", "near", "near", "near", "loose", "loose"])
-        self.assertEqual(statuses(candidate(band="near"))["closed_round_trip"], "pending")
-        self.assertEqual(verdict(candidate(band="near")), "hold")
-        self.assertEqual(verdict(candidate(band="loose")), "not_sandwich")
+        # v3: only the strict band closes; the near band is pending
+        self.assertEqual(statuses(candidate(band="near"), rules=V3_ON)["closed_round_trip"], "pending")
+        self.assertEqual(verdict(candidate(band="near"), rules=V3_ON), "hold")
+        self.assertEqual(verdict(candidate(band="loose"), rules=V3_ON), "not_sandwich")
 
     def test_profit_after_gas(self):
         # gain <= 0: no pricing needed; shape and decoding met -> unprofitable
@@ -442,23 +446,74 @@ class Gates(unittest.TestCase):
         self.assertEqual(verdict(candidate(victim_touches={"v": [A_BOT]}), rules={"victim_distinct"}), "not_sandwich")
 
     def test_rule_names(self):
-        self.assertEqual(sw.v3_rules([""]), sw.ALL_V3_RULES)
-        self.assertEqual(sw.v3_rules(["all"]), frozenset())
-        self.assertEqual(sw.v3_rules(["O", "profit_after_gas"]), sw.ALL_V3_RULES - {"ordering_feasible", "profit_after_gas"})
+        self.assertEqual(sw.enabled_rules([""]), sw.ALL_RULES)
+        self.assertEqual(sw.enabled_rules(["all"]), frozenset())
+        self.assertEqual(sw.enabled_rules(["O", "profit_after_gas"]), sw.ALL_RULES - {"ordering_feasible", "profit_after_gas"})
+        self.assertEqual(sw.enabled_rules(["L"]), sw.ALL_V3_RULES)           # --disable-rules L: sandwich-v3
+        self.assertEqual(sw.enabled_rules(["loose_closure"]), sw.ALL_V3_RULES)
         with self.assertRaises(ValueError):
-            sw.v3_rules(["Z"])
-        self.assertEqual((sw.version(sw.ALL_V3_RULES), sw.version(frozenset())), ("sandwich-v3", "sandwich-v2"))
+            sw.enabled_rules(["Z"])
+        self.assertEqual((sw.version(sw.ALL_RULES), sw.version(sw.ALL_V3_RULES), sw.version(frozenset())),
+                         ("sandwich-v4", "sandwich-v3", "sandwich-v2"))
 
     def test_judge_and_summary(self):
-        rows = sw.judge([candidate(), candidate(band="near"), candidate(band="loose"), candidate(gain="0")], "eth", SENDERS)
+        rows = sw.judge([candidate(), candidate(band="near"), candidate(band="loose"), candidate(gain="0")], "eth", SENDERS,
+                        V3_ON)
         self.assertEqual([c["status"] for c in rows], ["sandwich_validated", "hold", "not_sandwich",
                                                        "sandwich_unprofitable"])
         self.assertEqual(rows[1]["reasons"], ["closed_round_trip:pending"])
-        s = sw.verifier_summary(rows, sw.ALL_V3_RULES)
+        s = sw.verifier_summary(rows, V3_ON)
         self.assertEqual(s["statuses"], dict(sandwich_validated=1, sandwich_unprofitable=1, hold=1, not_sandwich=1))
         self.assertEqual(s["without_v3_rules"]["statuses"], dict(sandwich_validated=1, sandwich_unprofitable=1, hold=0,
                                                                  not_sandwich=2))
         self.assertEqual(s["gate_status"]["closed_round_trip"], {"met": 2, "pending": 1, "not_met": 1})
+
+    def test_v4_closure_within_ten_percent(self):
+        """v4: closed_round_trip met within 1 +/- 10%, the detail telling exact (<= 1e-4) from the % difference."""
+        def closing(x):
+            return candidate(closure=x, band=sw.closure_band(Fraction(x)))
+        cases = {"1": ("met", "exact round trip"), "1.0001": ("met", "exact round trip"),
+                 "0.9999": ("met", "exact round trip"), "1.00011": ("met", "0.011% off 1"),
+                 "0.982": ("met", "1.8% off 1"), "1.018": ("met", "1.8% off 1"), "1.1": ("met", "10% off 1"),
+                 "0.9": ("met", "10% off 1"), "1.101": ("not_met", "10.1% off 1"), "0.899": ("not_met", "10.1% off 1")}
+        for x, (status, words) in cases.items():
+            g = sw.closure_gate(closing(x))
+            self.assertEqual(g["status"], status, x)
+            self.assertIn(words, g["detail"], x)
+            self.assertEqual("exact round trip" in g["detail"], abs(Fraction(x) - 1) <= sw.CLOSURE_TOLERANCE, x)
+        self.assertIn("reference only", sw.closure_gate(closing("1"))["detail"])
+        self.assertIn("did not sell", sw.closure_gate(closing("1.101"))["detail"])
+        # an otherwise clean candidate: v4 validates up to 10%, v3 only the strict band (near: hold, loose: not)
+        got = {x: (verdict(closing(x)), verdict(closing(x), rules=V3_ON)) for x in ("1.0001", "1.0005", "0.982", "1.1", "1.101")}
+        self.assertEqual(got, {"1.0001": ("sandwich_validated", "sandwich_validated"),
+                               "1.0005": ("sandwich_validated", "hold"),
+                               "0.982": ("sandwich_validated", "not_sandwich"),
+                               "1.1": ("sandwich_validated", "not_sandwich"),
+                               "1.101": ("not_sandwich", "not_sandwich")})
+        # no pending from this gate in v4
+        for x in ("1.0002", "1.0009", "0.999", "1.05"):
+            self.assertNotEqual(statuses(closing(x))["closed_round_trip"], "pending", x)
+
+    def test_v4_judged_rows_redecide_as_v3_and_v2(self):
+        """decide_as re-reads closed_round_trip: v4 gates -> the v3 run's statuses (loose_closure off) and v2's."""
+        rows = [candidate(), candidate(closure="1.0005", band="near"), candidate(closure="0.982", band="loose"),
+                candidate(closure="1.05", band="loose", gain="0"), candidate(closure="1.0005", band="near", gain="0")]
+        v4 = sw.judge([dict(c) for c in rows], "eth", SENDERS)
+        v3 = sw.judge([dict(c) for c in rows], "eth", SENDERS, V3_ON)
+        self.assertEqual([c["status"] for c in v4], ["sandwich_validated", "sandwich_validated", "sandwich_validated",
+                                                      "sandwich_unprofitable", "sandwich_unprofitable"])
+        self.assertEqual([c["status"] for c in v3], ["sandwich_validated", "hold", "not_sandwich", "not_sandwich",
+                                                      "hold"])
+        self.assertEqual([sw.decide_as(c, V3_ON) for c in v4], [c["status"] for c in v3])
+        self.assertEqual([c["gates"]["closed_round_trip"] for c in v3], [sw.closure_gate(c, V3_ON) for c in v4])
+        s = sw.verifier_summary(v4, sw.ALL_RULES)
+        self.assertEqual(s["statuses"], dict(sandwich_validated=3, sandwich_unprofitable=2, hold=0, not_sandwich=0))
+        self.assertEqual(s["by_band"]["loose"], dict(sandwich_validated=1, sandwich_unprofitable=1, hold=0, not_sandwich=0))
+        self.assertEqual(s["gate_status"]["closed_round_trip"], {"met": 5})
+        # v2 counts are those of the v3 summary: strict & gain -> validated, the rest not closed
+        self.assertEqual(s["without_v3_rules"], sw.verifier_summary(v3, V3_ON)["without_v3_rules"])
+        self.assertEqual(s["without_v3_rules"]["statuses"], dict(sandwich_validated=1, sandwich_unprofitable=0, hold=0,
+                                                                 not_sandwich=4))
 
     def test_review_candidates_fixed_seed(self):
         rows = [dict(candidate(band=b, block=BLOCK + i, front=leg(f"f{i}", 0, A_EOA, A_BOT)),  # ids: run:block:logs
@@ -642,7 +697,13 @@ class Runs(unittest.TestCase):
                              Counter(sandwich_validated=1, sandwich_unprofitable=1, not_sandwich=1))
             # v3: no Transfer logs in these receipts. The gainful one's decoding is unconfirmed (delta 0 != gain 5):
             # held; the one without gain agrees (0 == 0): unprofitable; the loose one is not closed
-            self.assertEqual(sorted(c["status"] for c in candidates), ["hold", "not_sandwich", "sandwich_unprofitable"])
+            v3 = sw.run_blocks(sw.ChainSource(Path(tmp), "eth", offline=True), "eth", [BLOCK], BLOCK,
+                               progress=None, rules=V3_ON)[5]
+            self.assertEqual(sorted(c["status"] for c in v3), ["hold", "not_sandwich", "sandwich_unprofitable"])
+            # v4: the loose one (49 of the 50 bought sold back, 2% off) closes; its decoding is unconfirmed too: held
+            self.assertEqual(sorted(c["status"] for c in candidates), ["hold", "hold", "sandwich_unprofitable"])
+            self.assertEqual([sw.decide_as(c, V3_ON) for c in candidates], [c["status"] for c in v3])
+            self.assertEqual([sw.decide_as(c, frozenset()) for c in candidates], [c["status"] for c in again])
 
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -764,6 +825,42 @@ class V3Results(unittest.TestCase):
             for c in v3["candidates"]:
                 self.assertEqual(c["status"], sw.decide(c["gates"], rules), (name, c["block"]))
                 self.assertEqual(list(c["gates"]), list(sw.GATE_ORDER))
+
+
+class V4Results(unittest.TestCase):
+    """The four --offline v4 runs (radius-data/sandwich/v4) against the v3 runs: same candidates and v2 fields, the
+    v3 statuses and gates again with loose_closure off, closed_round_trip never pending."""
+
+    def setUp(self):
+        root = find_root()
+        if root is None or not (root / "sandwich" / "v4" / "eth_1h.json").exists():
+            self.skipTest("radius-data/sandwich/v4 not available")
+        self.runs = {n: (json.loads((root / "sandwich" / "v3" / f"{n}.json").read_text()),
+                         json.loads((root / "sandwich" / "v4" / f"{n}.json").read_text())) for n in sw.RUNS}
+
+    def test_loose_closure_off_repeats_v3(self):
+        for name, (v3, v4) in self.runs.items():
+            self.assertEqual((v4["version"], v4["rules"]), ("sandwich-v4", sorted(sw.ALL_RULES)), name)
+            self.assertEqual(len(v4["candidates"]), len(v3["candidates"]), name)
+            for a, b in zip(v3["candidates"], v4["candidates"]):
+                self.assertEqual((a["block"], a["front"]["tx"], a["back"]["tx"]), (b["block"], b["front"]["tx"], b["back"]["tx"]))
+                self.assertEqual(sw.decide_as(b, sw.ALL_V3_RULES), a["status"], (name, b["block"]))
+                self.assertEqual(sw.closure_gate(b, sw.ALL_V3_RULES), a["gates"]["closed_round_trip"], (name, b["block"]))
+                self.assertEqual({k: g for k, g in b["gates"].items() if k != "closed_round_trip"},
+                                 {k: g for k, g in a["gates"].items() if k != "closed_round_trip"}, (name, b["block"]))
+            self.assertEqual(v4["summary"]["verifier"]["without_v3_rules"], v3["summary"]["verifier"]["without_v3_rules"])
+
+    def test_keeps_v2_fields_and_follows_gates(self):
+        for name, (v3, v4) in self.runs.items():
+            a, b = dict(v3["summary"]), dict(v4["summary"])
+            a.pop("verifier"), b.pop("verifier")
+            self.assertEqual(b, a, name)
+            for k in ("sandwiches", "loose", "backruns", "validated_check"):
+                self.assertEqual(v4.get(k), v3.get(k), (name, k))
+            for c in v4["candidates"]:
+                self.assertEqual(c["status"], sw.decide(c["gates"], frozenset(v4["rules"])), (name, c["block"]))
+                within = abs(Fraction(c["closure"]) - 1) <= sw.LOOSE_TOLERANCE
+                self.assertEqual(c["gates"]["closed_round_trip"]["status"], "met" if within else "not_met")
 
 
 if __name__ == "__main__":
