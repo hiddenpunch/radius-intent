@@ -10,7 +10,7 @@
   유효숫자 3자리로 줄이고 원시 수량은 싣지 않는다. 근거 설명 문장 안의 주소는 가리고 해시는 지운다.
 - 무작위 300개 주소(공개 표본): 청산 거래가 있는 주소별 상세(가리지 않음). 주소 상세 화면의 '청산 근거'가 읽는다.
 - 알려진 5개 EOA 의 주소 단계: 그 주소의 수집 원문(radius-data/known_arb5/raw)을 screen_addresses.screen 으로 다시 점수 매기고
-  screen_scoring.apply(direct=검증기 v2, liquidation=청산 판정) 로 단계를 붙인다 (주소는 가리고 관측 구간 시각은 싣지 않음).
+  screen_scoring.apply(direct=검증기 v3, liquidation=청산 판정) 로 단계를 붙인다 (주소는 가리고 관측 구간 시각은 싣지 않음).
 - 예비 라벨과의 대조: 라벨의 liquidation 열(또는 라벨 'liquidation')과 영수증의 청산 이벤트 유무.
 판정·수치는 results.json 값을 그대로 옮기고, wei 를 ETH 로, 원시 수량을 소수 자릿수로만 환산한다.
 """
@@ -21,9 +21,10 @@ from decimal import Decimal, localcontext
 
 HERE = pathlib.Path(__file__).resolve().parent
 PIPELINE = HERE.parent / "data-pipeline"
-RUNS = {"known_arb5": ("liquidation/known_arb5", "direct_evidence/known_arb5_v2/results.json"),
-        "controls": ("liquidation/controls", "direct_evidence/controls_v2/results.json"),
-        "random300": ("liquidation/random300", "direct_evidence/random300_v2/results.json"),
+# 청산 판정 실행(검증기 v2 결과를 입력으로 만든 것)과, 청산 이벤트 유무·주소 단계를 읽는 검증기 결과(화면과 같은 v3)
+RUNS = {"known_arb5": ("liquidation/known_arb5", "direct_evidence/known_arb5_v3/results.json"),
+        "controls": ("liquidation/controls", "direct_evidence/controls_v3/results.json"),
+        "random300": ("liquidation/random300", "direct_evidence/random300_v3/results.json"),
         "answer_set": ("liquidation/answer_set", "answer_set/predictions_v2.json")}
 MASKED = ("known_arb5", "controls")  # 비공개로 받은 주소
 STATUSES = ("liquidation_validated", "liquidation_unprofitable", "liquidation_not_subject", "hold")
@@ -230,7 +231,7 @@ def export(root, exported_at=None):
     per = {}
     for r in docs["random300"]["episodes"]:
         per.setdefault(r["frame_address"], []).append(r)
-    direct = json.loads((root / "direct_evidence" / "known_arb5_v2" / "results.json").read_text(encoding="utf-8"))
+    direct = json.loads((root / RUNS["known_arb5"][1]).read_text(encoding="utf-8"))
     ref = docs["known_arb5"]
     return dict(
         meta=dict(version=ref["version"], generated_at=ref["generated_at"], gates=ref["gates"], rules=ref["rules"],

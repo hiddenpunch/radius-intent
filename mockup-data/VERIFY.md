@@ -31,11 +31,11 @@ python3 data-pipeline/build_screen_report.py \
   --selected-dir radius-data/random300/selected-v4 \
   --reference radius-data/random300/source_detail.txt \
   --out radius-data/random300/deliverables-v6
-# 화면이 쓰는 v9 보고서 검증 (아래 '화면이 쓰는 보고서' 참고). v6 은 지금 코드로 검증하면 code_sha256 이 실패한다(의도한 동작)
+# 화면이 쓰는 v10 보고서 검증 (아래 '화면이 쓰는 보고서' 참고). v6 은 지금 코드로 검증하면 code_sha256 이 실패한다(의도한 동작)
 python3 data-pipeline/validate_screen_review.py \
-  --report radius-data/liquidation/deliverables-v9-liquidation/review_report.json \
+  --report radius-data/liquidation/deliverables-v10-direct-v3/review_report.json \
   --raw-dir radius-data/random300/selected-v4/raw \
-  --direct-evidence radius-data/direct_evidence/random300_v2/results.json \
+  --direct-evidence radius-data/direct_evidence/random300_v3/results.json \
   --liquidation radius-data/liquidation/random300/results.json \
   --output <출력 경로>
 ```
@@ -60,13 +60,17 @@ python3 data-pipeline/direct_evidence.py --targets radius-data/direct_evidence/t
 python3 data-pipeline/collect_answer_set.py --out radius-data/answer_set --offline
 python3 data-pipeline/direct_evidence.py --tx-list radius-data/answer_set/tx_hashes.txt \
   --out radius-data/answer_set --cache radius-data/answer_set/raw --offline
-# 검증기 v2 (화면이 쓰는 결과). v1 결과(위)는 비교용으로 그대로 둔다
+# 검증기 v2. v1 결과(위)는 비교용으로 그대로 둔다
 D=radius-data/direct_evidence
 python3 data-pipeline/direct_evidence.py --targets $D/targets_known_arb5.json --out $D/known_arb5_v2 --cache $D/cache --n 200 --offline
 python3 data-pipeline/direct_evidence.py --targets $D/targets_controls.json --out $D/controls_v2 --cache $D/cache --n 50 --offline
 python3 data-pipeline/direct_evidence.py --targets $D/targets_random300.json --out $D/random300_v2 --cache $D/cache --n 50 --offline
 python3 data-pipeline/direct_evidence.py --tx-list radius-data/answer_set/tx_hashes.txt --out radius-data/answer_set \
   --cache radius-data/answer_set/raw --predictions-name predictions_v2.json --offline
+# 검증기 v3 (화면이 쓰는 결과, 2026-12-04). v2 결과는 이전 검증기 비교(direct_evidence.json previous)와 정답셋 평가에 쓴다
+python3 data-pipeline/direct_evidence.py --targets $D/targets_known_arb5.json --out $D/known_arb5_v3 --cache $D/cache --n 200 --offline
+python3 data-pipeline/direct_evidence.py --targets $D/targets_controls.json --out $D/controls_v3 --cache $D/cache --n 50 --offline
+python3 data-pipeline/direct_evidence.py --targets $D/targets_random300.json --out $D/random300_v3 --cache $D/cache --n 50 --offline
 ```
 
 원문을 새로 받으려면 `--offline` 을 빼고 키를 준다 (워크트리에서는 `RADIUS_ENV_FILE=<원래 체크아웃>/.env`).
@@ -76,17 +80,18 @@ python3 data-pipeline/direct_evidence.py --tx-list radius-data/answer_set/tx_has
 이 입력이 있어야 `arbitrage_episode`·`arbitrage_strong` 단계가 열린다. 위 1단계 기본 명령은 이 입력 없이 돌리며, 결과는 검증기 도입 전과 같다
 (2026-11-09 재생성 비교: `review_report.json` 은 생성 시각과 코드 해시만 다름). 이 결과가 `deliverables-v6` 이다.
 
-화면이 쓰는 보고서는 검증기 v2 와 청산 판정을 함께 켠 `radius-data/liquidation/deliverables-v9-liquidation/` 이다 (아비트라지 정황 강함 9 · 에피소드 근거 16 ·
-자동화 의심 123 · 판정 보류 61 · 근거 부족 91, 청산 단계 0). 만드는 명령은 연구 폴더 루트에서 1단계 `build_screen_report.py` 에
-`--out radius-data/liquidation/deliverables-v9-liquidation --direct-evidence radius-data/direct_evidence/random300_v2/results.json --liquidation radius-data/liquidation/random300/results.json` (약 90초).
-청산 판정 없이 검증기 v2 만 켠 `radius-data/random300/deliverables-v8-direct/` 는 단계가 같고, 비교용으로 남긴다.
+화면이 쓰는 보고서는 검증기 v3 와 청산 판정을 함께 켠 `radius-data/liquidation/deliverables-v10-direct-v3/` 이다 (아비트라지 정황 강함 9 · 에피소드 근거 24 ·
+자동화 의심 121 · 판정 보류 61 · 근거 부족 85, 청산 단계 0). 만드는 명령은 연구 폴더 루트에서 1단계 `build_screen_report.py` 에
+`--out radius-data/liquidation/deliverables-v10-direct-v3 --direct-evidence radius-data/direct_evidence/random300_v3/results.json --liquidation radius-data/liquidation/random300/results.json` (약 95초).
+검증기 v2 와 청산 판정을 켠 이전 보고서 `radius-data/liquidation/deliverables-v9-liquidation/`(정황 강함 9 · 에피소드 근거 16 · 자동화 의심 123 · 판정 보류 61 · 근거 부족 91)는
+`#/evidence` 의 이전 검증기 비교(`version_changes`)에 쓰고, 청산 판정 없이 검증기 v2 만 켠 `radius-data/random300/deliverables-v8-direct/` 는 v9 와 단계가 같아 비교용으로 남긴다.
 검증기 v1 로 만든 `deliverables-v7-direct/`(정황 강함 4 · 에피소드 근거 5 · 자동화 의심 127 · 판정 보류 61 · 근거 부족 103)와 v6 은 그대로 둔다.
 화면을 되돌리려면 2단계 명령에 그 경로를 준다.
 
 ### 2. 화면용 주소 검사 결과 (`mockup-data/screen_review.json`)
 
 ```bash
-python3 mockup-data/export_screen_review.py     # 기본: deliverables-v9-liquidation (검증기 v2 + 청산 판정)
+python3 mockup-data/export_screen_review.py     # 기본: deliverables-v10-direct-v3 (검증기 v3 + 청산 판정)
 # 검증기 도입 전(v6)으로 만들 때: python3 mockup-data/export_screen_review.py radius-data/random300/deliverables-v6/review_report.json
 ```
 
@@ -96,13 +101,13 @@ python3 mockup-data/export_screen_review.py     # 기본: deliverables-v9-liquid
 ### 2-1. 화면용 직접 근거 검증 결과 (`mockup-data/direct_evidence.json`)
 
 ```bash
-python3 mockup-data/export_direct_evidence.py   # 2단계 다음에 실행 (screen_review.json 과 v6·v7 보고서를 함께 읽는다)
+python3 mockup-data/export_direct_evidence.py   # 2단계 다음에 실행 (screen_review.json 과 v6·v9 보고서를 함께 읽는다)
 ```
 
-`radius-data/direct_evidence/{random300_v2,known_arb5_v2,controls_v2}/results.json` 에서 뽑고, 비교용으로 v1 결과(`{random300,known_arb5,controls}/`)의 상태 개수를 `previous` 에 싣는다. 무작위 300개 주소는 주소별 상태 개수와
+`radius-data/direct_evidence/{random300_v3,known_arb5_v3,controls_v3}/results.json` 에서 뽑고, 비교용으로 이전 검증기 v2 결과(`{random300,known_arb5,controls}_v2/`)의 상태 개수를 `previous` 에 싣는다. 무작위 300개 주소는 주소별 상태 개수와
 아비트라지 검증·청산·LP 회수 거래의 상세(순환·순이익·7개 근거와 로그 번호)를, 보류는 개수와 사유 분포만, 비아비트라지는 개수만 싣는다.
-알려진 5개·대조군은 대상별 상태 개수만 싣고 주소는 `0x1234…abcd` 로 가린다. `stage_changes` 는 v6 → 현재(v8) 단계가 달라진 주소(`v6_group`, `group`, `label`, `validated`), `version_changes` 는 v7(검증기 v1) → v8(검증기 v2) 단계가 달라진 주소(`v7_group`, `group`, `validated_v1`, `validated_v2`)다.
-`meta.rules` 에 검증기 v2 규칙 이름과 설명이 있다.
+알려진 5개·대조군은 대상별 상태 개수만 싣고 주소는 `0x1234…abcd` 로 가린다. `stage_changes` 는 v6 → 현재(v10) 단계가 달라진 주소(`v6_group`, `group`, `label`, `validated`), `version_changes` 는 v9(검증기 v2) → v10(검증기 v3) 단계가 달라진 주소(`previous_group`, `group`, `validated_previous`, `validated`)다.
+`meta.rules` 에 검증기 v3 결과의 규칙 이름이 있다.
 화면은 `#/evidence` 와 `#/screen/<주소>` 의 거래 근거 구역에 이 값을 그대로 쓴다.
 
 ### 2-2. 정답셋 평가 (`mockup-data/answer_set_eval.json`)
@@ -165,7 +170,7 @@ python3 mockup-data/verify_expected.py
 ```
 
 시스템 코드와 따로 원본에서 다시 계산한다. **radius-data 가 있는 PC에서 실행해 커밋한다.**
-주소 단계의 기대값은 원문에서 센 점수 단계에, 검증기 결과(`radius-data/direct_evidence/random300_v2/results.json`)의
+주소 단계의 기대값은 원문에서 센 점수 단계에, 검증기 결과(`radius-data/direct_evidence/random300_v3/results.json`)의
 서로 다른 검증 거래 수를 따로 적용해 만든다 (1건 이상 → 아비트라지 에피소드, 2건 이상이고 점수 기준 이상이며 매도 관측이 충분하면 정황 강함).
 v7 전환으로 이 규칙을 추가했다. 추가 전에는 아비트라지로 올라간 9개 주소가 '단계' 항목에서 불일치로 나왔다.
 radius-data 가 없으면 주소 검사 12개(대표 10 · 나머지 290 묶음 · 판정 보류 주소 묶음)는 다시 계산하지 않고
@@ -193,7 +198,7 @@ node mockup-data/test_live_screen.js
 | 파일 | 생성 시각 | 입력 SHA-256 | 생성 코드 |
 | --- | --- | --- | --- |
 | `screen_review.json` `meta` | `exported_at` (변환), `source_generated_at` (보고서) | `source_sha256` (review_report.json), `raw_sources` (주소별 원문 300개 묶음) · 주소마다 `raw_source` | `generator` (export_screen_review.py SHA-256), `system_code_sha256` (보고서가 기록한 분석 코드 파일별 SHA-256) |
-| `direct_evidence.json` `meta` | `source_generated_at` (검증기 결과), `exported_at` (변환) | `source_sha256` (random300_v2 results.json), `other_sources` (known_arb5_v2·controls_v2), `v6_report`, `v7_report`, `previous.sources` (v1 결과 3개) | `verifier_code_sha256` (검증기 코드), `generator` (export_direct_evidence.py SHA-256) |
+| `direct_evidence.json` `meta` | `source_generated_at` (검증기 결과), `exported_at` (변환) | `source_sha256` (random300_v3 results.json), `other_sources` (known_arb5_v3·controls_v3), `v6_report`, `previous_report` (v9), `previous.sources` (v2 결과 3개) | `verifier_code_sha256` (검증기 코드), `generator` (export_direct_evidence.py SHA-256) |
 | `verify_expected.json` `meta` | `generated_at` · 검사마다 `computed_at` | `inputs` (레포 원본) · 검사마다 `inputs` (radius-data 원문) | `generator_sha256` (verify_expected.py SHA-256) |
 | `criteria_case_results.json` `provenance` | (없음) | 캐시·증거 DB·근거 JSON 의 SHA-256 | (기록 없음 · 아래 재실행 테스트로 대신 확인) |
 

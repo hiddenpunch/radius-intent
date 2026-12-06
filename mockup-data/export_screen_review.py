@@ -1,7 +1,7 @@
 """300개 주소 검사 결과(review_report.json)에서 #/screen 화면에 쓰는 필드만 뽑는다.
 
 사용: python3 export_screen_review.py [review_report.json] [출력 경로]
-보고서를 안 주면 DEFAULT_REPORT(직접 근거 검증기 v2 를 켠 deliverables-v8-direct)를 쓴다.
+보고서를 안 주면 DEFAULT_REPORT(직접 근거 검증기 v3 와 청산 판정기를 켠 deliverables-v10-direct-v3)를 쓴다.
 검증기 도입 전(deliverables-v6)·검증기 v1(deliverables-v7-direct) 결과를 다시 만들려면 그 review_report.json 경로를 준다.
 기본 출력은 이 폴더의 screen_review.json. 원본 전체는 레포에 넣지 않는다.
 판정·점수는 원본 값을 그대로 옮기고, 화면에서 다시 계산하지 않는다.
@@ -14,7 +14,7 @@ from datetime import datetime, timezone, timedelta
 
 HERE = pathlib.Path(__file__).resolve().parent
 GROUPS = ("automation_suspect", "insufficient", "pending_data")
-DEFAULT_REPORT = "radius-data/liquidation/deliverables-v9-liquidation/review_report.json"  # 레포 밖 (v8: random300/deliverables-v8-direct, v6: deliverables-v6, 검증기 v1: deliverables-v7-direct)
+DEFAULT_REPORT = "radius-data/liquidation/deliverables-v10-direct-v3/review_report.json"  # 레포 밖 (검증기 v2: liquidation/deliverables-v9-liquidation, v8: random300/deliverables-v8-direct, v6: deliverables-v6, 검증기 v1: deliverables-v7-direct)
 RAW_ROOT = "radius-data/random300"  # 보고서 옆(../*/raw)에 원문이 없을 때 (청산 갈래 보고서는 radius-data/liquidation 아래)
 
 

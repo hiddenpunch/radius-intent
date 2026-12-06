@@ -1,12 +1,12 @@
 {
  "version": "operator-graph-v1",
  "meta": {
-  "generated_at": "2026-11-14T11:53:51.526319+00:00",
+  "generated_at": "2026-12-04T06:06:35.635191+00:00",
   "to_block": 53182362,
   "offline": true,
   "code_sha256": {
-   "operator_graph.py": "a0baba993d2bf95bcc1023165d942b8411f5917fec70b1501b72eab13d311bf2",
-   "direct_evidence.py": "5d147868d9b1846a44528a9218ceb45386cf20deb0f198d5b2b3adb95d295c0a",
+   "operator_graph.py": "5936976e14d0c95e2ad963ae718d3f11be8dd1fb3bdc38f05a9a5841067d1030",
+   "direct_evidence.py": "f747f66f59520b85fbe751c42e97d3dd65c8cb9b32e14e81eecd44195c41a978",
    "pipeline.py": "7482b8ab34ad356ecb9adb11ec84ef9b3235c5bd65189ed9a513cdf88992d02d"
   },
   "requests": {
@@ -19,7 +19,7 @@
    "http": 0,
    "retried": 0
   },
-  "seconds": 8.7,
+  "seconds": 8.3,
   "parameters": {
    "repeat_share": 0.8,
    "repeat_min_sends": 20,
@@ -56,22 +56,22 @@
   "collection_requests": 1205
  },
  "node_kinds": {
-  "token": 6257,
-  "unknown": 16306,
+  "token": 6265,
+  "unknown": 16299,
   "contract": 405,
   "eoa": 760,
-  "pool": 1019
+  "pool": 1125
  },
  "edge_counts": {
   "calls:confirmed": 643,
   "gas_funding:confirmed": 297,
   "hardcoded:confirmed": 24,
   "owner:confirmed": 24,
-  "pool_token:confirmed": 2041,
+  "pool_token:confirmed": 2253,
   "same_funder:inferred": 409,
   "shared_contract:inferred": 270,
   "transfer:confirmed": 74721,
-  "uses_pool:confirmed": 1977
+  "uses_pool:confirmed": 2170
  },
  "rules": {
   "K1_owner": "컨트랙트의 owner() 값이 그 주소 (owner 간선)",
@@ -5566,19 +5566,19 @@
      "share": 0.0214
     },
     "arbitrage": {
-     "pairs": 300,
-     "high": 51,
-     "share": 0.17
+     "pairs": 528,
+     "high": 54,
+     "share": 0.1023
     },
     "automation_suspect": {
-     "pairs": 7503,
-     "high": 442,
-     "share": 0.0589
+     "pairs": 7260,
+     "high": 433,
+     "share": 0.0596
     },
     "insufficient": {
-     "pairs": 4095,
+     "pairs": 3570,
      "high": 92,
-     "share": 0.0225
+     "share": 0.0258
     },
     "pending_data": {
      "pairs": 1830,

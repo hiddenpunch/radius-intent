@@ -1,6 +1,6 @@
 """재현 대조: 화면 데이터 세 개를 원본 결과에서 따로 다시 계산해 같은지 본다 (네트워크 없음).
 
-- screen_review.json: 주소 선별 결과(review-v3·selected-v4 results.json) + 직접 근거 v2 결과 + 청산 판정기 결과로 단계·점수를 다시 계산
+- screen_review.json: 주소 선별 결과(review-v3·selected-v4 results.json) + 직접 근거 v3 결과 + 청산 판정기 결과로 단계·점수를 다시 계산
 - direct_evidence.json: 검증기 결과(results.json)에서 상태별 개수·검증 거래를 다시 셈
 - answer_set_eval.json: 블라인드 키·라벨·재판정·예측에서 정밀도·재현율·보류율을 다시 계산
 - 주소 선별 보고서 검증기(validate_screen_review.validate) 결과도 함께 모은다
@@ -29,14 +29,17 @@ SEVEN = ('successful_execution', 'distinct_markets', 'same_asset_quantity', 'com
 STATUS = ('arbitrage_validated', 'liquidation', 'lp_redemption', 'hold', 'not_arbitrage')
 DETAILED = ('arbitrage_validated', 'liquidation', 'lp_redemption')
 NOT_ARB = ('not_arbitrage', 'lp_redemption', 'liquidation')
-REPORT = 'liquidation/deliverables-v9-liquidation/review_report.json'  # 화면 원본 (검증기 v2 + 청산 판정기). v8 은 random300/deliverables-v8-direct
+REPORT = 'liquidation/deliverables-v10-direct-v3/review_report.json'  # 화면 원본 (검증기 v3 + 청산 판정기). 검증기 v2 는 liquidation/deliverables-v9-liquidation
 LIQUIDATION = 'liquidation/random300/results.json'
 LIQ_GATES = ('successful_execution', 'liquidation_event', 'repay_seize_recovered', 'complete_cash_flow',
              'net_profit', 'bonus_source', 'alternatives')
-DIRECT = {'random300': 'direct_evidence/random300_v2/results.json', 'known_arb5': 'direct_evidence/known_arb5_v2/results.json',
-          'controls': 'direct_evidence/controls_v2/results.json'}
-DIRECT_V1 = {'random300': 'direct_evidence/random300/results.json', 'known_arb5': 'direct_evidence/known_arb5/results.json',
-             'controls': 'direct_evidence/controls/results.json'}
+DIRECT = {'random300': 'direct_evidence/random300_v3/results.json', 'known_arb5': 'direct_evidence/known_arb5_v3/results.json',
+          'controls': 'direct_evidence/controls_v3/results.json'}
+# direct_evidence.json 의 previous (이전 검증기 v2) 개수
+DIRECT_PREVIOUS = {'random300': 'direct_evidence/random300_v2/results.json', 'known_arb5': 'direct_evidence/known_arb5_v2/results.json',
+                   'controls': 'direct_evidence/controls_v2/results.json'}
+# 정답셋 평가(answer_set_eval.json)는 검증기 v2·v1 예측으로 만들었다. 그 무작위 300개 주소 결과도 같은 버전을 쓴다.
+ANSWER_SET_R300 = {'v2': 'direct_evidence/random300_v2/results.json', 'v1': 'direct_evidence/random300/results.json'}
 CATEGORIES = {'report': '주소 선별 보고서 검증', 'screen': '주소 검사 화면 단계', 'direct': '직접 근거 화면 숫자',
               'answer_set': '정답셋 평가 숫자'}
 
@@ -169,7 +172,7 @@ def check_screen(screen, report_bytes, base_results, selected_results, direct, d
 
 # ------------------------------------------------------------------ 직접 근거 화면 (direct_evidence.json)
 
-def check_direct(shown, docs, docs_bytes, v1_docs, v6_report, screen):
+def check_direct(shown, docs, docs_bytes, previous_docs, v6_report, screen):
     """direct_evidence.json 의 개수·검증 거래를 결과 원본에서 다시 센다."""
     c = Checks('direct')
     r300 = docs['random300']
@@ -215,9 +218,9 @@ def check_direct(shown, docs, docs_bytes, v1_docs, v6_report, screen):
         target_counts = sorted(tuple(by[(f, k)] for k in STATUS) for f in frames)
         c('run_targets:' + name, sorted(tuple(t['counts'][k] for k in STATUS) for t in run['targets']) == target_counts
           and all('…' in t['label'] for t in run['targets']), '대상별 개수, 주소는 가림')
-    for name, d in v1_docs.items():
+    for name, d in previous_docs.items():
         n = Counter(e['status'] for e in d['episodes'])
-        c('v1_counts:' + name, shown['previous']['runs'][name]['counts'] == {k: n.get(k, 0) for k in STATUS})
+        c('previous_counts:' + name, shown['previous']['runs'][name]['counts'] == {k: n.get(k, 0) for k in STATUS})
     old = {r['address']: r['group'] for r in v6_report['population']}
     changed = sorted(a['address'] for a in screen['addresses'] if old[a['address']] != a['group'])
     c('stage_changes_v6', sorted(x['address'] for x in shown['stage_changes']) == changed, f'{len(changed)}개')
@@ -347,17 +350,17 @@ def run(data, mockup):
     items += it
     # 3) 직접 근거 화면
     it, summary['direct'] = check_direct(load(mockup / 'direct_evidence.json'), docs, docs_bytes,
-                                         {k: load(data / p) for k, p in DIRECT_V1.items()},
+                                         {k: load(data / p) for k, p in DIRECT_PREVIOUS.items()},
                                          load(data / 'random300/deliverables-v6/review_report.json'), screen)
     items += it
     # 4) 정답셋 평가
     a = data / 'answer_set'
     paths = dict(key=a / 'blind/_key_DO_NOT_GIVE_LABELER.json', labels=a / 'blind/labeler/labels.csv',
                  adjudicated=a / 'adjudication/adjudicated.csv', predictions=a / 'predictions_v2.json',
-                 random300=data / DIRECT['random300'], v1_predictions=a / 'predictions.json', v1_random300=data / DIRECT_V1['random300'],
+                 random300=data / ANSWER_SET_R300['v2'], v1_predictions=a / 'predictions.json', v1_random300=data / ANSWER_SET_R300['v1'],
                  blind_v2_key=a / 'blind_v2/_key_DO_NOT_GIVE_LABELER.json', blind_v2_labels=a / 'blind_v2/labeler/labels.csv')
     inputs = dict(key=load(paths['key']), labels=read_csv(paths['labels']), adjudicated=read_csv(paths['adjudicated']),
-                  predictions_v2=load(paths['predictions']), random300_v2=docs['random300'],
+                  predictions_v2=load(paths['predictions']), random300_v2=load(paths['random300']),
                   predictions_v1=load(paths['v1_predictions']), random300_v1=load(paths['v1_random300']),
                   blind_v2_key=load(paths['blind_v2_key']) if paths['blind_v2_key'].exists() else None,
                   blind_v2_labels=read_csv(paths['blind_v2_labels']) if paths['blind_v2_labels'].exists() else None)
@@ -366,7 +369,7 @@ def run(data, mockup):
     items += it
     by = {k: dict(name=v, checks=sum(i['category'] == k for i in items), passed=sum(i['category'] == k and i['passed'] for i in items))
           for k, v in CATEGORIES.items()}
-    sources = {p: sha((data / p).read_bytes()) for p in [REPORT, LIQUIDATION, *DIRECT.values(), *DIRECT_V1.values(),
+    sources = {p: sha((data / p).read_bytes()) for p in [REPORT, LIQUIDATION, *DIRECT.values(), *DIRECT_PREVIOUS.values(), *ANSWER_SET_R300.values(),
                                                            'random300/deliverables-v6/review_report.json',
                                                            'random300/review-v3/results.json', 'random300/selected-v4/results.json']}
     sources.update({'mockup-data/' + n: sha((mockup / n).read_bytes())

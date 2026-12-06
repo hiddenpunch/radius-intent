@@ -70,7 +70,7 @@ assert(!eh.includes('undefined') && !eh.includes('NaN') && !/0x[0-9a-f]{40}/.tes
 ctx.ev2 = { labels_source: 'x', n: 0, by_stratum: {}, confusion: {}, precision: null, recall: null, hold_rate: null, ci: {}, notes: '' };
 assert(!run('deEvalHtml(ev2)').includes('NaN') && run('deEvalHtml(ev2)').includes('미관측'));
 
-// 페이지: 정답셋 없음 → 예비 라벨 작업 중, 7개 근거, 결과 표, 단계 변화 25개(v6 → v8), v1 → v2 에서 바뀐 17개
+// 페이지: 정답셋 없음 → 예비 라벨 작업 중, 7개 근거, 결과 표, 단계 변화 33개(v6 → v10), v9(검증기 v2) → v10(검증기 v3) 에서 바뀐 8개
 run('renderEvidence()');
 let t = text();
 assert(t.includes('직접 근거 검증기'));
@@ -79,13 +79,15 @@ for (const g of direct.gates) assert(t.includes(run('DE_GATE_TEXT')[g]), g);
 for (const s of ['아비트라지 검증', '청산', 'LP 회수', '보류', '비아비트라지']) assert(t.includes(s), s);
 assert(t.includes('알려진 5개') && t.includes('대조군') && t.includes('무작위 300개'));
 assert(t.includes('예비 라벨 작업 중'));
-assert.equal(direct.stage_changes.length, 25);
-assert.equal(direct.version_changes.length, 17);
-assert.equal((main.innerHTML.match(/data-href="#\/screen\/0x/g) || []).length, 25 + 17);
-assert(t.includes('단계가 바뀐 주소 25개') && t.includes('v7 → v8 에서 단계가 바뀐 주소 17개'));
-// v1 → v2 절: 규칙 이름, 실행 표, (a)/(b), 블라인드 2차(1회차 포함)
+assert.equal(direct.stage_changes.length, 33);
+assert.equal(direct.version_changes.length, 8);
+assert.equal((main.innerHTML.match(/data-href="#\/screen\/0x/g) || []).length, 33 + 8);
+assert(t.includes('단계가 바뀐 주소 33개') && t.includes('지금(v10, 검증기 v3)') && t.includes('v9 → v10 에서 단계가 바뀐 주소 8개'));
+// v2 → v3 절: 규칙 이름, 실행 표(이전 → 지금). v1 → v2 절: 규칙 이름 (정답셋 평가가 있으면 (a)/(b), 블라인드 2차)
+assert(t.includes('검증기 v2 → v3') && t.includes('aerodrome_pool_fee') && t.includes('no_cycle_non_market_events') && t.includes('보류 v2 → v3'));
+assert(t.includes('521 → 639') && t.includes('4,633 → 2,063') && t.includes('8,097 → 10,549') && t.includes('315 → 142'));
 assert(t.includes('검증기 v1 → v2') && t.includes('eth_weth_one_asset') && t.includes('shared_helper_not_subject'));
-assert(t.includes('72 → 521') && t.includes('5,084 → 4,633') && t.includes('2 → 13'));
+assert(t.includes('검증기 v2 판단의 대조') && t.includes('정답셋(예비 라벨)으로는 검증기 v3 를 아직 다시 재지 않았습니다'));
 assert(!t.includes('라벨 있는 전체'));  // 정답셋 평가가 없으면 (a)/(b) 표도 없다
 // 가린 주소만 보인다: 대조군·알려진 5개의 전체 주소(42자)는 화면에 없다
 for (const run_ of Object.values(direct.runs)) for (const tg of run_.targets) assert(/0x[0-9a-f]{4}…[0-9a-f]{4}/.test(tg.label));

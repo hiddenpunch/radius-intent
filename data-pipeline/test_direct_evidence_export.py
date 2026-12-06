@@ -18,7 +18,7 @@ def load_exporter():
 
 def find_root():
     for base in (ROOT, *ROOT.parents):
-        if (base / "radius-data" / "direct_evidence" / "random300_v2" / "results.json").exists():
+        if (base / "radius-data" / "direct_evidence" / "random300_v3" / "results.json").exists():
             return base / "radius-data"
     return None
 
@@ -79,7 +79,7 @@ class DirectEvidenceFileTest(unittest.TestCase):
         public = set(self.data["addresses"])
         rd = find_root()
         if rd:
-            for name in ("known_arb5", "controls", "known_arb5_v2", "controls_v2"):
+            for name in ("known_arb5", "controls", "known_arb5_v2", "controls_v2", "known_arb5_v3", "controls_v3"):
                 res = json.loads((rd / "direct_evidence" / name / "results.json").read_text(encoding="utf-8"))
                 for f in res["frames"]:
                     a = f["address"]
@@ -87,22 +87,23 @@ class DirectEvidenceFileTest(unittest.TestCase):
                         self.assertNotIn(a, text, name)
 
     def test_size_is_small(self):
-        # v2 검증 529건의 상세(거래당 약 2.6KB)를 모두 싣는다. v1(검증 72건)은 600KB 미만이었다.
+        # 검증 거래의 상세(거래당 약 2.6KB)를 모두 싣는다. v3 검증 639건에서 약 2.41MB, v1(검증 72건)은 600KB 미만이었다.
         self.assertLess(DE.stat().st_size, 2_500_000)
 
     def test_version_comparison(self):
         prev, moved = self.data["previous"], self.data["version_changes"]
-        self.assertEqual(prev["verifier"], "direct-evidence-v1")
-        self.assertEqual(self.data["meta"]["verifier"], "direct-evidence-v2")
+        self.assertEqual(prev["verifier"], "direct-evidence-v2")
+        self.assertEqual(self.data["meta"]["verifier"], "direct-evidence-v3")
         self.assertEqual(set(prev["runs"]), {"random300", "known_arb5", "controls"})
         for name, run in prev["runs"].items():
             self.assertEqual(sum(run["counts"].values()), run["transactions"], name)
         by = {a["address"]: a for a in self.screen["addresses"]}
         for c in moved:
-            self.assertNotEqual(c["v7_group"], c["group"])
+            self.assertNotEqual(c["previous_group"], c["group"])
             self.assertEqual(by[c["address"]]["group"], c["group"])
-            self.assertEqual(self.data["addresses"][c["address"]]["counts"]["arbitrage_validated"], c["validated_v2"])
+            self.assertEqual(self.data["addresses"][c["address"]]["counts"]["arbitrage_validated"], c["validated"])
         self.assertIn("generic_market", self.data["meta"]["rules"])
+        self.assertIn("aerodrome_pool_fee", self.data["meta"]["rules"])  # v3 규칙
 
 
 @unittest.skipUnless(SITE.exists(), "site/ 미빌드: bash deploy/build.sh 후 실행")
@@ -124,11 +125,11 @@ class DirectEvidenceSourceTest(unittest.TestCase):
         self.assertEqual(fresh, committed, "원본이 바뀜: python3 mockup-data/export_direct_evidence.py 다시 실행")
 
     def test_validated_counts_equal_source_summary(self):
-        res = json.loads((find_root() / "direct_evidence" / "random300_v2" / "results.json").read_text(encoding="utf-8"))
+        res = json.loads((find_root() / "direct_evidence" / "random300_v3" / "results.json").read_text(encoding="utf-8"))
         committed = json.loads(DE.read_text(encoding="utf-8"))
         self.assertEqual(committed["random300"]["counts"]["arbitrage_validated"], res["summary"]["total"]["arbitrage_validated"])
         self.assertEqual(committed["meta"]["source_sha256"], hashlib.sha256(
-            (find_root() / "direct_evidence" / "random300_v2" / "results.json").read_bytes()).hexdigest())
+            (find_root() / "direct_evidence" / "random300_v3" / "results.json").read_bytes()).hexdigest())
 
 
 if __name__ == "__main__":

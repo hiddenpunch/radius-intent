@@ -1,18 +1,18 @@
 {
  "meta": {
-  "exported_at": "2026-11-19T20:32:54+09:00",
+  "exported_at": "2026-12-04T15:02:16+09:00",
   "generator": {
    "file": "mockup-data/export_calibration.py",
    "sha256": "90b94752103e860d978b04eabc7ce01469fdfb4a47a6a879a7f802c194468ac0"
   },
   "sources": {
-   "radius-data/repro/repro_check.json": "3d68d14660cb32ab8dc8c531f7a39d4a0129b8b3ca3acb9cdbee54675b2e1b40",
-   "radius-data/repro/calibration_result.json": "efa348c2fa57eae0d15bb6fb85a6cc0e826e9619c21557e89d2af3b3854e8261",
+   "radius-data/repro/repro_check.json": "7c8b1d6f522b3b31d63e9f914a2903382cceba58dd74c2f220ee14fb7ebf8fac",
+   "radius-data/repro/calibration_result.json": "a4dcb350fa5afaaa3b57884e9c9a409ae77fbcc342ba8dfc17a08cf4d18d1c06",
    "radius-data/repro/calibration_labels.json": "bf49ee9434425016634f01b2588e9f9fc443a7a3430515414735af7c9a96f846",
    "radius-data/repro/calibration_sources.json": "ccd7e93da2dced425ee02fc7d42f179eba91e167a7594625f34f322af14a685b",
    "radius-data/repro/calibration_population.json": "d68af232ea83026c4e20f00ba676c3e9a8bc0b18fe6f2991a0679bd76a4da6f8"
   },
-  "repro_generated_at": "2026-11-14T21:29:37+09:00",
+  "repro_generated_at": "2026-12-04T15:02:16+09:00",
   "labels_generated_at": "2026-11-14T19:54:50+09:00",
   "network_requests": 10
  },
@@ -149,18 +149,18 @@
    },
    "screen": {
     "counts": {
-     "automation_suspect": 123,
-     "arbitrage_episode": 16,
-     "insufficient": 91,
+     "automation_suspect": 121,
+     "arbitrage_episode": 24,
+     "insufficient": 85,
      "arbitrage_strong": 9,
      "pending_data": 61
     },
-    "arbitrage": 25,
+    "arbitrage": 33,
     "liquidation": 0
    },
    "direct": {
     "transactions": 13251,
-    "validated": 521
+    "validated": 639
    },
    "answer_set": {
     "v2": {
@@ -392,36 +392,36 @@
   },
   "stages": {
    "report_counts": {
-    "automation_suspect": 123,
-    "arbitrage_episode": 16,
-    "insufficient": 91,
+    "automation_suspect": 121,
+    "arbitrage_episode": 24,
+    "insufficient": 85,
     "arbitrage_strong": 9,
     "pending_data": 61
    },
    "current": {
-    "automation_suspect": 123,
-    "arbitrage_episode": 16,
-    "insufficient": 91,
+    "automation_suspect": 121,
+    "arbitrage_episode": 24,
+    "insufficient": 85,
     "arbitrage_strong": 9,
     "pending_data": 61
    },
    "proposal": {
-    "automation_suspect": 173,
-    "arbitrage_episode": 8,
-    "arbitrage_strong": 17,
+    "automation_suspect": 165,
+    "arbitrage_episode": 10,
+    "arbitrage_strong": 23,
     "insufficient": 41,
     "pending_data": 61
    },
    "applied": {
-    "automation_suspect": 123,
-    "arbitrage_episode": 16,
-    "insufficient": 91,
+    "automation_suspect": 121,
+    "arbitrage_episode": 24,
+    "insufficient": 85,
     "arbitrage_strong": 9,
     "pending_data": 61
    },
    "transitions": {
-    "arbitrage_episode->arbitrage_strong": 8,
-    "insufficient->automation_suspect": 50
+    "arbitrage_episode->arbitrage_strong": 14,
+    "insufficient->automation_suspect": 44
    }
   },
   "labels": [

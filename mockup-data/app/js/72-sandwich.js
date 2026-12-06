@@ -76,9 +76,10 @@ function swValidatedHtml(r) {
   if (!v) return '<p class="note" style="margin:0">아직 확인하지 않았습니다.</p>';
   const roles = Object.entries(v.roles || {});
   const legs = ['sandwich_front', 'sandwich_back', 'sandwich_victim'].reduce((a, k) => a + (v.roles[k] || 0), 0);
-  return `<p style="margin:0 0 8px;font-size:13.5px">무작위 300개 주소에서 아비트라지로 검증된 거래 <b>${nf(v.transactions)}건</b>이 들어 있는 블록 ${nf(r.blocks)}개를 통째로 받아 같은 규칙으로 다시 봤습니다.
+  return `<p style="margin:0 0 8px;font-size:13.5px">무작위 300개 주소에서 검증기 v2 로 검증된 거래 <b>${nf(v.transactions)}건</b>이 들어 있는 블록 ${nf(r.blocks)}개를 통째로 받아 같은 규칙으로 다시 봤습니다.
     샌드위치의 앞·뒤·피해자인 거래는 <b>${nf(legs)}건</b>입니다.${(r.hits || []).length ? ` 이 블록들에서 규칙에 걸린 샌드위치 ${nf(r.hits.length)}건(${r.hits.map(h => `블록 ${nf(h.block)}, 앞·뒤 사이 거래 ${nf(h.index_gap)}개`).join(' / ')})은 검증된 거래가 아닌 다른 주소들의 거래입니다.` : ''}</p>
     ${roles.length ? `<ul style="margin:4px 0 0;padding-left:18px;font-size:13px;line-height:1.7">${roles.map(([k, n]) => `<li>${esc(SW_VALIDATED_ROLE[k] || k)} ${nf(n)}건</li>`).join('')}</ul>` : '<p class="note">어떤 묶음에도 속하지 않았습니다.</p>'}
+    <p class="note">이 검사는 검증기 v2 결과로 블록을 골랐습니다. 검증기 v3 에서 새로 검증된 거래가 든 블록은 받지 않아 여기에 들어 있지 않습니다.</p>
     <p class="note">검증된 아비트라지가 샌드위치의 일부라면 이익이 가격 차이가 아니라 피해자의 손해에서 나왔다는 다른 설명이 생깁니다. 백런은 남의 거래가 만든 가격 차이를 되돌리는 아비트라지라 이 설명과 부딪히지 않습니다.</p>`;
 }
 
@@ -103,7 +104,7 @@ function renderSandwich() {
     ${e ? kpi('이더리움 1시간 샌드위치', nf(e.sandwiches), `블록 ${nf(e.blocks)}개 · 공격자 ${nf(e.sandwich_attackers)}곳`) : ''}
     ${b ? kpi('Base 백런 모양', nf(b.backruns_adjacent), `그중 아비트라지 순환 ${nf(b.backrun_arbitrage)}건`) : ''}
     ${e ? kpi('이더리움 백런 모양', nf(e.backruns_adjacent), `그중 아비트라지 순환 ${nf(e.backrun_arbitrage)}건`) : ''}
-    ${v && v.validated_check ? kpi('검증된 거래 중 샌드위치', nf(legs), `300개 주소의 검증 거래 ${nf(v.validated_check.transactions)}건`) : ''}
+    ${v && v.validated_check ? kpi('검증된 거래 중 샌드위치', nf(legs), `300개 주소의 검증기 v2 검증 거래 ${nf(v.validated_check.transactions)}건`) : ''}
   </div>
   <section class="pn" style="margin-top:16px"><div class="pn-h"><h3>왜 Base 에서는 0에 가까운가</h3><p>앞서기는 막혀 있고 뒤따르기만 남습니다</p></div><div class="pn-b" style="font-size:13.5px;line-height:1.7">
     <p style="margin:0 0 6px">샌드위치를 하려면 남의 거래가 블록에 들어가기 <b>전에</b> 그 거래를 보고, 그 <b>앞</b>에 내 거래를 끼워 넣어야 합니다.</p>

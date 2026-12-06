@@ -46,9 +46,9 @@ import screen_scoring  # noqa: E402
 DEFAULT_CACHE = ROOT / "site-server" / "state" / "live"
 URL = "https://base-mainnet.g.alchemy.com/v2/"
 KST = timezone(timedelta(hours=9))
-# 실시간 판정의 검증기 v3 규칙. 300개 화면 자료(screen_review.json)와 screen_scoring.DIRECT_VERSIONS 가 아직 v2 라
-# 같은 판정을 내도록 모두 끈다(결과 라벨도 direct-evidence-v2). 화면 자료를 v3 로 다시 만들 때 de.ALL_V3_RULES 로 바꾼다.
-LIVE_VERIFIER_RULES = frozenset()
+# 실시간 판정의 검증기 v3 규칙. 300개 화면 자료(screen_review.json, random300_v3 로 만든 v10 보고서)와 같은 판정을 내도록
+# 모두 켠다(결과 라벨 direct-evidence-v3).
+LIVE_VERIFIER_RULES = de.ALL_V3_RULES
 # 결과를 만든 코드. 300개 보고서(system_code_sha256)와 비교해 같은 코드인지 화면에 보인다.
 CODE_FILES = ["data-pipeline/screen_addresses.py", "data-pipeline/screen_checks.py", "data-pipeline/screen_scoring.py",
               "llm-baseline/build_packs.py", "llm-baseline/run_rules.js", "mockup-data/rules.js",

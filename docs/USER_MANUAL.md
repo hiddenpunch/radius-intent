@@ -58,8 +58,8 @@ PORT=8792 python3 site-server/server.py    # http://127.0.0.1:8792
 
 | 표시 | 뜻 |
 | --- | --- |
-| 단계별 주소 수 | 현재 화면 자료(검증기 v2 + 청산 판정을 켠 v9 보고서) 기준 자동화 의심 123, 근거 부족 91, 판정 보류 61, 아비트라지 에피소드 근거 16, 아비트라지 정황 강함 9 입니다 |
-| 아비트라지 단계 25개 | 직접 근거 검증기 v2 가 검증한 거래가 있는 주소입니다. 검증 0건이 아비트라지가 아니라는 뜻은 아닙니다 |
+| 단계별 주소 수 | 현재 화면 자료(검증기 v3 + 청산 판정을 켠 v10 보고서) 기준 자동화 의심 121, 근거 부족 85, 판정 보류 61, 아비트라지 에피소드 근거 24, 아비트라지 정황 강함 9 입니다 |
+| 아비트라지 단계 33개 | 직접 근거 검증기 v3 가 검증한 거래가 있는 주소입니다. 검증 0건이 아비트라지가 아니라는 뜻은 아닙니다 |
 | 청산 단계 0개 | 무작위 300개의 검사 거래에는 청산 이벤트가 0건이라 청산 단계 주소가 없습니다. 청산 판정은 `#/liquidation`(2.9절)에서 봅니다 |
 | 점수 합계 (0~3) | 활동, 상대 집중, 매매 교대 세 항목의 합입니다. 각 항목 0~1점, 가중치 1, 기준점 2 입니다. 라벨로 보정하지 않은 초기값입니다 |
 | 활동 | 하루 송신 100건 이상인 날이 2일 이상이거나 24시간 고르게 활동하면 1점, 그런 날이 1일이면 0.5점입니다 |
@@ -233,7 +233,7 @@ Base 와 이더리움에서 같은 블록·같은 풀의 샌드위치와 백런 
 
 ### 2.14 `#/review` 검토 · 라벨 남기기
 
-사람이 무작위 300개 주소의 거래 118건(검증 통과 59, 해당 없음 29, 보류 모델 상위 15, 보류 무작위 15)을 직접 보고 라벨을 남기는 화면입니다. 거래마다 맨 위 카드 하나에 **프로그램의 제안**(직접 근거 검증기 v2 의 상태를 라벨 값으로 옮긴 말과 한 줄 요약: 해당 없음이면 이유(통과면 순이익이 그래프 상자에 있어 머리에는 없음). 거래가 실패한 것이면 '실패한 거래'가 머리에 표시됨. 보류(판단 불가)인 거래는 제안을 내지 않아 제목이 '제안 없음', 옆에 '프로그램이 판단하지 못한 거래입니다' 한 줄만 있고 이유·근거 칩은 없음. 근거 7개가 모두 충족이면 칩 하나, 아니면 충족 안 된 근거만 칩으로 보임. 이름은 칩에 마우스를 올리면 보임)과 **근거 그래프**(토큰이 네모, 스왑이 화살표, 순환으로 인정한 스왑은 주황색과 순증가·가스비·순이익 상자(시장·로그 번호는 화살표에 마우스를 올리면 보임), 나머지 스왑·해석하지 못한 스왑은 흐리게, 길면 줄바꿈. 순환은 아니어도 스왑이 한 줄로 이어져 같은 토큰으로 돌아오면 '번 것'(줄었으면 '잃은 것'), 보낸 쪽이 보탠 토큰('더 넣은 것', 남았으면 '남은 것', 있을 때만 한 줄씩), 가스비를 회색 상자로 보이고, 맨 아래에 이 거래의 스왑 비율로 출발 토큰 한 단위로 합친 '합치면 약 … · 손해(이득)' 한 줄을 보임(환산할 가격이 없으면 '합칠 수 없음'). 주황 상자는 '번 것'·가스비·가스 뺀 순이익. 스왑이 없는 거래는 주소가 둥근 회색 칸, 토큰 이동이 화살표인 그래프)를 보여 주고, 그 아래 '그 밖의 기록'에 토큰 이동·스왑이 아닌 로그를 한 줄씩 풀어 적습니다(머리에 `그 밖의 기록 N줄` 과 종류별 개수 칩이 늘 보입니다. 풀지 못한 것은 빨간 `풀지 못함`, 토큰 이동 기록에 없는 잔고 이동은 주황 `장부 밖 이동`으로 한 줄씩 펼쳐 보이고, 같은 금액의 토큰 이동이 있는 `금액 일치`·유동성·대출·무관한 기록은 `나머지 N줄 보기` 안에 접혀 있습니다. 스왑이 없는 거래는 장부 밖 이동도 그래프에 점선 화살표로 나옵니다). 기존 표본에 더해, 새 검증 결과에서 새로 통과한 거래 33건 중 무작위 4건(1건은 이미 목록에 있어 새로 더해진 것은 3건)도 검토합니다. 제안이 판단 불가이면서 풀지 못한 기록이 남은 거래는 검토 목록에서 빼고(목록에 `제외 N건` 한 줄만 표시), 나머지 거래에 R01부터 번호를 붙입니다. 바로 아래에 라벨 입력이 있습니다. 거래 해시·블록·시각·보낸 EOA·호출 컨트랙트·가스비와 스왑 순서·토큰 이동·이벤트는 폼 아래 '자세히 보기' 하나에 접혀 있습니다. 라벨은 미리 골라 두지 않습니다. 그래서 이 라벨은 독립(블라인드) 판정이 아니라 제안을 보고 사람이 확인한 것입니다(`label-guide-v2`). 묶음·모델 점수는 화면에도 페이지 자료에도 없고, 어느 거래가 어느 묶음인지는 레포 밖 `radius-data/review/review_key.json` 에만 있습니다.
+사람이 무작위 300개 주소의 거래 118건(검증 통과 59, 해당 없음 29, 보류 모델 상위 15, 보류 무작위 15)을 직접 보고 라벨을 남기는 화면입니다. 거래마다 맨 위 카드 하나에 **프로그램의 제안**(직접 근거 검증기 v3 의 상태를 라벨 값으로 옮긴 말과 한 줄 요약: 해당 없음이면 이유(통과면 순이익이 그래프 상자에 있어 머리에는 없음). 거래가 실패한 것이면 '실패한 거래'가 머리에 표시됨. 보류(판단 불가)인 거래는 제안을 내지 않아 제목이 '제안 없음', 옆에 '프로그램이 판단하지 못한 거래입니다' 한 줄만 있고 이유·근거 칩은 없음. 근거 7개가 모두 충족이면 칩 하나, 아니면 충족 안 된 근거만 칩으로 보임. 이름은 칩에 마우스를 올리면 보임)과 **근거 그래프**(토큰이 네모, 스왑이 화살표, 순환으로 인정한 스왑은 주황색과 순증가·가스비·순이익 상자(시장·로그 번호는 화살표에 마우스를 올리면 보임), 나머지 스왑·해석하지 못한 스왑은 흐리게, 길면 줄바꿈. 순환은 아니어도 스왑이 한 줄로 이어져 같은 토큰으로 돌아오면 '번 것'(줄었으면 '잃은 것'), 보낸 쪽이 보탠 토큰('더 넣은 것', 남았으면 '남은 것', 있을 때만 한 줄씩), 가스비를 회색 상자로 보이고, 맨 아래에 이 거래의 스왑 비율로 출발 토큰 한 단위로 합친 '합치면 약 … · 손해(이득)' 한 줄을 보임(환산할 가격이 없으면 '합칠 수 없음'). 주황 상자는 '번 것'·가스비·가스 뺀 순이익. 스왑이 없는 거래는 주소가 둥근 회색 칸, 토큰 이동이 화살표인 그래프)를 보여 주고, 그 아래 '그 밖의 기록'에 토큰 이동·스왑이 아닌 로그를 한 줄씩 풀어 적습니다(머리에 `그 밖의 기록 N줄` 과 종류별 개수 칩이 늘 보입니다. 풀지 못한 것은 빨간 `풀지 못함`, 토큰 이동 기록에 없는 잔고 이동은 주황 `장부 밖 이동`으로 한 줄씩 펼쳐 보이고, 같은 금액의 토큰 이동이 있는 `금액 일치`·유동성·대출·무관한 기록은 `나머지 N줄 보기` 안에 접혀 있습니다. 스왑이 없는 거래는 장부 밖 이동도 그래프에 점선 화살표로 나옵니다). 기존 표본에 더해, 새 검증 결과에서 새로 통과한 거래 33건 중 무작위 4건(1건은 이미 목록에 있어 새로 더해진 것은 3건)도 검토합니다. 제안이 판단 불가이면서 풀지 못한 기록이 남은 거래는 검토 목록에서 빼고(목록에 `제외 N건` 한 줄만 표시), 나머지 거래에 R01부터 번호를 붙입니다. 바로 아래에 라벨 입력이 있습니다. 거래 해시·블록·시각·보낸 EOA·호출 컨트랙트·가스비와 스왑 순서·토큰 이동·이벤트는 폼 아래 '자세히 보기' 하나에 접혀 있습니다. 라벨은 미리 골라 두지 않습니다. 그래서 이 라벨은 독립(블라인드) 판정이 아니라 제안을 보고 사람이 확인한 것입니다(`label-guide-v2`). 묶음·모델 점수는 화면에도 페이지 자료에도 없고, 어느 거래가 어느 묶음인지는 레포 밖 `radius-data/review/review_key.json` 에만 있습니다.
 
 1. `#/review` 를 열고 이름을 적고, 운영자에게 받은 토큰을 넣습니다(창을 닫으면 지워집니다).
 2. 거래를 하나 열고 프로그램의 제안과 근거 그래프를 본 뒤, 필요하면 아래 접힌 스왑 순서·토큰 이동·이벤트·보낸 쪽 순변화를 펼치고 'Basescan 에서 열기'로 그 제안이 맞는지 확인합니다.
@@ -297,7 +297,7 @@ AI 는 서버가 가진 그 거래의 자료(스왑 순서·토큰 이동·순�
 | 2 | `python3 data-pipeline/screen_addresses.py radius-data/random300/selected10.txt --out radius-data/random300/selected-v4 --offline --workers 4 --eth-back-limit 10000 --public-summary radius-data/random300/selected-v4/masked-summary.md` | 1초 미만 | 동일 |
 | 3 | `python3 data-pipeline/audit_screen_gains.py --selected-dir radius-data/random300/selected-v4 --addresses radius-data/random300/selected10.txt --offline` | 측정 안 함 (짧음) | 파일 경로 외 동일 |
 | 4 | `python3 data-pipeline/build_screen_report.py --all-results radius-data/random300/review-v3/results.json --selected-dir radius-data/random300/selected-v4 --reference radius-data/random300/source_detail.txt --out radius-data/random300/deliverables-v6` | 약 2초 | 단계 132 / 107 / 61, 경로 외 동일 |
-| 5 | `python3 data-pipeline/validate_screen_review.py --report radius-data/liquidation/deliverables-v9-liquidation/review_report.json --raw-dir radius-data/random300/selected-v4/raw --direct-evidence radius-data/direct_evidence/random300_v2/results.json --liquidation radius-data/liquidation/random300/results.json --output <출력 경로>` | 측정 안 함 (짧음) | 검사 1,430개 통과 (2026-11-14). v6 보고서는 지금 코드로 검증하면 `code_sha256:screen_scoring.py` 등이 실패합니다(코드가 바뀐 뒤 만든 보고서가 아니라서, 의도한 동작) |
+| 5 | `python3 data-pipeline/validate_screen_review.py --report radius-data/liquidation/deliverables-v10-direct-v3/review_report.json --raw-dir radius-data/random300/selected-v4/raw --direct-evidence radius-data/direct_evidence/random300_v3/results.json --liquidation radius-data/liquidation/random300/results.json --output <출력 경로>` | 측정 안 함 (짧음) | 검사 1,430개 통과 (2026-12-04, v10 보고서. v9 보고서와 v2 결과로도 2026-11-14 에 1,430개 통과). v6 보고서는 지금 코드로 검증하면 `code_sha256:screen_scoring.py` 등이 실패합니다(코드가 바뀐 뒤 만든 보고서가 아니라서, 의도한 동작) |
 | 6 | `python3 data-pipeline/direct_evidence.py --targets radius-data/direct_evidence/targets_known_arb5.json --out radius-data/direct_evidence/known_arb5 --n 200 --offline` | 약 0.8초 | 600건: 검증 0, 청산 65, LP 회수 77, 보류 146, 아님 312. 가린 요약 동일 |
 | 7 | `python3 data-pipeline/direct_evidence.py --targets radius-data/direct_evidence/targets_controls.json --out radius-data/direct_evidence/controls --n 50 --offline` | 측정 안 함 (짧음) | 550건: 검증 2, 청산 0, LP 회수 0, 보류 327, 아님 221. 가린 요약 동일 |
 | 8 | `python3 data-pipeline/direct_evidence.py --targets radius-data/direct_evidence/targets_random300.json --out radius-data/direct_evidence/random300 --n 50 --offline` | 약 10초 | 13,251건: 검증 72, 청산 0, LP 회수 0, 보류 5,084, 아님 8,095. 가린 요약 동일 |
@@ -306,12 +306,13 @@ AI 는 서버가 가진 그 거래의 자료(스왑 순서·토큰 이동·순�
 | 10-1 | 6~8번을 검증기 v2 결과로: `--out` 을 `radius-data/direct_evidence/known_arb5_v2`, `controls_v2`, `random300_v2` 로, 각각 `--cache radius-data/direct_evidence/cache` 를 붙임 | 측정 안 함 | 알려진 5개 600건: 검증 2, 청산 65, LP 회수 77, 보류 143, 아님 313. 대조군 550건: 검증 13, 보류 315, 아님 222. 무작위 300개 13,251건: 검증 521, 보류 4,633, 아님 8,097. 결과 동일 |
 | 10-2 | 10번에 `--predictions-name predictions_v2.json` | 1초 미만 | 184건: 검증 46, 청산 0, LP 회수 0, 보류 89, 아님 49 |
 | 10-3 | `python3 data-pipeline/evaluate_answer_set.py --data radius-data` | 1초 미만 | `mockup-data/answer_set_eval.json` 동일 (v1·v2 나란히, 2차 블라인드 포함) |
+| 10-4 | 6~8번을 검증기 v3 결과로(화면이 쓰는 결과): `--out` 을 `radius-data/direct_evidence/known_arb5_v3`, `controls_v3`, `random300_v3` 로, 각각 `--cache radius-data/direct_evidence/cache` 를 붙임 | 무작위 300개 약 18초 | 새 요청 0. 알려진 5개 600건: 검증 2, 청산 65, LP 회수 77, 보류 141, 아님 315. 대조군 550건: 검증 13, 보류 142, 아님 395. 무작위 300개 13,251건: 검증 639, 보류 2,063, 아님 10,549 (2026-12-04) |
 | 11 | `python3 data-pipeline/verify_pokt_link.py` 다음 `python3 data-pipeline/replay_pokt_candidates.py` | 짧음 | 네트워크 없이 동작 |
 | 12 | `python3 data-pipeline/apply_criteria.py` | 짧음 | 저장된 `criteria_case_results.json`, `CRITERIA_CASE_RESULTS.md` 와 동일 |
 
 오프라인 재실행에서 달라지는 값은 생성 시각(`generated_at`), 신규 요청 수, 파일 경로뿐입니다. 예외로, 9번의 `candidates.json` 은 `cache_requests_by_method` 도 달라질 수 있습니다. 같은 캐시 폴더에 10번의 검증기 요청이 나중에 더해졌기 때문입니다.
 
-화면의 300개 결과는 4번에 `--direct-evidence radius-data/direct_evidence/random300_v2/results.json --liquidation radius-data/liquidation/random300/results.json` 을 붙이고 `--out radius-data/liquidation/deliverables-v9-liquidation` 으로 만든 v9 보고서입니다(약 90초, 연구 폴더 루트에서 실행). 단계는 v8 과 같습니다(무작위 300개에 청산 거래가 없음). 2026-11-14 에 다시 만들어 `generated_at` 만 다르고 같은 것을 확인했습니다.
+화면의 300개 결과는 4번에 `--direct-evidence radius-data/direct_evidence/random300_v3/results.json --liquidation radius-data/liquidation/random300/results.json` 을 붙이고 `--out radius-data/liquidation/deliverables-v10-direct-v3` 으로 만든 v10 보고서입니다(약 95초, 연구 폴더 루트에서 실행). 단계는 자동화 의심 121, 근거 부족 85, 판정 보류 61, 에피소드 근거 24, 정황 강함 9 입니다(2026-12-04). 검증기 v2 결과로 만든 이전 보고서는 `--direct-evidence .../random300_v2/results.json --out radius-data/liquidation/deliverables-v9-liquidation` 의 v9 보고서이고, 단계는 v8 과 같습니다(무작위 300개에 청산 거래가 없음).
 
 직접 근거 검증기 결과만 주소 선별 단계에 반영하려면 4번에 `--direct-evidence radius-data/direct_evidence/random300_v2/results.json` 을 붙이고 `--out` 을 다른 폴더(`deliverables-v8-direct`)로 줍니다(약 90초). 이 입력이 있어야 아비트라지 단계가 열립니다. 저장된 결과는 정황 강함 9, 에피소드 근거 16, 자동화 의심 123, 판정 보류 61, 근거 부족 91 입니다. 검증기 v1 결과(`random300/results.json`)로 만든 이전 묶음은 `deliverables-v7-direct`(정황 강함 4, 에피소드 근거 5, 자동화 의심 127, 판정 보류 61, 근거 부족 103)입니다.
 
@@ -340,7 +341,7 @@ AI 는 서버가 가진 그 거래의 자료(스왑 순서·토큰 이동·순�
 | 단계 | 위치 | Git |
 | --- | --- | --- |
 | 주소 선별 원문·결과 | `radius-data/random300/review-v3/`, `selected-v4/` | 제외 |
-| 주소 선별 보고서 묶음 | `radius-data/random300/deliverables-v6/` (검증기 반영본 `deliverables-v8-direct/`, 이전 v1 반영본 `deliverables-v7-direct/`, 화면이 쓰는 검증기 v2 + 청산 판정 반영본 `radius-data/liquidation/deliverables-v9-liquidation/`) | 제외 |
+| 주소 선별 보고서 묶음 | `radius-data/random300/deliverables-v6/` (검증기 반영본 `deliverables-v8-direct/`, 이전 v1 반영본 `deliverables-v7-direct/`, 검증기 v2 + 청산 판정 반영본 `radius-data/liquidation/deliverables-v9-liquidation/`, 화면이 쓰는 검증기 v3 + 청산 판정 반영본 `radius-data/liquidation/deliverables-v10-direct-v3/`) | 제외 |
 | 청산 판정 | `radius-data/liquidation/<실행>/results.json`, `masked-summary.md`, 캐시 `radius-data/liquidation/cache/` | 제외 |
 | 샌드위치 탐지 | `radius-data/sandwich/<실행>.json`, `summary.json`, `requests_log.jsonl`, 캐시 `cache/{base,eth}/` | 제외 |
 | 규칙 vs 학습 모델 | `radius-data/model/` (`results.json`, `predictions.csv`, `features.csv`, `sklearn_hgb/`, `without_run1/`) | 제외 |
@@ -360,7 +361,7 @@ AI 는 서버가 가진 그 거래의 자료(스왑 순서·토큰 이동·순�
 ```bash
 # 1) 주소 선별: 3.3절 1~5번
 # 2) 화면용 주소 검사 결과 (mockup-data/screen_review.json)
-python3 mockup-data/export_screen_review.py   # 기본 입력 radius-data/liquidation/deliverables-v9-liquidation/review_report.json
+python3 mockup-data/export_screen_review.py   # 기본 입력 radius-data/liquidation/deliverables-v10-direct-v3/review_report.json
 # 2-1) 검증기 화면 자료와 정답셋 평가 (mockup-data/direct_evidence.json, answer_set_eval.json)
 python3 mockup-data/export_direct_evidence.py
 python3 data-pipeline/evaluate_answer_set.py --data radius-data
@@ -387,14 +388,14 @@ data-pipeline 테스트 232개 통과, llm-baseline 테스트 22개 통과, node
 | 화면 | 명령 | 확인한 결과 |
 | --- | --- | --- |
 | 청산 (`#/liquidation`) | `python3 data-pipeline/liquidation.py --results $R/direct_evidence/known_arb5_v2/results.json --out $R/liquidation/known_arb5 --cache $R/liquidation/cache --base-cache $R/direct_evidence/cache --offline` (`controls_v2`→`controls`, `random300_v2`→`random300` 도 같은 방식, 정답셋은 `--results $R/answer_set/predictions_v2.json --out $R/liquidation/answer_set --base-cache $R/answer_set/raw`) → `python3 mockup-data/export_liquidation.py` | 알려진 5개 청산 거래 65건: 검증 42 · 보류 23. 나머지 실행은 청산 거래 0건 |
-| 주소 단계 (청산 반영) | 3.3절 표 아래의 v9 보고서 명령 → `python3 mockup-data/export_screen_review.py` | 123 / 91 / 61 / 16 / 9 |
+| 주소 단계 (청산 반영) | 3.3절 표 아래의 v10 보고서 명령 → `python3 mockup-data/export_screen_review.py` | 121 / 85 / 61 / 24 / 9 (검증기 v3. v9 보고서는 123 / 91 / 61 / 16 / 9) |
 | 샌드위치 (`#/sandwich`) | `python3 data-pipeline/sandwich.py --root $R --offline` → `python3 mockup-data/export_sandwich.py --root $R` | 약 17초. 이더리움 43건, Base 1건 |
 | 모델 비교 (`#/model`) | `python3 data-pipeline/model_compare.py --data $R` (다른 구현: `--gbdt sklearn --out $R/model/sklearn_hgb --screen -`, 1회차 제외: `--exclude-run blind_v2_run1 --out $R/model/without_run1 --screen -`) | 평가 거래 782건. lightgbm 이 없으면 기본 명령이 sklearn 값을 냅니다 |
-| 운영 주체 (`#/operators`) | `python3 data-pipeline/operator_graph.py --data $R --offline --public mockup-data/operator_graph.json` → `python3 data-pipeline/patterns.py --data $R --public mockup-data/patterns.json` | 노드 24,747 · 간선 80,406 · 운영 주체 후보 18 · 이상 표시 19/300 |
+| 운영 주체 (`#/operators`) | `python3 data-pipeline/operator_graph.py --data $R --offline --public mockup-data/operator_graph.json` → `python3 data-pipeline/patterns.py --data $R --public mockup-data/patterns.json` | 노드 24,854 · 간선 80,811 · 운영 주체 후보 18 · 이상 표시 19/300 (검증기 v3 결과, 2026-12-04. v2 결과로는 노드 24,747 · 간선 80,406) |
 | 검토 (`#/review`) | `python3 data-pipeline/review_items.py --data $R --out $R/review --offline` | `review_items.json`·`review_suggestions.json` 바이트 동일 |
-| 재현·보정 (`#/calibration`) | `python3 data-pipeline/calibration_labels.py --data $R --offline` → `python3 data-pipeline/calibrate_screen.py --report $R/repro/calibration_population.json --labels $R/repro/calibration_labels.json --output $R/repro/calibration_result.json --stage-report $R/random300/deliverables-v8-direct/review_report.json --direct-evidence $R/direct_evidence/random300_v2/results.json` → `python3 data-pipeline/repro_check.py --data $R` → `python3 mockup-data/export_calibration.py` | 재현 검사 1,503/1,503 (독립 재계산 73 + 보고서 검증기 1,430). 보정 결론은 현재 값 유지 |
+| 재현·보정 (`#/calibration`) | `python3 data-pipeline/calibration_labels.py --data $R --offline` → `python3 data-pipeline/calibrate_screen.py --report $R/repro/calibration_population.json --labels $R/repro/calibration_labels.json --output $R/repro/calibration_result.json --stage-report $R/liquidation/deliverables-v10-direct-v3/review_report.json --direct-evidence $R/direct_evidence/random300_v3/results.json` → `python3 data-pipeline/repro_check.py --data $R` → `python3 mockup-data/export_calibration.py` | 재현 검사 1,503/1,503 (독립 재계산 73 + 보고서 검증기 1,430). 보정 결론은 현재 값 유지 |
 
-순서: 판정 코드(`REQUIRED_CODE` 9개 파일)를 고쳤다면 3.3절 표 아래의 v9 보고서를 먼저 다시 만들고 → `export_screen_review.py` → `repro_check.py` → `export_calibration.py` 순서로 돌립니다. 그러지 않으면 재현 검사의 `code_sha256:*`·`source_sha256` 이 실패합니다(의도한 동작). 운영 주체 화면은 `screen_review.json` 의 단계를 읽으므로 단계가 바뀌면 다시 돌립니다.
+순서: 판정 코드(`REQUIRED_CODE` 9개 파일)를 고쳤다면 3.3절 표 아래의 v10 보고서를 먼저 다시 만들고 → `export_screen_review.py` → `repro_check.py` → `export_calibration.py` 순서로 돌립니다. 그러지 않으면 재현 검사의 `code_sha256:*`·`source_sha256` 이 실패합니다(의도한 동작). 운영 주체 화면은 `screen_review.json` 의 단계를 읽으므로 단계가 바뀌면 다시 돌립니다.
 
 사람 라벨을 평가에 반영할 때는 커밋된 `answer_set_eval.json` 을 덮어쓰지 않도록 다른 출력 경로를 줍니다: `python3 data-pipeline/evaluate_answer_set.py --data $R --human-labels review_labels.csv --out <다른 경로>`. 그대로 덮어쓰면 46/46 고정 테스트가 실패합니다. 사람 라벨로 화면 숫자를 바꾸기로 정하면 테스트 기대값과 문서를 함께 고칩니다.
 
