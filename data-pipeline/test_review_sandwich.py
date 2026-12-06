@@ -59,14 +59,26 @@ class EntryTest(unittest.TestCase):
         self.assertEqual([g["id"] for g in it["suggestion"]["gates"]], list(GATES))
         self.assertEqual((it["suggestion"]["status"], it["suggestion"]["reasons"]), ("sandwich_validated", []))   # v 의 제안
         self.assertEqual(it["suggestion"]["gates"][0], dict(id="closed_round_trip", status="met", detail="d closed_round_trip"))
-        self.assertEqual(it["profit"], dict(token=X, gain_raw="3", gas_wei="21", net_raw="2", payout_wei="0", net_after_payout_raw="2"))
+        self.assertEqual(it["profit"], dict(token=X, gain_raw="3", gas_wei="21", net_raw="2", payout_wei="0", net_after_payout_raw="2",
+                                            eth=None))
+
+    def test_gain_priced_in_eth(self):
+        """풀에 ETH 가 없어 시작 토큰을 ETH 로 환산한 건(규칙 token_gain_eth): wei 를 반올림한 정수와 환산 근거."""
+        c, v = candidate("eth")
+        v["money"] = dict(v["money"], net_raw=None, net_after_payout_raw=None)
+        v["gain_eth"] = dict(wei_per_raw="4", basis="b", source={}, gain_wei="12", gas_wei="21", net_wei="-9.5",
+                             payout_wei="0", net_after_payout_wei="-9.5")
+        self.assertEqual(rs.entry(c, v, lambda a: a)["profit"]["eth"], dict(basis="b", net_wei="-10", net_after_payout_wei="-10"))
+        v["gain_eth"] = dict(reason="no swap")      # 환산 못 함: null
+        self.assertIsNone(rs.entry(c, v, lambda a: a)["profit"]["eth"])
 
     def test_ethereum_has_no_flashblocks_and_missing_money(self):
         c, v = candidate("eth")
         v["money"] = None
         it = rs.entry(c, v, lambda a: a)
         self.assertIsNone(it["flashblocks"])
-        self.assertEqual(it["profit"], dict(token=None, gain_raw="3", gas_wei=None, net_raw=None, payout_wei=None, net_after_payout_raw=None))
+        self.assertEqual(it["profit"], dict(token=None, gain_raw="3", gas_wei=None, net_raw=None, payout_wei=None, net_after_payout_raw=None,
+                                            eth=None))
 
     def test_victim_segments_follow_transaction_index(self):
         """실행 결과의 피해자 스왑 순서가 후보의 거래 순서와 달라도 거래 순번으로 맞춘다."""
@@ -109,9 +121,35 @@ class CommittedDataTest(unittest.TestCase):
             self.assertEqual(it["flashblocks"] is None, it["chain"] == "eth")
             if it["flashblocks"]:
                 self.assertEqual(len(it["flashblocks"]["victims"]), len(legs) - 2)
+        self.assertEqual(self.d["statuses"], ["sandwich_validated", "sandwich_unprofitable", "sandwich_profit_unknown", "hold",
+                                              "not_sandwich"])
         st = [it["suggestion"]["status"] for it in self.d["items"]]
         self.assertEqual({s: st.count(s) for s in set(st)},
-                         {"sandwich_validated": 21, "sandwich_unprofitable": 2, "hold": 66, "not_sandwich": 2})
+                         {"sandwich_validated": 24, "sandwich_unprofitable": 7, "sandwich_profit_unknown": 22, "hold": 36,
+                          "not_sandwich": 2})
+
+    def test_profit_unknown_and_hold(self):
+        """손익 계산 못 함: 모양 근거 5개가 모두 충족이고 손익 쪽 근거만 판단 불가. 제안 없음(보류): 모양 근거가 판단 불가.
+        이더리움에는 보류가 없다 (모양 근거는 모두 충족). Base 보류는 모두 순서 근거가 판단 불가다."""
+        shape = ("closed_round_trip", "victim_same_direction", "attacker_identity", "victim_distinct", "ordering_feasible")
+        for it in self.d["items"]:
+            g = {x["id"]: x["status"] for x in it["suggestion"]["gates"]}
+            if it["suggestion"]["status"] == "sandwich_profit_unknown":
+                self.assertTrue(all(g[k] == "met" for k in shape), it["n"])
+                self.assertTrue({k for k, v in g.items() if v != "met"} <= {"swap_decoding", "same_token_gain", "profit_after_gas"})
+            if it["suggestion"]["status"] == "hold":
+                self.assertEqual((it["chain"], g["ordering_feasible"]), ("base", "pending"), it["n"])
+        self.assertFalse([it["n"] for it in self.d["items"] if it["chain"] == "eth" and it["suggestion"]["status"] == "hold"])
+        # 풀에 WETH 가 없는 USDT 건은 기준 풀 가격으로 ETH 환산: S27·S46 통과, S07·S08·S29·S30 손해
+        by_n = {it["n"]: it for it in self.d["items"]}
+        self.assertEqual({n: by_n[n]["suggestion"]["status"] for n in ("S07", "S08", "S27", "S29", "S30", "S46")},
+                         dict(S07="sandwich_unprofitable", S08="sandwich_unprofitable", S27="sandwich_validated",
+                              S29="sandwich_unprofitable", S30="sandwich_unprofitable", S46="sandwich_validated"))
+        for n in ("S07", "S08", "S27", "S29", "S30", "S46"):
+            self.assertIn("WETH/USDT", by_n[n]["profit"]["eth"]["basis"], n)
+        # 이더리움 USDC 는 기준 풀이 없어 그대로 (S51)
+        self.assertIsNone(by_n["S51"]["profit"]["eth"])
+        self.assertEqual(by_n["S51"]["suggestion"]["status"], "sandwich_profit_unknown")
 
     def test_closure_within_ten_percent_is_met(self):
         """sandwich-v4: 후보는 모두 되판 양 차이 10% 안이라 되팖 근거가 충족이다. 정확히(1e-4 안) 되판 것은 설명에만 적힌다."""
@@ -125,10 +163,11 @@ class CommittedDataTest(unittest.TestCase):
             self.assertEqual("exact round trip" in g["detail"], off <= Fraction(1, 10_000), it["n"])
             exact += off <= Fraction(1, 10_000)
         self.assertEqual(exact, 49)
-        # 이더리움 S02(1.8%)·S43(2.1%)·S48(2.0%) 는 v3 에서 아님이었고, v4 에서는 다른 근거가 판단 불가라 제안 없음
+        # 이더리움 S02(1.8%)·S43(2.1%)·S48(2.0%) 는 v3 에서 아님이었다. v4 에서 S02·S43 은 스왑 해석 확인만 판단 불가라
+        # 손익 계산 못 함, S48 은 밖으로 나간 ETH 를 읽어(캐시 채움) 통과
         by_n = {it["n"]: it for it in self.d["items"]}
         self.assertEqual([by_n[n]["suggestion"]["status"] for n in ("S02", "S43", "S48", "S49")],
-                         ["hold", "hold", "hold", "sandwich_unprofitable"])
+                         ["sandwich_profit_unknown", "sandwich_profit_unknown", "sandwich_validated", "sandwich_unprofitable"])
 
     @unittest.skipUnless(DATA, "radius-data 없음")
     def test_rebuild_is_identical_and_private_addresses_masked(self):

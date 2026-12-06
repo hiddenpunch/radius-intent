@@ -21,6 +21,7 @@
  "statuses": [
   "sandwich_validated",
   "sandwich_unprofitable",
+  "sandwich_profit_unknown",
   "hold",
   "not_sandwich"
  ],
@@ -54,8 +55,8 @@
     "decimals": 18
    },
    "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599": {
-    "symbol": null,
-    "decimals": null
+    "symbol": "WBTC",
+    "decimals": 8
    },
    "0x32a7c02e79c4ea1008dd6564b35f131428673c41": {
     "symbol": "CRU",
@@ -118,8 +119,8 @@
     "decimals": 9
    },
    "0xa02c49da76a085e4e1ee60a6b920ddbc8db599f4": {
-    "symbol": null,
-    "decimals": null
+    "symbol": "TREAT",
+    "decimals": 18
    },
    "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48": {
     "symbol": "USDC",
@@ -170,21 +171,33 @@
     "decimals": 18
    },
    "0xffe203b59393593965842439ce1e7d7c78109b46": {
-    "symbol": null,
-    "decimals": null
+    "symbol": "Doge-1",
+    "decimals": 18
    }
   },
   "base": {
    "0x001aad84c21a5cd4d696c56d44866e9703c43f77": {
-    "symbol": null,
-    "decimals": null
+    "symbol": "CP",
+    "decimals": 18
    },
    "0x07b3d902783c3c12b077508c3b5c00113d1291d0": {
     "symbol": "XDP",
     "decimals": 18
    },
+   "0x09aa909eea859f712f2ae3dd1872671d2363f6f4": {
+    "symbol": "✨❤️‍🔥🧙‍♂️",
+    "decimals": 18
+   },
    "0x11030f79109269d796fd0fb956d6244e502757f7": {
     "symbol": "CTR",
+    "decimals": 18
+   },
+   "0x29cc30f9d113b356ce408667aa6433589cecbdca": {
+    "symbol": "ELSA",
+    "decimals": 18
+   },
+   "0x4200000000000000000000000000000000000006": {
+    "symbol": "WETH",
     "decimals": 18
    },
    "0x5be75e3b0aff5d1a042a5363ae36acb1d6d755ea": {
@@ -310,7 +323,8 @@
     "gas_wei": "123418924670430",
     "net_raw": "8920705189990636",
     "payout_wei": "8034875351236608",
-    "net_after_payout_raw": "885829838754028"
+    "net_after_payout_raw": "885829838754028",
+    "eth": null
    }
   },
   {
@@ -366,7 +380,7 @@
    },
    "flashblocks": null,
    "suggestion": {
-    "status": "hold",
+    "status": "sandwich_profit_unknown",
     "reasons": [
      "swap_decoding:pending"
     ],
@@ -419,7 +433,8 @@
     "gas_wei": "448737305576522",
     "net_raw": "19407388100761740698932",
     "payout_wei": null,
-    "net_after_payout_raw": null
+    "net_after_payout_raw": null,
+    "eth": null
    }
   },
   {
@@ -528,7 +543,8 @@
     "gas_wei": "1369216280431820",
     "net_raw": "-241504",
     "payout_wei": null,
-    "net_after_payout_raw": null
+    "net_after_payout_raw": null,
+    "eth": null
    }
   },
   {
@@ -635,7 +651,8 @@
     "gas_wei": "283245018606954",
     "net_raw": "5780510610070",
     "payout_wei": "0",
-    "net_after_payout_raw": "5780510610070"
+    "net_after_payout_raw": "5780510610070",
+    "eth": null
    }
   },
   {
@@ -691,7 +708,7 @@
    },
    "flashblocks": null,
    "suggestion": {
-    "status": "hold",
+    "status": "sandwich_profit_unknown",
     "reasons": [
      "swap_decoding:pending"
     ],
@@ -744,7 +761,8 @@
     "gas_wei": "33609571455005",
     "net_raw": "10148491504",
     "payout_wei": null,
-    "net_after_payout_raw": null
+    "net_after_payout_raw": null,
+    "eth": null
    }
   },
   {
@@ -800,9 +818,8 @@
    },
    "flashblocks": null,
    "suggestion": {
-    "status": "hold",
+    "status": "sandwich_unprofitable",
     "reasons": [
-     "swap_decoding:pending",
      "same_token_gain:not_met",
      "profit_after_gas:not_met"
     ],
@@ -829,8 +846,8 @@
      },
      {
       "id": "swap_decoding",
-      "status": "pending",
-      "detail": "real tokens not read (offline cache miss)"
+      "status": "met",
+      "detail": "attacker group's Transfer delta of the base token equals the swap gain"
      },
      {
       "id": "same_token_gain",
@@ -850,12 +867,13 @@
     ]
    },
    "profit": {
-    "token": null,
+    "token": "0x4d0528598f916fd1d8dc80e5f54a8feedcfd4b18",
     "gain_raw": "-63086758044046",
-    "gas_wei": null,
-    "net_raw": null,
+    "gas_wei": "1187106420597416",
+    "net_raw": "-62727110121313648595",
     "payout_wei": null,
-    "net_after_payout_raw": null
+    "net_after_payout_raw": null,
+    "eth": null
    }
   },
   {
@@ -911,9 +929,9 @@
    },
    "flashblocks": null,
    "suggestion": {
-    "status": "hold",
+    "status": "sandwich_unprofitable",
     "reasons": [
-     "profit_after_gas:pending"
+     "profit_after_gas:not_met"
     ],
     "gates": [
      {
@@ -948,8 +966,8 @@
      },
      {
       "id": "profit_after_gas",
-      "status": "pending",
-      "detail": "gas not converted: no ETH leg: gas not converted"
+      "status": "not_met",
+      "detail": "gain 1171375 x 406694739.1956389790805354718922281342414 wei = 476392050125291.6091204622383877587307470 wei (USDT by Uniswap V3 WETH/USDT 0.05% slot0 at previous block (marginal, fee excluded)) - gas 504547732889325 = -28155682764033.39087953776161224126925298 (wei); payout not measurable: other swaps in front or back"
      },
      {
       "id": "ordering_feasible",
@@ -964,7 +982,12 @@
     "gas_wei": "504547732889325",
     "net_raw": null,
     "payout_wei": null,
-    "net_after_payout_raw": null
+    "net_after_payout_raw": null,
+    "eth": {
+     "basis": "USDT by Uniswap V3 WETH/USDT 0.05% slot0 at previous block (marginal, fee excluded)",
+     "net_wei": "-28155682764033",
+     "net_after_payout_wei": null
+    }
    }
   },
   {
@@ -1020,9 +1043,9 @@
    },
    "flashblocks": null,
    "suggestion": {
-    "status": "hold",
+    "status": "sandwich_unprofitable",
     "reasons": [
-     "profit_after_gas:pending"
+     "profit_after_gas:not_met"
     ],
     "gates": [
      {
@@ -1057,8 +1080,8 @@
      },
      {
       "id": "profit_after_gas",
-      "status": "pending",
-      "detail": "gas not converted: no ETH leg: gas not converted"
+      "status": "not_met",
+      "detail": "gain 1616987 x 406686079.7599222355343202644593944490009 wei = 657606104052757.3758699339214674028519066 wei (USDT by Uniswap V3 WETH/USDT 0.05% slot0 at previous block (marginal, fee excluded)) - gas 671845399050270 = -14239294997512.62413006607853259714809336 (wei); payout not measurable: other swaps in front or back"
      },
      {
       "id": "ordering_feasible",
@@ -1073,7 +1096,12 @@
     "gas_wei": "671845399050270",
     "net_raw": null,
     "payout_wei": null,
-    "net_after_payout_raw": null
+    "net_after_payout_raw": null,
+    "eth": {
+     "basis": "USDT by Uniswap V3 WETH/USDT 0.05% slot0 at previous block (marginal, fee excluded)",
+     "net_wei": "-14239294997513",
+     "net_after_payout_wei": null
+    }
    }
   },
   {
@@ -1129,7 +1157,7 @@
    },
    "flashblocks": null,
    "suggestion": {
-    "status": "hold",
+    "status": "sandwich_profit_unknown",
     "reasons": [
      "swap_decoding:pending",
      "profit_after_gas:not_met"
@@ -1183,7 +1211,8 @@
     "gas_wei": "127261689749554",
     "net_raw": "-84456435064882",
     "payout_wei": null,
-    "net_after_payout_raw": null
+    "net_after_payout_raw": null,
+    "eth": null
    }
   },
   {
@@ -1290,7 +1319,8 @@
     "gas_wei": "68683570806504",
     "net_raw": "1401705529624",
     "payout_wei": "0",
-    "net_after_payout_raw": "1401705529624"
+    "net_after_payout_raw": "1401705529624",
+    "eth": null
    }
   },
   {
@@ -1397,7 +1427,8 @@
     "gas_wei": "7440900411856891",
     "net_raw": "50256079784580",
     "payout_wei": "0",
-    "net_after_payout_raw": "50256079784580"
+    "net_after_payout_raw": "50256079784580",
+    "eth": null
    }
   },
   {
@@ -1504,7 +1535,8 @@
     "gas_wei": "226782748354900",
     "net_raw": "114808492",
     "payout_wei": "0",
-    "net_after_payout_raw": "114808492"
+    "net_after_payout_raw": "114808492",
+    "eth": null
    }
   },
   {
@@ -1611,7 +1643,8 @@
     "gas_wei": "103851914602447",
     "net_raw": "55590046708349",
     "payout_wei": "0",
-    "net_after_payout_raw": "55590046708349"
+    "net_after_payout_raw": "55590046708349",
+    "eth": null
    }
   },
   {
@@ -1718,7 +1751,8 @@
     "gas_wei": "1732893800645098",
     "net_raw": "246628164312",
     "payout_wei": "0",
-    "net_after_payout_raw": "246628164312"
+    "net_after_payout_raw": "246628164312",
+    "eth": null
    }
   },
   {
@@ -1825,7 +1859,8 @@
     "gas_wei": "32163253875128",
     "net_raw": "499972410952",
     "payout_wei": "0",
-    "net_after_payout_raw": "499972410952"
+    "net_after_payout_raw": "499972410952",
+    "eth": null
    }
   },
   {
@@ -1932,7 +1967,8 @@
     "gas_wei": "119429368234375",
     "net_raw": "2737572600555",
     "payout_wei": "0",
-    "net_after_payout_raw": "2737572600555"
+    "net_after_payout_raw": "2737572600555",
+    "eth": null
    }
   },
   {
@@ -2039,7 +2075,8 @@
     "gas_wei": "317634049968288",
     "net_raw": "72480",
     "payout_wei": "0",
-    "net_after_payout_raw": "72480"
+    "net_after_payout_raw": "72480",
+    "eth": null
    }
   },
   {
@@ -2095,7 +2132,7 @@
    },
    "flashblocks": null,
    "suggestion": {
-    "status": "hold",
+    "status": "sandwich_profit_unknown",
     "reasons": [
      "swap_decoding:pending",
      "profit_after_gas:pending"
@@ -2134,7 +2171,7 @@
      {
       "id": "profit_after_gas",
       "status": "pending",
-      "detail": "gas not converted: no ETH leg: gas not converted"
+      "detail": "gas not converted: no ETH leg: gas not converted; gain not priced in ETH: base-token gain not confirmed by the Transfer logs (swap_decoding not met)"
      },
      {
       "id": "ordering_feasible",
@@ -2149,7 +2186,8 @@
     "gas_wei": "27733141134328",
     "net_raw": null,
     "payout_wei": null,
-    "net_after_payout_raw": null
+    "net_after_payout_raw": null,
+    "eth": null
    }
   },
   {
@@ -2205,7 +2243,7 @@
    },
    "flashblocks": null,
    "suggestion": {
-    "status": "hold",
+    "status": "sandwich_profit_unknown",
     "reasons": [
      "swap_decoding:pending",
      "profit_after_gas:pending"
@@ -2244,7 +2282,7 @@
      {
       "id": "profit_after_gas",
       "status": "pending",
-      "detail": "gas not converted: no ETH leg: gas not converted"
+      "detail": "gas not converted: no ETH leg: gas not converted; gain not priced in ETH: base-token gain not confirmed by the Transfer logs (swap_decoding not met)"
      },
      {
       "id": "ordering_feasible",
@@ -2259,7 +2297,8 @@
     "gas_wei": "28257182122487091",
     "net_raw": null,
     "payout_wei": null,
-    "net_after_payout_raw": null
+    "net_after_payout_raw": null,
+    "eth": null
    }
   },
   {
@@ -2315,7 +2354,7 @@
    },
    "flashblocks": null,
    "suggestion": {
-    "status": "hold",
+    "status": "sandwich_profit_unknown",
     "reasons": [
      "swap_decoding:pending"
     ],
@@ -2368,7 +2407,8 @@
     "gas_wei": "450000737974616",
     "net_raw": "9861068308949",
     "payout_wei": null,
-    "net_after_payout_raw": null
+    "net_after_payout_raw": null,
+    "eth": null
    }
   },
   {
@@ -2475,7 +2515,8 @@
     "gas_wei": "117601358492914",
     "net_raw": "2400027757326",
     "payout_wei": "0",
-    "net_after_payout_raw": "2400027757326"
+    "net_after_payout_raw": "2400027757326",
+    "eth": null
    }
   },
   {
@@ -2582,7 +2623,8 @@
     "gas_wei": "179817500317886",
     "net_raw": "38441",
     "payout_wei": "0",
-    "net_after_payout_raw": "38441"
+    "net_after_payout_raw": "38441",
+    "eth": null
    }
   },
   {
@@ -2689,7 +2731,8 @@
     "gas_wei": "98646808839651",
     "net_raw": "14877",
     "payout_wei": "0",
-    "net_after_payout_raw": "14877"
+    "net_after_payout_raw": "14877",
+    "eth": null
    }
   },
   {
@@ -2796,7 +2839,8 @@
     "gas_wei": "209910427725349",
     "net_raw": "4283886293467",
     "payout_wei": "0",
-    "net_after_payout_raw": "4283886293467"
+    "net_after_payout_raw": "4283886293467",
+    "eth": null
    }
   },
   {
@@ -2852,7 +2896,7 @@
    },
    "flashblocks": null,
    "suggestion": {
-    "status": "hold",
+    "status": "sandwich_profit_unknown",
     "reasons": [
      "swap_decoding:pending",
      "profit_after_gas:not_met"
@@ -2906,7 +2950,8 @@
     "gas_wei": "4128120161866724",
     "net_raw": "-448054743700451",
     "payout_wei": null,
-    "net_after_payout_raw": null
+    "net_after_payout_raw": null,
+    "eth": null
    }
   },
   {
@@ -2962,7 +3007,7 @@
    },
    "flashblocks": null,
    "suggestion": {
-    "status": "hold",
+    "status": "sandwich_profit_unknown",
     "reasons": [
      "swap_decoding:pending",
      "same_token_gain:not_met",
@@ -3017,7 +3062,8 @@
     "gas_wei": "21125748229930286",
     "net_raw": "-281161",
     "payout_wei": null,
-    "net_after_payout_raw": null
+    "net_after_payout_raw": null,
+    "eth": null
    }
   },
   {
@@ -3073,10 +3119,8 @@
    },
    "flashblocks": null,
    "suggestion": {
-    "status": "hold",
-    "reasons": [
-     "profit_after_gas:pending"
-    ],
+    "status": "sandwich_validated",
+    "reasons": [],
     "gates": [
      {
       "id": "closed_round_trip",
@@ -3110,8 +3154,8 @@
      },
      {
       "id": "profit_after_gas",
-      "status": "pending",
-      "detail": "gas not converted: no ETH leg: gas not converted"
+      "status": "met",
+      "detail": "gain 142941 x 406677225.3908170786996334125826347839419 wei = 58130849274588.78404640429962797439865144 wei (USDT by Uniswap V3 WETH/USDT 0.05% slot0 at previous block (marginal, fee excluded)) - gas 58130849157937 - payout 0 = 116651.7840464042996279743986514449238698 (wei)"
      },
      {
       "id": "ordering_feasible",
@@ -3126,7 +3170,12 @@
     "gas_wei": "58130849157937",
     "net_raw": null,
     "payout_wei": "0",
-    "net_after_payout_raw": null
+    "net_after_payout_raw": null,
+    "eth": {
+     "basis": "USDT by Uniswap V3 WETH/USDT 0.05% slot0 at previous block (marginal, fee excluded)",
+     "net_wei": "116652",
+     "net_after_payout_wei": "116652"
+    }
    }
   },
   {
@@ -3182,7 +3231,7 @@
    },
    "flashblocks": null,
    "suggestion": {
-    "status": "hold",
+    "status": "sandwich_profit_unknown",
     "reasons": [
      "swap_decoding:pending",
      "profit_after_gas:pending"
@@ -3236,7 +3285,8 @@
     "gas_wei": null,
     "net_raw": null,
     "payout_wei": null,
-    "net_after_payout_raw": null
+    "net_after_payout_raw": null,
+    "eth": null
    }
   },
   {
@@ -3292,9 +3342,9 @@
    },
    "flashblocks": null,
    "suggestion": {
-    "status": "hold",
+    "status": "sandwich_unprofitable",
     "reasons": [
-     "profit_after_gas:pending"
+     "profit_after_gas:not_met"
     ],
     "gates": [
      {
@@ -3329,8 +3379,8 @@
      },
      {
       "id": "profit_after_gas",
-      "status": "pending",
-      "detail": "gas not converted: no ETH leg: gas not converted"
+      "status": "not_met",
+      "detail": "gain 2471594 x 406333047.5620696124870369536539133872831 wei = 1004290322356125.881805285612429290404528 wei (USDT by Uniswap V3 WETH/USDT 0.05% slot0 at previous block (marginal, fee excluded)) - gas 1004546086039902 - payout 0 = -255763683776.1181947143875707095954715336 (wei)"
      },
      {
       "id": "ordering_feasible",
@@ -3345,7 +3395,12 @@
     "gas_wei": "1004546086039902",
     "net_raw": null,
     "payout_wei": "0",
-    "net_after_payout_raw": null
+    "net_after_payout_raw": null,
+    "eth": {
+     "basis": "USDT by Uniswap V3 WETH/USDT 0.05% slot0 at previous block (marginal, fee excluded)",
+     "net_wei": "-255763683776",
+     "net_after_payout_wei": "-255763683776"
+    }
    }
   },
   {
@@ -3401,9 +3456,9 @@
    },
    "flashblocks": null,
    "suggestion": {
-    "status": "hold",
+    "status": "sandwich_unprofitable",
     "reasons": [
-     "profit_after_gas:pending"
+     "profit_after_gas:not_met"
     ],
     "gates": [
      {
@@ -3438,8 +3493,8 @@
      },
      {
       "id": "profit_after_gas",
-      "status": "pending",
-      "detail": "gas not converted: no ETH leg: gas not converted"
+      "status": "not_met",
+      "detail": "gain 2785391 x 406333047.5620696124870369536539133872831 wei = 1131796413681960.639994880347375027463718 wei (USDT by Uniswap V3 WETH/USDT 0.05% slot0 at previous block (marginal, fee excluded)) - gas 1138096713187220 - payout 0 = -6300299505259.360005119652624972536282274 (wei)"
      },
      {
       "id": "ordering_feasible",
@@ -3454,7 +3509,12 @@
     "gas_wei": "1138096713187220",
     "net_raw": null,
     "payout_wei": "0",
-    "net_after_payout_raw": null
+    "net_after_payout_raw": null,
+    "eth": {
+     "basis": "USDT by Uniswap V3 WETH/USDT 0.05% slot0 at previous block (marginal, fee excluded)",
+     "net_wei": "-6300299505259",
+     "net_after_payout_wei": "-6300299505259"
+    }
    }
   },
   {
@@ -3510,7 +3570,7 @@
    },
    "flashblocks": null,
    "suggestion": {
-    "status": "hold",
+    "status": "sandwich_profit_unknown",
     "reasons": [
      "swap_decoding:pending",
      "profit_after_gas:pending"
@@ -3549,7 +3609,7 @@
      {
       "id": "profit_after_gas",
       "status": "pending",
-      "detail": "gas not converted: no ETH leg: gas not converted"
+      "detail": "gas not converted: no ETH leg: gas not converted; gain not priced in ETH: base-token gain not confirmed by the Transfer logs (swap_decoding not met)"
      },
      {
       "id": "ordering_feasible",
@@ -3564,7 +3624,8 @@
     "gas_wei": "22183993261056",
     "net_raw": null,
     "payout_wei": null,
-    "net_after_payout_raw": null
+    "net_after_payout_raw": null,
+    "eth": null
    }
   },
   {
@@ -3671,7 +3732,8 @@
     "gas_wei": "374658587071408",
     "net_raw": "93264",
     "payout_wei": "0",
-    "net_after_payout_raw": "93264"
+    "net_after_payout_raw": "93264",
+    "eth": null
    }
   },
   {
@@ -3778,7 +3840,8 @@
     "gas_wei": "1728524919763886",
     "net_raw": "7437007195218",
     "payout_wei": "0",
-    "net_after_payout_raw": "7437007195218"
+    "net_after_payout_raw": "7437007195218",
+    "eth": null
    }
   },
   {
@@ -3885,7 +3948,8 @@
     "gas_wei": "1985606237998706",
     "net_raw": "92615054",
     "payout_wei": "0",
-    "net_after_payout_raw": "92615054"
+    "net_after_payout_raw": "92615054",
+    "eth": null
    }
   },
   {
@@ -3992,7 +4056,8 @@
     "gas_wei": "20827081678300",
     "net_raw": "6822018935855",
     "payout_wei": "0",
-    "net_after_payout_raw": "6822018935855"
+    "net_after_payout_raw": "6822018935855",
+    "eth": null
    }
   },
   {
@@ -4048,7 +4113,7 @@
    },
    "flashblocks": null,
    "suggestion": {
-    "status": "hold",
+    "status": "sandwich_profit_unknown",
     "reasons": [
      "swap_decoding:pending",
      "same_token_gain:not_met",
@@ -4103,7 +4168,8 @@
     "gas_wei": "122927801798307",
     "net_raw": null,
     "payout_wei": null,
-    "net_after_payout_raw": null
+    "net_after_payout_raw": null,
+    "eth": null
    }
   },
   {
@@ -4159,7 +4225,7 @@
    },
    "flashblocks": null,
    "suggestion": {
-    "status": "hold",
+    "status": "sandwich_profit_unknown",
     "reasons": [
      "swap_decoding:pending",
      "same_token_gain:not_met",
@@ -4214,7 +4280,8 @@
     "gas_wei": "118851941965960",
     "net_raw": "-245368288",
     "payout_wei": null,
-    "net_after_payout_raw": null
+    "net_after_payout_raw": null,
+    "eth": null
    }
   },
   {
@@ -4270,7 +4337,7 @@
    },
    "flashblocks": null,
    "suggestion": {
-    "status": "hold",
+    "status": "sandwich_profit_unknown",
     "reasons": [
      "swap_decoding:pending"
     ],
@@ -4323,7 +4390,8 @@
     "gas_wei": "192277233811160",
     "net_raw": "1942208275793",
     "payout_wei": null,
-    "net_after_payout_raw": null
+    "net_after_payout_raw": null,
+    "eth": null
    }
   },
   {
@@ -4379,7 +4447,7 @@
    },
    "flashblocks": null,
    "suggestion": {
-    "status": "hold",
+    "status": "sandwich_profit_unknown",
     "reasons": [
      "swap_decoding:pending",
      "profit_after_gas:not_met"
@@ -4433,7 +4501,8 @@
     "gas_wei": "1058741922905012",
     "net_raw": "-170533",
     "payout_wei": null,
-    "net_after_payout_raw": null
+    "net_after_payout_raw": null,
+    "eth": null
    }
   },
   {
@@ -4489,7 +4558,7 @@
    },
    "flashblocks": null,
    "suggestion": {
-    "status": "hold",
+    "status": "sandwich_profit_unknown",
     "reasons": [
      "swap_decoding:pending"
     ],
@@ -4542,7 +4611,8 @@
     "gas_wei": "34481336027526",
     "net_raw": "10646639853638809508616",
     "payout_wei": null,
-    "net_after_payout_raw": null
+    "net_after_payout_raw": null,
+    "eth": null
    }
   },
   {
@@ -4598,7 +4668,7 @@
    },
    "flashblocks": null,
    "suggestion": {
-    "status": "hold",
+    "status": "sandwich_profit_unknown",
     "reasons": [
      "swap_decoding:pending"
     ],
@@ -4651,7 +4721,8 @@
     "gas_wei": "25844836127532",
     "net_raw": "2726903126733934",
     "payout_wei": null,
-    "net_after_payout_raw": null
+    "net_after_payout_raw": null,
+    "eth": null
    }
   },
   {
@@ -4707,7 +4778,7 @@
    },
    "flashblocks": null,
    "suggestion": {
-    "status": "hold",
+    "status": "sandwich_profit_unknown",
     "reasons": [
      "swap_decoding:pending"
     ],
@@ -4760,7 +4831,8 @@
     "gas_wei": "49519945235936",
     "net_raw": "3708921773418107",
     "payout_wei": null,
-    "net_after_payout_raw": null
+    "net_after_payout_raw": null,
+    "eth": null
    }
   },
   {
@@ -4816,7 +4888,7 @@
    },
    "flashblocks": null,
    "suggestion": {
-    "status": "hold",
+    "status": "sandwich_profit_unknown",
     "reasons": [
      "swap_decoding:pending"
     ],
@@ -4869,7 +4941,8 @@
     "gas_wei": "31886975314029",
     "net_raw": "88242279548667601",
     "payout_wei": null,
-    "net_after_payout_raw": null
+    "net_after_payout_raw": null,
+    "eth": null
    }
   },
   {
@@ -4925,7 +4998,7 @@
    },
    "flashblocks": null,
    "suggestion": {
-    "status": "hold",
+    "status": "sandwich_profit_unknown",
     "reasons": [
      "swap_decoding:pending",
      "profit_after_gas:pending"
@@ -4964,7 +5037,7 @@
      {
       "id": "profit_after_gas",
       "status": "pending",
-      "detail": "gas not converted: no ETH leg: gas not converted"
+      "detail": "gas not converted: no ETH leg: gas not converted; gain not priced in ETH: base-token gain not confirmed by the Transfer logs (swap_decoding not met)"
      },
      {
       "id": "ordering_feasible",
@@ -4979,7 +5052,8 @@
     "gas_wei": "31886975314029",
     "net_raw": null,
     "payout_wei": null,
-    "net_after_payout_raw": null
+    "net_after_payout_raw": null,
+    "eth": null
    }
   },
   {
@@ -5086,7 +5160,8 @@
     "gas_wei": "40673340268479",
     "net_raw": "24641",
     "payout_wei": "0",
-    "net_after_payout_raw": "24641"
+    "net_after_payout_raw": "24641",
+    "eth": null
    }
   },
   {
@@ -5142,10 +5217,8 @@
    },
    "flashblocks": null,
    "suggestion": {
-    "status": "hold",
-    "reasons": [
-     "profit_after_gas:pending"
-    ],
+    "status": "sandwich_validated",
+    "reasons": [],
     "gates": [
      {
       "id": "closed_round_trip",
@@ -5179,8 +5252,8 @@
      },
      {
       "id": "profit_after_gas",
-      "status": "pending",
-      "detail": "gas not converted: no ETH leg: gas not converted"
+      "status": "met",
+      "detail": "gain 125647 x 405951908.7727326413260866915207751111318 wei = 51006639481567.53818469881452951083038837 wei (USDT by Uniswap V3 WETH/USDT 0.05% slot0 at previous block (marginal, fee excluded)) - gas 47901777724204 - payout 0 = 3104861757363.538184698814529510830388374 (wei)"
      },
      {
       "id": "ordering_feasible",
@@ -5195,7 +5268,12 @@
     "gas_wei": "47901777724204",
     "net_raw": null,
     "payout_wei": "0",
-    "net_after_payout_raw": null
+    "net_after_payout_raw": null,
+    "eth": {
+     "basis": "USDT by Uniswap V3 WETH/USDT 0.05% slot0 at previous block (marginal, fee excluded)",
+     "net_wei": "3104861757364",
+     "net_after_payout_wei": "3104861757364"
+    }
    }
   },
   {
@@ -5251,7 +5329,7 @@
    },
    "flashblocks": null,
    "suggestion": {
-    "status": "hold",
+    "status": "sandwich_profit_unknown",
     "reasons": [
      "swap_decoding:pending",
      "same_token_gain:not_met",
@@ -5306,7 +5384,8 @@
     "gas_wei": "118501996769156",
     "net_raw": null,
     "payout_wei": null,
-    "net_after_payout_raw": null
+    "net_after_payout_raw": null,
+    "eth": null
    }
   },
   {
@@ -5362,10 +5441,8 @@
    },
    "flashblocks": null,
    "suggestion": {
-    "status": "hold",
-    "reasons": [
-     "profit_after_gas:pending"
-    ],
+    "status": "sandwich_validated",
+    "reasons": [],
     "gates": [
      {
       "id": "closed_round_trip",
@@ -5399,8 +5476,8 @@
      },
      {
       "id": "profit_after_gas",
-      "status": "pending",
-      "detail": "gain - gas = 57206; ETH that left the group not read (offline cache miss)"
+      "status": "met",
+      "detail": "gain 1294451603406848 - gas 1294451603349642 - payout 0 = 57206 (base token units)"
      },
      {
       "id": "ordering_feasible",
@@ -5414,8 +5491,9 @@
     "gain_raw": "1294451603406848",
     "gas_wei": "1294451603349642",
     "net_raw": "57206",
-    "payout_wei": null,
-    "net_after_payout_raw": null
+    "payout_wei": "0",
+    "net_after_payout_raw": "57206",
+    "eth": null
    }
   },
   {
@@ -5525,7 +5603,8 @@
     "gas_wei": "1804530146513057",
     "net_raw": "-97894357817945375867",
     "payout_wei": null,
-    "net_after_payout_raw": null
+    "net_after_payout_raw": null,
+    "eth": null
    }
   },
   {
@@ -5581,7 +5660,7 @@
    },
    "flashblocks": null,
    "suggestion": {
-    "status": "hold",
+    "status": "sandwich_profit_unknown",
     "reasons": [
      "swap_decoding:pending",
      "same_token_gain:not_met",
@@ -5611,7 +5690,7 @@
      {
       "id": "swap_decoding",
       "status": "pending",
-      "detail": "real tokens not read (offline cache miss)"
+      "detail": "Transfer delta 16542429 != swap gain -5476269360: native ETH leg, profit kept at another address, or other activity in front/back"
      },
      {
       "id": "same_token_gain",
@@ -5631,12 +5710,13 @@
     ]
    },
    "profit": {
-    "token": null,
+    "token": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
     "gain_raw": "-5476269360",
-    "gas_wei": null,
-    "net_raw": null,
+    "gas_wei": "7164512696173980",
+    "net_raw": "-5493945051",
     "payout_wei": null,
-    "net_after_payout_raw": null
+    "net_after_payout_raw": null,
+    "eth": null
    }
   },
   {
@@ -5692,7 +5772,7 @@
    },
    "flashblocks": null,
    "suggestion": {
-    "status": "hold",
+    "status": "sandwich_profit_unknown",
     "reasons": [
      "profit_after_gas:pending"
     ],
@@ -5730,7 +5810,7 @@
      {
       "id": "profit_after_gas",
       "status": "pending",
-      "detail": "gas not converted: no ETH leg: gas not converted"
+      "detail": "gas not converted: no ETH leg: gas not converted; gain not priced in ETH: no swap of the front transaction leads from the base token to WETH or USDT; no reference price for it"
      },
      {
       "id": "ordering_feasible",
@@ -5745,7 +5825,8 @@
     "gas_wei": "4185720721205928",
     "net_raw": null,
     "payout_wei": "0",
-    "net_after_payout_raw": null
+    "net_after_payout_raw": null,
+    "eth": null
    }
   },
   {
@@ -5852,7 +5933,8 @@
     "gas_wei": "17312044237284",
     "net_raw": "3904540556828",
     "payout_wei": "0",
-    "net_after_payout_raw": "3904540556828"
+    "net_after_payout_raw": "3904540556828",
+    "eth": null
    }
   },
   {
@@ -5959,7 +6041,8 @@
     "gas_wei": "19190538109648",
     "net_raw": "2927873106994809",
     "payout_wei": "2840723359141451",
-    "net_after_payout_raw": "87149747853358"
+    "net_after_payout_raw": "87149747853358",
+    "eth": null
    }
   },
   {
@@ -6024,7 +6107,6 @@
    "suggestion": {
     "status": "not_sandwich",
     "reasons": [
-     "profit_after_gas:pending",
      "ordering_feasible:not_met"
     ],
     "gates": [
@@ -6060,8 +6142,8 @@
      },
      {
       "id": "profit_after_gas",
-      "status": "pending",
-      "detail": "gas not converted: no ETH leg: gas not converted"
+      "status": "met",
+      "detail": "gain 2068771409673462118 x 0.00001158953359889569374499372260570092319014 wei = 23976095760845.39703700760658173387462340 wei (front transaction's own swaps to USDC (log [193]), execution rate; then USDC by Uniswap V3 WETH/USDC 0.05% slot0 at previous block (marginal, fee excluded)) - gas 1415298897793 = 22560796863052.39703700760658173387462340 (wei); payout not measurable: 3 attacker-group transactions in the block (needs 2)"
      },
      {
       "id": "ordering_feasible",
@@ -6076,7 +6158,12 @@
     "gas_wei": "1415298897793",
     "net_raw": null,
     "payout_wei": null,
-    "net_after_payout_raw": null
+    "net_after_payout_raw": null,
+    "eth": {
+     "basis": "front transaction's own swaps to USDC (log [193]), execution rate; then USDC by Uniswap V3 WETH/USDC 0.05% slot0 at previous block (marginal, fee excluded)",
+     "net_wei": "22560796863052",
+     "net_after_payout_wei": null
+    }
    }
   },
   {
@@ -6153,7 +6240,6 @@
    "suggestion": {
     "status": "hold",
     "reasons": [
-     "swap_decoding:pending",
      "same_token_gain:not_met",
      "profit_after_gas:not_met",
      "ordering_feasible:pending"
@@ -6181,8 +6267,8 @@
      },
      {
       "id": "swap_decoding",
-      "status": "pending",
-      "detail": "real tokens not read (offline cache miss)"
+      "status": "met",
+      "detail": "attacker group's Transfer delta of the base token equals the swap gain"
      },
      {
       "id": "same_token_gain",
@@ -6202,12 +6288,13 @@
     ]
    },
    "profit": {
-    "token": null,
+    "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
     "gain_raw": "-1054858",
-    "gas_wei": null,
+    "gas_wei": "3292520995800",
     "net_raw": null,
     "payout_wei": null,
-    "net_after_payout_raw": null
+    "net_after_payout_raw": null,
+    "eth": null
    }
   },
   {
@@ -6310,7 +6397,7 @@
      {
       "id": "profit_after_gas",
       "status": "pending",
-      "detail": "gas not converted: no ETH leg: gas not converted"
+      "detail": "gas not converted: no ETH leg: gas not converted; gain not priced in ETH: base-token gain not confirmed by the Transfer logs (swap_decoding not met)"
      },
      {
       "id": "ordering_feasible",
@@ -6325,7 +6412,8 @@
     "gas_wei": "12315944588687",
     "net_raw": null,
     "payout_wei": null,
-    "net_after_payout_raw": null
+    "net_after_payout_raw": null,
+    "eth": null
    }
   },
   {
@@ -6429,7 +6517,7 @@
      {
       "id": "profit_after_gas",
       "status": "pending",
-      "detail": "gas not converted: no ETH leg: gas not converted"
+      "detail": "gas not converted: no ETH leg: gas not converted; gain not priced in ETH: base-token gain not confirmed by the Transfer logs (swap_decoding not met)"
      },
      {
       "id": "ordering_feasible",
@@ -6444,7 +6532,8 @@
     "gas_wei": "4624485830247",
     "net_raw": null,
     "payout_wei": null,
-    "net_after_payout_raw": null
+    "net_after_payout_raw": null,
+    "eth": null
    }
   },
   {
@@ -6670,7 +6759,8 @@
     "gas_wei": "1917657665005",
     "net_raw": null,
     "payout_wei": null,
-    "net_after_payout_raw": null
+    "net_after_payout_raw": null,
+    "eth": null
    }
   },
   {
@@ -6783,7 +6873,6 @@
    "suggestion": {
     "status": "hold",
     "reasons": [
-     "profit_after_gas:pending",
      "ordering_feasible:pending"
     ],
     "gates": [
@@ -6819,8 +6908,8 @@
      },
      {
       "id": "profit_after_gas",
-      "status": "pending",
-      "detail": "gas not converted: no ETH leg: gas not converted"
+      "status": "met",
+      "detail": "gain 24161954 x 407959597.8636771999568210296381575812157 wei = 9857101037440666.776205511704349800122086 wei (USDC by Uniswap V3 WETH/USDC 0.05% slot0 at previous block (marginal, fee excluded)) - gas 1917657665005 = 9855183379775661.776205511704349800122086 (wei); payout not measurable: 3 attacker-group transactions in the block (needs 2)"
      },
      {
       "id": "ordering_feasible",
@@ -6835,7 +6924,12 @@
     "gas_wei": "1917657665005",
     "net_raw": null,
     "payout_wei": null,
-    "net_after_payout_raw": null
+    "net_after_payout_raw": null,
+    "eth": {
+     "basis": "USDC by Uniswap V3 WETH/USDC 0.05% slot0 at previous block (marginal, fee excluded)",
+     "net_wei": "9855183379775662",
+     "net_after_payout_wei": null
+    }
    }
   },
   {
@@ -7056,7 +7150,6 @@
    "suggestion": {
     "status": "hold",
     "reasons": [
-     "profit_after_gas:pending",
      "ordering_feasible:pending"
     ],
     "gates": [
@@ -7092,8 +7185,8 @@
      },
      {
       "id": "profit_after_gas",
-      "status": "pending",
-      "detail": "gas not converted: no ETH leg: gas not converted"
+      "status": "met",
+      "detail": "gain 1109364534836915124782 x 0.000007846466785717451961175904431234189497354 wei = 8704591975850745.679643833074867274353117 wei (front transaction's own swaps to USDC (log [124]), execution rate; then USDC by Uniswap V3 WETH/USDC 0.05% slot0 at previous block (marginal, fee excluded)) - gas 1915554260418 = 8702676421590327.679643833074867274353117 (wei); payout not measurable: 3 attacker-group transactions in the block (needs 2)"
      },
      {
       "id": "ordering_feasible",
@@ -7108,7 +7201,12 @@
     "gas_wei": "1915554260418",
     "net_raw": null,
     "payout_wei": null,
-    "net_after_payout_raw": null
+    "net_after_payout_raw": null,
+    "eth": {
+     "basis": "front transaction's own swaps to USDC (log [124]), execution rate; then USDC by Uniswap V3 WETH/USDC 0.05% slot0 at previous block (marginal, fee excluded)",
+     "net_wei": "8702676421590328",
+     "net_after_payout_wei": null
+    }
    }
   },
   {
@@ -7346,7 +7444,8 @@
     "gas_wei": "1910026760419",
     "net_raw": null,
     "payout_wei": null,
-    "net_after_payout_raw": null
+    "net_after_payout_raw": null,
+    "eth": null
    }
   },
   {
@@ -7543,7 +7642,6 @@
    "suggestion": {
     "status": "hold",
     "reasons": [
-     "profit_after_gas:pending",
      "ordering_feasible:pending"
     ],
     "gates": [
@@ -7579,8 +7677,8 @@
      },
      {
       "id": "profit_after_gas",
-      "status": "pending",
-      "detail": "gas not converted: no ETH leg: gas not converted"
+      "status": "met",
+      "detail": "gain 11095029 x 407959597.8636771999568210296381575812157 wei = 4526323569125836.580159728071645217870158 wei (USDC by Uniswap V3 WETH/USDC 0.05% slot0 at previous block (marginal, fee excluded)) - gas 1915480460770 = 4524408088665066.580159728071645217870158 (wei); payout not measurable: 4 attacker-group transactions in the block (needs 2)"
      },
      {
       "id": "ordering_feasible",
@@ -7595,7 +7693,12 @@
     "gas_wei": "1915480460770",
     "net_raw": null,
     "payout_wei": null,
-    "net_after_payout_raw": null
+    "net_after_payout_raw": null,
+    "eth": {
+     "basis": "USDC by Uniswap V3 WETH/USDC 0.05% slot0 at previous block (marginal, fee excluded)",
+     "net_wei": "4524408088665067",
+     "net_after_payout_wei": null
+    }
    }
   },
   {
@@ -7737,7 +7840,8 @@
     "gas_wei": "1915563980630",
     "net_raw": null,
     "payout_wei": null,
-    "net_after_payout_raw": null
+    "net_after_payout_raw": null,
+    "eth": null
    }
   },
   {
@@ -7958,7 +8062,6 @@
    "suggestion": {
     "status": "hold",
     "reasons": [
-     "profit_after_gas:pending",
      "ordering_feasible:pending"
     ],
     "gates": [
@@ -7994,8 +8097,8 @@
      },
      {
       "id": "profit_after_gas",
-      "status": "pending",
-      "detail": "gas not converted: no ETH leg: gas not converted"
+      "status": "met",
+      "detail": "gain 184408 x 417429143.4130722989481853364340187821571 wei = 76977273478517.83650443696152112453558003 wei (USDC by Uniswap V3 WETH/USDC 0.05% slot0 at previous block (marginal, fee excluded)) - gas 2166529476008 - payout 0 = 74810744002509.83650443696152112453558003 (wei)"
      },
      {
       "id": "ordering_feasible",
@@ -8009,8 +8112,13 @@
     "gain_raw": "184408",
     "gas_wei": "2166529476008",
     "net_raw": null,
-    "payout_wei": null,
-    "net_after_payout_raw": null
+    "payout_wei": "0",
+    "net_after_payout_raw": null,
+    "eth": {
+     "basis": "USDC by Uniswap V3 WETH/USDC 0.05% slot0 at previous block (marginal, fee excluded)",
+     "net_wei": "74810744002510",
+     "net_after_payout_wei": "74810744002510"
+    }
    }
   },
   {
@@ -8279,7 +8387,6 @@
    "suggestion": {
     "status": "hold",
     "reasons": [
-     "profit_after_gas:pending",
      "ordering_feasible:pending"
     ],
     "gates": [
@@ -8315,8 +8422,8 @@
      },
      {
       "id": "profit_after_gas",
-      "status": "pending",
-      "detail": "gas not converted: no ETH leg: gas not converted"
+      "status": "met",
+      "detail": "gain 1141514390921989390159 x 0.000007729639690957906357699937634746724148005 wei = 8823494943870248.776402047421441144034081 wei (front transaction's own swaps to USDC (log [199]), execution rate; then USDC by Uniswap V3 WETH/USDC 0.05% slot0 at previous block (marginal, fee excluded)) - gas 2160318262725 = 8821334625607523.776402047421441144034081 (wei); payout not measurable: 3 attacker-group transactions in the block (needs 2)"
      },
      {
       "id": "ordering_feasible",
@@ -8331,7 +8438,12 @@
     "gas_wei": "2160318262725",
     "net_raw": null,
     "payout_wei": null,
-    "net_after_payout_raw": null
+    "net_after_payout_raw": null,
+    "eth": {
+     "basis": "front transaction's own swaps to USDC (log [199]), execution rate; then USDC by Uniswap V3 WETH/USDC 0.05% slot0 at previous block (marginal, fee excluded)",
+     "net_wei": "8821334625607524",
+     "net_after_payout_wei": null
+    }
    }
   },
   {
@@ -8468,7 +8580,6 @@
    "suggestion": {
     "status": "hold",
     "reasons": [
-     "profit_after_gas:pending",
      "ordering_feasible:pending"
     ],
     "gates": [
@@ -8504,8 +8615,8 @@
      },
      {
       "id": "profit_after_gas",
-      "status": "pending",
-      "detail": "gas not converted: no ETH leg: gas not converted"
+      "status": "met",
+      "detail": "gain 76607623869921444040 x 0.000007729906989894829101570194238220457737658 wei = 592169807231339.7284067175680053242203900 wei (front transaction's own swaps to USDC (log [584]), execution rate; then USDC by Uniswap V3 WETH/USDC 0.05% slot0 at previous block (marginal, fee excluded)) - gas 2949741008829 = 589220066222510.7284067175680053242203900 (wei); payout not measurable: 4 attacker-group transactions in the block (needs 2)"
      },
      {
       "id": "ordering_feasible",
@@ -8520,7 +8631,12 @@
     "gas_wei": "2949741008829",
     "net_raw": null,
     "payout_wei": null,
-    "net_after_payout_raw": null
+    "net_after_payout_raw": null,
+    "eth": {
+     "basis": "front transaction's own swaps to USDC (log [584]), execution rate; then USDC by Uniswap V3 WETH/USDC 0.05% slot0 at previous block (marginal, fee excluded)",
+     "net_wei": "589220066222511",
+     "net_after_payout_wei": null
+    }
    }
   },
   {
@@ -8731,7 +8847,7 @@
      {
       "id": "profit_after_gas",
       "status": "pending",
-      "detail": "gas not converted: no ETH leg: gas not converted"
+      "detail": "gas not converted: no ETH leg: gas not converted; gain not priced in ETH: base-token gain not confirmed by the Transfer logs (swap_decoding not met)"
      },
      {
       "id": "ordering_feasible",
@@ -8746,7 +8862,8 @@
     "gas_wei": "9590999372171",
     "net_raw": null,
     "payout_wei": null,
-    "net_after_payout_raw": null
+    "net_after_payout_raw": null,
+    "eth": null
    }
   },
   {
@@ -8865,7 +8982,8 @@
     "gas_wei": "113685974611179",
     "net_raw": null,
     "payout_wei": null,
-    "net_after_payout_raw": null
+    "net_after_payout_raw": null,
+    "eth": null
    }
   },
   {
@@ -9163,7 +9281,8 @@
     "gas_wei": "2172996301872",
     "net_raw": null,
     "payout_wei": null,
-    "net_after_payout_raw": null
+    "net_after_payout_raw": null,
+    "eth": null
    }
   },
   {
@@ -9229,7 +9348,6 @@
     "status": "hold",
     "reasons": [
      "attacker_identity:pending",
-     "profit_after_gas:pending",
      "ordering_feasible:pending"
     ],
     "gates": [
@@ -9265,8 +9383,8 @@
      },
      {
       "id": "profit_after_gas",
-      "status": "pending",
-      "detail": "gas not converted: no ETH leg: gas not converted"
+      "status": "met",
+      "detail": "gain 534171582396720514 x 0.0001117515071044015335538417454373908345966 wei = 59694479385176.52168041455539180068799334 wei (front transaction's own swaps to USDC (log [159]), execution rate; then USDC by Uniswap V3 WETH/USDC 0.05% slot0 at previous block (marginal, fee excluded)) - gas 9345826747393 = 50348652637783.52168041455539180068799334 (wei); payout not measurable: 10 attacker-group transactions in the block (needs 2)"
      },
      {
       "id": "ordering_feasible",
@@ -9281,7 +9399,12 @@
     "gas_wei": "9345826747393",
     "net_raw": null,
     "payout_wei": null,
-    "net_after_payout_raw": null
+    "net_after_payout_raw": null,
+    "eth": {
+     "basis": "front transaction's own swaps to USDC (log [159]), execution rate; then USDC by Uniswap V3 WETH/USDC 0.05% slot0 at previous block (marginal, fee excluded)",
+     "net_wei": "50348652637784",
+     "net_after_payout_wei": null
+    }
    }
   },
   {
@@ -9397,7 +9520,7 @@
      {
       "id": "profit_after_gas",
       "status": "pending",
-      "detail": "gas not converted: no ETH leg: gas not converted"
+      "detail": "gas not converted: no ETH leg: gas not converted; gain not priced in ETH: base-token gain not confirmed by the Transfer logs (swap_decoding not met)"
      },
      {
       "id": "ordering_feasible",
@@ -9412,7 +9535,8 @@
     "gas_wei": "5377931825311",
     "net_raw": null,
     "payout_wei": null,
-    "net_after_payout_raw": null
+    "net_after_payout_raw": null,
+    "eth": null
    }
   },
   {
@@ -9543,7 +9667,8 @@
     "gas_wei": "4024871760841",
     "net_raw": null,
     "payout_wei": null,
-    "net_after_payout_raw": null
+    "net_after_payout_raw": null,
+    "eth": null
    }
   },
   {
@@ -9686,7 +9811,8 @@
     "gas_wei": "4865776550404",
     "net_raw": null,
     "payout_wei": null,
-    "net_after_payout_raw": null
+    "net_after_payout_raw": null,
+    "eth": null
    }
   },
   {
@@ -9806,7 +9932,8 @@
     "gas_wei": "27101414732300",
     "net_raw": null,
     "payout_wei": null,
-    "net_after_payout_raw": null
+    "net_after_payout_raw": null,
+    "eth": null
    }
   },
   {
@@ -9950,7 +10077,8 @@
     "gas_wei": "4477839791754",
     "net_raw": null,
     "payout_wei": null,
-    "net_after_payout_raw": null
+    "net_after_payout_raw": null,
+    "eth": null
    }
   },
   {
@@ -10070,7 +10198,8 @@
     "gas_wei": "4288974372879",
     "net_raw": null,
     "payout_wei": null,
-    "net_after_payout_raw": null
+    "net_after_payout_raw": null,
+    "eth": null
    }
   },
   {
@@ -10226,7 +10355,8 @@
     "gas_wei": "4213542476783",
     "net_raw": null,
     "payout_wei": null,
-    "net_after_payout_raw": null
+    "net_after_payout_raw": null,
+    "eth": null
    }
   },
   {
@@ -10382,7 +10512,8 @@
     "gas_wei": "4509730532290",
     "net_raw": null,
     "payout_wei": null,
-    "net_after_payout_raw": null
+    "net_after_payout_raw": null,
+    "eth": null
    }
   },
   {
@@ -10477,7 +10608,7 @@
      {
       "id": "swap_decoding",
       "status": "pending",
-      "detail": "real tokens not read (offline cache miss)"
+      "detail": "Transfer delta 0 != swap gain -77014712016474322189: native ETH leg, profit kept at another address, or other activity in front/back"
      },
      {
       "id": "same_token_gain",
@@ -10497,12 +10628,13 @@
     ]
    },
    "profit": {
-    "token": null,
+    "token": "0x5be75e3b0aff5d1a042a5363ae36acb1d6d755ea",
     "gain_raw": "-77014712016474322189",
-    "gas_wei": null,
+    "gas_wei": "5174841699318",
     "net_raw": null,
     "payout_wei": null,
-    "net_after_payout_raw": null
+    "net_after_payout_raw": null,
+    "eth": null
    }
   },
   {
@@ -10568,7 +10700,6 @@
     "status": "hold",
     "reasons": [
      "attacker_identity:pending",
-     "profit_after_gas:pending",
      "ordering_feasible:pending"
     ],
     "gates": [
@@ -10604,8 +10735,8 @@
      },
      {
       "id": "profit_after_gas",
-      "status": "pending",
-      "detail": "gas not converted: no ETH leg: gas not converted"
+      "status": "met",
+      "detail": "gain 16477970 x 425802012.1032645131704478606247731792365 wei = 7016352781377229.550087244733939193704264 wei (USDC by Uniswap V3 WETH/USDC 0.05% slot0 at previous block (marginal, fee excluded)) - gas 8666173754712 = 7007686607622517.550087244733939193704264 (wei); payout not measurable: 12 attacker-group transactions in the block (needs 2)"
      },
      {
       "id": "ordering_feasible",
@@ -10620,7 +10751,12 @@
     "gas_wei": "8666173754712",
     "net_raw": null,
     "payout_wei": null,
-    "net_after_payout_raw": null
+    "net_after_payout_raw": null,
+    "eth": {
+     "basis": "USDC by Uniswap V3 WETH/USDC 0.05% slot0 at previous block (marginal, fee excluded)",
+     "net_wei": "7007686607622518",
+     "net_after_payout_wei": null
+    }
    }
   },
   {
@@ -10724,7 +10860,7 @@
      {
       "id": "profit_after_gas",
       "status": "pending",
-      "detail": "gas not converted: no ETH leg: gas not converted"
+      "detail": "gas not converted: no ETH leg: gas not converted; gain not priced in ETH: base-token gain not confirmed by the Transfer logs (swap_decoding not met)"
      },
      {
       "id": "ordering_feasible",
@@ -10739,7 +10875,8 @@
     "gas_wei": "5685850726947",
     "net_raw": null,
     "payout_wei": null,
-    "net_after_payout_raw": null
+    "net_after_payout_raw": null,
+    "eth": null
    }
   },
   {
@@ -10871,7 +11008,8 @@
     "gas_wei": "7006268689252",
     "net_raw": null,
     "payout_wei": null,
-    "net_after_payout_raw": null
+    "net_after_payout_raw": null,
+    "eth": null
    }
   },
   {
@@ -11003,7 +11141,8 @@
     "gas_wei": "6793528455780",
     "net_raw": null,
     "payout_wei": null,
-    "net_after_payout_raw": null
+    "net_after_payout_raw": null,
+    "eth": null
    }
   },
   {
@@ -11069,7 +11208,6 @@
     "status": "hold",
     "reasons": [
      "attacker_identity:pending",
-     "profit_after_gas:pending",
      "ordering_feasible:pending"
     ],
     "gates": [
@@ -11105,8 +11243,8 @@
      },
      {
       "id": "profit_after_gas",
-      "status": "pending",
-      "detail": "gas not converted: no ETH leg: gas not converted"
+      "status": "met",
+      "detail": "gain 1571461 x 426631206.6865964370711951408477244215512 wei = 670434302690925.5235963373872317058672153 wei (USDC by Uniswap V3 WETH/USDC 0.05% slot0 at previous block (marginal, fee excluded)) - gas 4279585706792 = 666154716984133.5235963373872317058672153 (wei); payout not measurable: 8 attacker-group transactions in the block (needs 2)"
      },
      {
       "id": "ordering_feasible",
@@ -11121,7 +11259,12 @@
     "gas_wei": "4279585706792",
     "net_raw": null,
     "payout_wei": null,
-    "net_after_payout_raw": null
+    "net_after_payout_raw": null,
+    "eth": {
+     "basis": "USDC by Uniswap V3 WETH/USDC 0.05% slot0 at previous block (marginal, fee excluded)",
+     "net_wei": "666154716984134",
+     "net_after_payout_wei": null
+    }
    }
   },
   {
@@ -11237,7 +11380,7 @@
      {
       "id": "profit_after_gas",
       "status": "pending",
-      "detail": "gas not converted: no ETH leg: gas not converted"
+      "detail": "gas not converted: no ETH leg: gas not converted; gain not priced in ETH: base-token gain not confirmed by the Transfer logs (swap_decoding not met)"
      },
      {
       "id": "ordering_feasible",
@@ -11252,7 +11395,8 @@
     "gas_wei": "27348910216943",
     "net_raw": null,
     "payout_wei": null,
-    "net_after_payout_raw": null
+    "net_after_payout_raw": null,
+    "eth": null
    }
   },
   {
@@ -11319,7 +11463,7 @@
     "reasons": [
      "attacker_identity:pending",
      "swap_decoding:pending",
-     "profit_after_gas:pending",
+     "profit_after_gas:not_met",
      "ordering_feasible:pending"
     ],
     "gates": [
@@ -11346,7 +11490,7 @@
      {
       "id": "swap_decoding",
       "status": "pending",
-      "detail": "real tokens not read (offline cache miss)"
+      "detail": "Transfer delta 0 != swap gain 157690050967375: native ETH leg, profit kept at another address, or other activity in front/back"
      },
      {
       "id": "same_token_gain",
@@ -11355,8 +11499,8 @@
      },
      {
       "id": "profit_after_gas",
-      "status": "pending",
-      "detail": "real tokens not read (offline cache miss)"
+      "status": "not_met",
+      "detail": "gain 157690050967375 - gas 967124541756232 = -809434490788857 (base token units); payout not measurable: other swaps in front or back"
      },
      {
       "id": "ordering_feasible",
@@ -11366,12 +11510,13 @@
     ]
    },
    "profit": {
-    "token": null,
+    "token": "0x4200000000000000000000000000000000000006",
     "gain_raw": "157690050967375",
-    "gas_wei": null,
-    "net_raw": null,
+    "gas_wei": "967124541756232",
+    "net_raw": "-809434490788857",
     "payout_wei": null,
-    "net_after_payout_raw": null
+    "net_after_payout_raw": null,
+    "eth": null
    }
   },
   {
@@ -11448,7 +11593,6 @@
    "suggestion": {
     "status": "hold",
     "reasons": [
-     "profit_after_gas:pending",
      "ordering_feasible:pending"
     ],
     "gates": [
@@ -11484,8 +11628,8 @@
      },
      {
       "id": "profit_after_gas",
-      "status": "pending",
-      "detail": "gas not converted: no ETH leg: gas not converted"
+      "status": "met",
+      "detail": "gain 12790 x 426168888.6711845058844075622220904085600 wei = 5450700086104.449830261572720820536325483 wei (USDC by Uniswap V3 WETH/USDC 0.05% slot0 at previous block (marginal, fee excluded)) - gas 2329482521072 = 3121217565032.449830261572720820536325483 (wei); payout not measurable: 9 attacker-group transactions in the block (needs 2)"
      },
      {
       "id": "ordering_feasible",
@@ -11500,7 +11644,12 @@
     "gas_wei": "2329482521072",
     "net_raw": null,
     "payout_wei": null,
-    "net_after_payout_raw": null
+    "net_after_payout_raw": null,
+    "eth": {
+     "basis": "USDC by Uniswap V3 WETH/USDC 0.05% slot0 at previous block (marginal, fee excluded)",
+     "net_wei": "3121217565032",
+     "net_after_payout_wei": null
+    }
    }
   },
   {
@@ -11656,7 +11805,8 @@
     "gas_wei": "1950597807852",
     "net_raw": null,
     "payout_wei": null,
-    "net_after_payout_raw": null
+    "net_after_payout_raw": null,
+    "eth": null
    }
   },
   {
@@ -11772,7 +11922,7 @@
      {
       "id": "profit_after_gas",
       "status": "pending",
-      "detail": "gas not converted: no ETH leg: gas not converted"
+      "detail": "gas not converted: no ETH leg: gas not converted; gain not priced in ETH: base-token gain not confirmed by the Transfer logs (swap_decoding not met)"
      },
      {
       "id": "ordering_feasible",
@@ -11787,7 +11937,8 @@
     "gas_wei": "8866312991601",
     "net_raw": null,
     "payout_wei": null,
-    "net_after_payout_raw": null
+    "net_after_payout_raw": null,
+    "eth": null
    }
   },
   {
@@ -11929,7 +12080,8 @@
     "gas_wei": "2163612186011",
     "net_raw": null,
     "payout_wei": null,
-    "net_after_payout_raw": null
+    "net_after_payout_raw": null,
+    "eth": null
    }
   },
   {
@@ -12085,17 +12237,18 @@
     "gas_wei": "48871979470279",
     "net_raw": null,
     "payout_wei": null,
-    "net_after_payout_raw": null
+    "net_after_payout_raw": null,
+    "eth": null
    }
   }
  ],
  "source": {
   "candidates": "175824db7cbb22991175c506ad3d46908bc11c2a7b9bff89cc9097d10301e474",
   "results": {
-   "answer_set": "c0e0b55372de4a4a383c45dab6b54fc3fc71b91fb13a25b5544286c31aadde16",
-   "base_1h": "a0761990fc251ad3e209747943f86513d610cfdbaa6b674ff134ba14098170fb",
-   "eth_1h": "27e8d24c77c741a409f2ecc482d78abc1e81cdcb88bd3639a43da6a1a677a2ba",
-   "random300_validated": "bb150b2b77a8060e4fa7ad6e5ba1cbcda2ae7b7f9513cda7863831b0c20700d7"
+   "answer_set": "bbd0298e991e096227d035426690b4681fa104aaa5fdd1c4ecada9e644fea7ba",
+   "base_1h": "7cc0b51cadb8ebff44ff5172660027d7a15d8b2f1925e25823dd5bb972aca312",
+   "eth_1h": "e7abf991b130a9f0640218382e59f4dd82ffd635889b26e6677e7baf9126486a",
+   "random300_validated": "ab3350814bb7cb41e230b7bb687acf9d57d89d6daafc8332399eb31ce7e5999e"
   },
   "masked_private": 1
  }

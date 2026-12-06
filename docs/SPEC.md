@@ -772,7 +772,9 @@ v1 → v2 (리뷰 반영): 체인 WETH 의 Deposit/Withdrawal 반영, 블록 전
 
 v2 → v3: 후보(엄격 기준 샌드위치 + 느슨한 왕복 + 근처 왕복) 하나하나에 근거 8개와 상태를 매긴다(2.4). v2 의 필드(`summary`, `sandwiches`, `loose`, `backruns`, `validated_check`)는 그대로이고, `candidates[]` 와 `summary.verifier` 가 더해진다. v3 규칙을 모두 끄면(`--disable-rules all`) 상태 개수가 v2 의 개수와 같다.
 
-v3 → v4: 근거 `closed_round_trip` 하나만 바뀐다. 되판 양이 앞에서 산 양과 10% 안이면 충족이다(v3 는 1e-4 안만 충족, 1e-3 안은 판단 불가). 라벨은 모양과 순서로 샌드위치를 가린다. 1e-4 는 이더리움 1시간의 전문 봇에서 본 골이라 라벨 기준으로 쓰지 않고, 근거 설명에 "정확히 되팖"으로만 남긴다. v2 의 필드, 후보, 다른 근거 7개는 그대로다. 규칙 `L loose_closure` 를 끄면(`--disable-rules L`) v3 결과 파일이 그대로 나온다(생성 시각·코드 해시만 다름). `--disable-rules all` 은 여전히 v2 개수다.
+v3 → v4: 근거 `closed_round_trip` 하나만 바뀐다. 되판 양이 앞에서 산 양과 10% 안이면 충족이다(v3 는 1e-4 안만 충족, 1e-3 안은 판단 불가). 라벨은 모양과 순서로 샌드위치를 가린다. 1e-4 는 이더리움 1시간의 전문 봇에서 본 골이라 라벨 기준으로 쓰지 않고, 근거 설명에 "정확히 되팖"으로만 남긴다. v2 의 필드, 후보, 다른 근거 7개는 그대로다.
+
+v4 추가 (2026-12-07): 규칙 두 개를 더했다. `T token_gain_eth`: 풀에 ETH/WETH 가 없어 가스를 시작 토큰으로 못 바꾸던 건의 이익을 ETH 로 환산한 뒤 가스를 뺀다(2.4). `U profit_unknown`: 모양 근거가 모두 충족인데 손익만 정하지 못한 건을 `hold` 대신 `sandwich_profit_unknown` 으로 낸다. 같은 때 오프라인 캐시에 없던 요청을 온라인으로 채웠다(SANDWICH.md 12.6). v4 규칙 셋을 모두 끄면(`--disable-rules L,T,U`) v3 결과의 상태가 그대로 나온다. 근거는 캐시를 채운 후보의 손익 근거 둘(`swap_decoding`, `profit_after_gas`)만 다르고, 토큰 기호·자릿수(표시용)가 더 채워진다. `--disable-rules all` 은 여전히 v2 개수다.
 
 블록 하나의 영수증만으로 샌드위치와 백런을 판정한다. 방향 판정은 한 풀 안에서만 필요하므로 자리표시 토큰(`token0`/`token1`)으로 하고, 실제 토큰은 판정된 거래에서만 `eth_call` 로 읽는다.
 
@@ -878,7 +880,7 @@ CLI: `export_sandwich.py [--root RADIUS_DATA] [출력 경로]`. 기본 출력 `m
 | `victim_distinct` | 공격자와 엮이지 않은 피해자 거래가 1건 이상 | | 피해자 거래가 모두 공격자와 엮임: 피해자 EOA 가 이 실행에서 공격자 컨트랙트를 부름, 공격자 EOA 가 피해자 컨트랙트를 부름, 피해자 거래가 공격자 묶음과 토큰을 주고받음 |
 | `swap_decoding` | 공격자 묶음의 시작 토큰 Transfer 순변화 = 스왑으로 계산한 순증가 | 다름(네이티브 ETH, 이익을 다른 주소에 보관, 다른 일도 함) 또는 실제 토큰을 못 읽음 | |
 | `same_token_gain` | 같은 토큰 순증가 > 0 (v2 의 조건) | | ≤ 0 |
-| `profit_after_gas` | 순증가 − 가스(− 잴 수 있으면 밖으로 나간 ETH) > 0 | 가스를 시작 토큰으로 못 바꿈, 실제 토큰을 못 읽음, 잴 수 있는 지급의 잔액이 캐시에 없음 | ≤ 0 (순증가 ≤ 0 포함) |
+| `profit_after_gas` | 순증가 − 가스(− 잴 수 있으면 밖으로 나간 ETH) > 0. 풀에 ETH 가 없으면(`T`) 순증가를 ETH 로 환산해 wei 로 뺀다 | 가스를 시작 토큰으로 못 바꾸고 ETH 환산도 못 함, 실제 토큰을 못 읽음, 잴 수 있는 지급의 잔액이 캐시에 없음 | ≤ 0 (순증가 ≤ 0 포함) |
 | `ordering_feasible` | 이더리움: 앞·피해자·뒤 사이에 다른 거래 없음(번들 모양) | 이더리움: 사이에 다른 거래. Base: 피해자가 앞과 같은 추정 Flashblock, 또는 블록의 조각이 10개 초과(경계를 믿지 않음) | Base: 앞이 모든 피해자보다 이른 추정 Flashblock(피해자를 볼 수 없던 때) |
 
 상태(`decide(gates, rules)`):
@@ -886,20 +888,25 @@ CLI: `export_sandwich.py [--root RADIUS_DATA] [출력 경로]`. 기본 출력 `m
 - `not_sandwich`: 모양 근거(`closed_round_trip`, `victim_same_direction`, `attacker_identity`, `victim_distinct`, `ordering_feasible`) 중 하나라도 `not_met`.
 - `sandwich_validated`: 읽는 근거가 모두 `met`.
 - `sandwich_unprofitable`: 모양 근거가 모두 `met`, `swap_decoding` 도 `met` 인데 `same_token_gain` 이나 `profit_after_gas` 가 `not_met` (모양은 맞는데 손해).
-- `hold`: 그 밖(판단 불가).
+- `sandwich_profit_unknown` (v4, 규칙 `U`): 모양 근거가 모두 `met` 인데 위 둘이 아님. 손익 쪽 근거(`swap_decoding`, `same_token_gain`, `profit_after_gas`)만 정하지 못했다. 스왑 해석이 확인되지 않은 손해도 여기다(해석이 틀렸을 수 있어 손해로 보지 않는다). `U` 를 끄면 `hold`.
+- `hold`: 그 밖. 모양 근거 중 하나가 `pending` 이다(예: Base 순서).
 
-v3 규칙(`V3_RULES`, 글자 또는 이름으로 끔): `N near_closure_pending`, `I attacker_identity`, `V victim_distinct`, `D swap_decoding`, `P profit_after_gas`, `O ordering_feasible`. 근거 이름과 같은 규칙을 끄면 상태가 그 근거를 읽지 않는다(`P` 를 끄면 `same_token_gain` 만 본다). `N` 을 끄면 근처 비율을 `not_met` 으로 본다(`L` 이 켜져 있으면 근처도 충족이라 영향 없음). v4 규칙(`V4_RULES`): `L loose_closure`. 끄면 `closed_round_trip` 을 v3 처럼 매긴다. 규칙 전체는 `RULES`. 모두 끄면 상태는 v2 와 같다: 엄격 & 순증가 > 0 → `sandwich_validated`(= v2 `sandwiches`), 엄격 & 순증가 ≤ 0 → `sandwich_unprofitable`(= `closed_round_trips_without_gain`), 나머지 → `not_sandwich`. 피해자 방향·공격자 동일성·피해자 구분의 v2 형태는 후보를 찾을 때 이미 걸러지므로 따로 읽지 않는다.
+ETH 환산(규칙 `T token_gain_eth`): 시작 토큰이 ETH/WETH 도 아니고 풀의 다른 토큰도 ETH/WETH 가 아니면(가스를 앞 거래 비율로 못 바꿈) 시작 토큰 순증가를 ETH 로 바꾼다. 아비트라지 판정기(`direct_evidence.usdc_view`)와 같은 방식이다. 순서: (1) 시작 토큰이 그 체인의 기준 스테이블이면 기준 풀 가격, (2) 아니면 앞 거래 안의 스왑을 따라 WETH(또는 기준 스테이블)까지 가는 가장 짧은 길(`swap_path`, 스왑마다 그 체결 비율, 피해자 전의 시장). 기준 풀은 이미 쓰던 것만이다: Base WETH/USDC 0.05%(`direct_evidence.reference_price`), 이더리움 WETH/USDT 0.05%(`markets.json` 의 `eth:weth-usdt:univ3`). 이전 블록의 slot0(한계 가격, 수수료 제외)이고, 풀 주소는 Uniswap V3 팩토리로 한 번 확인한다. 순증가가 Transfer 로그로 확인된 건(`swap_decoding` 충족)만 환산한다. 확인되지 않으면 시작 토큰 순증가 자체를 믿을 수 없다(예: 다른 풀을 거쳐 되돌아온 왕복, 이더리움 블록 26,001,408). 길도 기준 스테이블도 없으면(예: 이더리움 USDC) `pending` 으로 둔다. 풀이 WETH 와 짝이면 v2 부터 앞 거래 비율로 가스를 시작 토큰으로 바꾸고 있어 그대로다.
+
+v3 규칙(`V3_RULES`, 글자 또는 이름으로 끔): `N near_closure_pending`, `I attacker_identity`, `V victim_distinct`, `D swap_decoding`, `P profit_after_gas`, `O ordering_feasible`. 근거 이름과 같은 규칙을 끄면 상태가 그 근거를 읽지 않는다(`P` 를 끄면 `same_token_gain` 만 본다). `N` 을 끄면 근처 비율을 `not_met` 으로 본다(`L` 이 켜져 있으면 근처도 충족이라 영향 없음). v4 규칙(`V4_RULES`): `L loose_closure`, `T token_gain_eth`, `U profit_unknown`. `L` 을 끄면 `closed_round_trip` 을 v3 처럼, `T` 를 끄면 `profit_after_gas` 를 v3 처럼 매기고, `U` 를 끄면 `sandwich_profit_unknown` 대신 `hold` 다. 규칙 전체는 `RULES`. 모두 끄면 상태는 v2 와 같다: 엄격 & 순증가 > 0 → `sandwich_validated`(= v2 `sandwiches`), 엄격 & 순증가 ≤ 0 → `sandwich_unprofitable`(= `closed_round_trips_without_gain`), 나머지 → `not_sandwich`. 피해자 방향·공격자 동일성·피해자 구분의 v2 형태는 후보를 찾을 때 이미 걸러지므로 따로 읽지 않는다.
 
 | 함수 | 입력 | 출력 | 설명 |
 | --- | --- | --- | --- |
-| `version(rules)`, `enabled_rules(disabled=())` | | 문자열, 규칙 집합 | `loose_closure` 가 켜져 있으면 `sandwich-v4`, 다른 규칙만 켜져 있으면 `sandwich-v3`, 하나도 없으면 `sandwich-v2`. `enabled_rules` 는 `RULES` 에서 끈 것(이름·글자·`all`)을 뺀다 |
+| `version(rules)`, `enabled_rules(disabled=())`, `status_names(rules)` | | 문자열, 규칙 집합, 상태 이름 | v4 규칙이 하나라도 켜져 있으면 `sandwich-v4`, v3 규칙만 켜져 있으면 `sandwich-v3`, 하나도 없으면 `sandwich-v2`. `enabled_rules` 는 `RULES` 에서 끈 것(이름·글자·`all`)을 뺀다. `status_names` 는 그 규칙으로 나올 수 있는 상태(`U` 가 있을 때만 `sandwich_profit_unknown`) |
+| `price_gain(m, gain, front_swaps, weth, ref=None, stable_rate=None, block=None)` | 손익, 순증가, 앞 거래의 스왑(실제 토큰), 체인 WETH, 기준 풀 설정, 기준 가격 함수, 블록 | dict | 규칙 `T`, 네트워크 없음. `wei_per_raw`, `basis`(환산 근거 글), `source{front_log_indices, to, reference_pool, reference_block, wei_per_stable}`, `gain_wei`, `gas_wei`, `net_wei`, 지급을 쟀으면 `payout_wei`·`net_after_payout_wei`. 환산 못 하면 `{reason}` |
+| `reference_rate(src, ref, weth, block, to_block, checked)`, `gain_eth(src, verifier, c, front_receipt, chain, to_block, checked)` | | wei/스테이블 원시 단위, dict 또는 None | 기준 풀 slot0(블록 −1), 팩토리 확인은 실행당 한 번. `gain_eth` 는 순증가 > 0 이고 가스를 못 바꾼 후보만 `price_gain` 으로 환산한다(`swap_decoding` 미충족이면 `{reason}`). 캐시에 없으면 `offline_cache_misses` 에 넣고 `{reason}` |
 | `closure_band(closure)` | 되판 비율 | `strict`/`near`/`loose` | |
 | `sender_index(swaps)` | 실행 전체 스왑 | {컨트랙트: 송신 EOA 집합} | 스왑 거래만 센다 |
 | `triple_record(src, verifier, t, by_tx, receipts, segs, chain, strict=True)` | 묶음 1개 | (v2 기록, 덧붙임) | v2 의 샌드위치 기록과 같고, 지급을 잴 수 있는지(`payout_check`), 공격자 묶음, 캐시에 없는 요청을 덧붙인다. 오프라인에서 캐시에 없으면 멈추지 않고 그 칸을 비운다 |
 | `candidate_facts(t, record, extra, found_by, by_tx, segs)` | | 후보 dict | 비율 구간, 앞·뒤 사이 거래 수, 블록 조각 수, 피해자 거래가 공격자 묶음과 주고받은 주소 |
-| `candidate_gates(c, chain, senders, rules=ALL_RULES)`, `closure_gate(c, rules=ALL_RULES)`, `profit_gate(c)`, `ordering_gate(c, chain)`, `victim_problems(c, senders)` | 후보 | 근거 dict | 위 표. `closure_gate` 는 `loose_closure` 가 있으면 v4, 없으면 v3 형태 |
+| `candidate_gates(c, chain, senders, rules=ALL_RULES)`, `closure_gate(c, rules=ALL_RULES)`, `profit_gate(c, rules=ALL_RULES)`, `ordering_gate(c, chain)`, `victim_problems(c, senders)` | 후보 | 근거 dict | 위 표. `closure_gate` 는 `loose_closure` 가 있으면 v4, 없으면 v3 형태. `profit_gate` 는 `token_gain_eth` 가 있을 때만 `gain_eth` 를 읽는다(설명은 wei 단위) |
 | `decide(gates, rules=ALL_RULES)`, `judge(candidates, chain, senders, rules=ALL_RULES)` | | 상태 | 위 규칙. `judge` 는 `gates`, `status`, `reasons`(met 이 아닌 근거) 를 채운다 |
-| `decide_as(c, rules)` | 판정한 후보, 규칙 | 상태 | `closed_round_trip` 을 그 규칙으로 다시 매겨 `decide`. v4 결과에서 v3(`ALL_V3_RULES`)·v2(빈 집합) 상태를 낸다 |
+| `decide_as(c, rules)` | 판정한 후보, 규칙 | 상태 | `closed_round_trip`·`profit_after_gas` 를 그 규칙으로 다시 매겨 `decide`. v4 결과에서 v3(`ALL_V3_RULES`)·v2(빈 집합) 상태를 낸다 |
 | `verifier_summary(candidates, rules)` | | dict | 상태·근거별 개수, 비율 구간별 상태, 캐시 없음 후보 수, 규칙을 모두 끈 상태 개수(`without_v3_rules`, v2 개수, `decide_as`) |
 | `review_candidates(results, plan=REVIEW_PLAN, seed=REVIEW_SEED)` | 실행 결과 | dict | 라벨링 후보: 실행마다 엄격·근처 전부 + 느슨한 후보 표본(`random.Random(f"{seed}:{실행}")`, 블록·앞 거래 순으로 정렬한 뒤). 4.3 형식 |
 
@@ -924,6 +931,7 @@ v3 규칙(`V3_RULES`, 글자 또는 이름으로 끔): `N near_closure_pending`,
 | Base Flashblock 수 | 10 | 개/블록 | `sandwich.py:111` (`BASE_FLASHBLOCKS`) | 2초 블록 = 200ms × 10. 조각이 이보다 많은 블록은 조각 경계를 믿지 않는다 |
 | 라벨링 후보 표본 | 이더리움 1시간 느슨 10, 검증 거래 블록 느슨 20, 나머지 전부. 시드 20261206 | 건 | `sandwich.py` (`REVIEW_PLAN`, `REVIEW_SEED`) | 총 60~100건 안에서 엄격·근처 후보를 모두 넣도록 |
 | 잔액 측정 대상 | 순증가가 있는 샌드위치의 공격자 묶음, 블록과 블록 −1 | | `run_blocks` | 주소당 `eth_getBalance` 2건. 리뷰 뒤 추가 요청 178건(이더리움 168, Base 10) |
+| ETH 환산 기준 풀 (`T`) | Base: WETH/USDC 0.05% `0xd0b5…f224`(팩토리 `0x3312…fdfd`). 이더리움: WETH/USDT 0.05% `0x11b8…97f6`(팩토리 `0x1f98…f984`). 이전 블록 slot0 | | `sandwich.py` (`REFERENCES`) | 이미 쓰던 기준만: Base 는 `direct_evidence.reference_price`, 이더리움은 `markets.json` 의 `eth:weth-usdt:univ3`(환산 전용). 이더리움 USDC 기준은 없다 |
 | 토큰 조회 블록 | Base·이더리움 1시간: 구간 끝 블록. 정답셋·검증 거래: 각 파일의 `to_block`(53,182,362) | 블록 | `plan_blocks` | 고정 블록이라 다시 돌려도 캐시가 맞는다 |
 
 #### 4. 데이터 형식
@@ -940,7 +948,7 @@ v3 규칙(`V3_RULES`, 글자 또는 이름으로 끔): `N near_closure_pending`,
 
 - v3 에서 더한 것: `rules`(켜진 v3·v4 규칙), `gates`(근거 순서), `near_tolerance`, `summary.verifier`(`verifier_summary`), `candidates[]`(v2 샌드위치 기록의 필드 + `found_by`(`strict`/`loose`), `band`, `gain`, `between{transactions, victim_transactions, other_transactions}`, `block_segments`, `victim_touches`, `payout_check`(`measured`/`cache_miss`/잴 수 없는 이유), `offline_cache_misses`, `gates{근거: {status, detail, evidence}}`, `status`, `reasons`)
 
-- v4 는 필드를 더하지 않는다. `version` 이 `sandwich-v4`, `rules` 에 `loose_closure` 가 들고, `closed_round_trip` 의 상태·설명과 그에 따른 `status`·`reasons`·`summary.verifier` 가 바뀐다. 결과는 `radius-data/sandwich/v4/`(v3 는 `v3/`, v2 는 `sandwich/` 바로 아래)
+- v4: `version` 이 `sandwich-v4`, `rules` 에 `loose_closure`·`token_gain_eth`·`profit_unknown` 이 들고, `closed_round_trip`·`profit_after_gas` 의 상태·설명과 그에 따른 `status`·`reasons`·`summary.verifier` 가 바뀐다. 더한 필드는 `candidates[].gain_eth`(규칙 `T` 가 켜져 있을 때만. `price_gain` 출력, 환산이 필요 없으면 null)와 `summary.verifier.statuses` 의 `sandwich_profit_unknown` 뿐이다. 결과는 `radius-data/sandwich/v4/`(v3 는 `v3/`, v2 는 `sandwich/` 바로 아래)
 
 `summary.json` 은 실행별 `summary`·`online_requests` 와 이번 호출의 요청 수, `cache_responses` 를 모은 것이다.
 `requests_log.jsonl` 은 온라인 호출마다 한 줄이다. 이 기록이 생기기 전의 첫 온라인 실행 4개는 실행 출력과 `online_base_run.log` 에서 되살린 값이고, `source` 에 출처를 적었다.
@@ -1564,11 +1572,11 @@ radius-data/sandwich/review_candidates_v3.json (91건, 후보 집합·순서) + 
 
 | 위치 | 설명 |
 | --- | --- |
-| `review_sandwich.entry(c, v, m)` | 후보 1건 → 항목: `case`(후보 id), `chain`, `block`, `market`·`pool`(V4 는 주소와 풀 id), `kind`, `detected_by`, `closure`, `legs[]{role(front/victim/back), tx, tx_index, eoa, contract, token_in, raw_in, token_out, raw_out}`(블록 안 순서), `between{transactions, victims, others}`, `flashblocks{front, victims(legs 의 피해자 순서, 거래 순번으로 맞춤), back, block}`(Base 만, 이더리움은 null), `suggestion{status, reasons, gates[{id, status, detail}]}`(근거 8개, 판정기 원문. 후보 파일의 v3 제안이 아니라 실행 결과 `v` 에서 읽는다), `profit{token, gain_raw, gas_wei, net_raw, payout_wei, net_after_payout_raw}`(시작 토큰 원시 단위, 참고용) |
-| `review_sandwich.build(data)` | 체인(이더리움 먼저)·블록·앞 순번·뒤 순번·후보 id 순으로 `n` S01~, `id` SW001~. 토큰 기호·자릿수는 실행 결과의 `base/other_token_meta`, 없으면(Base) `review_items.json` 의 `tokens`, 그래도 없으면 null(화면은 원시 단위). `verifier` 는 실행 결과의 판(지금 `sandwich-v4`). 실행 결과의 판이 섞이면 멈춘다. 비공개 주소는 `review_items.private_addresses` − 무작위 300개 주소로 가린다(현재 1개: 이더리움 후보 1건의 피해자 호출 컨트랙트). 네트워크 요청 없음, 시각 없음(다시 만들면 바이트가 같다) |
+| `review_sandwich.entry(c, v, m)` | 후보 1건 → 항목: `case`(후보 id), `chain`, `block`, `market`·`pool`(V4 는 주소와 풀 id), `kind`, `detected_by`, `closure`, `legs[]{role(front/victim/back), tx, tx_index, eoa, contract, token_in, raw_in, token_out, raw_out}`(블록 안 순서), `between{transactions, victims, others}`, `flashblocks{front, victims(legs 의 피해자 순서, 거래 순번으로 맞춤), back, block}`(Base 만, 이더리움은 null), `suggestion{status, reasons, gates[{id, status, detail}]}`(근거 8개, 판정기 원문. 후보 파일의 v3 제안이 아니라 실행 결과 `v` 에서 읽는다), `profit{token, gain_raw, gas_wei, net_raw, payout_wei, net_after_payout_raw, eth}`(시작 토큰 원시 단위, 참고용. `eth` 는 시작 토큰을 ETH 로 환산한 건만 `{basis, net_wei, net_after_payout_wei}`, 아니면 null) |
+| `review_sandwich.build(data)` | 체인(이더리움 먼저)·블록·앞 순번·뒤 순번·후보 id 순으로 `n` S01~, `id` SW001~. 토큰 기호·자릿수는 실행 결과의 `base/other_token_meta`, 없으면(Base) `review_items.json` 의 `tokens`, 그래도 없으면 null(화면은 원시 단위). `verifier` 는 실행 결과의 판(지금 `sandwich-v4`). `statuses` 는 실행 결과의 `summary.verifier.statuses` 순서(지금 5개). 실행 결과의 판이나 상태 목록이 섞이면 멈춘다. 비공개 주소는 `review_items.private_addresses` − 무작위 300개 주소로 가린다(현재 1개: 이더리움 후보 1건의 피해자 호출 컨트랙트). 네트워크 요청 없음, 시각 없음(다시 만들면 바이트가 같다) |
 | `review_labels` | `set` 이 `sandwich` 인 본문: `id` 는 `SW` + 숫자 3개, `label` 은 `SANDWICH_LABELS`(`sandwich`, `not_sandwich`, `unclear`), 청산·플래시론 표시는 0 만, `guide_version` 은 `SANDWICH_GUIDE_VERSION`. 기록에 `set: "sandwich"` 가 붙는다. `set` 이 없거나 `arbitrage` 면 예전 규칙·예전 기록 그대로. `read_csv(path, review_set="arbitrage")` 는 다른 묶음의 행을 읽지 않는다(버린 행에도 넣지 않아 아비트라지 채점에 섞이지 않는다). 기준 문서 `docs/LABEL_GUIDE_SANDWICH.md` 는 `SANDWICH_GUIDE_SHA256` 으로 고정 |
 | `server.py` | 저장·한도·접근 규칙·append-only 는 아비트라지와 같다(하루 한도도 함께 센다). AI 질문은 `id` 가 `SW###` 이면 `review_sandwich.json` 의 그 건을 `chat_sandwich_summary` 로 글로 만들고 `CHAT_SYSTEM_SANDWICH`(모양과 순서만, 이익은 기준 아님, 체인별 순서 설명)로 부른다 |
-| `77-review-sandwich.js` | 목록(탭, 사용 순서, 이름·토큰, 체인별 표 `번호·블록·피해자·상태`), 상세(`rsSuggestHtml`: 제안 이름 `샌드위치`/`샌드위치 + 공격자 손해`/`샌드위치 아님`(+ 미충족 근거)/`제안 없음`, 근거 칩, `rsFactsHtml` 같은 풀·사이 거래 수·앞에서 산 양과 되판 양 차이(`rsClosureText`, %, 0.01% 이하는 "정확히 되팖", 참고·라벨 기준 아님)·Base 조각, `rsSeqHtml` 순서 그림(76 의 상자·화살표·색, 피해자 최대 3줄, 줄 사이 다른 거래 수, 줄마다 원문 링크), `rsProfitHtml` 참고 손익 상자, `rsGatesHtml` 접힌 근거 8개 표), 라벨 폼(pill 3개), `rsTxHtml` 접힌 거래·주소 표, AI 질문(76 의 것 그대로). 브라우저 저장소 `radius-review-sandwich-v1`(검토 번호 키), 서버 기록은 `saved.sandwich` 에서 `tx_hash` 가 앞 거래와 같을 때만 쓴다. 76 쪽 변경: 목록 탭(`rvTabsHtml`, `D.reviewSandwich` 가 있을 때만), 샌드위치 화면으로 옮긴 뒤 늦게 온 아비트라지 저장 상태가 화면을 덮지 않게 `renderReview.away` |
+| `77-review-sandwich.js` | 목록(탭, 사용 순서, 이름·토큰, 체인별 표 `번호·블록·피해자·상태`), 상세(`rsSuggestHtml`: 제안 이름 `샌드위치`/`샌드위치 + 공격자 손해`/`샌드위치 (손익 계산 못 함)`/`샌드위치 아님`(+ 미충족 근거)/`제안 없음`, 근거 칩, `rsFactsHtml` 같은 풀·사이 거래 수·앞에서 산 양과 되판 양 차이(`rsClosureText`, %, 0.01% 이하는 "정확히 되팖", 참고·라벨 기준 아님)·Base 조각, `rsSeqHtml` 순서 그림(76 의 상자·화살표·색, 피해자 최대 3줄, 줄 사이 다른 거래 수, 줄마다 원문 링크), `rsProfitHtml` 참고 손익 상자(ETH 로 환산한 건은 가스 뺀 값을 ETH 로, 근거는 title), `rsGatesHtml` 접힌 근거 8개 표), 라벨 폼(pill 3개), `rsTxHtml` 접힌 거래·주소 표, AI 질문(76 의 것 그대로). 브라우저 저장소 `radius-review-sandwich-v1`(검토 번호 키), 서버 기록은 `saved.sandwich` 에서 `tx_hash` 가 앞 거래와 같을 때만 쓴다. 76 쪽 변경: 목록 탭(`rvTabsHtml`, `D.reviewSandwich` 가 있을 때만), 샌드위치 화면으로 옮긴 뒤 늦게 온 아비트라지 저장 상태가 화면을 덮지 않게 `renderReview.away` |
 
 ##### 2.5 `data-pipeline/evaluate_answer_set.py` 추가분 (`--human-labels`)
 

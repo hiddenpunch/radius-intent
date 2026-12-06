@@ -312,6 +312,14 @@ print(json.dumps({{"type": "result", "subtype": "success", "is_error": False, "r
         base = next(x for x in sw.values() if x["chain"] == "base")
         self.assertEqual(self.ask({"id": base["id"], "question": "조각은?"})[0], 200)
         self.assertIn("추정 Flashblock 조각", calls[-1][0])
+        # 손익 계산 못 한 샌드위치의 제안 이름, ETH 로 환산한 손익과 그 근거
+        pu = next(x for x in sw.values() if x["suggestion"]["status"] == "sandwich_profit_unknown")
+        self.assertEqual(self.ask({"id": pu["id"], "question": "?"})[0], 200)
+        self.assertIn("판정기 제안: 샌드위치 (손익 계산 못 함, 모양은 맞음)", calls[-1][0])
+        pe = next(x for x in sw.values() if x["profit"]["eth"])
+        self.assertEqual(self.ask({"id": pe["id"], "question": "?"})[0], 200)
+        self.assertIn("ETH 로 환산한 가스 뺀 값", calls[-1][0])
+        self.assertIn(pe["profit"]["eth"]["basis"], calls[-1][0])
         self.assertEqual(server.chat_argv(server.CHAT_SYSTEM_SANDWICH)[server.chat_argv().index("--system-prompt") + 1], server.CHAT_SYSTEM_SANDWICH)
 
 

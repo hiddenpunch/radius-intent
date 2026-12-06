@@ -8,8 +8,8 @@ const RS = D.reviewSandwich || null;
 const RS_STORE = 'radius-review-sandwich-v1';
 const RS_CHAIN = { eth: ['이더리움', 'Etherscan', 'https://etherscan.io'], base: ['Base', 'Basescan', 'https://basescan.org'] };
 const rsScan = (chain, kind, v) => `${RS_CHAIN[chain][2]}/${kind}/${v}`;
-// 판정기 상태 → 제안 이름. 손해인 샌드위치도 모양은 맞다는 뜻. 보류는 제안을 내지 않는다
-const RS_STATUS = { sandwich_validated: '샌드위치', sandwich_unprofitable: '샌드위치 + 공격자 손해', hold: '제안 없음', not_sandwich: '샌드위치 아님' };
+// 판정기 상태 → 제안 이름. 손해인 샌드위치·손익 계산 못 한 샌드위치도 모양은 맞다는 뜻. 보류는 제안을 내지 않는다
+const RS_STATUS = { sandwich_validated: '샌드위치', sandwich_unprofitable: '샌드위치 + 공격자 손해', sandwich_profit_unknown: '샌드위치 (손익 계산 못 함)', hold: '제안 없음', not_sandwich: '샌드위치 아님' };
 const RS_LABEL = { sandwich: ['샌드위치', '네 가지(모양과 순서)를 모두 확인했다'], not_sandwich: ['샌드위치 아님', '네 가지 중 하나가 분명히 아니다'], unclear: ['판단 불가', '원문만으로 판단할 수 없다. 이유를 메모에 쓴다'] };
 // 근거 8개: [이름, 무엇을 보는지]. 손익 근거 둘은 라벨 기준이 아니다
 const RS_GATE = {
@@ -93,13 +93,16 @@ function rsFactsHtml(it) {
   }
   return `<div id="rs-facts" style="margin:0 0 10px;font-size:13px;line-height:1.6;color:var(--ink2)">${lines.map(l => `<div>${l}</div>`).join('')}</div>`;
 }
-// 손익 (참고, 라벨 기준 아님): 76-review.js 의 점선 요약 상자와 같은 모양
+// 손익 (참고, 라벨 기준 아님): 76-review.js 의 점선 요약 상자와 같은 모양.
+// 풀에 ETH 가 없어 시작 토큰을 ETH 로 환산한 건(p.eth)은 가스 뺀 값을 ETH 로 보인다 (환산 근거는 마우스를 올리면)
 function rsProfitHtml(it) {
-  const p = it.profit, t = p.token, dec = t ? rsTok(it, t).decimals : null, sym = t ? esc(rsTokName(it, t)) : '';
+  const p = it.profit, t = p.token, dec = t ? rsTok(it, t).decimals : null, sym = t ? esc(rsTokName(it, t)) : '', e = p.eth;
   const v = raw => raw == null ? '<span class="muted">환산 못 함</span>' : `${rsSigned(raw, dec)} ${sym}`;
-  const rows = t ? [['같은 토큰 순증가', v(p.gain_raw)], ['가스비', `${rvShort(p.gas_wei, 18)} ETH`], ['가스 뺀 값', v(p.net_raw)]]
+  const ve = wei => `${rsSigned(wei, 18)} ETH <span class="muted" title="${esc(e.basis)}">(ETH 로 환산)</span>`;
+  const rows = t ? [['같은 토큰 순증가', v(p.gain_raw)], ['가스비', `${rvShort(p.gas_wei, 18)} ETH`], ['가스 뺀 값', p.net_raw == null && e ? ve(e.net_wei) : v(p.net_raw)]]
     : [['같은 토큰 순증가', `${esc(p.gain_raw)} <span class="muted">원시 단위 (토큰 확인 못 함)</span>`]];
   if (t && p.payout_wei && BigInt(p.payout_wei) > 0n && p.net_after_payout_raw != null) rows.push(['밖으로 보낸 ETH 까지 뺀 값', v(p.net_after_payout_raw)]);
+  else if (t && p.payout_wei && BigInt(p.payout_wei) > 0n && e && e.net_after_payout_wei != null) rows.push(['밖으로 보낸 ETH 까지 뺀 값', ve(e.net_after_payout_wei)]);
   return `<div id="rs-profit" style="margin-top:10px;padding:6px 10px;border:1px dashed ${RV_TONE.dim};border-radius:7px;background:#F6F7F9;font-size:12px;line-height:1.7"><div class="muted">공격자 손익 · 참고 (라벨 기준 아님)</div>${rows.map(([k, s]) => `<div><span style="color:#738091">${k}</span> <b>${s}</b></div>`).join('')}</div>`;
 }
 // 근거 8개 표 (접힘): 이름, 상태, 무엇을 보는지, 판정기 원문
@@ -119,7 +122,8 @@ function rsSuggestHtml(it) {
       + (packed ? chip(DE_GATE_ST.pending[1], pend.map(gname).join(', '), `확인 못 한 근거 ${pend.length}개`) : '')
       + (met.length ? chip(DE_GATE_ST.met[1], met.map(gname).join(', '), `충족 ${met.length}개`) : '');
   const notMet = sg.gates.filter(g => g.status === 'not_met').map(gname);
-  const sum = sg.status === 'not_sandwich' ? `<b>이유</b>: ${esc(notMet.join(', '))} 미충족` : sg.status === 'sandwich_unprofitable' ? '모양은 맞고, 공격자가 손해를 봤습니다' : '';
+  const sum = sg.status === 'not_sandwich' ? `<b>이유</b>: ${esc(notMet.join(', '))} 미충족` : sg.status === 'sandwich_unprofitable' ? '모양은 맞고, 공격자가 손해를 봤습니다'
+    : sg.status === 'sandwich_profit_unknown' ? '모양은 맞고, 공격자 손익은 계산하지 못했습니다' : '';
   return `<section class="pn" style="margin-top:16px" id="rv-suggest" aria-label="판정기의 제안"><div class="pn-b" style="padding-top:14px">
     <div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px"><b style="font-size:17px">${hold ? '제안 없음' : `제안: ${esc(name)}`}</b>${hold ? '<span class="muted" style="font-size:12.5px">판정기가 판단하지 못한 후보입니다</span>' : sum ? `<span style="font-size:13.5px;color:var(--ink2)">${sum}</span>` : ''}</div>
     ${hold ? '<div style="height:10px"></div>' : `<div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0 10px" aria-label="근거 8개"><span class="muted" style="font-size:12px">근거</span>${chips}</div>`}

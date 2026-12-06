@@ -475,6 +475,7 @@ CHAT_SW_GATE = {"closed_round_trip": "앞에서 산 만큼 되팖", "victim_same
                 "profit_after_gas": "가스 뺀 이익", "ordering_feasible": "끼어들 수 있는 순서"}
 CHAT_SW_ST = {"met": "충족", "pending": "확인 대기", "not_met": "미충족"}
 CHAT_SW_STATUS = {"sandwich_validated": "샌드위치", "sandwich_unprofitable": "샌드위치 + 공격자 손해 (모양은 맞음)",
+                  "sandwich_profit_unknown": "샌드위치 (손익 계산 못 함, 모양은 맞음)",
                   "hold": "제안 없음 (판정기가 판단하지 못함)", "not_sandwich": "샌드위치 아님"}
 CHAT_SW_ROLE = {"front": "앞 거래 (공격자)", "victim": "피해자", "back": "뒤 거래 (공격자)"}
 _chat_data = []
@@ -668,7 +669,8 @@ def chat_sandwich_summary(it, tokens):
     v = lambda raw: "모름" if raw is None else (amt(raw, t) if t else f"{raw} (원시 단위, 토큰 확인 못 함)")
     lines += ["", "손익 (참고, 라벨 기준 아님. 시작 토큰 기준): "
               f"같은 토큰 순증가 {v(pf['gain_raw'])} · 가스비 {'모름' if pf.get('gas_wei') is None else chat_units(pf['gas_wei'], 18) + ' ETH'}"
-              f" · 가스 뺀 값 {v(pf.get('net_raw'))} · 밖으로 보낸 ETH 까지 뺀 값 {v(pf.get('net_after_payout_raw'))}"]
+              f" · 가스 뺀 값 {v(pf.get('net_raw'))} · 밖으로 보낸 ETH 까지 뺀 값 {v(pf.get('net_after_payout_raw'))}"
+              + (f" · ETH 로 환산한 가스 뺀 값 {chat_units(pf['eth']['net_wei'], 18)} ETH ({pf['eth']['basis']})" if pf.get("eth") else "")]
     return "\n".join(lines)
 
 

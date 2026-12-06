@@ -20,7 +20,7 @@ gates and a status, like direct_evidence (arbitrage) and liquidation:
   closed_round_trip, victim_same_direction, attacker_identity, victim_distinct, swap_decoding, same_token_gain,
   profit_after_gas, ordering_feasible
 
-  -> sandwich_validated / sandwich_unprofitable / hold / not_sandwich
+  -> sandwich_validated / sandwich_unprofitable / hold / not_sandwich (v4 adds sandwich_profit_unknown)
 
 A gate that cannot be checked from the cached receipts is `pending`, never `met`. The v3 additions are rules
 (V3_RULES) that can be switched off (--disable-rules); with all of them off the statuses repeat sandwich-v2's counts
@@ -29,8 +29,15 @@ A gate that cannot be checked from the cached receipts is `pending`, never `met`
 sandwich-v4 changes one gate: closed_round_trip is met when the Y sold back is within LOOSE_TOLERANCE (+/-10%) of the
 Y bought, not only within CLOSURE_TOLERANCE (1e-4); its detail tells an exact round trip (the professional-bot shape,
 reference only) from the % difference. A label judges a sandwich by shape and order; 1e-4 came from the gap of one
-Ethereum hour of professional bots. The rule loose_closure (V4_RULES) switches it off: --disable-rules L repeats v3,
---disable-rules all still repeats v2.
+Ethereum hour of professional bots. The rule loose_closure (V4_RULES) switches it off.
+
+sandwich-v4 rule token_gain_eth: a gain in a token whose pool has no ETH/WETH leg (gas not converted at the front's rate)
+is priced in ETH like direct_evidence prices tokens, when the Transfer logs confirm the gain: the chain's reference stable
+by a reference pool's slot0 at the previous block, another token through the front transaction's own swaps to WETH or
+that stable; then gas (and measured payout) is subtracted in wei. No path and no reference: profit_after_gas pending.
+sandwich-v4 rule profit_unknown: every shape gate met but neither validated nor unprofitable (only profit-side gates
+undecided) -> sandwich_profit_unknown instead of hold; hold stays for an undecided shape gate.
+--disable-rules L,T,U (every v4 rule off) repeats v3, --disable-rules all still repeats v2.
 
 Swap decoding reuses direct_evidence (classify_logs, decode_any_swap, decode_vault_swap). Detection needs only
 direction inside one market, so it runs on placeholder tokens ("token0"/"token1"); real tokens are read
@@ -45,7 +52,7 @@ Usage:
   RADIUS_ENV_FILE=/path/to/.env python3 data-pipeline/sandwich.py --root <radius-data>
   python3 data-pipeline/sandwich.py --root <radius-data> --offline [--only base_1h eth_1h]
   python3 data-pipeline/sandwich.py --root <radius-data> --offline --out <radius-data>/sandwich/v4
-  python3 data-pipeline/sandwich.py --root <radius-data> --offline --out <radius-data>/sandwich/v3 --disable-rules L \
+  python3 data-pipeline/sandwich.py --root <radius-data> --offline --out <radius-data>/sandwich/v3 --disable-rules L,T,U \
       --review-candidates <radius-data>/sandwich/review_candidates_v3.json   # sandwich-v3
   ... --disable-rules all   # v3 and v4 rules off: sandwich-v2 counts
 Results contain full addresses and stay outside the repository (<radius-data>/sandwich/).
@@ -63,9 +70,10 @@ import urllib.request
 from pathlib import Path
 
 from pipeline import digest, encoded, integer, now, write_json
-from direct_evidence import (PUBLIC_ROUTERS, V4_POSITION_MANAGER, VAULT_SWAP_KINDS, WETH, WETH_DEPOSIT,
-                             WETH_WITHDRAWAL, ZERO, CacheMiss, RPCError, Source, Verifier, address_topic,
-                             classify_logs, decode_any_swap, decode_vault_swap, env_key, find_cycles, gate, net_deltas)
+from direct_evidence import (ETH_USDC_POOL, PUBLIC_ROUTERS, SLOT0, UNIV3_FACTORY, USDC, V4_POSITION_MANAGER,
+                             VAULT_SWAP_KINDS, WETH, WETH_DEPOSIT, WETH_WITHDRAWAL, ZERO, CacheMiss, RPCError, Source,
+                             Verifier, address_topic, classify_logs, decode_any_swap, decode_vault_swap, env_key,
+                             find_cycles, gate, net_deltas, swap_path)
 from evaluate_answer_set import wilson
 from verify_atomic import decimal, words
 from verify_pokt import keccak256
@@ -89,7 +97,8 @@ NULL_ROUNDS, NULL_SEED = 10, 20261114
 # sandwich-v3/v4 gates and statuses (docs/SPEC.md 2.17, reports/SANDWICH.md 11, 12).
 GATE_ORDER = ("closed_round_trip", "victim_same_direction", "attacker_identity", "victim_distinct", "swap_decoding",
               "same_token_gain", "profit_after_gas", "ordering_feasible")
-STATUSES = ("sandwich_validated", "sandwich_unprofitable", "hold", "not_sandwich")
+STATUSES = ("sandwich_validated", "sandwich_unprofitable", "sandwich_profit_unknown", "hold", "not_sandwich")
+PROFIT_UNKNOWN = "sandwich_profit_unknown"  # v4 rule profit_unknown only
 # The shape of a sandwich: one of these not_met settles not_sandwich.
 SHAPE_GATES = ("closed_round_trip", "victim_same_direction", "attacker_identity", "victim_distinct", "ordering_feasible")
 # v3 rules, each switchable by name or letter. A gate rule off: the decision does not read that gate (v2 had no such
@@ -98,8 +107,11 @@ SHAPE_GATES = ("closed_round_trip", "victim_same_direction", "attacker_identity"
 V3_RULES = {"N": "near_closure_pending", "I": "attacker_identity", "V": "victim_distinct", "D": "swap_decoding",
             "P": "profit_after_gas", "O": "ordering_feasible"}
 ALL_V3_RULES = frozenset(V3_RULES.values())
-# v4 rule. loose_closure off: closed_round_trip as in v3 (met within CLOSURE_TOLERANCE, the near band pending).
-V4_RULES = {"L": "loose_closure"}
+# v4 rules. loose_closure off: closed_round_trip as in v3 (met within CLOSURE_TOLERANCE, the near band pending).
+# token_gain_eth off: a gain whose pool has no ETH leg is not priced (profit_after_gas pending, as v3).
+# profit_unknown off: every shape gate met with a profit-side gate undecided is hold (as v3).
+V4_RULES = {"L": "loose_closure", "T": "token_gain_eth", "U": "profit_unknown"}
+ALL_V4_RULES = frozenset(V4_RULES.values())
 RULES = {**V3_RULES, **V4_RULES}
 ALL_RULES = frozenset(RULES.values())
 # A non-router contract shared by front and back is an attacker identity only when few EOAs call it: the bot of the
@@ -110,6 +122,16 @@ MAX_BOT_SENDERS = 20
 # priority fee inside a Flashblock, so its segment boundaries are not trusted (ordering_feasible pending).
 BASE_FLASHBLOCKS = 10
 REVIEW_SEED = 20261206
+# Rule token_gain_eth: the stable each chain already has an ETH reference for, priced at the reference pool's slot0 at
+# the previous block (marginal, fee excluded), the pool identity checked once through the Uniswap V3 factory. Base: the
+# WETH/USDC 0.05% pool of direct_evidence.reference_price; Ethereum: the WETH/USDT 0.05% pool of markets.json
+# (eth:weth-usdt:univ3, "conversion only"). Other stables (e.g. USDC on Ethereum) have no reference here.
+REFERENCES = {
+    "base": dict(stable=USDC, symbol="USDC", pool=ETH_USDC_POOL, factory=UNIV3_FACTORY, fee=500),
+    "eth": dict(stable="0xdac17f958d2ee523a2206206994597c13d831ec7", symbol="USDT",
+                pool="0x11b815efb8f581194ae79006d24e0d814b7697f6",
+                factory="0x1f98431c8ad98523631ae4a59f267346ea31f984", fee=500),
+}
 
 CHAINS = {
     "base": dict(endpoint="alchemy:base-mainnet", host="base-mainnet", weth=WETH, block_seconds=2,
@@ -457,6 +479,46 @@ def eth_payout(m, delta, flow, weth, legs_only=True):
     return expected - (flow["kept_wei"] + delta["weth_change"])
 
 
+def price_gain(m, gain, front_swaps, weth, ref=None, stable_rate=None, block=None):
+    """Rule token_gain_eth (pure): the same-token gain of a triple whose pool has no ETH/WETH leg (m["net_raw"] None)
+    in wei, then gas and the measured payout subtracted in wei. Rate (wei per raw base token), as direct_evidence prices
+    a token: the base token is the chain's reference stable (ref) -> stable_rate(); else the shortest chain of the front
+    transaction's own decoded swaps (front_swaps, real tokens: the market before the victim) from the base token to WETH,
+    or to the reference stable and then stable_rate() (direct_evidence.swap_path, each swap at its own execution rate).
+    stable_rate() -> wei per raw stable from the reference pool at block - 1, None if its identity check failed (it may
+    raise CacheMiss). Returns dict(wei_per_raw, basis, source, gain_wei, gas_wei, net_wei[, payout_wei,
+    net_after_payout_wei]) or dict(reason) when there is no rate."""
+    base, stable = m["base_token"], ref["stable"] if ref else None
+    if base == stable:
+        target, rate, legs = stable, Fraction(1), []
+    else:
+        found = swap_path(base, cycle_view_for(front_swaps, weth), {weth} | ({stable} if stable else set()))
+        if found is None:
+            return dict(reason="no swap of the front transaction leads from the base token to WETH"
+                               + (f" or {ref['symbol']}" if ref else "") + "; no reference price for it")
+        target, rate, legs = found
+    source = dict(front_log_indices=legs, to=target)
+    path = f"front transaction's own swaps to {'WETH' if target == weth else ref['symbol']} (log {legs}), execution rate"
+    if target == stable:
+        per = stable_rate()
+        if per is None:
+            return dict(reason=f"reference pool for {ref['symbol']} failed its identity check")
+        rate *= per
+        source.update(reference_pool=ref["pool"], reference_block=block - 1, wei_per_stable=decimal(per))
+        ref_basis = (f"{ref['symbol']} by Uniswap V3 WETH/{ref['symbol']} {ref['fee'] / 10_000:g}% slot0 at previous block "
+                     "(marginal, fee excluded)")
+        basis = ref_basis if not legs else path + "; then " + ref_basis
+    else:
+        basis = path
+    gas, gain_wei = int(m["gas_wei"]), gain * rate
+    out = dict(wei_per_raw=decimal(rate), basis=basis, source=source, gain_wei=decimal(gain_wei), gas_wei=str(gas),
+               net_wei=decimal(gain_wei - gas))
+    if m.get("payout_wei") is not None:
+        payout = int(m["payout_wei"])
+        out.update(payout_wei=str(payout), net_after_payout_wei=decimal(gain_wei - gas - max(payout, 0)))
+    return out
+
+
 def swap_view(s):
     return dict(tx=s["tx"], tx_index=s["tx_index"], log_index=s["log_index"], eoa=s["eoa"], contract=s["contract"],
                 token_in=s["token_in"], token_out=s["token_out"], amount_in=str(s["amount_in"]),
@@ -470,8 +532,13 @@ def ratio(k, n):
 # ------------------------------------------------------------------ sandwich-v3/v4: gates and status (pure)
 
 def version(rules):
-    """Version label of a run with these rules enabled: v4 with loose_closure, v3 with other rules only, else v2."""
-    return VERSION if "loose_closure" in rules else V3_VERSION if rules else V2_VERSION
+    """Version label of a run with these rules enabled: v4 with a v4 rule, v3 with v3 rules only, else v2."""
+    return VERSION if set(rules) & ALL_V4_RULES else V3_VERSION if rules else V2_VERSION
+
+
+def status_names(rules):
+    """Statuses a run with these rules can give (sandwich_profit_unknown only with the rule profit_unknown)."""
+    return tuple(s for s in STATUSES if s != PROFIT_UNKNOWN or "profit_unknown" in rules)
 
 
 def enabled_rules(disabled=()):
@@ -529,16 +596,29 @@ def victim_problems(c, senders):
     return out
 
 
-def profit_gate(c):
-    """Gain minus gas, and minus ETH that left the attacker group when that can be measured (payout_check)."""
+def profit_gate(c, rules=ALL_RULES):
+    """Gain minus gas, and minus ETH that left the attacker group when that can be measured (payout_check). Gas not
+    converted (no ETH leg): with the rule token_gain_eth the gain priced in ETH (c["gain_eth"], price_gain), else
+    pending."""
     gain, m = int(c["gain"]), c["money"]
     if gain <= 0:
         return gate("not_met", f"same-token gain {gain} <= 0 before gas")
     if m is None:
         return gate("pending", "real tokens not read" + (" (offline cache miss)" if c["offline_cache_misses"] else ""))
-    if m["net_raw"] is None:
-        return gate("pending", "gas not converted: " + m["gas_basis"])
     check = c["payout_check"]
+    if m["net_raw"] is None:
+        p = c.get("gain_eth") if "token_gain_eth" in rules else None
+        if not p or "net_wei" not in p:
+            return gate("pending", "gas not converted: " + m["gas_basis"] + (f"; gain not priced in ETH: {p['reason']}"
+                                                                              if p else ""))
+        head = f"gain {m['gain_raw']} x {p['wei_per_raw']} wei = {p['gain_wei']} wei ({p['basis']}) - gas {p['gas_wei']}"
+        if check == "measured":
+            net = Fraction(p["net_after_payout_wei"])
+            return gate("met" if net > 0 else "not_met", f"{head} - payout {p['payout_wei']} = {p['net_after_payout_wei']} (wei)")
+        if check == "cache_miss":
+            return gate("pending", f"{head} = {p['net_wei']} (wei); ETH that left the group not read (offline cache miss)")
+        return gate("met" if Fraction(p["net_wei"]) > 0 else "not_met",
+                    f"{head} = {p['net_wei']} (wei); payout not measurable: {check}")
     if check == "measured":
         net = Fraction(m["net_after_payout_raw"])
         return gate("met" if net > 0 else "not_met",
@@ -631,17 +711,19 @@ def candidate_gates(c, chain, senders, rules=ALL_RULES):
         gate("pending", "real tokens not read" + (" (offline cache miss)" if c["offline_cache_misses"] else "")))
     gain = int(c["gain"])
     g["same_token_gain"] = gate("met" if gain > 0 else "not_met", f"back received - front paid = {gain} (base token)")
-    g["profit_after_gas"] = profit_gate(c)
+    g["profit_after_gas"] = profit_gate(c, rules)
     g["ordering_feasible"] = ordering_gate(c, chain)
     return {k: g[k] for k in GATE_ORDER}
 
 
 def decide(gates, rules=ALL_RULES):
     """not_sandwich when a shape gate is not_met; all read gates met -> sandwich_validated; every shape gate met, the
-    decoding confirmed, and a loss (no gain, or no profit after gas) -> sandwich_unprofitable; otherwise hold.
+    decoding confirmed, and a loss (no gain, or no profit after gas) -> sandwich_unprofitable; every shape gate met
+    otherwise (only a profit-side gate undecided) -> sandwich_profit_unknown with the v4 rule profit_unknown, hold
+    without it; otherwise (a shape gate pending) hold.
     The decision reads closed_round_trip, victim_same_direction and same_token_gain always (v2), the other gates
     only when their v3 rule is on; with no rules this is v2: strict & gain > 0 / strict & no gain / not closed.
-    loose_closure acts on the closed_round_trip gate itself (closure_gate); decide_as re-reads it for other rules."""
+    loose_closure and token_gain_eth act on gates (closure_gate, profit_gate); decide_as re-reads them for other rules."""
     s = {k: gates[k]["status"] for k in GATE_ORDER}
     if "near_closure_pending" not in rules and s["closed_round_trip"] == "pending":
         s["closed_round_trip"] = "not_met"
@@ -652,14 +734,19 @@ def decide(gates, rules=ALL_RULES):
     if all(s[k] == "met" for k in read):
         return "sandwich_validated"
     loss = s["same_token_gain"] == "not_met" or ("profit_after_gas" in read and s["profit_after_gas"] == "not_met")
-    if loss and all(s[k] == "met" for k in shape) and ("swap_decoding" not in read or s["swap_decoding"] == "met"):
-        return "sandwich_unprofitable"
+    if all(s[k] == "met" for k in shape):
+        if loss and ("swap_decoding" not in read or s["swap_decoding"] == "met"):
+            return "sandwich_unprofitable"
+        if "profit_unknown" in rules:
+            return PROFIT_UNKNOWN
     return "hold"
 
 
 def decide_as(c, rules):
-    """Status of a judged candidate under `rules`, its closed_round_trip gate re-read for them (v4 gates -> v3, v2)."""
-    return decide(dict(c["gates"], closed_round_trip=closure_gate(c, rules)), rules)
+    """Status of a judged candidate under `rules`, its closed_round_trip and profit_after_gas gates re-read for them
+    (v4 gates -> v3, v2)."""
+    return decide(dict(c["gates"], closed_round_trip=closure_gate(c, rules), profit_after_gas=profit_gate(c, rules)),
+                  rules)
 
 
 def judge(candidates, chain, senders, rules=ALL_RULES):
@@ -675,7 +762,7 @@ def verifier_summary(candidates, rules):
     """Status and gate counts of the candidates; the same candidates decided with no v3/v4 rule (v2 counts)."""
     def statuses(rows, rs):
         n = Counter(decide_as(r, rs) for r in rows)
-        return {s: n.get(s, 0) for s in STATUSES}
+        return {s: n.get(s, 0) for s in status_names(rs)}
     bands = ("strict", "near", "loose")
     return dict(
         rules=sorted(rules), candidates=len(candidates),
@@ -738,6 +825,43 @@ def real_swaps(verifier, receipt):
     swaps, _ = verifier.decode_swaps(classified)
     vault, _ = verifier.decode_vault_swaps(classified)
     return {s["log_index"]: s for s in swaps + vault}
+
+
+def reference_rate(src, ref, weth, block, to_block, checked):
+    """Wei per raw unit of ref["stable"]: ref["pool"]'s slot0 at block - 1 (marginal, fee excluded), once the pool is
+    confirmed (per run, in `checked`) as the Uniswap V3 factory's (WETH, stable, fee) pool at to_block
+    (direct_evidence.reference_price); None if it is not."""
+    pool = ref["pool"]
+    if pool not in checked:
+        data = "0x1698ee82" + weth[2:].zfill(64) + ref["stable"][2:].zfill(64) + f"{ref['fee']:064x}"
+        found = src.call("eth_call", [dict(to=ref["factory"], data=data), hex(to_block)])
+        checked[pool] = "0x" + found[-40:] == pool
+    if not checked[pool]:
+        return None
+    sqrt = words(src.call("eth_call", [dict(to=pool, data=SLOT0), hex(block - 1)]))[0]
+    per0 = Fraction(sqrt * sqrt, 2**192)  # token1 raw per token0 raw (Uniswap orders token0 < token1)
+    return 1 / per0 if int(weth, 16) < int(ref["stable"], 16) else per0
+
+
+def gain_eth(src, verifier, c, front_receipt, chain, to_block, checked):
+    """Rule token_gain_eth for one candidate: None unless its gain > 0 and gas was not converted (no ETH leg), else
+    price_gain over the front transaction's real swaps and the chain's REFERENCES entry. Only a gain the Transfer logs
+    confirm (swap_decoding met) is priced: otherwise the base-token gain itself is unconfirmed (e.g. a round trip that
+    returns through another pool, Ethereum block 26,001,408) and no status can use it. An offline cache miss is added
+    to the candidate's offline_cache_misses and leaves dict(reason)."""
+    m = c["money"]
+    if m is None or m["net_raw"] is not None or int(c["gain"]) <= 0:
+        return None
+    if not c["transfer_matches_swaps"]:
+        return dict(reason="base-token gain not confirmed by the Transfer logs (swap_decoding not met)")
+    weth, ref = CHAINS[chain]["weth"], REFERENCES.get(chain)
+    try:
+        swaps = list(real_swaps(verifier, front_receipt).values())
+        return price_gain(m, int(c["gain"]), swaps, weth, ref,
+                          lambda: reference_rate(src, ref, weth, c["block"], to_block, checked), c["block"])
+    except CacheMiss as miss:
+        c["offline_cache_misses"].append(dict(method=miss.method, params=miss.params))
+        return dict(reason="offline cache miss: " + miss.method)
 
 
 def with_real(s, real):
@@ -871,6 +995,7 @@ def run_blocks(src, chain, blocks, to_block, progress=print, workers=1, rules=AL
     cfg = CHAINS[chain]
     weth = cfg["weth"]
     verifier = ChainVerifier(src, to_block, cfg["position_manager"])
+    checked = {}  # reference pool identity (rule token_gain_eth), read once per run
     prefetch(src, blocks, workers, progress)
     all_swaps, stats, sandwiches, loose, backruns, candidates = [], Counter(), [], [], [], []
     for n, block in enumerate(blocks):
@@ -899,8 +1024,11 @@ def run_blocks(src, chain, blocks, to_block, progress=print, workers=1, rules=AL
             else:
                 record, extra = triple_record(src, verifier, t, by_tx, receipts, segs, chain, strict=False)
                 triples[leg_key(t)] = [t, record, extra, {"loose"}]
-        candidates.extend(candidate_facts(t, record, extra, found_by, by_tx, segs)
-                          for t, record, extra, found_by in triples.values())
+        for t, record, extra, found_by in triples.values():
+            c = candidate_facts(t, record, extra, found_by, by_tx, segs)
+            if "token_gain_eth" in rules:
+                c["gain_eth"] = gain_eth(src, verifier, c, by_tx[t["front"]["tx"]], chain, to_block, checked)
+            candidates.append(c)
         backs = {t["back"]["tx"] for t in found}
         for p in find_backruns(swaps, skip_backs=backs):
             real = real_swaps(verifier, by_tx[p["backrun"]["tx"]])
@@ -1112,7 +1240,8 @@ def review_candidates(results, plan=REVIEW_PLAN, seed=REVIEW_SEED):
             suggestions=dict(Counter(c["status"] for c in take)))
     return dict(version=next((r["version"] for r in results.values() if "version" in r), VERSION), generated_at=now(),
                 seed=seed, plan=plan, composition=composition,
-                total=len(picked), gates=list(GATE_ORDER), statuses=list(STATUSES),
+                total=len(picked), gates=list(GATE_ORDER),
+                statuses=list(status_names(set().union(*(r.get("rules", ALL_RULES) for r in results.values())))),
                 note="Verifier suggestions from receipts, not labels. Fill `label` (sandwich / not_sandwich / unsure) "
                      "and `label_note` by hand.",
                 candidates=picked)

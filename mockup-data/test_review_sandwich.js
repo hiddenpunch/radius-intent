@@ -78,13 +78,13 @@ const items = sandwich.items, byStatus = st => items.find(x => x.suggestion.stat
   assert(Math.abs(Number(e.closure) - 1) <= 1e-4 && ht.includes('앞에서 산 양과 되판 양 차이: ') && ht.includes('(정확히 되팖) · 참고 (라벨 기준 아님)'));
   assert(ht.includes('차이 10% 안') && !ht.includes('1만분의 1'));
 
-  // sandwich-v4: 되판 양이 1.8% 달라도 되팖 근거는 충족. 다른 근거가 판단 불가면 제안 없음 (S02, 이더리움)
+  // sandwich-v4: 되판 양이 1.8% 달라도 되팖 근거는 충족. 모양은 모두 충족이고 스왑 해석 확인만 판단 불가라 손익 계산 못 함 (S02, 이더리움)
   const s02 = items.find(x => x.n === 'S02');
   assert.equal(sandwich.verifier, 'sandwich-v4');
   assert.equal(s02.suggestion.gates.find(g => g.id === 'closed_round_trip').status, 'met');
   run(`renderReviewSandwich('S02')`);
   ht = text(main.innerHTML);
-  assert(ht.includes('앞에서 산 양과 되판 양 차이: 1.8% · 참고 (라벨 기준 아님)') && !ht.includes('정확히 되팖') && ht.includes('제안 없음'));
+  assert(ht.includes('앞에서 산 양과 되판 양 차이: 1.8% · 참고 (라벨 기준 아님)') && !ht.includes('정확히 되팖') && ht.includes('제안: 샌드위치 (손익 계산 못 함)'));
   for (const w of ['정답', '정밀도', '정확도']) assert(!ht.includes(w), w);
   assert.equal(run(`rsClosureText({ closure: '1.0001' })`), '0.01% 이하 (정확히 되팖)');
   assert.equal(run(`rsClosureText({ closure: '1' })`), '0% (정확히 되팖)');
@@ -96,6 +96,23 @@ const items = sandwich.items, byStatus = st => items.find(x => x.suggestion.stat
   assert(text(main.innerHTML).includes('제안: 샌드위치 + 공격자 손해') && text(main.innerHTML).includes('모양은 맞고'));
   run(`renderReviewSandwich('${byStatus('hold').n}')`);
   assert(text(main.innerHTML).includes('제안 없음') && text(main.innerHTML).includes('판정기가 판단하지 못한 후보입니다'));
+  // 모양은 모두 충족, 손익 근거만 판단 불가: 샌드위치 (손익 계산 못 함). 보류(제안 없음)는 모양 근거가 판단 불가인 건만
+  assert(sandwich.statuses.includes('sandwich_profit_unknown'));
+  const pu = byStatus('sandwich_profit_unknown');
+  run(`renderReviewSandwich('${pu.n}')`);
+  ht = text(main.innerHTML);
+  assert(ht.includes('제안: 샌드위치 (손익 계산 못 함)') && ht.includes('모양은 맞고, 공격자 손익은 계산하지 못했습니다') && !ht.includes('제안 없음'));
+  const SHAPE = ['closed_round_trip', 'victim_same_direction', 'attacker_identity', 'victim_distinct', 'ordering_feasible'];
+  for (const x of items) {
+    const shapeMet = x.suggestion.gates.filter(g => SHAPE.includes(g.id)).every(g => g.status === 'met');
+    if (x.suggestion.status === 'sandwich_profit_unknown') assert(shapeMet, x.n);
+    if (x.suggestion.status === 'hold') assert(!shapeMet, x.n);
+  }
+  // 풀에 ETH 가 없는 건: 시작 토큰을 ETH 로 환산해 가스 뺀 값을 ETH 로 보인다 (환산 근거는 title)
+  const pe = items.find(x => x.profit.eth && x.profit.net_raw == null);
+  run(`renderReviewSandwich('${pe.n}')`);
+  ht = text(main.innerHTML);
+  assert(ht.includes('(ETH 로 환산)') && main.innerHTML.includes(`title="${t.ctx.esc(pe.profit.eth.basis)}"`), pe.n);
   run(`renderReviewSandwich('${byStatus('not_sandwich').n}')`);
   assert(text(main.innerHTML).includes('제안: 샌드위치 아님') && text(main.innerHTML).includes('이유'));
 
