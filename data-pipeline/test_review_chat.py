@@ -288,6 +288,32 @@ print(json.dumps({{"type": "result", "subtype": "success", "is_error": False, "r
         server.CHAT_TIMEOUT = 1
         self.assertEqual(self.ask({"id": "RV089", "question": "SLEEP_PLEASE"})[0], 504)
 
+    def test_sandwich_item_uses_its_own_data_and_criterion(self):
+        """샌드위치 건(SW###): 서버 쪽 review_sandwich.json 의 그 건 요약과 샌드위치 기준 시스템 프롬프트로 부른다."""
+        sw = {it["id"]: it for it in json.loads((ROOT / "mockup-data" / "review_sandwich.json").read_text(encoding="utf-8"))["items"]}
+        calls = []
+
+        def ask(prompt, system=None):
+            calls.append((prompt, system))
+            return "샌드위치 답"
+        server.chat_cli_ask = ask
+        self.on()
+        it = sw["SW001"]
+        code, res = self.ask({"id": "SW001", "question": "앞뒤가 붙어 있나요?", "history": [{"q": "전", "a": "답"}]})
+        self.assertEqual((code, res), (200, {"answer": "샌드위치 답"}))
+        prompt, system = calls[0]
+        self.assertEqual(system, server.CHAT_SYSTEM_SANDWICH)
+        self.assertIn("돈을 벌었는지는 기준이 아닙니다", system)
+        for want in ("샌드위치 후보 SW001", it["legs"][0]["tx"], it["legs"][-1]["tx"], "앞 거래 (공격자)", "피해자 1", "뒤 거래 (공격자)",
+                     "판정기 제안: 샌드위치", "근거 8개", "라벨 기준 아님", "앞뒤가 붙어 있나요?", "질문: 전"):
+            self.assertIn(want, prompt)
+        self.assertEqual(self.ask({"id": "SW999", "question": "?"})[0], 404)
+        self.assertEqual(len(calls), 1)
+        base = next(x for x in sw.values() if x["chain"] == "base")
+        self.assertEqual(self.ask({"id": base["id"], "question": "조각은?"})[0], 200)
+        self.assertIn("추정 Flashblock 조각", calls[-1][0])
+        self.assertEqual(server.chat_argv(server.CHAT_SYSTEM_SANDWICH)[server.chat_argv().index("--system-prompt") + 1], server.CHAT_SYSTEM_SANDWICH)
+
 
 if __name__ == "__main__":
     unittest.main()

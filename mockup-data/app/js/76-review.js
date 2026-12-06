@@ -373,6 +373,7 @@ function rvSavedProbe() {
   fetch('/api/review/saved').then(r => r.status === 200 ? r.json() : null).then(j => {
     if (!j || !j.items || typeof j.items !== 'object') return;
     rvSaved = { ...j.items, ...(rvSaved || {}) };
+    if (renderReview.away) return;   // 그사이 샌드위치 묶음(77-review-sandwich.js)으로 옮겼으면 다시 그리지 않는다
     const n = renderReview.cur, it = n && RV_VIS.find(x => x.n === n), s = rvLoad();
     if (!it) { const w = $('#rv-who'); if (w && typeof w.value === 'string' && w.value.trim() !== s.name) { s.name = w.value.trim(); rvKeep(s); } return renderReview(null); }
     if (rvSrvRec(it) && !s.done[it.tx]) return renderReview(n);   // 입력 폼이 있던 건: 서버에 저장된 경우에만 다시 그린다
@@ -448,11 +449,13 @@ function rvServerText(srv) {
     : srv.enabled ? `서버 저장 켜짐 · 오늘(UTC) ${nf(srv.used)}/${nf(srv.limit)}건 · 기준 ${srv.guide_version}`
     : '이 서버는 검토 라벨 저장이 꺼져 있습니다(토큰 미설정).';
 }
+// 묶음 탭 (샌드위치 자료 D.reviewSandwich 가 있을 때만): 아비트라지 / 샌드위치. cur 는 지금 경로('review' 또는 'review/sandwich')
+const rvTabsHtml = cur => D.reviewSandwich ? `<div class="filters" style="margin:16px 0 0"><div class="grp" role="tablist" aria-label="검토 묶음">${[['review', `아비트라지 ${nf(RV_VIS.length)}건`], ['review/sandwich', `샌드위치 ${nf(D.reviewSandwich.items.length)}건`]].map(([h, t]) => `<button type="button" role="tab" data-tab="#/${h}"${h === cur ? ' class="on" aria-selected="true"' : ''}>${t}</button>`).join('')}</div></div>` : '';
 // 사용 순서 1번: 열린 모드(토큰 없이 저장)이면 이름만
 const rvStep1 = srv => srv && srv.open ? '이름을 적습니다.' : '이름을 적고, 받은 검토 토큰이 있으면 넣습니다 (토큰은 창을 닫으면 지워집니다).';
 function rvListHtml(s) {
   const done = RV_VIS.filter(it => rvIsSaved(it, s)).length;
-  return `<div class="ahead"><div class="aid"><span class="dotic" style="width:48px;height:48px;border-radius:12px;font-size:20px;background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)">${icGrid}</span><div><h1>검토 · 라벨 남기기</h1><div class="sub">${esc(RV.sampling.population)}에서 고른 거래 ${nf(RV_VIS.length)}건 · 거래마다 프로그램의 제안을 보여 주고, 사람이 원문으로 확인합니다</div></div></div><div><span class="tag pending">${nf(done)}/${nf(RV_VIS.length)} 저장</span></div></div>
+  return `<div class="ahead"><div class="aid"><span class="dotic" style="width:48px;height:48px;border-radius:12px;font-size:20px;background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)">${icGrid}</span><div><h1>검토 · 라벨 남기기</h1><div class="sub">${esc(RV.sampling.population)}에서 고른 거래 ${nf(RV_VIS.length)}건 · 거래마다 프로그램의 제안을 보여 주고, 사람이 원문으로 확인합니다</div></div></div><div><span class="tag pending">${nf(done)}/${nf(RV_VIS.length)} 저장</span></div></div>${rvTabsHtml('review')}
   <section class="pn" style="margin-top:16px"><div class="pn-h"><h3>사용 순서</h3><p>한 건에 5~10분</p></div><div class="pn-b"><ol style="margin:0;padding-left:18px;font-size:13.5px;line-height:1.7">
     <li id="rv-step1">${rvStep1(rvServer)}</li>
     <li>거래를 열어 맨 위의 <b>프로그램의 제안</b>과 그래프를 보고, 필요하면 아래 접힌 표와 Basescan 원문으로 확인합니다.</li>
@@ -506,12 +509,13 @@ function rvSend(it) {
 
 function renderReview(n) {
   const it = n && RV_VIS.find(x => x.n === n), s = rvLoad();
-  renderReview.cur = n;
+  renderReview.cur = n; renderReview.away = false;
   document.title = (it ? `${it.n} 검토` : '검토 · 라벨 남기기') + ' · Intent';
   $('#main').innerHTML = it ? rvItemHtml(it, s) : rvListHtml(s);
   rvSavedProbe();
   if (!it) {
     $$('#main tr.row[data-href]').forEach(tr => tr.addEventListener('click', () => { location.hash = tr.dataset.href.slice(1); }));
+    $$('#main [data-tab]').forEach(b => b.addEventListener('click', () => { location.hash = b.dataset.tab.slice(1); }));
     $('#rv-who').addEventListener('change', e => { const t = rvLoad(); t.name = e.target.value.trim(); rvKeep(t); });
     $('#rv-token').addEventListener('input', e => { rvToken = e.target.value.trim(); });
     if (location.protocol !== 'file:' && typeof fetch !== 'undefined')

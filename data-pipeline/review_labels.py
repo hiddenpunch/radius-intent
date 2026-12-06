@@ -5,6 +5,10 @@ evaluate_answer_set.py --human-labels 가 이 모듈 하나의 규칙을 같이 
 
 라벨 값과 뜻은 docs/LABEL_GUIDE.md. 기준 문서가 바뀌면 GUIDE_VERSION 과 GUIDE_SHA256 을 함께 올린다
 (test_review_labels.py 가 문서의 SHA-256 을 확인한다).
+
+샌드위치 묶음(#/review/sandwich, 본문 `set: "sandwich"`)은 라벨 값·기준 문서가 따로다: docs/LABEL_GUIDE_SANDWICH.md
+(SANDWICH_GUIDE_VERSION·SANDWICH_GUIDE_SHA256). 기록에 `set` 이 붙고 청산·플래시론 표시는 늘 0 이다.
+`set` 이 없거나 "arbitrage" 인 본문은 예전과 같은 기록(키 `set` 없음)이 된다.
 """
 import csv
 import hashlib
@@ -20,6 +24,15 @@ LABELS = ("arbitrage", "not_arbitrage", "liquidation", "lp_redemption", "unclear
 # 내보내는 CSV 의 열 순서. 앞 7개는 answer_set/label_sheet.csv 와 이름이 같다.
 COLUMNS = ("id", "tx_hash", "label", "liquidation", "flash_loan", "note", "labeler",
            "reviewed_at", "guide_version", "record_id", "channel")
+# 샌드위치 묶음: 사람은 모양과 순서만 본다 (공격자 이익은 기준이 아니다)
+SANDWICH_GUIDE = ROOT / "docs" / "LABEL_GUIDE_SANDWICH.md"
+SANDWICH_GUIDE_VERSION = "sandwich-guide-v1"
+SANDWICH_GUIDE_SHA256 = "a0316e07eb3febba9343801710971ddda24d87fe15384c7b71f13a749a2e22da"
+SANDWICH_LABELS = ("sandwich", "not_sandwich", "unclear")
+SETS = ("arbitrage", "sandwich")  # 묶음. 기록에 set 이 없으면 arbitrage
+SANDWICH_ID = re.compile(r"SW\d{3}")
+# 서버 내보내기 CSV: COLUMNS 뒤에 묶음 열 (review_items.json 의 columns 는 COLUMNS 그대로)
+EXPORT_COLUMNS = COLUMNS + ("set",)
 CHANNELS = ("server", "browser")
 NOTE_MAX, NAME_MAX = 500, 40
 TX = re.compile(r"0x[0-9a-f]{64}")
@@ -37,8 +50,16 @@ def utf8_ok(text):
         return False
 
 
-def guide_sha256():
-    return hashlib.sha256(GUIDE.read_bytes()).hexdigest()
+def guide_sha256(path=GUIDE):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def set_of(record):
+    """기록·본문·CSV 행의 묶음. 없거나 빈칸이면 arbitrage, 글자가 아니면 None."""
+    v = record.get("set")
+    if v is None or v == "":
+        return "arbitrage"
+    return v.strip() if isinstance(v, str) else None
 
 
 def flag(value):
@@ -57,17 +78,22 @@ def validate(body):
     시각·기록 번호·경로(channel)는 저장하는 쪽이 붙인다."""
     if not isinstance(body, dict):
         return None, "요청 형식이 잘못됐습니다"
+    kind = set_of(body)
+    if kind not in SETS:
+        return None, "묶음은 " + ", ".join(SETS) + " 중 하나여야 합니다"
+    sandwich = kind == "sandwich"
+    labels = SANDWICH_LABELS if sandwich else LABELS
     tx = body.get("tx_hash")
     if not isinstance(tx, str) or not TX.fullmatch(tx.strip().lower()):
         return None, "거래 해시는 0x로 시작하는 64자리 16진수여야 합니다"
     item = body.get("id", "")
-    if not isinstance(item, str) or not ITEM_ID.fullmatch(item):
+    if not isinstance(item, str) or not ITEM_ID.fullmatch(item) or sandwich and not SANDWICH_ID.fullmatch(item):
         return None, "검토 번호 형식이 잘못됐습니다"
-    if body.get("label") not in LABELS:
-        return None, "라벨은 " + ", ".join(LABELS) + " 중 하나여야 합니다"
+    if body.get("label") not in labels:
+        return None, "라벨은 " + ", ".join(labels) + " 중 하나여야 합니다"
     liq, flash = flag(body.get("liquidation", 0)), flag(body.get("flash_loan", 0))
-    if liq is None or flash is None:
-        return None, "청산·플래시론 표시는 0 또는 1 이어야 합니다"
+    if liq is None or flash is None or sandwich and (liq or flash):
+        return None, "청산·플래시론 표시는 0 또는 1 이어야 합니다" + (" (샌드위치는 0)" if sandwich else "")
     note = body.get("note", "")
     if not isinstance(note, str):
         return None, "메모 형식이 잘못됐습니다"
@@ -82,10 +108,12 @@ def validate(body):
     if (not isinstance(name, str) or not name.strip() or len(name.strip()) > NAME_MAX or CONTROL.search(name)
             or "\n" in name or "\t" in name or not utf8_ok(name)):  # 화면(rvCheck)과 같이 탭·줄바꿈도 받지 않는다
         return None, f"검토자 이름은 1~{NAME_MAX}자로 적어 주세요"
-    if body.get("guide_version") != GUIDE_VERSION:
+    guide = SANDWICH_GUIDE_VERSION if sandwich else GUIDE_VERSION
+    if body.get("guide_version") != guide:
         return None, "라벨 기준 문서가 바뀌었습니다. 화면을 새로 고친 뒤 다시 저장해 주세요"
-    return dict(id=item, tx_hash=tx.strip().lower(), label=body["label"], liquidation=liq, flash_loan=flash,
-                note=note.strip(), labeler=name.strip(), guide_version=GUIDE_VERSION), None
+    rec = dict(id=item, tx_hash=tx.strip().lower(), label=body["label"], liquidation=liq, flash_loan=flash,
+               note=note.strip(), labeler=name.strip(), guide_version=guide)
+    return (dict(rec, set="sandwich") if sandwich else rec), None
 
 
 def csv_cell(value):
@@ -101,18 +129,19 @@ def plain_cell(value):
 
 
 def to_csv(records):
-    """기록 목록 -> CSV 문자열 (COLUMNS 순서, 없는 열은 빈칸)."""
+    """기록 목록 -> CSV 문자열 (EXPORT_COLUMNS 순서, 없는 열은 빈칸, 묶음 열은 set_of)."""
     out = io.StringIO()
-    w = csv.DictWriter(out, fieldnames=COLUMNS, extrasaction="ignore", lineterminator="\n")
+    w = csv.DictWriter(out, fieldnames=EXPORT_COLUMNS, extrasaction="ignore", lineterminator="\n")
     w.writeheader()
     for r in records:
-        w.writerow({c: csv_cell(r.get(c, "")) for c in COLUMNS})
+        w.writerow({c: csv_cell(set_of(r) if c == "set" else r.get(c, "")) for c in EXPORT_COLUMNS})
     return out.getvalue()
 
 
-def read_csv(path):
+def read_csv(path, review_set="arbitrage"):
     """CSV -> (올바른 기록 목록, 버린 행 [(줄 번호, 이유)]). 엑셀이 붙인 BOM 은 무시하고,
-    UTF-8 로 읽히지 않으면 엑셀 한글판 기본 저장 형식(cp949)으로 다시 읽는다."""
+    UTF-8 로 읽히지 않으면 엑셀 한글판 기본 저장 형식(cp949)으로 다시 읽는다.
+    묶음 열(set, 비면 arbitrage)이 review_set 과 다른 행은 읽지 않는다 (버린 행에도 넣지 않는다)."""
     try:
         with open(path, encoding="utf-8-sig", newline="") as f:
             text = f.read()
@@ -126,7 +155,10 @@ def read_csv(path):
             raise ValueError("사람 라벨 CSV 에 열이 없습니다: " + ", ".join(missing))
         good, bad = [], []
         for line, row in enumerate(reader, start=2):
-            body = dict(row, guide_version=row.get("guide_version") or GUIDE_VERSION,
+            if set_of(row) != review_set:
+                continue
+            body = dict(row, guide_version=row.get("guide_version") or (
+                            SANDWICH_GUIDE_VERSION if review_set == "sandwich" else GUIDE_VERSION),
                         note=plain_cell(row.get("note")), labeler=plain_cell(row.get("labeler")))
             for k in ("liquidation", "flash_loan"):
                 body[k] = (row.get(k) or "0").strip()

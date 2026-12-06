@@ -53,7 +53,7 @@ class ReviewLabelsTest(unittest.TestCase):
                 dict(rl.validate(body(tx_hash="0x" + "cd" * 32, label="arbitrage", labeler="A"))[0], reviewed_at="2026-11-14T03:00:00Z"),
                 dict(rl.validate(body(tx_hash="0x" + "cd" * 32, label="unclear", note="모름", labeler="B"))[0], reviewed_at="2026-11-14T03:00:00Z")]
         text = rl.to_csv(recs)
-        self.assertEqual(text.splitlines()[0], ",".join(rl.COLUMNS))
+        self.assertEqual(text.splitlines()[0], ",".join(rl.EXPORT_COLUMNS))   # 끝에 묶음 열(set)
         with tempfile.TemporaryDirectory() as d:
             p = pathlib.Path(d) / "h.csv"
             p.write_text("﻿" + text + "," + TX + ",nope,0,0,,A,,,,\n", encoding="utf-8")  # BOM, 잘못된 행 하나
@@ -96,6 +96,62 @@ class ReviewLabelsTest(unittest.TestCase):
             got, bad = rl.read_csv(p)
         self.assertEqual([(r["id"], r["label"], r["liquidation"]) for r in got], [("AS001", "lp_redemption", 0)])
         self.assertEqual(len(bad), 1)
+
+
+def sw(**kw):
+    b = dict(set="sandwich", id="SW001", tx_hash=TX, label="sandwich", note="", labeler="A", guide_version=rl.SANDWICH_GUIDE_VERSION)
+    b.update(kw)
+    return b
+
+
+class SandwichLabelsTest(unittest.TestCase):
+    def test_guide_is_pinned_and_plain(self):
+        # 샌드위치 기준 문서를 고치면 SANDWICH_GUIDE_VERSION 과 SANDWICH_GUIDE_SHA256 을 함께 올린다
+        text = rl.SANDWICH_GUIDE.read_text(encoding="utf-8")
+        self.assertEqual(rl.guide_sha256(rl.SANDWICH_GUIDE), rl.SANDWICH_GUIDE_SHA256)
+        self.assertEqual((rl.SANDWICH_GUIDE_VERSION, rl.SANDWICH_LABELS), ("sandwich-guide-v1", ("sandwich", "not_sandwich", "unclear")))
+        self.assertIn(rl.SANDWICH_GUIDE_VERSION, text)
+        for label in rl.SANDWICH_LABELS:
+            self.assertIn(f"`{label}`", text)
+        for word in ("정답", "정밀도", "정확도"):
+            self.assertNotIn(word, text)
+        self.assertIn("손해를 봤어도", text)     # 이익은 기준이 아니다
+        self.assertIn("Flashblock", text)
+
+    def test_validate_sandwich(self):
+        rec, err = rl.validate(sw(note=" 앞뒤 붙음 ", labeler=" 정 "))
+        self.assertIsNone(err)
+        self.assertEqual(rec, dict(id="SW001", tx_hash=TX, label="sandwich", liquidation=0, flash_loan=0, note="앞뒤 붙음", labeler="정",
+                                   guide_version=rl.SANDWICH_GUIDE_VERSION, set="sandwich"))
+        self.assertEqual(rl.validate(sw(label="not_sandwich", liquidation="0", flash_loan=False))[0]["label"], "not_sandwich")
+        self.assertEqual(rl.validate(sw(label="unclear", note="조각 모름"))[1], None)
+        # 아비트라지 본문은 예전 그대로: set 키가 없다 (set 을 arbitrage 로 줘도 같다)
+        plain = rl.validate(body())[0]
+        self.assertNotIn("set", plain)
+        self.assertEqual(rl.validate(body(set="arbitrage"))[0], plain)
+
+    def test_validate_sandwich_rejects(self):
+        for b, why in ((sw(label="arbitrage"), "라벨"), (body(label="sandwich"), "라벨"), (sw(label="liquidation"), "라벨"),
+                       (sw(guide_version=rl.GUIDE_VERSION), "기준 문서"), (body(guide_version=rl.SANDWICH_GUIDE_VERSION), "기준 문서"),
+                       (sw(id=""), "번호"), (sw(id="RV001"), "번호"), (sw(id="SW1"), "번호"), (sw(liquidation=1), "청산"),
+                       (sw(flash_loan="1"), "청산"), (sw(set="liquidation"), "묶음"), (sw(set=1), "묶음"), (sw(label="unclear"), "이유")):
+            rec, err = rl.validate(b)
+            self.assertIsNone(rec, b)
+            self.assertIn(why, err, b)
+
+    def test_csv_set_column_splits_the_sets(self):
+        recs = [dict(rl.validate(body(labeler="A"))[0], reviewed_at="2026-12-06T01:00:00Z"),
+                dict(rl.validate(sw(labeler="B"))[0], reviewed_at="2026-12-06T02:00:00Z"),
+                dict(rl.validate(sw(id="SW002", label="unclear", note="모름", labeler="C"))[0], reviewed_at="2026-12-06T03:00:00Z")]
+        text = rl.to_csv(recs)
+        self.assertEqual([l.split(",")[-1] for l in text.splitlines()], ["set", "arbitrage", "sandwich", "sandwich"])
+        with tempfile.TemporaryDirectory() as d:
+            p = pathlib.Path(d) / "all.csv"
+            p.write_text(text, encoding="utf-8")
+            arb, bad = rl.read_csv(p)                       # 기본: 아비트라지만, 샌드위치 행은 버린 행에도 넣지 않는다
+            self.assertEqual(([r["labeler"] for r in arb], bad), (["A"], []))
+            got, bad = rl.read_csv(p, review_set="sandwich")
+            self.assertEqual(([(r["id"], r["label"], r["set"]) for r in got], bad), ([("SW001", "sandwich", "sandwich"), ("SW002", "unclear", "sandwich")], []))
 
 
 if __name__ == "__main__":
