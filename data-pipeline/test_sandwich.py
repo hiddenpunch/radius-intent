@@ -917,21 +917,52 @@ def find_root():
     return None
 
 
-# The screen (#/sandwich) still shows the sandwich-v2 results; v3 is not on it yet. The v2 code's hash stays accepted
-# because v3 leaves every v2 field of a run unchanged (V3Results.test_keeps_v2_fields, on the four runs).
-SCREEN_V2_CODE = "0c83e82ba8d325f6781fd2593c411bf070659bfd9c50c7da62ceae079943f855"
-
-
 class ScreenData(unittest.TestCase):
-    """mockup-data/sandwich.json: made by the current sandwich.py (or sandwich-v2), masked, equal to a fresh export."""
+    """mockup-data/sandwich.json: the sandwich-v4 runs made by the current sandwich.py, masked, equal to a fresh export;
+    the human review only as counts."""
 
     def setUp(self):
         self.data = json.loads(SCREEN.read_text(encoding="utf-8"))
 
     def test_made_by_current_code(self):
         code = hashlib.sha256((ROOT / "data-pipeline" / "sandwich.py").read_bytes()).hexdigest()
-        self.assertIn({i["code_sha256"] for i in self.data["meta"]["inputs"].values()}, ({code}, {SCREEN_V2_CODE}),
-                      "sandwich.py changed: rerun it (--offline) and export_sandwich.py")
+        self.assertEqual({i["code_sha256"] for i in self.data["meta"]["inputs"].values()}, {code},
+                         "sandwich.py changed: rerun it (--offline) and export_sandwich.py")
+        self.assertEqual(self.data["meta"]["version"], sw.VERSION)
+        self.assertEqual({i["file"].rsplit("/", 1)[0] for i in self.data["meta"]["inputs"].values()},
+                         {"radius-data/sandwich/v4"})
+        self.assertEqual(self.data["meta"]["closure_tolerance"],
+                         dict(reference=str(sw.CLOSURE_TOLERANCE), decision=str(sw.LOOSE_TOLERANCE)))
+
+    def test_statuses_exported_per_candidate(self):
+        """Ethereum: every candidate is a case with its status; Base: every candidate a hit (status, no hashes)."""
+        for name, run in self.data["runs"].items():
+            v = run["verifier"]
+            self.assertEqual(list(v["statuses"]), list(sw.status_names(sw.ALL_RULES)), name)
+            self.assertEqual(sum(v["statuses"].values()), v["candidates"], name)
+            rows = run["cases"] if run["chain"] == "eth" else run["hits"]
+            self.assertEqual(Counter(r["status"] for r in rows), Counter({k: n for k, n in v["statuses"].items() if n}),
+                             name)
+        eth = self.data["runs"]["eth_1h"]
+        self.assertEqual(eth["verifier"]["statuses"], dict(sandwich_validated=24, sandwich_unprofitable=8,
+                                                          sandwich_profit_unknown=26, hold=0, not_sandwich=0))
+        priced = [c for c in eth["cases"] if c["gain_eth"]]
+        self.assertTrue(priced)
+        for c in priced:
+            self.assertIsNone(c["net"])
+            self.assertTrue(c["gain_eth"]["net"] and "slot0" in c["gain_eth"]["basis"])
+
+    def test_review_block_is_counts_only(self):
+        rv = self.data["review"]
+        if rv is None:
+            self.skipTest("exported without --reviews")
+        self.assertEqual(rv["candidates"] + rv["backruns"], rv["items"])
+        self.assertEqual(sum(sum(row.values()) for row in rv["crosstab"].values()), rv["items"])
+        self.assertEqual(rv["unclear"], sum(row["unclear"] for row in rv["crosstab"].values()))
+        self.assertLessEqual(rv["agree"], rv["labeled"])
+        self.assertTrue(set(rv["crosstab"]) <= set(sw.status_names(sw.ALL_RULES)))
+        text = json.dumps(rv, ensure_ascii=False)
+        self.assertNotRegex(text, r'0x[0-9a-fA-F]|labeler|tx_hash|"note"')
 
     def test_no_full_addresses(self):
         text = SCREEN.read_text(encoding="utf-8")
@@ -974,12 +1005,61 @@ class ScreenData(unittest.TestCase):
             self.skipTest("radius-data/sandwich not available")
         fresh = load_exporter().export(root)
         for d in (fresh, self.data):
+            d.pop("review")     # from the review server's state (outside the repo): ReviewCounts checks the counting
             d["meta"].pop("exported_at")
             for i in d["meta"]["inputs"].values():
                 i.pop("sha256")
                 i.pop("generated_at")
         self.assertEqual(fresh, self.data)
 
+
+    def test_eth_profit(self):
+        ex = load_exporter()
+        self.assertIsNone(ex.eth_profit(dict(gain_eth=None)))
+        self.assertIsNone(ex.eth_profit(dict(gain_eth=dict(reason="no reference pool"))))
+        self.assertEqual(ex.eth_profit(dict(gain_eth=dict(net_wei="-28155682764033.39", basis="USDT by pool"))),
+                         dict(net="-0.0000281557", net_after_payout=None, basis="USDT by pool"))
+
+
+class ReviewCounts(unittest.TestCase):
+    """export_sandwich.review_counts on a tiny fixture: the later record of an id wins, only sandwich ids (SW...) count,
+    and the result has counts only (no names, hashes or notes)."""
+
+    def test_counts(self):
+        ex = load_exporter()
+        legs = lambda front: [dict(role="front")] * front + [dict(role="victim"), dict(role="back")]
+        item = lambda i, status, front=1: dict(id=i, chain="eth", legs=legs(front), suggestion=dict(status=status))
+        items = [item("SW001", "sandwich_validated"), item("SW002", "sandwich_profit_unknown"),
+                 item("SW003", "not_sandwich", front=0), item("SW004", "hold"), item("SW005", "sandwich_unprofitable")]
+        tx = "0x" + "ab" * 32
+        rec = lambda i, label, at, note="": json.dumps(dict(id=i, tx_hash=tx, label=label, labeler="검토자A", note=note,
+                                                            reviewed_at=at, set="sandwich"), ensure_ascii=False)
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d)
+            (d / "review_sandwich.json").write_text(json.dumps(dict(verifier="sandwich-v4", items=items)))
+            (d / "reviews").mkdir()
+            (d / "reviews" / "2026-12-01.jsonl").write_text("\n".join([
+                rec("SW001", "not_sandwich", "2026-12-01T00:00:00Z"),
+                rec("SW002", "unclear", "2026-12-01T00:01:00Z", note="비밀 메모"),
+                json.dumps(dict(id="RV001", tx_hash=tx, label="arbitrage", labeler="B", reviewed_at="2026-12-01T00:02:00Z")),
+                rec("SW005", "sandwich", "2026-12-01T00:03:00Z")]) + "\n")
+            (d / "reviews" / "2026-12-02.jsonl").write_text("\n".join([
+                rec("SW001", "sandwich", "2026-12-02T00:00:00Z"),       # overrides the earlier not_sandwich
+                rec("SW003", "not_sandwich", "2026-12-02T00:01:00Z"),
+                rec("SW099", "sandwich", "2026-12-02T09:00:00Z")]) + "\n\n")   # not a screen item
+            out = ex.review_counts(d / "reviews", d / "review_sandwich.json")
+        row = lambda sandwich=0, not_sandwich=0, unclear=0, unlabeled=0: dict(
+            sandwich=sandwich, not_sandwich=not_sandwich, unclear=unclear, unlabeled=unlabeled)
+        self.assertEqual(out, dict(
+            items=5, candidates=4, backruns=1, chains=dict(eth=5), labeled=4,
+            crosstab=dict(sandwich_validated=row(sandwich=1), sandwich_unprofitable=row(sandwich=1),
+                          sandwich_profit_unknown=row(unclear=1), hold=row(unlabeled=1), not_sandwich=row(not_sandwich=1)),
+            unclear=1, agree=3, with_note=1, not_in_items=1, suggestions_version="sandwich-v4",
+            reviewed_until="2026-12-02T00:01:00Z"))
+        self.assertEqual(list(out["crosstab"]), list(ex.STATUS_ORDER))
+        text = json.dumps(out, ensure_ascii=False)
+        for secret in ("검토자", "0x", "비밀", "labeler", "tx_hash"):
+            self.assertNotIn(secret, text)
 
 
 class V3Results(unittest.TestCase):

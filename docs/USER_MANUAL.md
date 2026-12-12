@@ -188,14 +188,16 @@ PORT=8792 python3 site-server/server.py    # http://127.0.0.1:8792
 
 ### 2.10 `#/sandwich` 샌드위치 탐지
 
-Base 와 이더리움에서 같은 블록·같은 풀의 샌드위치와 백런 모양을 블록 영수증으로 센 결과입니다.
+Base 와 이더리움에서 같은 블록·같은 풀의 샌드위치 후보를 판정기 `sandwich-v4` 가 모양과 순서로 가른 결과와, 백런 모양을 블록 영수증으로 센 결과입니다. 손익은 참고입니다.
 
-- 위쪽 숫자 5개: Base 1시간 샌드위치 수(블록당 Wilson 95% 구간), 이더리움 1시간 샌드위치 수, 두 체인의 백런 모양 수, 300개 주소의 검증 거래 중 샌드위치에 속한 수입니다.
+- 위쪽 숫자 6개: Base 1시간 샌드위치 수(후보·아님·보류), 이더리움 1시간 샌드위치 수(이익·손해·손익 계산 못 함), 두 체인의 백런 모양 수, 사람 검토 수와 판정기와 같은 판단 수, 300개 주소의 아비트라지 검증 거래 중 샌드위치에 속한 수입니다. 샌드위치 수는 '샌드위치', '샌드위치 + 공격자 손해', '샌드위치 (손익 계산 못 함)'을 합친 수입니다.
 - "왜 Base 에서는 0에 가까운가": Base 는 시퀀서 한 곳이 순서를 정하고 대기 중인 거래를 보여 주지 않아(비공개 멤풀) 앞에 끼어들기 어렵습니다. 이더리움은 번들로 순서를 정하고, 대가는 대개 뒤 거래의 높은 수수료로 내며, 일부는 블록 생산자에게 ETH 를 따로 보냅니다.
 - "이더리움 사례 1건": 앞서 사기 → 피해자 거래 → 뒤따라 팔기 3건(단계마다 수수료 단가)과 손익입니다. 손익은 가스 뺀 값과, 공격자 묶음 밖으로 나간 ETH(블록 생산자 지급 추정)까지 뺀 값을 함께 봅니다. 거래 해시를 누르면 Etherscan 이 열립니다.
-- "실행별 결과": 블록·스왑 거래·끼어들 기회·샌드위치·순서 섞은 대조 평균·백런·백런 아비트라지입니다.
+- "실행별 결과": 블록·스왑 거래·끼어들 기회·후보·샌드위치·보류·아님·예전 0.01% 기준 묶음·순서 섞은 대조 평균·백런·백런 아비트라지입니다.
+- "이더리움 후보": 후보 전부와 판정, 손익(참고)입니다. 풀에 ETH 가 없던 건은 당시 가격으로 ETH 로 바꾼 값이 '(ETH 로 환산)'과 함께 보입니다.
+- "사람 검토": 검토 화면 샌드위치 묶음 68건(이더리움 후보 53 + 뒤 거래만 있는 건 15)의 판정기 제안 × 사람 라벨 개수입니다. 검토 화면에 제안이 보였으므로 판정기를 다시 확인한 결과로 읽습니다. Base 는 블록 안 순서를 Basescan 으로 확인할 수 없어 사람 검토에서 뺐습니다.
 
-샌드위치 수가 0 이어도 "절대 없다"가 아니라 "이 표본에서 0건, 블록당 상한 몇 %"로 읽습니다. 표본은 Base 1시간(1,826블록), 이더리움 1시간(300블록), 정답셋 60블록, 검증 거래 블록 509개뿐입니다.
+샌드위치 수가 0 이어도 "절대 없다"가 아니라 "이 표본에서 0건"으로 읽습니다. 표본은 Base 1시간(1,826블록), 이더리움 1시간(300블록), 정답셋 60블록, 검증 거래 블록 509개뿐입니다.
 
 ### 2.11 `#/model` 규칙 vs 학습 모델
 
@@ -401,7 +403,7 @@ data-pipeline 테스트 232개 통과, llm-baseline 테스트 22개 통과, node
 | --- | --- | --- |
 | 청산 (`#/liquidation`) | `python3 data-pipeline/liquidation.py --results $R/direct_evidence/known_arb5_v2/results.json --out $R/liquidation/known_arb5 --cache $R/liquidation/cache --base-cache $R/direct_evidence/cache --offline` (`controls_v2`→`controls`, `random300_v2`→`random300` 도 같은 방식, 정답셋은 `--results $R/answer_set/predictions_v2.json --out $R/liquidation/answer_set --base-cache $R/answer_set/raw`) → `python3 mockup-data/export_liquidation.py` | 알려진 5개 청산 거래 65건: 검증 42 · 보류 23. 나머지 실행은 청산 거래 0건 |
 | 주소 단계 (청산 반영) | 3.3절 표 아래의 v10 보고서 명령 → `python3 mockup-data/export_screen_review.py` | 121 / 85 / 61 / 24 / 9 (검증기 v3. v9 보고서는 123 / 91 / 61 / 16 / 9) |
-| 샌드위치 (`#/sandwich`) | `python3 data-pipeline/sandwich.py --root $R --offline` → `python3 mockup-data/export_sandwich.py --root $R` | 약 17초. 이더리움 43건, Base 1건 |
+| 샌드위치 (`#/sandwich`) | `python3 data-pipeline/sandwich.py --root $R --offline --out $R/sandwich/v4` → `python3 mockup-data/export_sandwich.py --root $R --reviews <검토 서버의 site-server/state/reviews>` | 약 17초. v4 상태: 이더리움 후보 58건(샌드위치 58), Base 1시간 후보 4건(아님 2 · 보류 2). 사람 검토 68건 |
 | 모델 비교 (`#/model`) | `python3 data-pipeline/model_compare.py --data $R` (다른 구현: `--gbdt sklearn --out $R/model/sklearn_hgb --screen -`, 1회차 제외: `--exclude-run blind_v2_run1 --out $R/model/without_run1 --screen -`) | 평가 거래 782건. lightgbm 이 없으면 기본 명령이 sklearn 값을 냅니다 |
 | 운영 주체 (`#/operators`) | `python3 data-pipeline/operator_graph.py --data $R --offline --public mockup-data/operator_graph.json` → `python3 data-pipeline/patterns.py --data $R --public mockup-data/patterns.json` | 노드 24,854 · 간선 80,811 · 운영 주체 후보 18 · 이상 표시 19/300 (검증기 v3 결과, 2026-12-04. v2 결과로는 노드 24,747 · 간선 80,406) |
 | 검토 (`#/review`) | `python3 data-pipeline/review_items.py --data $R --out $R/review --offline` | `review_items.json`·`review_suggestions.json` 바이트 동일 |

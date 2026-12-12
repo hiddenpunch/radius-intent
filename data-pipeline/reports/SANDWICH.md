@@ -1,7 +1,7 @@
 # 샌드위치 탐지 (갈래 D): Base 와 비슷한 시간대 이더리움 실측
 
 2026-11-14. 코드: `data-pipeline/sandwich.py` (버전 `sandwich-v2`), 화면 자료 `mockup-data/export_sandwich.py` → `mockup-data/sandwich.json`, 화면 `#/sandwich`.
-2026-12-06 에 `sandwich-v3`(근거별 판정)를 더했다(11장). 2026-12-07 에 `sandwich-v4`(되팖 근거를 ±10% 로)를 더했다(12장). 1–10장의 숫자는 v2 결과이고 v3·v4 에서도 그대로다. `#/sandwich` 화면은 아직 v2 결과를, 검토 화면의 샌드위치 묶음은 v4 의 제안을 보여 준다.
+2026-12-06 에 `sandwich-v3`(근거별 판정)를 더했다(11장). 2026-12-07 에 `sandwich-v4`(되팖 근거를 ±10% 로)를 더했다(12장). 1–10장의 숫자는 v2 결과이고 v3·v4 에서도 그대로다. `#/sandwich` 화면과 검토 화면의 샌드위치 묶음은 v4 결과를 보여 주고, `#/sandwich` 에는 사람 검토 결과(13장)도 개수로 싣는다.
 명세는 `docs/SPEC.md` 2.17절, 사용법은 `docs/USER_MANUAL.md` 2.10·3.7절. 결과 원본(전체 주소)과 RPC 원문은 레포 밖 `radius-data/sandwich/` 에 있다.
 이더리움 사례는 거래 해시 전체(Etherscan 링크)를 적고 주소는 앞 6자·끝 4자만 적는다. Base 는 블록 번호만 적고 거래 해시·주소는 적지 않는다.
 
@@ -144,7 +144,7 @@
 
 **사례 4.** 블록 26,001,512, Uniswap V3 WETH/UNI. 앞 [0x5efba22f…97df](https://etherscan.io/tx/0x5efba22fb831b9b1ea1add657a725c83073b7babb1da63ed14b531c7a65b97df), 피해자 [0x470dad2b…6e71](https://etherscan.io/tx/0x470dad2b838571fbace2ba7f1c5db4d661a442974bfc3953364e802e2d4b6e71), 뒤 [0xed31f377…c22e](https://etherscan.io/tx/0xed31f3776be8b953ce2f8686974bd9e9fcb3fc719f523636e4bde945c023c22e). 순증가 0.00294706 WETH, 가스 뺀 손익 0.00292787 WETH, 스왑 해석 확인 일치. 뒤 거래에서 0.00284072 WETH(순증가의 96.4%)를 ETH 로 풀었고 그 ETH 가 공격자 묶음 밖으로 나갔다(사례 1 과 같은 방식으로 측정). 지급까지 뺀 손익은 0.0000871497 WETH 다.
 
-43건 전부의 거래 링크는 화면 `#/sandwich` 의 "이더리움에서 잡은 샌드위치" 표에 있다.
+43건을 포함한 이더리움 후보 58건(v4)의 거래 링크는 화면 `#/sandwich` 의 "이더리움 후보" 표에 있다.
 
 ## 6. 왜 Base 에서는 0에 가까운가
 
@@ -208,7 +208,8 @@ python3 data-pipeline/sandwich.py --root radius-data --offline --out radius-data
     --review-candidates radius-data/sandwich/review_candidates_v3.json
 # 검토 화면의 샌드위치 묶음 (이더리움 후보는 review_candidates_v3.json, 제안은 v4 결과, 뒤 거래만 있는 건은 v4 eth_1h 의 backruns 와 오프라인 캐시)
 python3 data-pipeline/review_sandwich.py --data radius-data
-python3 mockup-data/export_sandwich.py --root radius-data
+# #/sandwich 화면 자료: v4 결과 + 사람 검토 개수 (--reviews 는 검토 서버의 state/reviews 폴더, 없으면 review 가 null)
+python3 mockup-data/export_sandwich.py --root radius-data --reviews site-server/state/reviews
 bash deploy/build.sh
 # 온라인 (캐시에 없는 것만 요청)
 RADIUS_ENV_FILE=/path/to/.env python3 data-pipeline/sandwich.py --root radius-data --workers 2
@@ -400,3 +401,26 @@ v4 규칙 셋을 끄면(`--disable-rules L,T,U`) v3 상태가 4개 실행 모두
   - 화면 제안은 "샌드위치 아님", 이유는 "피해자 앞에 같은 공격자의 거래가 없음"이다(근거 `closed_round_trip` 미충족 하나). 판정기가 근거를 매긴 상태가 아니라, 후보에 들지 않았다는 뜻이다. 만들 때 캐시의 블록 영수증으로 다시 확인한다. 15건 모두 뒤 거래를 보낸 쪽(같은 EOA, 또는 공개 라우터가 아닌 같은 컨트랙트)이 피해자보다 먼저 같은 풀에서 같은 방향으로 거래한 적이 없다.
   - 결과의 `backruns` 는 토큰이 `token0/token1` 자리 표시다. 실행 때 캐시에 남은 뒤 거래 스왑으로 실제 토큰을 채웠다(새 요청 0건). 기호·자릿수를 캐시에서 못 읽은 토큰 2개는 화면에 원시 단위로 보인다.
 - 68건을 블록 순으로 섞어 S01~S68, SW001~SW068 로 다시 매겼다. 뒤 거래만 있는 건이 끝에 몰리지 않는다. 다시 매긴 것은 샌드위치 라벨이 하나도 저장되기 전이다(0건). 12.4·12.6 의 S 번호는 91건 때 번호다.
+
+## 13. 사람 검토 결과 (2026-12-13)
+
+검토 화면 `#/review/sandwich` 의 68건(12.7)에 사람 라벨이 모두 붙었다. 기준은 `docs/LABEL_GUIDE_SANDWICH.md`(`sandwich-guide-v1`)이고, 라벨은 샌드위치 / 샌드위치 아님 / 판단 불가다. 기록은 검토 서버의 `state/reviews/*.jsonl`(레포 밖)이다. 같은 번호의 기록이 여럿이면 뒤 기록을 쓴다(서버의 저장 목록과 같은 규칙). SW012 는 같은 라벨로 두 번 저장돼 있다. 건마다 검토자는 1명이고, 68건을 검토자 3명이 나눠 봤다.
+
+개수는 `export_sandwich.py --reviews` 로 세어 `mockup-data/sandwich.json` 의 `review` 에 싣는다. 이름·거래 해시·메모는 싣지 않는다.
+
+구성: 이더리움 68건 = 판정기 후보 53건(통과 24, 손해 7, 손익 계산 못 함 22) + 뒤 거래만 있는 건 15건.
+
+| 판정기 제안 (검토 화면) | 사람: 샌드위치 | 사람: 샌드위치 아님 | 사람: 판단 불가 |
+| --- | --- | --- | --- |
+| 샌드위치 | 24 | 0 | 0 |
+| 샌드위치 + 공격자 손해 | 7 | 0 | 0 |
+| 샌드위치 (손익 계산 못 함) | 22 | 0 | 0 |
+| 샌드위치 아님 (뒤 거래만 있는 건) | 0 | 15 | 0 |
+
+- 68건 모두 판정기 제안과 같은 판단이다. 판단 불가 0건, 메모 0건이다.
+- 손해 7건과 손익 계산 못 함 22건도 사람이 샌드위치로 봤다. 손익은 라벨 기준이 아니라는 팀 기준(모양과 순서)과 맞는다.
+- 뒤 거래만 있는 15건은 모두 샌드위치 아님이다. 판정기가 후보로 잡지 않은 것 가운데 가장 샌드위치에 가까운 건에서, 사람이 놓친 샌드위치를 찾지 못했다.
+- 읽는 법: 검토 화면에는 판정기의 제안과 근거가 보였다. 그래서 이 결과는 판정기를 사람이 원문으로 다시 확인한 것이다. 제안을 가리고 따로 붙인 라벨이 아니므로, 판정기와 사람이 각자 같은 결론에 이르렀다는 근거로 쓰지 않는다.
+- Base 는 사람 검토에서 뺐다(12.7). Base 에서 앞 거래가 피해자를 보고 들어갈 수 있었는지는 블록 안 수수료 순서로 추정한 Flashblock 조각에 달려 있고, 이 조각은 Basescan 에 보이지 않는다. 그래서 사람이 원문으로 순서를 확인할 수 없다. Base 1시간 후보 4건은 판정기 결과대로 아님 2건, 보류 2건으로 둔다. 보류 2건은 피해자가 앞 거래와 같은 조각에 있는 건이다.
+
+같은 때 `#/sandwich` 화면을 v4 결과로 옮겼다. 샌드위치 수는 상태 셋(통과, 손해, 손익 계산 못 함)의 합이다(이더리움 1시간 58, Base 1시간 0). 이더리움 후보 58건 표에 상태 칸을 더했고, 풀에 ETH 가 없어 당시 가격으로 ETH 로 바꾼 손익은 ETH 로 보인다. "사람 검토" 구역에 위 표를 싣는다. 예전 기준(되판 차이 0.01% 안) 수 43건과 그 기준의 순서 섞은 대조는 실행별 결과 표에 참고로 남겼다.

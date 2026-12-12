@@ -1,46 +1,48 @@
 {
  "meta": {
-  "version": "sandwich-v2",
-  "exported_at": "2026-11-14T12:03:35+00:00",
-  "code_sha256": "0c83e82ba8d325f6781fd2593c411bf070659bfd9c50c7da62ceae079943f855",
+  "version": "sandwich-v4",
+  "exported_at": "2026-12-12T14:59:51+00:00",
+  "code_sha256": "35a7d23e6434e54f6c2386fd877f30f78dd7b949f0f372ae0f192664e6e81080",
   "inputs": {
    "answer_set": {
-    "file": "radius-data/sandwich/answer_set.json",
-    "sha256": "52cbaa607e47e0606a97546ac285e76b86d6c914df70ef93cef58d3178700771",
-    "code_sha256": "0c83e82ba8d325f6781fd2593c411bf070659bfd9c50c7da62ceae079943f855",
-    "generated_at": "2026-11-14T12:03:18.991964+00:00"
+    "file": "radius-data/sandwich/v4/answer_set.json",
+    "sha256": "bbd0298e991e096227d035426690b4681fa104aaa5fdd1c4ecada9e644fea7ba",
+    "code_sha256": "35a7d23e6434e54f6c2386fd877f30f78dd7b949f0f372ae0f192664e6e81080",
+    "generated_at": "2026-12-06T18:42:03.175421+00:00"
    },
    "base_1h": {
-    "file": "radius-data/sandwich/base_1h.json",
-    "sha256": "b82dde87164a2999c6353e48516006e4c69fc051c5ed6d1c1f56369e961db731",
-    "code_sha256": "0c83e82ba8d325f6781fd2593c411bf070659bfd9c50c7da62ceae079943f855",
-    "generated_at": "2026-11-14T12:03:27.882415+00:00"
+    "file": "radius-data/sandwich/v4/base_1h.json",
+    "sha256": "7cc0b51cadb8ebff44ff5172660027d7a15d8b2f1925e25823dd5bb972aca312",
+    "code_sha256": "35a7d23e6434e54f6c2386fd877f30f78dd7b949f0f372ae0f192664e6e81080",
+    "generated_at": "2026-12-06T18:42:12.335283+00:00"
    },
    "eth_1h": {
-    "file": "radius-data/sandwich/eth_1h.json",
-    "sha256": "d21a40274b92e779274e460d59163815195ec8ca9817c59ec0b0c0103e1a3767",
-    "code_sha256": "0c83e82ba8d325f6781fd2593c411bf070659bfd9c50c7da62ceae079943f855",
-    "generated_at": "2026-11-14T12:03:30.325511+00:00"
+    "file": "radius-data/sandwich/v4/eth_1h.json",
+    "sha256": "e7abf991b130a9f0640218382e59f4dd82ffd635889b26e6677e7baf9126486a",
+    "code_sha256": "35a7d23e6434e54f6c2386fd877f30f78dd7b949f0f372ae0f192664e6e81080",
+    "generated_at": "2026-12-06T18:42:14.689130+00:00"
    },
    "random300_validated": {
-    "file": "radius-data/sandwich/random300_validated.json",
-    "sha256": "3c666db4fb82344769e05aeb9a3c9730f6a457be43749bbf1aae52c0f6568fa3",
-    "code_sha256": "0c83e82ba8d325f6781fd2593c411bf070659bfd9c50c7da62ceae079943f855",
-    "generated_at": "2026-11-14T12:03:35.060485+00:00"
+    "file": "radius-data/sandwich/v4/random300_validated.json",
+    "sha256": "ab3350814bb7cb41e230b7bb687acf9d57d89d6daafc8332399eb31ce7e5999e",
+    "code_sha256": "35a7d23e6434e54f6c2386fd877f30f78dd7b949f0f372ae0f192664e6e81080",
+    "generated_at": "2026-12-06T18:42:19.439797+00:00"
    }
   },
-  "closure_tolerance": "1/10000",
-  "loose_tolerance": "1/10",
+  "closure_tolerance": {
+   "reference": "1/10000",
+   "decision": "1/10"
+  },
   "cache_responses": {
    "base": {
-    "eth_call": 769,
-    "eth_getBalance": 10,
+    "eth_call": 895,
+    "eth_getBalance": 20,
     "eth_getBlockByNumber": 6,
     "eth_getBlockReceipts": 2394
    },
    "eth": {
-    "eth_call": 613,
-    "eth_getBalance": 168,
+    "eth_call": 638,
+    "eth_getBalance": 176,
     "eth_getBlockByNumber": 2,
     "eth_getBlockReceipts": 300
    }
@@ -137,7 +139,240 @@
     "mean": 0.0
    },
    "per_day_upper": 2600.6,
-   "hits": []
+   "verifier": {
+    "candidates": 6,
+    "bands": {
+     "strict": 0,
+     "near": 0,
+     "loose": 6
+    },
+    "statuses": {
+     "sandwich_validated": 0,
+     "sandwich_unprofitable": 0,
+     "sandwich_profit_unknown": 0,
+     "hold": 6,
+     "not_sandwich": 0
+    }
+   },
+   "hits": [
+    {
+     "block": 52890743,
+     "status": "hold",
+     "band": "loose",
+     "reasons": [
+      "same_token_gain:not_met",
+      "profit_after_gas:not_met",
+      "ordering_feasible:pending"
+     ],
+     "kind": "v3_compatible",
+     "detected_by": "eoa",
+     "index_gap": 21,
+     "segments": {
+      "front": 0,
+      "victims": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      "back": 0
+     },
+     "block_segments": 13,
+     "front_victim_same_segment": true,
+     "split_eoa": false,
+     "closure": "0.9743371660",
+     "gain": "-13.6865",
+     "base_symbol": "USDC",
+     "other_symbol": "XDP",
+     "profitable": null,
+     "transfer_matches": true
+    },
+    {
+     "block": 52890743,
+     "status": "hold",
+     "band": "loose",
+     "reasons": [
+      "ordering_feasible:pending"
+     ],
+     "kind": "v3_compatible",
+     "detected_by": "eoa",
+     "index_gap": 16,
+     "segments": {
+      "front": 0,
+      "victims": [
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      "back": 0
+     },
+     "block_segments": 13,
+     "front_victim_same_segment": true,
+     "split_eoa": false,
+     "closure": "1.0478342761",
+     "gain": "24.162",
+     "base_symbol": "USDC",
+     "other_symbol": "XDP",
+     "profitable": null,
+     "transfer_matches": true
+    },
+    {
+     "block": 52890758,
+     "status": "hold",
+     "band": "loose",
+     "reasons": [
+      "ordering_feasible:pending"
+     ],
+     "kind": "v3_compatible",
+     "detected_by": "eoa",
+     "index_gap": 33,
+     "segments": {
+      "front": 0,
+      "victims": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      "back": 0
+     },
+     "block_segments": 14,
+     "front_victim_same_segment": true,
+     "split_eoa": false,
+     "closure": "1.0647663354",
+     "gain": "1109.36",
+     "base_symbol": "XDP",
+     "other_symbol": "USDC",
+     "profitable": null,
+     "transfer_matches": true
+    },
+    {
+     "block": 52890758,
+     "status": "hold",
+     "band": "loose",
+     "reasons": [
+      "same_token_gain:not_met",
+      "profit_after_gas:not_met",
+      "ordering_feasible:pending"
+     ],
+     "kind": "v3_compatible",
+     "detected_by": "eoa",
+     "index_gap": 23,
+     "segments": {
+      "front": 0,
+      "victims": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      "back": 0
+     },
+     "block_segments": 14,
+     "front_victim_same_segment": true,
+     "split_eoa": false,
+     "closure": "0.9755480906",
+     "gain": "-12.8478",
+     "base_symbol": "USDC",
+     "other_symbol": "XDP",
+     "profitable": null,
+     "transfer_matches": true
+    },
+    {
+     "block": 52890758,
+     "status": "hold",
+     "band": "loose",
+     "reasons": [
+      "ordering_feasible:pending"
+     ],
+     "kind": "v3_compatible",
+     "detected_by": "eoa",
+     "index_gap": 26,
+     "segments": {
+      "front": 0,
+      "victims": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      "back": 0
+     },
+     "block_segments": 14,
+     "front_victim_same_segment": true,
+     "split_eoa": false,
+     "closure": "1.0328370874",
+     "gain": "11.095",
+     "base_symbol": "USDC",
+     "other_symbol": "XDP",
+     "profitable": null,
+     "transfer_matches": true
+    },
+    {
+     "block": 52890758,
+     "status": "hold",
+     "band": "loose",
+     "reasons": [
+      "same_token_gain:not_met",
+      "profit_after_gas:not_met",
+      "ordering_feasible:pending"
+     ],
+     "kind": "v3_compatible",
+     "detected_by": "eoa",
+     "index_gap": 35,
+     "segments": {
+      "front": 0,
+      "victims": [
+       0,
+       3,
+       3
+      ],
+      "back": 3
+     },
+     "block_segments": 14,
+     "front_victim_same_segment": true,
+     "split_eoa": false,
+     "closure": "0.9773875158",
+     "gain": "-5.38498",
+     "base_symbol": "USDC",
+     "other_symbol": "XDP",
+     "profitable": null,
+     "transfer_matches": true
+    }
+   ]
   },
   "base_1h": {
    "label": "Base 연속 1시간",
@@ -233,9 +468,29 @@
     "mean": 0.2
    },
    "per_day_upper": 133.9,
+   "verifier": {
+    "candidates": 4,
+    "bands": {
+     "strict": 1,
+     "near": 0,
+     "loose": 3
+    },
+    "statuses": {
+     "sandwich_validated": 0,
+     "sandwich_unprofitable": 0,
+     "sandwich_profit_unknown": 0,
+     "hold": 2,
+     "not_sandwich": 2
+    }
+   },
    "hits": [
     {
      "block": 51454429,
+     "status": "not_sandwich",
+     "band": "strict",
+     "reasons": [
+      "ordering_feasible:not_met"
+     ],
      "kind": "pancake_v3",
      "detected_by": "contract",
      "index_gap": 90,
@@ -246,6 +501,7 @@
       ],
       "back": 6
      },
+     "block_segments": 10,
      "front_victim_same_segment": false,
      "split_eoa": true,
      "closure": "1",
@@ -254,6 +510,95 @@
      "other_symbol": "USDC",
      "profitable": null,
      "transfer_matches": true
+    },
+    {
+     "block": 51455747,
+     "status": "hold",
+     "band": "loose",
+     "reasons": [
+      "same_token_gain:not_met",
+      "profit_after_gas:not_met",
+      "ordering_feasible:pending"
+     ],
+     "kind": "pancake_v3",
+     "detected_by": "eoa",
+     "index_gap": 57,
+     "segments": {
+      "front": 4,
+      "victims": [
+       4,
+       5
+      ],
+      "back": 8
+     },
+     "block_segments": 11,
+     "front_victim_same_segment": true,
+     "split_eoa": false,
+     "closure": "0.9496558812",
+     "gain": "-1.05486",
+     "base_symbol": "USDC",
+     "other_symbol": "ELSA",
+     "profitable": null,
+     "transfer_matches": true
+    },
+    {
+     "block": 51455830,
+     "status": "hold",
+     "band": "loose",
+     "reasons": [
+      "swap_decoding:pending",
+      "profit_after_gas:pending",
+      "ordering_feasible:pending"
+     ],
+     "kind": "v3_compatible",
+     "detected_by": "eoa",
+     "index_gap": 23,
+     "segments": {
+      "front": 7,
+      "victims": [
+       7
+      ],
+      "back": 8
+     },
+     "block_segments": 10,
+     "front_victim_same_segment": true,
+     "split_eoa": false,
+     "closure": "1.0343405770",
+     "gain": "1.27655",
+     "base_symbol": "USDC",
+     "other_symbol": "CP",
+     "profitable": null,
+     "transfer_matches": false
+    },
+    {
+     "block": 51455852,
+     "status": "not_sandwich",
+     "band": "loose",
+     "reasons": [
+      "attacker_identity:pending",
+      "swap_decoding:pending",
+      "profit_after_gas:pending",
+      "ordering_feasible:not_met"
+     ],
+     "kind": "uniswap_v4",
+     "detected_by": "contract",
+     "index_gap": 47,
+     "segments": {
+      "front": 4,
+      "victims": [
+       5
+      ],
+      "back": 8
+     },
+     "block_segments": 10,
+     "front_victim_same_segment": false,
+     "split_eoa": true,
+     "closure": "1.0169974001",
+     "gain": "69.0565",
+     "base_symbol": "CP",
+     "other_symbol": "USDC",
+     "profitable": null,
+     "transfer_matches": false
     }
    ]
   },
@@ -360,9 +705,26 @@
     "mean": 7.9
    },
    "per_day_upper": 1350.0,
+   "verifier": {
+    "candidates": 58,
+    "bands": {
+     "strict": 43,
+     "near": 0,
+     "loose": 15
+    },
+    "statuses": {
+     "sandwich_validated": 24,
+     "sandwich_unprofitable": 8,
+     "sandwich_profit_unknown": 26,
+     "hold": 0,
+     "not_sandwich": 0
+    }
+   },
    "cases": [
     {
      "block": 26001213,
+     "status": "sandwich_validated",
+     "band": "strict",
      "kind": "pancake_v3",
      "market": "0x1445…0b31",
      "pair": "WETH/USDC",
@@ -383,6 +745,7 @@
      "payout_eth": "0.00803488",
      "net_after_payout": "0.00088583",
      "profitable_after_payout": true,
+     "gain_eth": null,
      "steps": [
       {
        "role": "front",
@@ -423,7 +786,137 @@
      ]
     },
     {
+     "block": 26001215,
+     "status": "sandwich_profit_unknown",
+     "band": "loose",
+     "kind": "uniswap_v2",
+     "market": "0x21d7…47b2",
+     "pair": "TREAT/WETH",
+     "base_symbol": "TREAT",
+     "attacker": "0xae2f…ae13",
+     "detected_by": "eoa",
+     "closure": "1.0181051178",
+     "index_gap": 2,
+     "gain": "26969.3",
+     "gas": "7561.91",
+     "net": "19407.4",
+     "gas_eth": "0.000448737",
+     "gas_basis": "front execution rate",
+     "profitable": true,
+     "transfer_matches": false,
+     "unwrapped_eth": "0.00640344",
+     "unwrapped_share": null,
+     "payout_eth": null,
+     "net_after_payout": null,
+     "profitable_after_payout": null,
+     "gain_eth": null,
+     "steps": [
+      {
+       "role": "front",
+       "tx": "0xa79112d95b59e133864a9e24a404598ca9c2137b70525bf25eff55680969af23",
+       "index": 8,
+       "sender": "0xae2f…ae13",
+       "contract": "0x1f2f…f387",
+       "paid": "1311490",
+       "paid_symbol": "TREAT",
+       "got": "0.0778263",
+       "got_symbol": "WETH",
+       "gas_gwei": "0.154"
+      },
+      {
+       "role": "victim",
+       "tx": "0x64d2a1457e29d5dab6bd4e55068a31816788285c3c69192c9bdbda1d33df30da",
+       "index": 9,
+       "sender": "0x0952…fda5",
+       "contract": "0x0952…fda5",
+       "paid": "475458",
+       "paid_symbol": "TREAT",
+       "got": "0.0277583",
+       "got_symbol": "WETH",
+       "gas_gwei": "0.254"
+      },
+      {
+       "role": "back",
+       "tx": "0x026cbd4f93cacaae62cac1e3f7d974eecbbe9f92beed1eac251894b8bb7dccf7",
+       "index": 10,
+       "sender": "0xae2f…ae13",
+       "contract": "0x1f2f…f387",
+       "paid": "0.0792353",
+       "paid_symbol": "WETH",
+       "got": "1338460",
+       "got_symbol": "TREAT",
+       "gas_gwei": "1.35"
+      }
+     ]
+    },
+    {
+     "block": 26001228,
+     "status": "sandwich_profit_unknown",
+     "band": "loose",
+     "kind": "uniswap_v4",
+     "market": "0x72da…f169",
+     "pair": "USDC/mUSD",
+     "base_symbol": "USDC",
+     "attacker": "0x654f…4be4",
+     "detected_by": "eoa",
+     "closure": "0.9981903402",
+     "index_gap": 2,
+     "gain": "-996.165",
+     "gas": null,
+     "net": null,
+     "gas_eth": "0.000128637",
+     "gas_basis": "no ETH leg: gas not converted",
+     "profitable": null,
+     "transfer_matches": false,
+     "unwrapped_eth": "0",
+     "unwrapped_share": null,
+     "payout_eth": null,
+     "net_after_payout": null,
+     "profitable_after_payout": null,
+     "gain_eth": null,
+     "steps": [
+      {
+       "role": "front",
+       "tx": "0x24a64046fb051e6ee7bcb680115dbab85ec58e320b7ae71f9214ea68d07511a1",
+       "index": 3,
+       "sender": "0x654f…4be4",
+       "contract": "0x0000…594e",
+       "paid": "549891",
+       "paid_symbol": "USDC",
+       "got": "549865",
+       "got_symbol": "mUSD",
+       "gas_gwei": "0.109"
+      },
+      {
+       "role": "victim",
+       "tx": "0x1a37b4ec4d0156260c965eda6127a3016341a9e1905d3d30d5fbca21cf88fe07",
+       "index": 4,
+       "sender": "0xeb51…797b",
+       "contract": "0x881d…300c",
+       "paid": "1000.01",
+       "paid_symbol": "USDC",
+       "got": "995.069",
+       "got_symbol": "mUSD",
+       "gas_gwei": "2.11"
+      },
+      {
+       "role": "back",
+       "tx": "0x330eeda8b5af8a45fb6375230c251d52dbc254b917c8840b58a0c23134428e83",
+       "index": 5,
+       "sender": "0x654f…4be4",
+       "contract": "0x0000…594e",
+       "paid": "548870",
+       "paid_symbol": "mUSD",
+       "got": "548895",
+       "got_symbol": "USDC",
+       "gas_gwei": "0.109"
+      }
+     ]
+    },
+    {
      "block": 26001230,
+     "status": "sandwich_validated",
+     "band": "strict",
      "kind": "uniswap_v2",
      "market": "0x308c…e2a6",
      "pair": "WETH/DOGE",
@@ -444,6 +937,7 @@
      "payout_eth": "0",
      "net_after_payout": "0.00000578051",
      "profitable_after_payout": true,
+     "gain_eth": null,
      "steps": [
       {
        "role": "front",
@@ -485,6 +979,8 @@
     },
     {
      "block": 26001230,
+     "status": "sandwich_unprofitable",
+     "band": "strict",
      "kind": "pancake_v3",
      "market": "0xacdb…6d07",
      "pair": "USDT/WETH",
@@ -505,6 +1001,7 @@
      "payout_eth": null,
      "net_after_payout": null,
      "profitable_after_payout": null,
+     "gain_eth": null,
      "steps": [
       {
        "role": "front",
@@ -558,6 +1055,8 @@
     },
     {
      "block": 26001238,
+     "status": "sandwich_profit_unknown",
+     "band": "strict",
      "kind": "v3_compatible",
      "market": "0x33f6…6b38",
      "pair": "LUNA/WETH",
@@ -578,6 +1077,7 @@
      "payout_eth": null,
      "net_after_payout": null,
      "profitable_after_payout": null,
+     "gain_eth": null,
      "steps": [
       {
        "role": "front",
@@ -618,7 +1118,73 @@
      ]
     },
     {
+     "block": 26001243,
+     "status": "sandwich_unprofitable",
+     "band": "loose",
+     "kind": "uniswap_v4",
+     "market": "0x1567…a1f0",
+     "pair": "ATOS/ETH",
+     "base_symbol": "ATOS",
+     "attacker": "0xae2f…ae13",
+     "detected_by": "eoa",
+     "closure": "0.9871273665",
+     "index_gap": 2,
+     "gain": "-0.0000630868",
+     "gas": "62.727",
+     "net": "-62.7271",
+     "gas_eth": "0.00118711",
+     "gas_basis": "front execution rate",
+     "profitable": false,
+     "transfer_matches": true,
+     "unwrapped_eth": "-0.0137198",
+     "unwrapped_share": null,
+     "payout_eth": null,
+     "net_after_payout": null,
+     "profitable_after_payout": null,
+     "gain_eth": null,
+     "steps": [
+      {
+       "role": "front",
+       "tx": "0x83bde0d6ef4fdc6b84414c072b40c9cff05f3624fb4434767721a9d7e78f8c2d",
+       "index": 11,
+       "sender": "0xae2f…ae13",
+       "contract": "0x1f2f…f387",
+       "paid": "1927.14",
+       "paid_symbol": "ATOS",
+       "got": "0.0364711",
+       "got_symbol": "ETH",
+       "gas_gwei": "0.0892"
+      },
+      {
+       "role": "victim",
+       "tx": "0x091be09348c03f5343b57dcf3204b75b116ff875b37e14b3156a7e1ce696929e",
+       "index": 12,
+       "sender": "0xbc29…1adc",
+       "contract": "0x4c82…2cca",
+       "paid": "5000",
+       "paid_symbol": "ATOS",
+       "got": "0.0937631",
+       "got_symbol": "ETH",
+       "gas_gwei": "0.122"
+      },
+      {
+       "role": "back",
+       "tx": "0x556c712e6c16692aa6144fc335685776cf455fc03383d054b161e5db173df7b4",
+       "index": 13,
+       "sender": "0xae2f…ae13",
+       "contract": "0x1f2f…f387",
+       "paid": "0.0360016",
+       "paid_symbol": "ETH",
+       "got": "1927.14",
+       "got_symbol": "ATOS",
+       "gas_gwei": "8.19"
+      }
+     ]
+    },
+    {
      "block": 26001246,
+     "status": "sandwich_unprofitable",
+     "band": "strict",
      "kind": "uniswap_v4",
      "market": "0x9f56…66f4",
      "pair": "USDT/ONDO",
@@ -639,6 +1205,11 @@
      "payout_eth": null,
      "net_after_payout": null,
      "profitable_after_payout": null,
+     "gain_eth": {
+      "net": "-0.0000281557",
+      "net_after_payout": null,
+      "basis": "USDT by Uniswap V3 WETH/USDT 0.05% slot0 at previous block (marginal, fee excluded)"
+     },
      "steps": [
       {
        "role": "front",
@@ -680,6 +1251,8 @@
     },
     {
      "block": 26001249,
+     "status": "sandwich_unprofitable",
+     "band": "strict",
      "kind": "uniswap_v4",
      "market": "0xa089…ca2d",
      "pair": "USDT/LINK",
@@ -700,6 +1273,11 @@
      "payout_eth": null,
      "net_after_payout": null,
      "profitable_after_payout": null,
+     "gain_eth": {
+      "net": "-0.0000142393",
+      "net_after_payout": null,
+      "basis": "USDT by Uniswap V3 WETH/USDT 0.05% slot0 at previous block (marginal, fee excluded)"
+     },
      "steps": [
       {
        "role": "front",
@@ -740,7 +1318,73 @@
      ]
     },
     {
+     "block": 26001252,
+     "status": "sandwich_profit_unknown",
+     "band": "loose",
+     "kind": "v3_compatible",
+     "market": "0xc7bb…0e9b",
+     "pair": "USDT/WETH",
+     "base_symbol": "USDT",
+     "attacker": "0x654f…4be4",
+     "detected_by": "eoa",
+     "closure": "0.9011755660",
+     "index_gap": 2,
+     "gain": "-2106.39",
+     "gas": "0.247157",
+     "net": "-2106.64",
+     "gas_eth": "0.000100298",
+     "gas_basis": "front execution rate",
+     "profitable": false,
+     "transfer_matches": false,
+     "unwrapped_eth": "0",
+     "unwrapped_share": null,
+     "payout_eth": null,
+     "net_after_payout": null,
+     "profitable_after_payout": null,
+     "gain_eth": null,
+     "steps": [
+      {
+       "role": "front",
+       "tx": "0xb6bdbee1eb7ffb0882418ce5659eafdf449560b5c7c86f4b71ba5952feee8a7f",
+       "index": 0,
+       "sender": "0x654f…4be4",
+       "contract": "0x0000…594e",
+       "paid": "21341.7",
+       "paid_symbol": "USDT",
+       "got": "8.66059",
+       "got_symbol": "WETH",
+       "gas_gwei": "0.0809"
+      },
+      {
+       "role": "victim",
+       "tx": "0x2a1401af3bd2e0320b71014282b58184d8e02bb073b164023018c7b57cb1f1da",
+       "index": 1,
+       "sender": "0x93cb…9660",
+       "contract": "0x68b3…fc45",
+       "paid": "2470.7",
+       "paid_symbol": "USDT",
+       "got": "1",
+       "got_symbol": "WETH",
+       "gas_gwei": "0.0991"
+      },
+      {
+       "role": "back",
+       "tx": "0x873820366144d51a9140577c4ea0fec0e25863425f7818ed922c3d5178ea3fd2",
+       "index": 2,
+       "sender": "0x654f…4be4",
+       "contract": "0x0000…594e",
+       "paid": "7.80471",
+       "paid_symbol": "WETH",
+       "got": "19235.3",
+       "got_symbol": "USDT",
+       "gas_gwei": "0.0809"
+      }
+     ]
+    },
+    {
      "block": 26001254,
+     "status": "sandwich_profit_unknown",
+     "band": "strict",
      "kind": "uniswap_v2",
      "market": "0x9909…c5da",
      "pair": "WETH/AAVE",
@@ -761,6 +1405,7 @@
      "payout_eth": null,
      "net_after_payout": null,
      "profitable_after_payout": null,
+     "gain_eth": null,
      "steps": [
       {
        "role": "front",
@@ -802,6 +1447,8 @@
     },
     {
      "block": 26001255,
+     "status": "sandwich_validated",
+     "band": "strict",
      "kind": "uniswap_v2",
      "market": "0xdb1c…9776",
      "pair": "WETH/FORK",
@@ -822,6 +1469,7 @@
      "payout_eth": "0",
      "net_after_payout": "0.00000140171",
      "profitable_after_payout": true,
+     "gain_eth": null,
      "steps": [
       {
        "role": "front",
@@ -863,6 +1511,8 @@
     },
     {
      "block": 26001262,
+     "status": "sandwich_validated",
+     "band": "strict",
      "kind": "v3_compatible",
      "market": "0xe744…e888",
      "pair": "WETH/DOGEGF",
@@ -883,6 +1533,7 @@
      "payout_eth": "0",
      "net_after_payout": "0.0000502561",
      "profitable_after_payout": true,
+     "gain_eth": null,
      "steps": [
       {
        "role": "front",
@@ -924,6 +1575,8 @@
     },
     {
      "block": 26001265,
+     "status": "sandwich_validated",
+     "band": "strict",
      "kind": "uniswap_v2",
      "market": "0xc0be…ee6e",
      "pair": "WETH/Daram",
@@ -944,6 +1597,7 @@
      "payout_eth": "0",
      "net_after_payout": "0.000000000114808",
      "profitable_after_payout": true,
+     "gain_eth": null,
      "steps": [
       {
        "role": "front",
@@ -985,6 +1639,8 @@
     },
     {
      "block": 26001275,
+     "status": "sandwich_validated",
+     "band": "strict",
      "kind": "uniswap_v2",
      "market": "0xec6a…1b85",
      "pair": "WETH/TRU",
@@ -1005,6 +1661,7 @@
      "payout_eth": "0",
      "net_after_payout": "0.00005559",
      "profitable_after_payout": true,
+     "gain_eth": null,
      "steps": [
       {
        "role": "front",
@@ -1046,6 +1703,8 @@
     },
     {
      "block": 26001277,
+     "status": "sandwich_validated",
+     "band": "strict",
      "kind": "uniswap_v2",
      "market": "0xfcea…446d",
      "pair": "WETH/TRU",
@@ -1066,6 +1725,7 @@
      "payout_eth": "0",
      "net_after_payout": "0.000000246628",
      "profitable_after_payout": true,
+     "gain_eth": null,
      "steps": [
       {
        "role": "front",
@@ -1107,6 +1767,8 @@
     },
     {
      "block": 26001286,
+     "status": "sandwich_validated",
+     "band": "strict",
      "kind": "uniswap_v2",
      "market": "0x9b53…312d",
      "pair": "WETH/OXT",
@@ -1127,6 +1789,7 @@
      "payout_eth": "0",
      "net_after_payout": "0.000000499972",
      "profitable_after_payout": true,
+     "gain_eth": null,
      "steps": [
       {
        "role": "front",
@@ -1168,6 +1831,8 @@
     },
     {
      "block": 26001291,
+     "status": "sandwich_validated",
+     "band": "strict",
      "kind": "uniswap_v4",
      "market": "0x5a5c…2060",
      "pair": "WETH/USDC",
@@ -1188,6 +1853,7 @@
      "payout_eth": "0",
      "net_after_payout": "0.00000273757",
      "profitable_after_payout": true,
+     "gain_eth": null,
      "steps": [
       {
        "role": "front",
@@ -1229,6 +1895,8 @@
     },
     {
      "block": 26001307,
+     "status": "sandwich_validated",
+     "band": "strict",
      "kind": "uniswap_v4",
      "market": "0x00b9…22d7",
      "pair": "USDC/ETH",
@@ -1249,6 +1917,7 @@
      "payout_eth": "0",
      "net_after_payout": "0.0724803",
      "profitable_after_payout": true,
+     "gain_eth": null,
      "steps": [
       {
        "role": "front",
@@ -1290,6 +1959,8 @@
     },
     {
      "block": 26001309,
+     "status": "sandwich_profit_unknown",
+     "band": "strict",
      "kind": "v3_compatible",
      "market": "0x1557…0127",
      "pair": "USDC/CHIP",
@@ -1310,6 +1981,7 @@
      "payout_eth": null,
      "net_after_payout": null,
      "profitable_after_payout": null,
+     "gain_eth": null,
      "steps": [
       {
        "role": "front",
@@ -1351,6 +2023,8 @@
     },
     {
      "block": 26001323,
+     "status": "sandwich_profit_unknown",
+     "band": "strict",
      "kind": "uniswap_v4",
      "market": "0x2d04…7460",
      "pair": "USDS/SKY",
@@ -1371,6 +2045,7 @@
      "payout_eth": null,
      "net_after_payout": null,
      "profitable_after_payout": null,
+     "gain_eth": null,
      "steps": [
       {
        "role": "front",
@@ -1412,6 +2087,8 @@
     },
     {
      "block": 26001329,
+     "status": "sandwich_profit_unknown",
+     "band": "strict",
      "kind": "uniswap_v4",
      "market": "0x1567…a1f0",
      "pair": "ETH/ATOS",
@@ -1432,6 +2109,7 @@
      "payout_eth": null,
      "net_after_payout": null,
      "profitable_after_payout": null,
+     "gain_eth": null,
      "steps": [
       {
        "role": "front",
@@ -1473,6 +2151,8 @@
     },
     {
      "block": 26001334,
+     "status": "sandwich_validated",
+     "band": "strict",
      "kind": "uniswap_v2",
      "market": "0xdb1c…9776",
      "pair": "WETH/FORK",
@@ -1493,6 +2173,7 @@
      "payout_eth": "0",
      "net_after_payout": "0.00000240003",
      "profitable_after_payout": true,
+     "gain_eth": null,
      "steps": [
       {
        "role": "front",
@@ -1533,7 +2214,73 @@
      ]
     },
     {
+     "block": 26001335,
+     "status": "sandwich_profit_unknown",
+     "band": "loose",
+     "kind": "v3_compatible",
+     "market": "0xc7bb…0e9b",
+     "pair": "WETH/USDT",
+     "base_symbol": "WETH",
+     "attacker": "0xae2f…ae13",
+     "detected_by": "eoa",
+     "closure": "0.9756168030",
+     "index_gap": 2,
+     "gain": "-0.399856",
+     "gas": "0.000648082",
+     "net": "-0.400504",
+     "gas_eth": "0.000648082",
+     "gas_basis": "base token is ETH/WETH",
+     "profitable": false,
+     "transfer_matches": false,
+     "unwrapped_eth": "0",
+     "unwrapped_share": null,
+     "payout_eth": null,
+     "net_after_payout": null,
+     "profitable_after_payout": null,
+     "gain_eth": null,
+     "steps": [
+      {
+       "role": "front",
+       "tx": "0x02a90a09b916ce039b6b44c72c7f99aea3f8cb32ffd9cf99280ecb4f5c17b915",
+       "index": 3,
+       "sender": "0xae2f…ae13",
+       "contract": "0x1f2f…f387",
+       "paid": "16.346",
+       "paid_symbol": "WETH",
+       "got": "39966.6",
+       "got_symbol": "USDT",
+       "gas_gwei": "0.0498"
+      },
+      {
+       "role": "victim",
+       "tx": "0x9cf272da4bd2056c1c8db8d0b0945a5fef5573fdb292cbea66dbe3c2e792eb1b",
+       "index": 4,
+       "sender": "0x9b68…533e",
+       "contract": "0x0000…2734",
+       "paid": "0.401861",
+       "paid_symbol": "WETH",
+       "got": "977.792",
+       "got_symbol": "USDT",
+       "gas_gwei": "0.0748"
+      },
+      {
+       "role": "back",
+       "tx": "0x8f4b6f4e3f65253ce74b2ef6f1b61b752a9960a168c63668a3e6e482cce859b3",
+       "index": 5,
+       "sender": "0xae2f…ae13",
+       "contract": "0x1f2f…f387",
+       "paid": "38992.1",
+       "paid_symbol": "USDT",
+       "got": "15.9461",
+       "got_symbol": "WETH",
+       "gas_gwei": "2.27"
+      }
+     ]
+    },
+    {
      "block": 26001337,
+     "status": "sandwich_validated",
+     "band": "strict",
      "kind": "uniswap_v4",
      "market": "0x2287…1bba",
      "pair": "USDT/ETH",
@@ -1554,6 +2301,7 @@
      "payout_eth": "0",
      "net_after_payout": "0.0384411",
      "profitable_after_payout": true,
+     "gain_eth": null,
      "steps": [
       {
        "role": "front",
@@ -1595,6 +2343,8 @@
     },
     {
      "block": 26001342,
+     "status": "sandwich_validated",
+     "band": "strict",
      "kind": "uniswap_v2",
      "market": "0x939b…1976",
      "pair": "WETH/MEMES",
@@ -1615,6 +2365,7 @@
      "payout_eth": "0",
      "net_after_payout": "0.000000000000014877",
      "profitable_after_payout": true,
+     "gain_eth": null,
      "steps": [
       {
        "role": "front",
@@ -1656,6 +2407,8 @@
     },
     {
      "block": 26001347,
+     "status": "sandwich_validated",
+     "band": "strict",
      "kind": "uniswap_v2",
      "market": "0xdb1c…9776",
      "pair": "WETH/FORK",
@@ -1676,6 +2429,7 @@
      "payout_eth": "0",
      "net_after_payout": "0.00000428389",
      "profitable_after_payout": true,
+     "gain_eth": null,
      "steps": [
       {
        "role": "front",
@@ -1717,6 +2471,8 @@
     },
     {
      "block": 26001351,
+     "status": "sandwich_profit_unknown",
+     "band": "strict",
      "kind": "pancake_v3",
      "market": "0x1445…0b31",
      "pair": "WETH/USDC",
@@ -1737,6 +2493,7 @@
      "payout_eth": null,
      "net_after_payout": null,
      "profitable_after_payout": null,
+     "gain_eth": null,
      "steps": [
       {
        "role": "front",
@@ -1777,7 +2534,73 @@
      ]
     },
     {
+     "block": 26001365,
+     "status": "sandwich_profit_unknown",
+     "band": "loose",
+     "kind": "uniswap_v4",
+     "market": "0x3d8a…1e7f",
+     "pair": "WBTC/ETH",
+     "base_symbol": "WBTC",
+     "attacker": "0x3ee9…c1de",
+     "detected_by": "eoa",
+     "closure": "0.9966597003",
+     "index_gap": 2,
+     "gain": "-0.00208541",
+     "gas": "0.000726199",
+     "net": "-0.00281161",
+     "gas_eth": "0.0211257",
+     "gas_basis": "front execution rate",
+     "profitable": false,
+     "transfer_matches": false,
+     "unwrapped_eth": "0",
+     "unwrapped_share": null,
+     "payout_eth": null,
+     "net_after_payout": null,
+     "profitable_after_payout": null,
+     "gain_eth": null,
+     "steps": [
+      {
+       "role": "front",
+       "tx": "0x027f8c4c0a3ebbb32b1f6321eac9135e9cfbe796c1631f469eaa7c61820bd683",
+       "index": 0,
+       "sender": "0x3ee9…c1de",
+       "contract": "0x4101…a4a3",
+       "paid": "0.621993",
+       "paid_symbol": "WBTC",
+       "got": "18.0943",
+       "got_symbol": "ETH",
+       "gas_gwei": "0.0513"
+      },
+      {
+       "role": "victim",
+       "tx": "0xe271c12026cee31b741a39a5eded557e67291b95c97fcf6d27a1b6772c88e541",
+       "index": 1,
+       "sender": "0x10fe…b8ed",
+       "contract": "0x10fe…b8ed",
+       "paid": "0.00276362",
+       "paid_symbol": "WBTC",
+       "got": "0.0604223",
+       "got_symbol": "ETH",
+       "gas_gwei": "0.151"
+      },
+      {
+       "role": "back",
+       "tx": "0x8023dc1ba75980c0facd36d3f3541f21bad472045b4ead1552659e01114a2532",
+       "index": 2,
+       "sender": "0x3ee9…c1de",
+       "contract": "0x4101…a4a3",
+       "paid": "18.0339",
+       "paid_symbol": "ETH",
+       "got": "0.619907",
+       "got_symbol": "WBTC",
+       "gas_gwei": "31"
+      }
+     ]
+    },
+    {
      "block": 26001375,
+     "status": "sandwich_validated",
+     "band": "strict",
      "kind": "v3_compatible",
      "market": "0xa9de…10d9",
      "pair": "USDT/UDS",
@@ -1798,6 +2621,11 @@
      "payout_eth": "0",
      "net_after_payout": null,
      "profitable_after_payout": null,
+     "gain_eth": {
+      "net": "0.000000000000116652",
+      "net_after_payout": "0.000000000000116652",
+      "basis": "USDT by Uniswap V3 WETH/USDT 0.05% slot0 at previous block (marginal, fee excluded)"
+     },
      "steps": [
       {
        "role": "front",
@@ -1839,6 +2667,8 @@
     },
     {
      "block": 26001391,
+     "status": "sandwich_profit_unknown",
+     "band": "strict",
      "kind": "uniswap_v4",
      "market": "0x5c8a…96e8",
      "pair": null,
@@ -1847,7 +2677,7 @@
      "detected_by": "eoa",
      "closure": "1",
      "index_gap": 2,
-     "gain": null,
+     "gain": "1352056202730106",
      "gas": null,
      "net": null,
      "gas_eth": null,
@@ -1859,6 +2689,7 @@
      "payout_eth": null,
      "net_after_payout": null,
      "profitable_after_payout": null,
+     "gain_eth": null,
      "steps": [
       {
        "role": "front",
@@ -1900,6 +2731,8 @@
     },
     {
      "block": 26001392,
+     "status": "sandwich_unprofitable",
+     "band": "strict",
      "kind": "v3_compatible",
      "market": "0xf026…b1a6",
      "pair": "USDT/IMD",
@@ -1920,6 +2753,11 @@
      "payout_eth": "0",
      "net_after_payout": null,
      "profitable_after_payout": null,
+     "gain_eth": {
+      "net": "-0.000000255764",
+      "net_after_payout": "-0.000000255764",
+      "basis": "USDT by Uniswap V3 WETH/USDT 0.05% slot0 at previous block (marginal, fee excluded)"
+     },
      "steps": [
       {
        "role": "front",
@@ -1961,6 +2799,8 @@
     },
     {
      "block": 26001393,
+     "status": "sandwich_unprofitable",
+     "band": "strict",
      "kind": "v3_compatible",
      "market": "0xf026…b1a6",
      "pair": "USDT/IMD",
@@ -1981,6 +2821,11 @@
      "payout_eth": "0",
      "net_after_payout": null,
      "profitable_after_payout": null,
+     "gain_eth": {
+      "net": "-0.0000063003",
+      "net_after_payout": "-0.0000063003",
+      "basis": "USDT by Uniswap V3 WETH/USDT 0.05% slot0 at previous block (marginal, fee excluded)"
+     },
      "steps": [
       {
        "role": "front",
@@ -2022,6 +2867,8 @@
     },
     {
      "block": 26001408,
+     "status": "sandwich_profit_unknown",
+     "band": "strict",
      "kind": "uniswap_v2",
      "market": "0x81f9…cc20",
      "pair": "TRADE/USDT",
@@ -2042,6 +2889,7 @@
      "payout_eth": null,
      "net_after_payout": null,
      "profitable_after_payout": null,
+     "gain_eth": null,
      "steps": [
       {
        "role": "front",
@@ -2083,6 +2931,8 @@
     },
     {
      "block": 26001409,
+     "status": "sandwich_validated",
+     "band": "strict",
      "kind": "uniswap_v2",
      "market": "0xc56c…26b6",
      "pair": "WETH/ETHCAT",
@@ -2103,6 +2953,7 @@
      "payout_eth": "0",
      "net_after_payout": "0.000000000000093264",
      "profitable_after_payout": true,
+     "gain_eth": null,
      "steps": [
       {
        "role": "front",
@@ -2144,6 +2995,8 @@
     },
     {
      "block": 26001418,
+     "status": "sandwich_validated",
+     "band": "strict",
      "kind": "uniswap_v2",
      "market": "0xdb1c…9776",
      "pair": "WETH/FORK",
@@ -2164,6 +3017,7 @@
      "payout_eth": "0",
      "net_after_payout": "0.00000743701",
      "profitable_after_payout": true,
+     "gain_eth": null,
      "steps": [
       {
        "role": "front",
@@ -2205,6 +3059,8 @@
     },
     {
      "block": 26001422,
+     "status": "sandwich_validated",
+     "band": "strict",
      "kind": "uniswap_v2",
      "market": "0xdb1c…9776",
      "pair": "WETH/FORK",
@@ -2225,6 +3081,7 @@
      "payout_eth": "0",
      "net_after_payout": "0.0000000000926151",
      "profitable_after_payout": true,
+     "gain_eth": null,
      "steps": [
       {
        "role": "front",
@@ -2266,6 +3123,8 @@
     },
     {
      "block": 26001425,
+     "status": "sandwich_validated",
+     "band": "strict",
      "kind": "uniswap_v2",
      "market": "0x2359…0726",
      "pair": "WETH/HANDY",
@@ -2286,6 +3145,7 @@
      "payout_eth": "0",
      "net_after_payout": "0.00000682202",
      "profitable_after_payout": true,
+     "gain_eth": null,
      "steps": [
       {
        "role": "front",
@@ -2326,7 +3186,73 @@
      ]
     },
     {
+     "block": 26001426,
+     "status": "sandwich_profit_unknown",
+     "band": "loose",
+     "kind": "uniswap_v4",
+     "market": "0x2b21…f634",
+     "pair": "USDT/USDC",
+     "base_symbol": "USDT",
+     "attacker": "0x654f…4be4",
+     "detected_by": "eoa",
+     "closure": "0.9964679282",
+     "index_gap": 2,
+     "gain": "-10265.2",
+     "gas": null,
+     "net": null,
+     "gas_eth": "0.000122928",
+     "gas_basis": "no ETH leg: gas not converted",
+     "profitable": null,
+     "transfer_matches": false,
+     "unwrapped_eth": "0",
+     "unwrapped_share": null,
+     "payout_eth": null,
+     "net_after_payout": null,
+     "profitable_after_payout": null,
+     "gain_eth": null,
+     "steps": [
+      {
+       "role": "front",
+       "tx": "0xbb25512182127369175e168cc40e6ca44287b9108137a3bbf07dc85e17cf7c9e",
+       "index": 58,
+       "sender": "0x654f…4be4",
+       "contract": "0x0000…594e",
+       "paid": "2894470",
+       "paid_symbol": "USDT",
+       "got": "2891890",
+       "got_symbol": "USDC",
+       "gas_gwei": "0.0543"
+      },
+      {
+       "role": "victim",
+       "tx": "0x965e3726802932d5a49a06f6064398ed960ba54610a89a9a513b90f94327caf4",
+       "index": 59,
+       "sender": "0x9d06…ebbf",
+       "contract": "0x4c82…2cca",
+       "paid": "10275.2",
+       "paid_symbol": "USDT",
+       "got": "10220.4",
+       "got_symbol": "USDC",
+       "gas_gwei": "2"
+      },
+      {
+       "role": "back",
+       "tx": "0x4fa5cc969db3a4980db4740ff88fa5601f4b46d1f62c821710790c0949726c5b",
+       "index": 60,
+       "sender": "0x654f…4be4",
+       "contract": "0x0000…594e",
+       "paid": "2881670",
+       "paid_symbol": "USDC",
+       "got": "2884200",
+       "got_symbol": "USDT",
+       "gas_gwei": "0.0543"
+      }
+     ]
+    },
+    {
      "block": 26001427,
+     "status": "sandwich_profit_unknown",
+     "band": "strict",
      "kind": "uniswap_v4",
      "market": "0x4e2e…c42a",
      "pair": "ETH/EMT",
@@ -2347,6 +3273,7 @@
      "payout_eth": null,
      "net_after_payout": null,
      "profitable_after_payout": null,
+     "gain_eth": null,
      "steps": [
       {
        "role": "front",
@@ -2387,7 +3314,137 @@
      ]
     },
     {
+     "block": 26001427,
+     "status": "sandwich_profit_unknown",
+     "band": "loose",
+     "kind": "uniswap_v4",
+     "market": "0x2287…1bba",
+     "pair": "USDT/ETH",
+     "base_symbol": "USDT",
+     "attacker": "0xc623…67c2",
+     "detected_by": "eoa",
+     "closure": "0.9958348865",
+     "index_gap": 2,
+     "gain": "-245.062",
+     "gas": "0.306349",
+     "net": "-245.368",
+     "gas_eth": "0.000118852",
+     "gas_basis": "front execution rate",
+     "profitable": false,
+     "transfer_matches": false,
+     "unwrapped_eth": "0",
+     "unwrapped_share": null,
+     "payout_eth": null,
+     "net_after_payout": null,
+     "profitable_after_payout": null,
+     "gain_eth": null,
+     "steps": [
+      {
+       "role": "front",
+       "tx": "0xbe74c8b0847ca1688bc8d7d3412705287377a0d29b034ce47dca7a5e51c30ced",
+       "index": 28,
+       "sender": "0xc623…67c2",
+       "contract": "0x45e9…9215",
+       "paid": "58011.2",
+       "paid_symbol": "USDT",
+       "got": "22.5062",
+       "got_symbol": "ETH",
+       "gas_gwei": "0.0556"
+      },
+      {
+       "role": "victim",
+       "tx": "0x035b88c2469239e68d8e16f4663cf92c733f1554acf7ed92316990cf34c24c88",
+       "index": 29,
+       "sender": "0x034a…4335",
+       "contract": "0x034a…4335",
+       "paid": "272.927",
+       "paid_symbol": "USDT",
+       "got": "0.094128",
+       "got_symbol": "ETH",
+       "gas_gwei": "0.156"
+      },
+      {
+       "role": "back",
+       "tx": "0xf3e144778db03696ddc7d36e6e900f80d8fa9276f94282736ce7cfb896cc76d5",
+       "index": 30,
+       "sender": "0xc623…67c2",
+       "contract": "0x45e9…9215",
+       "paid": "22.4124",
+       "paid_symbol": "ETH",
+       "got": "57766.2",
+       "got_symbol": "USDT",
+       "gas_gwei": "0.0556"
+      }
+     ]
+    },
+    {
+     "block": 26001433,
+     "status": "sandwich_profit_unknown",
+     "band": "loose",
+     "kind": "v3_compatible",
+     "market": "0xe055…939f",
+     "pair": "WETH/USDC",
+     "base_symbol": "WETH",
+     "attacker": "0x654f…4be4",
+     "detected_by": "eoa",
+     "closure": "0.9317980095",
+     "index_gap": 2,
+     "gain": "-0.861911",
+     "gas": "0.0000465984",
+     "net": "-0.861958",
+     "gas_eth": "0.0000465984",
+     "gas_basis": "base token is ETH/WETH",
+     "profitable": false,
+     "transfer_matches": false,
+     "unwrapped_eth": "0",
+     "unwrapped_share": null,
+     "payout_eth": null,
+     "net_after_payout": null,
+     "profitable_after_payout": null,
+     "gain_eth": null,
+     "steps": [
+      {
+       "role": "front",
+       "tx": "0x1a5cf8144e8e2d027f5f90c64e111a4dea719612e6dbabfd51afdca243497b03",
+       "index": 7,
+       "sender": "0x654f…4be4",
+       "contract": "0x0000…594e",
+       "paid": "12.629",
+       "paid_symbol": "WETH",
+       "got": "31061.1",
+       "got_symbol": "USDC",
+       "gas_gwei": "0.059"
+      },
+      {
+       "role": "victim",
+       "tx": "0x9d1ff8dec904c131cb7ae75910a88cc1796c811e43291a2f34d66cb1eaf29a17",
+       "index": 8,
+       "sender": "0x79ac…ca89",
+       "contract": "0x4c82…2cca",
+       "paid": "1.22127",
+       "paid_symbol": "WETH",
+       "got": "3000",
+       "got_symbol": "USDC",
+       "gas_gwei": "0.453"
+      },
+      {
+       "role": "back",
+       "tx": "0x4bccb34916be28f3b4d52a7f0b724a1ec1acb88682da36e0257162359b9870c1",
+       "index": 9,
+       "sender": "0x654f…4be4",
+       "contract": "0x0000…594e",
+       "paid": "28942.7",
+       "paid_symbol": "USDC",
+       "got": "11.7671",
+       "got_symbol": "WETH",
+       "gas_gwei": "0.059"
+      }
+     ]
+    },
+    {
      "block": 26001434,
+     "status": "sandwich_profit_unknown",
+     "band": "strict",
      "kind": "pancake_v3",
      "market": "0xacdb…6d07",
      "pair": "USDT/WETH",
@@ -2408,6 +3465,7 @@
      "payout_eth": null,
      "net_after_payout": null,
      "profitable_after_payout": null,
+     "gain_eth": null,
      "steps": [
       {
        "role": "front",
@@ -2449,6 +3507,8 @@
     },
     {
      "block": 26001437,
+     "status": "sandwich_profit_unknown",
+     "band": "strict",
      "kind": "v3_compatible",
      "market": "0xfe7a…5920",
      "pair": "JUSTICE/WETH",
@@ -2469,6 +3529,7 @@
      "payout_eth": null,
      "net_after_payout": null,
      "profitable_after_payout": null,
+     "gain_eth": null,
      "steps": [
       {
        "role": "front",
@@ -2510,6 +3571,8 @@
     },
     {
      "block": 26001439,
+     "status": "sandwich_profit_unknown",
+     "band": "strict",
      "kind": "uniswap_v4",
      "market": "0x1567…a1f0",
      "pair": "ETH/ATOS",
@@ -2530,6 +3593,7 @@
      "payout_eth": null,
      "net_after_payout": null,
      "profitable_after_payout": null,
+     "gain_eth": null,
      "steps": [
       {
        "role": "front",
@@ -2571,6 +3635,8 @@
     },
     {
      "block": 26001448,
+     "status": "sandwich_profit_unknown",
+     "band": "strict",
      "kind": "v3_compatible",
      "market": "0xc7bb…0e9b",
      "pair": "WETH/USDT",
@@ -2591,6 +3657,7 @@
      "payout_eth": null,
      "net_after_payout": null,
      "profitable_after_payout": null,
+     "gain_eth": null,
      "steps": [
       {
        "role": "front",
@@ -2632,6 +3699,8 @@
     },
     {
      "block": 26001449,
+     "status": "sandwich_profit_unknown",
+     "band": "strict",
      "kind": "v3_compatible",
      "market": "0xee8a…16ea",
      "pair": "USDC/NEAR",
@@ -2652,6 +3721,7 @@
      "payout_eth": null,
      "net_after_payout": null,
      "profitable_after_payout": null,
+     "gain_eth": null,
      "steps": [
       {
        "role": "front",
@@ -2692,7 +3762,73 @@
      ]
     },
     {
+     "block": 26001449,
+     "status": "sandwich_profit_unknown",
+     "band": "loose",
+     "kind": "v3_compatible",
+     "market": "0xe055…939f",
+     "pair": "WETH/USDC",
+     "base_symbol": "WETH",
+     "attacker": "0x654f…4be4",
+     "detected_by": "eoa",
+     "closure": "1.0208551801",
+     "index_gap": 2,
+     "gain": "0.0882742",
+     "gas": "0.000031887",
+     "net": "0.0882423",
+     "gas_eth": "0.000031887",
+     "gas_basis": "base token is ETH/WETH",
+     "profitable": true,
+     "transfer_matches": false,
+     "unwrapped_eth": "0",
+     "unwrapped_share": null,
+     "payout_eth": null,
+     "net_after_payout": null,
+     "profitable_after_payout": null,
+     "gain_eth": null,
+     "steps": [
+      {
+       "role": "front",
+       "tx": "0xd60e75b12f38a3004f9a315e1ab0929e3cdf51e4a36472c8f144da08cb77875c",
+       "index": 0,
+       "sender": "0x654f…4be4",
+       "contract": "0x0000…594e",
+       "paid": "4.17066",
+       "paid_symbol": "WETH",
+       "got": "10274.4",
+       "got_symbol": "USDC",
+       "gas_gwei": "0.058"
+      },
+      {
+       "role": "victim",
+       "tx": "0x231b7a2144b1a4f73115fe4be1b69ab67911c1df40d5e2a8fe63049da3a055d0",
+       "index": 1,
+       "sender": "0xa1a7…c476",
+       "contract": "0x0000…2734",
+       "paid": "2.69697",
+       "paid_symbol": "WETH",
+       "got": "6639.65",
+       "got_symbol": "USDC",
+       "gas_gwei": "0.158"
+      },
+      {
+       "role": "back",
+       "tx": "0x734a0b78819ca6ec2e075def483c6ba6deb3b4d12444d5b4ab4086a7c0ca90f5",
+       "index": 2,
+       "sender": "0x654f…4be4",
+       "contract": "0x0000…594e",
+       "paid": "10488.7",
+       "paid_symbol": "USDC",
+       "got": "4.25894",
+       "got_symbol": "WETH",
+       "gas_gwei": "0.058"
+      }
+     ]
+    },
+    {
      "block": 26001474,
+     "status": "sandwich_validated",
+     "band": "strict",
      "kind": "uniswap_v2",
      "market": "0x56c1…1343",
      "pair": "WETH/RUBIO",
@@ -2713,6 +3849,7 @@
      "payout_eth": "0",
      "net_after_payout": "0.000000000000024641",
      "profitable_after_payout": true,
+     "gain_eth": null,
      "steps": [
       {
        "role": "front",
@@ -2754,6 +3891,8 @@
     },
     {
      "block": 26001475,
+     "status": "sandwich_validated",
+     "band": "strict",
      "kind": "v3_compatible",
      "market": "0x5184…cd74",
      "pair": "USDT/ACN",
@@ -2774,6 +3913,11 @@
      "payout_eth": "0",
      "net_after_payout": null,
      "profitable_after_payout": null,
+     "gain_eth": {
+      "net": "0.00000310486",
+      "net_after_payout": "0.00000310486",
+      "basis": "USDT by Uniswap V3 WETH/USDT 0.05% slot0 at previous block (marginal, fee excluded)"
+     },
      "steps": [
       {
        "role": "front",
@@ -2814,7 +3958,265 @@
      ]
     },
     {
+     "block": 26001485,
+     "status": "sandwich_profit_unknown",
+     "band": "loose",
+     "kind": "uniswap_v4",
+     "market": "0x2b21…f634",
+     "pair": "USDT/USDC",
+     "base_symbol": "USDT",
+     "attacker": "0x654f…4be4",
+     "detected_by": "eoa",
+     "closure": "0.9982831455",
+     "index_gap": 2,
+     "gain": "-4852.64",
+     "gas": null,
+     "net": null,
+     "gas_eth": "0.000118502",
+     "gas_basis": "no ETH leg: gas not converted",
+     "profitable": null,
+     "transfer_matches": false,
+     "unwrapped_eth": "0",
+     "unwrapped_share": null,
+     "payout_eth": null,
+     "net_after_payout": null,
+     "profitable_after_payout": null,
+     "gain_eth": null,
+     "steps": [
+      {
+       "role": "front",
+       "tx": "0x3715899c39bd7d6d94a55defcdda65e2719aa3dd22a116e0be7595d4df456b4f",
+       "index": 0,
+       "sender": "0x654f…4be4",
+       "contract": "0x0000…594e",
+       "paid": "2802810",
+       "paid_symbol": "USDT",
+       "got": "2800300",
+       "got_symbol": "USDC",
+       "gas_gwei": "0.0525"
+      },
+      {
+       "role": "victim",
+       "tx": "0xf9d515b1c206838836986ff9e2ef6c79d64daa78c667473d0c5c9a15a5e0d2fd",
+       "index": 1,
+       "sender": "0x9d06…ebbf",
+       "contract": "0x4c82…2cca",
+       "paid": "4922.03",
+       "paid_symbol": "USDT",
+       "got": "4852.38",
+       "got_symbol": "USDC",
+       "gas_gwei": "0.553"
+      },
+      {
+       "role": "back",
+       "tx": "0x7f124e1b9f33444560f8800ed0d7268a78fe1122e85376d104df6904bd5b84a3",
+       "index": 2,
+       "sender": "0x654f…4be4",
+       "contract": "0x0000…594e",
+       "paid": "2795490",
+       "paid_symbol": "USDC",
+       "got": "2797960",
+       "got_symbol": "USDT",
+       "gas_gwei": "0.0525"
+      }
+     ]
+    },
+    {
+     "block": 26001498,
+     "status": "sandwich_validated",
+     "band": "loose",
+     "kind": "uniswap_v2",
+     "market": "0x4dad…0ef6",
+     "pair": "WETH/Doge-1",
+     "base_symbol": "WETH",
+     "attacker": "0xae2f…ae13",
+     "detected_by": "eoa",
+     "closure": "0.9800999996",
+     "index_gap": 2,
+     "gain": "0.00129445",
+     "gas": "0.00129445",
+     "net": "0.000000000000057206",
+     "gas_eth": "0.00129445",
+     "gas_basis": "base token is ETH/WETH",
+     "profitable": true,
+     "transfer_matches": true,
+     "unwrapped_eth": "0",
+     "unwrapped_share": null,
+     "payout_eth": "0",
+     "net_after_payout": "0.000000000000057206",
+     "profitable_after_payout": true,
+     "gain_eth": null,
+     "steps": [
+      {
+       "role": "front",
+       "tx": "0xcabb53cf411a48ee411fd23d9785211e3d6b6f26d7f58be25ebd13242381f754",
+       "index": 19,
+       "sender": "0xae2f…ae13",
+       "contract": "0x1f2f…f387",
+       "paid": "0.0835383",
+       "paid_symbol": "WETH",
+       "got": "1095900",
+       "got_symbol": "Doge-1",
+       "gas_gwei": "0.0489"
+      },
+      {
+       "role": "victim",
+       "tx": "0x8da71637fb3f4be17dcdbdd4f2b6dd84bd5584ed7f671ceb7f4e282ca55f1dde",
+       "index": 20,
+       "sender": "0x0744…42c7",
+       "contract": "0x8fea…b4f6",
+       "paid": "0.345537",
+       "paid_symbol": "WETH",
+       "got": "4417580",
+       "got_symbol": "Doge-1",
+       "gas_gwei": "0.286"
+      },
+      {
+       "role": "back",
+       "tx": "0xd13d58b3f466cf07f553c14f8fa1a5fc7019f960ad969d59726761424c3d9550",
+       "index": 21,
+       "sender": "0xae2f…ae13",
+       "contract": "0x1f2f…f387",
+       "paid": "1074100",
+       "paid_symbol": "Doge-1",
+       "got": "0.0848327",
+       "got_symbol": "WETH",
+       "gas_gwei": "10"
+      }
+     ]
+    },
+    {
+     "block": 26001500,
+     "status": "sandwich_unprofitable",
+     "band": "loose",
+     "kind": "uniswap_v4",
+     "market": "0x1567…a1f0",
+     "pair": "ATOS/ETH",
+     "base_symbol": "ATOS",
+     "attacker": "0xae2f…ae13",
+     "detected_by": "eoa",
+     "closure": "0.9750978006",
+     "index_gap": 2,
+     "gain": "-0.0000159723",
+     "gas": "97.8943",
+     "net": "-97.8944",
+     "gas_eth": "0.00180453",
+     "gas_basis": "front execution rate",
+     "profitable": false,
+     "transfer_matches": true,
+     "unwrapped_eth": "-0.00180453",
+     "unwrapped_share": null,
+     "payout_eth": null,
+     "net_after_payout": null,
+     "profitable_after_payout": null,
+     "gain_eth": null,
+     "steps": [
+      {
+       "role": "front",
+       "tx": "0x468fcd6aa77e38f57ca3f825f72f8735e73632dd5f41c88fe2b0765a40863fa6",
+       "index": 5,
+       "sender": "0xae2f…ae13",
+       "contract": "0x1f2f…f387",
+       "paid": "3931.17",
+       "paid_symbol": "ATOS",
+       "got": "0.072465",
+       "got_symbol": "ETH",
+       "gas_gwei": "0.0437"
+      },
+      {
+       "role": "victim",
+       "tx": "0x342cdeb3c15272d0469d4b3e31bb9f0313bab24a8752b65327bc109277478f81",
+       "index": 6,
+       "sender": "0x5d81…09a3",
+       "contract": "0x8fea…b4f6",
+       "paid": "9800",
+       "paid_symbol": "ATOS",
+       "got": "0.177453",
+       "got_symbol": "ETH",
+       "gas_gwei": "0.288"
+      },
+      {
+       "role": "back",
+       "tx": "0x556c813ce46c45a700f3520ae085f1bc2864ba49a59c3a978022bc85dd191b7f",
+       "index": 7,
+       "sender": "0xae2f…ae13",
+       "contract": "0x1f2f…f387",
+       "paid": "0.0706605",
+       "paid_symbol": "ETH",
+       "got": "3931.17",
+       "got_symbol": "ATOS",
+       "gas_gwei": "13.3"
+      }
+     ]
+    },
+    {
+     "block": 26001501,
+     "status": "sandwich_profit_unknown",
+     "band": "loose",
+     "kind": "v3_compatible",
+     "market": "0xe055…939f",
+     "pair": "USDC/WETH",
+     "base_symbol": "USDC",
+     "attacker": "0xae2f…ae13",
+     "detected_by": "eoa",
+     "closure": "0.9259130540",
+     "index_gap": 2,
+     "gain": "-5476.27",
+     "gas": "17.6757",
+     "net": "-5493.95",
+     "gas_eth": "0.00716451",
+     "gas_basis": "front execution rate",
+     "profitable": false,
+     "transfer_matches": false,
+     "unwrapped_eth": "0.808543",
+     "unwrapped_share": null,
+     "payout_eth": null,
+     "net_after_payout": null,
+     "profitable_after_payout": null,
+     "gain_eth": null,
+     "steps": [
+      {
+       "role": "front",
+       "tx": "0x358a238e146148e2c8f7ef0ec1d70c735c7f74da50e1ff6bfc7921de03c0df60",
+       "index": 0,
+       "sender": "0xae2f…ae13",
+       "contract": "0x1f2f…f387",
+       "paid": "73930.8",
+       "paid_symbol": "USDC",
+       "got": "29.9665",
+       "got_symbol": "WETH",
+       "gas_gwei": "0.0492"
+      },
+      {
+       "role": "victim",
+       "tx": "0xbbcc3281422e7310a6b3dbd150b24a4adbc004eae0408bf2a78ebe2a1b3977aa",
+       "index": 1,
+       "sender": "0x9d06…ebbf",
+       "contract": "0x4c82…2cca",
+       "paid": "5547.23",
+       "paid_symbol": "USDC",
+       "got": "2.24206",
+       "got_symbol": "WETH",
+       "gas_gwei": "0.649"
+      },
+      {
+       "role": "back",
+       "tx": "0xffa8a745ad1cbb08947543ca5b5ef61f2dd1241b2ea924a0342a5423c56b1293",
+       "index": 2,
+       "sender": "0xae2f…ae13",
+       "contract": "0x1f2f…f387",
+       "paid": "27.7464",
+       "paid_symbol": "WETH",
+       "got": "68454.5",
+       "got_symbol": "USDC",
+       "gas_gwei": "6.34"
+      }
+     ]
+    },
+    {
      "block": 26001504,
+     "status": "sandwich_profit_unknown",
+     "band": "strict",
      "kind": "uniswap_v2",
      "market": "0x2702…fe55",
      "pair": "USDC/CRU",
@@ -2835,6 +4237,7 @@
      "payout_eth": "0",
      "net_after_payout": null,
      "profitable_after_payout": null,
+     "gain_eth": null,
      "steps": [
       {
        "role": "front",
@@ -2876,6 +4279,8 @@
     },
     {
      "block": 26001504,
+     "status": "sandwich_validated",
+     "band": "strict",
      "kind": "uniswap_v2",
      "market": "0x7173…b626",
      "pair": "WETH/COTI",
@@ -2896,6 +4301,7 @@
      "payout_eth": "0",
      "net_after_payout": "0.00000390454",
      "profitable_after_payout": true,
+     "gain_eth": null,
      "steps": [
       {
        "role": "front",
@@ -2936,7 +4342,73 @@
      ]
     },
     {
+     "block": 26001508,
+     "status": "sandwich_unprofitable",
+     "band": "loose",
+     "kind": "uniswap_v2",
+     "market": "0xb771…600e",
+     "pair": "SERV/WETH",
+     "base_symbol": "SERV",
+     "attacker": "0xae2f…ae13",
+     "detected_by": "eoa",
+     "closure": "0.9925855973",
+     "index_gap": 2,
+     "gain": "0.00056295",
+     "gas": "72.7674",
+     "net": "-72.7669",
+     "gas_eth": "0.00056627",
+     "gas_basis": "front execution rate",
+     "profitable": false,
+     "transfer_matches": true,
+     "unwrapped_eth": "0",
+     "unwrapped_share": null,
+     "payout_eth": "0",
+     "net_after_payout": "-72.7669",
+     "profitable_after_payout": false,
+     "gain_eth": null,
+     "steps": [
+      {
+       "role": "front",
+       "tx": "0x9bfb3a09c99e321e85e8f75bd939e6c92e7405fc7fdfb69bd09948509cb95cd5",
+       "index": 0,
+       "sender": "0xae2f…ae13",
+       "contract": "0x1f2f…f387",
+       "paid": "9814.34",
+       "paid_symbol": "SERV",
+       "got": "0.0763743",
+       "got_symbol": "WETH",
+       "gas_gwei": "0.0528"
+      },
+      {
+       "role": "victim",
+       "tx": "0xc4aaaab6f8244f1f1b3c8655ed7e67a0ab041abb13418b82ea9233f455ff8eec",
+       "index": 1,
+       "sender": "0xb8f9…0a5f",
+       "contract": "0xb444…dda5",
+       "paid": "7888.33",
+       "paid_symbol": "SERV",
+       "got": "0.0604666",
+       "got_symbol": "WETH",
+       "gas_gwei": "0.153"
+      },
+      {
+       "role": "back",
+       "tx": "0x72f978a931799aa115a7d278560300f85165da07c86747863d138e040873877e",
+       "index": 2,
+       "sender": "0xae2f…ae13",
+       "contract": "0x1f2f…f387",
+       "paid": "0.0758081",
+       "paid_symbol": "WETH",
+       "got": "9814.34",
+       "got_symbol": "SERV",
+       "gas_gwei": "5.84"
+      }
+     ]
+    },
+    {
      "block": 26001512,
+     "status": "sandwich_validated",
+     "band": "strict",
      "kind": "v3_compatible",
      "market": "0xfaa3…ad12",
      "pair": "WETH/UNI",
@@ -2957,6 +4429,7 @@
      "payout_eth": "0.00284072",
      "net_after_payout": "0.0000871497",
      "profitable_after_payout": true,
+     "gain_eth": null,
      "steps": [
       {
        "role": "front",
@@ -2999,6 +4472,8 @@
    ],
    "case": {
     "block": 26001213,
+    "status": "sandwich_validated",
+    "band": "strict",
     "kind": "pancake_v3",
     "market": "0x1445…0b31",
     "pair": "WETH/USDC",
@@ -3019,6 +4494,7 @@
     "payout_eth": "0.00803488",
     "net_after_payout": "0.00088583",
     "profitable_after_payout": true,
+    "gain_eth": null,
     "steps": [
      {
       "role": "front",
@@ -3059,12 +4535,12 @@
     ]
    },
    "weth_net": {
-    "n": 22,
-    "median": "0.00000273757",
-    "total": "0.015166348787555882",
-    "paid_n": 19,
-    "paid_total_gas_only": "0.011989940187555882",
-    "paid_total": "0.001114339887555882"
+    "n": 26,
+    "median": "0.00000240003",
+    "total": "-1.159053351212386912",
+    "paid_n": 20,
+    "paid_total_gas_only": "0.011989940187613088",
+    "paid_total": "0.001114339887613088"
    }
   },
   "random300_validated": {
@@ -3161,9 +4637,3046 @@
     "mean": 0.5
    },
    "per_day_upper": 475.2,
+   "verifier": {
+    "candidates": 107,
+    "bands": {
+     "strict": 5,
+     "near": 3,
+     "loose": 99
+    },
+    "statuses": {
+     "sandwich_validated": 0,
+     "sandwich_unprofitable": 0,
+     "sandwich_profit_unknown": 0,
+     "hold": 106,
+     "not_sandwich": 1
+    }
+   },
    "hits": [
     {
+     "block": 52947578,
+     "status": "hold",
+     "band": "near",
+     "reasons": [
+      "ordering_feasible:pending"
+     ],
+     "kind": "v3_compatible",
+     "detected_by": "eoa",
+     "index_gap": 92,
+     "segments": {
+      "front": 3,
+      "victims": [
+       3,
+       3,
+       3,
+       3,
+       4,
+       4,
+       4,
+       4,
+       4,
+       4,
+       4,
+       5,
+       6,
+       6
+      ],
+      "back": 6
+     },
+     "block_segments": 12,
+     "front_victim_same_segment": true,
+     "split_eoa": false,
+     "closure": "1.0006505192",
+     "gain": "0.184408",
+     "base_symbol": "USDC",
+     "other_symbol": "XDP",
+     "profitable": null,
+     "transfer_matches": true
+    },
+    {
+     "block": 52947698,
+     "status": "hold",
+     "band": "loose",
+     "reasons": [
+      "ordering_feasible:pending"
+     ],
+     "kind": "v3_compatible",
+     "detected_by": "eoa",
+     "index_gap": 67,
+     "segments": {
+      "front": 5,
+      "victims": [
+       5,
+       6,
+       6,
+       6,
+       6,
+       6,
+       6,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       7
+      ],
+      "back": 8
+     },
+     "block_segments": 17,
+     "front_victim_same_segment": true,
+     "split_eoa": false,
+     "closure": "1.0745351775",
+     "gain": "1141.51",
+     "base_symbol": "XDP",
+     "other_symbol": "USDC",
+     "profitable": null,
+     "transfer_matches": true
+    },
+    {
+     "block": 52947698,
+     "status": "hold",
+     "band": "loose",
+     "reasons": [
+      "ordering_feasible:pending"
+     ],
+     "kind": "v3_compatible",
+     "detected_by": "eoa",
+     "index_gap": 26,
+     "segments": {
+      "front": 7,
+      "victims": [
+       7,
+       7,
+       8,
+       9,
+       10,
+       10,
+       10
+      ],
+      "back": 10
+     },
+     "block_segments": 17,
+     "front_victim_same_segment": true,
+     "split_eoa": false,
+     "closure": "1.0034580365",
+     "gain": "76.6076",
+     "base_symbol": "XDP",
+     "other_symbol": "USDC",
+     "profitable": null,
+     "transfer_matches": true
+    },
+    {
+     "block": 52947728,
+     "status": "hold",
+     "band": "loose",
+     "reasons": [
+      "ordering_feasible:pending"
+     ],
+     "kind": "v3_compatible",
+     "detected_by": "eoa",
+     "index_gap": 138,
+     "segments": {
+      "front": 1,
+      "victims": [
+       7,
+       7,
+       7,
+       7,
+       7,
+       7,
+       8,
+       8,
+       8
+      ],
+      "back": 8
+     },
+     "block_segments": 22,
+     "front_victim_same_segment": false,
+     "split_eoa": false,
+     "closure": "1.0014525084",
+     "gain": "0.559399",
+     "base_symbol": "USDC",
+     "other_symbol": "XDP",
+     "profitable": null,
+     "transfer_matches": true
+    },
+    {
+     "block": 52947728,
+     "status": "hold",
+     "band": "loose",
+     "reasons": [
+      "swap_decoding:pending",
+      "profit_after_gas:pending",
+      "ordering_feasible:pending"
+     ],
+     "kind": "v3_compatible",
+     "detected_by": "contract",
+     "index_gap": 69,
+     "segments": {
+      "front": 12,
+      "victims": [
+       12,
+       12,
+       12,
+       12,
+       12,
+       13,
+       13,
+       13,
+       13,
+       13
+      ],
+      "back": 14
+     },
+     "block_segments": 22,
+     "front_victim_same_segment": true,
+     "split_eoa": true,
+     "closure": "1.0574292013",
+     "gain": "40.2405",
+     "base_symbol": "USDC",
+     "other_symbol": "XDP",
+     "profitable": null,
+     "transfer_matches": false
+    },
+    {
+     "block": 52947743,
+     "status": "hold",
+     "band": "loose",
+     "reasons": [
+      "same_token_gain:not_met",
+      "profit_after_gas:not_met",
+      "ordering_feasible:pending"
+     ],
+     "kind": "v3_compatible",
+     "detected_by": "eoa",
+     "index_gap": 5,
+     "segments": {
+      "front": 3,
+      "victims": [
+       3,
+       3
+      ],
+      "back": 3
+     },
+     "block_segments": 15,
+     "front_victim_same_segment": true,
+     "split_eoa": false,
+     "closure": "0.9933885903",
+     "gain": "-3.56234",
+     "base_symbol": "USDC",
+     "other_symbol": "XDP",
+     "profitable": null,
+     "transfer_matches": true
+    },
+    {
+     "block": 52947743,
+     "status": "hold",
+     "band": "loose",
+     "reasons": [
+      "same_token_gain:not_met",
+      "profit_after_gas:not_met",
+      "ordering_feasible:pending"
+     ],
+     "kind": "v3_compatible",
+     "detected_by": "eoa",
+     "index_gap": 67,
+     "segments": {
+      "front": 3,
+      "victims": [
+       3,
+       4,
+       6,
+       6,
+       6,
+       6,
+       6,
+       6,
+       6,
+       6,
+       6
+      ],
+      "back": 6
+     },
+     "block_segments": 15,
+     "front_victim_same_segment": true,
+     "split_eoa": false,
+     "closure": "0.9322774100",
+     "gain": "-19.0543",
+     "base_symbol": "USDC",
+     "other_symbol": "XDP",
+     "profitable": null,
+     "transfer_matches": true
+    },
+    {
+     "block": 52947743,
+     "status": "hold",
+     "band": "loose",
+     "reasons": [
+      "ordering_feasible:pending"
+     ],
+     "kind": "v3_compatible",
+     "detected_by": "eoa",
+     "index_gap": 65,
+     "segments": {
+      "front": 6,
+      "victims": [
+       6,
+       6,
+       6,
+       6,
+       6,
+       6,
+       7,
+       8,
+       8,
+       8,
+       8
+      ],
+      "back": 8
+     },
+     "block_segments": 15,
+     "front_victim_same_segment": true,
+     "split_eoa": false,
+     "closure": "1.0538029757",
+     "gain": "15.2014",
+     "base_symbol": "USDC",
+     "other_symbol": "XDP",
+     "profitable": null,
+     "transfer_matches": true
+    },
+    {
+     "block": 52947743,
+     "status": "hold",
+     "band": "loose",
+     "reasons": [
+      "same_token_gain:not_met",
+      "profit_after_gas:not_met",
+      "ordering_feasible:pending"
+     ],
+     "kind": "v3_compatible",
+     "detected_by": "eoa",
+     "index_gap": 47,
+     "segments": {
+      "front": 6,
+      "victims": [
+       6,
+       6,
+       6,
+       6,
+       6,
+       7,
+       8,
+       8
+      ],
+      "back": 8
+     },
+     "block_segments": 15,
+     "front_victim_same_segment": true,
+     "split_eoa": false,
+     "closure": "0.9775782074",
+     "gain": "-318.325",
+     "base_symbol": "XDP",
+     "other_symbol": "USDC",
+     "profitable": null,
+     "transfer_matches": true
+    },
+    {
+     "block": 52947818,
+     "status": "hold",
+     "band": "loose",
+     "reasons": [
+      "same_token_gain:not_met",
+      "profit_after_gas:not_met",
+      "ordering_feasible:pending"
+     ],
+     "kind": "v3_compatible",
+     "detected_by": "eoa",
+     "index_gap": 67,
+     "segments": {
+      "front": 4,
+      "victims": [
+       4,
+       4,
+       4,
+       5,
+       5,
+       6,
+       6,
+       6,
+       6,
+       6,
+       6,
+       6,
+       6,
+       7,
+       7,
+       7
+      ],
+      "back": 7
+     },
+     "block_segments": 13,
+     "front_victim_same_segment": true,
+     "split_eoa": false,
+     "closure": "0.9086693046",
+     "gain": "-36.9965",
+     "base_symbol": "USDC",
+     "other_symbol": "XDP",
+     "profitable": null,
+     "transfer_matches": true
+    },
+    {
+     "block": 52947818,
+     "status": "hold",
+     "band": "loose",
+     "reasons": [
+      "swap_decoding:pending",
+      "same_token_gain:not_met",
+      "profit_after_gas:not_met",
+      "ordering_feasible:pending"
+     ],
+     "kind": "v3_compatible",
+     "detected_by": "contract",
+     "index_gap": 38,
+     "segments": {
+      "front": 2,
+      "victims": [
+       2
+      ],
+      "back": 4
+     },
+     "block_segments": 13,
+     "front_victim_same_segment": true,
+     "split_eoa": true,
+     "closure": "0.9151999599",
+     "gain": "-702.043",
+     "base_symbol": "CTR",
+     "other_symbol": "USDC",
+     "profitable": null,
+     "transfer_matches": false
+    },
+    {
+     "block": 52947938,
+     "status": "hold",
+     "band": "loose",
+     "reasons": [
+      "same_token_gain:not_met",
+      "profit_after_gas:not_met",
+      "ordering_feasible:pending"
+     ],
+     "kind": "v3_compatible",
+     "detected_by": "eoa",
+     "index_gap": 159,
+     "segments": {
+      "front": 4,
+      "victims": [
+       4,
+       5,
+       6,
+       6,
+       6,
+       6,
+       6,
+       6,
+       8,
+       8,
+       8,
+       8,
+       9,
+       10,
+       10,
+       10,
+       10,
+       10,
+       10,
+       10,
+       10,
+       10,
+       10,
+       10,
+       10
+      ],
+      "back": 10
+     },
+     "block_segments": 17,
+     "front_victim_same_segment": true,
+     "split_eoa": false,
+     "closure": "0.9771120532",
+     "gain": "-12.0834",
+     "base_symbol": "USDC",
+     "other_symbol": "XDP",
+     "profitable": null,
+     "transfer_matches": true
+    },
+    {
+     "block": 52947968,
+     "status": "hold",
+     "band": "loose",
+     "reasons": [
+      "ordering_feasible:pending"
+     ],
+     "kind": "v3_compatible",
+     "detected_by": "eoa",
+     "index_gap": 85,
+     "segments": {
+      "front": 7,
+      "victims": [
+       7,
+       7,
+       7,
+       8,
+       8,
+       8,
+       9,
+       9,
+       9,
+       9,
+       9,
+       9,
+       9,
+       9,
+       9,
+       9,
+       9,
+       9,
+       11,
+       11,
+       11
+      ],
+      "back": 11
+     },
+     "block_segments": 17,
+     "front_victim_same_segment": true,
+     "split_eoa": false,
+     "closure": "1.0529737167",
+     "gain": "1442.5",
+     "base_symbol": "XDP",
+     "other_symbol": "USDC",
+     "profitable": null,
+     "transfer_matches": true
+    },
+    {
+     "block": 52947968,
+     "status": "hold",
+     "band": "loose",
+     "reasons": [
+      "same_token_gain:not_met",
+      "profit_after_gas:not_met",
+      "ordering_feasible:pending"
+     ],
+     "kind": "v3_compatible",
+     "detected_by": "eoa",
+     "index_gap": 19,
+     "segments": {
+      "front": 9,
+      "victims": [
+       9,
+       9,
+       9,
+       9,
+       9,
+       9
+      ],
+      "back": 9
+     },
+     "block_segments": 17,
+     "front_victim_same_segment": true,
+     "split_eoa": false,
+     "closure": "0.9107795210",
+     "gain": "-27.0662",
+     "base_symbol": "USDC",
+     "other_symbol": "XDP",
+     "profitable": null,
+     "transfer_matches": true
+    },
+    {
+     "block": 52948043,
+     "status": "hold",
+     "band": "loose",
+     "reasons": [
+      "same_token_gain:not_met",
+      "profit_after_gas:not_met",
+      "ordering_feasible:pending"
+     ],
+     "kind": "v3_compatible",
+     "detected_by": "eoa",
+     "index_gap": 134,
+     "segments": {
+      "front": 0,
+      "victims": [
+       0,
+       1,
+       1,
+       2,
+       2,
+       2,
+       2,
+       2,
+       2,
+       2,
+       2,
+       2,
+       2,
+       2,
+       3,
+       3,
+       3,
+       3,
+       3,
+       3,
+       3
+      ],
+      "back": 3
+     },
+     "block_segments": 12,
+     "front_victim_same_segment": true,
+     "split_eoa": false,
+     "closure": "0.9672421149",
+     "gain": "-17.2872",
+     "base_symbol": "USDC",
+     "other_symbol": "XDP",
+     "profitable": null,
+     "transfer_matches": true
+    },
+    {
+     "block": 52976331,
+     "status": "hold",
+     "band": "loose",
+     "reasons": [
+      "attacker_identity:pending",
+      "ordering_feasible:pending"
+     ],
+     "kind": "v3_compatible",
+     "detected_by": "contract",
+     "index_gap": 100,
+     "segments": {
+      "front": 2,
+      "victims": [
+       4
+      ],
+      "back": 11
+     },
+     "block_segments": 12,
+     "front_victim_same_segment": false,
+     "split_eoa": true,
+     "closure": "1.0012285693",
+     "gain": "0.534172",
+     "base_symbol": "AXIS",
+     "other_symbol": "USDC",
+     "profitable": null,
+     "transfer_matches": true
+    },
+    {
+     "block": 52987080,
+     "status": "hold",
+     "band": "loose",
+     "reasons": [
+      "attacker_identity:pending",
+      "swap_decoding:pending",
+      "same_token_gain:not_met",
+      "profit_after_gas:not_met",
+      "ordering_feasible:pending"
+     ],
+     "kind": "uniswap_v4",
+     "detected_by": "contract",
+     "index_gap": 101,
+     "segments": {
+      "front": 0,
+      "victims": [
+       0,
+       2
+      ],
+      "back": 2
+     },
+     "block_segments": 18,
+     "front_victim_same_segment": true,
+     "split_eoa": true,
+     "closure": "0.9683515343",
+     "gain": "-2.32081",
+     "base_symbol": "USDC",
+     "other_symbol": "AXIS",
+     "profitable": null,
+     "transfer_matches": false
+    },
+    {
+     "block": 53025084,
+     "status": "hold",
+     "band": "loose",
+     "reasons": [
+      "attacker_identity:pending",
+      "swap_decoding:pending",
+      "profit_after_gas:pending",
+      "ordering_feasible:pending"
+     ],
+     "kind": "uniswap_v4",
+     "detected_by": "contract",
+     "index_gap": 33,
+     "segments": {
+      "front": 13,
+      "victims": [
+       14,
+       14,
+       15
+      ],
+      "back": 16
+     },
+     "block_segments": 18,
+     "front_victim_same_segment": false,
+     "split_eoa": true,
+     "closure": "1.0979151852",
+     "gain": "9.63351",
+     "base_symbol": "AXIS",
+     "other_symbol": "USDC",
+     "profitable": null,
+     "transfer_matches": false
+    },
+    {
+     "block": 53101223,
+     "status": "hold",
+     "band": "loose",
+     "reasons": [
+      "ordering_feasible:pending"
+     ],
+     "kind": "v3_compatible",
+     "detected_by": "eoa",
+     "index_gap": 8,
+     "segments": {
+      "front": 0,
+      "victims": [
+       0,
+       0,
+       0
+      ],
+      "back": 0
+     },
+     "block_segments": 15,
+     "front_victim_same_segment": true,
+     "split_eoa": false,
+     "closure": "1.0338723561",
+     "gain": "460.771",
+     "base_symbol": "XDP",
+     "other_symbol": "USDC",
+     "profitable": null,
+     "transfer_matches": true
+    },
+    {
+     "block": 53148383,
+     "status": "not_sandwich",
+     "band": "loose",
+     "reasons": [
+      "same_token_gain:not_met",
+      "profit_after_gas:not_met",
+      "ordering_feasible:not_met"
+     ],
+     "kind": "v3_compatible",
+     "detected_by": "eoa",
+     "index_gap": 35,
+     "segments": {
+      "front": 5,
+      "victims": [
+       6,
+       6,
+       6,
+       6,
+       6,
+       6,
+       6,
+       6,
+       6,
+       6
+      ],
+      "back": 7
+     },
+     "block_segments": 10,
+     "front_victim_same_segment": false,
+     "split_eoa": false,
+     "closure": "0.9944635807",
+     "gain": "-2.50319",
+     "base_symbol": "USDC",
+     "other_symbol": "XDP",
+     "profitable": null,
+     "transfer_matches": true
+    },
+    {
+     "block": 53156401,
+     "status": "hold",
+     "band": "loose",
+     "reasons": [
+      "attacker_identity:pending",
+      "swap_decoding:pending",
+      "profit_after_gas:pending",
+      "ordering_feasible:pending"
+     ],
+     "kind": "uniswap_v4",
+     "detected_by": "contract",
+     "index_gap": 32,
+     "segments": {
+      "front": 0,
+      "victims": [
+       0,
+       0
+      ],
+      "back": 1
+     },
+     "block_segments": 13,
+     "front_victim_same_segment": true,
+     "split_eoa": true,
+     "closure": "1.0253101217",
+     "gain": "20.2078",
+     "base_symbol": "AXIS",
+     "other_symbol": "USDC",
+     "profitable": null,
+     "transfer_matches": false
+    },
+    {
+     "block": 53156458,
+     "status": "hold",
+     "band": "loose",
+     "reasons": [
+      "attacker_identity:pending",
+      "same_token_gain:not_met",
+      "profit_after_gas:not_met",
+      "ordering_feasible:pending"
+     ],
+     "kind": "uniswap_v4",
+     "detected_by": "contract",
+     "index_gap": 34,
+     "segments": {
+      "front": 0,
+      "victims": [
+       0
+      ],
+      "back": 1
+     },
+     "block_segments": 11,
+     "front_victim_same_segment": true,
+     "split_eoa": true,
+     "closure": "0.9749880151",
+     "gain": "-5.05535",
+     "base_symbol": "USDC",
+     "other_symbol": "AXIS",
+     "profitable": null,
+     "transfer_matches": true
+    },
+    {
+     "block": 53156514,
+     "status": "hold",
+     "band": "loose",
+     "reasons": [
+      "attacker_identity:pending",
+      "same_token_gain:not_met",
+      "profit_after_gas:not_met",
+      "ordering_feasible:pending"
+     ],
+     "kind": "v3_compatible",
+     "detected_by": "contract",
+     "index_gap": 80,
+     "segments": {
+      "front": 0,
+      "victims": [
+       1,
+       2
+      ],
+      "back": 3
+     },
+     "block_segments": 11,
+     "front_victim_same_segment": false,
+     "split_eoa": true,
+     "closure": "0.9370611350",
+     "gain": "-20.3349",
+     "base_symbol": "USDC",
+     "other_symbol": "AXIS",
+     "profitable": null,
+     "transfer_matches": true
+    },
+    {
+     "block": 53156514,
+     "status": "hold",
+     "band": "loose",
+     "reasons": [
+      "attacker_identity:pending",
+      "swap_decoding:pending",
+      "profit_after_gas:pending",
+      "ordering_feasible:pending"
+     ],
+     "kind": "v3_compatible",
+     "detected_by": "contract",
+     "index_gap": 137,
+     "segments": {
+      "front": 0,
+      "victims": [
+       0,
+       3,
+       5,
+       6
+      ],
+      "back": 8
+     },
+     "block_segments": 11,
+     "front_victim_same_segment": true,
+     "split_eoa": true,
+     "closure": "1.0322557465",
+     "gain": "12.4591",
+     "base_symbol": "AXIS",
+     "other_symbol": "USDC",
+     "profitable": null,
+     "transfer_matches": false
+    },
+    {
+     "block": 53156514,
+     "status": "hold",
+     "band": "loose",
+     "reasons": [
+      "attacker_identity:pending",
+      "same_token_gain:not_met",
+      "profit_after_gas:not_met",
+      "ordering_feasible:pending"
+     ],
+     "kind": "uniswap_v4",
+     "detected_by": "contract",
+     "index_gap": 108,
+     "segments": {
+      "front": 1,
+      "victims": [
+       6,
+       7
+      ],
+      "back": 9
+     },
+     "block_segments": 11,
+     "front_victim_same_segment": false,
+     "split_eoa": true,
+     "closure": "0.9772338251",
+     "gain": "-4.67475",
+     "base_symbol": "USDC",
+     "other_symbol": "AXIS",
+     "profitable": null,
+     "transfer_matches": true
+    },
+    {
+     "block": 53157091,
+     "status": "hold",
+     "band": "loose",
+     "reasons": [
+      "attacker_identity:pending",
+      "swap_decoding:pending",
+      "profit_after_gas:pending",
+      "ordering_feasible:pending"
+     ],
+     "kind": "v3_compatible",
+     "detected_by": "contract",
+     "index_gap": 44,
+     "segments": {
+      "front": 0,
+      "victims": [
+       0,
+       0
+      ],
+      "back": 1
+     },
+     "block_segments": 13,
+     "front_victim_same_segment": true,
+     "split_eoa": true,
+     "closure": "1.0099775463",
+     "gain": "3.9242",
+     "base_symbol": "USDC",
+     "other_symbol": "AXIS",
+     "profitable": null,
+     "transfer_matches": false
+    },
+    {
+     "block": 53157091,
+     "status": "hold",
+     "band": "loose",
+     "reasons": [
+      "attacker_identity:pending",
+      "swap_decoding:pending",
+      "profit_after_gas:pending",
+      "ordering_feasible:pending"
+     ],
+     "kind": "uniswap_v4",
+     "detected_by": "contract",
+     "index_gap": 193,
+     "segments": {
+      "front": 0,
+      "victims": [
+       0,
+       0,
+       0,
+       9
+      ],
+      "back": 12
+     },
+     "block_segments": 13,
+     "front_victim_same_segment": true,
+     "split_eoa": true,
+     "closure": "1.0414745140",
+     "gain": "16.2962",
+     "base_symbol": "USDC",
+     "other_symbol": "AXIS",
+     "profitable": null,
+     "transfer_matches": false
+    },
+    {
+     "block": 53157091,
+     "status": "hold",
+     "band": "loose",
+     "reasons": [
+      "attacker_identity:pending",
+      "ordering_feasible:pending"
+     ],
+     "kind": "uniswap_v4",
+     "detected_by": "contract",
+     "index_gap": 124,
+     "segments": {
+      "front": 0,
+      "victims": [
+       0,
+       0
+      ],
+      "back": 8
+     },
+     "block_segments": 13,
+     "front_victim_same_segment": true,
+     "split_eoa": true,
+     "closure": "1.0241625024",
+     "gain": "2.39057",
+     "base_symbol": "USDC",
+     "other_symbol": "AXIS",
+     "profitable": null,
+     "transfer_matches": true
+    },
+    {
+     "block": 53157935,
+     "status": "hold",
+     "band": "loose",
+     "reasons": [
+      "attacker_identity:pending",
+      "same_token_gain:not_met",
+      "profit_after_gas:not_met",
+      "ordering_feasible:pending"
+     ],
+     "kind": "uniswap_v4",
+     "detected_by": "contract",
+     "index_gap": 333,
+     "segments": {
+      "front": 0,
+      "victims": [
+       0,
+       0,
+       6
+      ],
+      "back": 11
+     },
+     "block_segments": 14,
+     "front_victim_same_segment": true,
+     "split_eoa": true,
+     "closure": "0.9483182537",
+     "gain": "-10.8969",
+     "base_symbol": "USDC",
+     "other_symbol": "AXIS",
+     "profitable": null,
+     "transfer_matches": true
+    },
+    {
+     "block": 53158850,
+     "status": "hold",
+     "band": "loose",
+     "reasons": [
+      "attacker_identity:pending",
+      "swap_decoding:pending",
+      "same_token_gain:not_met",
+      "profit_after_gas:not_met",
+      "ordering_feasible:pending"
+     ],
+     "kind": "v3_compatible",
+     "detected_by": "contract",
+     "index_gap": 122,
+     "segments": {
+      "front": 0,
+      "victims": [
+       1,
+       5
+      ],
+      "back": 6
+     },
+     "block_segments": 12,
+     "front_victim_same_segment": false,
+     "split_eoa": true,
+     "closure": "0.9648156274",
+     "gain": "-20.2272",
+     "base_symbol": "AXIS",
+     "other_symbol": "USDC",
+     "profitable": null,
+     "transfer_matches": false
+    },
+    {
+     "block": 53159066,
+     "status": "hold",
+     "band": "loose",
+     "reasons": [
+      "attacker_identity:pending",
+      "same_token_gain:not_met",
+      "profit_after_gas:not_met",
+      "ordering_feasible:pending"
+     ],
+     "kind": "uniswap_v4",
+     "detected_by": "contract",
+     "index_gap": 115,
+     "segments": {
+      "front": 0,
+      "victims": [
+       3,
+       3,
+       4
+      ],
+      "back": 5
+     },
+     "block_segments": 13,
+     "front_victim_same_segment": false,
+     "split_eoa": true,
+     "closure": "0.9942340747",
+     "gain": "-1.22558",
+     "base_symbol": "USDC",
+     "other_symbol": "AXIS",
+     "profitable": null,
+     "transfer_matches": true
+    },
+    {
+     "block": 53159175,
+     "status": "hold",
+     "band": "strict",
+     "reasons": [
+      "attacker_identity:pending",
+      "swap_decoding:pending",
+      "same_token_gain:not_met",
+      "profit_after_gas:not_met",
+      "ordering_feasible:pending"
+     ],
+     "kind": "uniswap_v4",
+     "detected_by": "contract",
+     "index_gap": 84,
+     "segments": {
+      "front": 4,
+      "victims": [
+       6
+      ],
+      "back": 6
+     },
+     "block_segments": 16,
+     "front_victim_same_segment": false,
+     "split_eoa": true,
+     "closure": "1.0000811401",
+     "gain": "-0.025111",
+     "base_symbol": "USDC",
+     "other_symbol": "AXIS",
+     "profitable": null,
+     "transfer_matches": false
+    },
+    {
+     "block": 53159530,
+     "status": "hold",
+     "band": "loose",
+     "reasons": [
+      "attacker_identity:pending",
+      "swap_decoding:pending",
+      "profit_after_gas:pending",
+      "ordering_feasible:pending"
+     ],
+     "kind": "uniswap_v4",
+     "detected_by": "contract",
+     "index_gap": 141,
+     "segments": {
+      "front": 7,
+      "victims": [
+       8,
+       11
+      ],
+      "back": 15
+     },
+     "block_segments": 16,
+     "front_victim_same_segment": false,
+     "split_eoa": true,
+     "closure": "1.0442764453",
+     "gain": "4.56673",
+     "base_symbol": "AXIS",
+     "other_symbol": "USDC",
+     "profitable": null,
+     "transfer_matches": false
+    },
+    {
+     "block": 53159768,
+     "status": "hold",
+     "band": "loose",
+     "reasons": [
+      "attacker_identity:pending",
+      "swap_decoding:pending",
+      "profit_after_gas:pending",
+      "ordering_feasible:pending"
+     ],
+     "kind": "uniswap_v4",
+     "detected_by": "contract",
+     "index_gap": 229,
+     "segments": {
+      "front": 0,
+      "victims": [
+       0,
+       6
+      ],
+      "back": 11
+     },
+     "block_segments": 15,
+     "front_victim_same_segment": true,
+     "split_eoa": true,
+     "closure": "1.0766483412",
+     "gain": "37.0551",
+     "base_symbol": "AXIS",
+     "other_symbol": "USDC",
+     "profitable": null,
+     "transfer_matches": false
+    },
+    {
+     "block": 53159844,
+     "status": "hold",
+     "band": "loose",
+     "reasons": [
+      "attacker_identity:pending",
+      "same_token_gain:not_met",
+      "profit_after_gas:not_met",
+      "ordering_feasible:pending"
+     ],
+     "kind": "v3_compatible",
+     "detected_by": "contract",
+     "index_gap": 186,
+     "segments": {
+      "front": 0,
+      "victims": [
+       2,
+       4,
+       7,
+       8
+      ],
+      "back": 9
+     },
+     "block_segments": 12,
+     "front_victim_same_segment": false,
+     "split_eoa": true,
+     "closure": "0.9082984573",
+     "gain": "-13.156",
+     "base_symbol": "USDC",
+     "other_symbol": "AXIS",
+     "profitable": null,
+     "transfer_matches": true
+    },
+    {
+     "block": 53160342,
+     "status": "hold",
+     "band": "loose",
+     "reasons": [
+      "attacker_identity:pending",
+      "ordering_feasible:pending"
+     ],
+     "kind": "v3_compatible",
+     "detected_by": "contract",
+     "index_gap": 149,
+     "segments": {
+      "front": 0,
+      "victims": [
+       0,
+       0,
+       0,
+       5
+      ],
+      "back": 5
+     },
+     "block_segments": 12,
+     "front_victim_same_segment": true,
+     "split_eoa": true,
+     "closure": "1.0449011420",
+     "gain": "5.56994",
+     "base_symbol": "USDC",
+     "other_symbol": "AXIS",
+     "profitable": null,
+     "transfer_matches": true
+    },
+    {
+     "block": 53160385,
+     "status": "hold",
+     "band": "loose",
+     "reasons": [
+      "attacker_identity:pending",
+      "swap_decoding:pending",
+      "profit_after_gas:pending",
+      "ordering_feasible:pending"
+     ],
+     "kind": "v3_compatible",
+     "detected_by": "contract",
+     "index_gap": 5,
+     "segments": {
+      "front": 0,
+      "victims": [
+       0,
+       0
+      ],
+      "back": 1
+     },
+     "block_segments": 14,
+     "front_victim_same_segment": true,
+     "split_eoa": true,
+     "closure": "1.0453050459",
+     "gain": "8.52629",
+     "base_symbol": "USDC",
+     "other_symbol": "AXIS",
+     "profitable": null,
+     "transfer_matches": false
+    },
+    {
+     "block": 53160385,
+     "status": "hold",
+     "band": "loose",
+     "reasons": [
+      "same_token_gain:not_met",
+      "profit_after_gas:not_met",
+      "ordering_feasible:pending"
+     ],
+     "kind": "pancake_v3",
+     "detected_by": "contract",
+     "index_gap": 54,
+     "segments": {
+      "front": 8,
+      "victims": [
+       9,
+       9
+      ],
+      "back": 11
+     },
+     "block_segments": 14,
+     "front_victim_same_segment": false,
+     "split_eoa": true,
+     "closure": "0.9047972790",
+     "gain": "-15.3597",
+     "base_symbol": "USDC",
+     "other_symbol": "ELSA",
+     "profitable": null,
+     "transfer_matches": true
+    },
+    {
+     "block": 53160509,
+     "status": "hold",
+     "band": "loose",
+     "reasons": [
+      "attacker_identity:pending",
+      "swap_decoding:pending",
+      "same_token_gain:not_met",
+      "profit_after_gas:not_met",
+      "ordering_feasible:pending"
+     ],
+     "kind": "v3_compatible",
+     "detected_by": "contract",
+     "index_gap": 102,
+     "segments": {
+      "front": 2,
+      "victims": [
+       6
+      ],
+      "back": 7
+     },
+     "block_segments": 13,
+     "front_victim_same_segment": false,
+     "split_eoa": true,
+     "closure": "0.9573373833",
+     "gain": "-2.09357",
+     "base_symbol": "USDC",
+     "other_symbol": "AXIS",
+     "profitable": null,
+     "transfer_matches": false
+    },
+    {
+     "block": 53160509,
+     "status": "hold",
+     "band": "loose",
+     "reasons": [
+      "attacker_identity:pending",
+      "swap_decoding:pending",
+      "same_token_gain:not_met",
+      "profit_after_gas:not_met",
+      "ordering_feasible:pending"
+     ],
+     "kind": "v3_compatible",
+     "detected_by": "contract",
+     "index_gap": 97,
+     "segments": {
+      "front": 5,
+      "victims": [
+       7,
+       7
+      ],
+      "back": 10
+     },
+     "block_segments": 13,
+     "front_victim_same_segment": false,
+     "split_eoa": true,
+     "closure": "0.9478470676",
+     "gain": "-8.13967",
+     "base_symbol": "USDC",
+     "other_symbol": "AXIS",
+     "profitable": null,
+     "transfer_matches": false
+    },
+    {
+     "block": 53161156,
+     "status": "hold",
+     "band": "loose",
+     "reasons": [
+      "attacker_identity:pending",
+      "swap_decoding:pending",
+      "same_token_gain:not_met",
+      "profit_after_gas:not_met",
+      "ordering_feasible:pending"
+     ],
+     "kind": "uniswap_v4",
+     "detected_by": "contract",
+     "index_gap": 339,
+     "segments": {
+      "front": 0,
+      "victims": [
+       0,
+       2,
+       4,
+       4,
+       6
+      ],
+      "back": 15
+     },
+     "block_segments": 17,
+     "front_victim_same_segment": true,
+     "split_eoa": true,
+     "closure": "0.9895814884",
+     "gain": "-4.68748",
+     "base_symbol": "AXIS",
+     "other_symbol": "USDC",
+     "profitable": null,
+     "transfer_matches": false
+    },
+    {
+     "block": 53161554,
+     "status": "hold",
+     "band": "loose",
+     "reasons": [
+      "attacker_identity:pending",
+      "swap_decoding:pending",
+      "same_token_gain:not_met",
+      "profit_after_gas:not_met",
+      "ordering_feasible:pending"
+     ],
+     "kind": "uniswap_v4",
+     "detected_by": "contract",
+     "index_gap": 87,
+     "segments": {
+      "front": 0,
+      "victims": [
+       3,
+       4,
+       7
+      ],
+      "back": 7
+     },
+     "block_segments": 15,
+     "front_victim_same_segment": false,
+     "split_eoa": true,
+     "closure": "0.9035046752",
+     "gain": "-74.9771",
+     "base_symbol": "AXIS",
+     "other_symbol": "USDC",
+     "profitable": null,
+     "transfer_matches": false
+    },
+    {
+     "block": 53161554,
+     "status": "hold",
+     "band": "loose",
+     "reasons": [
+      "attacker_identity:pending",
+      "same_token_gain:not_met",
+      "profit_after_gas:not_met",
+      "ordering_feasible:pending"
+     ],
+     "kind": "uniswap_v4",
+     "detected_by": "contract",
+     "index_gap": 52,
+     "segments": {
+      "front": 2,
+      "victims": [
+       6,
+       6
+      ],
+      "back": 7
+     },
+     "block_segments": 15,
+     "front_victim_same_segment": false,
+     "split_eoa": true,
+     "closure": "0.9470356442",
+     "gain": "-6.51329",
+     "base_symbol": "USDC",
+     "other_symbol": "AXIS",
+     "profitable": null,
+     "transfer_matches": true
+    },
+    {
+     "block": 53161668,
+     "status": "hold",
+     "band": "strict",
+     "reasons": [
+      "attacker_identity:pending",
+      "swap_decoding:pending",
+      "same_token_gain:not_met",
+      "profit_after_gas:not_met",
+      "ordering_feasible:pending"
+     ],
+     "kind": "v3_compatible",
+     "detected_by": "contract",
+     "index_gap": 138,
+     "segments": {
+      "front": 3,
+      "victims": [
+       4
+      ],
+      "back": 12
+     },
+     "block_segments": 13,
+     "front_victim_same_segment": false,
+     "split_eoa": true,
+     "closure": "0.9999793159",
+     "gain": "-0.088034",
+     "base_symbol": "USDC",
+     "other_symbol": "AXIS",
+     "profitable": null,
+     "transfer_matches": false
+    },
+    {
+     "block": 53161668,
+     "status": "hold",
+     "band": "loose",
+     "reasons": [
+      "attacker_identity:pending",
+      "swap_decoding:pending",
+      "same_token_gain:not_met",
+      "profit_after_gas:not_met",
+      "ordering_feasible:pending"
+     ],
+     "kind": "v3_compatible",
+     "detected_by": "contract",
+     "index_gap": 189,
+     "segments": {
+      "front": 0,
+      "victims": [
+       1,
+       8
+      ],
+      "back": 10
+     },
+     "block_segments": 13,
+     "front_victim_same_segment": false,
+     "split_eoa": true,
+     "closure": "0.9249622959",
+     "gain": "-93.5703",
+     "base_symbol": "AXIS",
+     "other_symbol": "USDC",
+     "profitable": null,
+     "transfer_matches": false
+    },
+    {
+     "block": 53161735,
+     "status": "hold",
+     "band": "loose",
+     "reasons": [
+      "attacker_identity:pending",
+      "swap_decoding:pending",
+      "same_token_gain:not_met",
+      "profit_after_gas:not_met",
+      "ordering_feasible:pending"
+     ],
+     "kind": "v3_compatible",
+     "detected_by": "contract",
+     "index_gap": 211,
+     "segments": {
+      "front": 0,
+      "victims": [
+       1,
+       7,
+       8,
+       9
+      ],
+      "back": 10
+     },
+     "block_segments": 14,
+     "front_victim_same_segment": false,
+     "split_eoa": true,
+     "closure": "0.9194796880",
+     "gain": "-101.644",
+     "base_symbol": "AXIS",
+     "other_symbol": "USDC",
+     "profitable": null,
+     "transfer_matches": false
+    },
+    {
+     "block": 53161785,
+     "status": "hold",
+     "band": "loose",
+     "reasons": [
+      "attacker_identity:pending",
+      "swap_decoding:pending",
+      "same_token_gain:not_met",
+      "profit_after_gas:not_met",
+      "ordering_feasible:pending"
+     ],
+     "kind": "v3_compatible",
+     "detected_by": "contract",
+     "index_gap": 177,
+     "segments": {
+      "front": 0,
+      "victims": [
+       0,
+       0,
+       1,
+       4
+      ],
+      "back": 8
+     },
+     "block_segments": 13,
+     "front_victim_same_segment": true,
+     "split_eoa": true,
+     "closure": "0.9034469472",
+     "gain": "-75.328",
+     "base_symbol": "AXIS",
+     "other_symbol": "USDC",
+     "profitable": null,
+     "transfer_matches": false
+    },
+    {
+     "block": 53161785,
+     "status": "hold",
+     "band": "loose",
+     "reasons": [
+      "attacker_identity:pending",
+      "swap_decoding:pending",
+      "same_token_gain:not_met",
+      "profit_after_gas:not_met",
+      "ordering_feasible:pending"
+     ],
+     "kind": "v3_compatible",
+     "detected_by": "contract",
+     "index_gap": 41,
+     "segments": {
+      "front": 9,
+      "victims": [
+       11
+      ],
+      "back": 12
+     },
+     "block_segments": 13,
+     "front_victim_same_segment": false,
+     "split_eoa": true,
+     "closure": "0.9386429950",
+     "gain": "-95.6824",
+     "base_symbol": "AXIS",
+     "other_symbol": "USDC",
+     "profitable": null,
+     "transfer_matches": false
+    },
+    {
+     "block": 53161785,
+     "status": "hold",
+     "band": "loose",
+     "reasons": [
+      "attacker_identity:pending",
+      "swap_decoding:pending",
+      "profit_after_gas:pending",
+      "ordering_feasible:pending"
+     ],
+     "kind": "uniswap_v4",
+     "detected_by": "contract",
+     "index_gap": 234,
+     "segments": {
+      "front": 0,
+      "victims": [
+       0,
+       0,
+       11
+      ],
+      "back": 12
+     },
+     "block_segments": 13,
+     "front_victim_same_segment": true,
+     "split_eoa": true,
+     "closure": "1.0178271888",
+     "gain": "8.45376",
+     "base_symbol": "AXIS",
+     "other_symbol": "USDC",
+     "profitable": null,
+     "transfer_matches": false
+    },
+    {
+     "block": 53161993,
+     "status": "hold",
+     "band": "loose",
+     "reasons": [
+      "attacker_identity:pending",
+      "swap_decoding:pending",
+      "same_token_gain:not_met",
+      "profit_after_gas:not_met",
+      "ordering_feasible:pending"
+     ],
+     "kind": "uniswap_v4",
+     "detected_by": "contract",
+     "index_gap": 95,
+     "segments": {
+      "front": 6,
+      "victims": [
+       8
+      ],
+      "back": 10
+     },
+     "block_segments": 11,
+     "front_victim_same_segment": false,
+     "split_eoa": true,
+     "closure": "0.9010086238",
+     "gain": "-48.4338",
+     "base_symbol": "AXIS",
+     "other_symbol": "USDC",
+     "profitable": null,
+     "transfer_matches": false
+    },
+    {
+     "block": 53162079,
+     "status": "hold",
+     "band": "loose",
+     "reasons": [
+      "attacker_identity:pending",
+      "swap_decoding:pending",
+      "same_token_gain:not_met",
+      "profit_after_gas:not_met",
+      "ordering_feasible:pending"
+     ],
+     "kind": "uniswap_v4",
+     "detected_by": "contract",
+     "index_gap": 153,
+     "segments": {
+      "front": 0,
+      "victims": [
+       2
+      ],
+      "back": 7
+     },
+     "block_segments": 13,
+     "front_victim_same_segment": false,
+     "split_eoa": true,
+     "closure": "0.9339507467",
+     "gain": "-77.0147",
+     "base_symbol": "AXIS",
+     "other_symbol": "USDC",
+     "profitable": null,
+     "transfer_matches": false
+    },
+    {
+     "block": 53162079,
+     "status": "hold",
+     "band": "loose",
+     "reasons": [
+      "attacker_identity:pending",
+      "swap_decoding:pending",
+      "same_token_gain:not_met",
+      "profit_after_gas:not_met",
+      "ordering_feasible:pending"
+     ],
+     "kind": "uniswap_v4",
+     "detected_by": "contract",
+     "index_gap": 168,
+     "segments": {
+      "front": 0,
+      "victims": [
+       2,
+       4,
+       6
+      ],
+      "back": 7
+     },
+     "block_segments": 13,
+     "front_victim_same_segment": false,
+     "split_eoa": true,
+     "closure": "0.9729960010",
+     "gain": "-52.8558",
+     "base_symbol": "AXIS",
+     "other_symbol": "USDC",
+     "profitable": null,
+     "transfer_matches": false
+    },
+    {
+     "block": 53163490,
+     "status": "hold",
+     "band": "loose",
+     "reasons": [
+      "attacker_identity:pending",
+      "ordering_feasible:pending"
+     ],
+     "kind": "uniswap_v4",
+     "detected_by": "contract",
+     "index_gap": 94,
+     "segments": {
+      "front": 0,
+      "victims": [
+       0,
+       6,
+       7
+      ],
+      "back": 8
+     },
+     "block_segments": 16,
+     "front_victim_same_segment": true,
+     "split_eoa": true,
+     "closure": "1.0385097462",
+     "gain": "3.91776",
+     "base_symbol": "USDC",
+     "other_symbol": "AXIS",
+     "profitable": null,
+     "transfer_matches": true
+    },
+    {
+     "block": 53163490,
+     "status": "hold",
+     "band": "loose",
+     "reasons": [
+      "attacker_identity:pending",
+      "ordering_feasible:pending"
+     ],
+     "kind": "uniswap_v4",
+     "detected_by": "contract",
+     "index_gap": 89,
+     "segments": {
+      "front": 0,
+      "victims": [
+       0,
+       6,
+       7
+      ],
+      "back": 8
+     },
+     "block_segments": 16,
+     "front_victim_same_segment": true,
+     "split_eoa": true,
+     "closure": "1.0975802484",
+     "gain": "9.46984",
+     "base_symbol": "USDC",
+     "other_symbol": "AXIS",
+     "profitable": null,
+     "transfer_matches": true
+    },
+    {
+     "block": 53164431,
+     "status": "hold",
+     "band": "loose",
+     "reasons": [
+      "attacker_identity:pending",
+      "swap_decoding:pending",
+      "profit_after_gas:pending",
+      "ordering_feasible:pending"
+     ],
+     "kind": "uniswap_v4",
+     "detected_by": "contract",
+     "index_gap": 155,
+     "segments": {
+      "front": 0,
+      "victims": [
+       3,
+       8
+      ],
+      "back": 11
+     },
+     "block_segments": 12,
+     "front_victim_same_segment": false,
+     "split_eoa": true,
+     "closure": "1.0032623198",
+     "gain": "3.46814",
+     "base_symbol": "AXIS",
+     "other_symbol": "USDC",
+     "profitable": null,
+     "transfer_matches": false
+    },
+    {
+     "block": 53164751,
+     "status": "hold",
+     "band": "loose",
+     "reasons": [
+      "attacker_identity:pending",
+      "ordering_feasible:pending"
+     ],
+     "kind": "uniswap_v4",
+     "detected_by": "contract",
+     "index_gap": 61,
+     "segments": {
+      "front": 1,
+      "victims": [
+       3
+      ],
+      "back": 6
+     },
+     "block_segments": 11,
+     "front_victim_same_segment": false,
+     "split_eoa": true,
+     "closure": "1.0337321946",
+     "gain": "16.478",
+     "base_symbol": "USDC",
+     "other_symbol": "AXIS",
+     "profitable": null,
+     "transfer_matches": true
+    },
+    {
+     "block": 53165670,
+     "status": "hold",
+     "band": "strict",
+     "reasons": [
+      "attacker_identity:pending",
+      "swap_decoding:pending",
+      "same_token_gain:not_met",
+      "profit_after_gas:not_met",
+      "ordering_feasible:pending"
+     ],
+     "kind": "uniswap_v4",
+     "detected_by": "contract",
+     "index_gap": 115,
+     "segments": {
+      "front": 3,
+      "victims": [
+       6,
+       7
+      ],
+      "back": 11
+     },
+     "block_segments": 12,
+     "front_victim_same_segment": false,
+     "split_eoa": true,
+     "closure": "1.0000224282",
+     "gain": "-0.034471",
+     "base_symbol": "USDC",
+     "other_symbol": "AXIS",
+     "profitable": null,
+     "transfer_matches": false
+    },
+    {
+     "block": 53165670,
+     "status": "hold",
+     "band": "strict",
+     "reasons": [
+      "attacker_identity:pending",
+      "swap_decoding:pending",
+      "same_token_gain:not_met",
+      "profit_after_gas:not_met",
+      "ordering_feasible:pending"
+     ],
+     "kind": "uniswap_v4",
+     "detected_by": "contract",
+     "index_gap": 111,
+     "segments": {
+      "front": 4,
+      "victims": [
+       6,
+       7
+      ],
+      "back": 11
+     },
+     "block_segments": 12,
+     "front_victim_same_segment": false,
+     "split_eoa": true,
+     "closure": "1.0000278010",
+     "gain": "-0.034172",
+     "base_symbol": "USDC",
+     "other_symbol": "AXIS",
+     "profitable": null,
+     "transfer_matches": false
+    },
+    {
+     "block": 53165670,
+     "status": "hold",
+     "band": "loose",
+     "reasons": [
+      "attacker_identity:pending",
+      "swap_decoding:pending",
+      "profit_after_gas:pending",
+      "ordering_feasible:pending"
+     ],
+     "kind": "uniswap_v4",
+     "detected_by": "contract",
+     "index_gap": 122,
+     "segments": {
+      "front": 0,
+      "victims": [
+       7
+      ],
+      "back": 7
+     },
+     "block_segments": 12,
+     "front_victim_same_segment": false,
+     "split_eoa": true,
+     "closure": "1.0593687076",
+     "gain": "42.6271",
+     "base_symbol": "AXIS",
+     "other_symbol": "USDC",
+     "profitable": null,
+     "transfer_matches": false
+    },
+    {
+     "block": 53165670,
+     "status": "hold",
+     "band": "loose",
+     "reasons": [
+      "attacker_identity:pending",
+      "same_token_gain:not_met",
+      "profit_after_gas:not_met",
+      "ordering_feasible:pending"
+     ],
+     "kind": "uniswap_v4",
+     "detected_by": "contract",
+     "index_gap": 104,
+     "segments": {
+      "front": 0,
+      "victims": [
+       2,
+       3,
+       4,
+       4,
+       5,
+       5
+      ],
+      "back": 6
+     },
+     "block_segments": 12,
+     "front_victim_same_segment": false,
+     "split_eoa": true,
+     "closure": "0.9723017859",
+     "gain": "-5.55715",
+     "base_symbol": "USDC",
+     "other_symbol": "AXIS",
+     "profitable": null,
+     "transfer_matches": true
+    },
+    {
+     "block": 53165670,
+     "status": "hold",
+     "band": "loose",
+     "reasons": [
+      "attacker_identity:pending",
+      "same_token_gain:not_met",
+      "profit_after_gas:not_met",
+      "ordering_feasible:pending"
+     ],
+     "kind": "uniswap_v4",
+     "detected_by": "contract",
+     "index_gap": 69,
+     "segments": {
+      "front": 2,
+      "victims": [
+       2,
+       3,
+       4,
+       4,
+       5,
+       5
+      ],
+      "back": 6
+     },
+     "block_segments": 12,
+     "front_victim_same_segment": true,
+     "split_eoa": true,
+     "closure": "0.9344185104",
+     "gain": "-11.8797",
+     "base_symbol": "USDC",
+     "other_symbol": "AXIS",
+     "profitable": null,
+     "transfer_matches": true
+    },
+    {
+     "block": 53165798,
+     "status": "hold",
+     "band": "loose",
+     "reasons": [
+      "attacker_identity:pending",
+      "swap_decoding:pending",
+      "same_token_gain:not_met",
+      "profit_after_gas:not_met",
+      "ordering_feasible:pending"
+     ],
+     "kind": "uniswap_v4",
+     "detected_by": "contract",
+     "index_gap": 169,
+     "segments": {
+      "front": 0,
+      "victims": [
+       1,
+       2,
+       7
+      ],
+      "back": 8
+     },
+     "block_segments": 13,
+     "front_victim_same_segment": false,
+     "split_eoa": true,
+     "closure": "0.9750927373",
+     "gain": "-45.8554",
+     "base_symbol": "AXIS",
+     "other_symbol": "USDC",
+     "profitable": null,
+     "transfer_matches": false
+    },
+    {
+     "block": 53166236,
+     "status": "hold",
+     "band": "loose",
+     "reasons": [
+      "attacker_identity:pending",
+      "same_token_gain:not_met",
+      "profit_after_gas:not_met",
+      "ordering_feasible:pending"
+     ],
+     "kind": "v3_compatible",
+     "detected_by": "contract",
+     "index_gap": 142,
+     "segments": {
+      "front": 0,
+      "victims": [
+       3,
+       3,
+       5,
+       8,
+       8,
+       9
+      ],
+      "back": 9
+     },
+     "block_segments": 12,
+     "front_victim_same_segment": false,
+     "split_eoa": true,
+     "closure": "0.9753539561",
+     "gain": "-9.89818",
+     "base_symbol": "USDC",
+     "other_symbol": "AXIS",
+     "profitable": null,
+     "transfer_matches": true
+    },
+    {
+     "block": 53166236,
+     "status": "hold",
+     "band": "loose",
+     "reasons": [
+      "attacker_identity:pending",
+      "swap_decoding:pending",
+      "profit_after_gas:pending",
+      "ordering_feasible:pending"
+     ],
+     "kind": "v3_compatible",
+     "detected_by": "contract",
+     "index_gap": 133,
+     "segments": {
+      "front": 0,
+      "victims": [
+       1,
+       1,
+       3
+      ],
+      "back": 9
+     },
+     "block_segments": 12,
+     "front_victim_same_segment": false,
+     "split_eoa": true,
+     "closure": "1.0075056819",
+     "gain": "13.4658",
+     "base_symbol": "AXIS",
+     "other_symbol": "USDC",
+     "profitable": null,
+     "transfer_matches": false
+    },
+    {
+     "block": 53166236,
+     "status": "hold",
+     "band": "loose",
+     "reasons": [
+      "attacker_identity:pending",
+      "swap_decoding:pending",
+      "same_token_gain:not_met",
+      "profit_after_gas:not_met",
+      "ordering_feasible:pending"
+     ],
+     "kind": "v3_compatible",
+     "detected_by": "contract",
+     "index_gap": 96,
+     "segments": {
+      "front": 3,
+      "victims": [
+       5,
+       8,
+       8,
+       9,
+       9
+      ],
+      "back": 11
+     },
+     "block_segments": 12,
+     "front_victim_same_segment": false,
+     "split_eoa": true,
+     "closure": "0.9862486569",
+     "gain": "-2.13712",
+     "base_symbol": "USDC",
+     "other_symbol": "AXIS",
+     "profitable": null,
+     "transfer_matches": false
+    },
+    {
+     "block": 53166341,
+     "status": "hold",
+     "band": "loose",
+     "reasons": [
+      "attacker_identity:pending",
+      "ordering_feasible:pending"
+     ],
+     "kind": "v3_compatible",
+     "detected_by": "contract",
+     "index_gap": 126,
+     "segments": {
+      "front": 3,
+      "victims": [
+       9
+      ],
+      "back": 10
+     },
+     "block_segments": 12,
+     "front_victim_same_segment": false,
+     "split_eoa": true,
+     "closure": "1.0022674541",
+     "gain": "0.986512",
+     "base_symbol": "USDC",
+     "other_symbol": "AXIS",
+     "profitable": null,
+     "transfer_matches": true
+    },
+    {
+     "block": 53167169,
+     "status": "hold",
+     "band": "loose",
+     "reasons": [
+      "attacker_identity:pending",
+      "same_token_gain:not_met",
+      "profit_after_gas:not_met",
+      "ordering_feasible:pending"
+     ],
+     "kind": "uniswap_v4",
+     "detected_by": "contract",
+     "index_gap": 112,
+     "segments": {
+      "front": 0,
+      "victims": [
+       0
+      ],
+      "back": 7
+     },
+     "block_segments": 12,
+     "front_victim_same_segment": true,
+     "split_eoa": true,
+     "closure": "0.9983962740",
+     "gain": "-0.350099",
+     "base_symbol": "USDC",
+     "other_symbol": "AXIS",
+     "profitable": null,
+     "transfer_matches": true
+    },
+    {
+     "block": 53167169,
+     "status": "hold",
+     "band": "loose",
+     "reasons": [
+      "attacker_identity:pending",
+      "ordering_feasible:pending"
+     ],
+     "kind": "uniswap_v4",
+     "detected_by": "contract",
+     "index_gap": 153,
+     "segments": {
+      "front": 1,
+      "victims": [
+       7
+      ],
+      "back": 11
+     },
+     "block_segments": 12,
+     "front_victim_same_segment": false,
+     "split_eoa": true,
+     "closure": "1.0081283957",
+     "gain": "1.57146",
+     "base_symbol": "USDC",
+     "other_symbol": "AXIS",
+     "profitable": null,
+     "transfer_matches": true
+    },
+    {
+     "block": 53167586,
+     "status": "hold",
+     "band": "loose",
+     "reasons": [
+      "attacker_identity:pending",
+      "swap_decoding:pending",
+      "same_token_gain:not_met",
+      "profit_after_gas:not_met",
+      "ordering_feasible:pending"
+     ],
+     "kind": "uniswap_v4",
+     "detected_by": "contract",
+     "index_gap": 151,
+     "segments": {
+      "front": 0,
+      "victims": [
+       1,
+       6
+      ],
+      "back": 10
+     },
+     "block_segments": 13,
+     "front_victim_same_segment": false,
+     "split_eoa": true,
+     "closure": "0.9869006152",
+     "gain": "-1.99519",
+     "base_symbol": "USDC",
+     "other_symbol": "AXIS",
+     "profitable": null,
+     "transfer_matches": false
+    },
+    {
+     "block": 53167586,
+     "status": "hold",
+     "band": "loose",
+     "reasons": [
+      "attacker_identity:pending",
+      "swap_decoding:pending",
+      "same_token_gain:not_met",
+      "profit_after_gas:not_met",
+      "ordering_feasible:pending"
+     ],
+     "kind": "uniswap_v4",
+     "detected_by": "contract",
+     "index_gap": 183,
+     "segments": {
+      "front": 0,
+      "victims": [
+       0
+      ],
+      "back": 10
+     },
+     "block_segments": 13,
+     "front_victim_same_segment": true,
+     "split_eoa": true,
+     "closure": "0.9046255931",
+     "gain": "-123.796",
+     "base_symbol": "AXIS",
+     "other_symbol": "USDC",
+     "profitable": null,
+     "transfer_matches": false
+    },
+    {
+     "block": 53167586,
+     "status": "hold",
+     "band": "loose",
+     "reasons": [
+      "attacker_identity:pending",
+      "swap_decoding:pending",
+      "same_token_gain:not_met",
+      "profit_after_gas:not_met",
+      "ordering_feasible:pending"
+     ],
+     "kind": "uniswap_v4",
+     "detected_by": "contract",
+     "index_gap": 48,
+     "segments": {
+      "front": 0,
+      "victims": [
+       0
+      ],
+      "back": 1
+     },
+     "block_segments": 13,
+     "front_victim_same_segment": true,
+     "split_eoa": true,
+     "closure": "0.9445972516",
+     "gain": "-44.6259",
+     "base_symbol": "AXIS",
+     "other_symbol": "USDC",
+     "profitable": null,
+     "transfer_matches": false
+    },
+    {
+     "block": 53167586,
+     "status": "hold",
+     "band": "loose",
+     "reasons": [
+      "attacker_identity:pending",
+      "swap_decoding:pending",
+      "profit_after_gas:pending",
+      "ordering_feasible:pending"
+     ],
+     "kind": "uniswap_v4",
+     "detected_by": "contract",
+     "index_gap": 89,
+     "segments": {
+      "front": 0,
+      "victims": [
+       0
+      ],
+      "back": 3
+     },
+     "block_segments": 13,
+     "front_victim_same_segment": true,
+     "split_eoa": true,
+     "closure": "1.0423185492",
+     "gain": "45.7551",
+     "base_symbol": "AXIS",
+     "other_symbol": "USDC",
+     "profitable": null,
+     "transfer_matches": false
+    },
+    {
+     "block": 53167799,
+     "status": "hold",
+     "band": "near",
+     "reasons": [
+      "attacker_identity:pending",
+      "swap_decoding:pending",
+      "profit_after_gas:pending",
+      "ordering_feasible:pending"
+     ],
+     "kind": "uniswap_v4",
+     "detected_by": "contract",
+     "index_gap": 229,
+     "segments": {
+      "front": 0,
+      "victims": [
+       0,
+       3
+      ],
+      "back": 11
+     },
+     "block_segments": 12,
+     "front_victim_same_segment": true,
+     "split_eoa": true,
+     "closure": "1.0005736760",
+     "gain": "0.109026",
+     "base_symbol": "USDC",
+     "other_symbol": "AXIS",
+     "profitable": null,
+     "transfer_matches": false
+    },
+    {
+     "block": 53168724,
+     "status": "hold",
+     "band": "loose",
+     "reasons": [
+      "attacker_identity:pending",
+      "swap_decoding:pending",
+      "profit_after_gas:pending",
+      "ordering_feasible:pending"
+     ],
+     "kind": "v3_compatible",
+     "detected_by": "contract",
+     "index_gap": 172,
+     "segments": {
+      "front": 1,
+      "victims": [
+       4,
+       7
+      ],
+      "back": 10
+     },
+     "block_segments": 11,
+     "front_victim_same_segment": false,
+     "split_eoa": true,
+     "closure": "1.0205282166",
+     "gain": "8.67007",
+     "base_symbol": "AXIS",
+     "other_symbol": "USDC",
+     "profitable": null,
+     "transfer_matches": false
+    },
+    {
+     "block": 53173681,
+     "status": "hold",
+     "band": "loose",
+     "reasons": [
+      "same_token_gain:not_met",
+      "profit_after_gas:not_met",
+      "ordering_feasible:pending"
+     ],
+     "kind": "pancake_v3",
+     "detected_by": "contract",
+     "index_gap": 650,
+     "segments": {
+      "front": 10,
+      "victims": [
+       16
+      ],
+      "back": 39
+     },
+     "block_segments": 48,
+     "front_victim_same_segment": false,
+     "split_eoa": true,
+     "closure": "0.9140937792",
+     "gain": "-15.2601",
+     "base_symbol": "USDC",
+     "other_symbol": "ELSA",
+     "profitable": null,
+     "transfer_matches": true
+    },
+    {
+     "block": 53174091,
+     "status": "hold",
+     "band": "loose",
+     "reasons": [
+      "ordering_feasible:pending"
+     ],
+     "kind": "v3_compatible",
+     "detected_by": "eoa",
+     "index_gap": 64,
+     "segments": {
+      "front": 6,
+      "victims": [
+       6,
+       6,
+       6,
+       10
+      ],
+      "back": 11
+     },
+     "block_segments": 15,
+     "front_victim_same_segment": true,
+     "split_eoa": false,
+     "closure": "1.0898535243",
+     "gain": "3.05185",
+     "base_symbol": "USDC",
+     "other_symbol": "VELVET",
+     "profitable": null,
+     "transfer_matches": true
+    },
+    {
+     "block": 53174973,
+     "status": "hold",
+     "band": "loose",
+     "reasons": [
+      "attacker_identity:pending",
+      "same_token_gain:not_met",
+      "profit_after_gas:not_met",
+      "ordering_feasible:pending"
+     ],
+     "kind": "aerodrome_v2",
+     "detected_by": "contract",
+     "index_gap": 104,
+     "segments": {
+      "front": 2,
+      "victims": [
+       4
+      ],
+      "back": 5
+     },
+     "block_segments": 28,
+     "front_victim_same_segment": false,
+     "split_eoa": true,
+     "closure": "1.0142628872",
+     "gain": "-0.0000247964",
+     "base_symbol": "WETH",
+     "other_symbol": "wXCH",
+     "profitable": false,
+     "transfer_matches": true
+    },
+    {
+     "block": 53174973,
+     "status": "hold",
+     "band": "loose",
+     "reasons": [
+      "attacker_identity:pending",
+      "swap_decoding:pending",
+      "profit_after_gas:not_met",
+      "ordering_feasible:pending"
+     ],
+     "kind": "pancake_v3",
+     "detected_by": "contract",
+     "index_gap": 395,
+     "segments": {
+      "front": 4,
+      "victims": [
+       6,
+       12
+      ],
+      "back": 14
+     },
+     "block_segments": 28,
+     "front_victim_same_segment": false,
+     "split_eoa": true,
+     "closure": "1.0959208889",
+     "gain": "0.0000200925",
+     "base_symbol": "WETH",
+     "other_symbol": "wXCH",
+     "profitable": false,
+     "transfer_matches": false
+    },
+    {
+     "block": 53174973,
+     "status": "hold",
+     "band": "loose",
+     "reasons": [
+      "attacker_identity:pending",
+      "swap_decoding:pending",
+      "profit_after_gas:not_met",
+      "ordering_feasible:pending"
+     ],
+     "kind": "pancake_v3",
+     "detected_by": "contract",
+     "index_gap": 370,
+     "segments": {
+      "front": 5,
+      "victims": [
+       6,
+       12,
+       14
+      ],
+      "back": 14
+     },
+     "block_segments": 28,
+     "front_victim_same_segment": false,
+     "split_eoa": true,
+     "closure": "1.0361162842",
+     "gain": "0.00000128259",
+     "base_symbol": "WETH",
+     "other_symbol": "wXCH",
+     "profitable": false,
+     "transfer_matches": false
+    },
+    {
+     "block": 53174973,
+     "status": "hold",
+     "band": "loose",
+     "reasons": [
+      "attacker_identity:pending",
+      "swap_decoding:pending",
+      "same_token_gain:not_met",
+      "profit_after_gas:not_met",
+      "ordering_feasible:pending"
+     ],
+     "kind": "pancake_v3",
+     "detected_by": "contract",
+     "index_gap": 247,
+     "segments": {
+      "front": 5,
+      "victims": [
+       5,
+       6
+      ],
+      "back": 8
+     },
+     "block_segments": 28,
+     "front_victim_same_segment": true,
+     "split_eoa": true,
+     "closure": "0.9702599162",
+     "gain": "-0.0000186036",
+     "base_symbol": "WETH",
+     "other_symbol": "wXCH",
+     "profitable": false,
+     "transfer_matches": false
+    },
+    {
+     "block": 53174973,
+     "status": "hold",
+     "band": "loose",
+     "reasons": [
+      "attacker_identity:pending",
+      "swap_decoding:pending",
+      "profit_after_gas:not_met",
+      "ordering_feasible:pending"
+     ],
+     "kind": "pancake_v3",
+     "detected_by": "contract",
+     "index_gap": 161,
+     "segments": {
+      "front": 4,
+      "victims": [
+       7
+      ],
+      "back": 7
+     },
+     "block_segments": 28,
+     "front_victim_same_segment": false,
+     "split_eoa": true,
+     "closure": "0.9702552078",
+     "gain": "0.00015769",
+     "base_symbol": "WETH",
+     "other_symbol": "✨❤️‍🔥🧙‍♂️",
+     "profitable": false,
+     "transfer_matches": false
+    },
+    {
+     "block": 53174973,
+     "status": "hold",
+     "band": "loose",
+     "reasons": [
+      "attacker_identity:pending",
+      "swap_decoding:pending",
+      "same_token_gain:not_met",
+      "profit_after_gas:not_met",
+      "ordering_feasible:pending"
+     ],
+     "kind": "uniswap_v4",
+     "detected_by": "contract",
+     "index_gap": 108,
+     "segments": {
+      "front": 7,
+      "victims": [
+       8,
+       9
+      ],
+      "back": 9
+     },
+     "block_segments": 28,
+     "front_victim_same_segment": false,
+     "split_eoa": true,
+     "closure": "0.9898591818",
+     "gain": "-0.00000890912",
+     "base_symbol": "ETH",
+     "other_symbol": "✨❤️‍🔥🧙‍♂️",
+     "profitable": false,
+     "transfer_matches": false
+    },
+    {
+     "block": 53174973,
+     "status": "hold",
+     "band": "loose",
+     "reasons": [
+      "attacker_identity:pending",
+      "swap_decoding:pending",
+      "same_token_gain:not_met",
+      "profit_after_gas:not_met",
+      "ordering_feasible:pending"
+     ],
+     "kind": "uniswap_v4",
+     "detected_by": "contract",
+     "index_gap": 116,
+     "segments": {
+      "front": 14,
+      "victims": [
+       20,
+       22
+      ],
+      "back": 24
+     },
+     "block_segments": 28,
+     "front_victim_same_segment": false,
+     "split_eoa": true,
+     "closure": "1.0685264204",
+     "gain": "-0.0000125314",
+     "base_symbol": "ETH",
+     "other_symbol": "WAR4",
+     "profitable": false,
+     "transfer_matches": false
+    },
+    {
+     "block": 53174973,
+     "status": "hold",
+     "band": "loose",
+     "reasons": [
+      "attacker_identity:pending",
+      "swap_decoding:pending",
+      "same_token_gain:not_met",
+      "profit_after_gas:not_met",
+      "ordering_feasible:pending"
+     ],
+     "kind": "v3_compatible",
+     "detected_by": "contract",
+     "index_gap": 167,
+     "segments": {
+      "front": 4,
+      "victims": [
+       5
+      ],
+      "back": 7
+     },
+     "block_segments": 28,
+     "front_victim_same_segment": false,
+     "split_eoa": true,
+     "closure": "0.9023449968",
+     "gain": "-0.083811",
+     "base_symbol": "USDC",
+     "other_symbol": "WETH",
+     "profitable": false,
+     "transfer_matches": false
+    },
+    {
+     "block": 53174973,
+     "status": "hold",
+     "band": "loose",
+     "reasons": [
+      "attacker_identity:pending",
+      "swap_decoding:pending",
+      "profit_after_gas:not_met",
+      "ordering_feasible:pending"
+     ],
+     "kind": "v3_compatible",
+     "detected_by": "contract",
+     "index_gap": 248,
+     "segments": {
+      "front": 7,
+      "victims": [
+       8,
+       10
+      ],
+      "back": 14
+     },
+     "block_segments": 28,
+     "front_victim_same_segment": false,
+     "split_eoa": true,
+     "closure": "1.0681359313",
+     "gain": "0.013976",
+     "base_symbol": "USDC",
+     "other_symbol": "WETH",
+     "profitable": false,
+     "transfer_matches": false
+    },
+    {
+     "block": 53174973,
+     "status": "hold",
+     "band": "loose",
+     "reasons": [
+      "attacker_identity:pending",
+      "swap_decoding:pending",
+      "same_token_gain:not_met",
+      "profit_after_gas:not_met",
+      "ordering_feasible:pending"
+     ],
+     "kind": "aerodrome_v2",
+     "detected_by": "contract",
+     "index_gap": 397,
+     "segments": {
+      "front": 4,
+      "victims": [
+       6,
+       6,
+       7,
+       7,
+       7,
+       7,
+       9
+      ],
+      "back": 14
+     },
+     "block_segments": 28,
+     "front_victim_same_segment": false,
+     "split_eoa": true,
+     "closure": "1.0423583810",
+     "gain": "-0.0131647",
+     "base_symbol": "wXCH",
+     "other_symbol": "USDC",
+     "profitable": null,
+     "transfer_matches": false
+    },
+    {
+     "block": 53174973,
+     "status": "hold",
+     "band": "loose",
+     "reasons": [
+      "attacker_identity:pending",
+      "swap_decoding:pending",
+      "profit_after_gas:pending",
+      "ordering_feasible:pending"
+     ],
+     "kind": "aerodrome_v2",
+     "detected_by": "contract",
+     "index_gap": 109,
+     "segments": {
+      "front": 6,
+      "victims": [
+       7,
+       7,
+       7
+      ],
+      "back": 7
+     },
+     "block_segments": 28,
+     "front_victim_same_segment": false,
+     "split_eoa": true,
+     "closure": "1.0894494845",
+     "gain": "0.091332",
+     "base_symbol": "wXCH",
+     "other_symbol": "USDC",
+     "profitable": null,
+     "transfer_matches": false
+    },
+    {
+     "block": 53174975,
+     "status": "hold",
+     "band": "loose",
+     "reasons": [
+      "swap_decoding:pending",
+      "same_token_gain:not_met",
+      "profit_after_gas:not_met",
+      "ordering_feasible:pending"
+     ],
+     "kind": "uniswap_v2",
+     "detected_by": "contract",
+     "index_gap": 158,
+     "segments": {
+      "front": 1,
+      "victims": [
+       3,
+       4,
+       4,
+       7
+      ],
+      "back": 8
+     },
+     "block_segments": 11,
+     "front_victim_same_segment": false,
+     "split_eoa": true,
+     "closure": "0.9365567345",
+     "gain": "-2081.23",
+     "base_symbol": "wSPROUT",
+     "other_symbol": "WETH",
+     "profitable": false,
+     "transfer_matches": false
+    },
+    {
+     "block": 53175555,
+     "status": "hold",
+     "band": "loose",
+     "reasons": [
+      "attacker_identity:pending",
+      "same_token_gain:not_met",
+      "profit_after_gas:not_met",
+      "ordering_feasible:pending"
+     ],
+     "kind": "v3_compatible",
+     "detected_by": "contract",
+     "index_gap": 71,
+     "segments": {
+      "front": 4,
+      "victims": [
+       5
+      ],
+      "back": 7
+     },
+     "block_segments": 14,
+     "front_victim_same_segment": false,
+     "split_eoa": true,
+     "closure": "0.9909658331",
+     "gain": "-1.92305",
+     "base_symbol": "USDC",
+     "other_symbol": "AXIS",
+     "profitable": null,
+     "transfer_matches": true
+    },
+    {
+     "block": 53176098,
+     "status": "hold",
+     "band": "loose",
+     "reasons": [
+      "same_token_gain:not_met",
+      "profit_after_gas:not_met",
+      "ordering_feasible:pending"
+     ],
+     "kind": "pancake_v3",
+     "detected_by": "contract",
+     "index_gap": 119,
+     "segments": {
+      "front": 5,
+      "victims": [
+       9,
+       10
+      ],
+      "back": 11
+     },
+     "block_segments": 13,
+     "front_victim_same_segment": false,
+     "split_eoa": true,
+     "closure": "0.9471245473",
+     "gain": "-6.14905",
+     "base_symbol": "USDC",
+     "other_symbol": "ELSA",
+     "profitable": null,
+     "transfer_matches": true
+    },
+    {
+     "block": 53176217,
+     "status": "hold",
+     "band": "loose",
+     "reasons": [
+      "attacker_identity:pending",
+      "swap_decoding:pending",
+      "same_token_gain:not_met",
+      "profit_after_gas:not_met",
+      "ordering_feasible:pending"
+     ],
+     "kind": "v3_compatible",
+     "detected_by": "contract",
+     "index_gap": 15,
+     "segments": {
+      "front": 7,
+      "victims": [
+       7
+      ],
+      "back": 8
+     },
+     "block_segments": 12,
+     "front_victim_same_segment": true,
+     "split_eoa": true,
+     "closure": "0.9403241190",
+     "gain": "-47.2189",
+     "base_symbol": "AXIS",
+     "other_symbol": "USDC",
+     "profitable": null,
+     "transfer_matches": false
+    },
+    {
+     "block": 53178113,
+     "status": "hold",
+     "band": "loose",
+     "reasons": [
+      "ordering_feasible:pending"
+     ],
+     "kind": "v3_compatible",
+     "detected_by": "eoa",
+     "index_gap": 95,
+     "segments": {
+      "front": 3,
+      "victims": [
+       4,
+       4,
+       4,
+       4,
+       4,
+       5
+      ],
+      "back": 5
+     },
+     "block_segments": 14,
+     "front_victim_same_segment": false,
+     "split_eoa": false,
+     "closure": "1.0653453078",
+     "gain": "16.2895",
+     "base_symbol": "USDC",
+     "other_symbol": "XDP",
+     "profitable": null,
+     "transfer_matches": true
+    },
+    {
      "block": 53178189,
+     "status": "hold",
+     "band": "strict",
+     "reasons": [
+      "ordering_feasible:pending"
+     ],
      "kind": "v3_compatible",
      "detected_by": "eoa",
      "index_gap": 231,
@@ -3175,6 +7688,7 @@
       ],
       "back": 11
      },
+     "block_segments": 12,
      "front_victim_same_segment": false,
      "split_eoa": false,
      "closure": "1",
@@ -3183,6 +7697,446 @@
      "other_symbol": "PROS",
      "profitable": null,
      "transfer_matches": true
+    },
+    {
+     "block": 53178922,
+     "status": "hold",
+     "band": "loose",
+     "reasons": [
+      "attacker_identity:pending",
+      "swap_decoding:pending",
+      "same_token_gain:not_met",
+      "profit_after_gas:not_met",
+      "ordering_feasible:pending"
+     ],
+     "kind": "v3_compatible",
+     "detected_by": "contract",
+     "index_gap": 176,
+     "segments": {
+      "front": 0,
+      "victims": [
+       12,
+       15
+      ],
+      "back": 16
+     },
+     "block_segments": 21,
+     "front_victim_same_segment": false,
+     "split_eoa": true,
+     "closure": "0.9204053365",
+     "gain": "-6.63426",
+     "base_symbol": "USDC",
+     "other_symbol": "AXIS",
+     "profitable": null,
+     "transfer_matches": false
+    },
+    {
+     "block": 53178922,
+     "status": "hold",
+     "band": "loose",
+     "reasons": [
+      "swap_decoding:pending",
+      "profit_after_gas:pending",
+      "ordering_feasible:pending"
+     ],
+     "kind": "v3_compatible",
+     "detected_by": "contract",
+     "index_gap": 74,
+     "segments": {
+      "front": 10,
+      "victims": [
+       10,
+       11,
+       14,
+       14,
+       16,
+       18
+      ],
+      "back": 19
+     },
+     "block_segments": 21,
+     "front_victim_same_segment": true,
+     "split_eoa": true,
+     "closure": "1.0811970868",
+     "gain": "16.341",
+     "base_symbol": "AXIS",
+     "other_symbol": "USDC",
+     "profitable": null,
+     "transfer_matches": false
+    },
+    {
+     "block": 53178922,
+     "status": "hold",
+     "band": "loose",
+     "reasons": [
+      "attacker_identity:pending",
+      "swap_decoding:pending",
+      "same_token_gain:not_met",
+      "profit_after_gas:not_met",
+      "ordering_feasible:pending"
+     ],
+     "kind": "uniswap_v4",
+     "detected_by": "contract",
+     "index_gap": 64,
+     "segments": {
+      "front": 12,
+      "victims": [
+       14,
+       15,
+       16,
+       19
+      ],
+      "back": 20
+     },
+     "block_segments": 21,
+     "front_victim_same_segment": false,
+     "split_eoa": true,
+     "closure": "0.9715757955",
+     "gain": "-3.28816",
+     "base_symbol": "AXIS",
+     "other_symbol": "USDC",
+     "profitable": null,
+     "transfer_matches": false
+    },
+    {
+     "block": 53178922,
+     "status": "hold",
+     "band": "loose",
+     "reasons": [
+      "swap_decoding:pending",
+      "profit_after_gas:pending",
+      "ordering_feasible:pending"
+     ],
+     "kind": "v3_compatible",
+     "detected_by": "contract",
+     "index_gap": 74,
+     "segments": {
+      "front": 10,
+      "victims": [
+       14
+      ],
+      "back": 19
+     },
+     "block_segments": 21,
+     "front_victim_same_segment": false,
+     "split_eoa": true,
+     "closure": "1.0859698756",
+     "gain": "3.68913",
+     "base_symbol": "USDC",
+     "other_symbol": "AXIS",
+     "profitable": null,
+     "transfer_matches": false
+    },
+    {
+     "block": 53179085,
+     "status": "hold",
+     "band": "loose",
+     "reasons": [
+      "ordering_feasible:pending"
+     ],
+     "kind": "v3_compatible",
+     "detected_by": "contract",
+     "index_gap": 210,
+     "segments": {
+      "front": 3,
+      "victims": [
+       4,
+       5,
+       5,
+       5,
+       7,
+       8,
+       8,
+       10
+      ],
+      "back": 11
+     },
+     "block_segments": 12,
+     "front_victim_same_segment": false,
+     "split_eoa": true,
+     "closure": "1.0189372357",
+     "gain": "4.18899",
+     "base_symbol": "USDC",
+     "other_symbol": "CTR",
+     "profitable": null,
+     "transfer_matches": true
+    },
+    {
+     "block": 53179394,
+     "status": "hold",
+     "band": "loose",
+     "reasons": [
+      "attacker_identity:pending",
+      "swap_decoding:pending",
+      "profit_after_gas:pending",
+      "ordering_feasible:pending"
+     ],
+     "kind": "v3_compatible",
+     "detected_by": "contract",
+     "index_gap": 200,
+     "segments": {
+      "front": 5,
+      "victims": [
+       14
+      ],
+      "back": 15
+     },
+     "block_segments": 17,
+     "front_victim_same_segment": false,
+     "split_eoa": true,
+     "closure": "1.0027955573",
+     "gain": "0.206897",
+     "base_symbol": "USDC",
+     "other_symbol": "AXIS",
+     "profitable": null,
+     "transfer_matches": false
+    },
+    {
+     "block": 53179394,
+     "status": "hold",
+     "band": "loose",
+     "reasons": [
+      "attacker_identity:pending",
+      "swap_decoding:pending",
+      "profit_after_gas:pending",
+      "ordering_feasible:pending"
+     ],
+     "kind": "uniswap_v4",
+     "detected_by": "contract",
+     "index_gap": 200,
+     "segments": {
+      "front": 5,
+      "victims": [
+       8,
+       14
+      ],
+      "back": 15
+     },
+     "block_segments": 17,
+     "front_victim_same_segment": false,
+     "split_eoa": true,
+     "closure": "1.0034185369",
+     "gain": "0.49804",
+     "base_symbol": "USDC",
+     "other_symbol": "AXIS",
+     "profitable": null,
+     "transfer_matches": false
+    },
+    {
+     "block": 53179563,
+     "status": "hold",
+     "band": "loose",
+     "reasons": [
+      "attacker_identity:pending",
+      "swap_decoding:pending",
+      "profit_after_gas:pending",
+      "ordering_feasible:pending"
+     ],
+     "kind": "v3_compatible",
+     "detected_by": "contract",
+     "index_gap": 85,
+     "segments": {
+      "front": 0,
+      "victims": [
+       0,
+       1
+      ],
+      "back": 3
+     },
+     "block_segments": 9,
+     "front_victim_same_segment": true,
+     "split_eoa": true,
+     "closure": "1.0880212700",
+     "gain": "6.99085",
+     "base_symbol": "USDC",
+     "other_symbol": "AXIS",
+     "profitable": null,
+     "transfer_matches": false
+    },
+    {
+     "block": 53179838,
+     "status": "hold",
+     "band": "loose",
+     "reasons": [
+      "same_token_gain:not_met",
+      "profit_after_gas:not_met",
+      "ordering_feasible:pending"
+     ],
+     "kind": "v3_compatible",
+     "detected_by": "eoa",
+     "index_gap": 134,
+     "segments": {
+      "front": 5,
+      "victims": [
+       5,
+       5,
+       12
+      ],
+      "back": 12
+     },
+     "block_segments": 13,
+     "front_victim_same_segment": true,
+     "split_eoa": false,
+     "closure": "0.9751447307",
+     "gain": "-6.46429",
+     "base_symbol": "USDC",
+     "other_symbol": "XDP",
+     "profitable": null,
+     "transfer_matches": true
+    },
+    {
+     "block": 53180131,
+     "status": "hold",
+     "band": "loose",
+     "reasons": [
+      "attacker_identity:pending",
+      "swap_decoding:pending",
+      "profit_after_gas:pending",
+      "ordering_feasible:pending"
+     ],
+     "kind": "v3_compatible",
+     "detected_by": "contract",
+     "index_gap": 45,
+     "segments": {
+      "front": 4,
+      "victims": [
+       5
+      ],
+      "back": 7
+     },
+     "block_segments": 14,
+     "front_victim_same_segment": false,
+     "split_eoa": true,
+     "closure": "1.0045214386",
+     "gain": "2.19914",
+     "base_symbol": "AXIS",
+     "other_symbol": "USDC",
+     "profitable": null,
+     "transfer_matches": false
+    },
+    {
+     "block": 53180669,
+     "status": "hold",
+     "band": "loose",
+     "reasons": [
+      "attacker_identity:pending",
+      "same_token_gain:not_met",
+      "profit_after_gas:not_met",
+      "ordering_feasible:pending"
+     ],
+     "kind": "v3_compatible",
+     "detected_by": "contract",
+     "index_gap": 124,
+     "segments": {
+      "front": 0,
+      "victims": [
+       0
+      ],
+      "back": 10
+     },
+     "block_segments": 15,
+     "front_victim_same_segment": true,
+     "split_eoa": true,
+     "closure": "0.9556202637",
+     "gain": "-34.4396",
+     "base_symbol": "AXIS",
+     "other_symbol": "USDC",
+     "profitable": null,
+     "transfer_matches": true
+    },
+    {
+     "block": 53180912,
+     "status": "hold",
+     "band": "loose",
+     "reasons": [
+      "attacker_identity:pending",
+      "same_token_gain:not_met",
+      "profit_after_gas:not_met",
+      "ordering_feasible:pending"
+     ],
+     "kind": "v3_compatible",
+     "detected_by": "contract",
+     "index_gap": 70,
+     "segments": {
+      "front": 7,
+      "victims": [
+       10
+      ],
+      "back": 11
+     },
+     "block_segments": 13,
+     "front_victim_same_segment": false,
+     "split_eoa": true,
+     "closure": "0.9948392476",
+     "gain": "-1.1528",
+     "base_symbol": "AXIS",
+     "other_symbol": "USDC",
+     "profitable": null,
+     "transfer_matches": true
+    },
+    {
+     "block": 53181061,
+     "status": "hold",
+     "band": "loose",
+     "reasons": [
+      "attacker_identity:pending",
+      "swap_decoding:pending",
+      "profit_after_gas:pending",
+      "ordering_feasible:pending"
+     ],
+     "kind": "uniswap_v4",
+     "detected_by": "contract",
+     "index_gap": 119,
+     "segments": {
+      "front": 0,
+      "victims": [
+       4
+      ],
+      "back": 6
+     },
+     "block_segments": 13,
+     "front_victim_same_segment": false,
+     "split_eoa": true,
+     "closure": "1.0999768698",
+     "gain": "6.52022",
+     "base_symbol": "USDC",
+     "other_symbol": "AXIS",
+     "profitable": null,
+     "transfer_matches": false
+    },
+    {
+     "block": 53181468,
+     "status": "hold",
+     "band": "near",
+     "reasons": [
+      "attacker_identity:pending",
+      "swap_decoding:pending",
+      "same_token_gain:not_met",
+      "profit_after_gas:not_met",
+      "ordering_feasible:pending"
+     ],
+     "kind": "uniswap_v4",
+     "detected_by": "contract",
+     "index_gap": 114,
+     "segments": {
+      "front": 0,
+      "victims": [
+       1,
+       2,
+       6,
+       7
+      ],
+      "back": 7
+     },
+     "block_segments": 14,
+     "front_victim_same_segment": false,
+     "split_eoa": true,
+     "closure": "0.9993984137",
+     "gain": "-0.549555",
+     "base_symbol": "USDC",
+     "other_symbol": "AXIS",
+     "profitable": null,
+     "transfer_matches": false
     }
    ],
    "validated_check": {
@@ -3197,5 +8151,46 @@
     }
    }
   }
+ },
+ "review": {
+  "items": 68,
+  "candidates": 53,
+  "backruns": 15,
+  "chains": {
+   "eth": 68
+  },
+  "labeled": 68,
+  "crosstab": {
+   "sandwich_validated": {
+    "sandwich": 24,
+    "not_sandwich": 0,
+    "unclear": 0,
+    "unlabeled": 0
+   },
+   "sandwich_unprofitable": {
+    "sandwich": 7,
+    "not_sandwich": 0,
+    "unclear": 0,
+    "unlabeled": 0
+   },
+   "sandwich_profit_unknown": {
+    "sandwich": 22,
+    "not_sandwich": 0,
+    "unclear": 0,
+    "unlabeled": 0
+   },
+   "not_sandwich": {
+    "sandwich": 0,
+    "not_sandwich": 15,
+    "unclear": 0,
+    "unlabeled": 0
+   }
+  },
+  "unclear": 0,
+  "agree": 68,
+  "with_note": 0,
+  "not_in_items": 0,
+  "suggestions_version": "sandwich-v4",
+  "reviewed_until": "2026-12-12T06:27:43Z"
  }
 }
