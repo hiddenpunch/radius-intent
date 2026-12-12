@@ -32,9 +32,14 @@ assert(run('swAmt(null, "WETH")').includes('미관측'));
 // 실행 4개가 모두 있고, 같은 코드로 만들었다
 for (const k of ['answer_set', 'base_1h', 'eth_1h', 'random300_validated']) assert(R[k], k);
 assert.equal(new Set(Object.values(sandwich.meta.inputs).map(i => i.code_sha256)).size, 1);
-// 양성 대조군: 이더리움은 샌드위치를 잡고, 사례 표는 그 수와 같다
-assert(R.eth_1h.sandwiches > 0);
-assert.equal(R.eth_1h.cases.length, R.eth_1h.sandwiches);
+// 판정기 sandwich-v4 결과: 실행마다 상태 개수가 후보 수와 맞다
+assert.equal(sandwich.meta.version, 'sandwich-v4');
+for (const k of Object.keys(R)) assert.equal(Object.values(R[k].verifier.statuses).reduce((a, b) => a + b, 0), R[k].verifier.candidates, k);
+const swCount = r => run(`swCount(D.sandwich.runs.${r})`);
+// 양성 대조군: 이더리움은 샌드위치를 잡고, 사례 표는 후보 전부(상태 개수도 같음)
+assert(swCount('eth_1h') > 0);
+assert.equal(R.eth_1h.cases.length, R.eth_1h.verifier.candidates);
+for (const [st, n] of Object.entries(R.eth_1h.verifier.statuses)) assert.equal(R.eth_1h.cases.filter(c => c.status === st).length, n, st);
 assert(R.eth_1h.case && R.eth_1h.case.steps.length >= 3);
 assert.deepEqual([R.eth_1h.case.steps[0].role, R.eth_1h.case.steps.at(-1).role], ['front', 'back']);
 // Base 에는 사례(거래 해시)를 싣지 않는다
@@ -42,7 +47,7 @@ for (const k of ['base_1h', 'answer_set', 'random300_validated']) assert(!('case
 
 // 사례 흐름: 3단계 이름, 손익 줄, Etherscan 링크
 const flow = run('swFlowHtml(D.sandwich.runs.eth_1h.case, "eth")');
-for (const s of ['앞서 사기', '피해자 거래', '뒤따라 팔기', '같은 토큰 순증가', '가스 뺀 손익', '되판 비율']) assert(flow.includes(s), s);
+for (const s of ['앞서 사기', '피해자 거래', '뒤따라 팔기', '같은 토큰 순증가', '가스 뺀 손익', '되판 비율', '판정 <b>샌드위치</b>']) assert(flow.includes(s), s);
 for (const s of R.eth_1h.case.steps) assert(flow.includes(`https://etherscan.io/tx/${s.tx}`));
 assert(run('swFlowHtml(null, "eth")').includes('사례가 없습니다'));
 // 사례의 언랩: 밖으로 나간 ETH 와 가스·지급 뺀 손익을 보여 주고, 해석 확인을 "가졌다"로 쓰지 않는다
@@ -62,35 +67,52 @@ run('renderSandwich()');
 const t = text(), html = main.innerHTML;
 assert(t.includes('샌드위치 탐지') && t.includes('저장된 결과 조회'));
 assert(t.includes('왜 Base 에서는 0에 가까운가') && t.includes('비공개 멤풀') && t.includes('백런'));
-assert(t.includes(`Base 1시간 샌드위치${R.base_1h.sandwiches.toLocaleString('ko-KR')}`));
-assert(t.includes(`이더리움 1시간 샌드위치${R.eth_1h.sandwiches.toLocaleString('ko-KR')}`));
-assert(t.includes(`블록 ${R.base_1h.blocks.toLocaleString('ko-KR')}개`));
-assert(t.includes(`이더리움에서 잡은 샌드위치 ${R.eth_1h.cases.length.toLocaleString('ko-KR')}건`));
+// KPI: 샌드위치 수는 판정기 상태(샌드위치 셋)의 합, Base 는 후보·아님·보류, 사람 검토는 개수만
+const bs = R.base_1h.verifier.statuses, es = R.eth_1h.verifier.statuses, rv = sandwich.review;
+assert(t.includes(`Base 1시간 샌드위치${swCount('base_1h')}후보 ${R.base_1h.verifier.candidates} · 아님 ${bs.not_sandwich} · 보류 ${bs.hold} (순서 확인 못 함)`));
+assert(t.includes(`이더리움 1시간 샌드위치${swCount('eth_1h')}이익 ${es.sandwich_validated} · 손해 ${es.sandwich_unprofitable} · 손익 계산 못 함 ${es.sandwich_profit_unknown}`));
+assert.equal(swCount('eth_1h'), es.sandwich_validated + es.sandwich_unprofitable + es.sandwich_profit_unknown);
+assert(t.includes(`사람 검토${rv.labeled}건판정기와 같은 판단 ${rv.agree}건`));
+assert(t.includes(`이더리움 후보 ${R.eth_1h.cases.length.toLocaleString('ko-KR')}건`));
 assert(t.includes(`검증된 거래 ${R.random300_validated.validated_check.transactions.toLocaleString('ko-KR')}건`));
 assert((html.match(/https:\/\/etherscan\.io\/tx\//g) || []).length >= 3 * R.eth_1h.cases.length);
-for (const s of ['판정 규칙', '한계', '1 ± 0.0001', '그중 연속 3건']) assert(t.includes(s), s);
-// Base 블록당 Wilson 구간, 백런은 "모양", 이더리움 설명은 번들·직접 지급, 시간대 차이
-assert(t.includes(`블록당 95% 구간 ${run('swPct(D.sandwich.runs.base_1h.per_block.ci[0])')} ~ ${run('swPct(D.sandwich.runs.base_1h.per_block.ci[1])')}`));
+for (const s of ['판정 규칙', '한계', '10% 안으로 같아야', '정확히 되팖', '0.01% 기준 묶음', '샌드위치 + 공격자 손해', '샌드위치 (손익 계산 못 함)']) assert(t.includes(s), s);
+// 1 ± 0.0001 은 판정 기준이 아니고, Base 의 기준 민감도 줄은 없다. 검증기 v2 는 아비트라지 검증기만 가리킨다
+assert(!t.includes('1 ± 0.0001') && !t.includes('민감할 수'));
+assert(!/(?<!아비트라지 )검증기 v[23]/.test(t) && t.includes('아비트라지 검증기 v2'));
+assert(t.includes('radius-data/sandwich/v4/*.json') && t.includes('판정기 sandwich-v4'));
+// 사람 검토: 구성, 제안 × 라벨 표, 제안이 보였다는 말
+assert(t.includes(`판정기 후보 ${rv.candidates}건과 뒤 거래만 있는 건(백런) ${rv.backruns}건`) && t.includes(`판단 불가 ${rv.unclear}건`));
+assert.equal(rv.candidates + rv.backruns, rv.items);
+for (const [st, row] of Object.entries(rv.crosstab)) assert(t.includes(`${run(`SW_STATUS.${st}`)}${row.sandwich}${row.not_sandwich}${row.unclear}`), st);
+assert(t.includes('판정기의 제안이 보였습니다') && !t.includes('아직 안 봄'));
+assert(run('swReviewHtml(null)').includes('싣지 않았습니다'));
+ctx.rv1 = { items: 2, candidates: 1, backruns: 1, chains: { eth: 2 }, labeled: 1, agree: 1, unclear: 0, crosstab: { hold: { sandwich: 0, not_sandwich: 0, unclear: 0, unlabeled: 1 }, not_sandwich: { sandwich: 0, not_sandwich: 1, unclear: 0, unlabeled: 0 } } };
+const rv1 = run('swReviewHtml(rv1)');
+assert(rv1.includes('사람: 아직 안 봄') && rv1.includes('보류') && rv1.includes('이더리움 2건'));
+// 후보 표: 상태 칸, 풀에 ETH 가 없던 건은 ETH 로 환산한 손익
+for (const c of R.eth_1h.cases.filter(c => c.gain_eth)) assert(html.includes(`${c.gain_eth.net} ETH`), c.block);
+assert(R.eth_1h.cases.some(c => c.gain_eth) && html.includes('(ETH 로 환산)'));
+// 백런은 "모양", 이더리움 설명은 번들·직접 지급, 시간대 차이
 assert(t.includes('Base 백런 모양') && t.includes('겹치는 시간은 40분'));
 assert(t.includes('뒤 거래에 붙인 높은 수수료') && t.includes(`잴 수 있었던 ${sandwich.runs.eth_1h.payout_measured}건 중 ${sandwich.runs.eth_1h.payout_positive}건`)
   && !t.includes('따로 ETH 를 주어') && !t.includes('더 높은 수수료로 앞에 끼어들'));
 assert(t.includes(`${R.eth_1h.front_cheaper_than_victims.toLocaleString('ko-KR')}건은 앞 거래의 수수료 단가가 피해자보다 낮았습니다`));
-// Base 의 규칙에 걸린 건: 단정하지 않는다
+// Base 후보: 아님은 단정하지 않고, 보류는 순서를 확인하지 못했다고, 사람 검토에서 뺀 이유를 말한다
 assert(t.includes('보기 어렵습니다') && !t.includes('끼어든 것일 수 없습니다') && t.includes('예측했을 가능성'));
-// 검증 거래 블록에서 걸린 샌드위치는 검증 거래가 아님을 설명한다
-for (const hit of R.random300_validated.hits) assert(t.includes(`블록 ${hit.block.toLocaleString('ko-KR')}, 앞·뒤 사이 거래 ${hit.index_gap.toLocaleString('ko-KR')}개`));
-assert(t.includes(`1 ± 0.001 안)의 왕복이 ${R.random300_validated.loose_near.toLocaleString('ko-KR')}건`));
-// Base 에서 규칙에 걸린 건은 순서 간격과 추정 조각으로 설명하고, 거래 해시는 싣지 않는다
-assert.equal(R.base_1h.hits.length, R.base_1h.sandwiches);
-for (const hit of R.base_1h.hits) {
-  assert(!('tx' in hit) && !JSON.stringify(hit).includes('0x'));
-  assert(t.includes(`앞서 사기와 뒤따라 팔기 사이가 거래 ${hit.index_gap.toLocaleString('ko-KR')}개`));
-}
+assert(t.includes(`보류 ${bs.hold}건은 피해자가 앞 거래와 같은 조각`) && t.includes('Basescan 에는 보이지 않습니다') && t.includes('사람 검토에서 뺐고'));
+// 검증 거래 블록: 후보의 상태와 샌드위치 수
+const vs = R.random300_validated.verifier;
+assert(t.includes(`샌드위치 후보는 ${vs.candidates}건(보류 ${vs.statuses.hold} · 아님 ${vs.statuses.not_sandwich})이고, 샌드위치로 본 것은 ${swCount('random300_validated')}건`));
+// Base 후보는 상태·순서 간격·추정 조각으로 설명하고, 거래 해시는 싣지 않는다
+assert.equal(R.base_1h.hits.length, R.base_1h.verifier.candidates);
+for (const k of ['answer_set', 'base_1h', 'random300_validated']) for (const hit of R[k].hits) assert(!('tx' in hit) && !JSON.stringify(hit).includes('0x'), k);
+for (const hit of R.base_1h.hits) assert(t.includes(`블록 ${hit.block.toLocaleString('ko-KR')}(${run(`SW_STATUS.${hit.status}`)}): 앞서 사기와 뒤따라 팔기 사이가 거래 ${hit.index_gap.toLocaleString('ko-KR')}개`));
 assert(t.includes(`블록당 ${R.base_1h.segments_per_block.median.toLocaleString('ko-KR')}조각`));
 ctx.b0 = Object.assign({}, R.base_1h, { hits: [] });
-assert(!run('swBaseHitsHtml(b0, null)').includes('규칙에 걸린'));
+assert(!run('swBaseHitsHtml(b0, null)').includes('후보') && !run('swBaseHitsHtml(b0, null)').includes('Basescan'));
 // 쉬운 말: 내부 코드명·미정의 값·전체 주소가 보이지 않는다 (64자 거래 해시는 허용)
-assert(!/undefined|NaN|sandwich_front|backrun_adjacent|closed_round_trip/.test(t));
+assert(!/undefined|NaN|null|sandwich_front|backrun_adjacent|closed_round_trip|sandwich_validated|sandwich_unprofitable|profit_unknown|not_sandwich/.test(t));
 assert(!/0x[0-9a-fA-F]{40}(?![0-9a-fA-F])/.test(html));
 // 검증 거래 역할: 모르는 코드도 그대로 보이되 아는 코드는 한국어
 assert(run("swValidatedHtml({blocks: 1, validated_check: {transactions: 2, roles: {backrun_arbitrage: 1, new_role: 1}}})").includes('백런 아비트라지'));

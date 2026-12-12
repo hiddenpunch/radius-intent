@@ -755,7 +755,7 @@ wei 값은 정수가 아닐 수 있어(오라클 비율) 소수 문자열로 둔
 | 단계 | 입력 | 처리 | 출력 | 파일 |
 | --- | --- | --- | --- | --- |
 | D-1. 샌드위치 탐지 | 블록 번호 목록(실행 4개, `RUNS`) | 블록마다 영수증을 받아 스왑을 풀 안 방향으로 해석하고 샌드위치·백런을 찾음. 찾은 거래만 실제 토큰을 읽어 같은 토큰 순증가·가스 뺀 손익·스왑 해석 확인·WETH 풀기를 보고, 샌드위치는 공격자 묶음의 블록 전후 잔액(`eth_getBalance`)으로 밖으로 나간 ETH 와 가스·지급 뺀 손익 | `radius-data/sandwich/<실행>.json`, `summary.json`, `requests_log.jsonl`, 원문 캐시 `cache/<체인>/responses/` | `data-pipeline/sandwich.py` |
-| D-2. 화면 내보내기 | D-1 의 실행 결과 4개 | 요약 수치를 옮기고, 이더리움 사례는 거래 해시 전체·주소 가림, Base 는 개수만 | `mockup-data/sandwich.json` | `mockup-data/export_sandwich.py` |
+| D-2. 화면 내보내기 | D-1 의 v4 실행 결과 4개(`radius-data/sandwich/v4/`), 선택: 검토 기록(`site-server/state/reviews/*.jsonl`)과 `review_sandwich.json` | 요약 수치와 판정기 상태 개수를 옮기고, 이더리움 후보는 상태와 함께 거래 해시 전체·주소 가림, Base 는 후보의 상태와 모양만. 사람 검토는 개수만 | `mockup-data/sandwich.json` | `mockup-data/export_sandwich.py` |
 | D-3. 화면 | `sandwich.json` | `#/sandwich` 화면 | `site/index.html` 안 | `mockup-data/app/js/72-sandwich.js` |
 
 다른 단계와의 연결:
@@ -846,30 +846,34 @@ CLI: `sandwich.py [--root RADIUS_DATA] [--only NAME ...] [--offline] [--workers 
 | `leg(s, meta, role)` | 스왑, 토큰 정보, 역할 | dict | 거래 해시 전체, 순서, 주소(가림), 낸·받은 토큰 기호와 수량 |
 | `market_label(market)` | 시장 키 | 문자열 | V4(`PoolManager:풀 ID`)는 풀 ID 를, 나머지는 풀 주소를 가려서 |
 | `gwei(wei)` | 수수료 단가 | 문자열 | gwei, 유효 숫자 3자리 |
-| `case(t)` | 샌드위치 1건 | dict | 풀 이름(시작/상대 토큰), 같은 토큰 순증가·가스·가스 뺀 손익(시작 토큰 단위), 푼 WETH(`unwrapped_eth`, 순증가 대비 `unwrapped_share`), 밖으로 나간 ETH(`payout_eth`), 가스·지급 뺀 손익(`net_after_payout`, `profitable_after_payout`), 되판 비율, 스왑 해석 확인, 단계 목록(단계마다 수수료 단가 `gas_gwei`) |
-| `base_hit(t)` | Base 샌드위치 1건 | dict | 거래 해시·주소 없이 블록, 풀 종류, 순서 간격, 조각 번호, EOA 분리 여부, 같은 토큰 순증가 |
+| `eth_profit(t)` | 후보 1건 | dict 또는 없음 | 규칙 `T` 로 ETH 환산한 손익(`net`, `net_after_payout`, ETH)과 환산 근거(`basis`). 환산하지 않았으면 없음 |
+| `case(t)` | 이더리움 후보 1건 | dict | 상태(`status`), 되판 구간(`band`), ETH 환산 손익(`gain_eth`), 풀 이름(시작/상대 토큰), 같은 토큰 순증가(토큰을 못 읽었으면 원시 단위)·가스·가스 뺀 손익(시작 토큰 단위), 푼 WETH(`unwrapped_eth`, 순증가 대비 `unwrapped_share`), 밖으로 나간 ETH(`payout_eth`), 가스·지급 뺀 손익(`net_after_payout`, `profitable_after_payout`), 되판 비율, 스왑 해석 확인, 단계 목록(단계마다 수수료 단가 `gas_gwei`) |
+| `base_hit(t)` | Base 후보 1건 | dict | 거래 해시·주소 없이 상태·되판 구간·사유 코드, 블록, 풀 종류, 순서 간격, 조각 번호(블록 조각 수 포함), EOA 분리 여부, 같은 토큰 순증가 |
 | `pick_case(cases)` | 사례 목록 | 1건 | 화면 흐름용: 가스·지급 뺀 손익이 있고 이익·스왑 해석 확인 일치·시작 토큰 WETH 중 가스·지급 뺀 순이익 최대. 없으면 첫 건 |
-| `export(root)` | radius-data | dict | 4.2 형식 |
+| `review_counts(reviews, suggestions)` | 검토 기록 폴더, `review_sandwich.json` | dict | 샌드위치 묶음 기록(`id` 가 `SW` + 숫자 3개)만 읽는다. 파일 이름·줄 순서로 같은 id 의 뒤 기록이 앞을 덮는다(`server.py` `/api/review/saved` 와 같음). 제안 상태별 사람 라벨 개수(`crosstab`, 라벨 없음은 `unlabeled`), 항목 수·구성(`candidates`: 앞 거래가 있는 건, `backruns`: 없는 건), 라벨한 수, 판단 불가 수, 같은 판단 수(`agree`: 샌드위치 상태 셋 → 사람 `sandwich`, `not_sandwich` → 사람 `not_sandwich`, 보류는 없음), 메모 있는 수, 항목에 없는 id 수, 마지막 검토 시각. 이름·거래 해시·메모 내용은 싣지 않는다 |
+| `export(root, reviews=None)` | radius-data, 검토 기록 폴더 | dict | 4.2 형식. 입력은 `<root>/sandwich/v4/` |
 
-CLI: `export_sandwich.py [--root RADIUS_DATA] [출력 경로]`. 기본 출력 `mockup-data/sandwich.json`.
+CLI: `export_sandwich.py [--root RADIUS_DATA] [--reviews 검토 기록 폴더] [출력 경로]`. 기본 출력 `mockup-data/sandwich.json`. `--reviews` 가 없으면 `review` 는 null.
 
 ##### 2.3 화면 `#/sandwich` (`mockup-data/app/js/72-sandwich.js`)
 
 | 함수 | 입력 | 출력 | 설명 |
 | --- | --- | --- | --- |
-| `renderSandwich()` | `D.sandwich` | `#main` HTML | 요약 숫자 5개, 왜 Base 에서 0에 가까운지, 이더리움 사례 1건 흐름, 실행별 결과 표, 이더리움 사례 표(Etherscan 링크), 검증된 아비트라지의 역할, 판정 규칙, 한계 |
+| `renderSandwich()` | `D.sandwich` | `#main` HTML | 요약 숫자 6개(샌드위치 수는 판정기 상태 `sandwich_validated`·`sandwich_unprofitable`·`sandwich_profit_unknown` 의 합, Base 는 후보·아님·보류, 사람 검토), 왜 Base 에서 0에 가까운지, 이더리움 사례 1건 흐름, 실행별 결과 표(후보·샌드위치·보류·아님과 예전 0.01% 기준 묶음 수), 이더리움 후보 표(상태 칸, Etherscan 링크), 사람 검토, 검증된 아비트라지의 역할, 판정 규칙(되팖 10%, 손익은 참고, 상태 5개), 한계 |
 | `swFlowHtml(c, chain)` | 사례, 체인 | HTML | 앞서 사기 → 피해자 거래 → 뒤따라 팔기(단계마다 수수료 단가)와 손익 표(순증가, 가스비, 가스 뺀 손익, 밖으로 나간 ETH, 가스·지급 뺀 손익, 되판 비율, 스왑 해석 확인) |
 | `swOrderNote(c)` | 사례 | HTML | 앞 거래 수수료 단가가 피해자보다 낮으면 "번들로 순서를 샀다"는 설명, 아니면 빈 문자열 |
 | `swPayoutText(c)` | 사례 | HTML | 밖으로 나간 ETH 설명: 잴 수 없음 / 0 / 푼 WETH 와 순증가 대비 비율, 블록 생산자 지급 추정(받는 쪽 미확인) |
-| `swRunRow(r)`, `swCaseRows(cases)`, `swValidatedHtml(r)` | | HTML | 표 줄, 역할 목록 |
-| `swBaseHitsHtml(b, e)` | Base·이더리움 실행 | HTML | 블록당 조각 수와, Base 에서 규칙에 걸린 건의 순서 간격·조각 번호. 앞 거래가 피해자보다 앞선 조각이면 피해자를 보고 끼어든 것으로 보기 어렵다고 설명하고, 조각이 추정값이며 예측 가능성은 배제 못 한다는 단서를 붙인다 |
+| `swRunRow(r)`, `swCaseRows(cases)`, `swValidatedHtml(r)` | | HTML | 표 줄(후보 표의 손익은 시작 토큰 단위, 규칙 `T` 로 환산한 건은 ETH 와 "ETH 로 환산"), 역할 목록과 검증 거래 블록의 후보 상태 |
+| `swReviewHtml(rv)` | `D.sandwich.review` | HTML | 사람 검토 항목 수·구성, 제안 × 사람 라벨 표, "검토 화면에 제안이 보였다"는 한 줄. 없으면 "싣지 않았습니다" |
+| `swBaseHitsHtml(b, e)` | Base·이더리움 실행 | HTML | 블록당 조각 수와, Base 후보마다 상태·순서 간격·조각 번호. 아님(앞 거래가 피해자보다 앞선 조각)은 피해자를 보고 끼어든 것으로 보기 어렵다고, 보류는 순서를 판단하지 못했다고 설명한다. 조각은 수수료 순서로 추정한 값이라 Basescan 으로 확인할 수 없어 Base 후보를 사람 검토에서 뺐다고 적는다 |
+| `swCount(r)`, `SW_STATUS` | 실행 | 수, 이름 | 샌드위치 상태 셋의 합. 상태 이름은 검토 화면(`RS_STATUS`)과 같고 보류·아님만 짧게 |
 | `swPct`, `swCi`, `swAmt`, `swTx` | | 문자열 | 백분율, Wilson 구간, 수량+기호(모르면 "원시 단위"), 탐색기 링크(이더리움은 Etherscan) |
 
 공유 파일에 더한 줄: `10-router.js` 경로 1줄, `00-core.js` 사이드바 1줄, `build_mockup.py` 불러오기 2줄 + `data` 키 1개 + `story.html` 에서 비우기.
 
 ##### 2.4 v3·v4 근거와 상태 (`sandwich-v3`, `sandwich-v4`)
 
-후보는 한 실행에서 엄격 기준(1 ± 1e-4)과 느슨한 기준(1 ± 10%)으로 찾은 묶음을 합친 것이다(같은 앞·뒤 스왑이면 한 번). 그래서 후보는 모두 비율 차가 10% 안이다. 후보마다 근거 8개를 `met`/`pending`/`not_met` 으로 매긴다. 영수증·캐시로 확인할 수 없으면 `pending` 이고 `met` 으로 두지 않는다. `#/sandwich` 화면은 아직 v2 결과를 쓴다. 검토 화면의 샌드위치 묶음은 v4 의 제안을 쓴다(2.4b).
+후보는 한 실행에서 엄격 기준(1 ± 1e-4)과 느슨한 기준(1 ± 10%)으로 찾은 묶음을 합친 것이다(같은 앞·뒤 스왑이면 한 번). 그래서 후보는 모두 비율 차가 10% 안이다. 후보마다 근거 8개를 `met`/`pending`/`not_met` 으로 매긴다. 영수증·캐시로 확인할 수 없으면 `pending` 이고 `met` 으로 두지 않는다. `#/sandwich` 화면과 검토 화면의 샌드위치 묶음은 v4 결과를 쓴다(2.3, 2.4b).
 
 | 근거 | met | pending | not_met |
 | --- | --- | --- | --- |
@@ -955,11 +959,12 @@ v3 규칙(`V3_RULES`, 글자 또는 이름으로 끔): `N near_closure_pending`,
 
 ##### 4.2 `mockup-data/sandwich.json` (레포, 화면 `#/sandwich` 입력)
 
-- `meta`: `version`(실행 결과의 버전), `exported_at`, `code_sha256`, `inputs`(실행별 파일·SHA-256·코드 SHA-256·생성 시각), 허용 오차, `cache_responses`(체인·메서드별 캐시 응답 수 = 성공한 새 요청 수)
-- `runs.<실행>`: 4.1 `summary` 의 화면용 키, `label`, `chain`, 블록 범위, `start_utc`·`end_utc`·`minutes`
-- `runs.eth_1h.cases[]`: 이더리움 샌드위치 전부(거래 해시 전체, 주소는 가림), `runs.eth_1h.case`: 흐름에 쓰는 1건, `runs.eth_1h.weth_net`: 시작 토큰이 WETH 인 건의 가스 뺀 손익 중앙값·합계(ETH)와, 그중 밖으로 나간 ETH 까지 잰 건(`paid_n`)의 가스만 뺀 합계(`paid_total_gas_only`)·지급까지 뺀 합계(`paid_total`). 합계는 유효 숫자 6자리로 반올림한 값을 더한 것이다
+- `meta`: `version`(실행 결과의 버전, `sandwich-v4`), `exported_at`, `code_sha256`, `inputs`(실행별 파일 `radius-data/sandwich/v4/<실행>.json`·SHA-256·코드 SHA-256·생성 시각), `closure_tolerance`(`reference` 1/10000: "정확히 되팖" 참고, `decision` 1/10: v4 의 되팖 근거), `cache_responses`(체인·메서드별 캐시 응답 수 = 성공한 새 요청 수)
+- `runs.<실행>`: 4.1 `summary` 의 화면용 키(v2 필드라 `sandwiches` 등은 엄격 기준 수), `label`, `chain`, 블록 범위, `start_utc`·`end_utc`·`minutes`, `verifier`(`summary.verifier` 의 `candidates`·`bands`·`statuses`)
+- `runs.eth_1h.cases[]`: 이더리움 후보 전부(`status`, `band`, `gain_eth` 포함, 거래 해시 전체, 주소는 가림), `runs.eth_1h.case`: 흐름에 쓰는 1건, `runs.eth_1h.weth_net`: 시작 토큰이 WETH 인 건의 가스 뺀 손익 중앙값·합계(ETH)와, 그중 밖으로 나간 ETH 까지 잰 건(`paid_n`)의 가스만 뺀 합계(`paid_total_gas_only`)·지급까지 뺀 합계(`paid_total`). 합계는 유효 숫자 6자리로 반올림한 값을 더한 것이다
 - `runs.random300_validated.validated_check`: 역할별 개수만 (거래 해시 없음)
-- `runs.<Base 실행>.hits[]`: 규칙에 걸린 Base 건의 모양(`base_hit`). Base 실행에는 거래 해시·주소를 싣지 않는다
+- `runs.<Base 실행>.hits[]`: Base 후보 전부의 상태와 모양(`base_hit`). Base 실행에는 거래 해시·주소를 싣지 않는다
+- `review`: `review_counts` 출력(개수만) 또는 null
 
 ##### 4.3 `radius-data/sandwich/review_candidates_v3.json` (레포 밖, 전체 주소 포함)
 
