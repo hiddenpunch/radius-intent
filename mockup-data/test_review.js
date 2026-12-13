@@ -14,6 +14,7 @@ const NF = review.items.filter(x => suggestions.items[x.tx].status === 'arbitrag
 review.items.filter(x => !x.excluded).forEach(x => { const st = suggestions.items[x.tx].status; SC[st] = (SC[st] || 0) + 1; });
 const NN = n => `R${String(n).padStart(2, '0')}`;
 const evidence = fs.readFileSync(path.join(__dirname, 'app/js/69-evidence.js'), 'utf8');   // DE_GATE_*, deReason 재사용
+const graph = fs.readFileSync(path.join(__dirname, 'app/js/05-flow-graph.js'), 'utf8');   // rvGraphHtml·rvMoveGraphHtml (공통 그래프)
 const source = fs.readFileSync(path.join(__dirname, 'app/js/76-review.js'), 'utf8');
 
 const els = {};
@@ -30,6 +31,7 @@ const ctx = {
     requests.push([url, opt]); const r = replies.shift() ?? new Error('no server'); return r instanceof Error ? Promise.reject(r) : Promise.resolve({ status: r[0], json: () => Promise.resolve(r[1]) }); },
 };
 vm.createContext(ctx);
+vm.runInContext(graph, ctx);
 vm.runInContext(evidence, ctx);
 vm.runInContext(source, ctx);
 const run = s => vm.runInContext(s, ctx);

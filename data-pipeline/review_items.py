@@ -454,14 +454,11 @@ def notes(receipt, c, decoded, meta, m, value_wei=0):
     return sorted(groups.values(), key=lambda g: g["i"][0]), off
 
 
-def item(verifier, tx_hash, private=frozenset(), meta=lambda token: None):
-    """거래 하나의 해석 자료 (판정 없음). -> (자료, 쓰인 토큰 집합, 나온 주소 집합). 토큰 정보는 build 가 모은다
-    (meta: 설명 문장에 쓸 토큰 정보, 없으면 원시 단위로 쓴다)."""
-    src, m = verifier.src, masker(private)
-    receipt = src.call("eth_getTransactionReceipt", [tx_hash])
-    block = integer(receipt["blockNumber"])
-    blk = src.call("eth_getBlockByNumber", [hex(block), True])
-    tx = next(t for t in blk["transactions"] if t["hash"].lower() == tx_hash)
+def flow(verifier, receipt, private=frozenset(), meta=lambda token: None):
+    """영수증 하나만으로 만드는 거래 해석 자료 (판정 없음, 블록 원문 없이). 화면의 흐름 그래프(#/review·#/evidence·#/screen)가
+    쓰는 값: 성공 여부, 보낸 쪽, 가스비, 토큰 이동, 스왑, 해석 못 한 스왑 로그, 이벤트, 보낸 쪽 순증감, 그 밖의 기록.
+    -> (자료, 쓰인 토큰 집합, 나온 주소 집합)."""
+    m = masker(private)
     l2 = integer(receipt["gasUsed"]) * integer(receipt["effectiveGasPrice"])
     l1 = integer(receipt.get("l1Fee") or 0)
     success = integer(receipt["status"]) == 1
@@ -473,7 +470,7 @@ def item(verifier, tx_hash, private=frozenset(), meta=lambda token: None):
     pool, perrors = verifier.decode_pool_swaps(c) if success else ([], [])
     vault, verrors = verifier.decode_vault_swaps(c) if success else ([], [])
     swaps, verrors = sorted(swaps + altbc + pool + vault, key=lambda s: s["log_index"]), aerrors + perrors + verrors
-    groups, offledger = notes(receipt, c, swaps, meta, m, integer(tx["value"]))
+    groups, offledger = notes(receipt, c, swaps, meta, m)
     tokens = {t["token"] for t in c["transfers"]} | {s[k] for s in swaps for k in ("token_in", "token_out")}
     sender, called = receipt["from"].lower(), (receipt.get("to") or "").lower()
     net = Counter()
@@ -483,10 +480,7 @@ def item(verifier, tx_hash, private=frozenset(), meta=lambda token: None):
         side = {sender, called}
         net[t["token"]] += (t["recipient"] in side) * t["amount"] - (t["sender"] in side) * t["amount"]
     return dict(
-        tx=tx_hash, block=block, tx_index=integer(receipt["transactionIndex"]),
-        time=datetime.fromtimestamp(integer(blk["timestamp"]), timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-        status=int(success), sender=m(sender), to=m(called) or None, value_wei=str(integer(tx["value"])),
-        method=(tx.get("input") or "0x")[:10],
+        status=int(success), sender=m(sender), to=m(called) or None,
         gas=dict(l2_wei=str(l2), l1_wei=str(l1), total_wei=str(l2 + l1)),
         transfers=[dict(i=t["log_index"], token=m(t["token"]), sender=m(t["sender"]), recipient=m(t["recipient"]),
                         raw=str(t["amount"])) for t in sorted(c["transfers"], key=lambda t: t["log_index"])],
@@ -501,6 +495,24 @@ def item(verifier, tx_hash, private=frozenset(), meta=lambda token: None):
                     logs=len(receipt["logs"])),
         sender_net=[dict(token=m(t), raw=str(v)) for t, v in sorted(net.items()) if v],
         notes=groups, offledger=offledger,
+    ), tokens, seen
+
+
+def item(verifier, tx_hash, private=frozenset(), meta=lambda token: None):
+    """거래 하나의 해석 자료 (판정 없음). -> (자료, 쓰인 토큰 집합, 나온 주소 집합). 토큰 정보는 build 가 모은다
+    (meta: 설명 문장에 쓸 토큰 정보, 없으면 원시 단위로 쓴다). 영수증 부분은 flow, 시각·보낸 값·메서드는 블록 원문에서."""
+    src = verifier.src
+    receipt = src.call("eth_getTransactionReceipt", [tx_hash])
+    block = integer(receipt["blockNumber"])
+    blk = src.call("eth_getBlockByNumber", [hex(block), True])
+    tx = next(t for t in blk["transactions"] if t["hash"].lower() == tx_hash)
+    f, tokens, seen = flow(verifier, receipt, private, meta)
+    return dict(
+        tx=tx_hash, block=block, tx_index=integer(receipt["transactionIndex"]),
+        time=datetime.fromtimestamp(integer(blk["timestamp"]), timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        status=f["status"], sender=f["sender"], to=f["to"], value_wei=str(integer(tx["value"])),
+        method=(tx.get("input") or "0x")[:10],
+        **{k: f[k] for k in ("gas", "transfers", "swaps", "undecoded_swaps", "events", "sender_net", "notes", "offledger")},
     ), tokens, seen
 
 

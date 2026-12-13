@@ -28,7 +28,7 @@ function context(sw = sandwich) {
     },
   };
   vm.createContext(ctx);
-  for (const f of ['69-evidence.js', '76-review.js', '77-review-sandwich.js']) vm.runInContext(src(f), ctx);
+  for (const f of ['05-flow-graph.js', '69-evidence.js', '76-review.js', '77-review-sandwich.js']) vm.runInContext(src(f), ctx);
   t.ctx = ctx; t.run = s => vm.runInContext(s, ctx); t.main = elem('#main');
   return t;
 }

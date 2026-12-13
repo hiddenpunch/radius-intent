@@ -60,26 +60,98 @@ function deGatesHtml(ep) {
     return `<tr style="cursor:default"><td style="width:96px;padding-top:10px"><span class="flag ${st[1]}">${st[0]}</span></td><td><div class="nm">${DE_GATE_NAME[g.id] || esc(g.id)}</div><div class="th">${DE_GATE_TEXT[g.id] || ''}</div><div class="muted" style="font-size:11.5px;margin-top:2px;word-break:break-all">${esc(g.detail || '')} · 근거 위치 ${loc}${g.rpc_sources ? ` (+ 노드 조회 ${g.rpc_sources}건)` : ''}</div></td></tr>`;
   }).join('')}</table>`;
 }
-function deEpisodeHtml(ep, open) {
+// src: 흐름 그래프 자료 파일 (있으면 펼칠 때 표 위에 그래프)
+function deEpisodeHtml(ep, open, src) {
   const mo = deMoney(ep), path = deCycleTokens(ep).map(deTokHtml).join(' → ');
-  return `<details class="rules-d"${open ? ' open' : ''}><summary>${esc(DE_STATUS[ep.status] || ep.status)} · <a class="mono" href="${scanTx(ep.tx)}" target="_blank" rel="noopener">${short(ep.tx)}</a> · 블록 #${nf(ep.block)} · ${deUtc(ep.time)}</summary>
-    <table class="rules" style="margin-top:8px">${[
+  return `<details class="rules-d"${open ? ' open' : ''}${src ? ` data-fg-src="${esc(src)}" data-fg-tx="${esc(ep.tx)}"` : ''}><summary>${esc(DE_STATUS[ep.status] || ep.status)} · <a class="mono" href="${scanTx(ep.tx)}" target="_blank" rel="noopener">${short(ep.tx)}</a> · 블록 #${nf(ep.block)} · ${deUtc(ep.time)}</summary>
+    ${src ? '<div class="fg-slot" style="margin-top:10px"></div>' : ''}<table class="rules" style="margin-top:8px">${[
       ['순환', path || deMiss],
       ['거친 시장', ep.cycle.markets.length ? ep.cycle.markets.map(deMarket).join(' → ') : deMiss],
       ['순증가', mo.gain], ['가스', `${mo.gas} <span class="muted">(${mo.gasEth})</span>`], ['가스 뺀 순이익', `<b>${mo.net}</b>`],
       ['플래시론 사용', ep.flash_loan ? '예' : '아니오']].map(([k, v]) => `<tr style="cursor:default"><td style="width:120px;padding-right:12px" class="nm">${k}</td><td>${v}</td></tr>`).join('')}</table>
     <div class="muted" style="font-size:12px;margin:10px 0 2px">7개 근거 · 로그 #은 거래 영수증의 로그 번호</div>${deGatesHtml(ep)}</details>`;
 }
-// 주소 상세 화면의 '거래 근거' 구역. x·n 을 주면(실시간 판정) 저장된 300개 대신 그 결과를 쓴다
-function deAddressSection(addr, x = DE && DE.addresses[String(addr).toLowerCase()], n = DE && DE.meta.n_per_target) {
+// 주소 상세 화면의 '거래 근거' 구역. x·n 을 주면(실시간 판정) 저장된 300개 대신 그 결과를 쓴다.
+// fg: 흐름 그래프 자료가 있는가 (저장된 300개는 D.flows, 실시간은 결과의 flows). 있으면 검증 거래마다 그래프, 그 밖의 거래는 접힌 목록
+function deAddressSection(addr, x = DE && DE.addresses[String(addr).toLowerCase()], n = DE && DE.meta.n_per_target, fg = !!D.flows) {
   if (!x) return '';
-  const eps = x.episodes, head = `<p style="margin:0 0 8px;font-size:13.5px">이 주소의 최근 거래 ${nf(x.transactions)}건을 검사했습니다 (주소당 최대 ${nf(n)}건). ${deCounts(x.counts)}</p>`;
-  const body = eps.length ? `<div class="muted" style="font-size:12px;margin:0 0 4px">검증된 거래 ${nf(eps.length)}건 · 펼치면 7개 근거</div>${eps.map((e, i) => deEpisodeHtml(e, i === 0)).join('')}`
+  const eps = x.episodes, src = fg ? fgAddrPath(addr) : null, head = `<p style="margin:0 0 8px;font-size:13.5px">이 주소의 최근 거래 ${nf(x.transactions)}건을 검사했습니다 (주소당 최대 ${nf(n)}건). ${deCounts(x.counts)}</p>`;
+  const others = (x.counts.hold || 0) + (x.counts.not_arbitrage || 0);
+  const list = src && others ? `<details class="rules-d" data-fg-list="${esc(src)}"><summary>${['hold', 'not_arbitrage'].filter(k => x.counts[k]).map(k => `${DE_STATUS[k]} ${nf(x.counts[k])}건`).join(' · ')} · 펼치면 거래별 그래프</summary><div class="fg-items" style="margin-top:6px"></div></details>` : '';
+  const body = eps.length ? `<div class="muted" style="font-size:12px;margin:0 0 4px">검증된 거래 ${nf(eps.length)}건 · 펼치면 ${src ? '흐름 그래프와 ' : ''}7개 근거</div>${eps.map((e, i) => deEpisodeHtml(e, i === 0, src)).join('')}${list}`
     : `<p class="note" style="margin:0"><b>아비트라지로 검증된 거래가 없습니다.</b> 검사한 거래가 7개 근거를 모두 채우지 못했습니다.</p>
       ${x.counts.hold ? `<p class="note">보류 ${nf(x.counts.hold)}건의 주요 사유 · ${deReasons(x.hold_reasons)}</p>` : ''}
-      ${x.counts.not_arbitrage ? `<p class="note">비아비트라지 ${nf(x.counts.not_arbitrage)}건은 스왑 순환이 없거나 닫히지 않은 거래입니다.</p>` : ''}`;
+      ${x.counts.not_arbitrage ? `<p class="note">비아비트라지 ${nf(x.counts.not_arbitrage)}건은 스왑 순환이 없거나 닫히지 않은 거래입니다.</p>` : ''}${list}`;
   return `<section class="pn" style="margin-top:16px"><div class="pn-h"><h3>거래 근거</h3><p>직접 근거 검증기 · 거래 한 건씩 7개 근거 확인</p></div><div class="pn-b">${head}${body}
     <p class="note">검증은 거래 하나가 아비트라지 구조인지만 뜻합니다. 이 주소가 봇인지는 위 판정 단계에서 따로 봅니다. <a href="#/evidence">검증기 설명과 결과 →</a></p></div></section>`;
+}
+
+/* ── 판정된 거래의 흐름 그래프 (05-flow-graph.js 의 fgGraph, 자료는 site/flows/: build_mockup.py 가 direct_flows.json 을 나눈 것) ── */
+const DE_FL_ST = ['arbitrage_validated', 'hold', 'not_arbitrage'];   // 목록 탭 (청산·LP 회수는 무작위 300개에 없다)
+const deTime = t => String(t || '').slice(5, 16).replace('T', ' ');
+// 줄 오른쪽 한 마디: 통과는 가스 뺀 순이익, 보류·해당 없음은 첫 사유
+function deFlowNote(r) {
+  if (r.verdict === 'arbitrage_validated' && r.money && r.money.net_raw != null && r.cycle) {
+    const t = r.cycle.start_token, v = BigInt(r.money.net_raw);
+    return `가스 뺀 순이익 ${v < 0n ? '−' : '+'}${esc(rvShort((v < 0n ? -v : v).toString(), rvTokMeta(t).decimals))} ${esc(rvTokName(t))}`;
+  }
+  return r.reasons.length ? `${esc(deReason(r.reasons[0]))}${r.reasons.length > 1 ? ` 외 ${r.reasons.length - 1}` : ''}` : '';
+}
+// 판정된 거래 한 줄 (접힘, 펼치면 그래프). src: 이 줄이 든 자료 파일. withAddr: 주소 칸과 주소 화면 링크
+function deFlowRow(r, src, withAddr) {
+  const tag = withAddr ? '' : `<b style="font-weight:600">${esc(DE_STATUS[r.verdict] || r.verdict)}</b> · `;
+  return `<details class="rules-d fg-row" style="margin-top:6px;padding:8px 10px"${r.f ? ` data-fg-src="${esc(src)}" data-fg-tx="${esc(r.tx)}"` : ''}><summary>${tag}<span class="mono">${short(r.tx)}</span> <span class="muted">${esc(deTime(r.time))}${withAddr ? ` · 주소 <span class="mono">${short(r.a)}</span>` : ''}</span> <span style="font-size:12.5px;color:var(--ink2)">${deFlowNote(r)}${r.f ? '' : ' · 그릴 것 없음'}</span></summary>
+    ${r.f ? '<div class="fg-slot" style="margin-top:10px"></div>' : '<p class="note" style="margin:6px 0 0">스왑·토큰 이동 없음</p>'}<p style="margin:6px 0 0;font-size:12.5px"><a href="${scanTx(r.tx)}" target="_blank" rel="noopener">Basescan ↗</a>${withAddr ? ` · <a href="#/screen/${esc(r.a)}">이 주소의 검사 결과 →</a>` : ''}</p></details>`;
+}
+// 펼칠 때 그린다 (그릴 폭을 그때 잰다). 접힌 목록은 펼칠 때 자료 파일을 불러 줄을 만든다
+function deFlowFill(d) {
+  if (!d || !d.open || !d.dataset) return;
+  if (d.dataset.fgTx) {
+    const slot = $('.fg-slot', d);
+    if (!slot || slot.dataset.done) return;
+    slot.dataset.done = '1'; slot.innerHTML = '<p class="muted" style="margin:0;font-size:12.5px">그래프 불러오는 중</p>';
+    fgLoad(d.dataset.fgSrc).then(x => { const r = x.rows.find(r => r.tx === d.dataset.fgTx);
+      slot.innerHTML = r ? fgGraph(r) : '<p class="note" style="margin:0">비공개 주소가 낀 거래라 그래프를 싣지 않았습니다.</p>'; })
+      .catch(() => { slot.innerHTML = FG_FAIL; delete slot.dataset.done; });
+  } else if (d.dataset.fgList) {
+    const box = $('.fg-items', d);
+    if (!box || box.dataset.done) return;
+    box.dataset.done = '1'; box.innerHTML = '<p class="muted" style="margin:0;font-size:12.5px">불러오는 중</p>';
+    fgLoad(d.dataset.fgList).then(x => { const rows = x.rows.filter(r => r.verdict !== 'arbitrage_validated');
+      box.innerHTML = rows.map(r => deFlowRow(r, d.dataset.fgList, false)).join('') + (x.hidden ? `<p class="note" style="margin:6px 0 0">비공개 주소가 낀 거래 ${nf(x.hidden)}건은 싣지 않았습니다.</p>` : ''); })
+      .catch(() => { box.innerHTML = FG_FAIL; delete box.dataset.done; });
+  }
+}
+// 화면을 그린 뒤 처음부터 펼쳐진 것을 채운다. 펼침(toggle)은 퍼지지 않아 문서에서 잡는다(capture)
+const deFlowOpen = root => $$('details[open]', root).forEach(deFlowFill);
+if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') document.addEventListener('toggle', e => deFlowFill(e.target), true);
+
+// #/evidence 의 '판정된 거래' 구역: 상태 탭, 쪽마다 불러와 이어 붙인다 (최근 블록부터)
+const deFl = { st: 'arbitrage_validated', page: 0 };
+function deFlowsHtml(F) {
+  const ex = F.counts, hidden = Object.values(ex).reduce((a, c) => a + (c.hidden || 0), 0), empty = (ex.not_arbitrage || {}).empty || 0;
+  return `<section class="pn" style="margin-top:16px" id="de-flows"><div class="pn-h"><h3>판정된 거래</h3><p>무작위 300개 주소 · 누르면 흐름 그래프</p></div><div class="pn-b">
+    <div class="filters" style="margin:0 0 8px"><div class="grp" role="tablist" aria-label="판정">${DE_FL_ST.filter(k => F.lists[k]).map(k => `<button type="button" role="tab" data-fl="${k}"${k === deFl.st ? ' class="on" aria-selected="true"' : ''}>${DE_STATUS[k]} ${nf(F.lists[k].n)}</button>`).join('')}</div></div>
+    <div id="de-fl-list"></div><p style="margin:8px 0 0"><button type="button" class="btn ghost" id="de-fl-more" hidden>더 보기</button></p>
+    <p class="note" style="margin:8px 0 0">${empty ? `스왑·토큰 이동이 없는 비아비트라지 ${nf(empty)}건, ` : ''}비공개 주소가 낀 거래 ${nf(hidden)}건은 목록에 없습니다.</p></div></section>`;
+}
+function deFlowsPage() {
+  const F = D.flows, L = F.lists[deFl.st], k = deFl.page, path = `flows/ev/${deFl.st}-${k}.json`, more = $('#de-fl-more'), box = $('#de-fl-list'), st = deFl.st;
+  if (!L || k >= L.pages) return;
+  if (more) more.hidden = true;
+  fgLoad(path).then(x => { if (deFl.st !== st || !$('#de-fl-list')) return;
+    $('#de-fl-list').insertAdjacentHTML('beforeend', x.rows.map(r => deFlowRow(r, path, true)).join(''));
+    deFl.page = k + 1; const m = $('#de-fl-more'); if (m) { m.hidden = deFl.page >= L.pages; m.textContent = `더 보기 (${nf(Math.min(L.n, deFl.page * F.page))} / ${nf(L.n)})`; } })
+    .catch(() => { if (box) box.insertAdjacentHTML('beforeend', FG_FAIL); });
+}
+function deFlowsBind() {
+  if (!D.flows || !$('#de-flows')) return;
+  deFl.page = 0; deFlowsPage();
+  $$('#de-flows [data-fl]').forEach(b => b.addEventListener('click', () => {
+    deFl.st = b.dataset.fl; deFl.page = 0; $('#de-fl-list').innerHTML = '';
+    $$('#de-flows [data-fl]').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-selected', x === b ? 'true' : 'false'); });
+    deFlowsPage(); }));
+  $('#de-fl-more').addEventListener('click', deFlowsPage);
 }
 
 // 결과 표 한 줄: 검사 거래와 상태별 개수
@@ -199,6 +271,7 @@ function renderEvidence() {
     <p class="note">상태는 다섯 가지입니다. ${DE_STATUS_ORDER.map(s => `<b>${DE_STATUS[s]}</b>`).join(' · ')}. 청산·LP 회수는 이득이 스왑 차익이 아니라 청산 보상이나 유동성 회수에서 나온 거래입니다. 보류는 로그를 다 해석하지 못해 판단을 미룬 거래입니다.</p></div></section>
   <section class="pn" style="margin-top:16px;overflow:hidden"><div class="pn-h" style="padding-bottom:10px"><h3>검사 결과</h3><p>알려진 5개 · 대조군 · 무작위 300개</p></div>${table([...deRunRows(kn, '알려진 5개'), ...deRunRows(ct, '대조군'), deRow('<b>무작위 300개</b>', r3.transactions, r3.counts, '주소 300개 · 주소당 최대 50건')])}
     <div class="pn-b"><p class="note" style="margin:0">알려진 5개와 대조군의 주소는 앞 4자·끝 4자만 보입니다 (알려진 5개는 협력사에서 비공개로 받았습니다). 알려진 5개에서 검증 ${nf(kn.counts.arbitrage_validated)}건은 아비트라지가 아니라는 뜻이 아니라, 7개 근거를 다 확인하지 못했다는 뜻입니다.${ct.counts.arbitrage_validated ? ` 대조군에서도 ${nf(ct.counts.arbitrage_validated)}건이 검증됐으며, 검증은 거래 구조만 보고 주소가 봇인지는 따로 판단합니다.` : ''}</p></div></section>
+  ${D.flows ? deFlowsHtml(D.flows) : ''}
   <section class="pn" style="margin-top:16px;overflow:hidden"><div class="pn-h" style="padding-bottom:10px"><h3>검증기를 켜고 단계가 바뀐 주소 ${nf(strongN)}개</h3><p>검증기 도입 전(v6) → 지금(${esc(deScreenReport())}, 검증기 ${esc(deVer(m.verifier))})</p></div><div class="xscroll"><table class="tbl"><thead><tr><th>주소</th><th>이전 단계</th><th></th><th>현재 단계</th><th style="text-align:right">검증된 거래</th></tr></thead><tbody>${DE.stage_changes.map(c => `<tr class="row" data-href="#/screen/${c.address}"><td><span class="mono" style="font-size:12.5px">${short(c.address)}</span></td><td>${srTag(c.v6_group, 1)}</td><td class="muted">→</td><td>${srTag(c.group, 1)}</td><td class="num" style="text-align:right">${nf(c.validated)}</td></tr>`).join('')}</tbody></table></div></section>
   ${DE.previous ? `<section class="pn" style="margin-top:16px"><div class="pn-h"><h3>검증기 ${esc(deVer(DE.previous.verifier))} → ${esc(deVer(m.verifier))}</h3><p>무엇을 왜 바꿨고, 숫자가 어떻게 달라졌나</p></div><div class="pn-b">${deVersionHtml(DE)}</div></section>` : ''}
   <section class="pn" style="margin-top:16px"><div class="pn-h"><h3>정답셋 평가</h3><p>예비 라벨(자동 판정)과 검증기 v2 판단의 대조</p></div><div class="pn-b">${deEvalHtml(DE_EVAL)}</div></section>
@@ -206,4 +279,5 @@ function renderEvidence() {
   <section class="pn" style="margin-top:16px"><div class="pn-h"><h3>한계</h3><p>이 결과를 읽을 때</p></div><div class="pn-b"><ul style="margin:0;padding-left:18px;font-size:13px;color:var(--ink2);line-height:1.7"><li>한 거래 안에서 끝나는 아비트라지만 봅니다. 여러 거래에 걸친 아비트라지는 보지 않습니다.</li><li>주소마다 최근 거래 최대 ${nf(m.n_per_target)}건만 검사했습니다. 그 밖의 거래는 모릅니다.</li><li>보류가 많습니다. 해석하지 못한 스왑이 있으면 판단을 미룹니다. 보류는 '아니다'가 아닙니다.</li><li>정답 라벨은 사람이 붙인 것이 아니라 자동 판정한 예비 라벨입니다. 사람이 확인하기 전까지 예비 라벨 일치(통과 중)와 예비 라벨 아비트라지 중 찾은 비율은 AI 라벨과의 일치일 뿐 성능이 아닙니다.</li></ul>
     <p class="note">출처: <span class="mono">mockup-data/direct_evidence.json</span> ← <span class="mono">${esc(m.source_file)}</span> (SHA-256 <span class="mono">${esc(m.source_sha256.slice(0, 12))}…</span>, 검증기 ${esc(m.verifier)}, 변환 ${esc(m.exported_at)}) <a href="#/screen">주소 목록 →</a></p></div></section>`;
   $$('#main tr.row[data-href]').forEach(tr => tr.addEventListener('click', () => { location.hash = tr.dataset.href.slice(1); }));
+  deFlowsBind();
 }

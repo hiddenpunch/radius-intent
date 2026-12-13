@@ -27,7 +27,8 @@ const RS_GATE = {
 const RS_MAXV = 3;           // 순서 그림에 그리는 피해자 수 (나머지는 한 줄로 묶고, 표는 '자세히 보기'에 모두 있다)
 let rsSaved = null, rsSavedAsked = false;
 
-const rsTok = (it, a) => (RS.tokens[it.chain] || {})[a] || {};
+// 토큰 표: 항목에 tokens 가 있으면 그것(#/sandwich 의 후보), 없으면 검토 자료의 체인별 표
+const rsTok = (it, a) => (it.tokens || (RS && RS.tokens[it.chain]) || {})[a] || {};
 // 토큰 이름: 기호, 없으면 줄인 주소(가린 주소·'token0' 같은 자리 표시는 그대로)
 const rsTokName = (it, a) => rsTok(it, a).symbol || (/^0x[0-9a-f]{40}$/.test(a) ? short(a) : a);
 const rsAmt = (it, raw, a) => `${rvUnits(raw, rsTok(it, a).decimals)} ${esc(rsTokName(it, a))}`;

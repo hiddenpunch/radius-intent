@@ -72,6 +72,15 @@ class ReproducesBatchRows(unittest.TestCase):
         # 청산 판정: 일괄 결과(liquidation.json addresses)와 같은 모양·값. 청산 거래가 없으면 빈 항목
         empty = dict(transactions=0, counts={s: 0 for s in ls.lq.STATUSES}, episodes=[])
         self.assertEqual(res["liquidation"], self.liquidation["addresses"].get(address, empty))
+        # 흐름 그래프: 일괄 자료(direct_flows.json)와 같은 줄. 토큰 표는 출처가 달라(수집 원문 하나) 모양만 본다
+        flows = MOCKUP / "direct_flows.json"
+        if flows.exists():
+            batch = json.loads(flows.read_text(encoding="utf-8"))["addresses"][address]
+            self.assertEqual(res["flows"]["rows"], batch["rows"])
+            self.assertEqual(batch["hidden"], 0)
+        self.assertEqual(len(res["flows"]["rows"]), res["direct"]["transactions"])
+        for t, m in res["flows"]["tokens"].items():
+            self.assertEqual(set(m), {"symbol", "decimals"}, t)
         meta = res["meta"]
         self.assertEqual(meta["requests"]["total"], 0)
         self.assertEqual(meta["requests"]["verifier_cache_misses"], 0)

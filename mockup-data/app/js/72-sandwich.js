@@ -80,6 +80,14 @@ function swCaseRows(cases) {
     return `<tr><td class="num">${nf(c.block)}</td><td>${esc(c.pair || '?')}<div class="muted" style="font-size:11px">${esc(c.kind)}</div></td><td style="white-space:nowrap">${esc(SW_STATUS[c.status] || c.status)}</td><td>${at('front').map(s => swTx('eth', s.tx)).join('')}</td><td>${at('victim').map(s => swTx('eth', s.tx)).join('<br>')}</td><td>${at('back').map(s => swTx('eth', s.tx)).join('')}</td><td class="num" style="text-align:right">${swAmt(c.gain, c.base_symbol)}</td><td class="num" style="text-align:right">${net}</td><td class="num" style="text-align:right">${paid}</td><td class="num" style="text-align:right">${after}</td></tr>`;
   }).join('');
 }
+// 후보마다 앞 거래 → 피해자 거래 → 뒤 거래 순서 그래프 (검토 화면 77-review-sandwich.js 의 rsSeqHtml 그대로). 접어 두고 펼치면 보인다
+function swSeqList(r) {
+  const T = r.tokens || {}, name = t => (T[t] || {}).symbol || t;
+  return r.cases.filter(c => c.legs).map(c => {
+    const vic = c.legs.filter(l => l.role === 'victim').length, it = { chain: 'eth', legs: c.legs, flashblocks: null, tokens: T };
+    return `<details class="rules-d sw-seq" style="margin-top:6px;padding:8px 10px"><summary>블록 ${nf(c.block)} · ${esc(name(c.legs[0].token_in))} → ${esc(name(c.legs[0].token_out))} · ${esc(SW_STATUS[c.status] || c.status)}${vic > 1 ? ` · 피해자 ${nf(vic)}건` : ''}</summary><div style="margin-top:8px">${fgUniq(rsSeqHtml(it))}</div></details>`;
+  }).join('');
+}
 // 사람 검토: 판정기 제안(검토 화면에 보인 것) × 사람 라벨 개수. 이름·거래는 싣지 않는다
 function swReviewHtml(rv) {
   if (!rv) return '<p class="note" style="margin:0">사람 검토 결과를 싣지 않았습니다.</p>';
@@ -145,6 +153,7 @@ function renderSandwich() {
       <li><b>백런 모양</b>: 어떤 거래 바로 다음 거래가 다른 주소에서 같은 풀을 반대 방향으로 거래한 경우입니다. 순환이 없는 것은 일반 사용자의 반대 거래일 수도 있습니다. 그 거래 안에 같은 토큰으로 돌아오는 순환(여러 풀)이 있으면 <b>백런 아비트라지</b>로 셉니다.</li>
       ${e ? `<li>이더리움 0.01% 기준 ${nf(e.sandwiches)}건 중 앞·피해자·뒤가 연속한 거래 순서(간격 2)인 것은 ${nf(e.sandwich_adjacent)}건입니다. 가스 뺀 손익을 계산할 수 있는 ${nf(e.profit_priced)}건 중 이익인 것은 ${nf(e.profitable_after_gas.k)}건(${swPct(e.profitable_after_gas.value)}, ${swCi(e.profitable_after_gas)})입니다. 밖으로 나간 ETH 까지 잴 수 있는 ${nf(e.profit_priced_after_payout)}건 중 그것까지 빼고도 이익인 것은 ${nf(e.profitable_after_payout.k)}건(${swCi(e.profitable_after_payout)})입니다.</li>` : ''}
     </ul></div></section>
+  ${e && e.cases.some(c => c.legs) ? `<section class="pn" style="margin-top:16px"><div class="pn-h"><h3>이더리움 후보 ${nf(e.cases.length)}건의 순서</h3><p>누르면 앞 거래 → 피해자 → 뒤 거래 그래프 · 주황이 공격자</p></div><div class="pn-b">${swSeqList(e)}</div></section>` : ''}
   ${e ? `<section class="pn" style="margin-top:16px;overflow:hidden"><div class="pn-h" style="padding-bottom:10px"><h3>이더리움 후보 ${nf(e.cases.length)}건</h3><p>샌드위치 ${nf(swCount(e))}건 · 거래를 누르면 Etherscan 원문</p></div><div class="xscroll"><table class="tbl" style="font-size:12.5px"><thead><tr><th>블록</th><th>풀 (시작/상대 토큰)</th><th>판정</th><th>앞서 사기</th><th>피해자</th><th>뒤따라 팔기</th><th style="text-align:right">같은 토큰 순증가</th><th style="text-align:right">가스 뺀 손익</th><th style="text-align:right">밖으로 나간 ETH</th><th style="text-align:right">가스·지급 뺀 손익</th></tr></thead><tbody>${swCaseRows(e.cases)}</tbody></table></div>
     <div class="pn-b"><p class="note" style="margin:0">손익은 참고입니다. 판정은 모양과 순서로 합니다. 가스는 앞·뒤 거래의 가스비 합입니다. 풀에 ETH/WETH 가 없어 가스를 시작 토큰으로 바꿀 수 없으면, 시작 토큰 순증가를 당시 가격으로 ETH 로 바꿔 가스를 뺐습니다(ETH 로 환산). 그것도 못 했거나, 스왑 해석이 확인되지 않아(전송 합계가 스왑 계산과 다름) 손익을 믿을 수 없으면 '손익 계산 못 함'입니다.
       <b>밖으로 나간 ETH</b>는 공격자 주소와 봇 컨트랙트의 블록 전후 ETH 잔액과 WETH 변화로 잰, 가스 말고 공격자 밖으로 나간 ETH 입니다(블록 생산자에게 직접 준 몫으로 추정, 받는 쪽은 내부 거래 원문이 없어 확인하지 못함). 같은 블록에 공격자의 다른 거래가 있거나 앞·뒤 거래에 다른 스왑도 있으면 잴 수 없습니다.${e && e.weth_net && e.weth_net.paid_n ? ` 시작 토큰이 WETH 이고 이것까지 잴 수 있는 ${nf(e.weth_net.paid_n)}건의 손익 합계는 가스만 빼면 ${Number(e.weth_net.paid_total_gas_only).toFixed(5)} ETH, 밖으로 나간 ETH 까지 빼면 ${Number(e.weth_net.paid_total).toFixed(5)} ETH 입니다.` : ''}</p></div></section>` : ''}

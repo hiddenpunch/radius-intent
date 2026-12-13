@@ -378,6 +378,7 @@ AI 는 서버가 가진 그 거래의 자료(스왑 순서·토큰 이동·순�
 python3 mockup-data/export_screen_review.py   # 기본 입력 radius-data/liquidation/deliverables-v10-direct-v3/review_report.json
 # 2-1) 검증기 화면 자료와 정답셋 평가 (mockup-data/direct_evidence.json, answer_set_eval.json)
 python3 mockup-data/export_direct_evidence.py
+python3 mockup-data/export_direct_flows.py   # 거래별 흐름 그래프 (direct_flows.json, 캐시만 읽음. 빌드가 site/flows/ 로 나눈다)
 python3 data-pipeline/evaluate_answer_set.py --data radius-data
 # 3) 판정 기준 v2 사례: 3.3절 11~12번
 # 4) 기대값 (mockup-data/verify_expected.json). radius-data 가 있는 PC 에서 실행
