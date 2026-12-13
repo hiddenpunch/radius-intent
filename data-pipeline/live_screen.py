@@ -4,7 +4,8 @@
 -> 직접 근거 검증기(direct_evidence.plan_targets --eoa-only 틀, direct_evidence.run)
 -> 청산 이벤트가 있는 거래는 청산 판정기(liquidation.judge_result, 같은 원문 캐시)
 -> 같은 검증기·청산 판정 결과로 단계 다시 매김(screen_scoring.apply(direct=..., liquidation=...))
--> 화면 행(export_screen_review.address_row, export_direct_evidence.address_entry, export_liquidation.address_entry).
+-> 화면 행(export_screen_review.address_row, export_direct_evidence.address_entry, export_liquidation.address_entry)
+-> 거래별 흐름 그래프 자료(export_direct_flows.rows_of: 검증기가 방금 읽은 영수증만, 토큰 기호·자릿수는 수집 원문에서).
 판정 코드는 고치지 않고 불러 쓴다. 300개와 다른 점은 종료 블록(호출 시점의 safe 블록)뿐이다.
 
 일괄 처리와 같게 맞춘 값:
@@ -54,7 +55,7 @@ CODE_FILES = ["data-pipeline/screen_addresses.py", "data-pipeline/screen_checks.
               "llm-baseline/build_packs.py", "llm-baseline/run_rules.js", "mockup-data/rules.js",
               "data-pipeline/direct_evidence.py", "data-pipeline/live_screen.py",
               "mockup-data/export_screen_review.py", "mockup-data/export_direct_evidence.py",
-              "data-pipeline/liquidation.py", "mockup-data/export_liquidation.py"]
+              "data-pipeline/liquidation.py", "mockup-data/export_liquidation.py", "mockup-data/export_direct_flows.py"]
 
 
 def _load(name, path):
@@ -67,6 +68,7 @@ def _load(name, path):
 esr = _load("export_screen_review", ROOT / "mockup-data" / "export_screen_review.py")
 ede = _load("export_direct_evidence", ROOT / "mockup-data" / "export_direct_evidence.py")
 elq = _load("export_liquidation", ROOT / "mockup-data" / "export_liquidation.py")
+edf = _load("export_direct_flows", ROOT / "mockup-data" / "export_direct_flows.py")
 
 
 class LiveError(RuntimeError):
@@ -245,6 +247,7 @@ def screen_address(address, *, n=50, to_block=None, progress=None, cache_dir=Non
     direct:     mockup-data/direct_evidence.json addresses 값 하나와 같은 모양
     tokens:     direct 의 토큰 기호·소수 자릿수 (direct_evidence.json tokens 와 같은 모양)
     liquidation: mockup-data/liquidation.json addresses 값 하나와 같은 모양 (청산 거래가 없으면 transactions 0)
+    flows:      {tokens, rows, hidden}: 검증한 거래마다 흐름 그래프 자료 (site/flows/a/<주소>.json 과 같은 모양)
     to_block 기본값은 호출 시점의 safe 블록. verifier_to_block 은 일괄 결과 재현용(300개는 수집 블록과 검증기 블록이 달랐다).
     offline=True 면 네트워크 없이 캐시만 쓴다 (테스트).
     """
@@ -339,6 +342,9 @@ def screen_address(address, *, n=50, to_block=None, progress=None, cache_dir=Non
     token_info = ede.token_meta(None, tokens - {None}, paths=[raw_path])
     direct = ede.address_entry(rows, token_info)
     liquidation = json.loads(json.dumps(elq.address_entry([r for r in liq_records if r["frame_address"] == address])))
+    # 거래별 흐름 그래프 (#/screen/<주소> 에서 거래를 펼치면 보이는 그래프). 검증기가 방금 읽은 영수증(캐시)으로
+    flow_rows, flow_tokens, _ = edf.rows_of(rows, de.Verifier(src, v_block))
+    flows = dict(tokens=edf.token_table(flow_tokens, paths=[raw_path]), rows=flow_rows, hidden=0)
     if not offline:
         out = cache / "direct" / to_hex
         out.mkdir(parents=True, exist_ok=True)
@@ -359,7 +365,8 @@ def screen_address(address, *, n=50, to_block=None, progress=None, cache_dir=Non
                       verifier_cache_misses=src.requests),
         cache=dict(screen_raw="hit" if cached_raw else "fetched"),
         sample=len(rows))
-    return json.loads(json.dumps(dict(screen_row=screen_row, direct=direct, tokens=token_info, liquidation=liquidation, meta=meta),
+    return json.loads(json.dumps(dict(screen_row=screen_row, direct=direct, tokens=token_info, liquidation=liquidation, flows=flows,
+                                      meta=meta),
                                  ensure_ascii=False))
 
 

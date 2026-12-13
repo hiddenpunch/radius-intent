@@ -1,7 +1,7 @@
 {
  "meta": {
   "version": "sandwich-v4",
-  "exported_at": "2026-12-12T14:59:51+00:00",
+  "exported_at": "2026-12-13T02:12:51+00:00",
   "code_sha256": "35a7d23e6434e54f6c2386fd877f30f78dd7b949f0f372ae0f192664e6e81080",
   "inputs": {
    "answer_set": {
@@ -783,6 +783,35 @@
        "got_symbol": "WETH",
        "gas_gwei": "0.148"
       }
+     ],
+     "legs": [
+      {
+       "role": "front",
+       "tx": "0x5b9fa9ec17af5a77dac6085297e81137c00436f75c3982302f0f9c70972a5680",
+       "tx_index": 4,
+       "token_in": "0xc02a…6cc2",
+       "raw_in": "23005626218011688960",
+       "token_out": "0xa0b8…eb48",
+       "raw_out": "54634849027"
+      },
+      {
+       "role": "victim",
+       "tx": "0x4e5731c0266e7ab79d29a0d688e86edf3537d39e4407ab4a2330dd2006cf30fd",
+       "tx_index": 5,
+       "token_in": "0xc02a…6cc2",
+       "raw_in": "210458097240983755",
+       "token_out": "0xa0b8…eb48",
+       "raw_out": "483192630"
+      },
+      {
+       "role": "back",
+       "tx": "0xa092948f2b18dd475152f21efcae6d71d3d047d0113aace2ce3c4a726feff0c7",
+       "tx_index": 6,
+       "token_in": "0xa0b8…eb48",
+       "raw_in": "54634849024",
+       "token_out": "0xc02a…6cc2",
+       "raw_out": "23014670342126350026"
+      }
      ]
     },
     {
@@ -846,6 +875,35 @@
        "got": "1338460",
        "got_symbol": "TREAT",
        "gas_gwei": "1.35"
+      }
+     ],
+     "legs": [
+      {
+       "role": "front",
+       "tx": "0xa79112d95b59e133864a9e24a404598ca9c2137b70525bf25eff55680969af23",
+       "tx_index": 8,
+       "token_in": "0xa02c…99f4",
+       "raw_in": "1311492581982249202444508",
+       "token_out": "0xc02a…6cc2",
+       "raw_out": "77826293462204416"
+      },
+      {
+       "role": "victim",
+       "tx": "0x64d2a1457e29d5dab6bd4e55068a31816788285c3c69192c9bdbda1d33df30da",
+       "tx_index": 9,
+       "token_in": "0xa02c…99f4",
+       "raw_in": "475458297096860874540397",
+       "token_out": "0xc02a…6cc2",
+       "raw_out": "27758347317990204"
+      },
+      {
+       "role": "back",
+       "tx": "0x026cbd4f93cacaae62cac1e3f7d974eecbbe9f92beed1eac251894b8bb7dccf7",
+       "tx_index": 10,
+       "token_in": "0xc02a…6cc2",
+       "raw_in": "79235347677970432",
+       "token_out": "0xa02c…99f4",
+       "raw_out": "1338461882919167239127040"
       }
      ]
     },
@@ -911,6 +969,35 @@
        "got_symbol": "USDC",
        "gas_gwei": "0.109"
       }
+     ],
+     "legs": [
+      {
+       "role": "front",
+       "tx": "0x24a64046fb051e6ee7bcb680115dbab85ec58e320b7ae71f9214ea68d07511a1",
+       "tx_index": 3,
+       "token_in": "0xa0b8…eb48",
+       "raw_in": "549890881896",
+       "token_out": "0xaca9…35da",
+       "raw_out": "549865153970"
+      },
+      {
+       "role": "victim",
+       "tx": "0x1a37b4ec4d0156260c965eda6127a3016341a9e1905d3d30d5fbca21cf88fe07",
+       "tx_index": 4,
+       "token_in": "0xa0b8…eb48",
+       "raw_in": "1000007410",
+       "token_out": "0xaca9…35da",
+       "raw_out": "995068857"
+      },
+      {
+       "role": "back",
+       "tx": "0x330eeda8b5af8a45fb6375230c251d52dbc254b917c8840b58a0c23134428e83",
+       "tx_index": 5,
+       "token_in": "0xaca9…35da",
+       "raw_in": "548870085156",
+       "token_out": "0xa0b8…eb48",
+       "raw_out": "548894716549"
+      }
      ]
     },
     {
@@ -974,6 +1061,35 @@
        "got": "0.250957",
        "got_symbol": "WETH",
        "gas_gwei": "2.5"
+      }
+     ],
+     "legs": [
+      {
+       "role": "front",
+       "tx": "0x200d066b8e344c4b800cf8dfe6cbba9a6977bf8e7ee2050b6e6663f48c683844",
+       "tx_index": 38,
+       "token_in": "0xc02a…6cc2",
+       "raw_in": "250667829920006144",
+       "token_out": "0x1121…aac5",
+       "raw_out": "707285099836243437420544"
+      },
+      {
+       "role": "victim",
+       "tx": "0xdf8fdd560c1a49414a89352f58a678be78bc2816e1d475ead07ec309e530598d",
+       "tx_index": 39,
+       "token_in": "0xc02a…6cc2",
+       "raw_in": "358288216161143708",
+       "token_out": "0x1121…aac5",
+       "raw_out": "1004812474982405851711662"
+      },
+      {
+       "role": "back",
+       "tx": "0xb1f62f2bf296a3d910359be3ed6f4f52c18ffb0b5a8e48e52d835967c4575f53",
+       "tx_index": 40,
+       "token_in": "0x1121…aac5",
+       "raw_in": "707285099554768460709888",
+       "token_out": "0xc02a…6cc2",
+       "raw_out": "250956855449223168"
       }
      ]
     },
@@ -1051,6 +1167,44 @@
        "got_symbol": "USDT",
        "gas_gwei": "0.824"
       }
+     ],
+     "legs": [
+      {
+       "role": "front",
+       "tx": "0x4b7bc4661bfb993b8e82a79bcc7273b9c21fef21bb00a270b3479bbbc492d8b6",
+       "tx_index": 28,
+       "token_in": "0xdac1…1ec7",
+       "raw_in": "31723881728",
+       "token_out": "0xc02a…6cc2",
+       "raw_out": "12196866534188468740"
+      },
+      {
+       "role": "victim",
+       "tx": "0xac107ae246ab9fd84f2dcf5581c3fef6681aa3d2ae0ec4e4b386f1782ceb3b9b",
+       "tx_index": 29,
+       "token_in": "0xdac1…1ec7",
+       "raw_in": "11383806",
+       "token_out": "0xc02a…6cc2",
+       "raw_out": "4022129152588548"
+      },
+      {
+       "role": "victim",
+       "tx": "0xac107ae246ab9fd84f2dcf5581c3fef6681aa3d2ae0ec4e4b386f1782ceb3b9b",
+       "tx_index": 29,
+       "token_in": "0xdac1…1ec7",
+       "raw_in": "60713656",
+       "token_out": "0xc02a…6cc2",
+       "raw_out": "21445247082132848"
+      },
+      {
+       "role": "back",
+       "tx": "0xa416af065e6f064892befba234eb0801065b48d8a3dbb58a752218c045847345",
+       "tx_index": 30,
+       "token_in": "0xc02a…6cc2",
+       "raw_in": "12196866252810964778",
+       "token_out": "0xdac1…1ec7",
+       "raw_out": "31727201537"
+      }
      ]
     },
     {
@@ -1115,6 +1269,35 @@
        "got_symbol": "LUNA",
        "gas_gwei": "0.0798"
       }
+     ],
+     "legs": [
+      {
+       "role": "front",
+       "tx": "0xa93a92a930c69cb7fcb7c235293e4b4cf4b407b96eb0b1c82bb24af524226c0f",
+       "tx_index": 16,
+       "token_in": "0xbd31…fa3d",
+       "raw_in": "596614518784",
+       "token_out": "0xc02a…6cc2",
+       "raw_out": "11741927007046405"
+      },
+      {
+       "role": "victim",
+       "tx": "0x610da054aa70db6767328938b8e299dba5967599b010a37579d38b27a39a9607",
+       "tx_index": 17,
+       "token_in": "0xbd31…fa3d",
+       "raw_in": "2016865429454",
+       "token_out": "0xc02a…6cc2",
+       "raw_out": "38681299695498899"
+      },
+      {
+       "role": "back",
+       "tx": "0xab8e3af1e774b3ea433e0fd06f39809fb91e8e43ee3ba9dc4d4e0701b1391e6a",
+       "tx_index": 18,
+       "token_in": "0xc02a…6cc2",
+       "raw_in": "11741927003127808",
+       "token_out": "0xbd31…fa3d",
+       "raw_out": "608470733244"
+      }
      ]
     },
     {
@@ -1178,6 +1361,35 @@
        "got": "1927.14",
        "got_symbol": "ATOS",
        "gas_gwei": "8.19"
+      }
+     ],
+     "legs": [
+      {
+       "role": "front",
+       "tx": "0x83bde0d6ef4fdc6b84414c072b40c9cff05f3624fb4434767721a9d7e78f8c2d",
+       "tx_index": 11,
+       "token_in": "0x4d05…4b18",
+       "raw_in": "1927141286156301155630",
+       "token_out": "0x0000…0000",
+       "raw_out": "36471058376687616"
+      },
+      {
+       "role": "victim",
+       "tx": "0x091be09348c03f5343b57dcf3204b75b116ff875b37e14b3156a7e1ce696929e",
+       "tx_index": 12,
+       "token_in": "0x4d05…4b18",
+       "raw_in": "5000000000000000000000",
+       "token_out": "0x0000…0000",
+       "raw_out": "93763052668687898"
+      },
+      {
+       "role": "back",
+       "tx": "0x556c712e6c16692aa6144fc335685776cf455fc03383d054b161e5db173df7b4",
+       "tx_index": 13,
+       "token_in": "0x0000…0000",
+       "raw_in": "36001579811209216",
+       "token_out": "0x4d05…4b18",
+       "raw_out": "1927141223069543111584"
       }
      ]
     },
@@ -1247,6 +1459,35 @@
        "got_symbol": "USDT",
        "gas_gwei": "2.97"
       }
+     ],
+     "legs": [
+      {
+       "role": "front",
+       "tx": "0x2ff90c4f98fc46a7dbfda316dca9c4f5dfb1e68222551e006098ede7cc47b7a5",
+       "tx_index": 167,
+       "token_in": "0xdac1…1ec7",
+       "raw_in": "479960956",
+       "token_out": "0xfaba…9be3",
+       "raw_out": "1176671548475826245214"
+      },
+      {
+       "role": "victim",
+       "tx": "0x44a3f694ce955f72b59011c8ae56d427bc1a8a63721188c925d5a77d3c79f3cf",
+       "tx_index": 168,
+       "token_in": "0xdac1…1ec7",
+       "raw_in": "17588467",
+       "token_out": "0xfaba…9be3",
+       "raw_out": "40833602288239762668"
+      },
+      {
+       "role": "back",
+       "tx": "0xfd69998f96428d5f231891848048d647a4989f5ef0ccc64ef2875bcad6432da1",
+       "tx_index": 169,
+       "token_in": "0xfaba…9be3",
+       "raw_in": "1176671547304064319488",
+       "token_out": "0xdac1…1ec7",
+       "raw_out": "481132331"
+      }
      ]
     },
     {
@@ -1315,6 +1556,35 @@
        "got_symbol": "USDT",
        "gas_gwei": "1.6"
       }
+     ],
+     "legs": [
+      {
+       "role": "front",
+       "tx": "0x1d34183d114abcf8a44eb4be28f9b7412c01d5c3e5103d39307ad7a8057984fe",
+       "tx_index": 1,
+       "token_in": "0xdac1…1ec7",
+       "raw_in": "95263704",
+       "token_out": "0x5149…86ca",
+       "raw_out": "6704588124537267235"
+      },
+      {
+       "role": "victim",
+       "tx": "0xa35c4e0e129663850a1d2230a685e6f34a0a3aedcadb5324ee707210a337533e",
+       "tx_index": 2,
+       "token_in": "0xdac1…1ec7",
+       "raw_in": "4540038",
+       "token_out": "0x5149…86ca",
+       "raw_out": "253257523104840141"
+      },
+      {
+       "role": "back",
+       "tx": "0x6184371d246c337896797932e1bc1eaa5e280a2bd61ad3e71d27dce48b58476e",
+       "tx_index": 3,
+       "token_in": "0x5149…86ca",
+       "raw_in": "6704588122518192128",
+       "token_out": "0xdac1…1ec7",
+       "raw_out": "96880691"
+      }
      ]
     },
     {
@@ -1378,6 +1648,35 @@
        "got": "19235.3",
        "got_symbol": "USDT",
        "gas_gwei": "0.0809"
+      }
+     ],
+     "legs": [
+      {
+       "role": "front",
+       "tx": "0xb6bdbee1eb7ffb0882418ce5659eafdf449560b5c7c86f4b71ba5952feee8a7f",
+       "tx_index": 0,
+       "token_in": "0xdac1…1ec7",
+       "raw_in": "21341734664",
+       "token_out": "0xc02a…6cc2",
+       "raw_out": "8660588202015790787"
+      },
+      {
+       "role": "victim",
+       "tx": "0x2a1401af3bd2e0320b71014282b58184d8e02bb073b164023018c7b57cb1f1da",
+       "tx_index": 1,
+       "token_in": "0xdac1…1ec7",
+       "raw_in": "2470695467",
+       "token_out": "0xc02a…6cc2",
+       "raw_out": "1000000000000000000"
+      },
+      {
+       "role": "back",
+       "tx": "0x873820366144d51a9140577c4ea0fec0e25863425f7818ed922c3d5178ea3fd2",
+       "tx_index": 2,
+       "token_in": "0xc02a…6cc2",
+       "raw_in": "7804710475386534729",
+       "token_out": "0xdac1…1ec7",
+       "raw_out": "19235344408"
       }
      ]
     },
@@ -1443,6 +1742,35 @@
        "got_symbol": "WETH",
        "gas_gwei": "0.101"
       }
+     ],
+     "legs": [
+      {
+       "role": "front",
+       "tx": "0x27dadc8afb600e4c28493a9e755144e057d2f24a3c0388f5c15799a938c1979a",
+       "tx_index": 40,
+       "token_in": "0xc02a…6cc2",
+       "raw_in": "4421089983725568",
+       "token_out": "0x7fc6…dae9",
+       "raw_out": "83027000641454080"
+      },
+      {
+       "role": "victim",
+       "tx": "0x42cc7ce7699a32657990ffb7f1b7a5712e1a26f9f238aaa8b499f35f5a622a75",
+       "tx_index": 41,
+       "token_in": "0xc02a…6cc2",
+       "raw_in": "4597830209008792",
+       "token_out": "0x7fc6…dae9",
+       "raw_out": "85025300179900074"
+      },
+      {
+       "role": "back",
+       "tx": "0x4de7cc4c9731ffef85a2963c2f4983bd845f613ccc034fc29ca638ba23604041",
+       "tx_index": 42,
+       "token_in": "0x7fc6…dae9",
+       "raw_in": "83027000641454080",
+       "token_out": "0xc02a…6cc2",
+       "raw_out": "4463895238410240"
+      }
      ]
     },
     {
@@ -1506,6 +1834,35 @@
        "got": "0.326599",
        "got_symbol": "WETH",
        "gas_gwei": "0.566"
+      }
+     ],
+     "legs": [
+      {
+       "role": "front",
+       "tx": "0xa8c0cb88518cb0cae5d85d99f97c201a18b3a746a3fdec69bb5958c07da19036",
+       "tx_index": 91,
+       "token_in": "0xc02a…6cc2",
+       "raw_in": "326528695546150912",
+       "token_out": "0xc7b4…a889",
+       "raw_out": "3205838120301887488"
+      },
+      {
+       "role": "victim",
+       "tx": "0x98562a5316a22ff26e760d776a2890b95923f71b84138f5d6c226dcd0aeb4e15",
+       "tx_index": 92,
+       "token_in": "0xc02a…6cc2",
+       "raw_in": "19880000000000000",
+       "token_out": "0xc7b4…a889",
+       "raw_out": "184852027453040794"
+      },
+      {
+       "role": "back",
+       "tx": "0x29366295a818d48739ab74cd12c8d5e3dfa24782f38eef15d2f4623b8c65c297",
+       "tx_index": 93,
+       "token_in": "0xc7b4…a889",
+       "raw_in": "3205838116006920192",
+       "token_out": "0xc02a…6cc2",
+       "raw_out": "326598780822487040"
       }
      ]
     },
@@ -1571,6 +1928,35 @@
        "got_symbol": "WETH",
        "gas_gwei": "70.9"
       }
+     ],
+     "legs": [
+      {
+       "role": "front",
+       "tx": "0x96b7e7eddca254b5bf4d36f7b0e0e8f18e53d112908331c23c55bdc57618fc23",
+       "tx_index": 10,
+       "token_in": "0xc02a…6cc2",
+       "raw_in": "543981799791073027",
+       "token_out": "0xfb13…6bc5",
+       "raw_out": "35496432767417776857184926171137"
+      },
+      {
+       "role": "victim",
+       "tx": "0x8351c7afc542d4446ae8129c21234c4d98a3c0f6729428294e0d16ac9485c322",
+       "tx_index": 11,
+       "token_in": "0xc02a…6cc2",
+       "raw_in": "26573296295205000",
+       "token_out": "0xfb13…6bc5",
+       "raw_out": "1439215258303914276561020951176"
+      },
+      {
+       "role": "back",
+       "tx": "0xb73a61ac49d8b016a16be76f3286119163906a9086d10a8086484ad35ad676f3",
+       "tx_index": 12,
+       "token_in": "0xfb13…6bc5",
+       "raw_in": "35496432767417776857184926171136",
+       "token_out": "0xc02a…6cc2",
+       "raw_out": "551472956282714498"
+      }
      ]
     },
     {
@@ -1634,6 +2020,35 @@
        "got": "0.0125991",
        "got_symbol": "WETH",
        "gas_gwei": "2.89"
+      }
+     ],
+     "legs": [
+      {
+       "role": "front",
+       "tx": "0x44fec9633d1d517df0d5dc61b218c0219604fb833e986b3f8beb900fbaf4c29e",
+       "tx_index": 24,
+       "token_in": "0xc02a…6cc2",
+       "raw_in": "12372331145986048",
+       "token_out": "0xad86…b61a",
+       "raw_out": "139474059252446992703422464"
+      },
+      {
+       "role": "victim",
+       "tx": "0x689d55d0eeee64f7d2d1ae9610a0ec75c1b18940b1241b832b8249fa484a74f6",
+       "tx_index": 25,
+       "token_in": "0xc02a…6cc2",
+       "raw_in": "26865000000000000",
+       "token_out": "0xad86…b61a",
+       "raw_out": "297531842713840542678643254"
+      },
+      {
+       "role": "back",
+       "tx": "0x22e48f14156229ac8180451c5195904598a19dc375aaa46f236102f646b02ba7",
+       "tx_index": 26,
+       "token_in": "0xad86…b61a",
+       "raw_in": "139474059180389398665494528",
+       "token_out": "0xc02a…6cc2",
+       "raw_out": "12599114009149440"
       }
      ]
     },
@@ -1699,6 +2114,35 @@
        "got_symbol": "WETH",
        "gas_gwei": "1"
       }
+     ],
+     "legs": [
+      {
+       "role": "front",
+       "tx": "0xaa74120f5b6dc188c6f1acff49d9cd899ec7d8325d899292143516aa3c253664",
+       "tx_index": 12,
+       "token_in": "0xc02a…6cc2",
+       "raw_in": "74859445274739820",
+       "token_out": "0x4c19…3784",
+       "raw_out": "24664375331290"
+      },
+      {
+       "role": "victim",
+       "tx": "0xe7dcd8b82b2eca0526042bfe8d19065cafc0765faaa15c24e1ab5c645c807e49",
+       "tx_index": 13,
+       "token_in": "0xc02a…6cc2",
+       "raw_in": "12209476812891585",
+       "token_out": "0x4c19…3784",
+       "raw_out": "3906830048136"
+      },
+      {
+       "role": "back",
+       "tx": "0x4a27ecc6acbb4aa9a38deccd657c485044b6828bab9d70728dd450de3d894926",
+       "tx_index": 14,
+       "token_in": "0x4c19…3784",
+       "raw_in": "24664375331290",
+       "token_out": "0xc02a…6cc2",
+       "raw_out": "75018887236050616"
+      }
      ]
     },
     {
@@ -1762,6 +2206,35 @@
        "got": "0.0385351",
        "got_symbol": "WETH",
        "gas_gwei": "17.1"
+      }
+     ],
+     "legs": [
+      {
+       "role": "front",
+       "tx": "0x15e71508d7ce09caa3820bcc64596b4f42fedfa4f92fe7ff5aa111a5096c5433",
+       "tx_index": 36,
+       "token_in": "0xc02a…6cc2",
+       "raw_in": "36801910671271954",
+       "token_out": "0x4c19…3784",
+       "raw_out": "11652014032092"
+      },
+      {
+       "role": "victim",
+       "tx": "0xd0b9282baf918013bdcdc8ca55e700f4bc7b5142fddd6fc732b3246761ff5697",
+       "tx_index": 37,
+       "token_in": "0xc02a…6cc2",
+       "raw_in": "17146617043457670",
+       "token_out": "0x4c19…3784",
+       "raw_out": "4979969337768"
+      },
+      {
+       "role": "back",
+       "tx": "0xac6ce2444122a1370cf11a7b20a6922b3f2f791988a25f57fb3473336a7ae51f",
+       "tx_index": 38,
+       "token_in": "0x4c19…3784",
+       "raw_in": "11652002380076",
+       "token_out": "0xc02a…6cc2",
+       "raw_out": "38535051100081364"
       }
      ]
     },
@@ -1827,6 +2300,35 @@
        "got_symbol": "WETH",
        "gas_gwei": "0.35"
       }
+     ],
+     "legs": [
+      {
+       "role": "front",
+       "tx": "0xac050d512f09189052275144112cd903b2006ffe995b27c8286e28cd5aeebd56",
+       "tx_index": 305,
+       "token_in": "0xc02a…6cc2",
+       "raw_in": "1394758517784576",
+       "token_out": "0x4575…3deb",
+       "raw_out": "341867647126942515200"
+      },
+      {
+       "role": "victim",
+       "tx": "0x77e2be83c35f420ac7c7e0c87a779e2242d8e9b24bcf9a7114a465b5dd243a4a",
+       "tx_index": 306,
+       "token_in": "0xc02a…6cc2",
+       "raw_in": "4063167624466539",
+       "token_out": "0x4575…3deb",
+       "raw_out": "976540458919406692949"
+      },
+      {
+       "role": "back",
+       "tx": "0x020e61979e6c20c00471cbd290c92b3648898275df8aa9e0d5255107a755d15f",
+       "tx_index": 307,
+       "token_in": "0x4575…3deb",
+       "raw_in": "341867647122647547904",
+       "token_out": "0xc02a…6cc2",
+       "raw_out": "1427421744070656"
+      }
      ]
     },
     {
@@ -1890,6 +2392,35 @@
        "got": "0.497505",
        "got_symbol": "WETH",
        "gas_gwei": "1.03"
+      }
+     ],
+     "legs": [
+      {
+       "role": "front",
+       "tx": "0x0f17b8cd1a5d7f6bede2bc0b99a0c8331c4e4298e5ab70b5cc807927ec436c19",
+       "tx_index": 27,
+       "token_in": "0xc02a…6cc2",
+       "raw_in": "497382820241695630",
+       "token_out": "0xa0b8…eb48",
+       "raw_out": "1211769487"
+      },
+      {
+       "role": "victim",
+       "tx": "0xf2807cb30e6a150b4df5856d751ff643a31c27c50f3cafbf9e81b61f4871f03e",
+       "tx_index": 28,
+       "token_in": "0xc02a…6cc2",
+       "raw_in": "24916620819264096",
+       "token_out": "0xa0b8…eb48",
+       "raw_out": "60226691"
+      },
+      {
+       "role": "back",
+       "tx": "0x391a54536531e5d7c9e492c8828faf625207b1e0ae7f1fca578e946e35a69c29",
+       "tx_index": 29,
+       "token_in": "0xa0b8…eb48",
+       "raw_in": "1211769482",
+       "token_out": "0xc02a…6cc2",
+       "raw_out": "497504987182530560"
       }
      ]
     },
@@ -1955,6 +2486,35 @@
        "got_symbol": "USDC",
        "gas_gwei": "2.23"
       }
+     ],
+     "legs": [
+      {
+       "role": "front",
+       "tx": "0xfefb61b4d0e1163fb4f302d7fb3b8997e71d2b6fc59e0a62b39fc72fcdedf105",
+       "tx_index": 108,
+       "token_in": "0xa0b8…eb48",
+       "raw_in": "1664406601",
+       "token_out": "0x0000…0000",
+       "raw_out": "677792994678650836"
+      },
+      {
+       "role": "victim",
+       "tx": "0x1d91ee7c64d023bf0f4d4faf956f5d21583310b0040a9caaa92abf66b10d54bd",
+       "tx_index": 109,
+       "token_in": "0xa0b8…eb48",
+       "raw_in": "395528722",
+       "token_out": "0x0000…0000",
+       "raw_out": "160750421460595850"
+      },
+      {
+       "role": "back",
+       "tx": "0x996f6c5589074564b99f7a65ed35d483c2514252a5781d8502d575d74f7eb4cf",
+       "tx_index": 110,
+       "token_in": "0x0000…0000",
+       "raw_in": "677792655782153496",
+       "token_out": "0xa0b8…eb48",
+       "raw_out": "1665259072"
+      }
      ]
     },
     {
@@ -2018,6 +2578,35 @@
        "got": "300.43",
        "got_symbol": "USDC",
        "gas_gwei": "0.0497"
+      }
+     ],
+     "legs": [
+      {
+       "role": "front",
+       "tx": "0xd4be4f781b03fa291770ca0a517ddd91bdfd309b70c17a29d10cf67875f11fd8",
+       "tx_index": 20,
+       "token_in": "0xa0b8…eb48",
+       "raw_in": "299852045",
+       "token_out": "0x0c1c…1f6e",
+       "raw_out": "7329384860529807960410"
+      },
+      {
+       "role": "victim",
+       "tx": "0x2eb6afdf3c96e27a4d4c85926d69971a9a0755b087dbc45bafa07efc76a92a8a",
+       "tx_index": 21,
+       "token_in": "0xa0b8…eb48",
+       "raw_in": "62282303",
+       "token_out": "0x0c1c…1f6e",
+       "raw_out": "1509419286382371566953"
+      },
+      {
+       "role": "back",
+       "tx": "0xe798ec3ffa8db590c9b70e89da09b3230ff54d8e44fba2b6cf5cdabb013a9215",
+       "tx_index": 22,
+       "token_in": "0x0c1c…1f6e",
+       "raw_in": "7329384860529807960410",
+       "token_out": "0xa0b8…eb48",
+       "raw_out": "300429852"
       }
      ]
     },
@@ -2083,6 +2672,35 @@
        "got_symbol": "USDS",
        "gas_gwei": "26.1"
       }
+     ],
+     "legs": [
+      {
+       "role": "front",
+       "tx": "0x420fd58d5afac1aabda8d3738f982b7df293fb29b425618a4d33588c7f30f0f3",
+       "tx_index": 0,
+       "token_in": "0xdc03…384f",
+       "raw_in": "389366912000000000000",
+       "token_out": "0x5607…9279",
+       "raw_out": "6472040325413208051242"
+      },
+      {
+       "role": "victim",
+       "tx": "0x1a63dd7e2ddd031603ad0d4c5d4462d8bfb5cf40be65a344dee65b4501677846",
+       "tx_index": 1,
+       "token_in": "0xdc03…384f",
+       "raw_in": "440091912000000020969",
+       "token_out": "0x5607…9279",
+       "raw_out": "7276241399265364586130"
+      },
+      {
+       "role": "back",
+       "tx": "0xe5af4bde4a160f28d2607c06c1f0f98fef7d811a6f17ce8ed6c3a20eb2f9338e",
+       "tx_index": 2,
+       "token_in": "0x5607…9279",
+       "raw_in": "6472040325413208051242",
+       "token_out": "0xdc03…384f",
+       "raw_out": "391084644719758501375"
+      }
      ]
     },
     {
@@ -2146,6 +2764,35 @@
        "got": "0.0357042",
        "got_symbol": "ETH",
        "gas_gwei": "4.9"
+      }
+     ],
+     "legs": [
+      {
+       "role": "front",
+       "tx": "0x934543d7ba63ea98d600f9cf87da10e09faa5bcac8beb54707f7fad5a8ad6496",
+       "tx_index": 19,
+       "token_in": "0x0000…0000",
+       "raw_in": "35244344548863475",
+       "token_out": "0x4d05…4b18",
+       "raw_out": "1931584626830087187464"
+      },
+      {
+       "role": "victim",
+       "tx": "0xa569a0be7b6eacab45fc692de04ae5e221c62c666a2ba8f8debe912b9b208fa5",
+       "tx_index": 20,
+       "token_in": "0x0000…0000",
+       "raw_in": "93194184808656962",
+       "token_out": "0x4d05…4b18",
+       "raw_out": "5061146255039923830531"
+      },
+      {
+       "role": "back",
+       "tx": "0x8bbfc8ae1df4ad31ef4653ae56b21a802dfc63e6083b5b025e246b5ccef26953",
+       "tx_index": 21,
+       "token_in": "0x4d05…4b18",
+       "raw_in": "1931584626830087187464",
+       "token_out": "0x0000…0000",
+       "raw_out": "35704206355147040"
       }
      ]
     },
@@ -2211,6 +2858,35 @@
        "got_symbol": "WETH",
        "gas_gwei": "1.08"
       }
+     ],
+     "legs": [
+      {
+       "role": "front",
+       "tx": "0xff8463060bf18e670b1f5c36dcd6e5b5d28207c7576380463a74071457c3afb2",
+       "tx_index": 200,
+       "token_in": "0xc02a…6cc2",
+       "raw_in": "39960676621352960",
+       "token_out": "0xc7b4…a889",
+       "raw_out": "364844531058737152"
+      },
+      {
+       "role": "victim",
+       "tx": "0x658fcd26b091c5c1030a0e27d05d1a50e2529995db2a01ffc8db34d54ae3491c",
+       "tx_index": 201,
+       "token_in": "0xc02a…6cc2",
+       "raw_in": "29880000000000000",
+       "token_out": "0xc7b4…a889",
+       "raw_out": "269943920872860608"
+      },
+      {
+       "role": "back",
+       "tx": "0xafc869069418d7c843c5019fd12100e0bae38e4e1eb71933b582762f7513a2fb",
+       "tx_index": 202,
+       "token_in": "0xc7b4…a889",
+       "raw_in": "364844526763769856",
+       "token_out": "0xc02a…6cc2",
+       "raw_out": "40080678007603200"
+      }
      ]
     },
     {
@@ -2274,6 +2950,35 @@
        "got": "15.9461",
        "got_symbol": "WETH",
        "gas_gwei": "2.27"
+      }
+     ],
+     "legs": [
+      {
+       "role": "front",
+       "tx": "0x02a90a09b916ce039b6b44c72c7f99aea3f8cb32ffd9cf99280ecb4f5c17b915",
+       "tx_index": 3,
+       "token_in": "0xc02a…6cc2",
+       "raw_in": "16345954550410368210",
+       "token_out": "0xdac1…1ec7",
+       "raw_out": "39966597121"
+      },
+      {
+       "role": "victim",
+       "tx": "0x9cf272da4bd2056c1c8db8d0b0945a5fef5573fdb292cbea66dbe3c2e792eb1b",
+       "tx_index": 4,
+       "token_in": "0xc02a…6cc2",
+       "raw_in": "401861250000000000",
+       "token_out": "0xdac1…1ec7",
+       "raw_out": "977792388"
+      },
+      {
+       "role": "back",
+       "tx": "0x8f4b6f4e3f65253ce74b2ef6f1b61b752a9960a168c63668a3e6e482cce859b3",
+       "tx_index": 5,
+       "token_in": "0xdac1…1ec7",
+       "raw_in": "38992083712",
+       "token_out": "0xc02a…6cc2",
+       "raw_out": "15946099019406181041"
       }
      ]
     },
@@ -2339,6 +3044,35 @@
        "got_symbol": "USDT",
        "gas_gwei": "1.23"
       }
+     ],
+     "legs": [
+      {
+       "role": "front",
+       "tx": "0x821e815d7b0d0ec8ebca03772fbcfa3f18785e6c525836c4e6229fe28df57ade",
+       "tx_index": 68,
+       "token_in": "0xdac1…1ec7",
+       "raw_in": "1455028686",
+       "token_out": "0x0000…0000",
+       "raw_out": "591383051179381890"
+      },
+      {
+       "role": "victim",
+       "tx": "0x7d7c9809abead70cbd650691b5048932525a5f54ad552cf2f32eb1600519b1bd",
+       "tx_index": 69,
+       "token_in": "0xdac1…1ec7",
+       "raw_in": "451373402",
+       "token_out": "0x0000…0000",
+       "raw_out": "183231478991145046"
+      },
+      {
+       "role": "back",
+       "tx": "0xacba01f52569a25218e20f660845af64408efeb2b81aa12485af5a2f418df928",
+       "tx_index": 70,
+       "token_in": "0x0000…0000",
+       "raw_in": "591382755487856300",
+       "token_out": "0xdac1…1ec7",
+       "raw_out": "1455509547"
+      }
      ]
     },
     {
@@ -2402,6 +3136,35 @@
        "got": "0.0355769",
        "got_symbol": "WETH",
        "gas_gwei": "0.904"
+      }
+     ],
+     "legs": [
+      {
+       "role": "front",
+       "tx": "0xe5aeddc655a958d92365639a4d3ae34aaccf8e647a86e6b5ac6bb716252d5850",
+       "tx_index": 117,
+       "token_in": "0xc02a…6cc2",
+       "raw_in": "35478218433626112",
+       "token_out": "0x19af…e2f5",
+       "raw_out": "1180186485282832384"
+      },
+      {
+       "role": "victim",
+       "tx": "0x2f0ef104a83c2cf0f2772d9d356d57d7612f1e0e3a5690610bddb0d7ac9f615d",
+       "tx_index": 118,
+       "token_in": "0xc02a…6cc2",
+       "raw_in": "32715029718520197",
+       "token_out": "0x19af…e2f5",
+       "raw_out": "1078333599299792397"
+      },
+      {
+       "role": "back",
+       "tx": "0xbf5a26e969ba7d6ca7a2454d21132adadaa9e3ad0fe55c4dee7bc72476ba5dbd",
+       "tx_index": 119,
+       "token_in": "0x19af…e2f5",
+       "raw_in": "1180186480987865088",
+       "token_out": "0xc02a…6cc2",
+       "raw_out": "35576865242480640"
       }
      ]
     },
@@ -2467,6 +3230,35 @@
        "got_symbol": "WETH",
        "gas_gwei": "1.96"
       }
+     ],
+     "legs": [
+      {
+       "role": "front",
+       "tx": "0xa56d7324ac30a9271b3282ff1bfaefeb9a61b91d70be4f870b6392b5a4c37350",
+       "tx_index": 30,
+       "token_in": "0xc02a…6cc2",
+       "raw_in": "67942073344458752",
+       "token_out": "0xc7b4…a889",
+       "raw_out": "600978981134532608"
+      },
+      {
+       "role": "victim",
+       "tx": "0x0f37c4177dad53b1ced8df0352f3ec582692faebd1ea840cf35aad6047e3df11",
+       "tx_index": 31,
+       "token_in": "0xc02a…6cc2",
+       "raw_in": "30907000000000000",
+       "token_out": "0xc7b4…a889",
+       "raw_out": "269396748483200364"
+      },
+      {
+       "role": "back",
+       "tx": "0x0c268c06e70021970ae069db5ae273fd33c820a34543342e7f2faaaaf5a43a18",
+       "tx_index": 32,
+       "token_in": "0xc7b4…a889",
+       "raw_in": "600978976839565312",
+       "token_out": "0xc02a…6cc2",
+       "raw_out": "68156267658477568"
+      }
      ]
     },
     {
@@ -2531,6 +3323,35 @@
        "got_symbol": "WETH",
        "gas_gwei": "8.69"
       }
+     ],
+     "legs": [
+      {
+       "role": "front",
+       "tx": "0x81590c9fff66f93265d19f8eab2c0aff849494ec58bd9ca64257d05ca5c0e4fc",
+       "tx_index": 0,
+       "token_in": "0xc02a…6cc2",
+       "raw_in": "19777510484597538816",
+       "token_out": "0xa0b8…eb48",
+       "raw_out": "47174246050"
+      },
+      {
+       "role": "victim",
+       "tx": "0x250a3c62329d9863e1d28389e1b5e440a4626eb0d60fa827e1625f9214b35680",
+       "tx_index": 1,
+       "token_in": "0xc02a…6cc2",
+       "raw_in": "136518498206992923",
+       "token_out": "0xa0b8…eb48",
+       "raw_out": "316390377"
+      },
+      {
+       "role": "back",
+       "tx": "0x208a4f8ef1ff33c7e39399762dc5faf6ab489c98882e6a772aa3e6fb78991191",
+       "tx_index": 2,
+       "token_in": "0xa0b8…eb48",
+       "raw_in": "47174240756",
+       "token_out": "0xc02a…6cc2",
+       "raw_out": "19781190550015705089"
+      }
      ]
     },
     {
@@ -2594,6 +3415,35 @@
        "got": "0.619907",
        "got_symbol": "WBTC",
        "gas_gwei": "31"
+      }
+     ],
+     "legs": [
+      {
+       "role": "front",
+       "tx": "0x027f8c4c0a3ebbb32b1f6321eac9135e9cfbe796c1631f469eaa7c61820bd683",
+       "tx_index": 0,
+       "token_in": "0x2260…c599",
+       "raw_in": "62199254",
+       "token_out": "0x0000…0000",
+       "raw_out": "18094298156264122756"
+      },
+      {
+       "role": "victim",
+       "tx": "0xe271c12026cee31b741a39a5eded557e67291b95c97fcf6d27a1b6772c88e541",
+       "tx_index": 1,
+       "token_in": "0x2260…c599",
+       "raw_in": "276362",
+       "token_out": "0x0000…0000",
+       "raw_out": "60422294204180738"
+      },
+      {
+       "role": "back",
+       "tx": "0x8023dc1ba75980c0facd36d3f3541f21bad472045b4ead1552659e01114a2532",
+       "tx_index": 2,
+       "token_in": "0x0000…0000",
+       "raw_in": "18033857777567803875",
+       "token_out": "0x2260…c599",
+       "raw_out": "61990713"
       }
      ]
     },
@@ -2663,6 +3513,35 @@
        "got_symbol": "USDT",
        "gas_gwei": "0.501"
       }
+     ],
+     "legs": [
+      {
+       "role": "front",
+       "tx": "0x3bc01e0055304d2e38f1668d52e009ef8a35c74210e178e5cbb8fa2c61e3d227",
+       "tx_index": 78,
+       "token_in": "0xdac1…1ec7",
+       "raw_in": "8812779",
+       "token_out": "0x712b…f606",
+       "raw_out": "43328936407597033802"
+      },
+      {
+       "role": "victim",
+       "tx": "0xc18971ed293a4635b31d8e55b336b078eb0c6bcb55ff62f1a996fff28556f8ac",
+       "tx_index": 79,
+       "token_in": "0xdac1…1ec7",
+       "raw_in": "30000000",
+       "token_out": "0x712b…f606",
+       "raw_out": "145398678418248472165"
+      },
+      {
+       "role": "back",
+       "tx": "0x4aa93e28e9243bf1077ebf632a69ebf92a8bfa291e9fa9d61ce450da1ceb36ce",
+       "tx_index": 80,
+       "token_in": "0x712b…f606",
+       "raw_in": "43328926446220843496",
+       "token_out": "0xdac1…1ec7",
+       "raw_out": "8955720"
+      }
      ]
     },
     {
@@ -2726,6 +3605,35 @@
        "got": "93333072745449953",
        "got_symbol": null,
        "gas_gwei": "4.57"
+      }
+     ],
+     "legs": [
+      {
+       "role": "front",
+       "tx": "0x3c837c388f1084cb5ba81240b2404809e264e8ad73b5577085ad1752dc503e29",
+       "tx_index": 39,
+       "token_in": "token0",
+       "raw_in": "91981016542719847",
+       "token_out": "token1",
+       "raw_out": "624015370908394288"
+      },
+      {
+       "role": "victim",
+       "tx": "0xa8ad77d1130ea3c3219abbb79dd7560c59d7ae445b42f45ea23bd1d4f1095c9f",
+       "tx_index": 40,
+       "token_in": "token0",
+       "raw_in": "1965451485745426",
+       "token_out": "token1",
+       "raw_out": "6034052506121364"
+      },
+      {
+       "role": "back",
+       "tx": "0x57694ecf5bb510674e33767113777f88a82d877bd94cb02425068c9bef478971",
+       "tx_index": 41,
+       "token_in": "token1",
+       "raw_in": "624015370908394288",
+       "token_out": "token0",
+       "raw_out": "93333072745449953"
       }
      ]
     },
@@ -2795,6 +3703,35 @@
        "got_symbol": "USDT",
        "gas_gwei": "9.28"
       }
+     ],
+     "legs": [
+      {
+       "role": "front",
+       "tx": "0xd462413bdbb86890186f3fb65f51bf39c5a1ac03c3d439110dfc03d282424a8e",
+       "tx_index": 28,
+       "token_in": "0xdac1…1ec7",
+       "raw_in": "454493372",
+       "token_out": "0xd34a…63b7",
+       "raw_out": "147645993716507551750"
+      },
+      {
+       "role": "victim",
+       "tx": "0x007f5a52e5dd29570fa174103aaf20b9e7f4e0907975ab8c1c071ba954f75d08",
+       "tx_index": 29,
+       "token_in": "0xdac1…1ec7",
+       "raw_in": "230390973",
+       "token_out": "0xd34a…63b7",
+       "raw_out": "73572845080242165043"
+      },
+      {
+       "role": "back",
+       "tx": "0xe79e0a23a4d3a41c2f75cef56828c10aaf41a0e2abc47f25db093e4a24a5e84b",
+       "tx_index": 30,
+       "token_in": "0xd34a…63b7",
+       "raw_in": "147645992243933608906",
+       "token_out": "0xdac1…1ec7",
+       "raw_out": "456964966"
+      }
      ]
     },
     {
@@ -2863,6 +3800,35 @@
        "got_symbol": "USDT",
        "gas_gwei": "10.4"
       }
+     ],
+     "legs": [
+      {
+       "role": "front",
+       "tx": "0xc4b750563491d8ee13f7e858ad1b3ef77f20d2697ebd159a952922243364c932",
+       "tx_index": 2,
+       "token_in": "0xdac1…1ec7",
+       "raw_in": "321542446",
+       "token_out": "0xd34a…63b7",
+       "raw_out": "104899497668793544302"
+      },
+      {
+       "role": "victim",
+       "tx": "0xec9588ea4595ecfdd5293ac3394f878077c1fdedb7079b5edf928db378f2b476",
+       "tx_index": 3,
+       "token_in": "0xdac1…1ec7",
+       "raw_in": "294099155",
+       "token_out": "0xd34a…63b7",
+       "raw_out": "94477942095313611734"
+      },
+      {
+       "role": "back",
+       "tx": "0x4c61f21b2abca103261eb03f9187b0ffff37e82bf3ff1c84d15666f7a76226b9",
+       "tx_index": 4,
+       "token_in": "0xd34a…63b7",
+       "raw_in": "104898695398349717930",
+       "token_out": "0xdac1…1ec7",
+       "raw_out": "324327837"
+      }
      ]
     },
     {
@@ -2926,6 +3892,35 @@
        "got": "53.5565",
        "got_symbol": "TRADE",
        "gas_gwei": "0.0644"
+      }
+     ],
+     "legs": [
+      {
+       "role": "front",
+       "tx": "0xc862c877988d274d6352bc2d1f19bbb68919eb9dccde4220d0448fd22bacb5bb",
+       "tx_index": 76,
+       "token_in": "0x6e59…c0c1",
+       "raw_in": "51178361134088454144",
+       "token_out": "0xdac1…1ec7",
+       "raw_out": "2175543"
+      },
+      {
+       "role": "victim",
+       "tx": "0xcdcb554d4e7ceb817f206172aebf661449175ca7d2edd54408b9ed33d6ce3c95",
+       "tx_index": 77,
+       "token_in": "0x6e59…c0c1",
+       "raw_in": "856394681916434615077",
+       "token_out": "0xdac1…1ec7",
+       "raw_out": "35425792"
+      },
+      {
+       "role": "back",
+       "tx": "0xd049297ff304609af06c5ea69306611450c4f5512d343201b241db08e11cf6cb",
+       "tx_index": 78,
+       "token_in": "0xdac1…1ec7",
+       "raw_in": "2175543",
+       "token_out": "0x6e59…c0c1",
+       "raw_out": "53556467895770284032"
       }
      ]
     },
@@ -2991,6 +3986,35 @@
        "got_symbol": "WETH",
        "gas_gwei": "3.49"
       }
+     ],
+     "legs": [
+      {
+       "role": "front",
+       "tx": "0xe409c1e01d20252945c028578ad349e261c3854be20b58866bbca9380ea40e96",
+       "tx_index": 9,
+       "token_in": "0xc02a…6cc2",
+       "raw_in": "54041720525946880",
+       "token_out": "0x7777…2bc8",
+       "raw_out": "700507521810432"
+      },
+      {
+       "role": "victim",
+       "tx": "0x3e557551111ae239eb9827f5f0582ecadb01ceaadc83f39247721dc8e145b727",
+       "tx_index": 10,
+       "token_in": "0xc02a…6cc2",
+       "raw_in": "69650000000000000",
+       "token_out": "0x7777…2bc8",
+       "raw_out": "892505004139116"
+      },
+      {
+       "role": "back",
+       "tx": "0x998ae4a7559e3b79060639d7b73f6ffb47b1b5362a59b1a2ad592b8d25ff0e38",
+       "tx_index": 11,
+       "token_in": "0x7777…2bc8",
+       "raw_in": "700507505033216",
+       "token_out": "0xc02a…6cc2",
+       "raw_out": "54416379113111552"
+      }
      ]
     },
     {
@@ -3054,6 +4078,35 @@
        "got": "0.0401966",
        "got_symbol": "WETH",
        "gas_gwei": "17.4"
+      }
+     ],
+     "legs": [
+      {
+       "role": "front",
+       "tx": "0xe605472aecf5a16e6d07f3f28bfcee2dc3fde866f04afb4f9ea36737d2f5f50d",
+       "tx_index": 1,
+       "token_in": "0xc02a…6cc2",
+       "raw_in": "38460658320146432",
+       "token_out": "0xc7b4…a889",
+       "raw_out": "355471280331292672"
+      },
+      {
+       "role": "victim",
+       "tx": "0x7da5728e14635a468e469d16d8fd8bf712db2ec378f5b9295958c32ae67559f2",
+       "tx_index": 2,
+       "token_in": "0xc02a…6cc2",
+       "raw_in": "167657500000000000",
+       "token_out": "0xc7b4…a889",
+       "raw_out": "1502325109559434935"
+      },
+      {
+       "role": "back",
+       "tx": "0x86a93770b94de40682b3c29f5f04660576da69bddf0c9d176d54d1f9439c8a94",
+       "tx_index": 3,
+       "token_in": "0xc7b4…a889",
+       "raw_in": "355471280331292672",
+       "token_out": "0xc02a…6cc2",
+       "raw_out": "40196620247105536"
       }
      ]
     },
@@ -3119,6 +4172,35 @@
        "got_symbol": "WETH",
        "gas_gwei": "19"
       }
+     ],
+     "legs": [
+      {
+       "role": "front",
+       "tx": "0xdebd2293e6a8937cb7c173a689daf57dee9a581b840a1dc108640730c041c3a2",
+       "tx_index": 0,
+       "token_in": "0xc02a…6cc2",
+       "raw_in": "75708574726094848",
+       "token_out": "0xc7b4…a889",
+       "raw_out": "662051238535233536"
+      },
+      {
+       "role": "victim",
+       "tx": "0x3ccb1aa97af3bd29f092df283ef84e76c906c373245de6880557ae05984cac7a",
+       "tx_index": 1,
+       "token_in": "0xc02a…6cc2",
+       "raw_in": "109560000000000000",
+       "token_out": "0xc7b4…a889",
+       "raw_out": "932354111901989360"
+      },
+      {
+       "role": "back",
+       "tx": "0x1b80535900bf54e0e8ca7a40213a8f7c80832266cb819758690c503dcccd595d",
+       "tx_index": 2,
+       "token_in": "0xc7b4…a889",
+       "raw_in": "662051234240266240",
+       "token_out": "0xc02a…6cc2",
+       "raw_out": "77694181056708608"
+      }
      ]
     },
     {
@@ -3182,6 +4264,35 @@
        "got": "0.0014094",
        "got_symbol": "WETH",
        "gas_gwei": "0.185"
+      }
+     ],
+     "legs": [
+      {
+       "role": "front",
+       "tx": "0xdecc7d2f56da4d500cefdd176b01ff4bcbfa1d95c08bcdc9a6f0ba101881b2b4",
+       "tx_index": 400,
+       "token_in": "0xc02a…6cc2",
+       "raw_in": "1381749073323492",
+       "token_out": "0x8bbe…684c",
+       "raw_out": "2891715621012905826195"
+      },
+      {
+       "role": "victim",
+       "tx": "0x0c22825a129a4c0013515d0850f26559eed4d9f8b213595e148d661fbb4cd866",
+       "tx_index": 401,
+       "token_in": "0xc02a…6cc2",
+       "raw_in": "4055428823118438",
+       "token_out": "0x8bbe…684c",
+       "raw_out": "8341141407823337000039"
+      },
+      {
+       "role": "back",
+       "tx": "0xc539f4f56403dd5136ba1e86f3647c58e6b3491acb43d881bc0242d7f5296199",
+       "tx_index": 402,
+       "token_in": "0x8bbe…684c",
+       "raw_in": "2891715621012905826195",
+       "token_out": "0xc02a…6cc2",
+       "raw_out": "1409398173937647"
       }
      ]
     },
@@ -3247,6 +4358,35 @@
        "got_symbol": "USDT",
        "gas_gwei": "0.0543"
       }
+     ],
+     "legs": [
+      {
+       "role": "front",
+       "tx": "0xbb25512182127369175e168cc40e6ca44287b9108137a3bbf07dc85e17cf7c9e",
+       "tx_index": 58,
+       "token_in": "0xdac1…1ec7",
+       "raw_in": "2894465556728",
+       "token_out": "0xa0b8…eb48",
+       "raw_out": "2891887986997"
+      },
+      {
+       "role": "victim",
+       "tx": "0x965e3726802932d5a49a06f6064398ed960ba54610a89a9a513b90f94327caf4",
+       "tx_index": 59,
+       "token_in": "0xdac1…1ec7",
+       "raw_in": "10275222738",
+       "token_out": "0xa0b8…eb48",
+       "raw_out": "10220399943"
+      },
+      {
+       "role": "back",
+       "tx": "0x4fa5cc969db3a4980db4740ff88fa5601f4b46d1f62c821710790c0949726c5b",
+       "tx_index": 60,
+       "token_in": "0xa0b8…eb48",
+       "raw_in": "2881673631255",
+       "token_out": "0xdac1…1ec7",
+       "raw_out": "2884200391769"
+      }
      ]
     },
     {
@@ -3310,6 +4450,35 @@
        "got": "0.0549118",
        "got_symbol": "ETH",
        "gas_gwei": "1.1"
+      }
+     ],
+     "legs": [
+      {
+       "role": "front",
+       "tx": "0x9dce65b30f9ba6720f1efabccaafb7484d8c16021c600b5c7f37a06f96d666d7",
+       "tx_index": 41,
+       "token_in": "0x0000…0000",
+       "raw_in": "54717595139757209",
+       "token_out": "0xeb7a…002c",
+       "raw_out": "58223183517356273133754"
+      },
+      {
+       "role": "victim",
+       "tx": "0x19adbe44ceb3d5589268901693cd91c270c8eafad39238300d3317e345335ed6",
+       "tx_index": 42,
+       "token_in": "0x0000…0000",
+       "raw_in": "8623328698373590",
+       "token_out": "0xeb7a…002c",
+       "raw_out": "8859651094956144689521"
+      },
+      {
+       "role": "back",
+       "tx": "0x5044d380a52921e98cbe695bd0876b7248bd9e5a3681c5d6ee117b9334e73ecb",
+       "tx_index": 43,
+       "token_in": "0xeb7a…002c",
+       "raw_in": "58223183517356273133753",
+       "token_out": "0x0000…0000",
+       "raw_out": "54911814581844162"
       }
      ]
     },
@@ -3375,6 +4544,35 @@
        "got_symbol": "USDT",
        "gas_gwei": "0.0556"
       }
+     ],
+     "legs": [
+      {
+       "role": "front",
+       "tx": "0xbe74c8b0847ca1688bc8d7d3412705287377a0d29b034ce47dca7a5e51c30ced",
+       "tx_index": 28,
+       "token_in": "0xdac1…1ec7",
+       "raw_in": "58011219634",
+       "token_out": "0x0000…0000",
+       "raw_out": "22506160687501760974"
+      },
+      {
+       "role": "victim",
+       "tx": "0x035b88c2469239e68d8e16f4663cf92c733f1554acf7ed92316990cf34c24c88",
+       "tx_index": 29,
+       "token_in": "0xdac1…1ec7",
+       "raw_in": "272926575",
+       "token_out": "0x0000…0000",
+       "raw_out": "94128024969454789"
+      },
+      {
+       "role": "back",
+       "tx": "0xf3e144778db03696ddc7d36e6e900f80d8fa9276f94282736ce7cfb896cc76d5",
+       "tx_index": 30,
+       "token_in": "0x0000…0000",
+       "raw_in": "22412419975345352787",
+       "token_out": "0xdac1…1ec7",
+       "raw_out": "57766157695"
+      }
      ]
     },
     {
@@ -3438,6 +4636,35 @@
        "got": "11.7671",
        "got_symbol": "WETH",
        "gas_gwei": "0.059"
+      }
+     ],
+     "legs": [
+      {
+       "role": "front",
+       "tx": "0x1a5cf8144e8e2d027f5f90c64e111a4dea719612e6dbabfd51afdca243497b03",
+       "tx_index": 7,
+       "token_in": "0xc02a…6cc2",
+       "raw_in": "12628988612894647221",
+       "token_out": "0xa0b8…eb48",
+       "raw_out": "31061100022"
+      },
+      {
+       "role": "victim",
+       "tx": "0x9d1ff8dec904c131cb7ae75910a88cc1796c811e43291a2f34d66cb1eaf29a17",
+       "tx_index": 8,
+       "token_in": "0xc02a…6cc2",
+       "raw_in": "1221269095408554415",
+       "token_out": "0xa0b8…eb48",
+       "raw_out": "3000000000"
+      },
+      {
+       "role": "back",
+       "tx": "0x4bccb34916be28f3b4d52a7f0b724a1ec1acb88682da36e0257162359b9870c1",
+       "tx_index": 9,
+       "token_in": "0xa0b8…eb48",
+       "raw_in": "28942671175",
+       "token_out": "0xc02a…6cc2",
+       "raw_out": "11767077189067447852"
       }
      ]
     },
@@ -3503,6 +4730,35 @@
        "got_symbol": "USDT",
        "gas_gwei": "0.843"
       }
+     ],
+     "legs": [
+      {
+       "role": "front",
+       "tx": "0x8fdd8194df7e2a7d77b02315e92f036505541927fc86d5196bf36cb415e919ab",
+       "tx_index": 35,
+       "token_in": "0xdac1…1ec7",
+       "raw_in": "14404282624",
+       "token_out": "0xc02a…6cc2",
+       "raw_out": "5699493558844003136"
+      },
+      {
+       "role": "victim",
+       "tx": "0xa95b51ff6191165a84c5ed0824d455e5f6239868c648acab92c79face2b3a3e9",
+       "tx_index": 36,
+       "token_in": "0xdac1…1ec7",
+       "raw_in": "107816191",
+       "token_out": "0xc02a…6cc2",
+       "raw_out": "41556450047502334"
+      },
+      {
+       "role": "back",
+       "tx": "0x20268f35dc829564d913d1fdc4fb6239eb72298a7b242452a182e2d12189eb41",
+       "tx_index": 37,
+       "token_in": "0xc02a…6cc2",
+       "raw_in": "5699493255494166086",
+       "token_out": "0xdac1…1ec7",
+       "raw_out": "14406787841"
+      }
      ]
     },
     {
@@ -3566,6 +4822,35 @@
        "got": "497131",
        "got_symbol": "JUSTICE",
        "gas_gwei": "0.0643"
+      }
+     ],
+     "legs": [
+      {
+       "role": "front",
+       "tx": "0xe772baea23af5f4ee5091639c090fe39362fca62410f2978020694d5deecb8c3",
+       "tx_index": 27,
+       "token_in": "0x59d1…90b5",
+       "raw_in": "485829944942997340396100",
+       "token_out": "0xc02a…6cc2",
+       "raw_out": "25599449276221396"
+      },
+      {
+       "role": "victim",
+       "tx": "0x179759012e590ab95cbb8218f590fa432ca00dde892a2bdeda53b430bbbe9995",
+       "tx_index": 28,
+       "token_in": "0x59d1…90b5",
+       "raw_in": "6309450335487646311106715",
+       "token_out": "0xc02a…6cc2",
+       "raw_out": "324834171480955344"
+      },
+      {
+       "role": "back",
+       "tx": "0xcc56cf43be3a7018f1334fbdc26c82a4d833b6bb9b48e4bf3aecbecf0ad583df",
+       "tx_index": 29,
+       "token_in": "0xc02a…6cc2",
+       "raw_in": "25599449276221395",
+       "token_out": "0x59d1…90b5",
+       "raw_out": "497130976436200617678791"
       }
      ]
     },
@@ -3631,6 +4916,35 @@
        "got_symbol": "ETH",
        "gas_gwei": "0.0701"
       }
+     ],
+     "legs": [
+      {
+       "role": "front",
+       "tx": "0xe094398665e47c3e1ca0f65dc3ce5fedd9d9324d21ae36f76165bacd4c766044",
+       "tx_index": 0,
+       "token_in": "0x0000…0000",
+       "raw_in": "106217061198650971",
+       "token_out": "0x4d05…4b18",
+       "raw_out": "5843786350025268925298"
+      },
+      {
+       "role": "victim",
+       "tx": "0x179b0660a054bd85a98f35f69ac35bcc3315d4a7370cba0bdf9e824e13cde7bb",
+       "tx_index": 1,
+       "token_in": "0x0000…0000",
+       "raw_in": "183378527326904206",
+       "token_out": "0x4d05…4b18",
+       "raw_out": "9883743927741534938014"
+      },
+      {
+       "role": "back",
+       "tx": "0x9fc617ae21189769209b32a66de490efc13e4d9876d27a7f0e29b345a37d9e3b",
+       "tx_index": 2,
+       "token_in": "0x4d05…4b18",
+       "raw_in": "5843786350025268925298",
+       "token_out": "0x0000…0000",
+       "raw_out": "108969809161512437"
+      }
      ]
     },
     {
@@ -3694,6 +5008,35 @@
        "got": "33.8236",
        "got_symbol": "WETH",
        "gas_gwei": "0.0616"
+      }
+     ],
+     "legs": [
+      {
+       "role": "front",
+       "tx": "0xb648142e2ee280ca688e0906bf116933f0b769696d6895f3ddce309a6e65bd5e",
+       "tx_index": 3,
+       "token_in": "0xc02a…6cc2",
+       "raw_in": "33819868537411514777",
+       "token_out": "0xdac1…1ec7",
+       "raw_out": "82560561857"
+      },
+      {
+       "role": "victim",
+       "tx": "0x53553040216ce004222ba49bec8631af3d984e4bf3bb9ca4aeac1e82b660dfaf",
+       "tx_index": 4,
+       "token_in": "0xc02a…6cc2",
+       "raw_in": "524437650000000000",
+       "token_out": "0xdac1…1ec7",
+       "raw_out": "1267117439"
+      },
+      {
+       "role": "back",
+       "tx": "0x53d61e6871c018f0552d0340e7f44a47b4bcf828b7721c23a6046ebdd1deebc1",
+       "tx_index": 5,
+       "token_in": "0xdac1…1ec7",
+       "raw_in": "82560561857",
+       "token_out": "0xc02a…6cc2",
+       "raw_out": "33823626979130168820"
       }
      ]
     },
@@ -3759,6 +5102,35 @@
        "got_symbol": "USDC",
        "gas_gwei": "0.058"
       }
+     ],
+     "legs": [
+      {
+       "role": "front",
+       "tx": "0xd60e75b12f38a3004f9a315e1ab0929e3cdf51e4a36472c8f144da08cb77875c",
+       "tx_index": 0,
+       "token_in": "0xa0b8…eb48",
+       "raw_in": "10274424388",
+       "token_out": "0x85f1…f6a4",
+       "raw_out": "3000877571840117799685211454"
+      },
+      {
+       "role": "victim",
+       "tx": "0x231b7a2144b1a4f73115fe4be1b69ab67911c1df40d5e2a8fe63049da3a055d0",
+       "tx_index": 1,
+       "token_in": "0xa0b8…eb48",
+       "raw_in": "3677003911",
+       "token_out": "0x85f1…f6a4",
+       "raw_out": "1019211920876106097104359352"
+      },
+      {
+       "role": "back",
+       "tx": "0x734a0b78819ca6ec2e075def483c6ba6deb3b4d12444d5b4ab4086a7c0ca90f5",
+       "tx_index": 2,
+       "token_in": "0x85f1…f6a4",
+       "raw_in": "3000877571840117799685211448",
+       "token_out": "0xa0b8…eb48",
+       "raw_out": "10488699360"
+      }
      ]
     },
     {
@@ -3823,6 +5195,35 @@
        "got_symbol": "WETH",
        "gas_gwei": "0.058"
       }
+     ],
+     "legs": [
+      {
+       "role": "front",
+       "tx": "0xd60e75b12f38a3004f9a315e1ab0929e3cdf51e4a36472c8f144da08cb77875c",
+       "tx_index": 0,
+       "token_in": "0xc02a…6cc2",
+       "raw_in": "4170661834405897001",
+       "token_out": "0xa0b8…eb48",
+       "raw_out": "10274424388"
+      },
+      {
+       "role": "victim",
+       "tx": "0x231b7a2144b1a4f73115fe4be1b69ab67911c1df40d5e2a8fe63049da3a055d0",
+       "tx_index": 1,
+       "token_in": "0xc02a…6cc2",
+       "raw_in": "2696968643298332562",
+       "token_out": "0xa0b8…eb48",
+       "raw_out": "6639649086"
+      },
+      {
+       "role": "back",
+       "tx": "0x734a0b78819ca6ec2e075def483c6ba6deb3b4d12444d5b4ab4086a7c0ca90f5",
+       "tx_index": 2,
+       "token_in": "0xa0b8…eb48",
+       "raw_in": "10488699360",
+       "token_out": "0xc02a…6cc2",
+       "raw_out": "4258936000929878631"
+      }
      ]
     },
     {
@@ -3886,6 +5287,35 @@
        "got": "0.293009",
        "got_symbol": "WETH",
        "gas_gwei": "0.339"
+      }
+     ],
+     "legs": [
+      {
+       "role": "front",
+       "tx": "0x863453053866542493e27b8eee638ab575022a33346a4e2819c479dec96b8984",
+       "tx_index": 320,
+       "token_in": "0xc02a…6cc2",
+       "raw_in": "292968737064091648",
+       "token_out": "0x988f…96f5",
+       "raw_out": "3795522870751264768"
+      },
+      {
+       "role": "victim",
+       "tx": "0x45db1561ed637b927a7bf1f9ffc9ec59dd3bf386bc81e412f94d04e42836d6ff",
+       "tx_index": 321,
+       "token_in": "0xc02a…6cc2",
+       "raw_in": "18905000000000000",
+       "token_out": "0x988f…96f5",
+       "raw_out": "232787054361364271"
+      },
+      {
+       "role": "back",
+       "tx": "0x1199d9ada8cf732795c907d4ee9d615fe4cfc27e1e1255d2240827ac6318ae26",
+       "tx_index": 322,
+       "token_in": "0x988f…96f5",
+       "raw_in": "3795522866456297472",
+       "token_out": "0xc02a…6cc2",
+       "raw_out": "293009410404384768"
       }
      ]
     },
@@ -3955,6 +5385,35 @@
        "got_symbol": "USDT",
        "gas_gwei": "0.37"
       }
+     ],
+     "legs": [
+      {
+       "role": "front",
+       "tx": "0x9aa8097805554c07c41f9e2d458af8a67e2964cf2cd6d79d33d46c641fc7ec69",
+       "tx_index": 34,
+       "token_in": "0xdac1…1ec7",
+       "raw_in": "1121063769",
+       "token_out": "0x3e76…b2a4",
+       "raw_out": "257816439785810188616186"
+      },
+      {
+       "role": "victim",
+       "tx": "0x88935d1e048d28987fcf01858c42d7d9a9f160f1458b65ce3b13c9077c729e4e",
+       "tx_index": 35,
+       "token_in": "0xdac1…1ec7",
+       "raw_in": "35000000",
+       "token_out": "0x3e76…b2a4",
+       "raw_out": "8007518705912047259770"
+      },
+      {
+       "role": "back",
+       "tx": "0x308579b13b7bce904d5efb5441135e96a8daf724290f1db7cf67973c31dc662e",
+       "tx_index": 36,
+       "token_in": "0x3e76…b2a4",
+       "raw_in": "257816284690378109856826",
+       "token_out": "0xdac1…1ec7",
+       "raw_out": "1121189416"
+      }
      ]
     },
     {
@@ -4018,6 +5477,35 @@
        "got": "2797960",
        "got_symbol": "USDT",
        "gas_gwei": "0.0525"
+      }
+     ],
+     "legs": [
+      {
+       "role": "front",
+       "tx": "0x3715899c39bd7d6d94a55defcdda65e2719aa3dd22a116e0be7595d4df456b4f",
+       "tx_index": 0,
+       "token_in": "0xdac1…1ec7",
+       "raw_in": "2802812917095",
+       "token_out": "0xa0b8…eb48",
+       "raw_out": "2800298695489"
+      },
+      {
+       "role": "victim",
+       "tx": "0xf9d515b1c206838836986ff9e2ef6c79d64daa78c667473d0c5c9a15a5e0d2fd",
+       "tx_index": 1,
+       "token_in": "0xdac1…1ec7",
+       "raw_in": "4922030822",
+       "token_out": "0xa0b8…eb48",
+       "raw_out": "4852378364"
+      },
+      {
+       "role": "back",
+       "tx": "0x7f124e1b9f33444560f8800ed0d7268a78fe1122e85376d104df6904bd5b84a3",
+       "tx_index": 2,
+       "token_in": "0xa0b8…eb48",
+       "raw_in": "2795490990126",
+       "token_out": "0xdac1…1ec7",
+       "raw_out": "2797960274865"
       }
      ]
     },
@@ -4083,6 +5571,35 @@
        "got_symbol": "WETH",
        "gas_gwei": "10"
       }
+     ],
+     "legs": [
+      {
+       "role": "front",
+       "tx": "0xcabb53cf411a48ee411fd23d9785211e3d6b6f26d7f58be25ebd13242381f754",
+       "tx_index": 19,
+       "token_in": "0xc02a…6cc2",
+       "raw_in": "83538293932687360",
+       "token_out": "0xffe2…9b46",
+       "raw_out": "1095904263333299672317952"
+      },
+      {
+       "role": "victim",
+       "tx": "0x8da71637fb3f4be17dcdbdd4f2b6dd84bd5584ed7f671ceb7f4e282ca55f1dde",
+       "tx_index": 20,
+       "token_in": "0xc02a…6cc2",
+       "raw_in": "345536925292245000",
+       "token_out": "0xffe2…9b46",
+       "raw_out": "4417576226103124883823348"
+      },
+      {
+       "role": "back",
+       "tx": "0xd13d58b3f466cf07f553c14f8fa1a5fc7019f960ad969d59726761424c3d9550",
+       "tx_index": 21,
+       "token_in": "0xffe2…9b46",
+       "raw_in": "1074095768122348907003904",
+       "token_out": "0xc02a…6cc2",
+       "raw_out": "84832745536094208"
+      }
      ]
     },
     {
@@ -4146,6 +5663,35 @@
        "got": "3931.17",
        "got_symbol": "ATOS",
        "gas_gwei": "13.3"
+      }
+     ],
+     "legs": [
+      {
+       "role": "front",
+       "tx": "0x468fcd6aa77e38f57ca3f825f72f8735e73632dd5f41c88fe2b0765a40863fa6",
+       "tx_index": 5,
+       "token_in": "0x4d05…4b18",
+       "raw_in": "3931170506797148475624",
+       "token_out": "0x0000…0000",
+       "raw_out": "72465022562598912"
+      },
+      {
+       "role": "victim",
+       "tx": "0x342cdeb3c15272d0469d4b3e31bb9f0313bab24a8752b65327bc109277478f81",
+       "tx_index": 6,
+       "token_in": "0x4d05…4b18",
+       "raw_in": "9800000000000000000000",
+       "token_out": "0x0000…0000",
+       "raw_out": "177453184691650827"
+      },
+      {
+       "role": "back",
+       "tx": "0x556c813ce46c45a700f3520ae085f1bc2864ba49a59c3a978022bc85dd191b7f",
+       "tx_index": 7,
+       "token_in": "0x0000…0000",
+       "raw_in": "70660484126212096",
+       "token_out": "0x4d05…4b18",
+       "raw_out": "3931170490824889928700"
       }
      ]
     },
@@ -4211,6 +5757,35 @@
        "got_symbol": "USDC",
        "gas_gwei": "6.34"
       }
+     ],
+     "legs": [
+      {
+       "role": "front",
+       "tx": "0x358a238e146148e2c8f7ef0ec1d70c735c7f74da50e1ff6bfc7921de03c0df60",
+       "tx_index": 0,
+       "token_in": "0xa0b8…eb48",
+       "raw_in": "73930814545",
+       "token_out": "0xc02a…6cc2",
+       "raw_out": "29966481329546592257"
+      },
+      {
+       "role": "victim",
+       "tx": "0xbbcc3281422e7310a6b3dbd150b24a4adbc004eae0408bf2a78ebe2a1b3977aa",
+       "tx_index": 1,
+       "token_in": "0xa0b8…eb48",
+       "raw_in": "5547234708",
+       "token_out": "0xc02a…6cc2",
+       "raw_out": "2242064706036178881"
+      },
+      {
+       "role": "back",
+       "tx": "0xffa8a745ad1cbb08947543ca5b5ef61f2dd1241b2ea924a0342a5423c56b1293",
+       "tx_index": 2,
+       "token_in": "0xc02a…6cc2",
+       "raw_in": "27746356246834315264",
+       "token_out": "0xa0b8…eb48",
+       "raw_out": "68454545185"
+      }
      ]
     },
     {
@@ -4274,6 +5849,35 @@
        "got": "236.133",
        "got_symbol": "USDC",
        "gas_gwei": "48.1"
+      }
+     ],
+     "legs": [
+      {
+       "role": "front",
+       "tx": "0x8fddbc2f20c7c27a00c253bbcf0d57540e57cf957b2ff61fa0a374b930a7fa36",
+       "tx_index": 0,
+       "token_in": "0xa0b8…eb48",
+       "raw_in": "225834768",
+       "token_out": "0x32a7…3c41",
+       "raw_out": "21572694826867226574848"
+      },
+      {
+       "role": "victim",
+       "tx": "0xecf835623bf647b79c34c978c98137b03cb36a5b1dc1663faa3c77eac6cf54b5",
+       "tx_index": 1,
+       "token_in": "0xa0b8…eb48",
+       "raw_in": "112690227",
+       "token_out": "0x32a7…3c41",
+       "raw_out": "9939792379285598660251"
+      },
+      {
+       "role": "back",
+       "tx": "0x7fcfc073db62509029e89e2525255b5abcc8686caadfacf93a729fd51b729810",
+       "tx_index": 2,
+       "token_in": "0x32a7…3c41",
+       "raw_in": "21572694545392249864192",
+       "token_out": "0xa0b8…eb48",
+       "raw_out": "236133109"
       }
      ]
     },
@@ -4339,6 +5943,35 @@
        "got_symbol": "WETH",
        "gas_gwei": "0.162"
       }
+     ],
+     "legs": [
+      {
+       "role": "front",
+       "tx": "0x8de20f6091496cae2ef1605a104f27557903a6dd8f15fe338161603f54bbf8ab",
+       "tx_index": 374,
+       "token_in": "0xc02a…6cc2",
+       "raw_in": "69170709993095168",
+       "token_out": "0xddb3…55c5",
+       "raw_out": "7062432345651727564800"
+      },
+      {
+       "role": "victim",
+       "tx": "0x0ee5c1ca68052a4c55c9b7c8f0d64166822af356076d9611f39b855bf03da6c0",
+       "tx_index": 375,
+       "token_in": "0xc02a…6cc2",
+       "raw_in": "9540778162467364",
+       "token_out": "0xddb3…55c5",
+       "raw_out": "949016720617459187187"
+      },
+      {
+       "role": "back",
+       "tx": "0xcbbac2d64a19f31ccbd498a19d6cef056292d56e260156c2641a4dc449f2a853",
+       "tx_index": 376,
+       "token_in": "0xddb3…55c5",
+       "raw_in": "7062432345651727564800",
+       "token_out": "0xc02a…6cc2",
+       "raw_out": "69191926577889280"
+      }
      ]
     },
     {
@@ -4403,6 +6036,35 @@
        "got_symbol": "SERV",
        "gas_gwei": "5.84"
       }
+     ],
+     "legs": [
+      {
+       "role": "front",
+       "tx": "0x9bfb3a09c99e321e85e8f75bd939e6c92e7405fc7fdfb69bd09948509cb95cd5",
+       "tx_index": 0,
+       "token_in": "0x40e3…8042",
+       "raw_in": "9814335787333215846400",
+       "token_out": "0xc02a…6cc2",
+       "raw_out": "76374320560996352"
+      },
+      {
+       "role": "victim",
+       "tx": "0xc4aaaab6f8244f1f1b3c8655ed7e67a0ab041abb13418b82ea9233f455ff8eec",
+       "tx_index": 1,
+       "token_in": "0x40e3…8042",
+       "raw_in": "7888331115900000000000",
+       "token_out": "0xc02a…6cc2",
+       "raw_out": "60466603190087183"
+      },
+      {
+       "role": "back",
+       "tx": "0x72f978a931799aa115a7d278560300f85165da07c86747863d138e040873877e",
+       "tx_index": 2,
+       "token_in": "0xc02a…6cc2",
+       "raw_in": "75808050597855232",
+       "token_out": "0x40e3…8042",
+       "raw_out": "9814336350283169267712"
+      }
      ]
     },
     {
@@ -4466,6 +6128,35 @@
        "got": "1.26313",
        "got_symbol": "WETH",
        "gas_gwei": "0.0571"
+      }
+     ],
+     "legs": [
+      {
+       "role": "front",
+       "tx": "0x5efba22fb831b9b1ea1add657a725c83073b7babb1da63ed14b531c7a65b97df",
+       "tx_index": 53,
+       "token_in": "0xc02a…6cc2",
+       "raw_in": "1260181105631207705",
+       "token_out": "0x1f98…f984",
+       "raw_out": "387059085067898611536"
+      },
+      {
+       "role": "victim",
+       "tx": "0x470dad2b838571fbace2ba7f1c5db4d661a442974bfc3953364e802e2d4b6e71",
+       "tx_index": 54,
+       "token_in": "0xc02a…6cc2",
+       "raw_in": "223824997830547823",
+       "token_out": "0x1f98…f984",
+       "raw_out": "67984665883110407125"
+      },
+      {
+       "role": "back",
+       "tx": "0xed31f3776be8b953ce2f8686974bd9e9fcb3fc719f523636e4bde945c023c22e",
+       "tx_index": 55,
+       "token_in": "0x1f98…f984",
+       "raw_in": "387059085067898611536",
+       "token_out": "0xc02a…6cc2",
+       "raw_out": "1263128169276312162"
       }
      ]
     }
@@ -4532,7 +6223,186 @@
       "got_symbol": "WETH",
       "gas_gwei": "0.148"
      }
+    ],
+    "legs": [
+     {
+      "role": "front",
+      "tx": "0x5b9fa9ec17af5a77dac6085297e81137c00436f75c3982302f0f9c70972a5680",
+      "tx_index": 4,
+      "token_in": "0xc02a…6cc2",
+      "raw_in": "23005626218011688960",
+      "token_out": "0xa0b8…eb48",
+      "raw_out": "54634849027"
+     },
+     {
+      "role": "victim",
+      "tx": "0x4e5731c0266e7ab79d29a0d688e86edf3537d39e4407ab4a2330dd2006cf30fd",
+      "tx_index": 5,
+      "token_in": "0xc02a…6cc2",
+      "raw_in": "210458097240983755",
+      "token_out": "0xa0b8…eb48",
+      "raw_out": "483192630"
+     },
+     {
+      "role": "back",
+      "tx": "0xa092948f2b18dd475152f21efcae6d71d3d047d0113aace2ce3c4a726feff0c7",
+      "tx_index": 6,
+      "token_in": "0xa0b8…eb48",
+      "raw_in": "54634849024",
+      "token_out": "0xc02a…6cc2",
+      "raw_out": "23014670342126350026"
+     }
     ]
+   },
+   "tokens": {
+    "0x0000…0000": {
+     "symbol": "ETH",
+     "decimals": 18
+    },
+    "0x0c1c…1f6e": {
+     "symbol": "CHIP",
+     "decimals": 18
+    },
+    "0x1121…aac5": {
+     "symbol": "DOGE",
+     "decimals": 18
+    },
+    "0x19af…e2f5": {
+     "symbol": "MEMES",
+     "decimals": 9
+    },
+    "0x1f98…f984": {
+     "symbol": "UNI",
+     "decimals": 18
+    },
+    "0x2260…c599": {
+     "symbol": "WBTC",
+     "decimals": 8
+    },
+    "0x32a7…3c41": {
+     "symbol": "CRU",
+     "decimals": 18
+    },
+    "0x3e76…b2a4": {
+     "symbol": "ACN",
+     "decimals": 18
+    },
+    "0x40e3…8042": {
+     "symbol": "SERV",
+     "decimals": 18
+    },
+    "0x4575…3deb": {
+     "symbol": "OXT",
+     "decimals": 18
+    },
+    "0x4c19…3784": {
+     "symbol": "TRU",
+     "decimals": 8
+    },
+    "0x4d05…4b18": {
+     "symbol": "ATOS",
+     "decimals": 18
+    },
+    "0x5149…86ca": {
+     "symbol": "LINK",
+     "decimals": 18
+    },
+    "0x5607…9279": {
+     "symbol": "SKY",
+     "decimals": 18
+    },
+    "0x59d1…90b5": {
+     "symbol": "JUSTICE",
+     "decimals": 18
+    },
+    "0x6e59…c0c1": {
+     "symbol": "TRADE",
+     "decimals": 18
+    },
+    "0x712b…f606": {
+     "symbol": "UDS",
+     "decimals": 18
+    },
+    "0x7777…2bc8": {
+     "symbol": "ETHCAT",
+     "decimals": 9
+    },
+    "0x7fc6…dae9": {
+     "symbol": "AAVE",
+     "decimals": 18
+    },
+    "0x85f1…f6a4": {
+     "symbol": "NEAR",
+     "decimals": 24
+    },
+    "0x8bbe…684c": {
+     "symbol": "HANDY",
+     "decimals": 18
+    },
+    "0x988f…96f5": {
+     "symbol": "RUBIO",
+     "decimals": 9
+    },
+    "0xa02c…99f4": {
+     "symbol": "TREAT",
+     "decimals": 18
+    },
+    "0xa0b8…eb48": {
+     "symbol": "USDC",
+     "decimals": 6
+    },
+    "0xaca9…35da": {
+     "symbol": "mUSD",
+     "decimals": 6
+    },
+    "0xad86…b61a": {
+     "symbol": "Daram",
+     "decimals": 18
+    },
+    "0xbd31…fa3d": {
+     "symbol": "LUNA",
+     "decimals": 6
+    },
+    "0xc02a…6cc2": {
+     "symbol": "WETH",
+     "decimals": 18
+    },
+    "0xc7b4…a889": {
+     "symbol": "FORK",
+     "decimals": 9
+    },
+    "0xd34a…63b7": {
+     "symbol": "IMD",
+     "decimals": 18
+    },
+    "0xdac1…1ec7": {
+     "symbol": "USDT",
+     "decimals": 6
+    },
+    "0xdc03…384f": {
+     "symbol": "USDS",
+     "decimals": 18
+    },
+    "0xddb3…55c5": {
+     "symbol": "COTI",
+     "decimals": 18
+    },
+    "0xeb7a…002c": {
+     "symbol": "EMT",
+     "decimals": 18
+    },
+    "0xfaba…9be3": {
+     "symbol": "ONDO",
+     "decimals": 18
+    },
+    "0xfb13…6bc5": {
+     "symbol": "DOGEGF",
+     "decimals": 18
+    },
+    "0xffe2…9b46": {
+     "symbol": "Doge-1",
+     "decimals": 18
+    }
    },
    "weth_net": {
     "n": 26,

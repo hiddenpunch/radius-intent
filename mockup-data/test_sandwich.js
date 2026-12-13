@@ -1,10 +1,11 @@
-/* Offline regression for #/sandwich (72-sandwich.js): pure helpers and render with the actual sandwich.json. */
+/* Offline regression for #/sandwich (72-sandwich.js): pure helpers and render with the actual sandwich.json.
+   The per-candidate order graph reuses 77-review-sandwich.js rsSeqHtml and 05-flow-graph.js (loaded too). */
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const sandwich = JSON.parse(fs.readFileSync(path.join(__dirname, 'sandwich.json'), 'utf8'));
-const source = fs.readFileSync(path.join(__dirname, 'app/js/72-sandwich.js'), 'utf8');
+const source = ['05-flow-graph.js', '72-sandwich.js', '77-review-sandwich.js'].map(f => fs.readFileSync(path.join(__dirname, 'app/js', f), 'utf8')).join('\n');
 const main = { innerHTML: '' };
 const ctx = { D: { sandwich }, document: {}, esc: s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`),
   short: s => s.slice(0, 6) + '…' + s.slice(-4), scanTx: s => `https://basescan.org/tx/${s}`, nf: v => Number(v).toLocaleString('ko-KR'),
@@ -118,4 +119,20 @@ assert(!/0x[0-9a-fA-F]{40}(?![0-9a-fA-F])/.test(html));
 assert(run("swValidatedHtml({blocks: 1, validated_check: {transactions: 2, roles: {backrun_arbitrage: 1, new_role: 1}}})").includes('백런 아비트라지'));
 assert(run("swValidatedHtml({blocks: 1, validated_check: {transactions: 2, roles: {new_role: 1}}})").includes('new_role'));
 assert(run('swValidatedHtml(undefined)').includes('확인하지 않았습니다'));
+// 후보마다 순서 그래프 (접힘): 앞 → 피해자 → 뒤, 공격자 줄은 주황, 토큰은 기호, 그래프마다 화살촉 id 가 다르다
+const eth = R.eth_1h, seqs = html.split('<details class="rules-d sw-seq"').slice(1);
+assert.equal(seqs.length, eth.cases.length);
+assert(t.includes(`이더리움 후보 ${eth.cases.length}건의 순서`));
+seqs.forEach((g, i) => {
+  const c = eth.cases[i];
+  assert(g.includes('<svg') && g.includes('앞 거래 · 공격자') && g.includes('뒤 거래 · 공격자') && g.includes('피해자 1'), i);
+  assert.equal((g.match(/>원문 ↗</g) || []).length, Math.min(c.legs.filter(l => l.role === 'victim').length, 3) + 2, i);
+  assert(g.includes(`etherscan.io/tx/${c.legs[0].tx}`), i);
+});
+const ids = [...html.matchAll(/<marker id="([^"]+)"/g)].map(m => m[1]);
+assert.equal(new Set(ids).size, ids.length);
+const known = eth.cases.filter(c => c.legs.every(l => (eth.tokens[l.token_in] || {}).decimals != null && (eth.tokens[l.token_out] || {}).decimals != null));
+assert(known.length >= 57);
+assert(seqs[eth.cases.indexOf(known[0])].includes(`>${eth.tokens[known[0].legs[0].token_in].symbol}<`));
+assert(!seqs[eth.cases.indexOf(known[0])].includes('원시 단위'));
 console.log('test_sandwich.js ok');

@@ -141,6 +141,41 @@ if not pathlib.Path(tpl_path).is_dir():
 for key, name in (("operatorGraph", "operator_graph.json"), ("patterns", "patterns.json")):
     p = pathlib.Path(__file__).resolve().parent / name
     data[key] = json.load(open(p, encoding="utf-8")) if p.exists() and pathlib.Path(tpl_path).is_dir() else None
+# 거래 흐름 그래프 (export_direct_flows.py 출력, 약 10MB). 페이지에 넣지 않고 <출력 폴더>/flows/ 에 주소별(a/<주소>.json)·
+# 상태별 쪽(ev/<상태>-<쪽>.json) 파일로 나눈다. 화면은 열 때 불러오고, 페이지에는 개수와 쪽 수만 싣는다.
+FLOW_PAGE = 40
+FLOW_LISTS = ("arbitrage_validated", "hold", "not_arbitrage")
+def flow_tokens(rows, table):
+    """줄들이 쓰는 토큰만 뽑은 토큰 표."""
+    used = set()
+    for r in rows:
+        f, c = r["f"] or {}, r["cycle"] or {}
+        used |= {s[k] for s in f.get("swaps", []) + c.get("legs", []) for k in ("token_in", "token_out")}
+        used |= {x.get("token") for x in f.get("transfers", []) + f.get("sender_net", []) + f.get("offledger", [])}
+        used.add(c.get("start_token"))
+    return {t: table[t] for t in sorted(used - {None}) if t in table}
+def write_flows(src, out_dir):
+    fl = json.load(open(src, encoding="utf-8"))
+    import shutil
+    shutil.rmtree(out_dir, ignore_errors=True)
+    (out_dir / "a").mkdir(parents=True); (out_dir / "ev").mkdir()
+    dump = lambda p, o: p.write_text(json.dumps(o, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    for addr, x in fl["addresses"].items():
+        dump(out_dir / "a" / f"{addr}.json", dict(tokens=flow_tokens(x["rows"], fl["tokens"]), rows=x["rows"], hidden=x["hidden"]))
+    lists = {}
+    for st in FLOW_LISTS:  # 그릴 것이 있는 줄만, 최근 블록부터
+        rows = sorted((dict(r, a=a) for a, x in fl["addresses"].items() for r in x["rows"] if r["verdict"] == st and r["f"]),
+                      key=lambda r: (-r["block"], r["tx"]))
+        pages = [rows[k:k + FLOW_PAGE] for k in range(0, len(rows), FLOW_PAGE)]
+        for k, p in enumerate(pages):
+            dump(out_dir / "ev" / f"{st}-{k}.json", dict(tokens=flow_tokens(p, fl["tokens"]), rows=p))
+        lists[st] = dict(n=len(rows), pages=len(pages))
+    m = fl["meta"]
+    return dict(page=FLOW_PAGE, lists=lists, counts=m["counts"], verifier=m["verifier"], source_sha256=m["source_sha256"],
+                exported_at=m["exported_at"], tokens_seen=m["tokens_seen"], tokens_known=m["tokens_known"])
+flows_path = pathlib.Path(__file__).resolve().parent / "direct_flows.json"
+data["flows"] = (write_flows(flows_path, pathlib.Path(sys.argv[1]).resolve().parent / "flows")
+                 if flows_path.exists() and pathlib.Path(tpl_path).is_dir() else None)
 tpl = load_template(tpl_path)
 tpl = tpl.replace("/*__RULES__*/", open("rules.js", encoding="utf-8").read())
 out = tpl.replace("__DATA__", json.dumps(data, ensure_ascii=False, separators=(",",":")).replace("</", "<\\/"))

@@ -102,6 +102,7 @@ python3 mockup-data/export_screen_review.py     # 기본: deliverables-v10-direc
 
 ```bash
 python3 mockup-data/export_direct_evidence.py   # 2단계 다음에 실행 (screen_review.json 과 v6·v9 보고서를 함께 읽는다)
+python3 mockup-data/export_direct_flows.py      # 같은 random300_v3 결과의 거래별 흐름 그래프 (direct_flows.json). 원문 캐시만 읽는다
 ```
 
 `radius-data/direct_evidence/{random300_v3,known_arb5_v3,controls_v3}/results.json` 에서 뽑고, 비교용으로 이전 검증기 v2 결과(`{random300,known_arb5,controls}_v2/`)의 상태 개수를 `previous` 에 싣는다. 무작위 300개 주소는 주소별 상태 개수와

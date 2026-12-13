@@ -7,7 +7,8 @@ const vm = require('node:vm');
 const read = p => JSON.parse(fs.readFileSync(path.join(__dirname, p), 'utf8'));
 const screen = read('screen_review.json');
 const direct = read('direct_evidence.json');
-const source = fs.readFileSync(path.join(__dirname, 'app/js/67-screen.js'), 'utf8') + fs.readFileSync(path.join(__dirname, 'app/js/69-evidence.js'), 'utf8');
+const source = ['05-flow-graph.js', '67-screen.js', '69-evidence.js'].map(f => fs.readFileSync(path.join(__dirname, 'app/js', f), 'utf8')).join('\n');   // 05: 거래별 흐름 그래프
+const flowsData = read('direct_flows.json');
 const main = { innerHTML: '', textContent: '', addEventListener(ev, fn) { this.listener = fn; } };
 let replies = [], requests = [], timers = [];
 const ctx = { D: { screen, direct }, document: {}, esc: s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`),
@@ -44,6 +45,14 @@ const NEW = '0x' + '5a'.repeat(20);   // 300개에 없는 주소
   assert(main.innerHTML.includes(`tx:${ep.tx}`));
   assert(main.innerHTML.includes('LIVETOK'));             // 실시간 결과의 토큰 기호
   assert(main.innerHTML.includes(`#/live/${NEW}`));
+  assert(!main.innerHTML.includes('data-fg-src'));       // 흐름 자료가 없는 결과(예전 계산)는 그래프 자리 없음
+  // 흐름 그래프: 결과의 flows(live_screen.py)를 그 주소 자리에 두고 다시 받지 않는다. 검증 거래마다 펼치면 그래프
+  ctx.live2 = { ...live, flows: { tokens: {}, rows: flowsData.addresses[arb.address].rows, hidden: 0 } };
+  run('renderScreenAddr(row, live2)');
+  assert.equal((main.innerHTML.match(new RegExp(`data-fg-src="flows/a/${NEW}.json"`, 'g')) || []).length, live.direct.episodes.length);
+  const asked = requests.length, got = await run(`fgLoad('flows/a/${NEW}.json')`);
+  assert.equal(got.rows.length, flowsData.addresses[arb.address].rows.length);
+  assert.equal(requests.length, asked);
   // 저장된 300개 행은 그대로: 실시간 표시 없음
   ctx.a0 = arb;
   run('renderScreenAddr(a0)');

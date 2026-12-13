@@ -5,7 +5,7 @@
 기본 출력은 이 폴더의 sandwich.json. 재생성 순서는 docs/USER_MANUAL.md 3.7절.
 - 실행 4개(정답셋 구간·Base 1시간·이더리움 1시간·300개 주소의 검증 거래 블록)의 요약 수치와 판정기 상태 개수를 옮긴다.
 - 이더리움 후보 전부(상태·되판 구간 포함): 거래 해시는 전체(Etherscan 링크), 주소와 V4 풀 ID 는 앞 6자·끝 4자.
-  토큰 수량은 소수 자릿수로 환산한다. 손익(참고)은 가스 뺀 값, 공격자 묶음 밖으로 나간 ETH(블록 전후 잔액으로 잰 값)까지
+  토큰 수량은 소수 자릿수로 환산한다(순서 그래프용 legs 는 원시 수량, 토큰은 가린 주소와 실행별 tokens). 손익(참고)은 가스 뺀 값, 공격자 묶음 밖으로 나간 ETH(블록 전후 잔액으로 잰 값)까지
   뺀 값, 풀에 ETH 가 없어 당시 가격으로 ETH 로 바꾼 값(규칙 T)을 함께 싣는다.
 - Base: 거래 해시·주소를 싣지 않는다. 개수·비율과, 후보의 상태와 모양(순서 간격·추정 Flashblock 조각)만 싣는다.
 - 300개 주소의 검증된 아비트라지 거래: 샌드위치·백런 안에서 맡은 역할별 개수만 싣는다.
@@ -116,7 +116,25 @@ def case(t):
                 net_after_payout=num(m.get("net_after_payout_raw")),
                 profitable_after_payout=m.get("profitable_after_payout"), gain_eth=eth_profit(t),
                 steps=[leg(t["front"], meta, "front"), *[leg(v, meta, "victim") for v in t["victims"]],
-                       leg(t["back"], meta, "back")])
+                       leg(t["back"], meta, "back")],
+                # 순서 그래프(77-review-sandwich.js rsSeqHtml)용: 토큰은 가린 주소로, 수량은 원시 단위 (자릿수는 실행의 tokens)
+                legs=[seq_leg(t["front"], "front"), *[seq_leg(v, "victim") for v in t["victims"]], seq_leg(t["back"], "back")])
+
+
+def seq_leg(s, role):
+    return dict(role=role, tx=s["tx"], tx_index=s["tx_index"], token_in=mask(s["token_in"]), raw_in=str(s["amount_in"]),
+                token_out=mask(s["token_out"]), raw_out=str(s["amount_out"]))
+
+
+def case_tokens(candidates):
+    """후보들의 시작·상대 토큰 기호·자릿수 (가린 주소 키). 토큰을 모르는 후보(money 없음)는 넣지 않는다."""
+    out = {}
+    for t in candidates:
+        m = t["money"] or {}
+        for k in ("base", "other"):
+            if m.get(k + "_token") and m.get(k + "_token_meta"):
+                out[mask(m[k + "_token"])] = dict(symbol=m[k + "_token_meta"].get("symbol"), decimals=m[k + "_token_meta"].get("decimals"))
+    return dict(sorted(out.items()))
 
 
 def base_hit(t):
@@ -193,6 +211,7 @@ def export(root, reviews=None):
             cases = [case(t) for t in r["candidates"]]
             runs[name]["cases"] = cases
             runs[name]["case"] = pick_case(cases)
+            runs[name]["tokens"] = case_tokens(r["candidates"])
             weth = [c for c in cases if c["net"] is not None and c["base_symbol"] == "WETH"]
             nets = sorted(Decimal(c["net"]) for c in weth)
             paid = [c for c in weth if c["net_after_payout"] is not None]
