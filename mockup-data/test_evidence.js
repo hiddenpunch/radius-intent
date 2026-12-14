@@ -55,9 +55,9 @@ assert(run('deEvalHtml(null)').includes('예비 라벨 작업 중'));
 const ansEval = read('answer_set_eval.json');
 ctx.ev = ansEval;
 const eh = run('deEvalHtml(ev)'), et = eh.replace(/<[^>]+>/g, '');
-assert(et.includes('예비 라벨, 사람 확인 전') && et.includes('사람 라벨 아님') && et.includes(`정답셋 ${ansEval.n}건`));
+assert(et.includes('예비 라벨, 사람 확인 전') && et.includes('사람 라벨 아님') && et.includes(`예비 라벨 표본 ${ansEval.n}건`));
 assert(et.includes('예비 라벨 일치(통과 중)') && et.includes('예비 라벨도 아비트라지인 비율') && et.includes('성능이 아니라 AI 라벨과의 일치') && et.includes('150/150 · 100%') && et.includes('95% 구간 97.5% ~ 100%'));
-assert(et.includes('46/71 · 64.8%') && et.includes('보류 비율48.4%') && et.includes('판정 정확도') && et.includes('95/95'));
+assert(et.includes('46/71 · 64.8%') && et.includes('보류 비율48.4%') && et.includes('예비 라벨과 일치') && et.includes('95/95'));
 assert(et.includes('S1') && et.includes('S2') && et.includes('검증기 보류'));
 // 혼동표: S1 아비트라지 행은 검증 46 · 보류 24 · 아님 0, 아비트라지 아님 행은 보류 38 · 아님 41 (lp_redemption 라벨 포함)
 const row = (name) => (eh.match(new RegExp(`<tr><td>[^<]*</td><td>${name}</td>(?:<td class="num"[^>]*>[^<]*</td>){3}</tr>`, 'g')) || []).map(r => r.replace(/<[^>]+>/g, ' ').trim().split(/\s+/).slice(-3).join(' '));
@@ -87,7 +87,7 @@ assert(t.includes('단계가 바뀐 주소 33개') && t.includes('지금(v10, �
 assert(t.includes('검증기 v2 → v3') && t.includes('aerodrome_pool_fee') && t.includes('no_cycle_non_market_events') && t.includes('보류 v2 → v3'));
 assert(t.includes('521 → 639') && t.includes('4,633 → 2,063') && t.includes('8,097 → 10,549') && t.includes('315 → 142'));
 assert(t.includes('검증기 v1 → v2') && t.includes('eth_weth_one_asset') && t.includes('shared_helper_not_subject'));
-assert(t.includes('검증기 v2 판단의 대조') && t.includes('정답셋(예비 라벨)으로는 검증기 v3 를 아직 다시 재지 않았습니다'));
+assert(t.includes('검증기 v2 판단의 대조') && t.includes('예비 라벨 표본으로는 검증기 v3 를 아직 다시 재지 않았습니다'));
 assert(!t.includes('라벨 있는 전체'));  // 정답셋 평가가 없으면 (a)/(b) 표도 없다
 // 가린 주소만 보인다: 대조군·알려진 5개의 전체 주소(42자)는 화면에 없다
 for (const run_ of Object.values(direct.runs)) for (const tg of run_.targets) assert(/0x[0-9a-f]{4}…[0-9a-f]{4}/.test(tg.label));

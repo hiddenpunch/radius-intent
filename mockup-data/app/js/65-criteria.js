@@ -21,7 +21,7 @@ function qty(v, unit) {
 const KINDS = { atomic_candidate: 'Atomic 후보', cross_chain_seed: '체인 간 후보', multi_swap_comparison: '일반 매매 비교 (단방향 분할)' };
 const STATUS = { hold: '판단 보류', arbitrage_candidate: '아비트라지 후보', criteria_not_met: '기준 미충족' };
 const RULE = { met: '수치 조건 충족', not_met: '수치 조건 미충족', pending: '수치 조건 검증 대기' };
-const SCOPE = { atomic_candidate: '멘토가 Atomic 구조 확인 · 순수익·전략 검증 대기', cross_chain_seed: '수익원 분해 계산 완료', multi_swap_comparison: '해석한 스왑은 한 방향 · 일반 매매 정답 미확정' };
+const SCOPE = { atomic_candidate: '멘토가 Atomic 구조 확인 · 순수익·전략 검증 대기', cross_chain_seed: '수익원 분해 계산 완료', multi_swap_comparison: '해석한 스왑은 한 방향 · 일반 매매 여부 미확정' };
 const caseName = c => c.kind === 'cross_chain_seed' ? 'POKT · Ethereum 매수 → Base 매도' : `${c.kind === 'atomic_candidate' ? 'Atomic' : '비교'} · ${short(c.hashes[0])}`;
 const CHK = {
   link_window: ['연결 시간창', '매수·매도를 한 에피소드로 묶는 범위'],
@@ -112,7 +112,7 @@ function observations(c) {
       for (const [role, label] of [['xpokt', 'xPOKT 구현'], ['adapter', '브리지 어댑터 구현']]) {
         const entries = history.snapshots.filter(r => r.role === role && r.status === 'observed');
         const impls = [...new Set(entries.map(r => r.implementation))];
-        out.push([label, `${impls.map(a => `<span class="mono">${esc(a)}</span>`).join('<br>') || '검증 대기'}<br><span class="muted">${history.runtime_equal_at_observed_blocks[role] ? '조회한 블록·양 체인에서 구현 런타임 코드 일치' : '구현 코드 일치 미확인'} · 구현 소스 감사는 별도</span>`]);
+        out.push([label, `${impls.map(a => `<span class="mono" style="overflow-wrap:anywhere">${esc(a)}</span>`).join('<br>') || '검증 대기'}<br><span class="muted">${history.runtime_equal_at_observed_blocks[role] ? '조회한 블록·양 체인에서 구현 런타임 코드 일치' : '구현 코드 일치 미확인'} · 구현 소스 감사는 별도</span>`]);
       }
     }
     out.push(['동일 자산 관계', `${stateFlag(v.same_asset === true ? 'pass' : 'pending')} WPOKT ↔ Ethereum POKT ↔ Base POKT`]);
@@ -212,10 +212,10 @@ function renderCriteriaCase(c) {
         ['시장 간 가격차 성분', pnl(c, 'price_gap_pnl')], ['시간 경과 성분', pnl(c, 'time_pnl')], ['실행 성분 (가격 충격 등)', pnl(c, 'execution_pnl')], ['합계', pnl(c, 'gross_pnl')],
         ['미대응 매수 / 매도', `${qty(m.unmatched_buy_quantity, c.quantity_unit)} / ${qty(m.unmatched_sell_quantity, c.quantity_unit)}`]])}</div></section>
       <section class="pn"><div class="pn-h"><h3>관측·계산 근거</h3><p>체인 데이터에서 읽거나 계산한 값 · 외부 검토는 출처 표시</p></div><div class="pn-b">${kvRows(observations(c))}</div></section>
-      <section class="pn"><div class="pn-h"><h3>추정·제약 · 남은 검증</h3><p>판단 보류 사유</p></div><div class="pn-b"><ul style="margin:0;padding-left:18px;font-size:13px;color:var(--ink2);line-height:1.7">${c.limitations.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div></section>
+      <section class="pn"><div class="pn-h"><h3>추정·제약 · 남은 검증</h3><p>판단 보류 사유</p></div><div class="pn-b"><ul style="margin:0;padding-left:18px;font-size:13px;color:var(--ink2);line-height:1.7">${c.limitations.map(x => `<li>${esc(x.replace('일반 매매 정답은', '일반 매매 여부는'))}</li>`).join('')}</ul></div></section>
     </div>
   </div>
-  <p class="note">출처: <span class="mono">data-pipeline/criteria_case_results.json</span> (${esc(CR.criteria_version)}). ${esc(CR.note)} <a href="#/criteria">사례 목록 →</a>${typeof vfRelated !== 'undefined' && vfRelated(c.case_id).length ? ` · <a href="#/verify/${esc(c.case_id)}">이 사례의 검증 ${vfRelated(c.case_id).length}건 (기대값 ↔ 출력) →</a>` : ''}</p>`;
+  <p class="note">출처: <span class="mono">data-pipeline/criteria_case_results.json</span> (${esc(CR.criteria_version)}). ${esc(CR.note.replace('정답 라벨', '확정 라벨'))} <a href="#/criteria">사례 목록 →</a>${typeof vfRelated !== 'undefined' && vfRelated(c.case_id).length ? ` · <a href="#/verify/${esc(c.case_id)}">이 사례의 검증 ${vfRelated(c.case_id).length}건 (기대값 ↔ 출력) →</a>` : ''}</p>`;
 }
 
 function renderCriteriaList(ai, bi) {
@@ -224,7 +224,7 @@ function renderCriteriaList(ai, bi) {
   const A = CASES[ai] || CASES.find(c => c.kind === 'cross_chain_seed'), B = CASES[bi] || CASES.find(c => c.kind === 'multi_swap_comparison');
   const opt = sel => CASES.map(c => `<option value="${c.i}"${c === sel ? ' selected' : ''}>${esc(caseName(c))}</option>`).join('');
   const row = (label, f) => `<tr><td class="nm" style="white-space:nowrap">${label}</td><td>${f(A)}</td><td>${f(B)}</td></tr>`;
-  $('#main').innerHTML = `<div class="ahead"><div class="aid"><span class="dotic" style="width:48px;height:48px;border-radius:12px;font-size:20px;background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)">${icGrid}</span><div><h1>판정 사례</h1><div class="sub">사례 ${CASES.length}건에 같은 판정 기준 v2를 적용한 결과 · 정답 라벨이 아니라 검토용</div></div></div></div>
+  $('#main').innerHTML = `<div class="ahead"><div class="aid"><span class="dotic" style="width:48px;height:48px;border-radius:12px;font-size:20px;background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)">${icGrid}</span><div><h1>판정 사례</h1><div class="sub">사례 ${CASES.length}건에 같은 판정 기준 v2를 적용한 결과 · 확정 라벨이 아니라 검토용</div></div></div></div>
   <section class="pn" style="margin-top:20px"><div class="xscroll"><table class="cmp"><thead><tr><th>사례</th><th>최종</th>${keys.map(k => `<th style="text-align:center" title="${esc(CHK[k][0])}">${CHK_SH[k]}</th>`).join('')}</tr></thead><tbody>
   ${CASES.map(c => `<tr><td><a class="who" href="#/criteria/${c.i}"><span class="dotic" style="width:28px;height:28px">${icTx}</span><div><b>${esc(caseName(c))}</b><span>${KINDS[c.kind]}</span></div></a></td><td>${statusTag(c)}<div class="v">${ruleLabel(c)}</div>${evidenceSummary(c) ? `<div class="v">${esc(evidenceSummary(c))}</div>` : ''}</td>${keys.map(k => `<td class="c" data-tip="${esc(CHK[k][0])}\n${esc(STATE[chkState(c, k)][0])}">${stateFlag(chkState(c, k)).replace(/>[^<]*</, '>' + { pass: '●', fail: '✕', pending: '?', na: '–' }[chkState(c, k)] + '<')}</td>`).join('')}</tr>`).join('')}
   </tbody></table></div></section>
@@ -245,7 +245,7 @@ function renderCriteriaList(ai, bi) {
     ${row('보류 사유', c => `<span class="v">${holdReasons(c).map(r => r.text).join('<br>') || '없음'}</span>`)}
     ${row('다음에 확인할 것', c => `<span class="v">${nextSteps(c).map(esc).join('<br>') || '없음'}</span>`)}
     ${row('최종', c => `${statusTag(c)} <a href="#/criteria/${c.i}">상세 →</a>`)}
-    ${row('남은 검증', c => `<span class="v">${c.limitations.slice(0, 3).map(esc).join('<br>')}</span>`)}
+    ${row('남은 검증', c => `<span class="v">${c.limitations.slice(0, 3).map(x => esc(x.replace('일반 매매 정답은', '일반 매매 여부는'))).join('<br>')}</span>`)}
   </tbody></table></div></div></section>`;
   const go = () => { location.hash = `/criteria/vs/${$('#cmp-a').value}/${$('#cmp-b').value}`; route.keepScroll = true; };
   $('#cmp-a').addEventListener('change', go); $('#cmp-b').addEventListener('change', go);

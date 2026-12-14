@@ -48,7 +48,7 @@ function renderAddr(p, openRule) {
 
   <section class="sec" id="s-why">${secHead('판정 근거', `${ev.length}개`)}
     <ol class="ev2">${ev.map((e, i) => `<li class="${e.rule ? 'has' : ''}${e.rule && e.rule === open ? ' open' : ''}" data-rule="${e.rule || ''}"><div class="evh"><span class="k k-${e.k}">${KIND[e.k]}</span><span class="t">${e.t}${e.src ? `<span class="src">${esc(e.src)}</span>` : ''}</span>${e.rule ? '<span class="tg">상세</span>' : ''}</div><div class="viz"></div></li>`).join('')}</ol>
-    <div class="llm"><div class="h"><span>요약</span><span class="todo">LLM 생성 예정</span></div><p>${fill(p)}</p></div>
+    <div class="llm"><div class="h"><span>요약</span></div><p>${fill(p)}</p></div>
     <details class="rules-d"><summary>규칙별 결과 보기</summary><table class="rules">${RK.map(k => `<tr class="${R[k].hit ? 'hit' : ''}"><td><span class="st${R[k].hit ? ' on' + (p.id === 'poison' && k === 'fixed' ? ' risk' : '') : ''}"></span></td><td><span class="nm">${RULES[k].nm}</span><br><span class="th">${RULES[k].th}</span></td><td class="val">${RULES[k].val(R)}</td></tr>`).join('')}</table></details>
   </section>
 

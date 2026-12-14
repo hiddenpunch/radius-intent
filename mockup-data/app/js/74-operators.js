@@ -143,7 +143,7 @@ function renderOperators() {
     <li>추정 관계는 공용 서비스(게임·브리지·거래소)를 함께 쓴 결과일 수 있습니다. 운영자 판단에 쓰지 않습니다.</li>
     <li>첫 ETH 는 금액이 0보다 크면 셉니다. 아주 적은 금액(먼지 송금)도 첫 자금원이 되어, 같은 자금원 묶음 일부는 먼지 송금만으로 생겼습니다.</li>
     <li>자금 흐름 '여러 곳에서 모음'은 받은 상대 수로만 정합니다. 풀·에어드롭처럼 여러 주소에 보내는 공용 상대가 섞여 있어 자금을 한곳에 모은다는 뜻이 아닐 수 있습니다.</li>
-    <li>이상 점수는 무작위 300개 기준으로 드문 행동이라는 뜻이고, 위험·불법·아비트라지 판정이 아닙니다. 정답 라벨로 보정하지 않았습니다.</li>
+    <li>이상 점수는 무작위 300개 기준으로 드문 행동이라는 뜻이고, 위험·불법·아비트라지 판정이 아닙니다. 확정 라벨로 보정하지 않았습니다.</li>
     <li>GNN 은 이번 범위에서 하지 않았습니다. 온톨로지는 이 그래프의 스키마 정의(<span class="mono">data-pipeline/ontology.json</span>)까지입니다.</li></ul></div></section>
   <p class="note">출처: <span class="mono">mockup-data/operator_graph.json</span> (${esc(OP_GRAPH.version)} · 생성 ${esc((m.generated_at || '').slice(0, 19))} · 고정 블록 ${nf(m.to_block || 0)} · 수집 때 새 RPC 요청 ${nf(m.collection_requests || 0)}건 · 이번 실행 ${nf(req.new || 0)}건)${OP_PAT ? ` · <span class="mono">mockup-data/patterns.json</span> (${esc(OP_PAT.version)})` : ''} · 전체 결과는 레포 밖 <span class="mono">radius-data/operator/</span></p>`;
 }
@@ -164,7 +164,7 @@ function opPatternsHtml(P2, S, top, others) {
   <section class="pn" style="margin-top:16px;overflow:hidden"><div class="pn-h" style="padding-bottom:10px"><h3>기업 제공 봇 · 대조군은 어디쯤인가</h3><p>무작위 300개 점수 중 몇 %보다 높은지 · 주소는 가림</p></div>
     <div class="xscroll"><table class="tbl"><thead><tr><th>주소 (가림)</th><th>집단</th><th style="text-align:right">이상 점수</th><th style="text-align:right">300개 대비</th><th>이유</th><th style="text-align:right">경로 재사용</th></tr></thead><tbody>
     ${others.map(r => `<tr><td class="mono" style="font-size:12.5px">${esc(r.id)}</td><td>${esc(OP_GROUP[r.group] || r.group)}</td><td class="num" style="text-align:right">${r.score == null ? '-' : r.score.toFixed(2)}${r.flagged ? ' <span class="flag o">이상</span>' : ''}</td><td class="num" style="text-align:right">${r.percentile == null ? '-' : `상위 ${pct(1 - r.percentile)}`}</td><td style="font-size:12.5px">${opReasons(r)}</td><td class="num" style="text-align:right">${r.f.path_reuse == null ? '<span class="muted">경로 없음</span>' : `${pct(r.f.path_reuse)} <span class="muted">(${nf(r.path.with_path)}건)</span>`}</td></tr>`).join('')}</tbody></table></div>
-    <p class="note" style="padding:0 18px 14px">대조군 8개는 무작위 300개에서 고른 주소라 기준 집단에도 들어 있습니다. 기업 제공 5개는 정답 양성 예시이지만 표본이 5개뿐이라 이 점수로 봇을 가려낼 수 있다고 말할 수 없습니다.</p></section>`;
+    <p class="note" style="padding:0 18px 14px">대조군 8개는 무작위 300개에서 고른 주소라 기준 집단에도 들어 있습니다. 기업 제공 5개는 알려진 양성 예시이지만 표본이 5개뿐이라 이 점수로 봇을 가려낼 수 있다고 말할 수 없습니다.</p></section>`;
 }
 
 /* 주소 상세(67-screen.js renderScreenAddr)의 '행동 패턴' 구역. 대조군 8개는 가린 주소로 찾는다. */
@@ -175,7 +175,7 @@ function opPatternSection(addr) {
   const inC = (OP_GRAPH && OP_GRAPH.clusters || []).filter(c => c.members.some(n => n.id === r.id));
   const inI = (OP_GRAPH && OP_GRAPH.inferred || []).filter(g => g.members.some(n => n.id === r.id));
   const f = r.f, p = r.path || {};
-  return `<section class="pn" style="margin-top:16px"><div class="pn-h"><h3>행동 패턴</h3><p>무작위 300개 기준 · 이상 = 드문 행동, 위험 판정 아님</p></div><div class="pn-b">${srKv([
+  return `<section class="pn" style="margin-top:16px"><div class="pn-h"><h3>행동 패턴</h3><p>300개 기준 · 위험 판정 아님</p></div><div class="pn-b">${srKv([
     ['이상 점수', `<b>${r.score == null ? '-' : r.score.toFixed(2)}</b> · 300개 중 ${nf(r.rank)}위${r.flagged ? ' <span class="flag o">이상</span>' : ''}${r.reasons.length ? `<br><span style="font-size:12.5px">${opReasons(r)}</span>` : ''}`],
     ['반복 경로', p.with_path ? `검증 거래 ${nf(p.episodes)}건 중 스왑 경로 ${nf(p.with_path)}건 · 서로 다른 경로 ${nf(p.distinct)}개 · 재사용 <b>${pct(f.path_reuse)}</b> · 가장 많이 쓴 경로 ${pct(p.top_share)}${r.path.top_path ? `<br><span class="muted" style="font-size:12px">풀 ${r.path.top_path.map(x => opAddr(x)).join(' → ')}</span>` : ''}` : `<span class="muted">스왑이 있는 검증 거래 없음 (검사 ${nf(p.episodes || 0)}건)</span>`],
     ['자금 흐름 모양', `<b>${esc(OP_FLOW[r.flow.shape] || r.flow.shape)}</b> <span class="muted">· ${esc(OP_FLOW_TEXT[r.flow.shape] || '')}</span>`],

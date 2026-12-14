@@ -16,8 +16,8 @@ const LQ_GATE_TEXT = {
 };
 const LQ_PROTOCOL = { aave_v3: 'Aave V3 계열', compound_v2: 'Compound V2 계열', morpho_blue: 'Morpho Blue' };
 const LQ_RUNS = [['known_arb5', '알려진 5개', '비공개 주소 · 가림'], ['controls', '대조군', '비공개 주소 · 가림'],
-  ['random300', '무작위 300개', '주소당 최근 거래 최대 50건'], ['answer_set', '정답셋', '예비 라벨 거래']];
-const LQ_SET = { answer_set: '정답셋 1차 (184건)', r300_validated: '무작위 300 · 검증 표본', r300_other: '무작위 300 · 나머지 표본', blind_v2: '정답셋 2차 (blind_v2)' };
+  ['random300', '무작위 300개', '주소당 최근 거래 최대 50건'], ['answer_set', '예비 라벨 표본', '예비 라벨 거래']];
+const LQ_SET = { answer_set: '예비 라벨 표본 1차 (184건)', r300_validated: '무작위 300 · 검증 표본', r300_other: '무작위 300 · 나머지 표본', blind_v2: '예비 라벨 표본 2차 (blind_v2)' };
 const LQ_TRADE = { met: '확인', not_met: '기준 미달', insufficient_observation: '매도 관측 부족' };
 const lqMiss = '<span class="muted">미관측</span>';
 const lqEth = v => v == null ? lqMiss : `${esc(v)} ETH`;
@@ -61,10 +61,10 @@ function lqEpisodeHtml(e, open) {
 // 주소 상세 화면의 '청산 근거' 구역. x 를 주면(실시간 판정) 저장된 결과 대신 그 값을 쓴다. 청산 거래가 없으면 그리지 않는다
 function lqAddressSection(addr, x = LQ && LQ.addresses[String(addr).toLowerCase()]) {
   if (!x || !x.transactions) return '';
-  return `<section class="pn" style="margin-top:16px"><div class="pn-h"><h3>청산 근거</h3><p>청산 판정기 · 청산 이벤트가 있는 거래 한 건씩 7개 근거 확인</p></div><div class="pn-b">
+  return `<section class="pn" style="margin-top:16px"><div class="pn-h"><h3>청산 근거</h3><p>청산 판정기</p></div><div class="pn-b">
     <p style="margin:0 0 8px;font-size:13.5px">검사한 거래 중 청산 이벤트가 있는 거래 ${nf(x.transactions)}건 · ${lqCounts(x.counts)}</p>
     ${x.episodes.map((e, i) => lqEpisodeHtml(e, i === 0)).join('')}
-    <p class="note">청산 검증은 판정기 기준으로 7개 근거를 모두 확인했다는 뜻입니다(검토용이며 정답 라벨이 아닙니다). 이 주소가 청산 봇인지는 위 판정 단계(검증된 독립 청산 2건 이상 + 점수)로 따로 봅니다. <a href="#/liquidation">청산 판정기 설명과 결과 →</a></p></div></section>`;
+    <p class="note"><a href="#/liquidation">청산 판정기 설명과 결과 →</a></p></div></section>`;
 }
 
 function renderLiquidation() {
@@ -74,12 +74,12 @@ function renderLiquidation() {
   const runRow = ([k, label, sub]) => { const r = LQ.runs[k]; return `<tr><td><b>${label}</b><div class="muted" style="font-size:11.5px">${sub}</div></td><td class="num" style="text-align:right">${nf(r.scanned)}</td><td class="num" style="text-align:right">${nf(r.transactions)}</td>${LQ_STATUS_ORDER.map(s => `<td class="num" style="text-align:right">${nf(r.counts[s])}</td>`).join('')}</tr>`; };
   const states = ['met', 'not_met', 'pending', 'alternative_observed'];
   $('#main').innerHTML = `<div class="ahead"><div class="aid"><span class="dotic" style="width:48px;height:48px;border-radius:12px;font-size:20px;background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)">${icGrid}</span><div><h1>청산 판정기</h1><div class="sub">청산 이벤트가 있는 거래가 보너스로 수익을 낸 청산인지 거래 한 건씩 확인합니다</div></div></div><div><span class="tag pending">저장된 결과 조회 · 새 분석 아님</span></div></div>
-  <p class="note">판정기 <span class="mono">${esc(m.version)}</span> · 결과 생성 ${esc(m.generated_at)} · 직접 근거 검증기가 '청산'으로만 표시하던 거래를 다시 봅니다. 판정은 정답 라벨이 아니라 검토용입니다.</p>
+  <p class="note">판정기 <span class="mono">${esc(m.version)}</span> · 결과 생성 ${esc(m.generated_at)} · 직접 근거 검증기가 '청산'으로만 표시하던 거래를 다시 봅니다. 판정은 확정 라벨이 아니라 검토용입니다.</p>
   <section class="pn" style="margin-top:16px"><div class="pn-h"><h3>무엇을 확인하나</h3><p>7개 근거를 모두 채워야 '청산 검증'입니다. 확인하지 못한 근거는 '확인 대기'로 남기고 보류합니다.</p></div><div class="pn-b"><table class="rules">${m.gates.map((g, i) => `<tr style="cursor:default"><td style="width:32px;padding-top:8px"><b>${i + 1}</b></td><td><div class="nm">${LQ_GATE_NAME[g]}</div><div class="th">${LQ_GATE_TEXT[g]}</div></td></tr>`).join('')}</table>
     <p class="note">상태는 네 가지입니다. ${LQ_STATUS_ORDER.map(s => `<b>${LQ_STATUS[s]}</b>`).join(' · ')}. 순수익 없음은 자금 흐름을 다 맞췄는데 가스를 빼면 남지 않는 거래, 청산자 아님은 청산자가 이 거래의 주체가 아닌 거래입니다. 지원 프로토콜: ${Object.values(LQ_PROTOCOL).map(esc).join(' · ')}. 가격은 각 프로토콜 오라클의 직전 블록 값입니다.</p>
     <details class="rules-d"><summary>규칙 ${Object.keys(m.rules).length}개 (이름과 뜻)</summary><table class="rules">${Object.entries(m.rules).map(([k, v]) => `<tr style="cursor:default"><td style="width:220px" class="mono">${esc(k)}</td><td class="th">${esc(v)}</td></tr>`).join('')}</table></details></div></section>
   <section class="pn" style="margin-top:16px;overflow:hidden"><div class="pn-h" style="padding-bottom:10px"><h3>검사 결과</h3><p>검사한 거래 중 청산 이벤트가 있는 거래만 판정</p></div><div class="xscroll"><table class="tbl"><thead><tr><th>대상</th><th style="text-align:right">검사 거래</th><th style="text-align:right">청산 거래</th>${LQ_STATUS_ORDER.map(s => `<th style="text-align:right">${LQ_STATUS[s]}</th>`).join('')}</tr></thead><tbody>${LQ_RUNS.map(runRow).join('')}</tbody></table></div>
-    <div class="pn-b"><p class="note" style="margin:0">알려진 5개의 청산 거래 ${nf(kn.transactions)}건: 보너스 합계 ${lqEth(kn.bonus_eth)} (산정 ${nf(kn.bonus_valued)}건) · 검증된 거래의 가스 뺀 순수익 합계 ${lqEth(kn.validated_net_eth)} · 가스 합계 ${lqEth(kn.gas_eth)}. 무작위 300개·대조군·정답셋에는 청산 이벤트가 있는 거래가 없었습니다. 그래서 이 판정기의 결과는 지금은 알려진 5개에서만 나옵니다.</p></div></section>
+    <div class="pn-b"><p class="note" style="margin:0">알려진 5개의 청산 거래 ${nf(kn.transactions)}건: 보너스 합계 ${lqEth(kn.bonus_eth)} (산정 ${nf(kn.bonus_valued)}건) · 검증된 거래의 가스 뺀 순수익 합계 ${lqEth(kn.validated_net_eth)} · 가스 합계 ${lqEth(kn.gas_eth)}. 무작위 300개·대조군·예비 라벨 표본에는 청산 이벤트가 있는 거래가 없었습니다. 그래서 이 판정기의 결과는 지금은 알려진 5개에서만 나옵니다.</p></div></section>
   <div class="cols half" style="margin-top:16px">
     <section class="pn" style="overflow:hidden"><div class="pn-h" style="padding-bottom:10px"><h3>근거별 상태 · 알려진 5개</h3><p>청산 거래 ${nf(kn.transactions)}건</p></div><div class="xscroll"><table class="tbl"><thead><tr><th>근거</th>${states.map(s => `<th style="text-align:right">${gateSt(s)}</th>`).join('')}</tr></thead><tbody>${m.gates.map(g => `<tr><td>${LQ_GATE_NAME[g]}</td>${states.map(s => `<td class="num" style="text-align:right">${nf((kn.gate_status[g] || {})[s] || 0)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></section>
     <section class="pn" style="overflow:hidden"><div class="pn-h" style="padding-bottom:10px"><h3>송신 EOA별 · 알려진 5개</h3><p>주소는 0x 다음 4자·끝 4자만 (0x1234…abcd)</p></div><div class="xscroll"><table class="tbl"><thead><tr><th>EOA</th><th style="text-align:right">청산 거래</th>${LQ_STATUS_ORDER.map(s => `<th style="text-align:right">${LQ_STATUS[s]}</th>`).join('')}</tr></thead><tbody>${kn.by_eoa.map(b => `<tr><td class="mono" style="font-size:12px">${esc(b.eoa)}</td><td class="num" style="text-align:right">${nf(b.transactions)}</td>${LQ_STATUS_ORDER.map(s => `<td class="num" style="text-align:right">${nf(b.counts[s])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>

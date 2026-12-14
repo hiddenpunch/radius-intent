@@ -26,7 +26,7 @@ run('renderCalibration()');
 const t = text(), r = calib.repro, c = calib.calibration;
 // 검사 수와 허점 목록은 JSON 값 그대로
 assert(t.includes(`검사 ${Number(r.total).toLocaleString('ko-KR')}개 중 ${Number(r.passed).toLocaleString('ko-KR')}개 통과`));
-for (const h of r.holes) assert(t.includes(h.title) && t.includes(`${h.passed}/${h.checks}`));
+for (const h of r.holes) assert(t.includes(h.title.replace(/정답셋/g, '예비 라벨 표본')) && t.includes(`${h.passed}/${h.checks}`));
 // 독립 재계산과 원래 함수 재실행을 나눠 적는다 (전체가 독립 재계산인 것처럼 쓰지 않음)
 assert.equal(r.independent.checks + r.reused.checks, r.total);
 assert.deepEqual(r.reused.categories, ['report']);

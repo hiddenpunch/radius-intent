@@ -46,7 +46,7 @@ const NEXT = { automation_suspect: '점수 구성과 반복 거래를 확인하�
   insufficient: '관측 기간·수집 범위와 근거 항목을 확인한다. 정상 주소로 단정하지 않는다.',
   pending_data: '표시된 보류 사유(예: 매도 후 ETH 수령 미관측)를 추가 확인한다.',
   arbitrage_episode: '아래 거래 근거의 검증된 거래를 BaseScan에서 확인한다. 봇인지는 아직 판단하지 않는다.',
-  arbitrage_strong: '아래 거래 근거의 검증된 거래를 BaseScan에서 확인한다. 정답 라벨은 사람이 붙여야 한다.' };
+  arbitrage_strong: '아래 거래 근거의 검증된 거래를 BaseScan에서 확인한다. 확정 라벨은 사람이 붙여야 한다.' };
 const STEP = { arbitrage_strong: 1, arbitrage_episode: 1, pending_data: 2, automation_suspect: 3, insufficient: 4 };
 ctx.list = screen.addresses;
 screen.addresses.forEach((a, i) => {
@@ -55,7 +55,9 @@ screen.addresses.forEach((a, i) => {
   assert(!h.includes('undefined') && !h.includes('NaN'), a.address);
   assert(h.includes(a.address));
   assert(h.includes(`<span class="tag">${ctx.esc(({ arbitrage_strong: '아비트라지 정황 강함', arbitrage_episode: '아비트라지 에피소드 근거' })[a.group] || '')}`) || !a.group.startsWith('arbitrage'), a.address);
-  assert(s.includes(`${a.label} · 점수 합계 ${+a.score}점`), a.address);
+  // 한 줄 결론은 단계 라벨로 시작하고, 점수 합계는 KPI 칸에 (예전 머리말 '라벨 · 점수 합계 N점'을 둘로 나눔)
+  assert(h.includes(`<p class="sr-concl"><b>${a.label}</b> · `), a.address);
+  assert(s.includes(`점수 합계${+a.score}점 / 기준 ${screen.score_threshold}점`), a.address);
   assert(s.includes(NEXT[a.group]), a.address);
   const c = a.components;
   for (const [nm, v] of [['활동', c.activity], ['집중', c.concentration], ['교대', c.alternating_trades]]) assert(s.includes(`${+v}점${nm}`), `${a.address} ${nm}`);

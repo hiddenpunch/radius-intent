@@ -39,12 +39,12 @@ const NEW = '0x' + '5a'.repeat(20);   // 300개에 없는 주소
   for (const s of ['실시간 판정 (저장된 300개와 같은 코드로 지금 계산)', '실시간으로 계산한 결과', '기준 블록 #53,300,000', '2026-11-12 08:00:01 UTC',
     '계산 시각 2026-11-12 17:03:04+09:00 KST', '걸린 시간 83.2초', 'Alchemy 요청 123건', '단계의 뜻은 저장된 300개 주소와 같습니다',
     `SHA-256 일치`, '검증기 최근 거래 최대 50건', '거래 근거', `이 주소의 최근 거래 ${live.direct.transactions}건을 검사했습니다 (주소당 최대 50건)`,
-    '실시간 계산', 'LLM 분석(기준선) 보기', row.label]) assert(t.includes(s), s);
+    '실시간 계산', row.label]) assert(t.includes(s), s);
   assert(!t.includes('저장된 검사 결과 조회'));
   assert(!t.includes('주의'));
   assert(main.innerHTML.includes(`tx:${ep.tx}`));
   assert(main.innerHTML.includes('LIVETOK'));             // 실시간 결과의 토큰 기호
-  assert(main.innerHTML.includes(`#/live/${NEW}`));
+  assert(!main.innerHTML.includes('#/live/'));            // 운영에서 막힌 LLM 분석 화면으로 보내지 않는다
   assert(!main.innerHTML.includes('data-fg-src'));       // 흐름 자료가 없는 결과(예전 계산)는 그래프 자리 없음
   // 흐름 그래프: 결과의 flows(live_screen.py)를 그 주소 자리에 두고 다시 받지 않는다. 검증 거래마다 펼치면 그래프
   ctx.live2 = { ...live, flows: { tokens: {}, rows: flowsData.addresses[arb.address].rows, hidden: 0 } };
