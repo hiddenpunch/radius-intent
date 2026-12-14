@@ -433,3 +433,16 @@ b { font-weight:650; }
   .tbl td, .tbl th { padding-inline:8px; }
   .tbl .fl { display:none; }
 }
+/* 주소 검사 결과 (67-screen.js): 한 줄 결론 · 점수 막대 · 접힌 설명 */
+.sr-concl { margin:12px 0 0; font-size:15px; line-height:1.5; color:var(--ink2); }
+.sr-concl b { color:var(--ink); }
+.sr-score { table-layout:fixed; }
+.sr-steps td { padding:8px 0; }
+.sr-steps td:first-child { padding-top:9px; }
+.sr-res { font-weight:400; font-size:12.5px; color:var(--ink3); }
+.sr-item { display:flex; align-items:center; gap:10px; }
+.sr-bar { flex:1 1 auto; max-width:160px; height:6px; border-radius:99px; background:var(--line2); overflow:hidden; }
+.sr-bar i { display:block; height:100%; background:var(--ink); border-radius:99px; }
+.sr-tap > .rules-d, .rules-d.sr-tap { margin-top:4px; padding:0; border:0; background:none; }
+.sr-tap > .rules-d > summary, .rules-d.sr-tap > summary { font-size:12px; font-weight:500; color:var(--ink3); }
+.sr-more > summary { font-size:13.5px; }

@@ -55,7 +55,9 @@ screen.addresses.forEach((a, i) => {
   assert(!h.includes('undefined') && !h.includes('NaN'), a.address);
   assert(h.includes(a.address));
   assert(h.includes(`<span class="tag">${ctx.esc(({ arbitrage_strong: '아비트라지 정황 강함', arbitrage_episode: '아비트라지 에피소드 근거' })[a.group] || '')}`) || !a.group.startsWith('arbitrage'), a.address);
-  assert(s.includes(`${a.label} · 점수 합계 ${+a.score}점`), a.address);
+  // 한 줄 결론은 단계 라벨로 시작하고, 점수 합계는 KPI 칸에 (예전 머리말 '라벨 · 점수 합계 N점'을 둘로 나눔)
+  assert(h.includes(`<p class="sr-concl"><b>${a.label}</b> · `), a.address);
+  assert(s.includes(`점수 합계${+a.score}점 / 기준 ${screen.score_threshold}점`), a.address);
   assert(s.includes(NEXT[a.group]), a.address);
   const c = a.components;
   for (const [nm, v] of [['활동', c.activity], ['집중', c.concentration], ['교대', c.alternating_trades]]) assert(s.includes(`${+v}점${nm}`), `${a.address} ${nm}`);

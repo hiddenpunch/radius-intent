@@ -175,7 +175,7 @@ function opPatternSection(addr) {
   const inC = (OP_GRAPH && OP_GRAPH.clusters || []).filter(c => c.members.some(n => n.id === r.id));
   const inI = (OP_GRAPH && OP_GRAPH.inferred || []).filter(g => g.members.some(n => n.id === r.id));
   const f = r.f, p = r.path || {};
-  return `<section class="pn" style="margin-top:16px"><div class="pn-h"><h3>행동 패턴</h3><p>무작위 300개 기준 · 이상 = 드문 행동, 위험 판정 아님</p></div><div class="pn-b">${srKv([
+  return `<section class="pn" style="margin-top:16px"><div class="pn-h"><h3>행동 패턴</h3><p>300개 기준 · 위험 판정 아님</p></div><div class="pn-b">${srKv([
     ['이상 점수', `<b>${r.score == null ? '-' : r.score.toFixed(2)}</b> · 300개 중 ${nf(r.rank)}위${r.flagged ? ' <span class="flag o">이상</span>' : ''}${r.reasons.length ? `<br><span style="font-size:12.5px">${opReasons(r)}</span>` : ''}`],
     ['반복 경로', p.with_path ? `검증 거래 ${nf(p.episodes)}건 중 스왑 경로 ${nf(p.with_path)}건 · 서로 다른 경로 ${nf(p.distinct)}개 · 재사용 <b>${pct(f.path_reuse)}</b> · 가장 많이 쓴 경로 ${pct(p.top_share)}${r.path.top_path ? `<br><span class="muted" style="font-size:12px">풀 ${r.path.top_path.map(x => opAddr(x)).join(' → ')}</span>` : ''}` : `<span class="muted">스왑이 있는 검증 거래 없음 (검사 ${nf(p.episodes || 0)}건)</span>`],
     ['자금 흐름 모양', `<b>${esc(OP_FLOW[r.flow.shape] || r.flow.shape)}</b> <span class="muted">· ${esc(OP_FLOW_TEXT[r.flow.shape] || '')}</span>`],

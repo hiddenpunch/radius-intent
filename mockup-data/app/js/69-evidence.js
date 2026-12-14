@@ -79,11 +79,11 @@ function deAddressSection(addr, x = DE && DE.addresses[String(addr).toLowerCase(
   const others = (x.counts.hold || 0) + (x.counts.not_arbitrage || 0);
   const list = src && others ? `<details class="rules-d" data-fg-list="${esc(src)}"><summary>${['hold', 'not_arbitrage'].filter(k => x.counts[k]).map(k => `${DE_STATUS[k]} ${nf(x.counts[k])}건`).join(' · ')} · 펼치면 거래별 그래프</summary><div class="fg-items" style="margin-top:6px"></div></details>` : '';
   const body = eps.length ? `<div class="muted" style="font-size:12px;margin:0 0 4px">검증된 거래 ${nf(eps.length)}건 · 펼치면 ${src ? '흐름 그래프와 ' : ''}7개 근거</div>${eps.map((e, i) => deEpisodeHtml(e, i === 0, src)).join('')}${list}`
-    : `<p class="note" style="margin:0"><b>아비트라지로 검증된 거래가 없습니다.</b> 검사한 거래가 7개 근거를 모두 채우지 못했습니다.</p>
+    : `<p class="note" style="margin:0"><b>아비트라지로 검증된 거래가 없습니다.</b></p>
       ${x.counts.hold ? `<p class="note">보류 ${nf(x.counts.hold)}건의 주요 사유 · ${deReasons(x.hold_reasons)}</p>` : ''}
-      ${x.counts.not_arbitrage ? `<p class="note">비아비트라지 ${nf(x.counts.not_arbitrage)}건은 스왑 순환이 없거나 닫히지 않은 거래입니다.</p>` : ''}${list}`;
-  return `<section class="pn" style="margin-top:16px"><div class="pn-h"><h3>거래 근거</h3><p>직접 근거 검증기 · 거래 한 건씩 7개 근거 확인</p></div><div class="pn-b">${head}${body}
-    <p class="note">검증은 거래 하나가 아비트라지 구조인지만 뜻합니다. 이 주소가 봇인지는 위 판정 단계에서 따로 봅니다. <a href="#/evidence">검증기 설명과 결과 →</a></p></div></section>`;
+${list}`;
+  return `<section class="pn" style="margin-top:16px"><div class="pn-h"><h3>거래 근거</h3><p>직접 근거 검증기</p></div><div class="pn-b">${head}${body}
+    <p class="note"><a href="#/evidence">검증기 설명과 결과 →</a></p></div></section>`;
 }
 
 /* ── 판정된 거래의 흐름 그래프 (05-flow-graph.js 의 fgGraph, 자료는 site/flows/: build_mockup.py 가 direct_flows.json 을 나눈 것) ── */

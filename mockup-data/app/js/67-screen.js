@@ -59,11 +59,10 @@ function srEvTable(a, rows, item) {
   const moves = e => e.moves && e.moves.length ? e.moves.map(m => `<div>${m.d === '-' ? '보냄' : m.d === '+' ? '받음' : '이동'} ${srAmt(m)}</div>`).join('') : srMiss;
   const pos = e => e.moves && e.moves.length ? e.moves.map(m => `<div>${srPos(m)}</div>`).join('') : srMiss;
   const sig = e => `${esc(SR_EV[e.kind] || e.kind)}${item ? '' : `<div class="muted" style="font-size:11px">${SR_ITEM_EV[e.kind] ? `점수 항목 · ${SR_ITEM_EV[e.kind]}` : '점수 외 신호'}</div>`}`;
-  const src = a.raw_source ? `<p class="note" style="margin:6px 0 0">원문 <span class="mono">${esc(a.raw_source.file)}</span> (SHA-256 <span class="mono">${esc(a.raw_source.sha256.slice(0, 12))}…</span>) · 원문 위치의 <span class="mono">/out/N</span>·<span class="mono">/in/N</span>은 이 파일 안 JSON 포인터, 로그 #은 체인의 로그 인덱스</p>` : '';
-  return `<div class="xscroll"><table class="tbl" style="font-size:12.5px"><thead><tr><th>신호</th><th>거래 (BaseScan)</th><th>시각 (UTC)</th><th>블록</th><th>토큰·수량 (이 주소 기준)</th><th>원문 위치</th></tr></thead><tbody>${rows.map(e => `<tr><td>${sig(e)}</td><td>${srTx(e.h)}</td><td class="tm">${e.time || e.t ? srUtc(e.time || e.t) : srMiss}</td><td class="num">${e.block == null ? srMiss : `#${nf(e.block)}`}</td><td class="num">${moves(e)}</td><td>${pos(e)}</td></tr>`).join('')}</tbody></table></div>${src}`;
+  return `<div class="xscroll"><table class="tbl" style="font-size:12.5px"><thead><tr><th>신호</th><th>거래 (BaseScan)</th><th>시각 (UTC)</th><th>블록</th><th>토큰·수량 (이 주소 기준)</th><th>원문 위치</th></tr></thead><tbody>${rows.map(e => `<tr><td>${sig(e)}</td><td>${srTx(e.h)}</td><td class="tm">${e.time || e.t ? srUtc(e.time || e.t) : srMiss}</td><td class="num">${e.block == null ? srMiss : `#${nf(e.block)}`}</td><td class="num">${moves(e)}</td><td>${pos(e)}</td></tr>`).join('')}</tbody></table></div>`;
 }
 // 점수 항목을 펼치면: 그 항목의 근거 거래와 그 항목이 본 관측 범위(기간·건수·수집 잘림)
-function srItemDetail(a, item) {
+function srItemDetail(a, item, head = '') {
   const tr = a.truncated || {}, ac = a.activity, co = a.concentration, t = a.trades, cov = a.eth_back_coverage || {};
   const cut = `송신 ${tr.out == null ? srMiss : tr.out ? '<b>잘림</b>' : '없음'} · 수신 ${tr.in == null ? srMiss : tr.in ? '<b>잘림</b>' : '없음'}${a.cut_rows ? ` · 공통 구간 밖 ${nf(a.cut_rows)}행 제외` : ''}`;
   const span = a.window ? `${srUtc(a.window[0])} ~ ${srUtc(a.window[1])} · ${srOv(a.span_days)}일` : srMiss;
@@ -77,7 +76,7 @@ function srItemDetail(a, item) {
     집중: '저장된 근거 예시 중 최다 상대와의 거래가 없습니다. 최다 상대 비중만 기록돼 있습니다.',
     교대: '저장된 매수·매도 추정 예시가 없습니다.' }[item];
   const what = { 활동: '', 집중: '저장된 근거 예시 중 최다 상대와 주고받은 거래', 교대: '매수·매도 추정 예시 (종류별 최대 2건)' }[item];
-  return `<details class="rules-d" data-item="${item}"><summary>근거 거래 ${nf(rows.length)}건 · 관측 범위</summary>${srKv([['관측 구간', span], ['이 항목이 센 건수', count], ['수집 잘림', cut]])}
+  return `<details class="rules-d" data-item="${item}"><summary>기준 · 근거 거래 ${nf(rows.length)}건 · 관측 범위</summary>${head}${srKv([['관측 구간', span], ['이 항목이 센 건수', count], ['수집 잘림', cut]])}
     ${rows.length ? `<div class="muted" style="font-size:12px;margin:8px 0 4px">${what}</div>${srEvTable(a, rows, item)}` : `<p class="note" style="margin:8px 0 0"><b>이 항목의 근거 거래 예시 없음</b> · ${none}</p>`}</details>`;
 }
 
@@ -113,18 +112,18 @@ function srSteps(a) {
   const d = srDecided(a), gates = SR.gates.map(g => [g.id, a.gates[g.id] || 'pending']);  // 이 주소의 검사 요약. 거래별 7개 근거는 거래 근거 구역
   const gateSum = Object.entries(gates.reduce((m, [, s]) => (m[s] = (m[s] || 0) + 1, m), {})).map(([s, n]) => `${SR_GATE_ST[s] ? SR_GATE_ST[s][0] : esc(s)} ${n}`).join(' · ');
   const steps = [
-    ['에피소드 근거', `검증된 독립 에피소드 ${srOv(a.independent_episodes)}건 · 필수 근거 ${gates.length}개: ${gateSum}<br><span class="muted">${a.independent_episodes ? '직접 근거 검증기가 검증한 거래입니다. 아래 거래 근거에 7개 근거가 있습니다.' : '직접 근거 검증기가 검증한 거래가 없어 이 단계로는 판정되지 않습니다.'}</span>${a.independent_liquidation_episodes != null ? `<br>청산 판정기가 검증한 독립 청산 ${nf(a.independent_liquidation_episodes)}건 <span class="muted">· 아비트라지 단계가 없을 때 2건 이상이고 점수 기준을 넘으면 청산 봇 정황 강함</span>` : ''}
-      <details class="rules-d"><summary>필수 근거 항목</summary><table class="rules">${gates.map(([id, s]) => `<tr><td style="width:96px"><span class="flag ${(SR_GATE_ST[s] || ['', ''])[1]}">${(SR_GATE_ST[s] || [esc(s)])[0]}</span></td><td><div class="nm">${SR_GATE[id] || esc(id)}</div><div class="th">${esc(SR.gates.find(g => g.id === id).required_evidence)}</div></td></tr>`).join('')}</table></details>`],
+    ['에피소드 근거', `검증된 독립 에피소드 ${srOv(a.independent_episodes)}건`,
+      `<div class="sr-tap"><details class="rules-d"><summary>필수 근거 ${gates.length}개 · ${gateSum}</summary><p class="note" style="margin:6px 0 0">${a.independent_episodes ? '직접 근거 검증기가 검증한 거래입니다. 아래 거래 근거에 7개 근거가 있습니다.' : '직접 근거 검증기가 검증한 거래가 없어 이 단계로는 판정되지 않습니다.'}${a.independent_liquidation_episodes != null ? `<br>청산 판정기가 검증한 독립 청산 ${nf(a.independent_liquidation_episodes)}건 · 아비트라지 단계가 없을 때 2건 이상이고 점수 기준을 넘으면 청산 봇 정황 강함` : ''}</p><table class="rules">${gates.map(([id, s]) => `<tr><td style="width:96px"><span class="flag ${(SR_GATE_ST[s] || ['', ''])[1]}">${(SR_GATE_ST[s] || [esc(s)])[0]}</span></td><td><div class="nm">${SR_GATE[id] || esc(id)}</div><div class="th">${esc(SR.gates.find(g => g.id === id).required_evidence)}</div></td></tr>`).join('')}</table></details></div>`],
     ['매도 관측 부족이면 보류', a.trades.status === 'insufficient_observation' ? '매도 후보의 ETH 수령을 다 확인하지 못함' : '매도 관측 부족 아님'],
     [`점수 ${SR.score_threshold}점 이상이면 자동화 의심`, `점수 합계 ${srPt(a.score)}`],
-    ['그 외는 근거 부족', '위 단계에 해당하지 않음'],
+    ['그 외는 근거 부족', ''],
   ];
-  return `<table class="rules">${steps.map(([t, v], i) => `<tr style="cursor:default"><td style="width:96px;padding-top:10px">${i === d ? '<span class="flag k">여기서 결정</span>' : i < d ? '<span class="flag">해당 안 됨</span>' : '<span class="flag">–</span>'}</td><td><div class="nm">${i + 1}. ${t}</div><div class="th">${v}</div></td></tr>`).join('')}</table>`;
+  return `<table class="rules sr-steps">${steps.map(([t, v, more], i) => `<tr style="cursor:default"><td style="width:84px">${i === d ? '<span class="flag k">여기서 결정</span>' : i < d ? '<span class="flag">해당 안 됨</span>' : '<span class="flag">–</span>'}</td><td><div class="nm">${i + 1}. ${t}${v ? ` <span class="sr-res">${v}</span>` : ''}</div>${more || ''}</td></tr>`).join('')}</table>`;
 }
 
 function srEvidence(a, rep) {
   let html = a.evidence.length ? srEvTable(a, a.evidence)
-    : '<p class="note" style="margin:0">이 주소에는 저장된 근거 거래 예시가 없습니다. 걸린 규칙이 없거나 예시를 남기지 않는 신호입니다.</p>';
+    : '<p class="note" style="margin:0">저장된 근거 거래 예시가 없습니다.</p>';
   if (rep) {
     html += `<h4 style="margin:16px 0 6px;font-size:13px">이전 문서가 근거로 든 거래 ${rep.previous_source_hashes.length}건</h4><div style="font-size:12.5px;line-height:1.9">${rep.previous_source_hashes.map(srTx).join(' · ') || '<span class="muted">없음</span>'}</div>`;
     if (rep.gain_audit.length) html += `<h4 style="margin:16px 0 6px;font-size:13px">토큰 순증가 거래 원문 검사 ${rep.gain_audit.length}건</h4><table class="rules">${rep.gain_audit.map(g => `<tr style="cursor:default"><td style="width:110px">${srTx(g.tx_hash)}</td><td>영수증 성공 ${g.receipt_success == null ? srMiss : g.receipt_success ? '예' : '아니오'}${g.alternative_explanation ? ` · ${esc(g.alternative_explanation)}` : ''}</td></tr>`).join('')}</table>`;
@@ -133,40 +132,73 @@ function srEvidence(a, rep) {
   return html;
 }
 
-// a: 화면 행 (screen_review.json addresses 한 줄과 같은 모양). live: 실시간 판정 결과 {direct, tokens, meta, cached} (없으면 저장된 300개)
-function renderScreenAddr(a, live) {
-  const rep = live ? null : SR_REP.get(a.address.toLowerCase()), hold = srHoldReasons(a), tr = a.truncated || {};
-  document.title = `${short(a.address)} · ${live ? '실시간 판정' : '주소 검사 결과'} · Intent`;
-  if (live && typeof DE_TOK !== 'undefined') Object.assign(DE_TOK, live.tokens || {});
-  if (live && live.flows) fgPut(fgAddrPath(a.address), live.flows);   // 실시간 판정의 거래별 흐름 그래프 자료 (live_screen.py)
-  $('#main').innerHTML = `<div class="ent-k">주소 검사 결과 · ${live ? '실시간 판정 (저장된 300개와 같은 코드로 지금 계산)' : '저장된 검사 결과 조회 (새 분석 아님)'}</div>
-  <div class="ahead"><div class="aid">${identicon(a.address, 48)}<div><h1 class="mono" style="font-size:17px;word-break:break-all">${esc(a.address)}</h1><div class="sub">${esc(a.label)} · 점수 합계 ${srPt(a.score)} / 기준 ${SR.score_threshold}점 · <a href="${scanAddr(a.address)}" target="_blank" rel="noopener">BaseScan →</a></div></div></div><div>${srTag(a.group)}${rep ? ` <span class="chip">대표 ${rep.n}번</span>` : ''}${live ? ' <span class="chip">실시간</span>' : ''}</div></div>
-  ${live ? srLiveNote(live) : ''}
-  ${rep ? `<p class="note"><b>대표 10건 재검토</b> · 이전 단계 <b>${esc(rep.previous_stage)}</b> → 현재 단계 <b>${esc((SR_GROUP[rep.current_group] || [rep.current_group])[0])}</b> · 송신 ${nf(rep.previous.outgoing)} → ${srOv(a.outgoing, nf)}건 · 하루 최대 ${nf(rep.previous.peak_daily_outgoing)} → ${srOv(a.activity.peak_daily_outgoing, nf)}건 <span class="muted">· 수집 시점이 달라 변화 전부를 기준 수정 효과로 볼 수 없음</span></p>` : ''}
-  <section class="pn" style="margin-top:16px"><div class="pn-h"><h3>다음에 확인할 것</h3><p>${srTag(a.group, 1)}</p></div><div class="pn-b"><p style="margin:0;font-size:14px">${esc(SR_NEXT[a.group] || '단계별 안내 없음')}</p></div></section>
-  <section class="pn" style="margin-top:16px"><div class="pn-h"><h3>점수 구성</h3><p>항목별 0~1점 · 가중치 미보정 초기값 · 항목을 펼치면 근거 거래와 관측 범위</p></div><div class="pn-b"><table class="rules">${srScoreRows(a).map(([nm, v, th, ob]) => `<tr style="cursor:default"><td style="width:56px;padding-top:10px"><b>${srPt(v)}</b></td><td><div class="nm">${nm}</div><div class="th">기준 · ${th}</div><div style="margin-top:4px;font-size:12.5px;color:var(--ink2)">${ob}</div>${srItemDetail(a, nm)}</td></tr>`).join('')}
-    <tr style="cursor:default"><td style="padding-top:10px"><b>${srPt(a.score)}</b></td><td><div class="nm">합계</div><div class="th">${SR.score_threshold}점 이상이면 자동화 의심 (매도 관측 부족이면 먼저 보류)</div></td></tr></table></div></section>
-  <div class="cols half" style="margin-top:16px">
-    <section class="pn"><div class="pn-h"><h3>판정 순서</h3><p>위에서부터 처음 해당하는 단계로 결정</p></div><div class="pn-b">${srSteps(a)}</div></section>
-    <div class="stack">
-      <section class="pn"><div class="pn-h"><h3>판정 이유</h3><p>${live ? '이번 계산의 신호' : '저장된 결과의 신호'}</p></div><div class="pn-b">${a.reasons.length ? `<ul style="margin:0;padding-left:18px;font-size:13px;line-height:1.7">${a.reasons.map(x => `<li>${esc(srRound(x))}</li>`).join('')}</ul>` : '<p class="note" style="margin:0">걸린 신호 없음</p>'}${a.evidence_note ? `<p class="note"><b>근거 메모</b> · ${esc(a.evidence_note)}</p>` : ''}</div></section>
-      <section class="pn"><div class="pn-h"><h3>보류 사유</h3><p>${a.group === 'pending_data' ? '판정 보류인 이유' : '판정 보류 아님'}</p></div><div class="pn-b">${hold.length ? `<ul style="margin:0;padding-left:18px;font-size:13px;line-height:1.7">${hold.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '<p class="note" style="margin:0">보류 사유 없음</p>'}</div></section>
-    </div>
-  </div>
-  <section class="pn" style="margin-top:16px"><div class="pn-h"><h3>관측 범위와 수집 잘림</h3><p>이 범위 밖의 거래는 보지 않았습니다</p></div><div class="pn-b">${srKv([
+// 한 줄 결론: 단계 이름과 그 단계로 정해진 주된 이유 (저장된 값만 쓴다)
+function srConclusion(a, hold) {
+  const T = SR.score_threshold, g = a.group;
+  const hit = srScoreRows(a).filter(([, v]) => v > 0).map(([nm, v]) => `${nm} ${srPt(v)}`).join(' + ');
+  const why = /^arbitrage/.test(g) ? `검증된 독립 에피소드 ${srOv(a.independent_episodes, nf)}건`
+    : /^liquidation/.test(g) ? `검증된 독립 청산 ${srOv(a.independent_liquidation_episodes, nf)}건`
+    : g === 'pending_data' ? `${esc((hold[0] || '').replace(/ \([^)]*\)$/, ''))}${hold.length > 1 ? ` 외 ${hold.length - 1}건` : ''}`
+    : g === 'automation_suspect' ? `${hit || `점수 ${srPt(a.score)}`} · 기준 ${T}점 이상`
+    : `점수 ${srPt(a.score)} · 기준 ${T}점 미만`;
+  return `<b>${esc(a.label)}</b> · ${why}`;
+}
+// 화면 맨 아래 접힌 '자세히': 관측 범위 · 판정 신호 · 한계 · 출처 (첫 화면에서 뺀 설명을 모두 여기에)
+function srMore(a, live, rep, hold, lq) {
+  const tr = a.truncated || {}, ul = xs => `<ul style="margin:0;padding-left:18px;line-height:1.7">${xs.map(x => `<li>${x}</li>`).join('')}</ul>`;
+  return `<details class="rules-d sr-more" style="margin-top:16px"><summary>자세히 (관측 범위 · 한계 · 출처)</summary>
+    <p class="note" style="margin:10px 0 0"><b>${live ? '실시간 판정 (저장된 300개와 같은 코드로 지금 계산)' : '저장된 검사 결과 조회 (새 분석 아님)'}</b></p>
+    ${live ? srLiveNote(live) : ''}
+    <div style="margin-top:8px">${srKv([
+    ['다음에 확인할 것', esc(SR_NEXT[a.group] || '단계별 안내 없음')],
+    [live ? '판정 신호 (이번 계산)' : '판정 신호', `${a.reasons.length ? ul(a.reasons.map(x => esc(srRound(x)))) : '<span class="muted">걸린 신호 없음</span>'}${a.evidence_note ? `<div style="margin-top:4px"><b>근거 메모</b> · ${esc(a.evidence_note)}</div>` : ''}`],
+    ['보류 사유', hold.length ? ul(hold.map(esc)) : '<span class="muted">보류 사유 없음</span>'],
+    ...(rep ? [['대표 10건 재검토', `이전 단계 <b>${esc(rep.previous_stage)}</b> → 현재 단계 <b>${esc((SR_GROUP[rep.current_group] || [rep.current_group])[0])}</b> · 송신 ${nf(rep.previous.outgoing)} → ${srOv(a.outgoing, nf)}건 · 하루 최대 ${nf(rep.previous.peak_daily_outgoing)} → ${srOv(a.activity.peak_daily_outgoing, nf)}건 <span class="muted">· 수집 시점이 달라 변화 전부를 기준 수정 효과로 볼 수 없음</span>`]] : []),
     ['공통 관측 구간', a.window ? `${srUtc(a.window[0])} ~ ${srUtc(a.window[1])} · ${srOv(a.span_days)}일` : srMiss],
     ['관측 행 / 송신', `${srOv(a.records, nf)}행 / ${srOv(a.outgoing, nf)}건`],
-    ['수집 잘림', `송신 ${tr.out == null ? srMiss : tr.out ? '<b>잘림</b>' : '없음'} · 수신 ${tr.in == null ? srMiss : tr.in ? '<b>잘림</b>' : '없음'}${a.pages ? ` <span class="muted">· 받은 페이지 송신 ${a.pages.out} · 수신 ${a.pages.in}</span>` : ''}<br><span class="muted">잘림 = 수집 상한에 걸려 더 오래된 기록을 받지 못함</span>`],
+    ['수집 잘림', `송신 ${tr.out == null ? srMiss : tr.out ? '<b>잘림</b>' : '없음'} · 수신 ${tr.in == null ? srMiss : tr.in ? '<b>잘림</b>' : '없음'}${a.pages ? ` <span class="muted">· 받은 페이지 송신 ${a.pages.out} · 수신 ${a.pages.in}</span>` : ''}<br><span class="muted">잘림 = 수집 상한에 걸려 더 오래된 기록을 받지 못함 · 이 범위 밖의 거래는 보지 않았습니다</span>`],
     ['공통 구간 밖 제외', a.common_start ? `${srUtc(a.common_start)} 이전 ${nf(a.cut_rows)}행 제외 <span class="muted">· 잘린 쪽 경계 이후만 사용</span>` : `${srOv(a.cut_rows, nf)}행`],
     ['분석 블록 · 수집 시각', `${srBlock(a.to_block)} · ${srUtc(a.fetched_at)}`],
     ['분석 수준', esc(SR_LEVEL[a.analysis_level] || a.analysis_level || '전송 이력 선별')],
-    ['평가하지 못한 규칙', esc(SR.unevaluable.join(' · '))]])}</div></section>
+    ['평가하지 못한 규칙', esc(SR.unevaluable.join(' · '))]])}</div>
+    <h4 style="margin:14px 0 6px;font-size:13px">이 결과의 한계 <span class="muted" style="font-weight:400">· 모든 주소 공통</span></h4>
+    <div style="font-size:13px;color:var(--ink2)">${ul([...SR.limitations.map(esc), '점수 항목은 0~1점이며 가중치는 미보정 초기값입니다.', '거래 근거의 검증은 거래 하나가 아비트라지 구조인지만 뜻합니다. 이 주소가 봇인지는 판정 순서에서 따로 봅니다.', '비아비트라지는 스왑 순환이 없거나 닫히지 않은 거래입니다.',
+      ...(lq ? ['청산 검증은 판정기 기준으로 7개 근거를 모두 확인했다는 뜻입니다(검토용이며 확정 라벨이 아닙니다). 이 주소가 청산 봇인지는 판정 순서(검증된 독립 청산 2건 이상 + 점수)로 따로 봅니다.'] : []), '아비트라지 여부와 확정 라벨은 이 결과로 정하지 않습니다.'])}</div>
+    ${a.evidence.length && a.raw_source ? `<p class="note">근거 거래 원문 <span class="mono">${esc(a.raw_source.file)}</span> (SHA-256 <span class="mono">${esc(a.raw_source.sha256.slice(0, 12))}…</span>) · 원문 위치의 <span class="mono">/out/N</span>·<span class="mono">/in/N</span>은 이 파일 안 JSON 포인터, 로그 #은 체인의 로그 인덱스</p>` : ''}
+    ${live ? `<p class="note">출처: 실시간 계산 (<span class="mono">/api/screen</span> · <span class="mono">data-pipeline/live_screen.py</span> · ${esc(live.meta.versions.criteria)} · 검증기 ${esc(live.meta.versions.verifier)}) · <a href="#/screen">저장된 300개 목록 →</a></p>` : `<p class="note">출처: <span class="mono">mockup-data/screen_review.json</span> (${esc(SR.meta.criteria_version)} · 원본 SHA-256 <span class="mono">${esc(SR.meta.source_sha256.slice(0, 12))}…</span>) <a href="#/screen">주소 목록 →</a>${typeof vfRelated !== 'undefined' && vfRelated(a.address.toLowerCase()).length ? ` · <a href="#/verify/${esc(a.address.toLowerCase())}">이 주소의 점수 검증 (기대값 ↔ 출력) →</a>` : ''}</p>`}</details>`;
+}
+const srHeadAddr = addr => `<div class="aid">${identicon(addr, 48)}<div><h1 class="mono" title="${esc(addr)}">${short(addr)}</h1><div class="sub"><button class="iconbtn" id="sr-copy" data-addr="${esc(addr)}">복사</button><a class="iconbtn" href="${scanAddr(addr)}" target="_blank" rel="noopener">BaseScan ↗</a></div></div></div>`;
+function srCopyBind() {
+  const b = $('#sr-copy');
+  if (b) b.addEventListener('click', () => { navigator.clipboard?.writeText(b.dataset.addr).then(() => toast('주소를 복사했습니다'), () => toast('복사하지 못했습니다')); });
+}
+const srBar = v => `<span class="sr-bar"><i style="width:${v == null ? 0 : Math.max(0, Math.min(1, v)) * 100}%"></i></span>`;
+
+// a: 화면 행 (screen_review.json addresses 한 줄과 같은 모양). live: 실시간 판정 결과 {direct, tokens, meta, cached} (없으면 저장된 300개)
+function renderScreenAddr(a, live) {
+  const rep = live ? null : SR_REP.get(a.address.toLowerCase()), hold = srHoldReasons(a), T = SR.score_threshold;
+  const dx = live ? live.direct : typeof DE !== 'undefined' && DE ? DE.addresses[a.address.toLowerCase()] : null;
+  document.title = `${short(a.address)} · ${live ? '실시간 판정' : '주소 검사 결과'} · Intent`;
+  if (live && typeof DE_TOK !== 'undefined') Object.assign(DE_TOK, live.tokens || {});
+  if (live && live.flows) fgPut(fgAddrPath(a.address), live.flows);   // 실시간 판정의 거래별 흐름 그래프 자료 (live_screen.py)
+  const kpi = (l, v, u) => `<div class="kpi"><span>${l}</span><b>${v}${u ? `<small>${u}</small>` : ''}</b></div>`;
+  const tr = a.trades, lq = typeof lqAddressSection === 'undefined' ? '' : live ? lqAddressSection(a.address, live.liquidation) : lqAddressSection(a.address);
+  const chip = { 교대: tr.status === 'insufficient_observation' ? '<span class="flag o">매도 관측 부족</span>' : '', 집중: a.entrypoint_match ? '<span class="flag">EntryPoint</span>' : '', 활동: '' };
+  $('#main').innerHTML = `<div class="ahead">${srHeadAddr(a.address)}<div>${srTag(a.group)}${rep ? ` <span class="chip">대표 ${rep.n}번</span>` : ''}${live ? ' <span class="chip">실시간</span>' : ''}</div></div>
+  <p class="sr-concl">${srConclusion(a, hold)}</p>
+  ${live ? srLiveWarn(live) : ''}
+  <div class="kpis k4">${kpi('점수 합계', a.score == null ? srMiss : +a.score, `점 / 기준 ${T}점`)}${dx ? kpi('검사한 거래', nf(dx.transactions), '건') + kpi('아비트라지 검증', nf(dx.episodes.length), '건') : ''}${kpi('관측 기간', srOv(a.span_days), a.span_days == null ? '' : '일')}</div>
+  <div class="cols half" style="margin-top:16px">
+    <section class="pn"><div class="pn-h"><h3>판정 순서</h3><p>처음 해당하는 단계로 결정</p></div><div class="pn-b">${srSteps(a)}</div></section>
+    <section class="pn"><div class="pn-h"><h3>점수 구성</h3><p>항목별 0~1점</p></div><div class="pn-b"><table class="rules sr-score">${srScoreRows(a).map(([nm, v, th, ob]) => `<tr style="cursor:default"><td style="width:48px"><b>${srPt(v)}</b></td><td><div class="sr-item"><span class="nm">${nm}</span>${srBar(v)}${chip[nm]}</div><div class="sr-tap">${srItemDetail(a, nm, `<div class="th" style="margin-top:8px">기준 · ${th}</div><div style="margin:4px 0 8px;font-size:12.5px;color:var(--ink2)">${ob}</div>`)}</div></td></tr>`).join('')}
+    <tr style="cursor:default"><td><b>${srPt(a.score)}</b></td><td><div class="nm">합계</div><div class="th">${T}점 이상이면 자동화 의심</div></td></tr></table></div></section>
+  </div>
   ${live ? deAddressSection(a.address, live.direct, live.meta.n_per_target, !!live.flows) : deAddressSection(a.address)}
-  ${typeof lqAddressSection === 'undefined' ? '' : live ? lqAddressSection(a.address, live.liquidation) : lqAddressSection(a.address)}
+  ${lq}
   ${!live && typeof opPatternSection === 'function' ? opPatternSection(a.address) : ''}
-  <section class="pn" style="margin-top:16px"><div class="pn-h"><h3>근거 거래</h3><p>${rep ? '대표 10건 · 잔고 원문 보충분 포함' : '전송 이력 선별에서 남긴 예시'}</p></div><div class="pn-b">${srEvidence(a, rep)}</div></section>
-  <section class="pn" style="margin-top:16px"><div class="pn-h"><h3>이 결과의 한계</h3><p>모든 주소 공통</p></div><div class="pn-b"><ul style="margin:0;padding-left:18px;font-size:13px;color:var(--ink2);line-height:1.7">${SR.limitations.map(x => `<li>${esc(x)}</li>`).join('')}<li>아비트라지 여부와 확정 라벨은 이 결과로 정하지 않습니다.</li></ul></div></section>
-  ${live ? `<p class="note">출처: 실시간 계산 (<span class="mono">/api/screen</span> · <span class="mono">data-pipeline/live_screen.py</span> · ${esc(live.meta.versions.criteria)} · 검증기 ${esc(live.meta.versions.verifier)}) · <a href="#/screen">저장된 300개 목록 →</a></p>` : `<p class="note">출처: <span class="mono">mockup-data/screen_review.json</span> (${esc(SR.meta.criteria_version)} · 원본 SHA-256 <span class="mono">${esc(SR.meta.source_sha256.slice(0, 12))}…</span>) <a href="#/screen">주소 목록 →</a>${typeof vfRelated !== 'undefined' && vfRelated(a.address.toLowerCase()).length ? ` · <a href="#/verify/${esc(a.address.toLowerCase())}">이 주소의 점수 검증 (기대값 ↔ 출력) →</a>` : ''}</p>`}`;
+  <section class="pn" style="margin-top:16px"><div class="pn-h"><h3>근거 거래</h3><p>${rep ? '대표 10건 · 잔고 원문 포함' : '전송 이력 예시'}</p></div><div class="pn-b">${srEvidence(a, rep)}</div></section>
+  ${srMore(a, live, rep, hold, lq)}`;
+  srCopyBind();
   deFlowOpen($('#main'));
 }
 
@@ -206,16 +238,18 @@ function srLiveCode(meta) {
   const cur = meta.code_sha256 || {}, common = Object.keys(base).filter(f => cur[f]);
   return { common, changed: common.filter(f => cur[f] !== base[f]) };
 }
+// 판정 코드가 바뀌었으면 첫 화면에 경고 (바뀌지 않았으면 아무것도 없음)
+function srLiveWarn(live) {
+  const c = srLiveCode(live.meta);
+  return c.common.length && c.changed.length
+    ? `<p class="note"><b>주의</b> · 300개 결과를 만든 뒤 판정 코드가 바뀌었습니다 (<span class="mono">${c.changed.map(esc).join(', ')}</span>). 단계의 뜻이 같은지 변경 내역을 확인하세요.</p>` : '';
+}
 function srLiveNote(live) {
   const m = live.meta, rq = m.requests || {}, c = srLiveCode(m);
-  const code = !c.common.length ? '' : c.changed.length
-    ? `<p class="note"><b>주의</b> · 300개 결과를 만든 뒤 판정 코드가 바뀌었습니다 (<span class="mono">${c.changed.map(esc).join(', ')}</span>). 단계의 뜻이 같은지 변경 내역을 확인하세요.</p>`
-    : '';
   return `<p class="note"><b>실시간으로 계산한 결과</b> · 기준 블록 ${srBlock(m.to_block_hex)}${m.to_block_time ? ` (${srUtc(m.to_block_time)})` : ''} · 계산 시각 ${esc(String(m.computed_at || '').replace('T', ' '))} KST${m.seconds ? ` · 걸린 시간 ${nf(m.seconds.total)}초` : ''}${rq.total != null ? ` · Alchemy 요청 ${nf(rq.total)}건` : ''}${live.cached ? ' · 오늘 계산해 둔 결과' : ''}<br>
-    단계의 뜻은 저장된 300개 주소와 같습니다. 같은 판정 코드${c.common.length && !c.changed.length ? `(파일 ${c.common.length}개 SHA-256 일치)` : ''}·같은 기준으로, 송신·수신 최근 1,000건과 검증기 최근 거래 최대 ${nf(m.n_per_target)}건을 봤습니다. 300개는 블록 ${srBlock(SR.meta.collection.to_block)} 기준이라 시점만 다릅니다.</p>${code}`;
+    단계의 뜻은 저장된 300개 주소와 같습니다. 같은 판정 코드${c.common.length && !c.changed.length ? `(파일 ${c.common.length}개 SHA-256 일치)` : ''}·같은 기준으로, 송신·수신 최근 1,000건과 검증기 최근 거래 최대 ${nf(m.n_per_target)}건을 봤습니다. 300개는 블록 ${srBlock(SR.meta.collection.to_block)} 기준이라 시점만 다릅니다.</p>`;
 }
-const srLiveShell = (addr, inner) => `<div class="ent-k">주소 검사 결과 · 실시간 판정</div>
-  <div class="ahead"><div class="aid">${identicon(addr, 48)}<div><h1 class="mono" style="font-size:17px;word-break:break-all">${esc(addr)}</h1><div class="sub">저장된 300개 주소에 없는 주소입니다 · <a href="${scanAddr(addr)}" target="_blank" rel="noopener">BaseScan →</a></div></div></div><div><span class="tag pending" id="srl-tag">실시간 판정</span></div></div>
+const srLiveShell = (addr, inner) => `<div class="ahead">${srHeadAddr(addr)}<div><span class="tag pending" id="srl-tag">실시간 판정</span></div></div>
   <div id="srl">${inner}</div>`;
 const srLiveBox = (body, spin) => `<section class="pn live-wait" style="margin-top:16px">${spin ? '<div class="spin"></div>' : ''}<div>${body}</div></section>`;
 function srLiveSet(html) { const e = $('#srl'); if (e) e.innerHTML = html; }
@@ -232,10 +266,11 @@ function srLiveError(addr, msg, retry) {
 }
 function srLiveIntro(addr, quota) {
   const q = quota || {}, left = q.limit != null ? Math.max(0, q.limit - q.used) : null;
-  srLiveSet(srLiveBox(`<b>저장된 300개 주소에 없는 주소입니다. 지금 판정할 수 있습니다.</b>
-    <p class="muted">Alchemy 에서 이 주소의 송신·수신 최근 1,000건과 최근 거래 50건의 영수증을 받아, 300개 주소와 같은 코드로 점수·단계와 거래 근거(7개 근거)를 계산합니다. ${SR_LIVE_TIME}.</p>
-    <p class="muted">새 주소는 하루(UTC) ${q.limit != null ? `${nf(q.limit)}개까지 · 오늘 남은 횟수 ${nf(left)}` : '정해진 개수까지'}. 같은 날 같은 주소는 저장된 결과를 바로 보여 줍니다. 판정 시점의 블록까지 본 결과이며 확정 라벨이 아닙니다.</p>
-    <p style="margin:10px 0 0"><button class="btn" id="srl-start"${left === 0 ? ' disabled' : ''}>실시간 판정 시작</button></p>`));
+  srLiveSet(srLiveBox(`<b>저장된 300개에 없는 주소</b>
+    <p>최근 거래로 지금 판정합니다 · 보통 1~3분</p>
+    <p style="margin:12px 0 0"><button class="btn" id="srl-start"${left === 0 ? ' disabled' : ''}>실시간 판정 시작</button></p>
+    <p class="muted" style="font-size:12px">${q.limit != null ? `오늘 남은 횟수 ${nf(left)} / ${nf(q.limit)} (UTC 기준)` : '하루 판정 횟수 제한 있음'}</p>
+    <details class="rules-d sr-tap"><summary>자세히</summary><p class="muted" style="font-size:12px">Alchemy 에서 이 주소의 송신·수신 최근 1,000건과 최근 거래 50건의 영수증을 받아, 300개 주소와 같은 코드로 점수·단계와 거래 근거(7개 근거)를 계산합니다. ${SR_LIVE_TIME}. 같은 날 같은 주소는 저장된 결과를 바로 보여 줍니다. 판정 시점의 블록까지 본 결과이며 확정 라벨이 아닙니다.</p></details>`));
   const b = $('#srl-start'); if (b) b.addEventListener('click', () => srLiveStart(addr));
 }
 function srLiveShow(res, cached) {
@@ -277,6 +312,7 @@ function renderScreenLive(addr) {
   document.title = `${short(addr)} · 실시간 판정 · Intent`;
   const here = location.hash;
   $('#main').innerHTML = srLiveShell(addr, srLiveBox('<b>판정 서버 확인 중</b>', true));
+  srCopyBind();
   if (location.protocol === 'file:' || typeof fetch === 'undefined') return srLiveNoApi(addr);
   fetch('/api/screen/' + addr).then(r => r.json()).then(d => {
     if (location.hash !== here) return;

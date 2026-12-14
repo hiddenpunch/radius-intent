@@ -61,10 +61,10 @@ function lqEpisodeHtml(e, open) {
 // 주소 상세 화면의 '청산 근거' 구역. x 를 주면(실시간 판정) 저장된 결과 대신 그 값을 쓴다. 청산 거래가 없으면 그리지 않는다
 function lqAddressSection(addr, x = LQ && LQ.addresses[String(addr).toLowerCase()]) {
   if (!x || !x.transactions) return '';
-  return `<section class="pn" style="margin-top:16px"><div class="pn-h"><h3>청산 근거</h3><p>청산 판정기 · 청산 이벤트가 있는 거래 한 건씩 7개 근거 확인</p></div><div class="pn-b">
+  return `<section class="pn" style="margin-top:16px"><div class="pn-h"><h3>청산 근거</h3><p>청산 판정기</p></div><div class="pn-b">
     <p style="margin:0 0 8px;font-size:13.5px">검사한 거래 중 청산 이벤트가 있는 거래 ${nf(x.transactions)}건 · ${lqCounts(x.counts)}</p>
     ${x.episodes.map((e, i) => lqEpisodeHtml(e, i === 0)).join('')}
-    <p class="note">청산 검증은 판정기 기준으로 7개 근거를 모두 확인했다는 뜻입니다(검토용이며 확정 라벨이 아닙니다). 이 주소가 청산 봇인지는 위 판정 단계(검증된 독립 청산 2건 이상 + 점수)로 따로 봅니다. <a href="#/liquidation">청산 판정기 설명과 결과 →</a></p></div></section>`;
+    <p class="note"><a href="#/liquidation">청산 판정기 설명과 결과 →</a></p></div></section>`;
 }
 
 function renderLiquidation() {
