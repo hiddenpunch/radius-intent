@@ -129,8 +129,8 @@ function mountSearch(host, big) {
       if (criteriaByHash(q)) return go(`#/criteria/${criteriaByHash(q).i}`);
       if (typeof SR_BY !== 'undefined' && SR_BY.has(q)) return go(`#/screen/${SR_BY.get(q).address}`);
       if (/^0x[0-9a-f]{40}$/.test(q)) return go(`#/screen/${q}`);  // 300개에 없는 주소: 실시간 판정
-      if (/^0x[0-9a-f]{64}$/.test(q)) open(`저장된 데이터에 없는 거래입니다. <a href="${scanTx(q)}" target="_blank" rel="noopener">BaseScan에서 보기 →</a>`);
-      else open('0x로 시작하는 주소(42자) 또는 거래 해시(66자)를 넣어 주세요.');
+      if (/^0x[0-9a-f]{64}$/.test(q)) return go(`#/tx/${q}`);  // 저장된 자료에 없는 거래: 실시간 분석
+      open('0x로 시작하는 주소(42자) 또는 거래 해시(66자)를 넣어 주세요.');
     }
   });
 }

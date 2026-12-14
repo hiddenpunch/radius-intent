@@ -6,6 +6,8 @@
 - GET  /api/job/<id>            {"status": "running"|"done"|"error", "result"|"error"}
 - POST /api/screen              {"address": "0x주소"} -> {"job": id} (오늘 계산한 결과가 있으면 바로 결과)
 - GET  /api/screen/<주소>       {"status": "done"|"running"|"none", "result"|"job", "quota"}
+- POST /api/tx                  {"hash": "0x거래 해시"} -> {"job": id} (계산해 둔 결과가 있으면 바로 결과)
+- GET  /api/tx/<해시>           {"status": "done"|"running"|"none", "result"|"job", "quota"}
 - POST /api/review              사람 검토 라벨 1건 추가 저장 (헤더 X-Review-Token 필요, append-only). 샌드위치 묶음은 본문에 "set": "sandwich"
 - GET  /api/review/status       {"enabled", "used", "limit", "guide_version", "sandwich_guide_version"} (토큰 없이)
 - GET  /api/review/export       저장된 라벨 전체 CSV, 마지막 열 set(arbitrage/sandwich) (헤더 X-Review-Token 필요, evaluate_answer_set --human-labels 입력)
@@ -21,6 +23,9 @@ LLM 호출은 전체 LIMIT 회로 제한하고(파일에 누적 기록), 한 번
 한 번에 하나씩(나머지는 대기열), 같은 주소는 같은 UTC 날짜 안에서 저장된 결과를 돌려준다.
 새 주소는 UTC 하루 SCREEN_LIMIT 개(기본 200)까지 (state/screen_usage.json). 실패하면 횟수를 돌려준다.
 키: ALCHEMY_API_KEY 또는 RADIUS_ENV_FILE(키가 든 .env 경로). 없으면 판정 요청이 "키 없음"으로 실패한다.
+실시간 거래 분석(/api/tx)은 거래 한 건을 같은 검증기(data-pipeline/live_tx.py)로 판정한다. 한 번에 하나씩(판정과 다른 대기열),
+결과는 해시별로 저장해 다시 계산하지 않는다(state/tx/<해시>.json). 새 거래는 UTC 하루 TX_LIMIT 건(기본 200, state/tx_usage.json).
+실패하거나 판정하지 못한 거래(없는 거래·확정 전 블록)는 횟수를 돌려주고 저장하지 않는다.
 
 검토 라벨(/api/review)은 REVIEW_TOKEN(환경 변수, 없으면 RADIUS_ENV_FILE 또는 <레포>/.env)이 있을 때만 쓰기·내보내기를
 허용한다(없으면 503). 기록은 state/reviews/<UTC 날짜>.jsonl 끝에 한 줄씩 붙이고 고치거나 지우지 않는다.
@@ -40,6 +45,8 @@ STATE.mkdir(exist_ok=True)
 LIMIT = int(os.environ.get("LLM_LIMIT", "100"))
 SCREEN_LIMIT = int(os.environ.get("SCREEN_LIMIT", "200"))      # 실시간 판정: UTC 하루 새 주소 수
 SCREEN_TIMEOUT = int(os.environ.get("SCREEN_TIMEOUT", "600"))  # 실시간 판정 한 건의 최대 시간(초)
+TX_LIMIT = int(os.environ.get("TX_LIMIT", "200"))              # 실시간 거래 분석: UTC 하루 새 거래 수
+TX_TIMEOUT = int(os.environ.get("TX_TIMEOUT", "180"))          # 실시간 거래 분석 한 건의 최대 시간(초)
 PORT = int(os.environ.get("PORT", "8791"))
 os.environ["PATH"] = "/opt/homebrew/bin:" + str(pathlib.Path.home() / ".local/bin") + ":" + os.environ.get("PATH", "/usr/bin:/bin")
 
@@ -352,12 +359,115 @@ def screen_quota_view():
 
 
 def job_view(jid, j):
-    """대기 중인 실시간 판정은 앞에 몇 건이 있는지 단계에 적는다."""
-    if j.get("kind") == "screen" and j.get("queued"):
-        ahead = sum(1 for k, x in list(JOBS.items()) if k != jid and x.get("kind") == "screen" and x["status"] == "running"
+    """대기 중인 실시간 판정·거래 분석은 같은 대기열 앞에 몇 건이 있는지 단계에 적는다."""
+    if j.get("kind") in ("screen", "tx") and j.get("queued"):
+        ahead = sum(1 for k, x in list(JOBS.items()) if k != jid and x.get("kind") == j["kind"] and x["status"] == "running"
                     and (not x.get("queued") or x["started"] < j["started"]))
         return dict(j, step=f"대기 중 (앞에 {ahead}건)")
     return j
+
+
+# ── 실시간 거래 분석 (#/tx/<해시>: 저장된 자료에 없는 거래, data-pipeline/live_tx.py) ──
+TX_LOCK = threading.Lock()     # 사용량 파일·대기열 보호
+TX_QUEUE = queue.Queue()       # 한 번에 하나씩 (주소 판정과 따로)
+TX_WORKER = []
+TX_HASH = re.compile(r"0x[0-9a-f]{64}")
+TX_INPUT = "0x로 시작하는 64자리 16진수 거래 해시를 넣어 주세요"
+_live_tx = []
+
+
+def live_tx():
+    """data-pipeline/live_tx.py 를 처음 쓸 때 불러온다."""
+    if not _live_tx:
+        sys.path.insert(0, str(ROOT.parent / "data-pipeline"))
+        import live_tx as lt
+        _live_tx.append(lt)
+    return _live_tx[0]
+
+
+def tx_usage():
+    f = STATE / "tx_usage.json"
+    u = json.load(open(f)) if f.exists() else {}
+    return u if u.get("day") == utc_day() else {"day": utc_day(), "used": 0, "log": []}
+
+
+def tx_quota(h, delta):
+    """delta=+1: 새 거래 한 건을 쓴다 (한도면 False). delta=-1: 실패·판정 못 한 거래의 횟수를 돌려준다."""
+    with TX_LOCK:
+        u = tx_usage()
+        if delta > 0 and u["used"] >= TX_LIMIT:
+            return False
+        u["used"] = max(0, u["used"] + delta)
+        u["log"].append({"at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "hash": h,
+                         "what": "take" if delta > 0 else "refund"})
+        json.dump(u, open(STATE / "tx_usage.json", "w"), ensure_ascii=False, indent=1)
+        return True
+
+
+def tx_cache_path(h):
+    return STATE / "tx" / f"{h}.json"
+
+
+def tx_cache_get(h):
+    f = tx_cache_path(h)
+    return json.load(open(f)) if f.exists() else None
+
+
+def tx_cache_put(h, res):
+    """확정된 블록의 거래만 (결과가 바뀌지 않는다). 없는 거래·확정 전 거래는 저장하지 않는다."""
+    f = tx_cache_path(h)
+    f.parent.mkdir(parents=True, exist_ok=True)
+    json.dump(res, open(f, "w"), ensure_ascii=False)
+
+
+def tx_run(h, progress):
+    return live_tx().analyze_tx(h, progress=progress, cache_dir=STATE / "live")
+
+
+def tx_worker():
+    while True:
+        jid = TX_QUEUE.get()
+        job = JOBS[jid]
+        h, deadline = job["value"], time.monotonic() + TX_TIMEOUT
+        job.update(queued=False, step="시작")
+
+        def step(s):
+            if time.monotonic() > deadline:
+                raise TimeoutError(f"분석이 {TX_TIMEOUT // 60}분 안에 끝나지 않아 멈췄습니다")
+            job["step"] = s
+        try:
+            res = tx_run(h, step)
+            if res.get("final"):
+                tx_cache_put(h, res)
+            else:
+                tx_quota(h, -1)
+            JOBS[jid] = {"status": "done", "kind": "tx", "result": res, "value": h}
+        except Exception as e:  # LiveError·시간 초과는 사용자에게 보일 문장 그대로, 그 밖은 앞에 설명을 붙인다
+            tx_quota(h, -1)
+            kind = getattr(e, "kind", None) or ("timeout" if isinstance(e, TimeoutError) else None)
+            msg = str(e) if kind else "실시간 거래 분석 중 오류가 났습니다: " + str(e)
+            JOBS[jid] = {"status": "error", "kind": "tx", "value": h, "error": msg[:300], "error_kind": kind or "error"}
+        finally:
+            TX_QUEUE.task_done()
+
+
+def ensure_tx_worker():
+    with TX_LOCK:
+        if not TX_WORKER:
+            t = threading.Thread(target=tx_worker, daemon=True)
+            t.start()
+            TX_WORKER.append(t)
+
+
+def tx_job_of(h):
+    for jid, j in list(JOBS.items()):
+        if j.get("kind") == "tx" and j.get("value") == h and j["status"] == "running":
+            return jid
+    return None
+
+
+def tx_quota_view():
+    return {"used": tx_usage()["used"], "limit": TX_LIMIT}
 
 
 # ── 사람 검토 라벨 (#/review) ──
@@ -757,7 +867,7 @@ class Handler(SimpleHTTPRequestHandler):
         if self.path == "/api/quota":
             running = sum(1 for j in list(JOBS.values()) if j["status"] == "running")
             return self.send_json(200, {"used": usage()["used"], "limit": LIMIT, "running": running,
-                                        "screen": screen_quota_view()})
+                                        "screen": screen_quota_view(), "tx": tx_quota_view()})
         m = re.match(r"^/api/job/([0-9a-f-]{36})$", self.path)
         if m:
             j = JOBS.get(m.group(1))
@@ -773,6 +883,17 @@ class Handler(SimpleHTTPRequestHandler):
             jid = screen_job_of(v)
             return self.send_json(200, {"status": "running", "job": jid, "quota": screen_quota_view()} if jid
                                   else {"status": "none", "quota": screen_quota_view()})
+        m = re.match(r"^/api/tx/([^/?#]*)$", self.path)
+        if m:
+            v = m.group(1).strip().lower()
+            if not TX_HASH.fullmatch(v):
+                return self.send_json(400, {"error": TX_INPUT})
+            c = tx_cache_get(v)
+            if c:
+                return self.send_json(200, {"status": "done", "result": c, "cached": True, "quota": tx_quota_view()})
+            jid = tx_job_of(v)
+            return self.send_json(200, {"status": "running", "job": jid, "quota": tx_quota_view()} if jid
+                                  else {"status": "none", "quota": tx_quota_view()})
         if self.path == "/api/review/status":
             op = review_open()
             return self.send_json(200, {"enabled": op or bool(review_token()), "open": op, "used": review_used(), "limit": REVIEW_LIMIT,
@@ -908,6 +1029,8 @@ class Handler(SimpleHTTPRequestHandler):
     def do_POST(self):
         if self.path == "/api/screen":
             return self.post_screen()
+        if self.path == "/api/tx":
+            return self.post_tx()
         if self.path == "/api/review":
             return self.post_review()
         if self.path == "/api/review/chat":
@@ -977,7 +1100,39 @@ class Handler(SimpleHTTPRequestHandler):
         SCREEN_QUEUE.put(jid)
         return self.send_json(202, {"job": jid})
 
+    def post_tx(self):
+        try:
+            n = int(self.headers.get("Content-Length") or 0)
+            body = json.loads(self.rfile.read(min(n, 4096)) or b"{}")
+            v = (body.get("hash") or "").strip().lower()
+        except Exception:
+            return self.send_json(400, {"error": "요청 형식이 잘못됐습니다"})
+        if not TX_HASH.fullmatch(v):
+            return self.send_json(400, {"error": TX_INPUT})
+        c = tx_cache_get(v)
+        if c:
+            return self.send_json(200, {"status": "done", "result": c, "cached": True})
+        jid = tx_job_of(v)
+        if jid:
+            return self.send_json(202, {"job": jid})
+        if not tx_quota(v, +1):
+            return self.send_json(429, {"status": "error", "quota": True,
+                                        "error": f"오늘(UTC) 새 거래 실시간 분석 {TX_LIMIT}회를 모두 썼습니다. 내일 다시 시도해 주세요"})
+        with TX_LOCK:  # 같은 거래가 동시에 들어오면 하나만 대기열에 넣는다
+            jid = tx_job_of(v)
+            dup = jid is not None
+            if not dup:
+                jid = str(uuid.uuid4())
+                JOBS[jid] = {"status": "running", "kind": "tx", "value": v, "queued": True,
+                             "step": "대기 중", "started": time.time()}
+        if dup:
+            tx_quota(v, -1)
+            return self.send_json(202, {"job": jid})
+        ensure_tx_worker()
+        TX_QUEUE.put(jid)
+        return self.send_json(202, {"job": jid})
+
 
 if __name__ == "__main__":
-    print(f"serving {SITE} on 127.0.0.1:{PORT} · LLM limit {LIMIT} · screen limit {SCREEN_LIMIT}/day", flush=True)
+    print(f"serving {SITE} on 127.0.0.1:{PORT} · LLM limit {LIMIT} · screen limit {SCREEN_LIMIT}/day · tx limit {TX_LIMIT}/day", flush=True)
     ThreadingHTTPServer(("127.0.0.1", PORT), Handler).serve_forever()

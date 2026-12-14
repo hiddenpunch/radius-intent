@@ -165,5 +165,125 @@ class ScreenApiTest(unittest.TestCase):
         self.assertEqual(self.ran, [EOA, EOA2])
 
 
+TX = "0x" + "1a" * 32
+TX2 = "0x" + "2b" * 32
+TX_MISSING = "0x" + "3c" * 32
+
+
+def fake_tx(h):
+    if h == TX_MISSING:
+        return {"found": False, "final": False, "status": "not_found", "message": "이 해시의 거래를 Base 에서 찾지 못했습니다", "meta": {}}
+    return {"found": True, "final": True, "status": "not_arbitrage", "tx": {"hash": h}, "episode": {}, "flows": {}, "meta": {}}
+
+
+class TxApiTest(unittest.TestCase):
+    """/api/tx: 입력 검증, 하루 한도·환불, 해시별 결과 캐시(판정 못 한 거래는 저장하지 않음), 대기열."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.saved = dict(STATE=server.STATE, TX_LIMIT=server.TX_LIMIT, run=server.tx_run)
+        server.STATE = pathlib.Path(self.tmp.name)
+        server.TX_LIMIT = 2
+        server.JOBS.clear()
+        self.release = threading.Event()
+        self.release.set()
+        self.ran = []
+        self.fail = False
+
+        def run(h, progress):
+            progress("검증기 실행")
+            self.release.wait(5)
+            self.ran.append(h)
+            if self.fail:
+                raise server.live().LiveError("Alchemy 응답이 없습니다 (시간 초과·네트워크 오류). 잠시 뒤 다시 시도해 주세요", "network")
+            return fake_tx(h)
+        server.tx_run = run
+        self.httpd = ThreadingHTTPServer(("127.0.0.1", 0), server.Handler)
+        threading.Thread(target=self.httpd.serve_forever, daemon=True).start()
+        self.base = f"http://127.0.0.1:{self.httpd.server_address[1]}"
+
+    def tearDown(self):
+        self.release.set()
+        self.httpd.shutdown()
+        self.httpd.server_close()
+        server.STATE, server.TX_LIMIT, server.tx_run = self.saved["STATE"], self.saved["TX_LIMIT"], self.saved["run"]
+        server.TX_QUEUE.join()
+        server.JOBS.clear()
+        self.tmp.cleanup()
+
+    req = ScreenApiTest.req
+    wait = ScreenApiTest.wait
+
+    def test_rejects_bad_input(self):
+        for body in ({"hash": "0x123"}, {"hash": "0x" + "g" * 64}, {"hash": "0x" + "a" * 40}, {}, {"address": TX}, {"hash": 5}):
+            code, res = self.req("POST", "/api/tx", body)
+            self.assertEqual(code, 400, body)
+        self.assertIn("64자리", self.req("POST", "/api/tx", {"hash": "0x1"})[1]["error"])
+        code, res = self.req("POST", "/api/tx", raw=b"{not json")
+        self.assertEqual((code, res["error"]), (400, "요청 형식이 잘못됐습니다"))
+        self.assertEqual(self.req("GET", "/api/tx/0x12")[0], 400)
+        self.assertEqual(self.req("GET", "/api/tx/" + "1a" * 32)[0], 400)
+        self.assertEqual(server.tx_usage()["used"], 0)
+
+    def test_job_result_cache_and_quota(self):
+        code, res = self.req("GET", f"/api/tx/{TX}")
+        self.assertEqual((code, res["status"], res["quota"]), (200, "none", {"used": 0, "limit": 2}))
+        code, res = self.req("POST", "/api/tx", {"hash": TX.upper().replace("0X", "0x")})
+        self.assertEqual(code, 202)
+        job = self.wait(res["job"])
+        self.assertEqual((job["status"], job["result"]["tx"]["hash"]), ("done", TX))
+        self.assertTrue((server.STATE / "tx" / f"{TX}.json").exists())
+        # 다시: 저장된 결과, 횟수 안 씀
+        code, res = self.req("POST", "/api/tx", {"hash": TX})
+        self.assertEqual((code, res["status"], res["cached"]), (200, "done", True))
+        code, res = self.req("GET", f"/api/tx/{TX}")
+        self.assertEqual((res["status"], res["cached"], res["quota"]["used"]), ("done", True, 1))
+        # 한도 2: 하나 더 쓰면 새 거래는 429, 저장된 거래는 그대로
+        _, res = self.req("POST", "/api/tx", {"hash": TX2})
+        self.wait(res["job"])
+        code, res = self.req("POST", "/api/tx", {"hash": "0x" + "4d" * 32})
+        self.assertEqual((code, res["quota"]), (429, True))
+        self.assertIn("2회", res["error"])
+        self.assertEqual(self.req("POST", "/api/tx", {"hash": TX})[0], 200)
+        _, q = self.req("GET", "/api/quota")
+        self.assertEqual(q["tx"], {"used": 2, "limit": 2})
+        self.assertEqual(q["screen"]["used"], 0)   # 주소 판정 한도와 따로 센다
+
+    def test_unknown_transaction_is_shown_refunded_and_not_cached(self):
+        _, res = self.req("POST", "/api/tx", {"hash": TX_MISSING})
+        job = self.wait(res["job"])
+        self.assertEqual((job["status"], job["result"]["status"]), ("done", "not_found"))
+        self.assertEqual(server.tx_usage()["used"], 0)
+        self.assertFalse((server.STATE / "tx" / f"{TX_MISSING}.json").exists())
+        self.assertEqual(self.req("GET", f"/api/tx/{TX_MISSING}")[1]["status"], "none")
+
+    def test_failure_refunds_quota_and_reports_readable_error(self):
+        self.fail = True
+        _, res = self.req("POST", "/api/tx", {"hash": TX})
+        job = self.wait(res["job"])
+        self.assertEqual((job["status"], job["error_kind"]), ("error", "network"))
+        self.assertIn("Alchemy 응답이 없습니다", job["error"])
+        self.assertEqual(server.tx_usage()["used"], 0)
+        self.assertFalse((server.STATE / "tx").exists())
+
+    def test_one_at_a_time_queue_and_duplicate_requests(self):
+        self.release.clear()
+        _, a = self.req("POST", "/api/tx", {"hash": TX})
+        _, a2 = self.req("POST", "/api/tx", {"hash": TX})
+        self.assertEqual(a["job"], a2["job"])
+        _, b = self.req("POST", "/api/tx", {"hash": TX2})
+        for _ in range(100):
+            _, ja = self.req("GET", f"/api/job/{a['job']}")
+            if ja.get("step") == "검증기 실행":
+                break
+            time.sleep(0.02)
+        _, jb = self.req("GET", f"/api/job/{b['job']}")
+        self.assertEqual((ja["step"], jb["step"]), ("검증기 실행", "대기 중 (앞에 1건)"))
+        self.assertEqual(self.req("GET", f"/api/tx/{TX}")[1], {"status": "running", "job": a["job"], "quota": {"used": 2, "limit": 2}})
+        self.release.set()
+        self.wait(b["job"])
+        self.assertEqual(self.ran, [TX, TX2])
+
+
 if __name__ == "__main__":
     unittest.main()
