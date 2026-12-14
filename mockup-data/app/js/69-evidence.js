@@ -71,6 +71,7 @@ function deEpisodeHtml(ep, open, src) {
       ['플래시론 사용', ep.flash_loan ? '예' : '아니오']].map(([k, v]) => `<tr style="cursor:default"><td style="width:120px;padding-right:12px" class="nm">${k}</td><td>${v}</td></tr>`).join('')}</table>
     <div class="muted" style="font-size:12px;margin:10px 0 2px">7개 근거 · 로그 #은 거래 영수증의 로그 번호</div>${deGatesHtml(ep)}</details>`;
 }
+const DE_EP_SHOW = 3;
 // 주소 상세 화면의 '거래 근거' 구역. x·n 을 주면(실시간 판정) 저장된 300개 대신 그 결과를 쓴다.
 // fg: 흐름 그래프 자료가 있는가 (저장된 300개는 D.flows, 실시간은 결과의 flows). 있으면 검증 거래마다 그래프, 그 밖의 거래는 접힌 목록
 function deAddressSection(addr, x = DE && DE.addresses[String(addr).toLowerCase()], n = DE && DE.meta.n_per_target, fg = !!D.flows) {
@@ -78,7 +79,8 @@ function deAddressSection(addr, x = DE && DE.addresses[String(addr).toLowerCase(
   const eps = x.episodes, src = fg ? fgAddrPath(addr) : null, head = `<p style="margin:0 0 8px;font-size:13.5px">이 주소의 최근 거래 ${nf(x.transactions)}건을 검사했습니다 (주소당 최대 ${nf(n)}건). ${deCounts(x.counts)}</p>`;
   const others = (x.counts.hold || 0) + (x.counts.not_arbitrage || 0);
   const list = src && others ? `<details class="rules-d" data-fg-list="${esc(src)}"><summary>${['hold', 'not_arbitrage'].filter(k => x.counts[k]).map(k => `${DE_STATUS[k]} ${nf(x.counts[k])}건`).join(' · ')} · 펼치면 거래별 그래프</summary><div class="fg-items" style="margin-top:6px"></div></details>` : '';
-  const body = eps.length ? `<div class="muted" style="font-size:12px;margin:0 0 4px">검증된 거래 ${nf(eps.length)}건 · 펼치면 ${src ? '흐름 그래프와 ' : ''}7개 근거</div>${eps.map((e, i) => deEpisodeHtml(e, i === 0, src)).join('')}${list}`
+  const rows = eps.map((e, i) => deEpisodeHtml(e, i === 0, src)), more = rows.length - DE_EP_SHOW;   // 처음 몇 건만, 나머지는 '더 보기'
+  const body = eps.length ? `<div class="muted" style="font-size:12px;margin:0 0 4px">검증된 거래 ${nf(eps.length)}건 · 펼치면 ${src ? '흐름 그래프와 ' : ''}7개 근거</div>${rows.slice(0, DE_EP_SHOW).join('')}${more > 0 ? `<div hidden>${rows.slice(DE_EP_SHOW).join('')}</div><button type="button" class="btn ghost" data-de-more style="margin-top:8px">더 보기 (${nf(more)}건)</button>` : ''}${list}`
     : `<p class="note" style="margin:0"><b>아비트라지로 검증된 거래가 없습니다.</b></p>
       ${x.counts.hold ? `<p class="note">보류 ${nf(x.counts.hold)}건의 주요 사유 · ${deReasons(x.hold_reasons)}</p>` : ''}
 ${list}`;
@@ -125,6 +127,11 @@ function deFlowFill(d) {
 // 화면을 그린 뒤 처음부터 펼쳐진 것을 채운다. 펼침(toggle)은 퍼지지 않아 문서에서 잡는다(capture)
 const deFlowOpen = root => $$('details[open]', root).forEach(deFlowFill);
 if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') document.addEventListener('toggle', e => deFlowFill(e.target), true);
+// 거래 근거의 '더 보기': 숨긴 검증 거래를 펼치고 버튼은 없앤다
+if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('[data-de-more]');
+  if (b) { b.previousElementSibling.hidden = false; b.remove(); }
+});
 
 // #/evidence 의 '판정된 거래' 구역: 상태 탭, 쪽마다 불러와 이어 붙인다 (최근 블록부터)
 const deFl = { st: 'arbitrage_validated', page: 0 };

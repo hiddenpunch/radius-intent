@@ -110,10 +110,11 @@ function srScoreRows(a) {
 
 function srSteps(a) {
   const d = srDecided(a), gates = SR.gates.map(g => [g.id, a.gates[g.id] || 'pending']);  // 이 주소의 검사 요약. 거래별 7개 근거는 거래 근거 구역
+  // 주소 단위 7개 근거는 대부분 평가하지 않은 기본값(pending)이라, 모두 pending 이면 상태 개수를 적지 않는다
   const gateSum = Object.entries(gates.reduce((m, [, s]) => (m[s] = (m[s] || 0) + 1, m), {})).map(([s, n]) => `${SR_GATE_ST[s] ? SR_GATE_ST[s][0] : esc(s)} ${n}`).join(' · ');
   const steps = [
     ['에피소드 근거', `검증된 독립 에피소드 ${srOv(a.independent_episodes)}건`,
-      `<div class="sr-tap"><details class="rules-d"><summary>필수 근거 ${gates.length}개 · ${gateSum}</summary><p class="note" style="margin:6px 0 0">${a.independent_episodes ? '직접 근거 검증기가 검증한 거래입니다. 아래 거래 근거에 7개 근거가 있습니다.' : '직접 근거 검증기가 검증한 거래가 없어 이 단계로는 판정되지 않습니다.'}${a.independent_liquidation_episodes != null ? `<br>청산 판정기가 검증한 독립 청산 ${nf(a.independent_liquidation_episodes)}건 · 아비트라지 단계가 없을 때 2건 이상이고 점수 기준을 넘으면 청산 봇 정황 강함` : ''}</p><table class="rules">${gates.map(([id, s]) => `<tr><td style="width:96px"><span class="flag ${(SR_GATE_ST[s] || ['', ''])[1]}">${(SR_GATE_ST[s] || [esc(s)])[0]}</span></td><td><div class="nm">${SR_GATE[id] || esc(id)}</div><div class="th">${esc(SR.gates.find(g => g.id === id).required_evidence)}</div></td></tr>`).join('')}</table></details></div>`],
+      `<div class="sr-tap"><details class="rules-d"><summary>필수 근거 ${gates.length}개${gates.every(([, st]) => st === 'pending') ? '' : ` · ${gateSum}`}</summary><p class="note" style="margin:6px 0 0">${a.independent_episodes ? '직접 근거 검증기가 검증한 거래입니다. 아래 거래 근거에 7개 근거가 있습니다.' : '직접 근거 검증기가 검증한 거래가 없어 이 단계로는 판정되지 않습니다.'}${a.independent_liquidation_episodes != null ? `<br>청산 판정기가 검증한 독립 청산 ${nf(a.independent_liquidation_episodes)}건 · 아비트라지 단계가 없을 때 2건 이상이고 점수 기준을 넘으면 청산 봇 정황 강함` : ''}</p><table class="rules">${gates.map(([id, s]) => `<tr><td style="width:96px"><span class="flag ${(SR_GATE_ST[s] || ['', ''])[1]}">${(SR_GATE_ST[s] || [esc(s)])[0]}</span></td><td><div class="nm">${SR_GATE[id] || esc(id)}</div><div class="th">${esc(SR.gates.find(g => g.id === id).required_evidence)}</div></td></tr>`).join('')}</table></details></div>`],
     ['매도 관측 부족이면 보류', a.trades.status === 'insufficient_observation' ? '매도 후보의 ETH 수령을 다 확인하지 못함' : '매도 관측 부족 아님'],
     [`점수 ${SR.score_threshold}점 이상이면 자동화 의심`, `점수 합계 ${srPt(a.score)}`],
     ['그 외는 근거 부족', ''],

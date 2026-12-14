@@ -107,6 +107,8 @@ assert(ctx.sec.includes(`tx:${withEp[1].episodes[0].tx}`));
 assert.equal((ctx.sec.match(/class="flag k">충족/g) || []).length, 7 * withEp[1].episodes.length);
 assert.equal((ctx.sec.match(/<details/g) || []).length, withEp[1].episodes.length);
 assert(ctx.sec.includes(' open>') && (ctx.sec.match(/ open>/g) || []).length === 1);
+// 처음 3건만 보이고 나머지는 숨긴 묶음 + '더 보기 (n건)' 버튼
+if (withEp[1].episodes.length > 3) assert(ctx.sec.includes('<div hidden>') && ctx.sec.includes(`더 보기 (${withEp[1].episodes.length - 3}건)`));
 // 일부만 충족한 에피소드는 미충족·확인 대기로 보인다
 ctx.part = JSON.parse(JSON.stringify(withEp[1].episodes[0]));
 ctx.part.gates[3].status = 'pending'; ctx.part.gates[4].status = 'not_met'; ctx.part.gates[6].status = 'alternative_observed';
