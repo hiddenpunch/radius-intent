@@ -396,7 +396,7 @@ b { font-weight:650; }
   .kpi:nth-child(n+4) { border-top:1px solid var(--line2); }
 }
 @media (max-width: 860px) {
-  .shell { grid-template-columns:minmax(0,1fr); }
+  .shell { grid-template-columns:minmax(0,1fr); align-content:start; }   /* 본문이 짧아도 위쪽 메뉴 띠가 늘어나지 않게 */
   .side { position:static; height:auto; border-right:0; border-bottom:1px solid var(--line); display:flex; gap:6px; overflow-x:auto; padding:10px 12px; scrollbar-width:none; }
   .side::-webkit-scrollbar { display:none; }
   .side h6, .side .foot { display:none; }
@@ -446,3 +446,9 @@ b { font-weight:650; }
 .sr-tap > .rules-d, .rules-d.sr-tap { margin-top:4px; padding:0; border:0; background:none; }
 .sr-tap > .rules-d > summary, .rules-d.sr-tap > summary { font-size:12px; font-weight:500; color:var(--ink3); }
 .sr-more > summary { font-size:13.5px; }
+/* 실시간 거래 분석 (#/tx/<해시>): 7개 근거 한 줄씩, 누르면 설명 */
+.tl-g { padding:9px 0; border-top:1px solid var(--line2); }
+.tl-g:first-child { border-top:0; padding-top:0; }
+.tl-g > summary { display:flex; justify-content:space-between; align-items:center; gap:10px; cursor:pointer; font-size:13.5px; list-style:none; }
+.tl-g > summary::-webkit-details-marker { display:none; }
+.tl-g .th { margin-top:6px; font-size:12px; color:var(--ink2); }

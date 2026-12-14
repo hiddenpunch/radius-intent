@@ -6,6 +6,7 @@ function route() {
   if (curGraph) curGraph.destroy();
   if (parts[0] === 'a' && P[parts[1]]) { renderSide(parts[1]); renderAddr(P[parts[1]], parts[2] === 'why' ? parts[3] : null); }
   else if (parts[0] === 'tx' && parts[1] && !txLookup(parts[1]).p && parts[1] !== T.hash && criteriaByHash(parts[1])) { renderSide('criteria'); renderCriteriaCase(criteriaByHash(parts[1])); }
+  else if (parts[0] === 'tx' && /^0x[0-9a-f]{64}$/i.test(parts[1] || '') && (parts[2] === 'live' || (!txLookup(parts[1]).p && parts[1] !== T.hash))) { renderSide(''); renderTxLive(parts[1].toLowerCase()); }   // 저장된 자료에 없는 거래(또는 /live): 실시간 분석
   else if (parts[0] === 'tx' && parts[1]) { renderSide(parts[1]); renderTxPage(parts[1]); }
   else if (parts[0] === 'criteria' && CASES.length) { renderSide('criteria'); if (parts[1] === 'vs') renderCriteriaList(+parts[2], +parts[3]); else if (CASES[parts[1]]) renderCriteriaCase(CASES[parts[1]]); else renderCriteriaList(); }
   else if (parts[0] === 'screen' && SR) { renderSide('screen'); clearInterval(srLiveTimer); if (srByAddr(parts[1])) renderScreenAddr(srByAddr(parts[1])); else if (/^0x[0-9a-f]{40}$/i.test(parts[1] || '')) renderScreenLive(parts[1].toLowerCase()); else renderScreenList(parts[1] === 'f' && (SR_GROUP[parts[2]] || parts[2] === 'rep') ? parts[2] : null); }
