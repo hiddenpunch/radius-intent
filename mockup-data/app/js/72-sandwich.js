@@ -27,7 +27,7 @@ const swAmt = (v, sym) => v == null ? swMiss : `${esc(v)} ${esc(sym || '원시 �
 // 실행별 결과 표 한 줄
 function swRunRow(r) {
   const td = v => `<td class="num" style="text-align:right">${v}</td>`;
-  return `<tr><td><b>${esc(r.label)}</b><div class="muted" style="font-size:11.5px">${r.chain === 'eth' ? '이더리움' : 'Base'} · 블록 ${nf(r.first_block)} ~ ${nf(r.last_block)} · ${esc(r.start_utc)} ~ ${esc(r.end_utc)} UTC</div></td>
+  return `<tr><td><b>${esc(r.label.replace(/정답셋/g, '예비 라벨 표본'))}</b><div class="muted" style="font-size:11.5px">${r.chain === 'eth' ? '이더리움' : 'Base'} · 블록 ${nf(r.first_block)} ~ ${nf(r.last_block)} · ${esc(r.start_utc)} ~ ${esc(r.end_utc)} UTC</div></td>
     ${td(nf(r.blocks))}${td(nf(r.swap_transactions))}${td(nf(r.opportunities))}${td(nf(r.verifier.candidates))}${td(`<b>${nf(swCount(r))}</b>`)}${td(nf(r.verifier.statuses.hold))}${td(nf(r.verifier.statuses.not_sandwich))}${td(nf(r.sandwiches))}${td(nf(r.null_model.mean))}${td(nf(r.backruns_adjacent))}${td(nf(r.backrun_arbitrage))}</tr>`;
 }
 // 사례 1건의 흐름: 앞서 사기 → 피해자 → 뒤따라 팔기
@@ -173,7 +173,7 @@ function renderSandwich() {
       <li><b>${SW_STATUS.not_sandwich}</b>: 모양이나 순서 중 하나가 맞지 않습니다.</li></ul>
     <p class="note">공격자가 같은지는 보낸 주소(EOA)와 호출한 컨트랙트로 두 번 봅니다. 누구나 쓰는 공개 라우터는 같은 공격자로 보지 않습니다.</p></div></section>
   <section class="pn" style="margin-top:16px"><div class="pn-h"><h3>한계</h3><p>이 결과를 읽을 때</p></div><div class="pn-b"><ul style="margin:0;padding-left:18px;font-size:13px;color:var(--ink2);line-height:1.7">
-    <li>표본은 Base 1시간(${b ? `${esc(b.start_utc)} ~ ${esc(b.end_utc)} UTC` : '-'}), 비슷한 시간대 이더리움 1시간(${e ? `${esc(e.start_utc)} ~ ${esc(e.end_utc)} UTC, Base 보다 20분 먼저 시작해 겹치는 시간은 40분` : '-'}), 정답셋 60블록, 검증 거래가 있는 블록입니다. 다른 날·시간대는 보지 않았습니다.</li>
+    <li>표본은 Base 1시간(${b ? `${esc(b.start_utc)} ~ ${esc(b.end_utc)} UTC` : '-'}), 비슷한 시간대 이더리움 1시간(${e ? `${esc(e.start_utc)} ~ ${esc(e.end_utc)} UTC, Base 보다 20분 먼저 시작해 겹치는 시간은 40분` : '-'}), 아비트라지 예비 라벨 표본의 60블록, 검증 거래가 있는 블록입니다. 다른 날·시간대는 보지 않았습니다.</li>
     <li>같은 블록·같은 풀 안의 샌드위치만 봅니다. 여러 블록·여러 풀에 걸친 변형과 체인을 넘나드는 변형은 잡지 못합니다.</li>
     <li>해석하는 스왑 이벤트는 Uniswap V2·V3·V4, Aerodrome, Pancake V3, Balancer V3 입니다. 그 밖의 거래소는 빠집니다.</li>
     <li>피해자가 잃은 금액은 계산하지 않았습니다. 손익은 USD 로 바꾸지 않고 토큰 단위로 적습니다. ETH 로 바꾼 값은 이전 블록 기준 풀의 가격이라 체결 가격과 다릅니다.</li>

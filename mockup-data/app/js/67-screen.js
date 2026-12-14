@@ -16,9 +16,9 @@ const SR_NEXT = {
   insufficient: '관측 기간·수집 범위와 근거 항목을 확인한다. 정상 주소로 단정하지 않는다.',
   pending_data: '표시된 보류 사유(예: 매도 후 ETH 수령 미관측)를 추가 확인한다.',
   arbitrage_episode: '아래 거래 근거의 검증된 거래를 BaseScan에서 확인한다. 봇인지는 아직 판단하지 않는다.',
-  arbitrage_strong: '아래 거래 근거의 검증된 거래를 BaseScan에서 확인한다. 정답 라벨은 사람이 붙여야 한다.',
+  arbitrage_strong: '아래 거래 근거의 검증된 거래를 BaseScan에서 확인한다. 확정 라벨은 사람이 붙여야 한다.',
   liquidation_episode: '아래 청산 근거의 검증된 청산을 BaseScan에서 확인한다. 청산 봇인지는 아직 판단하지 않는다.',
-  liquidation_strong: '아래 청산 근거의 검증된 청산을 BaseScan에서 확인한다. 정답 라벨은 사람이 붙여야 한다.',
+  liquidation_strong: '아래 청산 근거의 검증된 청산을 BaseScan에서 확인한다. 확정 라벨은 사람이 붙여야 한다.',
 };
 const SR_EV = { gain: '한 거래 안 같은 토큰 순증가 (수익 미검증)', buy: '매수 추정', sell: '매도 추정', relay_in: '수신 (수신 후 송신 쌍)', relay_out: '송신 (수신 후 송신 쌍)', fixed: '같은 금액 반복', lookalike: '유사 주소 접촉' };
 const SR_GATE = { successful_execution: '실행 성공', distinct_markets: '서로 다른 시장', same_asset_quantity: '같은 자산·수량', complete_cash_flow: '전체 자금 흐름', net_profit: '순수익', price_gap_source: '가격차 수익원', alternatives: '대안 설명' };
@@ -165,8 +165,8 @@ function renderScreenAddr(a, live) {
   ${typeof lqAddressSection === 'undefined' ? '' : live ? lqAddressSection(a.address, live.liquidation) : lqAddressSection(a.address)}
   ${!live && typeof opPatternSection === 'function' ? opPatternSection(a.address) : ''}
   <section class="pn" style="margin-top:16px"><div class="pn-h"><h3>근거 거래</h3><p>${rep ? '대표 10건 · 잔고 원문 보충분 포함' : '전송 이력 선별에서 남긴 예시'}</p></div><div class="pn-b">${srEvidence(a, rep)}</div></section>
-  <section class="pn" style="margin-top:16px"><div class="pn-h"><h3>이 결과의 한계</h3><p>모든 주소 공통</p></div><div class="pn-b"><ul style="margin:0;padding-left:18px;font-size:13px;color:var(--ink2);line-height:1.7">${SR.limitations.map(x => `<li>${esc(x)}</li>`).join('')}<li>아비트라지 여부와 정답 라벨은 이 결과로 정하지 않습니다.</li></ul></div></section>
-  ${live ? `<p class="note">출처: 실시간 계산 (<span class="mono">/api/screen</span> · <span class="mono">data-pipeline/live_screen.py</span> · ${esc(live.meta.versions.criteria)} · 검증기 ${esc(live.meta.versions.verifier)}) · <a href="#/live/${esc(a.address)}">LLM 분석(기준선) 보기 →</a> · <a href="#/screen">저장된 300개 목록 →</a></p>` : `<p class="note">출처: <span class="mono">mockup-data/screen_review.json</span> (${esc(SR.meta.criteria_version)} · 원본 SHA-256 <span class="mono">${esc(SR.meta.source_sha256.slice(0, 12))}…</span>) <a href="#/screen">주소 목록 →</a>${typeof vfRelated !== 'undefined' && vfRelated(a.address.toLowerCase()).length ? ` · <a href="#/verify/${esc(a.address.toLowerCase())}">이 주소의 점수 검증 (기대값 ↔ 출력) →</a>` : ''}</p>`}`;
+  <section class="pn" style="margin-top:16px"><div class="pn-h"><h3>이 결과의 한계</h3><p>모든 주소 공통</p></div><div class="pn-b"><ul style="margin:0;padding-left:18px;font-size:13px;color:var(--ink2);line-height:1.7">${SR.limitations.map(x => `<li>${esc(x)}</li>`).join('')}<li>아비트라지 여부와 확정 라벨은 이 결과로 정하지 않습니다.</li></ul></div></section>
+  ${live ? `<p class="note">출처: 실시간 계산 (<span class="mono">/api/screen</span> · <span class="mono">data-pipeline/live_screen.py</span> · ${esc(live.meta.versions.criteria)} · 검증기 ${esc(live.meta.versions.verifier)}) · <a href="#/screen">저장된 300개 목록 →</a></p>` : `<p class="note">출처: <span class="mono">mockup-data/screen_review.json</span> (${esc(SR.meta.criteria_version)} · 원본 SHA-256 <span class="mono">${esc(SR.meta.source_sha256.slice(0, 12))}…</span>) <a href="#/screen">주소 목록 →</a>${typeof vfRelated !== 'undefined' && vfRelated(a.address.toLowerCase()).length ? ` · <a href="#/verify/${esc(a.address.toLowerCase())}">이 주소의 점수 검증 (기대값 ↔ 출력) →</a>` : ''}</p>`}`;
   deFlowOpen($('#main'));
 }
 
@@ -190,7 +190,7 @@ function renderScreenList(g) {
   <div class="xscroll"><table class="tbl"><thead><tr><th>주소</th><th>단계</th><th style="text-align:right">점수 합계</th><th style="text-align:right">활동</th><th style="text-align:right">집중</th><th style="text-align:right">교대</th><th style="text-align:right">송신</th></tr></thead><tbody>
   ${shown.map(a => `<tr class="row" data-href="#/screen/${a.address}"><td><span style="display:inline-flex;align-items:center;gap:8px">${identicon(a.address, 22)}<span class="mono" style="font-size:12.5px">${short(a.address)}</span>${isRep(a) ? `<span class="flag">대표 ${SR_REP.get(a.address.toLowerCase()).n}</span>` : ''}</span></td><td>${srTag(a.group, 1)}</td><td class="num" style="text-align:right"><b>${srPt(a.score)}</b></td>${comp(a.components.activity)}${comp(a.components.concentration)}${comp(a.components.alternating_trades)}<td class="num" style="text-align:right">${srOv(a.outgoing, nf)}</td></tr>`).join('')}
   </tbody></table></div></section>
-  <p class="note">출처: <span class="mono">mockup-data/screen_review.json</span> ← <span class="mono">${esc(m.source_file)}</span> (SHA-256 <span class="mono">${esc(m.source_sha256.slice(0, 12))}…</span>, 변환 ${esc(m.exported_at)}). 점수 가중치와 기준은 미보정 탐색값이며, 단계는 정답 라벨이 아니라 검토용입니다.</p>`;
+  <p class="note">출처: <span class="mono">mockup-data/screen_review.json</span> ← <span class="mono">${esc(m.source_file)}</span> (SHA-256 <span class="mono">${esc(m.source_sha256.slice(0, 12))}…</span>, 변환 ${esc(m.exported_at)}). 점수 가중치와 기준은 미보정 탐색값이며, 단계는 확정 라벨이 아니라 검토용입니다.</p>`;
   $$('#main tr.row[data-href]').forEach(tr => tr.addEventListener('click', () => { location.hash = tr.dataset.href.slice(1); }));
   $$('#main [data-g]').forEach(b => b.addEventListener('click', () => { route.keepScroll = true; location.hash = b.dataset.g ? `/screen/f/${b.dataset.g}` : '/screen'; }));
 }
@@ -218,7 +218,6 @@ const srLiveShell = (addr, inner) => `<div class="ent-k">주소 검사 결과 ·
   <div class="ahead"><div class="aid">${identicon(addr, 48)}<div><h1 class="mono" style="font-size:17px;word-break:break-all">${esc(addr)}</h1><div class="sub">저장된 300개 주소에 없는 주소입니다 · <a href="${scanAddr(addr)}" target="_blank" rel="noopener">BaseScan →</a></div></div></div><div><span class="tag pending" id="srl-tag">실시간 판정</span></div></div>
   <div id="srl">${inner}</div>`;
 const srLiveBox = (body, spin) => `<section class="pn live-wait" style="margin-top:16px">${spin ? '<div class="spin"></div>' : ''}<div>${body}</div></section>`;
-const srLiveAlt = addr => `<a href="#/live/${esc(addr)}">LLM 분석(기준선)</a>`;
 function srLiveSet(html) { const e = $('#srl'); if (e) e.innerHTML = html; }
 // 서버 API 가 없을 때 (파일로 연 정적 빌드 등): 실패 대신 안내
 function srLiveNoApi(addr) {
@@ -228,15 +227,15 @@ function srLiveNoApi(addr) {
 function srLiveError(addr, msg, retry) {
   clearInterval(srLiveTimer); srLiveTimer = 0;
   const tag = $('#srl-tag'); if (tag) tag.textContent = '판정 실패';
-  srLiveSet(srLiveBox(`<b>${esc(msg)}</b><p class="muted">실패한 판정은 하루 횟수에서 빠집니다. ${srLiveAlt(addr)}은 따로 볼 수 있습니다.</p>${retry ? '<p style="margin:10px 0 0"><button class="btn ghost" id="srl-retry">다시 시도</button></p>' : ''}`));
+  srLiveSet(srLiveBox(`<b>${esc(msg)}</b><p class="muted">실패한 판정은 하루 횟수에서 빠집니다.</p>${retry ? '<p style="margin:10px 0 0"><button class="btn ghost" id="srl-retry">다시 시도</button></p>' : ''}`));
   const b = $('#srl-retry'); if (b) b.addEventListener('click', () => renderScreenLive(addr));
 }
 function srLiveIntro(addr, quota) {
   const q = quota || {}, left = q.limit != null ? Math.max(0, q.limit - q.used) : null;
   srLiveSet(srLiveBox(`<b>저장된 300개 주소에 없는 주소입니다. 지금 판정할 수 있습니다.</b>
     <p class="muted">Alchemy 에서 이 주소의 송신·수신 최근 1,000건과 최근 거래 50건의 영수증을 받아, 300개 주소와 같은 코드로 점수·단계와 거래 근거(7개 근거)를 계산합니다. ${SR_LIVE_TIME}.</p>
-    <p class="muted">새 주소는 하루(UTC) ${q.limit != null ? `${nf(q.limit)}개까지 · 오늘 남은 횟수 ${nf(left)}` : '정해진 개수까지'}. 같은 날 같은 주소는 저장된 결과를 바로 보여 줍니다. 판정 시점의 블록까지 본 결과이며 정답 라벨이 아닙니다.</p>
-    <p style="margin:10px 0 0"><button class="btn" id="srl-start"${left === 0 ? ' disabled' : ''}>실시간 판정 시작</button> <span class="muted" style="font-size:12.5px;margin-left:8px">또는 ${srLiveAlt(addr)} 보기</span></p>`));
+    <p class="muted">새 주소는 하루(UTC) ${q.limit != null ? `${nf(q.limit)}개까지 · 오늘 남은 횟수 ${nf(left)}` : '정해진 개수까지'}. 같은 날 같은 주소는 저장된 결과를 바로 보여 줍니다. 판정 시점의 블록까지 본 결과이며 확정 라벨이 아닙니다.</p>
+    <p style="margin:10px 0 0"><button class="btn" id="srl-start"${left === 0 ? ' disabled' : ''}>실시간 판정 시작</button></p>`));
   const b = $('#srl-start'); if (b) b.addEventListener('click', () => srLiveStart(addr));
 }
 function srLiveShow(res, cached) {

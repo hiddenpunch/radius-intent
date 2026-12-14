@@ -91,7 +91,7 @@ run('renderVerify()');
 let t = text();
 assert(t.includes(`검사 ${sum.checked}개 중 ${sum.match}개 일치`));
 for (const h of ['기능', '사례', '기대값 (별도 계산)', '시스템 출력', '일치', '계산 방법']) assert(t.includes(h), h);
-assert(t.includes('이 검증은 구현이 규칙대로 동작하는지 확인하는 것이며, 실제 차익거래 전략이 맞는지(정답)는 담당자 라벨 확보 후 따로 평가합니다.'));
+assert(t.includes('이 검증은 구현이 규칙대로 동작하는지 확인하는 것이며, 실제 차익거래 전략이 맞는지는 담당자 라벨 확보 후 따로 평가합니다.'));
 assert(t.includes('원본 미보유'));
 assert(!html().includes('undefined') && !html().includes('NaN'));
 assert.equal((html().match(/<tr id="vf-/g) || []).length, verify.checks.length);
