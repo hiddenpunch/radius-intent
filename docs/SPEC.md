@@ -1447,6 +1447,8 @@ CLI: `export_calibration.py [--root DIR] [출력]`.
 | 5. 채점 | CSV, `review_key.json` | 층별 라벨 분포, 검증 통과 층의 사람 기준 정밀도(Wilson 구간과 Clopper-Pearson 한쪽 95% 하한), 해당 없음 층에서 사람이 arbitrage 라고 한 건수와 그 비율의 한쪽 95% 상한, 보류 모델 상위 대 무작위의 비율 차이(Fisher), 검토자 간 일치·kappa. 라벨 0건이면 '검토 대기'. 늘 '제안을 본 검토라 독립 판정이 아니다' 주의를 싣고, 지금 판이 아닌(`label-guide-v1`) 기록은 세지 않는다 | `radius-data/review/review_eval.json` | `data-pipeline/review_eval.py` |
 | 5'. 평가 반영(정답셋) | CSV | 사람 라벨을 최우선으로 쓰고, 예비 라벨과의 일치율·kappa, 사람 라벨만의 정밀도·재현율을 낸다. 118건 중 정답셋 키에 든 거래(19건)만 여기에 들어가고 나머지는 `not_in_key` 로 센다 | `answer_set_eval.json` 의 `human_review` | `data-pipeline/evaluate_answer_set.py` |
 
+보류 우선순위의 운영판은 `model/hold_ranking_v3.json` 이다(지금 검증기 v3 보류를 GNN 그래프만과 LightGBM 의 같은 비중 순위 평균으로 줄 세움, `gnn_hold_ranker.py --rank v3`, 근거는 `data-pipeline/reports/GNN_HOLD_RANKER.md` 12절). 검토 순서만 정하고 판정하지 않으며, 이미 고른 118건(+3)은 `hold_ranking_v2.json` 으로 고른 그대로 둔다.
+
 #### 2. 모듈별 명세
 
 ##### 2.1 `data-pipeline/review_labels.py` (라벨 기준 `label-guide-v2`)
