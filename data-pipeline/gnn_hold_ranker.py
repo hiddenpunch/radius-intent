@@ -60,6 +60,8 @@ NODE_FEATURES = ("is_sender", "is_tx_to", "is_subject", "is_public_router", "is_
                  "log_tokens_up", "log_tokens_down", "first_seen")
 EDGE_FEATURES = ("token_weth", "token_stable", "token_other", "is_wrap", "log_amount_rel_tx", "amount_rel_token",
                  "subject_sign", "signed_log_amount", "order", "is_reverse")
+NATIVE = "native"  # token key of a native ETH edge (round 2)
+EDGE_FEATURES_R2 = EDGE_FEATURES[:-1] + ("is_native", "is_reverse")
 PARAMS = dict(hidden=64, layers=3, lr=1e-3, weight_decay=1e-4, batch_size=128, max_epochs=60, patience=10,
               dropout=0.1)
 VARIANTS = {"gnn_graph": "GNN (그래프만)", "gnn_feat": "GNN + 36개 특징"}
@@ -82,20 +84,25 @@ PUBLISHED_RANKING = "model/hold_ranking_v2.json"  # LightGBM's v2 hold ranking t
 # ------------------------------------------------------------------ graph (pure, tested offline)
 
 def token_category(token):
-    """0 = WETH, 1 = dollar stablecoin, 2 = other."""
-    return 0 if token == WETH else 1 if token in STABLES else 2
+    """0 = WETH or native ETH, 1 = dollar stablecoin, 2 = other."""
+    return 0 if token in (WETH, NATIVE) else 1 if token in STABLES else 2
 
 
-def tx_graph(receipt):
-    """Token-flow graph of one receipt. Returns dict(nodes, x, edge_index, edge_attr); lists only (no torch)."""
+def tx_graph(receipt, value=None):
+    """Token-flow graph of one receipt. Returns dict(nodes, x, edge_index, edge_attr); lists only (no torch).
+    value (round 2): the transaction's native ETH value from the tx object (not part of the receipt). When given, every
+    edge gets an 11th feature `is_native`, and a value > 0 adds a native edge sender -> to before the first log.
+    value=None is round 1's graph unchanged."""
     c = classify_logs(receipt["logs"])
     eoa, to = receipt["from"].lower(), (receipt.get("to") or "").lower()
     subject = subject_of(receipt)
-    # (log_index, token, from, to, amount, is_wrap)
+    # (log_index, token, from, to, amount, kind: 0 transfer, 1 wrap, 2 native)
     moves = [(t["log_index"], t["token"], t["sender"], t["recipient"], t["amount"], 0) for t in c["transfers"]]
     for w in c["wraps"]:
         a, b = (WETH, w["account"]) if w["kind"] == "deposit" else (w["account"], WETH)
         moves.append((w["log_index"], WETH, a, b, w["amount"], 1))
+    if value and to:
+        moves.append((-1, NATIVE, eoa, to, value, 2))
     moves.sort(key=lambda m: (m[0], m[2], m[3]))
     swap_emitters = {s["emitter"] for s in c["swap_logs"] + c["vault_swap_logs"]}
     nodes, index = [], {}
@@ -136,13 +143,13 @@ def tx_graph(receipt):
     src, dst, attr = [], [], []
     k = len(moves)
     for j, (m, lg) in enumerate(zip(moves, logs)):
-        _, token, a, b, amount, wrap = m
+        _, token, a, b, amount, kind = m
         cat = token_category(token)
         sign = (b in subject and a not in subject) - (a in subject and b not in subject)
         rel = lg / top_log
-        base = [float(cat == 0), float(cat == 1), float(cat == 2), float(wrap), rel,
+        base = [float(cat == 0), float(cat == 1), float(cat == 2), float(kind == 1), rel,
                 amount / top_token[token] if top_token[token] else 0.0, float(sign), sign * rel,
-                j / (k - 1) if k > 1 else 0.0]
+                j / (k - 1) if k > 1 else 0.0] + ([float(kind == 2)] if value is not None else [])
         for s, d, rev in ((index[a], index[b], 0.0), (index[b], index[a], 1.0)):
             src.append(s), dst.append(d), attr.append(base + [rev])
     return {"nodes": nodes, "x": x, "edge_index": [src, dst], "edge_attr": attr}
@@ -233,19 +240,20 @@ def control_subsets(rows, hold, version):
 
 # ------------------------------------------------------------------ model (torch)
 
-def to_data(g, feats=None, y=0.0):
+def to_data(g, feats=None, y=0.0, edge_dim=len(EDGE_FEATURES)):
     import torch
     from torch_geometric.data import Data
     d = Data(x=torch.tensor(g["x"], dtype=torch.float32),
              edge_index=torch.tensor(g["edge_index"], dtype=torch.long).reshape(2, -1),
-             edge_attr=torch.tensor(g["edge_attr"], dtype=torch.float32).reshape(-1, len(EDGE_FEATURES)),
+             edge_attr=torch.tensor(g["edge_attr"], dtype=torch.float32).reshape(-1, edge_dim),
              y=torch.tensor([float(y)]))
     if feats is not None:
         d.f = torch.tensor([feats], dtype=torch.float32)
     return d
 
 
-def make_net(n_feats=0, p=PARAMS):
+def make_net(n_feats=0, p=PARAMS, edge_dim=len(EDGE_FEATURES), use_graph=True):
+    """GINE graph model (round 1). use_graph=False: the same head on the graph-level features only (round 2 control)."""
     import torch
     from torch import nn
     from torch_geometric.nn import GINEConv, global_max_pool, global_mean_pool
@@ -254,15 +262,20 @@ def make_net(n_feats=0, p=PARAMS):
         def __init__(self):
             super().__init__()
             h = p["hidden"]
+            if not use_graph:
+                self.head = nn.Sequential(nn.Linear(n_feats, h), nn.ReLU(), nn.Dropout(p["dropout"]), nn.Linear(h, 1))
+                return
             self.enc = nn.Linear(len(NODE_FEATURES), h)
             self.convs = nn.ModuleList(
-                GINEConv(nn.Sequential(nn.Linear(h, h), nn.ReLU(), nn.Linear(h, h)), edge_dim=len(EDGE_FEATURES))
+                GINEConv(nn.Sequential(nn.Linear(h, h), nn.ReLU(), nn.Linear(h, h)), edge_dim=edge_dim)
                 for _ in range(p["layers"]))
             self.norms = nn.ModuleList(nn.LayerNorm(h) for _ in range(p["layers"]))
             self.head = nn.Sequential(nn.Linear(2 * h + n_feats, h), nn.ReLU(), nn.Dropout(p["dropout"]),
                                       nn.Linear(h, 1))
 
         def forward(self, b):
+            if not use_graph:
+                return self.head(b.f).squeeze(-1)
             z = self.enc(b.x)
             for conv, norm in zip(self.convs, self.norms):
                 z = z + torch.relu(norm(conv(z, b.edge_index, b.edge_attr)))
@@ -298,6 +311,8 @@ def train_seed(job):
     np.random.seed(seed)
     gen = torch.Generator().manual_seed(seed)
     use = feats is not None
+    graph = job.get("kind") != "mlp"
+    edge_dim = job.get("edge_dim", len(EDGE_FEATURES))
     tr = [i for i, f in enumerate(fold) if f != seed % N_FOLDS]
     va = [i for i, f in enumerate(fold) if f == seed % N_FOLDS]
     if use:  # standardise on this seed's training rows only
@@ -306,11 +321,11 @@ def train_seed(job):
         sd[sd == 0] = 1.0
         norm = lambda rows: ((np.asarray(rows, dtype=np.float64) - mu) / sd).tolist()
         feats, eval_feats = norm(feats), norm(eval_feats)
-    data = [to_data(g, feats[i] if use else None, y[i]) for i, g in enumerate(graphs)]
-    ev = [to_data(g, eval_feats[i] if use else None) for i, g in enumerate(eval_graphs)]
+    data = [to_data(g, feats[i] if use else None, y[i], edge_dim) for i, g in enumerate(graphs)]
+    ev = [to_data(g, eval_feats[i] if use else None, 0.0, edge_dim) for i, g in enumerate(eval_graphs)]
     ytr = [y[i] for i in tr]
     pos = sum(ytr)
-    model = make_net(len(FEATURE_NAMES) if use else 0, p)
+    model = make_net(len(FEATURE_NAMES) if use else 0, p, edge_dim, graph)
     opt = torch.optim.Adam(model.parameters(), lr=p["lr"], weight_decay=p["weight_decay"])
     loss_fn = torch.nn.BCEWithLogitsLoss(pos_weight=torch.tensor((len(ytr) - pos) / max(pos, 1)))
     loader = DataLoader([data[i] for i in tr], batch_size=p["batch_size"], shuffle=True, generator=gen)
@@ -338,11 +353,13 @@ def train_seed(job):
             "val_curve": curve}
 
 
-def gnn_scores(graphs, feats, y, fold, senders, eval_graphs, eval_feats, workers=5, seeds=SEEDS, params=PARAMS):
+def gnn_scores(graphs, feats, y, fold, senders, eval_graphs, eval_feats, workers=5, seeds=SEEDS, params=PARAMS,
+               kind=None, edge_dim=len(EDGE_FEATURES)):
     """Mean probability of the seeds' models per evaluation graph, out-of-fold training scores (each training row
-    scored by the seed that held its fold out; that seed also early-stopped on it), per-seed scores and info."""
+    scored by the seeds that held its fold out, averaged; they also early-stopped on it), per-seed scores and info.
+    kind="mlp": the head on the features only (round 2)."""
     jobs = [dict(seed=s, graphs=graphs, feats=feats, y=y, fold=fold, eval_graphs=eval_graphs, eval_feats=eval_feats,
-                 params=params) for s in seeds]
+                 params=params, kind=kind, edge_dim=edge_dim) for s in seeds]
     if workers > 1:
         from concurrent.futures import ProcessPoolExecutor
         import multiprocessing as mp
@@ -353,10 +370,11 @@ def gnn_scores(graphs, feats, y, fold, senders, eval_graphs, eval_feats, workers
     for r in runs:
         r["val_senders"] = len({senders[i] for i, f in enumerate(fold) if f == r["seed"] % N_FOLDS})
     mean = [sum(r["scores"][j] for r in runs) / len(runs) for j in range(len(eval_graphs))]
-    oof = [None] * len(y)
+    acc = defaultdict(list)
     for r in runs:
         for i, v in zip(r["val_index"], r["val_scores"]):
-            oof[i] = v
+            acc[i].append(v)
+    oof = [sum(acc[i]) / len(acc[i]) for i in range(len(y))]
     return mean, oof, runs
 
 
@@ -517,6 +535,321 @@ def run(data, workers=5):
                       "torch_geometric": torch_geometric.__version__, "machine": platform.machine(),
                       "workers": workers},
               "seconds": {"prepare_features_and_graphs": prep}, "experiments": out}
+    result["seconds"]["total"] = round(time.time() - t0, 1)
+    return result, ctx
+
+
+# ------------------------------------------------------------------ round 2: data
+
+R2_SEEDS = tuple(range(10))
+R2_CACHES = hr.CACHES + ("gnn_fetch",)
+VALUE_DIRS = ("random300/review-v3/raw", "random300/raw")  # per-address Alchemy transfer lists (collected earlier)
+# Other verifier runs on transactions outside random300, by training version. known_arb5 v1 ran with direct_evidence.py
+# at 0d9f719 (code 9f0f86c4); random300 v1 at b68e20d (bcc5a5ef): the only judging change between them is that an
+# unreadable pre-trade pool state is caught instead of stopping the run. controls{,_v2} are random300 transactions
+# (no new row) and known_arb5_n10 is a subset of known_arb5 judged by older code, so neither is used.
+EXTRA_RUNS = {"v1": (("known_arb5", "direct_evidence/known_arb5/results.json"),
+                     ("answer_set", "answer_set/predictions.json"),
+                     ("gnn_fetch", "gnn_fetch/runs/v1/results.json")),
+              "v2": (("known_arb5", "direct_evidence/known_arb5_v2/results.json"),
+                     ("answer_set", "answer_set/predictions_v2.json"),
+                     ("gnn_fetch", "gnn_fetch/runs/v2/results.json"))}
+VARIANTS_R2 = {"gnn_graph": "GNN (그래프만)", "gnn_feat": "GNN + 36개 특징", "mlp_feat": "MLP (36개 특징만, 같은 머리)"}
+SINGLES_R2 = ("gbdt", "logit", *VARIANTS_R2)
+METHODS_R2 = (*SINGLES_R2, *ENSEMBLES)
+SHORT["mlp_feat"] = "MLP 특징만"
+FAIR = {"unread_top200": "LightGBM v2 순위 상위 200 에 든 보류를 뺌",
+        "unread_senders": "LightGBM v2 순위 상위 200 의 송신 주소가 보낸 보류를 모두 뺌"}
+CONFIGS = {"base": "1차와 같은 학습 행 (random300 만)", "extra": "다른 검증기 실행의 행을 학습에 더함"}
+
+
+def tx_values(data, hashes):
+    """Native value per transaction from data already on disk: cached eth_getTransactionByHash, full blocks from
+    eth_getBlockByNumber, alchemy_getAssetTransfers `external` rows (Source caches, SHA-256 checked), then the
+    per-address transfer lists in VALUE_DIRS. The first source wins; a later different value is counted as a conflict."""
+    from pipeline import digest
+    want, out, used, conflicts = set(hashes), {}, Counter(), 0
+
+    def put(h, v, src):
+        nonlocal conflicts
+        h = h.lower()
+        if h not in want:
+            return
+        if h in out:
+            conflicts += out[h] != v
+            return
+        out[h] = v
+        used[src] += 1
+
+    metas = defaultdict(list)
+    for c in R2_CACHES:
+        for m in sorted((Path(data) / c / "responses").glob("*.meta.json")):
+            meta = json.loads(m.read_text(encoding="utf-8"))
+            metas[meta["request"]["method"]].append((m, meta))
+
+    def body(m, meta):
+        raw = m.with_name(m.name[:-len(".meta.json")] + ".json").read_bytes()
+        if digest(raw) != meta["sha256"]:
+            raise SystemExit(f"캐시 체크섬 불일치: {m.name}")
+        return json.loads(raw).get("result")
+
+    for m, meta in metas["eth_getTransactionByHash"]:
+        tx = body(m, meta)
+        if tx:
+            put(tx["hash"], int(tx["value"], 16), "eth_getTransactionByHash")
+    for m, meta in metas["eth_getBlockByNumber"]:
+        b = body(m, meta)
+        for tx in (b or {}).get("transactions", []):
+            if isinstance(tx, dict):
+                put(tx["hash"], int(tx["value"], 16), "eth_getBlockByNumber")
+    for m, meta in metas["alchemy_getAssetTransfers"]:
+        for t in (body(m, meta) or {}).get("transfers", []):
+            if t["category"] == "external":
+                put(t["hash"], int(t["rawContract"]["value"], 16), "alchemy_getAssetTransfers")
+    for d in VALUE_DIRS:
+        for f in sorted((Path(data) / d).glob("*.json")):
+            for t in json.loads(f.read_text(encoding="utf-8")).get("out", []):
+                if t["category"] == "external":
+                    put(t["hash"], int(t["rawContract"]["value"], 16), d)
+    return out, {"found": len(out), "wanted": len(want), "by_source": dict(used), "conflicts": conflicts}
+
+
+def load_receipts_r2(data, hashes):
+    from direct_evidence import Source
+    sources = [Source(Path(data) / c, offline=True) for c in R2_CACHES if (Path(data) / c / "responses").is_dir()]
+    found, missing = {}, []
+    for h in hashes:
+        for s in sources:
+            try:
+                found[h] = s.call("eth_getTransactionReceipt", [h])
+                break
+            except RuntimeError:
+                continue
+        else:
+            missing.append(h)
+    return found, missing
+
+
+def extra_rows(data, version, exclude_senders, exclude_hashes, reference_code):
+    """Labelled rows of EXTRA_RUNS[version] outside random300: a row is dropped when its hash is a random300
+    transaction or its sender is a random300 sender (so no evaluation hold's sender ever trains). First run wins on a
+    repeated hash. Returns (rows, per-run info)."""
+    rows, info = {}, []
+    for name, path in EXTRA_RUNS[version]:
+        p = Path(data) / path
+        if not p.exists():
+            info.append({"name": name, "path": path, "present": False})
+            continue
+        r = json.loads(p.read_text(encoding="utf-8"))
+        c = Counter()
+        for e in r["episodes"]:
+            h, s = e["tx_hash"].lower(), e["eoa"].lower()
+            if h in exclude_hashes:
+                c["dropped_random300_tx"] += 1
+            elif s in exclude_senders:
+                c["dropped_random300_sender"] += 1
+            elif h in rows:
+                c["repeated"] += 1
+                c["repeated_other_status"] += rows[h]["status"] != e["status"]
+            else:
+                rows[h] = {"tx_hash": h, "sender": s, "status": e["status"], "source": name}
+                c["kept"] += 1
+        kept = [x for x in rows.values() if x["source"] == name]
+        info.append({"name": name, "path": path, "present": True, "verifier": r.get("verifier"),
+                     "code_sha256": r.get("code_sha256"), "same_code_as_random300": r.get("code_sha256") == reference_code,
+                     "episodes": len(r["episodes"]), **c,
+                     "statuses": dict(Counter(x["status"] for x in kept)),
+                     "positive_senders": len({x["sender"] for x in kept if x["status"] == hr.POSITIVE})})
+    return list(rows.values()), info
+
+
+def fetch_stats(data):
+    """What gnn_collect.py fetched and cached (counted from the cache itself)."""
+    base = Path(data) / "gnn_fetch"
+    if not (base / "responses").is_dir():
+        return None
+    methods = Counter(json.loads(m.read_text(encoding="utf-8"))["request"]["method"]
+                      for m in (base / "responses").glob("*.meta.json"))
+    runs = {}
+    for v in ("v1", "v2"):
+        p = base / "runs" / v / "results.json"
+        if p.exists():
+            r = json.loads(p.read_text(encoding="utf-8"))
+            runs[v] = {"verifier": r["verifier"], "code_sha256": r["code_sha256"], "episodes": len(r["episodes"]),
+                       "targets": len(r.get("frames", [])), "n_per_target": r.get("n_per_target"),
+                       "new_requests_last_run": r.get("new_requests"),
+                       "statuses": dict(Counter(e["status"] for e in r["episodes"]))}
+    return {"cached_responses": sum(methods.values()), "by_method": dict(methods), "runs": runs}
+
+
+# ------------------------------------------------------------------ round 2: experiment
+
+def experiment_r2(rows, graphs, X, name, make_gbdt, workers, extra=None, seeds=R2_SEEDS, fair=None):
+    """Round 2: as experiment() with value edges in the graphs, the features-only MLP, 10 seeds (5-seed check), extra
+    training rows (`extra`: dict of lists graphs, X, y, senders) and extra evaluation subsets (`fair`)."""
+    tv, ev = EXPERIMENTS[name]["train"], EXPERIMENTS[name]["truth"]
+    t0 = time.time()
+    train, y, hold, counts = hr.weak_labels([r[tv] for r in rows])
+    keys = [rows[i]["tx_hash"] for i in hold]
+    truth = [rows[i][ev] == hr.POSITIVE for i in hold]
+    senders = [rows[i]["sender"] for i in hold]
+    subsets, info = control_subsets(rows, hold, tv)
+    if tv == "v1":
+        assert subsets == hr.control_subsets(rows, hold)[0]
+    for k, idx in (fair or {}).items():
+        subsets[k] = idx
+        info[k] = {"n": len(idx)}
+    sets = list(subsets)
+    Gtr, Xtr = [graphs[i] for i in train], [X[i] for i in train]
+    tr_senders = [rows[i]["sender"] for i in train]
+    y = list(y)
+    if extra:
+        Gtr, Xtr, y, tr_senders = Gtr + extra["graphs"], Xtr + extra["X"], y + extra["y"], tr_senders + extra["senders"]
+    Gev, Xev = [graphs[i] for i in hold], [X[i] for i in hold]
+    fold = sender_folds(y, tr_senders)
+    edge_dim = len(EDGE_FEATURES_R2)
+    scores, oof, timing, runs = {}, {}, {}, {}
+    t = time.time()
+    for m in ("gbdt", "logit"):
+        scores[m] = hr.fit_scores(Xtr, y, Xev, m, hr.SEED, make_gbdt)
+        oof[m] = oof_sklearn(Xtr, y, fold, m, make_gbdt)
+    timing["gbdt_logit"] = round(time.time() - t, 1)
+    five = {}
+    for v in VARIANTS_R2:
+        t = time.time()
+        use = v != "gnn_graph"
+        scores[v], oof[v], runs[v] = gnn_scores(Gtr, Xtr if use else None, y, fold, tr_senders, Gev,
+                                                Xev if use else None, workers, seeds, PARAMS,
+                                                "mlp" if v == "mlp_feat" else None, edge_dim)
+        first = [r for r in runs[v] if r["seed"] < 5]
+        five[v] = [sum(r["scores"][j] for r in first) / len(first) for j in range(len(Gev))]
+        timing[v] = round(time.time() - t, 1)
+    from sklearn.metrics import average_precision_score
+    oof_ap = {m: round(float(average_precision_score(y, oof[m])), 4) for m in oof}
+    scores["ens_rank"] = rank_average(scores["gnn_graph"], scores["gbdt"])
+    weight, weight_ap = choose_weight(oof["gnn_graph"], oof["gbdt"], y)
+    scores["ens_weighted"] = rank_average(scores["gnn_graph"], scores["gbdt"], weight)
+    base = ("gnn_graph", "gbdt", "logit")
+    scores["ens_stack"], coef = stack({m: oof[m] for m in base}, y, {m: scores[m] for m in base})
+    stack_oof = stack_oof_ap(oof, y, fold, base)
+    scores["ens_rank_feat"] = rank_average(scores["gnn_feat"], scores["gbdt"])
+    t = time.time()
+    results = {m: hr.evaluate(scores[m], keys, truth, senders, subsets) for m in METHODS_R2}
+    pair = lambda a, b: hr.compare_pair(scores[a], scores[b], keys, truth, senders, subsets)  # b - a
+    diffs = {f"{m}-gbdt": pair("gbdt", m) for m in METHODS_R2 if m != "gbdt"}
+    diffs["gnn_feat-gnn_graph"] = pair("gnn_graph", "gnn_feat")
+    diffs["gnn_feat-mlp_feat"] = pair("mlp_feat", "gnn_feat")
+    diffs["gnn_graph-mlp_feat"] = pair("mlp_feat", "gnn_graph")
+    best_single = {s: max(SINGLES_R2, key=lambda m: results[m][s]["ap"] or -1) for s in sets}
+    vs_best = {e: {s: {"best_single": best_single[s], "difference": hr.compare_pair(
+        scores[best_single[s]], scores[e], keys, truth, senders, {s: subsets[s]})[s]} for s in sets} for e in ENSEMBLES}
+    # Seed check: the same comparisons with the mean of seeds 0-4 only.
+    s5 = dict(five, ens_rank=rank_average(five["gnn_graph"], scores["gbdt"]),
+              ens_rank_feat=rank_average(five["gnn_feat"], scores["gbdt"]))
+    seed5 = {m: {"ap": {s: b["ap"] for s, b in hr.evaluate(sc, keys, truth, senders, subsets).items()},
+                 "minus_gbdt": hr.compare_pair(scores["gbdt"], sc, keys, truth, senders, subsets)}
+             for m, sc in s5.items()}
+    seed_ap = {v: {str(r["seed"]): hr._r(hr.average_precision([int(truth[j]) for j in hr.rank_order(r["scores"], keys)]))
+                   for r in runs[v]} for v in VARIANTS_R2}
+    topk = {}
+    for m in METHODS_R2:
+        topk[m] = {}
+        for s, idx in subsets.items():
+            order = hr.rank_order([scores[m][i] for i in idx], [keys[i] for i in idx])
+            k = sum(truth[i] for i in idx)
+            topk[m][s] = [sum(truth[idx[j]] for j in order[:k]), k]
+    timing["evaluation"] = round(time.time() - t, 1)
+    timing["total"] = round(time.time() - t0, 1)
+    pos_senders = {s for s, v in zip(tr_senders, y) if v}
+    return {"train_version": tv, "truth_version": ev, "train": counts, "train_rows": len(y), "train_positives": sum(y),
+            "positive_train_senders": len(pos_senders), "eval_sets": info, "sets": sets,
+            "folds": {"positives": {str(k): sum(1 for f, v in zip(fold, y) if v and f == k) for k in range(N_FOLDS)},
+                      "positive_senders": {str(k): len({tr_senders[i] for i, f in enumerate(fold) if f == k and y[i]})
+                                           for k in range(N_FOLDS)}},
+            "oof_ap": oof_ap, "ensemble_weight": {"gnn_graph": weight, "gbdt": round(1 - weight, 2),
+                                                  "oof_ap_by_weight": weight_ap},
+            "stack_coefficients": coef, "stack_oof_ap": stack_oof, "results": results, "top_k": topk,
+            "differences": diffs, "best_single": best_single, "ensemble_vs_best_single": vs_best,
+            "seed5": seed5, "seed_ap_all": seed_ap,
+            "seed_runs": {v: [{k: r[k] for k in r if k not in ("scores", "val_scores", "val_index", "val_curve")}
+                              for r in runs[v]] for v in VARIANTS_R2},
+            "seconds": timing}, {"keys": keys, "senders": senders, "truth": truth, "scores": scores}
+
+
+def fair_subsets(rows, hold, data):
+    """Experiment B subsets that people did not read: holds outside LightGBM's published v2 top 200, and holds whose
+    sender has no transaction in that top 200."""
+    pub = Path(data) / PUBLISHED_RANKING
+    ranked = json.loads(pub.read_text(encoding="utf-8"))["rows"][:200]
+    top = {r["tx_hash"].lower() for r in ranked}
+    top_senders = {r["sender"].lower() for r in ranked}
+    local = range(len(hold))
+    return {"unread_top200": [j for j in local if rows[hold[j]]["tx_hash"] not in top],
+            "unread_senders": [j for j in local if rows[hold[j]]["sender"] not in top_senders]}, \
+        {"top200_senders": len(top_senders), "sha256": sha256_file(pub)}
+
+
+def run_r2(data, workers=10):
+    t0 = time.time()
+    data = Path(data)
+    rows, n_files, _ = load_rows(data)
+    rc, missing = hr.load_receipts(data, [r["tx_hash"] for r in rows])
+    if missing:
+        raise SystemExit(f"영수증 캐시에 없음 {len(missing)}건")
+    for r in rows:
+        r["to"] = (rc[r["tx_hash"]].get("to") or "").lower()
+    r300_senders = {r["sender"] for r in rows}
+    r300_hashes = {r["tx_hash"] for r in rows}
+    ref_code = {v: json.loads((data / RUNS[v]).read_text(encoding="utf-8"))["code_sha256"] for v in ("v1", "v2")}
+    extras, extra_info = {}, {}
+    for v in ("v1", "v2"):
+        extras[v], extra_info[v] = extra_rows(data, v, r300_senders, r300_hashes, ref_code[v])
+    extra_hashes = sorted({x["tx_hash"] for v in extras for x in extras[v]})
+    erc, emissing = load_receipts_r2(data, extra_hashes)
+    for v in extras:  # a row without a cached receipt cannot have a graph: dropped and counted
+        extra_info[v].append({"name": "receipts_missing", "dropped": sum(x["tx_hash"] not in erc for x in extras[v])})
+        extras[v] = [x for x in extras[v] if x["tx_hash"] in erc]
+        for x in extras[v]:
+            x["sender"] = erc[x["tx_hash"]]["from"].lower()
+        assert not {x["sender"] for x in extras[v]} & r300_senders
+    t = time.time()
+    values, value_info = tx_values(data, list(r300_hashes) + extra_hashes)
+    graphs = [tx_graph(rc[r["tx_hash"]], values.get(r["tx_hash"], 0)) for r in rows]
+    X = matrix([receipt_features(rc[r["tx_hash"]]) for r in rows])
+    old_edgeless = sum(not tx_graph(rc[r["tx_hash"]])["edge_attr"] for r in rows)
+    egraphs = {h: tx_graph(erc[h], values.get(h, 0)) for h in extra_hashes if h in erc}
+    eX = {h: matrix([receipt_features(erc[h])])[0] for h in egraphs}
+    prep = round(time.time() - t, 1)
+    edgeless = sum(not g["edge_attr"] for g in graphs)
+    value_pos = sum(values.get(r["tx_hash"], 0) > 0 for r in rows)
+    impl, make_gbdt = gbdt()
+    out, ctx = {}, {}
+    hold_b = hr.weak_labels([r["v2"] for r in rows])[2]
+    fair, fair_info = fair_subsets(rows, hold_b, data)
+    for name in EXPERIMENTS:
+        tv = EXPERIMENTS[name]["train"]
+        lab = [x for x in extras[tv] if x["status"] in (hr.POSITIVE, hr.NEGATIVE)]
+        ex = {"graphs": [egraphs[x["tx_hash"]] for x in lab], "X": [eX[x["tx_hash"]] for x in lab],
+              "y": [int(x["status"] == hr.POSITIVE) for x in lab], "senders": [x["sender"] for x in lab]}
+        for cfg in CONFIGS:
+            key = f"{name}_{cfg}"
+            out[key], ctx[key] = experiment_r2(rows, graphs, X, name, make_gbdt, workers,
+                                               ex if cfg == "extra" else None, R2_SEEDS,
+                                               fair if name == "B" else None)
+            out[key]["experiment"], out[key]["config"] = name, cfg
+    import torch
+    import torch_geometric
+    result = {"version": VERSION + "-r2", "round": 2, "network_requests_in_this_run": 0,
+              "inputs_sha256": {k: sha256_file(data / p) for k, p in RUNS.items()},
+              "value_coverage": dict(value_info, random300_with_value=sum(r["tx_hash"] in values for r in rows),
+                                     random300_value_positive=value_pos),
+              "edgeless": {"round1": old_edgeless, "round2": edgeless, "graphs": len(graphs)},
+              "extra_runs": extra_info, "extra_receipts_missing": len(emissing), "fair": fair_info,
+              "fetch": fetch_stats(data), "gbdt_implementation": impl, "gnn_params": PARAMS, "seeds": list(R2_SEEDS),
+              "edge_features": list(EDGE_FEATURES_R2), "bootstrap": hr.BOOTSTRAP, "permutations": hr.PERMUTATIONS,
+              "env": {"python": platform.python_version(), "torch": torch.__version__,
+                      "torch_geometric": torch_geometric.__version__, "machine": platform.machine(), "workers": workers},
+              "seconds": {"prepare": prep}, "experiments": out}
     result["seconds"]["total"] = round(time.time() - t0, 1)
     return result, ctx
 
@@ -864,6 +1197,275 @@ def write_report(res, path):
     return text
 
 
+# ------------------------------------------------------------------ round 2: report
+
+SET_TEXT = {"all": "보류 전체", "sender_control": "주소 통제", "group_control": "묶음 통제", **FAIR}
+# Written after reading results_r2.json (the numbers it cites are in 11.2-11.7); not generated.
+VERDICT_R2 = [
+    "(이 절은 2차 결과를 읽은 뒤 사람이 읽을 말로 쓴 해석이다. 근거 수치는 11.2–11.7절 표에 있다.)",
+    "",
+    "- **GNN 단독 − LightGBM: 아직 확립되지 않았다.** 실험 A 에서 GNN 두 판의 AP 점추정은 1차·2차 base·2차 extra 모두 "
+    "LightGBM 보다 높지만(예: 2차 extra `all` 0.765·0.771 대 0.712), 12개 구간이 모두 0 을 포함한다. 구간 아래 끝이 0 에 "
+    "가까워졌을 뿐이다(GNN+특징 `all` [-0.001, 0.136]).",
+    "- **순위 평균 앙상블 − LightGBM: `all` 에서는 재현되고, 통제판에서는 경계에 있다.** 앙상블 1 은 1차, 2차 base, 2차 extra "
+    "모두 `all` 에서 구간이 0 위다. 통제판에서는 판과 시드 수에 따라 0 위였다가 0 을 포함하기도 한다(11.6절 시드 0–4 판정 "
+    "변화). 앙상블 4(GNN+특징 + LightGBM)는 2차 extra 의 세 집합 모두에서 0 위다.",
+    "- **앙상블 − 최고 단일 모델: 이기지 못한다.** 실험 A 의 최고 단일 모델은 모두 GNN 이고, 앙상블과의 차이가 0 보다 큰 칸은 "
+    "없다(24칸 중 23칸은 0 포함, 스태킹 한 칸은 0 아래). '앙상블이 LightGBM 보다 낫다'는 사실상 'GNN 이 LightGBM 과 다른 것을 앞에 놓는다'는 뜻이다.",
+    "- **학습 OOF 로 고른 비중·스태킹은 효과가 없다.** 학습 행의 OOF AP 가 모두 0.9 이상이라 가를 힘이 없고, 비중이 LightGBM "
+    "쪽으로 기운다(A extra 에서 w = 0, 곧 LightGBM 그대로). 스태킹은 로지스틱 회귀에 비중을 둬 오히려 낮다.",
+    "- **그래프의 몫: 신경망 안에서는 있다.** 같은 머리에 특징만 넣은 MLP 는 LightGBM 과 구별되지 않거나 낮다. 그래프를 더하면 "
+    "실험 A `all` 에서(extra 는 세 집합 모두) MLP 보다 높아진다. 실험 B 에서는 대부분 구별되지 않는다. 다만 이것은 '그래프가 "
+    "LightGBM 이 못 보는 정보를 준다'는 증거로는 약하다. GNN 이 LightGBM 을 넘지 못하기 때문이다.",
+    "- **실험 B 의 큰 열세는 순환 때문으로 보인다.** 사람이 읽은 상위 200 을 빼면(`unread_top200`, 양성 27건·송신 주소 12개) "
+    "LightGBM AP 가 0.555 에서 0.163 으로 떨어지고, 모든 방법과의 차이가 0 을 포함한다. `unread_senders` 는 양성 3건이라 "
+    "아무것도 말할 수 없다.",
+    "- **추가 학습 행(양성 송신 주소 A 9 → 33, B 25 → 63)** 은 A 에서 GNN 의 구간을 조금 좁히고 점추정을 올렸지만 판정을 "
+    "바꾸지는 않았다. 새 양성은 `answer_set` 검증기가 이미 통과시킨 주소들의 거래라, 보류 속 '아직 못 읽는 유형'의 표본이 늘어난 "
+    "것은 아니다.",
+    "- **한 줄 결론: 효과는 '불확실'이다.** GNN 은 LightGBM 과 다른 순서를 만들고, 둘을 섞으면 보류 전체에서는 일관되게 앞쪽이 "
+    "나아진다. 그러나 주소·묶음 통제판과 사람이 안 읽은 보류에서는 확립되지 않았고, 양성 송신 주소가 수십 개 수준이라 더 많은 "
+    "독립 양성(다른 운영자) 없이는 결론을 굳힐 수 없다.",
+]
+
+
+def side(c):
+    return "+" if c and c[0] > 0 else "-" if c and c[1] < 0 else "0"
+
+
+def table_r2(e, methods):
+    L = ["| 방법 · 평가 집합 | 보류 | 양성 | precision@100 | 상위 K (K = 양성 수) | AP [95%] | AP 기준선 |",
+         "| --- | --- | --- | --- | --- | --- | --- |"]
+    for s in e["sets"]:
+        for m in methods:
+            b = e["results"][m][s]
+            hits, k = e["top_k"][m][s]
+            L.append(f"| {SHORT[m]} · {s} | {b['n']:,} | {b['positives']} | {pct(p100(b))} | {hits}/{k} | "
+                     f"{num(b['ap'])} {ci((b['bootstrap'] or {}).get('ap'))} | {num(b['ap_random_baseline'])} |")
+    return L
+
+
+def diff_table_r2(e, keys):
+    L = ["| 비교 · 평가 집합 | AP 차이 [95%] | 판정 | precision@100 차이 [95%] |", "| --- | --- | --- | --- |"]
+    for key in keys:
+        b, a = key.split("-")
+        for s in e["sets"]:
+            d = e["differences"][key][s] or {}
+            ra, rb = e["results"][a][s], e["results"][b][s]
+            L.append(f"| {SHORT[b]} − {SHORT[a]} · {s} | {num(rb['ap'] - ra['ap'])} {ci(d.get('ap'))} | "
+                     f"{diff_text(d.get('ap'))} | {num(p100(rb) - p100(ra))} {ci(d.get('precision@100'))} |")
+    return L
+
+
+def best_table_r2(e):
+    L = ["| 앙상블 · 평가 집합 | 최고 단일 (AP) | 앙상블 AP | 차이 [95%] | 판정 |", "| --- | --- | --- | --- | --- |"]
+    for m in ENSEMBLES:
+        for s in e["sets"]:
+            v = e["ensemble_vs_best_single"][m][s]
+            d = (v["difference"] or {}).get("ap")
+            ea, ba = e["results"][m][s]["ap"], e["results"][v["best_single"]][s]["ap"]
+            L.append(f"| {SHORT[m]} · {s} | {SHORT[v['best_single']]} ({num(ba)}) | {num(ea)} | {num(ea - ba)} {ci(d)} | "
+                     f"{diff_text(d)} |")
+    return L
+
+
+def verdict_grid(e, methods):
+    """method -> '+/-/0' per set for AP minus LightGBM."""
+    return {m: "".join(side((e["differences"][f"{m}-gbdt"][s] or {}).get("ap")) for s in e["sets"]) for m in methods}
+
+
+def write_report_r2(r2, r1):
+    ex = r2["experiments"]
+    L = []
+    w = L.append
+    w("")
+    w("---")
+    w("")
+    w("## 11. 2차 실험 (round 2)")
+    w("")
+    w("1차 결과(위 1–10절, `results.json`)는 그대로 두고 2차 결과는 `radius-data/model/gnn/results_r2.json`·`scores_r2.json` "
+      "에 따로 썼다. 평가 집합(보류와 양성)은 1차와 같고, 실험 B 에만 사람이 읽지 않은 보류 두 가지를 더했다. 바뀐 것:")
+    w("")
+    w("1. 그래프에 거래의 ETH value 간선(송신자 → `to`)을 더했다. 모든 간선에 `is_native` 특징이 붙어 간선 특징이 11개다.")
+    w("2. 같은 검증기 코드의 다른 실행에서 학습 행을 더한 판(`extra`)과 더하지 않은 판(`base`)을 둘 다 돌렸다.")
+    w("3. 실험 B 에 LightGBM v2 순위 상위 200 을 뺀 평가 집합 두 가지를 더했다.")
+    w("4. 그래프의 몫을 보려고 같은 신경망 머리에 36개 특징만 넣은 `MLP 특징만` 을 더했다.")
+    w("5. 시드를 10개(0–9)로 늘렸다. 시드 s 는 s mod 5 번째 겹으로 조기 종료한다. 시드 0–4 평균으로도 다시 재어 결론이 "
+      "바뀌는지 봤다(11.6절).")
+    w("")
+    w("### 11.1 데이터에서 바뀐 것")
+    w("")
+    vc, eg = r2["value_coverage"], r2["edgeless"]
+    w(f"- **ETH value**: 거래 {vc['wanted']:,}건(random300 + 추가 행) 중 {vc['found']:,}건의 value 를 디스크에 이미 있던 "
+      "데이터에서 찾았다(" + ", ".join(f"`{k}` {v:,}" for k, v in vc["by_source"].items()) + f"; 출처끼리 값이 다른 경우 "
+      f"{vc['conflicts']}건). random300 중 value > 0 인 거래 {vc['random300_value_positive']:,}건. value 는 영수증이 아니라 "
+      "거래 객체의 원시 체인 값이고 검증기 출력이 아니다.")
+    w(f"- **내부 호출(trace)**: 캐시의 `trace_transaction`·`debug_traceTransaction` 응답은 모두 \"Free tier 에서 쓸 수 없음\" "
+      "거절이다(`direct_evidence.py` 머리말에도 같은 기록). 그래서 내부 ETH 이동은 이번에도 간선이 없다. 새로 요청하지 않았다.")
+    w(f"- **간선 없는 그래프**: 1차 {eg['round1']:,}개({pct(eg['round1'] / eg['graphs'])}) → 2차 {eg['round2']:,}개"
+      f"({pct(eg['round2'] / eg['graphs'])}), 전체 {eg['graphs']:,}개 중. 남은 것은 value 0 이고 토큰 이동 로그가 없는 거래다.")
+    f = r2.get("fetch")
+    if f:
+        w(f"- **새로 받은 데이터** (`data-pipeline/gnn_collect.py`, `radius-data/gnn_fetch/`): 캐시 응답 {f['cached_responses']:,}건 "
+          "(" + ", ".join(f"`{k}` {v:,}" for k, v in sorted(f["by_method"].items(), key=lambda x: -x[1])) + "). 대상은 `answer_set` "
+          "검증기 실행에서 한 번이라도 통과가 나온 송신 주소 중 random300·known_arb5 밖의 주소이고, 주소마다 마지막 50건(random300 과 "
+          "같은 마지막 블록)을 그 버전의 검증기 코드(git 기록에서 꺼낸 v1 `b68e20d`, v2 `4c55b9a`, 코드 SHA-256 이 random300 실행과 "
+          "같음)로 판정했다.")
+        for v, run in f["runs"].items():
+            w(f"  - {v}: 대상 {run['targets']}개, 거래 {run['episodes']:,}건, 상태 " +
+              ", ".join(f"`{k}` {n:,}" for k, n in sorted(run["statuses"].items())) +
+              f", 마지막 실행의 새 요청 {run['new_requests_last_run']:,}건.")
+        runs_total = sum(run["new_requests_last_run"] or 0 for run in f["runs"].values())
+        w(f"  - 실제 요청 수 = 캐시 응답 수 {f['cached_responses']:,}건 (v1·v2 실행 {runs_total:,}건 + 호출 수를 재려고 먼저 돌린 첫 "
+          f"2개 주소 {f['cached_responses'] - runs_total:,}건; 그 응답은 본 실행이 다시 썼다). 상한 20,000건 안. 인증 오류 없음. "
+          "캐시만으로 두 실행을 다시 돌리면(`--offline`) 판정이 같다.")
+        w(f"  - 이 보고서를 만든 실행 자체는 네트워크 요청 {r2['network_requests_in_this_run']}건(모두 캐시).")
+    w("")
+    w("추가 학습 행 (random300 거래이거나 random300 송신 주소의 거래이면 뺀다. 그래서 평가 보류의 송신 주소는 학습에 들어가지 않는다):")
+    w("")
+    w("| 버전 · 출처 | 검증기 | random300 과 같은 코드 | 거래 | 남긴 행 | 뺀 행 (random300 거래 / 주소) | 남긴 행의 상태 | 양성 송신 주소 |")
+    w("| --- | --- | --- | --- | --- | --- | --- | --- |")
+    for v, infos in r2["extra_runs"].items():
+        for i in infos:
+            if i.get("name") == "receipts_missing" or not i.get("present"):
+                continue
+            w(f"| {v} · `{i['name']}` | {i['verifier']} (`{i['code_sha256'][:8]}`) | "
+              f"{'예' if i['same_code_as_random300'] else '아니오'} | {i['episodes']:,} | {i.get('kept', 0):,} | "
+              f"{i.get('dropped_random300_tx', 0):,} / {i.get('dropped_random300_sender', 0):,} | "
+              + ", ".join(f"`{k}` {n:,}" for k, n in sorted(i["statuses"].items())) + f" | {i['positive_senders']} |")
+    w("")
+    w("`known_arb5` v1 은 random300 v1 과 코드 SHA 가 다르다(`0d9f719` 대 `b68e20d`). 판정에 닿는 차이는 풀 상태를 못 읽을 때 "
+      "실행을 멈추는 대신 사유를 남기는 것 하나라 같은 규칙으로 보고 썼다. `controls{,_v2}` 는 거래가 모두 random300 거래라 "
+      "새 행이 없고, `known_arb5_n10` 은 `known_arb5` 의 부분집합(더 이전 코드)이라 쓰지 않았다. 청산·LP 회수·보류는 학습에 "
+      "넣지 않는다.")
+    w("")
+    w("| 실험 · 판 | 학습 행 | 학습 양성 | 양성 송신 주소 | 검증 겹별 양성 송신 주소 |")
+    w("| --- | --- | --- | --- | --- |")
+    for key, e in ex.items():
+        w(f"| {e['experiment']} · {e['config']} | {e['train_rows']:,} | {e['train_positives']} | {e['positive_train_senders']} | "
+          + ", ".join(map(str, e["folds"]["positive_senders"].values())) + " |")
+    w("")
+    for name, title in (("A", "실험 A: v1 학습 → v1 보류 → v2 통과 (주 실험)"), ("B", "실험 B: v2 학습 → v2 보류 → v3 통과")):
+        sec = "11.2" if name == "A" else "11.3"
+        w(f"### {sec} {title}")
+        w("")
+        if name == "B":
+            fi = ex["B_base"]["eval_sets"]
+            r = ex["B_base"]["results"]["gbdt"]
+            w(f"사람이 읽지 않은 보류: `unread_top200` = {FAIR['unread_top200']} → 보류 {fi['unread_top200']['n']:,}건, 양성 "
+              f"{r['unread_top200']['positives']}건(송신 주소 {r['unread_top200']['positive_senders']}개); `unread_senders` = "
+              f"{FAIR['unread_senders']}(상위 200 의 송신 주소 {r2['fair']['top200_senders']}개) → 보류 {fi['unread_senders']['n']:,}건, "
+              f"양성 {r['unread_senders']['positives']}건(송신 주소 {r['unread_senders']['positive_senders']}개).")
+            few = [s for s in FAIR if r[s]["positive_senders"] < 5]
+            if few:
+                w("")
+                w(f"**{', '.join(f'`{s}`' for s in few)} 는 양성 송신 주소가 5개 미만이라 송신 주소 부트스트랩 구간이 몇 주소에 "
+                  "달려 있다. 이 집합의 차이로는 결론을 내리지 않는다.**")
+            w("")
+        for cfg in CONFIGS:
+            e = ex[f"{name}_{cfg}"]
+            w(f"**{name} · `{cfg}`** ({CONFIGS[cfg]}; 학습 양성 송신 주소 {e['positive_train_senders']}개, 시드 10개 평균)")
+            w("")
+            L.extend(table_r2(e, METHODS_R2))
+            w("")
+            w("LightGBM 과의 짝지은 차이와 그래프의 몫:")
+            w("")
+            L.extend(diff_table_r2(e, [f"{m}-gbdt" for m in METHODS_R2 if m != "gbdt"]
+                                   + ["gnn_feat-mlp_feat", "gnn_graph-mlp_feat", "gnn_feat-gnn_graph"]))
+            w("")
+            w("앙상블 − 그 집합의 최고 단일 모델(평가 결과를 보고 고름, 단일 모델에 유리):")
+            w("")
+            L.extend(best_table_r2(e))
+            w("")
+            w(f"앙상블 2 의 비중(학습 OOF 로 고름): GNN {e['ensemble_weight']['gnn_graph']}. 스태킹 계수: " +
+              ", ".join(f"{SHORT.get(k, k)} {v}" for k, v in e["stack_coefficients"].items()) + ". 학습 행 OOF AP: " +
+              ", ".join(f"{SHORT[k]} {num(v)}" for k, v in e["oof_ap"].items()) + ".")
+            w("")
+    w("### 11.4 그래프의 몫")
+    w("")
+    w("같은 머리(은닉 64, dropout 0.1, 같은 학습·조기 종료)에 36개 특징만 넣은 `MLP 특징만` 과 비교한다. `GNN+특징 − MLP 특징만` 이 "
+      "그래프를 더했을 때의 변화, `GNN 그래프만 − MLP 특징만` 은 그래프만으로 특징만큼 하는가다. 판정 기호: + = 95% 구간이 0 위, "
+      "− = 0 아래, 0 = 0 포함 (집합 순서는 각 실험의 표와 같다).")
+    w("")
+    w("| 실험 · 판 | 집합 순서 | GNN+특징 − MLP | GNN 그래프만 − MLP | GNN+특징 − GNN 그래프만 |")
+    w("| --- | --- | --- | --- | --- |")
+    for key, e in ex.items():
+        g = lambda k: "".join(side((e["differences"][k][s] or {}).get("ap")) for s in e["sets"]).replace("-", "−")
+        w(f"| {e['experiment']} · {e['config']} | {', '.join(e['sets'])} | {g('gnn_feat-mlp_feat')} | "
+          f"{g('gnn_graph-mlp_feat')} | {g('gnn_feat-gnn_graph')} |")
+    w("")
+    w("### 11.5 LightGBM 대비 판정 한눈에")
+    w("")
+    w("AP 차이(방법 − LightGBM)의 95% 구간: + = 0 위, − = 0 아래, 0 = 0 포함.")
+    w("")
+    meths = [m for m in METHODS_R2 if m != "gbdt"]
+    w("| 실험 · 판 | 집합 순서 | " + " | ".join(SHORT[m] for m in meths) + " |")
+    w("| --- | --- | " + " | ".join("---" for _ in meths) + " |")
+    for key, e in ex.items():
+        grid = verdict_grid(e, meths)
+        w(f"| {e['experiment']} · {e['config']} | {', '.join(e['sets'])} | " +
+          " | ".join(grid[m].replace("-", "−") for m in meths) + " |")
+    w("")
+    w("### 11.6 시드 안정성 (시드 10개 평균 대 시드 0–4 평균)")
+    w("")
+    w("| 실험 · 판 · 방법 | 집합 | AP (10개) | AP (0–4) | − LightGBM 판정 (10개) | − LightGBM 95% 구간 (0–4) | 판정 (0–4) |")
+    w("| --- | --- | --- | --- | --- | --- | --- |")
+    changed = []
+    for key, e in ex.items():
+        for m, s5 in e["seed5"].items():
+            for s in e["sets"]:
+                d10 = (e["differences"][f"{m}-gbdt"][s] or {}).get("ap")
+                d5 = (s5["minus_gbdt"][s] or {}).get("ap")
+                if side(d10) != side(d5):
+                    changed.append(f"{e['experiment']}·{e['config']}·{SHORT[m]}·{s}")
+                w(f"| {e['experiment']} · {e['config']} · {SHORT[m]} | {s} | {num(e['results'][m][s]['ap'])} | "
+                  f"{num(s5['ap'][s])} | {diff_text(d10)} | {ci(d5)} | {diff_text(d5)} |")
+    w("")
+    w(f"시드 수에 따라 판정이 바뀐 칸: {', '.join(changed) or '없음'}.")
+    w("")
+    w("### 11.7 1차 대 2차 (실험 A, 주요 수치)")
+    w("")
+    w("| 집합 | 방법 | 1차 AP | 2차 base AP | 2차 extra AP | 1차 − LightGBM [95%] | 2차 base − LightGBM [95%] | 2차 extra − LightGBM [95%] |")
+    w("| --- | --- | --- | --- | --- | --- | --- | --- |")
+    a1 = r1["experiments"]["A"]
+    for s in SETS:
+        for m in ("gbdt", "gnn_graph", "gnn_feat", "ens_rank", "ens_weighted"):
+            cells = []
+            for e in (a1, ex["A_base"], ex["A_extra"]):
+                cells.append(num(e["results"][m][s]["ap"]))
+            dcells = []
+            for e in (a1, ex["A_base"], ex["A_extra"]):
+                d = None if m == "gbdt" else (e["differences"][f"{m}-gbdt"][s] or {}).get("ap")
+                dcells.append("-" if m == "gbdt" else ci(d))
+            w(f"| {s} | {SHORT[m]} | " + " | ".join(cells) + " | " + " | ".join(dcells) + " |")
+    w("")
+    w("### 11.8 판정")
+    w("")
+    if VERDICT_R2:
+        for line in VERDICT_R2:
+            w(line)
+        w("")
+    w("### 11.9 실행 시간, 한계, 재현")
+    w("")
+    w(f"- 2차 실행 전체 {r2['seconds']['total']:.0f}초(그래프·특징·value 준비 {r2['seconds']['prepare']}초). 실험·판별: " +
+      "; ".join(f"{e['experiment']}·{e['config']} {e['seconds']['total']}초 (GNN 그래프만 {e['seconds']['gnn_graph']}, GNN+특징 "
+                f"{e['seconds']['gnn_feat']}, MLP {e['seconds']['mlp_feat']}, 평가 {e['seconds']['evaluation']})"
+                for e in ex.values()) + f". 시드 10개를 프로세스 {r2['env']['workers']}개로 병렬.")
+    w("- 추가 학습 행의 양성은 `answer_set` 에서 고른 송신 주소에 몰려 있다. 이 주소들은 `answer_set` 검증기 실행에서 통과가 나온 주소라, "
+      "검증기가 이미 잘 읽는 유형의 아비트라지를 더 넣는 셈이다. 보류 속 '아직 못 읽는 유형'을 배우는 데는 한계가 있다.")
+    w("- 실험 B 의 `unread_*` 집합은 사람이 읽은 상위 200 만 뺀다. v3 규칙이 그 200 건에서 배운 패턴이 다른 보류에도 맞으면 "
+      "순환이 남는다.")
+    w("- 부트스트랩은 평가 거래만 다시 뽑는다. 여러 판·집합·방법을 함께 보므로 구간 하나를 독립된 증거로 읽지 않는다.")
+    w("")
+    w("```")
+    w("RADIUS_ENV_FILE=<.env 경로> python3 data-pipeline/gnn_collect.py --version v1   # 한 번만 (캐시: radius-data/gnn_fetch)")
+    w("RADIUS_ENV_FILE=<.env 경로> python3 data-pipeline/gnn_collect.py --version v2")
+    w("python3 data-pipeline/gnn_collect.py --version v1 --offline   # 캐시만으로 다시 판정")
+    w("python3 data-pipeline/gnn_hold_ranker.py --round 2 --data <radius-data>")
+    w("```")
+    return L
+
+
 # ------------------------------------------------------------------ main
 
 def main():
@@ -873,13 +1475,36 @@ def main():
     ap.add_argument("--report", default=str(ROOT / "data-pipeline" / "reports" / "GNN_HOLD_RANKER.md"),
                     help="markdown report; '-' to skip")
     ap.add_argument("--workers", type=int, default=5, help="processes for the seeds (1 = sequential)")
-    ap.add_argument("--report-only", action="store_true", help="rewrite the report from <out>/results.json")
+    ap.add_argument("--report-only", action="store_true",
+                    help="rewrite the report from <out>/results.json (and results_r2.json when present)")
+    ap.add_argument("--round", type=int, choices=(1, 2), default=1,
+                    help="2: round-2 run (results_r2.json); round 1's results.json must exist and is not touched")
     args = ap.parse_args()
     data = Path(args.data)
     out = Path(args.out) if args.out else data / "model" / "gnn"
-    if args.report_only:
-        write_report(json.loads((out / "results.json").read_text(encoding="utf-8")), args.report)
-        print(f"wrote {args.report}")
+    if args.report_only or args.round == 2:
+        r1 = json.loads((out / "results.json").read_text(encoding="utf-8"))
+        if args.round == 2 and not args.report_only:
+            r2, ctx = run_r2(data, args.workers)
+            (out / "results_r2.json").write_text(json.dumps(r2, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+            (out / "scores_r2.json").write_text(json.dumps(
+                {"version": r2["version"], "note": "보류별 점수. 볼 순서를 정할 뿐 판정이 아니다.",
+                 "experiments": {k: [{"tx_hash": h, "sender": s, "positive": bool(t),
+                                      **{m: round(c["scores"][m][j], 8) for m in METHODS_R2}}
+                                     for j, (h, s, t) in enumerate(zip(c["keys"], c["senders"], c["truth"]))]
+                                 for k, c in ctx.items()}}, ensure_ascii=False) + "\n", encoding="utf-8")
+            print(f"wrote {out / 'results_r2.json'} and {out / 'scores_r2.json'}")
+            for k, e in r2["experiments"].items():
+                for s in e["sets"]:
+                    print(f"{k} {s}: " + " | ".join(f"{m} {e['results'][m][s]['ap']}" for m in METHODS_R2))
+            print(f"edgeless {r2['edgeless']} total {r2['seconds']['total']}s")
+        p2 = out / "results_r2.json"
+        if args.report != "-":
+            write_report(r1, args.report)
+            if p2.exists():
+                with open(args.report, "a", encoding="utf-8") as fh:
+                    fh.write("\n".join(write_report_r2(json.loads(p2.read_text(encoding="utf-8")), r1)) + "\n")
+            print(f"wrote {args.report}")
         return
     res, ctx = run(data, args.workers)
     out.mkdir(parents=True, exist_ok=True)

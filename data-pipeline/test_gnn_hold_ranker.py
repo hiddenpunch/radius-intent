@@ -77,7 +77,8 @@ class GraphTests(unittest.TestCase):
         self.assertEqual(gr["edge_attr"], [])
 
     def test_no_verifier_field_reaches_the_graph(self):
-        self.assertEqual(list(inspect.signature(g.tx_graph).parameters), ["receipt"])
+        # receipt + the transaction's native value (round 2); no verifier output
+        self.assertEqual(list(inspect.signature(g.tx_graph).parameters), ["receipt", "value"])
         names = g.NODE_FEATURES + g.EDGE_FEATURES
         self.assertFalse([n for n in names if any(w in n for w in hr.VERIFIER_WORDS)])
         plain = g.tx_graph(receipt())
@@ -86,6 +87,51 @@ class GraphTests(unittest.TestCase):
         for log in tagged["logs"]:
             log["status"] = "hold"
         self.assertEqual(g.tx_graph(tagged), plain)
+        self.assertEqual(g.tx_graph(tagged, 3), g.tx_graph(receipt(), 3))
+
+
+class NativeValueTests(unittest.TestCase):
+    def test_value_none_is_round_one(self):
+        self.assertTrue(all(len(a) == len(g.EDGE_FEATURES) for a in g.tx_graph(receipt())["edge_attr"]))
+
+    def test_native_edge_from_sender_to_called_contract(self):
+        gr = g.tx_graph(receipt(), 10)
+        self.assertEqual(len(gr["edge_attr"]), 10)  # 4 moves + native, each also reversed
+        self.assertTrue(all(len(a) == len(g.EDGE_FEATURES_R2) for a in gr["edge_attr"]))
+        first = dict(zip(g.EDGE_FEATURES_R2, gr["edge_attr"][0]))
+        idx = {a: i for i, a in enumerate(gr["nodes"])}
+        self.assertEqual((gr["edge_index"][0][0], gr["edge_index"][1][0]), (idx[EOA], idx[BOT]))
+        self.assertEqual((first["is_native"], first["token_weth"], first["order"], first["subject_sign"]),
+                         (1.0, 1.0, 0.0, 0.0))
+        self.assertEqual(sum(dict(zip(g.EDGE_FEATURES_R2, a))["is_native"] for a in gr["edge_attr"]), 2.0)
+
+    def test_zero_value_and_contract_creation_add_no_edge(self):
+        self.assertEqual(len(g.tx_graph(receipt(), 0)["edge_attr"]), 8)
+        empty = dict(receipt(), logs=[])
+        self.assertEqual(len(g.tx_graph(empty, 5)["edge_attr"]), 2)  # a plain ETH send is no longer edgeless
+        self.assertEqual(g.tx_graph(dict(empty, to=None), 5)["edge_attr"], [])
+
+
+class ExtraRowTests(unittest.TestCase):
+    def test_random300_senders_and_hashes_never_train(self):
+        import json
+        import pathlib
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            d = pathlib.Path(tmp)
+            eps = [dict(tx_hash="0xA1", eoa="0xS1", status=hr.POSITIVE),  # kept
+                   dict(tx_hash="0xa2", eoa="0xR", status=hr.POSITIVE),   # random300 sender
+                   dict(tx_hash="0xR1", eoa="0xS2", status=hr.NEGATIVE),  # random300 transaction
+                   dict(tx_hash="0xa1", eoa="0xS1", status=hr.NEGATIVE)]  # repeated hash, first wins
+            for _, path in g.EXTRA_RUNS["v1"][:2]:
+                (d / path).parent.mkdir(parents=True, exist_ok=True)
+                (d / path).write_text(json.dumps(dict(verifier="v", code_sha256="c", episodes=eps)))
+            rows, info = g.extra_rows(d, "v1", {"0xr"}, {"0xr1"}, "c")
+        self.assertEqual([(r["tx_hash"], r["status"]) for r in rows], [("0xa1", hr.POSITIVE)])
+        self.assertEqual((info[0]["dropped_random300_sender"], info[0]["dropped_random300_tx"], info[0]["repeated"]),
+                         (1, 1, 1))
+        self.assertEqual(info[1]["repeated"], 4 - 2)  # second run: its rows repeat the first run's kept/same hashes
+        self.assertFalse(info[2]["present"])
 
 
 @NEEDS_SKLEARN
@@ -140,6 +186,12 @@ class TrainingTests(unittest.TestCase):
         self.assertEqual(a["scores"], b["scores"])
         self.assertEqual(a["val_scores"], b["val_scores"])
         self.assertEqual(len(a["scores"]), 5)
+
+    def test_features_only_head(self):
+        feats = [[float(i % 3 == 0)] + [0.0] * (len(g.FEATURE_NAMES) - 1) for i in range(24)]
+        job = dict(self.job(feats), kind="mlp")
+        a, b = g.train_seed(job), g.train_seed(dict(job))
+        self.assertEqual(a["scores"], b["scores"])
 
     def test_with_graph_level_features(self):
         feats = [[float(i % 3 == 0)] + [0.0] * (len(g.FEATURE_NAMES) - 1) for i in range(24)]
