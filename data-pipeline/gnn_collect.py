@@ -4,7 +4,8 @@ Targets: senders that the answer-set verifier runs (answer_set/predictions{,_v2}
 are neither random300 senders (so no evaluation hold's sender is ever a training row) nor known_arb5 senders (already
 offline). Each target's own last N transactions up to the random300 block (EOA frame) are judged by the exact verifier
 code of the training labels: v1 = direct_evidence.py at b68e20d (code_sha256 bcc5a5ef…, the code of random300 v1),
-v2 = 4c55b9a (5d147868…, random300_v2). The code is taken from git history (git archive) into a temporary folder and
+v2 = 4c55b9a (5d147868…, random300_v2); v3 = 336c43d (f747f66f…, random300_v3) is only run --offline on the cache for the
+production ranking (gnn_hold_ranker --rank v3 drops its judgements that hit a cache miss). The code is taken from git history (git archive) into a temporary folder and
 its own `main()` runs (the project's fetch path: Source + Alchemy key read by env_key from RADIUS_ENV_FILE; this
 script never reads the key). Every response is cached byte-for-byte with SHA-256 in <data>/gnn_fetch/responses, so a
 rerun with --offline makes no request.
@@ -30,7 +31,7 @@ import tempfile
 from operator_graph import find_data
 
 ROOT = Path(__file__).resolve().parent.parent
-CODE = {"v1": ("b68e20d", "bcc5a5ef"), "v2": ("4c55b9a", "5d147868")}
+CODE = {"v1": ("b68e20d", "bcc5a5ef"), "v2": ("4c55b9a", "5d147868"), "v3": ("336c43d", "f747f66f")}
 TO_BLOCK = 53182362  # random300 runs' to_block
 RUNNER = r"""
 import json, sys

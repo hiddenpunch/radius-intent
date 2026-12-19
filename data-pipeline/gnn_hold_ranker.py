@@ -29,8 +29,14 @@ Inputs (radius-data/, read only): direct_evidence/random300{,_v2,_v3}/results.js
 Outputs: <data>/model/gnn/results.json, <data>/model/gnn/scores.json (full hashes, outside the repository) and
 data-pipeline/reports/GNN_HOLD_RANKER.md (masked).
 
+Round 2 (--round 2): value edges, extra training rows, fair experiment-B subsets, features-only MLP, 10 seeds ->
+<data>/model/gnn/results_r2.json. Production (--rank v3): train on the current verifier (random300_v3 plus extra rows of the
+same code) and order the v3 holds by the equal-weight rank average of GNN (graph only) and LightGBM ->
+<data>/model/hold_ranking_v3.json (hold_ranking_v2.json columns plus the component scores and ranks). Review order only:
+the ranking never sets or changes a verdict.
+
 Usage: python3 data-pipeline/gnn_hold_ranker.py [--data <radius-data>] [--out <radius-data>/model/gnn]
-       [--report data-pipeline/reports/GNN_HOLD_RANKER.md | -] [--workers 5] [--report-only]
+       [--report data-pipeline/reports/GNN_HOLD_RANKER.md | -] [--workers 5] [--report-only] [--round 2] [--rank v3]
 """
 import argparse
 from collections import Counter, defaultdict
@@ -553,7 +559,10 @@ EXTRA_RUNS = {"v1": (("known_arb5", "direct_evidence/known_arb5/results.json"),
                      ("gnn_fetch", "gnn_fetch/runs/v1/results.json")),
               "v2": (("known_arb5", "direct_evidence/known_arb5_v2/results.json"),
                      ("answer_set", "answer_set/predictions_v2.json"),
-                     ("gnn_fetch", "gnn_fetch/runs/v2/results.json"))}
+                     ("gnn_fetch", "gnn_fetch/runs/v2/results.json")),
+              # production ranking (--rank v3): same code as random300_v3; gnn_fetch judged from cache only
+              "v3": (("known_arb5", "direct_evidence/known_arb5_v3/results.json"),
+                     ("gnn_fetch", "model/gnn/gnn_fetch_v3/results.json"))}
 VARIANTS_R2 = {"gnn_graph": "GNN (그래프만)", "gnn_feat": "GNN + 36개 특징", "mlp_feat": "MLP (36개 특징만, 같은 머리)"}
 SINGLES_R2 = ("gbdt", "logit", *VARIANTS_R2)
 METHODS_R2 = (*SINGLES_R2, *ENSEMBLES)
@@ -646,6 +655,8 @@ def extra_rows(data, version, exclude_senders, exclude_hashes, reference_code):
             h, s = e["tx_hash"].lower(), e["eoa"].lower()
             if h in exclude_hashes:
                 c["dropped_random300_tx"] += 1
+            elif e.get("offline_cache_misses"):  # judged with a response missing from the cache: may differ online
+                c["dropped_cache_miss"] += 1
             elif s in exclude_senders:
                 c["dropped_random300_sender"] += 1
             elif h in rows:
@@ -1466,6 +1477,177 @@ def write_report_r2(r2, r1):
     return L
 
 
+# ------------------------------------------------------------------ production ranking (--rank v3)
+
+RANK_VERSION = "gnn-hold-ranker-rank-v3"
+RANKING_V3 = "model/hold_ranking_v3.json"
+# Columns of hold_ranker's hold_ranking_v2.json rows (kept, in this order) and the ones added here.
+V2_ROW_KEYS = ("rank", "tx_hash", "sender", "to", "score", "logit_score", "logit_rank", "hold_reasons", "swap_kinds",
+               "decode_errors", "unidentified_emitters", "unidentified_topics", "event_kinds", "contract")
+COMPONENT_KEYS = ("gnn_score", "gnn_rank", "gbdt_score", "gbdt_rank")
+RANK_NOTE = ("순위는 사람이 보류 거래를 볼 순서일 뿐 판정이 아니다. score = GNN(그래프만, 시드 10개 평균)과 LightGBM 의 보류 안 "
+             "순위를 0–1 로 바꿔 같은 비중으로 평균한 값. 동점은 거래 해시 순.")
+CODE_FILES = ("gnn_hold_ranker.py", "hold_ranker.py", "model_compare.py", "direct_evidence.py")
+
+
+def ranking_doc(holds, scores, meta):
+    """The hold_ranking_v3.json document. holds: per hold {tx_hash, sender, to, reasons, detail} (detail =
+    hold_ranker.hold_detail of the verifier episode; only described, never a feature); scores: name -> list per hold
+    for "gnn", "gbdt", "logit"; meta: version/train/model/models/inputs/code fields copied in. Pure (no torch)."""
+    keys = [h["tx_hash"] for h in holds]
+    ens = rank_average(scores["gnn"], scores["gbdt"])
+    rank_of = lambda sc: {j: p + 1 for p, j in enumerate(hr.rank_order(sc, keys))}
+    gnn_rank, gbdt_rank, logit_rank = rank_of(scores["gnn"]), rank_of(scores["gbdt"]), rank_of(scores["logit"])
+    rows = []
+    for p, j in enumerate(hr.rank_order(ens, keys), 1):
+        h = holds[j]
+        rows.append({"rank": p, "tx_hash": h["tx_hash"], "sender": h["sender"], "to": h["to"], "score": hr._r(ens[j], 8),
+                     "logit_score": hr._r(scores["logit"][j], 8), "logit_rank": logit_rank[j],
+                     "hold_reasons": h["reasons"], **h["detail"],
+                     "gnn_score": hr._r(scores["gnn"][j], 8), "gnn_rank": gnn_rank[j],
+                     "gbdt_score": hr._r(scores["gbdt"][j], 8), "gbdt_rank": gbdt_rank[j]})
+    return dict(meta, note=RANK_NOTE, rows=rows)
+
+
+def rank_v3(data, workers=10, seeds=R2_SEEDS):
+    """Train on the current verifier (random300_v3: validated = 1, not_arbitrage = 0, plus the extra rows of the same
+    verifier code under the round-2 leakage rules) and rank the v3 holds by the equal-weight rank average of the GNN
+    (graph only, value edges, 10 seeds) and LightGBM. Returns (document, summary)."""
+    t0 = time.time()
+    data = Path(data)
+    rows, _, _ = load_rows(data)
+    run3 = json.loads((data / RUNS["v3"]).read_text(encoding="utf-8"))
+    ep3 = {e["tx_hash"].lower(): e for e in run3["episodes"]}
+    rc, missing = hr.load_receipts(data, [r["tx_hash"] for r in rows])
+    if missing:
+        raise SystemExit(f"영수증 캐시에 없음 {len(missing)}건")
+    for r in rows:
+        r["to"] = (rc[r["tx_hash"]].get("to") or "").lower()
+    train, y, hold, counts = hr.weak_labels([r["v3"] for r in rows])
+    extra, extra_info = extra_rows(data, "v3", {r["sender"] for r in rows}, {r["tx_hash"] for r in rows},
+                                   run3["code_sha256"])
+    extra = [x for x in extra if x["status"] in (hr.POSITIVE, hr.NEGATIVE)]
+    erc, emissing = load_receipts_r2(data, [x["tx_hash"] for x in extra])
+    extra = [dict(x, sender=erc[x["tx_hash"]]["from"].lower()) for x in extra if x["tx_hash"] in erc]
+    values, value_info = tx_values(data, [r["tx_hash"] for r in rows] + [x["tx_hash"] for x in extra])
+    graph = lambda receipt, h: tx_graph(receipt, values.get(h, 0))
+    Gtr = [graph(rc[rows[i]["tx_hash"]], rows[i]["tx_hash"]) for i in train] + \
+          [graph(erc[x["tx_hash"]], x["tx_hash"]) for x in extra]
+    Xtr = matrix([receipt_features(rc[rows[i]["tx_hash"]]) for i in train] +
+                 [receipt_features(erc[x["tx_hash"]]) for x in extra])
+    ytr = list(y) + [int(x["status"] == hr.POSITIVE) for x in extra]
+    senders = [rows[i]["sender"] for i in train] + [x["sender"] for x in extra]
+    Gev = [graph(rc[rows[i]["tx_hash"]], rows[i]["tx_hash"]) for i in hold]
+    Xev = matrix([receipt_features(rc[rows[i]["tx_hash"]]) for i in hold])
+    impl, make_gbdt = gbdt()
+    t = time.time()
+    sc = {m: hr.fit_scores(Xtr, ytr, Xev, m, hr.SEED, make_gbdt) for m in ("gbdt", "logit")}
+    fold = sender_folds(ytr, senders)
+    sc["gnn"], _, runs = gnn_scores(Gtr, None, ytr, fold, senders, Gev, None, workers, seeds, PARAMS, None,
+                                    len(EDGE_FEATURES_R2))
+    fit_seconds = round(time.time() - t, 1)
+    holds = [{"tx_hash": rows[i]["tx_hash"], "sender": rows[i]["sender"], "to": rows[i]["to"],
+              "reasons": list(ep3[rows[i]["tx_hash"]].get("reasons", [])),
+              "detail": hr.hold_detail(ep3[rows[i]["tx_hash"]])} for i in hold]
+    import torch
+    import torch_geometric
+    from pipeline import digest
+    here = Path(__file__).resolve().parent
+    meta = {"version": RANK_VERSION,
+            "train": dict(counts, extra_positive=sum(x["status"] == hr.POSITIVE for x in extra),
+                          extra_negative=sum(x["status"] == hr.NEGATIVE for x in extra), rows=len(ytr),
+                          positives=sum(ytr), positive_senders=len({s for s, v in zip(senders, ytr) if v})),
+            "model": f"rank average (equal weight) of GNN graph-only ({len(seeds)} seeds) and {impl}",
+            "models": {"ensemble": "equal-weight rank average (gnn_hold_ranker.rank_average)",
+                       "gnn": {"params": PARAMS, "seeds": list(seeds), "folds": N_FOLDS, "edge_features": list(EDGE_FEATURES_R2),
+                               "node_features": list(NODE_FEATURES), "torch": torch.__version__,
+                               "torch_geometric": torch_geometric.__version__,
+                               "best_epochs": [r["best_epoch"] for r in runs]},
+                       "gbdt": {"implementation": impl, "params": hr._params(impl), "seed": hr.SEED},
+                       "logit": {"params": model_compare_logit_params(), "seed": hr.SEED, "role": "reference column only"}},
+            "verifier": {"run": RUNS["v3"], "verifier": run3["verifier"], "code_sha256": run3["code_sha256"]},
+            "extra_runs": extra_info, "extra_receipts_missing": len(emissing), "value_coverage": value_info,
+            "inputs_sha256": {k: sha256_file(data / p) for k, p in RUNS.items()},
+            "code_sha256": {f: digest((here / f).read_bytes()) for f in CODE_FILES},
+            "network_requests": 0}
+    doc = ranking_doc(holds, sc, meta)
+    described = [dict(sender=r["sender"], v2_reasons=r["hold_reasons"],
+                      v2_detail={k: r[k] for k in ("swap_kinds", "decode_errors", "unidentified_emitters",
+                                                   "unidentified_topics", "event_kinds", "contract")})
+                 for r in doc["rows"]]
+    doc["top_100"] = hr.describe(described[:100], described)
+    tops = {m: {doc["rows"][p]["tx_hash"] for p in range(min(100, len(doc["rows"])))} for m in ("score",)}
+    by = lambda col: {r["tx_hash"] for r in doc["rows"] if r[col] <= 100}
+    doc["top_100_overlap"] = {"gnn": len(tops["score"] & by("gnn_rank")), "gbdt": len(tops["score"] & by("gbdt_rank")),
+                              "gnn_gbdt": len(by("gnn_rank") & by("gbdt_rank"))}
+    doc["seconds"] = {"fit": fit_seconds, "total": round(time.time() - t0, 1)}
+    return doc
+
+
+def model_compare_logit_params():
+    from model_compare import LOGIT_PARAMS
+    return LOGIT_PARAMS
+
+
+def write_report_ops(doc):
+    """'운영 반영' section from hold_ranking_v3.json (masked)."""
+    L = []
+    w = L.append
+    t, top = doc["train"], doc["top_100"]
+    w("")
+    w("---")
+    w("")
+    w("## 12. 운영 반영: 지금 검증기(v3) 보류의 검토 순서")
+    w("")
+    w("**이 순위는 사람이 보류 거래를 볼 순서만 정한다. 판정을 하지 않고, 검증기 상태를 바꾸지 않는다.** 실험 A 에서 LightGBM "
+      "대비 가장 꾸준했던 같은 비중 순위 평균(앙상블 1: GNN 그래프만 + LightGBM)을 운영판으로 쓴다. 다만 11.8절대로 그 이득은 "
+      "보류 전체에서만 재현됐고 통제판에서는 경계에 있다.")
+    w("")
+    w(f"- 결과 파일: 레포 밖 `radius-data/{RANKING_V3}` (`hold_ranking_v2.json` 과 같은 열에 `gnn_score`·`gnn_rank`·"
+      "`gbdt_score`·`gbdt_rank` 를 더함, 전체 해시·주소). `hold_ranking_v2.json` 은 그대로 둔다.")
+    w(f"- 학습: random300 v3 통과 {t['positive']} = 1, 해당 없음 {t['negative']:,} = 0, 그리고 같은 검증기 코드(`"
+      f"{doc['verifier']['code_sha256'][:8]}`)의 추가 행(통과 {t['extra_positive']}, 해당 없음 {t['extra_negative']:,}). "
+      f"합계 {t['rows']:,}행, 양성 {t['positives']:,}건, 양성 송신 주소 {t['positive_senders']}개. 보류 {t['hold']:,}건에 점수를 매긴다.")
+    for i in doc["extra_runs"]:
+        if i.get("present") and i.get("name") != "receipts_missing":
+            w(f"  - `{i['name']}` ({i['path']}): 거래 {i['episodes']:,}건 중 남긴 행 {i.get('kept', 0):,} (random300 거래 "
+              f"{i.get('dropped_random300_tx', 0)}·주소 {i.get('dropped_random300_sender', 0)}, 캐시 누락 기록이 있는 판정 "
+              f"{i.get('dropped_cache_miss', 0)}건 뺌), 상태 " + ", ".join(f"`{k}` {n:,}" for k, n in sorted(i["statuses"].items())) + ".")
+    w("  - `gnn_fetch` v3 판정은 2차에서 받은 캐시(`radius-data/gnn_fetch`)만으로 지금 검증기 코드를 돌린 것이다(새 요청 0건). "
+      "캐시에 없는 응답 때문에 근거 하나라도 pending 으로 남은 판정(`offline_cache_misses`)은 온라인 판정과 다를 수 있어 뺐다. "
+      "random300 의 거래와 송신 주소는 추가 행에 들어가지 않는다(2차와 같은 규칙).")
+    gm = doc["models"]
+    w(f"- 모델: GNN 그래프만(ETH value 간선 포함, GINEConv 3층, 시드 {len(gm['gnn']['seeds'])}개 확률 평균, 송신 주소 겹으로 "
+      f"조기 종료) + {gm['gbdt']['implementation']} (`model_compare.LGBM_PARAMS`, 시드 0). 두 점수를 보류 안 순위(0–1)로 바꿔 "
+      "같은 비중으로 평균한다. 로지스틱 회귀 점수·순위는 `hold_ranking_v2.json` 과 열을 맞추려는 참고 열이다.")
+    w(f"- 실행 시간: 학습·점수 {doc['seconds']['fit']}초, 전체 {doc['seconds']['total']}초 (CPU). 네트워크 요청 0건.")
+    o = doc["top_100_overlap"]
+    w(f"- 상위 100 이 겹치는 수: 앙상블 & GNN {o['gnn']}, 앙상블 & LightGBM {o['gbdt']}, GNN & LightGBM {o['gnn_gbdt']}.")
+    w("")
+    w(f"상위 100건 구성 (`HOLD_RANKER.md` 6절과 같은 집계; 괄호는 v3 보류 전체에서의 비율): 송신 주소 {top['senders']}개, "
+      f"`{hr.UNDECODED}` 가 없는 보류 {top['decoded_holds']}건 (보류 전체 {top['reference_decoded_holds']:,}건).")
+    w("")
+    for key, title in (("reasons", "보류 사유"), ("swap_kinds", "해석된 스왑 종류"), ("event_kinds", "이벤트"),
+                       ("called_contracts", "호출 대상"), ("top_senders", "송신 주소")):
+        w(f"- **{title}**: " + (", ".join(f"`{k}` {n}건 ({pct(ref)})" for k, n, _, ref in top[key]) or "없음"))
+    w("")
+    w("**쓰는 법**: 새 검토 층을 고를 때 이 파일의 `rows` 를 `rank` 순으로 읽는다. 이미 라벨을 받은 검토 118건(+3)은 "
+      "`review_items.py` 가 `hold_ranking_v2.json` 과 v2 보류로 고른 것이라 그대로 둔다. `review_items.py` 를 v3 순위로 바꾸면 "
+      "보류 상위 층의 모집단(v2 보류 → v3 보류)과 순서가 달라져 이미 라벨 받은 항목이 바뀌므로 이번에는 바꾸지 않았다. 새 층을 "
+      "만들 때는 `choose(episodes, ranking_rows, ...)` 에 v3 결과의 episode 와 이 파일의 `rows` 를 넘기면 된다(열 `rank`·`score` "
+      "가 같다).")
+    w("")
+    w("다시 만들기 (오프라인):")
+    w("")
+    w("```")
+    w("python3 data-pipeline/gnn_collect.py --version v3 --offline --out radius-data/model/gnn/gnn_fetch_v3   # 추가 행 판정 (캐시만)")
+    w("python3 data-pipeline/gnn_hold_ranker.py --rank v3 --data <radius-data>   # -> radius-data/model/hold_ranking_v3.json")
+    w("```")
+    w("")
+    w("입력·코드 SHA-256: " + ", ".join(f"`{k}` `{v[:12]}…`" for k, v in {**doc["inputs_sha256"], **doc["code_sha256"]}.items()) + ".")
+    return L
+
+
 # ------------------------------------------------------------------ main
 
 def main():
@@ -1479,9 +1661,17 @@ def main():
                     help="rewrite the report from <out>/results.json (and results_r2.json when present)")
     ap.add_argument("--round", type=int, choices=(1, 2), default=1,
                     help="2: round-2 run (results_r2.json); round 1's results.json must exist and is not touched")
+    ap.add_argument("--rank", choices=("v3",), help="production: rank the current (v3) holds -> <data>/model/"
+                                                   "hold_ranking_v3.json and the report's 운영 반영 section")
     args = ap.parse_args()
     data = Path(args.data)
     out = Path(args.out) if args.out else data / "model" / "gnn"
+    if args.rank:
+        doc = rank_v3(data, args.workers)
+        (data / RANKING_V3).write_text(json.dumps(doc, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        print(f"wrote {data / RANKING_V3}: {len(doc['rows'])} holds, train {doc['train']['rows']} rows "
+              f"({doc['train']['positives']} positive, {doc['train']['positive_senders']} senders), {doc['seconds']}")
+        args.report_only = True  # rewrite the report with the 운영 반영 section
     if args.report_only or args.round == 2:
         r1 = json.loads((out / "results.json").read_text(encoding="utf-8"))
         if args.round == 2 and not args.report_only:
@@ -1504,6 +1694,10 @@ def main():
             if p2.exists():
                 with open(args.report, "a", encoding="utf-8") as fh:
                     fh.write("\n".join(write_report_r2(json.loads(p2.read_text(encoding="utf-8")), r1)) + "\n")
+            p3 = data / RANKING_V3
+            if p3.exists():
+                with open(args.report, "a", encoding="utf-8") as fh:
+                    fh.write("\n".join(write_report_ops(json.loads(p3.read_text(encoding="utf-8")))) + "\n")
             print(f"wrote {args.report}")
         return
     res, ctx = run(data, args.workers)

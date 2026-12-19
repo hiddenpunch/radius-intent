@@ -1,6 +1,8 @@
-"""gnn_hold_ranker: token-flow graph of a tiny synthetic receipt, no verifier field in any input, seed determinism and
-the ensemble helpers. Synthetic data only, no radius-data and no network."""
+"""gnn_hold_ranker: token-flow graph of a tiny synthetic receipt, no verifier field in any input, seed determinism,
+the ensemble helpers and the production ranking file's columns. Synthetic data only, no radius-data and no network.
+Training tests skip when torch or torch_geometric cannot be imported; the rest needs neither."""
 import copy
+import importlib
 import importlib.util
 import inspect
 import math
@@ -10,7 +12,19 @@ import gnn_hold_ranker as g
 import hold_ranker as hr
 from direct_evidence import TRANSFER, WETH, WETH_DEPOSIT
 
-HAS_TORCH = all(importlib.util.find_spec(m) for m in ("torch", "torch_geometric", "numpy", "sklearn"))
+
+
+def importable(*modules):
+    """True when every module imports (an installed but broken torch / torch_geometric counts as missing)."""
+    try:
+        for m in modules:
+            importlib.import_module(m)
+        return True
+    except Exception:  # ImportError, or a binary that fails while loading
+        return False
+
+
+HAS_TORCH = importable("torch", "torch_geometric", "numpy", "sklearn")
 HAS_SKLEARN = all(importlib.util.find_spec(m) for m in ("numpy", "sklearn", "scipy"))
 NEEDS_TORCH = unittest.skipUnless(HAS_TORCH, "torch / torch_geometric not installed")
 NEEDS_SKLEARN = unittest.skipUnless(HAS_SKLEARN, "numpy / scikit-learn / scipy not installed")
@@ -163,6 +177,39 @@ class EnsembleTests(unittest.TestCase):
         self.assertEqual(g.control_subsets(rows, hold, "v1")[0], hr.control_subsets(rows, hold)[0])
         changed = [dict(r, v2=hr.POSITIVE) for r in rows]  # the later version never changes the sets
         self.assertEqual(g.control_subsets(changed, hold, "v1")[0], g.control_subsets(rows, hold, "v1")[0])
+
+
+@NEEDS_SKLEARN
+class RankingDocTests(unittest.TestCase):
+    def doc(self):
+        detail = hr.hold_detail({"events": {}, "contract": BOT})
+        holds = [dict(tx_hash=f"0x{i:064x}", sender=EOA, to=BOT, reasons=["net_profit:pending"], detail=detail)
+                 for i in range(4)]
+        scores = {"gnn": [0.9, 0.1, 0.5, 0.5], "gbdt": [0.8, 0.2, 0.9, 0.1], "logit": [0.3, 0.2, 0.1, 0.4]}
+        return g.ranking_doc(holds, scores, {"version": g.RANK_VERSION, "train": {}, "model": "m",
+                                             "code_sha256": {"gnn_hold_ranker.py": "x"}}), detail
+
+    def test_rows_keep_the_v2_columns_and_add_the_components(self):
+        doc, detail = self.doc()
+        v2 = ("rank", "tx_hash", "sender", "to", "score", "logit_score", "logit_rank", "hold_reasons", *detail)
+        self.assertEqual(g.V2_ROW_KEYS, v2)  # hold_ranker experiment 2 rows, in its order
+        for r in doc["rows"]:
+            self.assertEqual(tuple(r), g.V2_ROW_KEYS + g.COMPONENT_KEYS)
+        for k in ("version", "train", "model", "note", "rows", "code_sha256"):
+            self.assertIn(k, doc)
+        self.assertIn("판정이 아니다", doc["note"])
+
+    def test_rank_order_is_the_equal_weight_rank_average(self):
+        doc, _ = self.doc()
+        rows = doc["rows"]
+        self.assertEqual([r["rank"] for r in rows], [1, 2, 3, 4])
+        self.assertEqual([r["score"] for r in rows], sorted((r["score"] for r in rows), reverse=True))
+        self.assertEqual(rows[0]["tx_hash"], f"0x{0:064x}")  # top in both components
+        self.assertEqual(rows[-1]["tx_hash"], f"0x{1:064x}")  # bottom in both
+        for col in ("gnn_rank", "gbdt_rank", "logit_rank"):
+            self.assertEqual(sorted(r[col] for r in rows), [1, 2, 3, 4])
+        top = {r["tx_hash"]: r for r in rows}[f"0x{2:064x}"]
+        self.assertEqual(top["gbdt_rank"], 1)
 
 
 @NEEDS_TORCH

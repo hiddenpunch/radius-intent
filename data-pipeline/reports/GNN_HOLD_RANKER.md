@@ -954,3 +954,37 @@ RADIUS_ENV_FILE=<.env 경로> python3 data-pipeline/gnn_collect.py --version v2
 python3 data-pipeline/gnn_collect.py --version v1 --offline   # 캐시만으로 다시 판정
 python3 data-pipeline/gnn_hold_ranker.py --round 2 --data <radius-data>
 ```
+
+---
+
+## 12. 운영 반영: 지금 검증기(v3) 보류의 검토 순서
+
+**이 순위는 사람이 보류 거래를 볼 순서만 정한다. 판정을 하지 않고, 검증기 상태를 바꾸지 않는다.** 실험 A 에서 LightGBM 대비 가장 꾸준했던 같은 비중 순위 평균(앙상블 1: GNN 그래프만 + LightGBM)을 운영판으로 쓴다. 다만 11.8절대로 그 이득은 보류 전체에서만 재현됐고 통제판에서는 경계에 있다.
+
+- 결과 파일: 레포 밖 `radius-data/model/hold_ranking_v3.json` (`hold_ranking_v2.json` 과 같은 열에 `gnn_score`·`gnn_rank`·`gbdt_score`·`gbdt_rank` 를 더함, 전체 해시·주소). `hold_ranking_v2.json` 은 그대로 둔다.
+- 학습: random300 v3 통과 639 = 1, 해당 없음 10,549 = 0, 그리고 같은 검증기 코드(`f747f66f`)의 추가 행(통과 780, 해당 없음 654). 합계 12,622행, 양성 1,419건, 양성 송신 주소 70개. 보류 2,063건에 점수를 매긴다.
+  - `known_arb5` (direct_evidence/known_arb5_v3/results.json): 거래 600건 중 남긴 행 597 (random300 거래 0·주소 0, 캐시 누락 기록이 있는 판정 3건 뺌), 상태 `arbitrage_validated` 2, `hold` 141, `liquidation` 64, `lp_redemption` 77, `not_arbitrage` 313.
+  - `gnn_fetch` (model/gnn/gnn_fetch_v3/results.json): 거래 1,729건 중 남긴 행 1,278 (random300 거래 0·주소 0, 캐시 누락 기록이 있는 판정 451건 뺌), 상태 `arbitrage_validated` 778, `hold` 159, `not_arbitrage` 341.
+  - `gnn_fetch` v3 판정은 2차에서 받은 캐시(`radius-data/gnn_fetch`)만으로 지금 검증기 코드를 돌린 것이다(새 요청 0건). 캐시에 없는 응답 때문에 근거 하나라도 pending 으로 남은 판정(`offline_cache_misses`)은 온라인 판정과 다를 수 있어 뺐다. random300 의 거래와 송신 주소는 추가 행에 들어가지 않는다(2차와 같은 규칙).
+- 모델: GNN 그래프만(ETH value 간선 포함, GINEConv 3층, 시드 10개 확률 평균, 송신 주소 겹으로 조기 종료) + lightgbm.LGBMClassifier 4.7.0 (`model_compare.LGBM_PARAMS`, 시드 0). 두 점수를 보류 안 순위(0–1)로 바꿔 같은 비중으로 평균한다. 로지스틱 회귀 점수·순위는 `hold_ranking_v2.json` 과 열을 맞추려는 참고 열이다.
+- 실행 시간: 학습·점수 81.3초, 전체 123.5초 (CPU). 네트워크 요청 0건.
+- 상위 100 이 겹치는 수: 앙상블 & GNN 68, 앙상블 & LightGBM 84, GNN & LightGBM 52.
+
+상위 100건 구성 (`HOLD_RANKER.md` 6절과 같은 집계; 괄호는 v3 보류 전체에서의 비율): 송신 주소 21개, `undecoded_swaps_or_events` 가 없는 보류 93건 (보류 전체 285건).
+
+- **보류 사유**: `net_profit:pending` 77건 (9.6%), `complete_cash_flow:pending` 57건 (7.9%), `price_gap_source:pending` 53건 (8.0%), `same_asset_quantity:pending` 35건 (4.8%), `alternatives:pending` 20건 (2.8%), `undecoded_swaps_or_events` 7건 (86.2%), `same_asset_quantity:not_met` 3건 (0.2%)
+- **해석된 스왑 종류**: `v3_compatible` 72건 (22.4%), `uniswap_v4` 59건 (12.9%), `pancake_v3` 20건 (4.1%), `altbc` 18건 (2.3%), `uniswap_v2` 13건 (1.5%), `aerodrome_v2` 6건 (1.7%), `metric_omm` 3건 (0.8%)
+- **이벤트**: 없음
+- **호출 대상**: `0x07b0…f18c` 25건 (2.5%), `0xb88b…3654` 19건 (1.9%), `0x5632…937b` 12건 (1.3%), `0xd841…e2e7` 10건 (1.2%), `0xd92a…9f24` 8건 (0.4%), `0x913b…35ed` 7건 (0.5%), `0x8407…17c3` 5건 (0.8%), `0x3255…d10a` 3건 (0.5%), `0xf0ee…1ca1` 2건 (0.4%), `0x4141…8543` 1건 (0.1%)
+- **송신 주소**: `0x54e7…5e09` 11건 (1.1%), `0x343a…aa56` 10건 (1.2%), `0x7ff6…4cd1` 8건 (0.8%), `0xb6cc…8a4b` 8건 (0.4%), `0x0000…fd5a` 7건 (0.5%), `0xa33a…93cd` 7건 (0.6%), `0x945a…ea9d` 6건 (0.6%), `0x3675…1278` 5건 (0.8%), `0x477f…2ed3` 5건 (0.4%), `0x889e…5af6` 5건 (0.4%)
+
+**쓰는 법**: 새 검토 층을 고를 때 이 파일의 `rows` 를 `rank` 순으로 읽는다. 이미 라벨을 받은 검토 118건(+3)은 `review_items.py` 가 `hold_ranking_v2.json` 과 v2 보류로 고른 것이라 그대로 둔다. `review_items.py` 를 v3 순위로 바꾸면 보류 상위 층의 모집단(v2 보류 → v3 보류)과 순서가 달라져 이미 라벨 받은 항목이 바뀌므로 이번에는 바꾸지 않았다. 새 층을 만들 때는 `choose(episodes, ranking_rows, ...)` 에 v3 결과의 episode 와 이 파일의 `rows` 를 넘기면 된다(열 `rank`·`score` 가 같다).
+
+다시 만들기 (오프라인):
+
+```
+python3 data-pipeline/gnn_collect.py --version v3 --offline --out radius-data/model/gnn/gnn_fetch_v3   # 추가 행 판정 (캐시만)
+python3 data-pipeline/gnn_hold_ranker.py --rank v3 --data <radius-data>   # -> radius-data/model/hold_ranking_v3.json
+```
+
+입력·코드 SHA-256: `v1` `9760c7785477…`, `v2` `9c207f44105b…`, `v3` `6ca74b44ea72…`, `gnn_hold_ranker.py` `dfc73b6a18bb…`, `hold_ranker.py` `0b73726133a5…`, `model_compare.py` `7c147502c741…`, `direct_evidence.py` `f747f66f5952…`.
